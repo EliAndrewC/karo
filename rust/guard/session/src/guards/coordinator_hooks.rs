@@ -605,7 +605,7 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
         Rule::Other => format!(
             "BLOCKED: {rel} - the coordinating session writes only a feature's tasks.md and request.md, \
              docs/process/reviewer-notes.md, docs/process/coverage.jsonl, \
-             .tooling/logs/review-ledger/, .settings/status-line.jinja, a conversion's citation-trials figures and a small \
+             .tooling/logs/review-ledger/, a report's template (.settings/status-line.jinja, .settings/ttt/, .settings/*-report.*), a conversion's citation-trials figures and a small \
              Edit of a .md doc; any other file goes to a builder.\n\
              Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> KIND=<kind>/<domain> TITLE=\"<title>\" DESCRIPTION=\"<to know a duplicate>\")\n\
              {HAND_FIXES}\n\

@@ -113,3 +113,17 @@
 - **Rejected**: a content on the line of a run that a second runner ends for a dead one: the tree may have moved, and that line's length is 0, so no step falls in it.
 - **Measurements**: `measurements/2026-12-31/f534-t11-ran-on/results.md`.
 - **Reopens**: a batch's step told as done again on the same content though the run changed its tree before that step.
+
+## Any report's template is taken with no build, by one list that three tools read (2027-01-01, S3358, `reworded_without_build`)
+
+- **Weighed**: a further attempt after S3356, not enough because nothing enforced the rule: the card said so and named this task. **The cause**: each of the
+  three tools had its own notion of a document, and none knew of templates but the session's guard, which named one file.
+- **Taken**: `rust/guard/shared/text/src/report_templates.rs` tells a template by its file's name and gives its check. The light tree's hand-in, `make task-add` and
+  the session's guard ask it, so a later report whose files are named as these are needs no line anywhere.
+- **Taken**: the hand-in from a light tree runs the check of each template changed (0.2 s, the status line's 1.7 s, timed once each 2027-01-01) and stops on a fault.
+- **Taken**: the status line's template leaves the `reads` of the `lane` crate, so a rewording runs no test at promotion; the test of that file stays, and runs as that crate changes.
+- **Taken**: the word that `make ttt CHECK=1` found missing at the start (`words-said`) is in its file.
+- **Rejected**: a list of the files: each new report would be turned away until someone added it.
+- **Rejected**: the check at the session's own filing: it tries the file as it edits it, and one that does not read gives way to the last that did.
+- **Rejected**: the check at a Rust builder's hand-in: with code changed beside it, the tools already built may lack the new field and refuse what is right.
+- **Reopens**: a template's change turned back, filed as code or refused to the session; or the check red for a fault that whoever it stopped could not mend.

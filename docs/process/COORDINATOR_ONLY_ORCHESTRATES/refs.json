@@ -433,6 +433,7 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/README_WRITTEN_BY_GM/history/01.md",
     "docs/process/README_WRITTEN_BY_GM/refs.json",
+    "docs/process/REPORT_TO_GM_READS_ALONE/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
@@ -1613,10 +1614,6 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-12-21T10-37-27Z/escapes.tsv",
       "name": "498 T16"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": ".settings/status-line.jinja"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",

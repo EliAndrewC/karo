@@ -2,7 +2,7 @@
 // clone's own that changes what our process runs on, and that no hand-in and no tool made, stops the filing until its answers to
 // `docs/process/hand-edit-checklist.md` are kept (`make hand-fix`, which checks them). They then follow the commit through the replay.
 //
-// - The coordinator's own files are never such a fix: a filing takes them with no task, the status line's template with them.
+// - The coordinator's own files are never such a fix: a filing takes them with no task, a report's template with them.
 // - Nor is an entry in the old decisions' pages, a record of what was decided: the audit register's stop sends the session to write one.
 // - In a paperwork dispatch's tree a page is not asked for: a close-out or a spec-cycle writes documents there, each with a record of its
 //   own. That record covers no code, so code is asked for as in the coordinator's tree.

@@ -1,0 +1,1 @@
+hand_in::tests::light::a_report_s_template_is_handed_in_once_its_own_check_passes	rust/gate/crates/land_hand_in	kept	20	two runs of make and no wait: that the check is run as make runs it, and its exit code read, is what is tested

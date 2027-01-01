@@ -81,6 +81,7 @@
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/CLAUDE.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/REPORT_TO_GM_READS_ALONE/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "rust/gate/crates/comments/src/comment_form/deletes.rs",
     "rust/gate/crates/comments/src/comment_form/deletes/named.rs",
@@ -157,6 +158,10 @@
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
       "name": "S2629"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "S3358"
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",

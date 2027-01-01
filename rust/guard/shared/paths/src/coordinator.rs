@@ -1,16 +1,23 @@
 // The files the coordinating session keeps by hand, in one list: the tasks and requests of a feature, the standalone tasks,
 // the reviewer notes with their coverage ledger, the review ledger, the figures of a conversion's run and the
-// status line's format. [`kept`] names each where it matches it.
+// templates of the reports. [`kept`] names each where it matches it.
 //
 // The guard refuses the session's Edit of any other file of the clone (`rust/guard/session/src/guards/coordinator_hooks.rs`, which adds the
 // git directory), and `make file-staged` commits only these and the paths its FILES names
 // (`rust/gate/crates/land_filing/src/file_staged.rs`). To add every changed file instead would sweep a spec that an agent is still writing
 // into the session's commit. The list is in the guard's library because both read it and the guard reaches no gate crate.
 
+use karo_text::report_templates::{self, PATHSPECS as TEMPLATES};
+
 // Git's pathspecs for every path [`kept`] can take, and some it does not: a caller asks git of these alone and [`kept_path`] of what comes
 // back, so that git looks at some 2,700 files and not at the whole tree. A file added to [`kept`] is added here too.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 pub const PATHSPECS: &[&str] = &[
+    TEMPLATES[0],
+    TEMPLATES[1],
+    TEMPLATES[2],
+    TEMPLATES[3],
+    TEMPLATES[4],
     ":(glob)specs/**/tasks.md",
     ":(glob)specs/**/request.md",
     ":(glob)specs/**/tasks/*.md",
@@ -23,8 +30,6 @@ pub const PATHSPECS: &[&str] = &[
     "docs/process/coverage.jsonl",
     "docs/process/audits/citation-trials",
     "docs/process/audits/citation-trials.md",
-    "docs/settings/status-line.jinja",
-    ".settings/status-line.jinja",
 ];
 
 // Whether the clone's file, by its path's components from the clone's root, is one the coordinating session keeps.
@@ -65,18 +70,15 @@ pub fn kept(parts: &[&str]) -> bool {
             .is_some_and(|e| e == "md"),
         // a standalone task's file, its box and plan section in one as a feature's task file holds them
         ["specs", "open" | "closed", "standalone-tasks", name] => numbered(name, "S"),
+        // a report's words, order and look, the status line's among them, which the session changes on the GM's word with no build
+        // PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build
+        [".settings", ..] => report_templates::is(&path),
         _ => matches!(
             parts,
             // a feature's tasks and request, which the session files itself
             ["specs", _, "tasks.md" | "request.md"]
                 | ["docs", "process", "audits", "citation-trials.md"]
-                // the status line's format, which the session changes on the GM's word with no task
-                | [".settings", "status-line.jinja"]
-                | [
-                    "docs",
-                    "process",
-                    "reviewer-notes.md" | "coverage.jsonl"
-                ]
+                | ["docs", "process", "reviewer-notes.md" | "coverage.jsonl"]
         ),
     }
 }
@@ -174,6 +176,10 @@ mod tests {
             ".tooling/logs/review-ledger/2026-12.md",
             "docs/settings/status-line.jinja",
             ".settings/status-line.jinja",
+            ".settings/ttt/words.toml",
+            ".settings/report-parts.txt.jinja",
+            ".settings/promotion-report.html.jinja",
+            ".settings/usage-report.toml",
             "specs/open/standalone-tasks/S12.md",
             "specs/closed/standalone-tasks/S5.md",
         ]
@@ -237,12 +243,18 @@ mod tests {
         }
     }
 
-    // The status line's format is the session's to edit, so that trying one out needs no task; no other setting is.
-    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
+    // A report's template is the session's to edit, so that a rewording needs no builder; no other setting is.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes, REPORT_TO_GM_READS_ALONE.reworded_without_build.
     #[test]
-    fn the_status_line_s_format_is_kept_and_no_other_setting() {
-        assert!(kept_path("docs/settings/status-line.jinja"));
-        assert!(kept_path(".settings/status-line.jinja"));
+    fn a_report_s_template_is_kept_and_no_other_setting() {
+        for rel in [
+            "docs/settings/status-line.jinja",
+            ".settings/status-line.jinja",
+            ".settings/ttt/report.jinja",
+            ".settings/validation-report.txt.jinja",
+        ] {
+            assert!(kept_path(rel), "{rel}");
+        }
         for rel in [
             ".settings/switches.toml",
             "docs/settings/switches.toml",

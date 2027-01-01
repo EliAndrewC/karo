@@ -138,3 +138,10 @@
 - **Taken**: the rule is out. A task that rewrites a decision's files is turned back as any other where it needs code.
 - **Rejected**: keeping it for such rewrites: nothing marks one apart from another documents task.
 - **Reopens**: a rewrite of a decision turned back for a fault of the code it only exposed.
+
+## A report's template is a document that passes its own check (2027-01-01, S3358, `code_turned_back`)
+
+- **Weighed**: a first attempt at this kind of file, which only came to be on 2026-12-31. **The cause**: `.settings/` was left out whole, since the tools are configured there.
+- **Taken**: templates alone are let through, and the hand-in runs the check of each; why is in `REPORT_TO_GM_READS_ALONE`'s history of 2027-01-01.
+- **Rejected**: every file of `.settings/`: a wrong setting changes what the tools do, and a template that does not read gives way to the last that did.
+- **Reopens**: a template handed in from a light tree that broke a test at promotion.

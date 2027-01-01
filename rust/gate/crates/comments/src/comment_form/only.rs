@@ -62,7 +62,7 @@ pub(super) fn uncommented(text: &str) -> Vec<&str> {
 // saved measurement ran? No crate
 // compiles one in, and a test that reads one runs at the promotion, as for a `.md`. It is told by where it stands and what kind of
 // file it is, never by its name: a list of names calls each new record code until a light tree is turned back for writing it.
-// `.settings/` is left out, since the tools are configured by it; a Rust source or a manifest is read as it is anywhere.
+// `.settings/` is left out, since the tools are configured by it, but for the reports' templates ([`comments_only`]); a Rust source or a manifest is read as it is anywhere.
 pub(super) fn document(path: &str) -> bool {
     if data(path) {
         return karo_text::logs_dir::holds(path)
@@ -164,6 +164,7 @@ fn pruned(old: &str, new: &str) -> bool {
 
 // Is the change of `path` from `old` to `new` comments or documents alone (either side empty where the file is new or gone)?
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
+// PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build
 #[must_use]
 pub fn comments_only(path: &str, old: &str, new: &str) -> bool {
     if karo_text::settings_dir::named(path) == BASELINE {
@@ -171,6 +172,8 @@ pub fn comments_only(path: &str, old: &str, new: &str) -> bool {
     }
     Path::new(path).extension().is_some_and(|e| e == "md")
         || document(path)
+        // a report's words and look, which no crate compiles in; one that goes is a deletion, since code opens it by name
+        || !new.is_empty() && karo_text::report_templates::is(path)
         || same_code(path, old, new)
 }
 

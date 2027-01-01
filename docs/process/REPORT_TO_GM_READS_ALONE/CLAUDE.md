@@ -14,9 +14,9 @@ A report here is a table, a list or a page that a program prints for them or the
   the report is made; the program hands it named plain values. A change of the template alone is a documentation task, or a small edit that the
   coordinating session makes itself and files. It builds nothing and runs no crate's tests: whoever makes it sees that the template reads, and looks
   at one page made with it. A new figure, or a new way to read a log, is a code task. This holds for a new report and for one that is reworded; a
-  report nobody has reworded is not moved for the rule's sake. `.settings/status-line.jinja` is the first (`make status-line DRAFT=<file>` tries one).
-  Until S3358 lands, the hand-in from a light tree takes no template, and the coordinating session may edit that first one alone, whose change
-  still runs one crate's tests at promotion: instead, a Rust builder hands any other in.
+  report nobody has reworded is not moved for the rule's sake. `rust/guard/shared/text/src/report_templates.rs` tells a template by its name, `.settings/<make
+  target>.html.jinja` or `.txt.jinja`, and names its check (`make <target> CHECK=1`; `make status-line DRAFT=<file>`). The hand-in from a light tree
+  runs that check on each template changed and refuses one that fails, the work left in the tree. Instead: mend what it names and hand in again.
 - `text_form_for_models`: a report that a program makes as a page for the GM has a text form for models from its first day, asked for or not: the same
   figures with no prose and no styling. A model reads that one, by `make <report> TEXT=<the page's name>`. One function, `put` in
   `rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/page.rs`, writes both and refuses a page with no text; it names the page for its make,

@@ -10,6 +10,14 @@
       "citation": "<!-- PROCESS: REPORT_TO_GM_READS_ALONE.no_line_asked_about, REPORT_TO_GM_READS_ALONE.text_form_for_models -->"
     },
     {
+      "file": "rust/gate/crates/comments/src/comment_form/only.rs",
+      "citation": "// PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
+      "citation": "// PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
       "file": "rust/gate/crates/lane_batch/src/run/repeat.rs",
       "citation": "// PROCESS: REPORT_TO_GM_READS_ALONE.nothing_reads_wrong"
     },
@@ -42,6 +50,14 @@
       "citation": "// PROCESS: REPORT_TO_GM_READS_ALONE.no_line_asked_about, REPORT_TO_GM_READS_ALONE.text_form_for_models"
     },
     {
+      "file": "rust/guard/shared/paths/src/coordinator.rs",
+      "citation": "// PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/guard/shared/text/src/report_templates.rs",
+      "citation": "// PROCESS: REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs",
       "citation": "// PROCESS: REPORT_TO_GM_READS_ALONE.text_form_for_models"
     },
@@ -52,9 +68,14 @@
   ],
   "named_by": [
     "docs/instructions/main-session.md",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
     "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/CLAUDE.md",
+    "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+    "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/TASK_USAGE_LOGGED/CLAUDE.md",
     "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
@@ -62,6 +83,10 @@
     "docs/process/question-lists/lane.md",
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/task-handling.md",
+    "rust/gate/crates/comments/src/comment_form/only.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/light.rs",
+    "rust/gate/crates/lane/Cargo.toml",
     "rust/gate/crates/lane_batch/src/run/attempt/tests.rs",
     "rust/gate/crates/lane_batch/src/run/repeat.rs",
     "rust/gate/crates/lane_batch/src/run/repeat/tests/e2e.rs",
@@ -78,15 +103,14 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/usage.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/usage/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/validations/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/compiler.rs",
+    "rust/guard/shared/paths/src/coordinator.rs",
+    "rust/guard/shared/text/src/report_templates.rs",
     "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs",
     "rust/guard/tree_rules/src/guards/ttt_page_hooks/tests.rs",
     "tests/hooks/test-ttt-page-hooks.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/REPORT_TO_GM_READS_ALONE/CLAUDE.md",
-      "name": ".settings/status-line.jinja"
-    },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/CLAUDE.md",
       "name": "docs/instructions/main-session.md"
@@ -101,7 +125,7 @@
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/CLAUDE.md",
-      "name": "S3358"
+      "name": "rust/guard/shared/text/src/report_templates.rs"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
@@ -134,6 +158,10 @@
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
       "name": "rust/gate/crates/comments/src/comment_form/only.rs"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
+      "name": "rust/guard/shared/text/src/report_templates.rs"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
@@ -270,6 +298,10 @@
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
       "name": "S3355"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
+      "name": "S3358"
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/ident.json",
@@ -414,6 +446,14 @@
       "rule": "REPORT_TO_GM_READS_ALONE.no_line_asked_about"
     },
     {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/CLAUDE.md",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
       "file": "docs/process/TASK_USAGE_LOGGED/CLAUDE.md",
       "rule": "REPORT_TO_GM_READS_ALONE.text_form_for_models"
     },
@@ -432,6 +472,22 @@
     {
       "file": "docs/process/question-lists/measurements.md",
       "rule": "REPORT_TO_GM_READS_ALONE.text_form_for_models"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/comment_form/only.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/light.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/gate/crates/lane/Cargo.toml",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
     },
     {
       "file": "rust/gate/crates/lane_batch/src/run/attempt/tests.rs",
@@ -516,6 +572,18 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/validations/tests.rs",
       "rule": "REPORT_TO_GM_READS_ALONE.nothing_reads_wrong"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/compiler.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/guard/shared/paths/src/coordinator.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/guard/shared/text/src/report_templates.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/ttt_page_hooks.rs",

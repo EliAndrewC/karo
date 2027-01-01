@@ -278,3 +278,44 @@ fn code_added_beside_a_deletion_is_turned_back() {
     has(&said.stderr, "(rust/b.rs)");
     assert!(free(&root) && !holds(&root, DONE));
 }
+
+// A reworded report is handed in with no build once its own check passes, and a template that does not read stops there with what is wrong
+// and the work still in the tree. Would catch a template turned back as code, a broken one let through, and a check run on no change of one.
+// Asserts REPORT_TO_GM_READS_ALONE.reworded_without_build, LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn a_report_s_template_is_handed_in_once_its_own_check_passes() {
+    let (_dir, root, tree) = light(
+        "light-template",
+        "[kind: docs/tooling] [rule: none: no rule is touched] a report reworded",
+    );
+    let words = ".settings/ttt/words.toml";
+    // the check a stand-in: it logs its run, and fails on a file that says BAD
+    let make = format!("ttt:\n\t@echo \"$(CHECK) $(MSG) $$KARO_GATE_AS_BUILT\" >> asked.log\n\t@! grep BAD {words} >&2\n");
+    let ignored = (".gitignore", "asked.log\n");
+    commit(
+        &root,
+        "a report",
+        &[(words, "a = \"b\"\n"), ("Makefile", &make), ignored],
+    );
+    handed_out(&root, &tree);
+    let asked = || std::fs::read_to_string(tree.join("asked.log")).unwrap_or_default();
+    put(&tree, "docs/guide.md", "a guide\n");
+    assert!(judged(&tree, "the work").is_none());
+    assert_eq!(asked(), "");
+
+    put(&tree, words, "a = \"BAD\"\n");
+    let said = judged(&tree, "the work").unwrap();
+    assert_eq!(said.code, 2);
+    has(&said.stderr, "make ttt CHECK=1\na = \"BAD\"\n");
+    has(&said.stderr, "Mend the template");
+    assert!(!free(&root));
+
+    put(&tree, words, "a = \"c\"\n");
+    assert!(judged(&tree, "the work").is_none());
+    assert_eq!(asked(), "1  1\n1  1\n");
+
+    // one that goes is a deletion, since the program opens it by name
+    std::fs::remove_file(tree.join(words)).unwrap();
+    has(&judged(&tree, "the work").unwrap().stderr, "TURNED BACK");
+    assert!(free(&root));
+}

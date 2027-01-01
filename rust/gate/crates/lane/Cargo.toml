@@ -8,9 +8,10 @@ publish = false
 
 # What the tests read of the tree at run time: `make builders-set`'s end-to-end test runs the Makefile's own recipe (461 T161);
 # `segment`'s script tests run `scripts/statusline-segment` as checked in (470 T163; declared by 477 T246 - undeclared, a change there
-# reran nothing), and `segment::format`'s test reads the tracked `.settings/status-line.jinja` (499 T44)
+# reran nothing). `segment::format`'s test reads the tracked `.settings/status-line.jinja` too, left out here on purpose: a change of its
+# wording runs no test (REPORT_TO_GM_READS_ALONE.reworded_without_build), and this one runs as the crate's code changes
 [package.metadata.karo]
-reads = ["Makefile", "scripts/make/", "scripts/statusline-segment", ".settings/status-line.jinja"]
+reads = ["Makefile", "scripts/make/", "scripts/statusline-segment"]
 # The tests that read it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run. A
 # test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until it is named here.
 readers = [

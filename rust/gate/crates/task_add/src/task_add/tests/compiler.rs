@@ -13,7 +13,7 @@ const NONE: (&str, &str) = ("TASK_LANDS_CODE", "None");
 const SHORT: (&str, &str) = ("TASK_DOCS_MINUTES", "9");
 const DOCUMENT: (&str, &str) = (
     "TASK_FILES",
-    "docs/process/X, docs/a.md, research/questions/0001-a.html",
+    "docs/process/X, docs/a.md, research/questions/0001-a.html, .settings/ttt/words.toml",
 );
 const MIXED: (&str, &str) = (
     "TASK_FILES",
@@ -50,8 +50,8 @@ fn filed(title: &str, env: &[(&str, &str)]) -> (crate::Reply, String) {
     (said, line.unwrap_or(tasks))
 }
 
-// Would catch a task of documents filed for a builder that compiles.
-// Asserts TASK_IS_ITS_OWN_FILE.compiler_asked.
+// Would catch a task of documents, or of a report's template, filed for a builder that compiles.
+// Asserts TASK_IS_ITS_OWN_FILE.compiler_asked, REPORT_TO_GM_READS_ALONE.reworded_without_build.
 #[test]
 fn a_task_that_needs_no_compiler_is_filed_as_docs() {
     for env in [&[NONE][..], &[DOCUMENT], &[NONE, DOCUMENT]] {
