@@ -87,3 +87,11 @@
 - **Rejected**: `karo-gate.sh` owing the suites that name it, for what 535 T07 measured.
 - **Measurements**: `measurements/2027-01-01/s3704-named-files/results.md`.
 - **Reopens**: a promotion red by a suite whose subject a change touched and whose opening comment does not name it.
+
+## A green run of a suite that left a command unrun in promotion keeps no time and no stamp (2027-01-01, S3720, `long_suite_split`)
+
+- **Weighed**: a further attempt after S3437, not enough because a case was left: S3437 had `test-sync-with-main.sh` exit 0 with nothing tested and said nothing was kept as green, while `tests/hooks/hookrun.sh` kept its time. **The cause**: the runner took every exit 0 for a run of the suite.
+- **Taken**: `hookrun.sh` treats a green log holding a launcher's `not run in promotion` line at the start of a line as it treats S3116's left guard: line said, job `ok`, no time, no stamp. It covers the partial skip of `test-guard-log.sh` too.
+- **Rejected**: a fix in each suite (its own exit code): the next suite with an early exit would be timed again.
+- **Measurements**: `measurements/2027-01-01/s3720-unrun-times/results.md`.
+- **Reopens**: a suite is never stamped or timed because a passing run prints that line at the start of a line, or `sync-with-main` is again within its bar on a time of a few seconds.

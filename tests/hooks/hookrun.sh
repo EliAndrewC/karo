@@ -754,6 +754,12 @@ if [ "$rc" -ne 0 ] && [ -z "$TIMED_OUT$left" ] && unhad=$(grep -m1 -oF -e "karo-
   grep -m1 -F -e "$unhad" "$WORK/$ID.log" | sed 's/^.*karo-guard\.sh: not run/karo-guard.sh: not run/'
   printf 'ok' > "$WORK/$ID.rc"; : > "$WORK/other-build"; exit 0
 fi
+# A GREEN RUN THAT LEFT A COMMAND UNRUN IS TREATED THE SAME (S3720): such a suite exits 0 in a second with nothing tested, and that second, kept,
+# was its least green time, so its bar read it as within. The launcher's line, at the start of a line of the log: no time kept, no stamp.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+if [ "$rc" -eq 0 ] && unhad=$(grep -a -m1 -e '^[a-z0-9_-]*\.sh: not run in promotion: ' "$WORK/$ID.log"); then
+  printf '%s\n' "$unhad"; printf 'ok' > "$WORK/$ID.rc"; : > "$WORK/other-build"; exit 0
+fi
 if [ "$rc" -eq 0 ]; then
   # GUARD_EDIT_OK: 535 T07 - the green time kept beside the job too, for --suite's line
   secs $((took - waited_all)); printf '%s\n' "$S" > "$WORK/$ID.took"; keep_green "$GITDIR" "$ID" "$S"

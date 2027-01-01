@@ -394,6 +394,16 @@ out=$(nrun old-hooks.sh)
 check "another guard's suite, red beside that line, stays red" '[ "$(cat "$N/w/old-hooks.sh.rc")" = FAIL ] && [ -z "$out" ]'
 out=$(nrun new-hooks.sh 1)
 check "a new guard's suite that leaks stays red" '[ "$(cat "$N/w/new-hooks.sh.rc")" = FAIL ] && [ -z "$out" ]'
+# S3720. Catches the second of a green run that tested nothing kept among the suite's times, or its stamp, and a passing case's words that
+# only quote the line taken for it
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
+left="karo-gate.sh: not run in promotion: 'sync-plan next' - develop's kept karo-gate, 0123456789, has no \"sync-plan\"; left to validation"
+printf '#!/bin/sh\ncat <<"E"\n%s\nE\n' "$left" > "$N/test-new-hooks.sh"; rm -rf "$N/g/hooks-test"
+out=$(nrun early-hooks.sh)
+check "a green suite that left a command unrun: its line said, no time and no stamp kept" '[ "$(cat "$N/w/early-hooks.sh.rc")" = ok ] && [ "$out" = "$left" ] && [ ! -e "$N/g/hooks-test/early-hooks.sh.green" ] && [ ! -e "$N/g/hooks-test/new-hooks.sh" ] && [ -e "$N/w/other-build" ]'
+printf '#!/bin/sh\ncat <<"E"\nok    %s\nE\n' "$left" > "$N/test-new-hooks.sh"
+out=$(nrun quoted-hooks.sh)
+check "... a passing case that quotes the line keeps its time" '[ -s "$N/g/hooks-test/quoted-hooks.sh.green" ] && [ ! -e "$N/w/other-build" ]'
 
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.pass_outlives_its_run.
 # S3465: THE TIER KEEPS EACH JOB'S PASS AS IT ENDS. Catches check-5139 (2027-01-01), which ran again every suite that check-5138 had passed
