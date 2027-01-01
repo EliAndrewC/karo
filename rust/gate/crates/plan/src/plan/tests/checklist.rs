@@ -407,3 +407,47 @@ fn the_checklist_a_measurement_is_told_to_add_is_the_line_alone() {
     let alone = without_stub(&format!("{}\n{block}", stubs("T01")[1]), "T01");
     assert_eq!(alone, Ok(Some(String::new())));
 }
+
+// Would catch: a closing half of documents alone offered the checklist, or let keep one or call itself small, its build half's code
+// never reviewed (S3546).
+// Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
+#[test]
+fn a_build_half_s_code_owes_the_closing_half_its_review() {
+    let (root, _dir) = committed("## T01 - a thing\n\n- **Approach**: a thing.\n");
+    let code: String = (0..120).map(|i| format!("fn f{i}() {{}}\n")).collect();
+    std::fs::create_dir_all(root.join("rust")).unwrap();
+    std::fs::write(root.join("rust/a.rs"), code).unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "build half"]);
+    let sha = git(&root, &["rev-parse", "HEAD"]);
+    let held = karo_text::builder_pool::Tree {
+        tree: root.to_path_buf(),
+        feature: "375".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        since: String::new(),
+    };
+    karo_text::builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    let tree = root.display().to_string();
+    let brief = serde_json::json!({"event": "brief", "tree": tree, "detail": "375 T01", "kind": "build-half"});
+    let done = serde_json::json!({"event": "done", "tree": tree, "detail": "375 T01", "commit": sha.trim(), "handed_in": true});
+    std::fs::write(
+        root.join(".git/builder-pool.log"),
+        format!("{brief}\n{done}\n"),
+    )
+    .unwrap();
+    put(&root, "docs/process/note.md");
+    let said = run(&root, &["decide", "375", "T01"]);
+    let offered = "a filing checklist takes the place";
+    assert!(!said.stderr.contains(offered), "{}", said.stderr);
+    assert_eq!(super::super::small::tree_lines(&root), Some(120));
+    assert!(!super::super::small::small_change(
+        &root,
+        "**Small change.** a thing\n"
+    ));
+    let plan = root.join("specs/open/features/375-x");
+    let why = super::super::checklist::refusal(&root, &plan, SECTION, "T01").unwrap_or_default();
+    assert!(why.contains("but rust/a.rs changed"), "{why}");
+    // another task's build half is none of this one's
+    let other = super::super::checklist::build_halves(&root, "375", &["T02"]);
+    assert!(other.is_empty(), "{other:?}");
+}

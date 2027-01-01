@@ -23,6 +23,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use karo_gate_comments::comment_form::only::{comments_only, terms};
+use karo_gate_core::checks::git_text;
 use karo_gate_core::record::repo::cat_blobs;
 
 use super::questions::measured;
@@ -281,6 +282,39 @@ pub(in crate::plan) fn changed(root: &Path) -> Vec<String> {
     paths
 }
 
+// The commits of the build halves handed in of `tasks`, of the feature keyed `key`. A closing half's tree holds none of their code, so
+// whatever asks what a task's work changes reads them beside the tree.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`
+#[must_use]
+pub fn build_halves(root: &Path, key: &str, tasks: &[&str]) -> Vec<String> {
+    let Some(common) = karo_text::layout::common_dir(root) else {
+        return Vec::new();
+    };
+    let lines = karo_lane::lane_log::kept::hand_in_lines(&common);
+    let halves = karo_lane::lane_log::hand_ins(&lines).into_iter();
+    halves
+        .filter(|h| h.build_half)
+        .filter(|h| {
+            let mine = |(f, t): &(String, String)| f == key && tasks.contains(&t.as_str());
+            h.owned().iter().any(mine)
+        })
+        .map(|h| h.commit)
+        .collect()
+}
+
+// The first path by which a build half of `tasks` landed code.
+fn build_half_code(root: &Path, spec_dir: &Path, tasks: &str) -> Option<String> {
+    let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
+    let tasks: Vec<&str> = tasks.split(", ").collect();
+    let halves = build_halves(root, &karo_text::names::key_of(&name), &tasks);
+    halves.iter().find_map(|sha| {
+        let args = ["-c", "core.quotePath=false", "diff-tree", "--no-commit-id"];
+        let args = [&args[..], &["--name-only", "-r", "--root", sha]].concat();
+        let paths: Vec<String> = git_text(root, &args).lines().map(str::to_owned).collect();
+        code_among(root, &format!("{sha}^"), Some(sha), &paths).cloned()
+    })
+}
+
 // Is `root` a tree of the builders' pool, whose changes are one task's work? The coordinator's holds several tasks'.
 pub(in crate::plan) fn builders(root: &Path) -> bool {
     let Some(common) = karo_text::layout::common_dir(root) else {
@@ -300,7 +334,9 @@ pub(super) fn refusal(root: &Path, spec_dir: &Path, section: &str, shown: &str) 
         return None;
     }
     let paths = changed(root);
-    let code = code_among(root, "HEAD", None, &paths);
+    let code = code_among(root, "HEAD", None, &paths)
+        .cloned()
+        .or_else(|| build_half_code(root, spec_dir, shown));
     let Some(body) = body(section) else {
         let work = paths
             .iter()
@@ -314,7 +350,7 @@ pub(super) fn refusal(root: &Path, spec_dir: &Path, section: &str, shown: &str) 
         });
     };
     if let Some(path) = code {
-        return Some(beside_code(shown, path));
+        return Some(beside_code(shown, &path));
     }
     let gaps = unanswered(body);
     // its Measurement list holds the items, and its own answers are asked for beside this

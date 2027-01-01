@@ -29,7 +29,7 @@ use karo_lane_facts::knobs;
 use karo_os::plan_text::task_sections;
 use karo_project::build::here;
 
-use super::checklist::{builders, lands_code, says_small_change};
+use super::checklist::{build_halves, builders, lands_code, says_small_change};
 use super::questions::AIMS_FORM;
 use super::sections::re;
 
@@ -231,8 +231,23 @@ fn read_whole(root: &Path) -> Option<Small> {
         let n = text.lines().count();
         diff += &format!("--- /dev/null\n+++ b/{path}\n@@ -0,0 +1,{n} @@\n{body}");
     }
-    let lines = counted(&diff, &read);
+    // a build half's commit counts by itself, as the tick counts it
+    let lines = counted(&diff, &read).max(halves_lines(root));
     Some(Small { lines, diff })
+}
+
+// The code lines of the largest build half of the tasks that the pool holds the tree `root` for, 0 where there is none.
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later
+fn halves_lines(root: &Path) -> usize {
+    let trees = karo_text::layout::common_dir(root).map(|c| karo_text::builder_pool::read(&c));
+    let held = trees.into_iter().flatten().filter(|t| t.tree == root);
+    held.flat_map(|t| {
+        let tasks: Vec<&str> = t.tasks.iter().map(String::as_str).collect();
+        build_halves(root, &t.feature, &tasks)
+    })
+    .filter_map(|sha| commit_lines(root, &sha))
+    .max()
+    .unwrap_or(0)
 }
 
 // The code lines of the tree `root`'s work, None where git gives no diff.
@@ -300,7 +315,7 @@ fn why_not(lines: Option<usize>, most: usize) -> String {
     match lines {
         None => "its section says small change, but git gave no diff to count its lines in - run the same command again".to_owned(),
         Some(n) if n < most => "its section says small change, but nothing outside `specs/` is changed yet, so nothing shows how large the work is - make the change first, then ask again".to_owned(),
-        Some(n) => format!("its section says small change, but the tree changes {n} code lines ({COUNTED}) and only one under {most} (`small-change-lines`) is small, so the whole section and its plan review are owed - take the `**Small change.**` line out and answer what is asked below; the stub's blocks you deleted stand in `git show HEAD:<the task's file>`. Trim no code to pass"),
+        Some(n) => format!("its section says small change, but the tree changes {n} code lines ({COUNTED}; a build half's commit counts by itself) and only one under {most} (`small-change-lines`) is small, so the whole section and its plan review are owed - take the `**Small change.**` line out and answer what is asked below; the stub's blocks you deleted stand in `git show HEAD:<the task's file>`. Trim no code to pass"),
     }
 }
 

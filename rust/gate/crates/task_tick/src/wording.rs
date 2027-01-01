@@ -198,8 +198,15 @@ pub fn hand_in_refusal(
                 return small::blocked(spec_dir, task, section, then)
                     .or_else(|| small::tree_over(root, task, then));
             }
-            let off = says.beyond(root, "HEAD", None, changed)?;
-            Some(says.off(task, off, then))
+            let off = says.beyond(root, "HEAD", None, changed);
+            if let Some(off) = off {
+                return Some(says.off(task, off, then));
+            }
+            // PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later
+            let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
+            let key = karo_text::names::key_of(&name);
+            let halves = karo_gate_plan::plan::build_halves(root, &key, &[task]);
+            says.among(root, task, &halves, then)
         });
     rule::or_rule(
         said.unwrap_or_default(),
@@ -244,6 +251,15 @@ impl Says {
         } else {
             karo_gate_plan::plan::code_among(root, from, to, paths)
         }
+    }
+
+    // The refusal of `task` for what one of the commits `revs` changed, each read against its own parent.
+    fn among(self, root: &Path, task: &str, revs: &[String], then: &str) -> Option<String> {
+        revs.iter().find_map(|c| {
+            let files = changed_by(root, c);
+            let off = self.beyond(root, &format!("{c}^"), Some(c), &files)?;
+            Some(self.off(task, off, then))
+        })
     }
 
     // It in a refusal's words.
@@ -299,13 +315,7 @@ fn asked(
     if says == Says::Small {
         return Ok(small::commits_over(root, task, &revs, then).unwrap_or_default());
     }
-    // each commit read against its own parent
-    let off = revs.iter().find_map(|c| {
-        let files = changed_by(root, c);
-        let off = says.beyond(root, &format!("{c}^"), Some(c), &files)?;
-        Some(says.off(task, off, then))
-    });
-    Ok(off.unwrap_or_default())
+    Ok(says.among(root, task, &revs, then).unwrap_or_default())
 }
 
 #[cfg(test)]

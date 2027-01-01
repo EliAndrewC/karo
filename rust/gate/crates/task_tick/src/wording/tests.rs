@@ -431,3 +431,24 @@ fn a_briefed_task_never_started_is_read_from_its_brief() {
     start(&root, &json!("2031-01-01T00:00:00Z"));
     assert_eq!(tick(), "");
 }
+
+// Would catch: a hand-in whose tree is documents alone passed as wording only, its build half's code unread (S3546).
+// Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
+#[test]
+fn a_build_half_s_code_is_read_at_the_closing_half_s_hand_in() {
+    let dir = held_repo("wording-build-half");
+    let root = root_of(&dir);
+    let d = root.join("specs/open/features/9001-x");
+    commit_at(&root, "scripts/b.rs", "fn other() {}\n");
+    let sha = git(&root, &["rev-parse", "HEAD"]);
+    let brief = json!({"event": "brief", "tree": "/b", "detail": "9001 T01", "kind": "build-half"});
+    let done = json!({"event": "done", "tree": "/b", "detail": "9001 T01", "commit": sha.trim(), "handed_in": true});
+    std::fs::write(
+        root.join(".git/builder-pool.log"),
+        format!("{brief}\n{done}\n"),
+    )
+    .unwrap();
+    let said = hand_in_refusal(&root, &d, "T01", Some(SECTION), &[]);
+    let held = said.contains("but scripts/b.rs changed in what runs");
+    assert!(held, "{said}");
+}

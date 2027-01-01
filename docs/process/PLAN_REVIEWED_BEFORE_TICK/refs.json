@@ -119,6 +119,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/checklist.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/checklist.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`"
     },
     {
@@ -200,6 +204,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/sections.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/small.rs",
@@ -324,6 +332,10 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/wording.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
     {
       "file": "rust/gate/crates/task_tick/src/wording/small.rs",
@@ -553,6 +565,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/tests/kind_blocks.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
+    "rust/gate/crates/task_tick/src/wording.rs",
     "rust/gate/crates/task_tick/src/wording/small.rs",
     "rust/gate/crates/task_tick/src/wording/small/tests.rs",
     "rust/gate/crates/task_tick/src/wording/tests.rs",
@@ -572,47 +585,11 @@
   "names": [
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": ".claude/agents/spec-fidelity.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": ".settings/switches.toml"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S18"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S940"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S951"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1114"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1138"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1162"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1227"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1517"
+      "name": "S1717"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -620,19 +597,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1839"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1877"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1899"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1902"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -640,63 +605,15 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1978"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2009"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2011"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2016"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2094"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2101"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2117"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2256"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2260"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2276"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2278"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2304"
+      "name": "S2302"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2311"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2323"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2513"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -716,11 +633,11 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S2633"
+      "name": "S3009"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S3009"
+      "name": "S3375"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -728,11 +645,11 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "461 T136"
+      "name": "S3546"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "461 T171"
+      "name": "461 T44"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -752,51 +669,11 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "477 T311"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "477 T621"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "483 T55"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "489 T89"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "489 T90"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "490 T45"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "503 T70"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "516 T28"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "519 T21"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "530 T17"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "533 T04"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "533 T11"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1319,6 +1196,178 @@
       "name": "528 T93"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": ".claude/agents/spec-fidelity.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S18"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S940"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S951"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S1114"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S1138"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S1162"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S1227"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S1517"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S1899"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S1902"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S1978"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2009"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2011"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2016"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2094"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2101"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2117"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2260"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2276"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2304"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2323"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2513"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "S2633"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "461 T136"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "461 T171"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "477 T311"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "477 T621"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "483 T55"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "489 T89"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "489 T90"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "490 T45"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "503 T70"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "516 T28"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "519 T21"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "530 T17"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "533 T04"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "533 T11"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/11.md",
+      "name": "533 T12"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": ".settings/switches.toml"
     },
@@ -1416,11 +1465,23 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S2302"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "S2572"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "S2589"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S3375"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S3546"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -4814,6 +4875,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/checklist.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/checklist.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
     },
     {
@@ -4911,6 +4976,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/sections/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/small.rs",
@@ -5082,6 +5151,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/tests/checklist.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/checklist.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
     },
     {
@@ -5153,6 +5226,10 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
+      "file": "rust/gate/crates/task_tick/src/wording.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
       "file": "rust/gate/crates/task_tick/src/wording/small.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
     },
@@ -5163,6 +5240,10 @@
     {
       "file": "rust/gate/crates/task_tick/src/wording/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/wording/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
     {
       "file": "rust/gate/crates/task_tick/src/wording/tests.rs",
