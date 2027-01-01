@@ -2079,7 +2079,13 @@
       },
       "should": 0.4,
       "should_sum": "a start of the gate 0.05, some 3,000 files read 0.2, five patterns over them 0.15 (GUESS)",
-      "takes": 0.8
+      "takes": 0.8,
+      "judged": {
+        "verdict": "adopt",
+        "by": "builder-step-check-2027-01-01T135850Z",
+        "on": "2027-01-01",
+        "key": "073b9c4f9c985e57"
+      }
     },
     {
       "step": "builder-checks: check rust-tooling",
