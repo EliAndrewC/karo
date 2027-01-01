@@ -64,6 +64,14 @@ blob=$(git -C "$C" hash-object "$C/rust/gate/src/tests.rs")
 case $(cat "$BIN.build.json") in *"\"rust/gate/src/tests.rs\": \"$blob\""*) got=named ;; *) got=$(cat "$BIN.build.json") ;; esac
 is "its id names the uncommitted test at its blob" named "$got"
 is "the binary is stamped past the test" "" "$(find "$C/rust" -newer "$BIN")"
+# EVERY KIND OF CHANGE GIT NAMES, IN ONE ID (535 T42): a file staged under a new name by that name, one gone as deleted, a name with a space or a quote
+# as it is. Catches the one ask of git read by the wrong field, and the blobs, asked together, given to each other's files
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
+git -C "$C" mv rust/gate/src/tests.rs rust/gate/src/moved_tests.rs; rm "$C/rust/guard/src/lib.rs"; edit "gate/src/a b_tests.rs"; edit 'gate/src/q"_tests.rs'; echo c >> "$C/rust/gate/src/a b_tests.rs"
+said x > /dev/null; at() { git -C "$C" hash-object "$C/rust/gate/src/$1"; }
+is "its id: renamed, gone, a space" "$(git -C "$C" rev-parse HEAD) $(at moved_tests.rs) deleted $(at 'a b_tests.rs')" \
+  "$(jq -r '[.commit, .dirty["rust/gate/src/moved_tests.rs"], .dirty["rust/guard/src/lib.rs"], .dirty["rust/gate/src/a b_tests.rs"]] | join(" ")' "$BIN.build.json")"
+git -C "$C" mv rust/gate/src/moved_tests.rs rust/gate/src/tests.rs; git -C "$C" checkout -q -- rust/guard; rm "$C/rust/gate/src/a b_tests.rs" "$C/rust/gate/src/q\"_tests.rs"
 git -C "$C" add -A; git -C "$C" commit -qm tests; edit gate/CLAUDE.md; git -C "$C" commit -qam guide
 is "a guide committed: no build" "ran x, 0 built" "$(said x)"
 is "its id names the new commit" "{\"commit\": \"$(git -C "$C" rev-parse HEAD)\", \"dirty\": {}}" "$(cat "$BIN.build.json")"
@@ -118,6 +126,12 @@ is "a word that built red, put back: built" "ran x, 1 built" "$(said x)"
 built; put rust/Cargo.toml '# why\na\n'; edit gate/src/main.rs; BREAK=1 gate x > /dev/null; touch -d '-1 hour' "$C/rust/gate/src/main.rs"
 mkdir -p "$C/.git"; (cd "$C" && find rust/gate/src/main.rs -printf '%T@ %C@ %p\n' | sed -E 's/([.][0-9]{9})0 /\1 /g') > "$C/.git/given-times"  # the case's own old time, no file put back
 is "a comment beside a source that built red: the record stands" "ran x, 0 built" "$(said x)"
+
+# A DIRECTORY CARGO LISTS IS LOOKED INTO, and a file by the shell itself (535 T42): catches a file under it that moved and is not seen
+told() ( . "$C/scripts/hooks/lib/build-slot.sh"; echo "$TMP/x: $C/rust/gate/src/main.rs $TMP/inc" > "$TMP/x.d"; build_slot_tell "$TMP/x.began" "$C" "" "$TMP/x"; echo "${BUILD_SLOT_TOLD:-$BUILD_SLOT_WHY}" )
+built; mkdir "$TMP/inc"; echo a > "$TMP/inc/f"; cp "$TMP/cargo" "$TMP/x"; sleep 0.03; : > "$TMP/x.began"
+is "a listed directory, nothing in it moved: nothing to build" none "$(told)"
+sleep 0.03; echo b > "$TMP/inc/f"; is "a file in it moved: owed" "newer: $TMP/inc/f" "$(told)"
 
 # 3. a list that cannot vouch for the binary: built
 built; rm "$C/rust/guard/shared/lib.rs"

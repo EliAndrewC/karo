@@ -465,27 +465,41 @@ cargo=${KARO_GATE_CARGO:-}
 # THE BUILD'S ID (feature 451 T197): HEAD and each uncommitted file the binary is built from at its blob ("deleted" where gone),
 # written beside it, so an answer it records says what judged it - this tree holds other builders' uncommitted code
 build_id() {
-  local sep p b n d in=()
+  local p n=0 d line said head= sep= in=() dirty=() live=() ids=()
   # git asked of a path outside the tree answers for none: a project's program is built on crates of the running build too
   for p in "${SOURCES[@]}" "${GUARD_SRC[@]}"; do case $p in "$TREE"/*) in+=("$p") ;; esac; done
-  {
-    printf '{"commit": "%s", "dirty": {' "$(git -C "$TREE" rev-parse HEAD 2>/dev/null)"; sep=
-    while IFS= read -r p; do
-      b=deleted; [ -e "$TREE/$p" ] && b=$(git -C "$TREE" hash-object -- "$TREE/$p")
-      p=${p//\\/\\\\}; printf '%s"%s": "%s"' "$sep" "${p//\"/\\\"}" "$b"; sep=', '
-    done < <(git -C "$TREE" -c core.quotePath=false status --porcelain=v1 -uall -- "${in[@]}" "$TREE/rust/Cargo.toml" \
-      "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" 2>/dev/null | cut -c4- | sed 's/.* -> //')
-    printf '}}'
-  } > "$BIN.build.json"
+  # ONE ASK OF GIT FOR HEAD AND THE FILES, one for all their blobs, and the rest in this shell: a build's start ran ten programs here (535 T42)
+  # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+  while IFS= read -r line; do
+    case $line in
+      '# branch.oid '*) head=${line##* }; [ "$head" != '(initial)' ] || head=; continue ;;
+      '1 '*) IFS=' ' read -r _ _ _ _ _ _ _ _ p <<< "$line" ;;
+      '2 '*) IFS=' ' read -r _ _ _ _ _ _ _ _ _ p <<< "$line"; p=${p%%$'\t'*} ;;
+      'u '*) IFS=' ' read -r _ _ _ _ _ _ _ _ _ _ p <<< "$line" ;;
+      '? '*) p=${line#'? '} ;;
+      *) continue ;;
+    esac
+    dirty+=("$p"); [ ! -f "$TREE/$p" ] || live+=("$TREE/$p")
+  done < <(git -C "$TREE" -c core.quotePath=false status --porcelain=v2 --branch --no-ahead-behind -uall -- "${in[@]}" "$TREE/rust/Cargo.toml" \
+    "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" 2>/dev/null)
+  [ "${#live[@]}" -eq 0 ] || mapfile -t ids < <(printf '%s\n' "${live[@]}" | git -C "$TREE" hash-object --stdin-paths)
+  # one gone since git named it ended that answer early: each is asked alone
+  [ "${#ids[@]}" -eq "${#live[@]}" ] || { ids=(); for p in "${live[@]}"; do ids+=("$(git -C "$TREE" hash-object -- "$p")"); done; }
+  said="{\"commit\": \"$head\", \"dirty\": {"
+  for p in "${dirty[@]}"; do
+    d=deleted; [ "$TREE/$p" != "${live[n]:-}" ] || { d=${ids[n]}; n=$((n + 1)); }
+    p=${p//\\/\\\\}; said+="$sep\"${p//\"/\\\"}\": \"$d\""; sep=', '
+  done
+  printf '%s}}' "$said" > "$BIN.build.json"
   # AN ID TOO LONG FOR THE ENVIRONMENT (477 T580): Linux holds one variable to 128 KiB, and `KARO_GATE_BUILD` past it fails every
   # run's exec ("Argument list too long"; the comment-form sweep's 2,905 uncommitted files wrote 252,149 bytes). Past 100,000 bytes
   # the files are named as one entry, their count and the full id's digest - a path no commit holds, so an answer this build
   # records is always read as mixed and owed again at a landing, never trusted (`KARO_GATE_BUILD_CAP`, the bytes, a suite's alone)
+  local LC_ALL=C  # a length in bytes
   # PROCESS: GUESS
-  if [ "$(wc -c < "$BIN.build.json")" -gt "${KARO_GATE_BUILD_CAP:-100000}" ]; then
-    n=$(( $(grep -o '": "' "$BIN.build.json" | wc -l) - 1 )); d=$(git hash-object -- "$BIN.build.json")
-    printf '{"commit": "%s", "dirty": {"(%s uncommitted files, too many to name)": "%s"}}' \
-      "$(git -C "$TREE" rev-parse HEAD 2>/dev/null)" "$n" "$d" > "$BIN.build.json"
+  if [ $((${#said} + 2)) -gt "${KARO_GATE_BUILD_CAP:-100000}" ]; then
+    d=$(git hash-object -- "$BIN.build.json")
+    printf '{"commit": "%s", "dirty": {"(%s uncommitted files, too many to name)": "%s"}}' "$head" "${#dirty[@]}" "$d" > "$BIN.build.json"
   fi
 }
 # every source the binary builds from: the guard crate's too, which most build on - before T93 a guard edit left `karo-gate` stale
@@ -512,7 +526,7 @@ stale() {
   [ -x "$BIN" ] || return 0
   look; [ $? -eq 0 ] || return 1
   [ -r "$BIN.d" ] && read -r line < "$BIN.d" && [[ " ${line#*: }" == *" $TREE/"* ]] || return 0
-  . "$HERE/../hooks/lib/build-slot.sh"
+  declare -F build_slot_take > /dev/null || . "$HERE/../hooks/lib/build-slot.sh"
   # a hundredth of a second early, as a build's start is stamped: a file written from here on reads newer
   us=$((${EPOCHREALTIME/[.,]/} - 10000))
   HOME=$real build_slot_tell "$BIN.began" "$TREE" "" "$BIN"
@@ -545,7 +559,7 @@ RUN=$BIN
 # run_it <word>...: RUN, the build chosen, run - or, for a print-fresh call, named
 run_it() {
   KARO_GATE_BUILD=
-  [ -r "$RUN.build.json" ] && KARO_GATE_BUILD=$(cat "$RUN.build.json")
+  [ -r "$RUN.build.json" ] && KARO_GATE_BUILD=$(< "$RUN.build.json")
   export KARO_GATE_BUILD  # empty for a binary built before T197: it records no build
   # GUARD_EDIT_OK: feature 449 T205 - KARO_GATE_PRINT_FRESH=1: the binary, built above when stale, printed where it is now fresh
   # (exit 1 where it is not: a failed build, or STALE_OK's stale binary), for `make hooks-test` to export as KARO_GATE_FRESH
@@ -810,17 +824,17 @@ elif stale; then
   # `workspace_only` moves it out of RUSTFLAGS), so clearing RUSTFLAGS alone keeps it (a toy workspace under that wrapper, 2026-11-25):
   # the build clears every variable `cargo llvm-cov show-env` sets and every flag or wrapper channel cargo reads, and the tool's own
   # flags come from `.cargo/config.toml`, as outside a cover run.
-  plain=(-u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS -u RUSTC_WORKSPACE_WRAPPER
-    -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR)
+  plain=(RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_BUILD_RUSTFLAGS RUSTDOCFLAGS CARGO_ENCODED_RUSTDOCFLAGS RUSTC_WORKSPACE_WRAPPER
+    RUSTC_WRAPPER LLVM_PROFILE_FILE CARGO_LLVM_COV CARGO_LLVM_COV_SHOW_ENV CARGO_LLVM_COV_TARGET_DIR CARGO_LLVM_COV_BUILD_DIR)
   # A BUILDER'S BUILD WRITES THE TESTS' LIBRARIES (S134), so it goes through their wrapper (`rustc/shared.rs`): one that held this tree's path
   # would be another library than every other tree's, and each crate built on it would be compiled again; and it reads the cache as they do (S1947, `shared_cache_on` below)
   SHARED_CACHE=()
   # cargo is asked why it compiles each crate, and its log goes from its words to the file of its messages (`cargo_log_apart`, S1750)
-  build() { local rc; ( cd "$TREE" && env "${plain[@]}" "${SHARED_CACHE[@]}" CARGO_LOG="$CARGO_WHY" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" "$cargo" build --profile "$PROFILE" --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err" >> "$json"; rc=$?; cargo_log_apart "$err" "$json"; return "$rc"; }
+  build() { local rc; ( cd "$TREE" && unset "${plain[@]}" && export "${SHARED_CACHE[@]}" CARGO_LOG="$CARGO_WHY" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" && exec "$cargo" build --profile "$PROFILE" --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err" >> "$json"; rc=$?; cargo_log_apart "$err" "$json"; return "$rc"; }
   # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `../hooks/lib/build-slot.sh`): the build holds a wide slot, as
   # a check's build does (its census peak 2.54 GiB, past the small lane's class), and is booked as `tool-build` - a test's stand-in cargo (`build_slot_cargo`) takes the machine's slots
   # and writes a line only where it names its own (`KARO_BUILD_SLOT_DIR`, `KARO_TOOL_PHASE_GATE`)
-  . "$HERE/../hooks/lib/build-slot.sh"
+  declare -F build_slot_take > /dev/null || . "$HERE/../hooks/lib/build-slot.sh"
   build_slot_cargo "$cargo"
   take_slot() {
     # the coordinator's own build waits AHEAD of every other taker (477 T358, `build_slot_ahead_of`): the GM's message waits on its call
@@ -850,7 +864,7 @@ elif stale; then
   # PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
   [ -z "$CHEAP" ] || shared_cache_on "$TREE" "$TARGET" "$real"
   [ "${#SHARED_CACHE[@]}" -gt 0 ] || [ -z "${BUILD_SLOT_WAY:-}" ] || SHARED_CACHE=(RUSTC_WRAPPER="$BUILD_SLOT_WAY")
-  err=$(mktemp) json=$(mktemp); build; rc=$?
+  err=$BIN.began.new.$$.err json=$BIN.began.new.$$.json; : > "$json"; build; rc=$?
   # A STALE INCREMENTAL UNIT (feature 451 T142): the tool profile is incremental release (T95), and rustc 1.87 can reuse one codegen unit's
   # post-ThinLTO object while the unit that defines a symbol it imports is rebuilt under a new `.llvm.<hash>` name: the crate's rlib then
   # holds an undefined hidden symbol no member defines, its fingerprint is fresh, and every incremental link fails on it until a source
@@ -893,13 +907,13 @@ elif stale; then
   # (a build of a tool its task did not change says so there, with its builder's reason: `make tool-builds` and the watchdog read it)
   why=${TOOLS_BESIDE_WHY:-}
   ! declare -F tools_spare_build > /dev/null || [ -z "${TOOLS_CLONE:-}" ] || ! tools_spare_build "$TREE" "$SHARED" "$GATE_AREA" "$@" || why=$(tools_unchanged_why "${why:-no kept build}")
-  BUILD_SLOT_KEPT_WHY=$why BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"; rm -f "$json"
-  cat "$err" >&2
+  BUILD_SLOT_KEPT_WHY=$why BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"
+  [ ! -s "$err" ] || cat "$err" >&2
   if [ "$rc" -ne 0 ]; then
     # cargo's `  --> guard/src/x.rs:36:18`: relative to the workspace, rust/; an absolute path (a registry crate's) is kept as it is
     files=$(sed -n 's/^ *--> \([^:]*\):[0-9].*/\1/p' "$err" | awk '!seen[$0]++ { print (substr($0, 1, 1) == "/" ? $0 : "rust/" $0) }' | paste -sd, - | sed 's/,/, /g')
     tool_store_fail "cargo exit $rc${files:+: ${files%%, *}}"  # the first file cargo named, for the store's log (499 T29)
-    rm -f "$err"
+    rm -f "$err" "$json"
     if [ -n "$files" ]; then
       case $files in *", "*) verb="do not compile" them=them ;; *) verb="does not compile" them=it ;; esac
       echo "karo-gate: $files $verb, so ${BIN##*/} is not built and no command runs on the one built before $them (a verdict must come from the code it judges)" >&2
@@ -909,7 +923,7 @@ elif stale; then
     fi
     exit 1
   fi
-  rm -f "$err"
+  rm -f "$err" "$json"
   # whole or not at all, and never cargo's own file: the stamp below moves this one's time
   if [ -n "$CHEAP" ]; then
     built=$TARGET/debug/${BIN##*/}

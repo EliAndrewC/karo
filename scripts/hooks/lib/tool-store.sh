@@ -53,9 +53,9 @@ tool_store_list() {
   local d others=(); for d in "${TOOLS_PATHS[@]}"; do [ "${d#"$tree"/}" != "$d" ] || { others=("${d%%/rust/*}/rust/Cargo.toml"); break; }; done
   STORE_LIST=$(cd "$tree" 2>/dev/null && find "${TOOLS_PATHS[@]#"$tree"/}" "${TOOLS_OUTSIDE[@]#"$tree"/}" rust/Cargo.toml rust/Cargo.lock .cargo/config.toml rust-toolchain \
     rust-toolchain.toml "${others[@]}" \( -type d \( -name tests -o -name guide \) -prune \) -o -type f ! -name tests.rs ! -name '*_tests.rs' ! -name '*.md' -print 2>/dev/null \
-    | LC_ALL=C sort -u)
+    | LC_ALL=C sort --parallel=1 -u)
   [ -n "$STORE_LIST" ] || return 1
-  d=$(tool_store_named "$tree") && [ -z "$d" ] || STORE_LIST=$(printf '%s\n' "$STORE_LIST" "$d" | LC_ALL=C sort -u)
+  d=$(tool_store_named "$tree") && [ -z "$d" ] || STORE_LIST=$(printf '%s\n' "$STORE_LIST" "$d" | LC_ALL=C sort --parallel=1 -u)
 }
 
 # tool_store_named <tree>: the files of STORE_LIST's crates that bear a test's name, `*_tests.rs`, but that a program's module names with no
@@ -64,6 +64,7 @@ tool_store_list() {
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 # A grep picks the few files that name such a module, and awk reads those alone: awk over every line of 2,300 files was 0.9 processor
 # seconds of each key, and a build asks its key twice (535 T43)
+# `sort` is held to one thread: uutils' starts one a core for a few hundred names, half of what it takes (535 T42)
 tool_store_named() {
   ( cd "$1" && grep '\.rs$' <<< "$STORE_LIST" | { xargs -r -d '\n' grep -lE 'mod [a-z0-9_]+_tests;' || true; } | xargs -r -d '\n' awk '
       FNR == 1 { gate = "" }
@@ -163,7 +164,7 @@ tool_store_log() {
   why=${why//[$'\t\n']/ }  # one field: a tab or a line break in a launcher's reason would split the line
   # PROCESS: GUESS - the log's size, about a week of asks
   [ "$(stat -c %s "$f" 2>/dev/null || echo 0)" -lt 1048576 ] || mv -f "$f" "$f.1"
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$STORE_TREE" "$1" "${STORE_KEYS[$1]}" "$2" "${KARO_MAKE_GOAL:--}" \
+  TZ=UTC0 printf '%(%FT%TZ)T\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' -1 "$STORE_TREE" "$1" "${STORE_KEYS[$1]}" "$2" "${KARO_MAKE_GOAL:--}" \
     "$(tool_store_task "$STORE_TREE")" "${why:--}" >> "$f"
 } 2>/dev/null
 
@@ -272,13 +273,13 @@ tool_store_turn() {
 # tool_store_put <binary>: this call's green build of <binary> kept, where its sources are the key's own, and its lock let go; done either way
 tool_store_put() {
   local b=$1 bin=$STORE_OUT/$1 new
-  STORE_DONE[$b]=1; rm -f "$bin.served"
+  STORE_DONE[$b]=1; [ ! -e "$bin.served" ] || rm -f "$bin.served"
   [ -n "$STORE_ON" ] || return 0
   tool_store_at "$b"; new=$STORE/new.$b.$$
   tool_store_why "$b"
-  if [ -z "$STORE_WHY" ] && { rm -rf "$new" && mkdir "$new" && cp "$bin" "$new/$b" && cp "$bin.d" "$new/$b.d" \
+  if [ -z "$STORE_WHY" ] && { { [ ! -e "$new" ] || rm -rf "$new"; } && mkdir "$new" && cp "$bin" "$new/$b" && cp "$bin.d" "$new/$b.d" \
       && printf '%s\n' "$STORE_TREE" > "$new/tree" && stat -c %s "$bin" > "$new/size"; } 2>/dev/null \
-    && { rm -rf "$STORE_AT"; mv -T "$new" "$STORE_AT"; } 2>/dev/null; then
+    && { [ ! -e "$STORE_AT" ] || rm -rf "$STORE_AT"; mv -T "$new" "$STORE_AT"; } 2>/dev/null; then
     tool_store_log "$b" built; tool_store_prune "$b"
   else
     rm -rf "$new"; tool_store_log "$b" unkept "${STORE_WHY:-copy}"
@@ -288,20 +289,32 @@ tool_store_put() {
 
 # tool_store_why <binary>: STORE_WHY, the first reason this call's build of <binary> may not be kept, empty where it may: cargo's list of
 # its sources unread or naming none of the tree (`no-list`), a source there the key lacks (`unkeyed <file>`), a keyed file written since
-# the look (`moved <file>`), or the key read again unequal (`key`); `tool_store_put` says `copy` where the store would not take it
+# the look (`moved <file>`), or the key unequal where it is read again (`key`); `tool_store_put` says `copy` where the store would not take it
 tool_store_why() {
   local b=$1 bin=$STORE_OUT/$1 line listed f
   STORE_WHY=no-list
   { read -r line < "$bin.d"; } 2>/dev/null && [[ $line != *\\* ]] \
-    && listed=$(tr ' ' '\n' <<< "${line#*: }" | xargs -d '\n' realpath -ms | sed -n -e "s|^$STORE_TREE/||p" -e "\|^$TOOLS/running/source/|p" | LC_ALL=C sort -u) \
+    && listed=$(tr ' ' '\n' <<< "${line#*: }" | xargs -d '\n' realpath -ms | sed -n -e "s|^$STORE_TREE/||p" -e "\|^$TOOLS/running/source/|p" | LC_ALL=C sort --parallel=1 -u) \
     && [ -n "$listed" ] || return 0
-  f=$(LC_ALL=C comm -23 <(printf '%s\n' "$listed") <(printf '%s\n' "${STORE_LISTS[$b]}") | head -n 1)
+  f=$(LC_ALL=C comm -23 <(printf '%s\n' "$listed") <(printf '%s\n' "${STORE_LISTS[$b]}")); f=${f%%$'\n'*}
   STORE_WHY="unkeyed $f"; [ -z "$f" ] || return 0
   f=$(tool_store_newer "$b")
   STORE_WHY="moved $f"; [ -z "$f" ] || return 0
   STORE_WHY=key
+  ! tool_store_unmoved || { STORE_WHY=; return 0; }
   tool_store_hash "$STORE_TREE" "$b" && [ "$STORE_HASH" = "${STORE_KEYS[$b]}" ] || return 0
   STORE_WHY=
+}
+
+# tool_store_unmoved: true where nothing that the key reads beside the keyed files was written since the look: the toolchain's files and cargo's
+# configuration in the account's home, the table of programs, and the folders in which one of them, or a `rust-toolchain`, would appear or go. With the keyed
+# files unmoved too the key is what it was, so a build's second reading of it, some twenty programs over every source, is left out (535 T42)
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+tool_store_unmoved() {
+  local rustup=${RUSTUP_HOME:-$TOOLS_REAL/.rustup} cargo=${CARGO_HOME:-$TOOLS_REAL/.cargo} at=() f
+  for f in "$rustup" "$rustup"/{settings.toml,update-hashes} "$rustup"/update-hashes/* "$cargo" "$cargo"/config{,.toml} "$STORE_TREE" "$STORE_TREE"/rust-toolchain{,.toml} \
+    "$STORE_TREE"/.settings/project{,/names.toml}; do [ ! -e "$f" ] || at+=("$f"); done
+  f=$(find "${at[@]}" -maxdepth 0 -cnewer "$STORE_LOOK" -print -quit 2>/dev/null) && [ -z "$f" ]
 }
 
 # tool_store_newer <binary>: the first keyed file written since the look, if any: the key was read before the compile, and a file edited
@@ -357,7 +370,7 @@ tool_store_prune() {
   while read -r at d; do
     n=$((n + 1))
     [ "$n" -le "$keep" ] || { [ "$n" -le "$most" ] && [ "$at" -ge "$old" ]; } || rm -rf "$d"
-  done < <(stat -c '%Y %n' "$STORE/$1".*/ 2>/dev/null | sort -rn)
+  done < <(stat -c '%Y %n' "$STORE/$1".*/ 2>/dev/null | sort --parallel=1 -rn)
   find "$STORE" -maxdepth 1 -name "$1.*.lock" -mtime +0 -delete 2>/dev/null
   return 0
 }

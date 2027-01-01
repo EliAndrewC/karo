@@ -217,6 +217,14 @@ is "written just after it: moved" 10 "$(looks after)"
 # takes no copy; and a kept build whose copy out fails, said `unserved` where the store used to go off without a word
 again; MID="echo 1.89 > '$H/.rustup/settings.toml'" run "$A" x > /dev/null; echo 1.87 > "$H/.rustup/settings.toml"
 is "the key moved mid-build: not kept, said" "unkept key" "$(why)"
+# THE KEY IS READ AGAIN ONLY WHERE SOMETHING IT READS BESIDE THE SOURCES MOVED (535 T42). Catches a toolchain, cargo's configuration, a table of programs
+# or a rust-toolchain file, edited, new or gone while it compiled, that a build is kept over
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
+unmoved() ( TOOLS_REAL=$H STORE_TREE=$A STORE_LOOK=$TMP/look; unset CARGO_HOME RUSTUP_HOME; . "$A/scripts/hooks/lib/tool-store.sh"
+  : > "$STORE_LOOK"; sleep 0.03; [ -z "$1" ] || eval "$1"; tool_store_unmoved && echo unmoved || echo moved )
+is "nothing written: the key stands" unmoved "$(unmoved "")"; mkdir -p "$H/.cargo"
+for w in 'echo 1.87 > "$H/.rustup/settings.toml"' 'echo h > "$H/.rustup/update-hashes/x"' ': > "$H/.cargo/config.toml"' 'rm "$H/.cargo/config.toml"' ': > "$A/rust-toolchain"' 'rm "$A/rust-toolchain"' \
+  'cp "$A/.settings/project/names.toml" "$TMP/n"; cat "$TMP/n" > "$A/.settings/project/names.toml"'; do is "$w: read again" moved "$(unmoved "$w")"; done
 again; ALSO='a\ b' run "$A" x > /dev/null; is "a source list with an escape: not kept, said" "unkept no-list" "$(why)"
 # (the store's place for the key held by a directory no remove empties: the build is not put there)
 again; run "$A" x > /dev/null; k=$(ls -d "$TMP"/tools/store/karo-gate.*/); rm "$k/karo-gate"; mkdir -p "$k/x/y"; chmod a-w "$k/x"; rm -rf "$TMP/t-a"

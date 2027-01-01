@@ -87,3 +87,13 @@
   `SUITE=<guard>.<k>` form exists.
 - **Measurements**: `measurements/2027-01-01/s3300-shards/results.md`.
 - **Reopens**: a shard red only beside its suite's other shards.
+
+## A start of the gate's launcher that builds runs half the programs, and the launcher's rate is a reading (2027-01-01, 535 T42, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T32 and 535 T43, not enough because a case was left: 535 T32 traced a start that runs a kept build, and no one had listed what a start that builds runs. **The cause**: some fifty small programs round one build, each at 4 to 25 ms, where the shell knows the answer or one program answers for all.
+- **Taken**: `build_id` asks git twice where it ran ten programs; `sources_moved` tells an ordinary edit by the two times its walk prints; `build_slot_tell` compares the listed sources itself; the store reads its key again only where `tool_store_unmoved` finds something it reads beside the sources written. 46 programs are 24, and 104 are 63 where the build is stored too. Every launcher that builds by these libraries has the gain, the guard's with them.
+  `launcher` in `tests/hooks/expected-rates.tsv` is 0.059, read with the other rates, for a GUESS of 0.05.
+- **Rejected**: the launcher's rate from a start in a fixture, 0.025: its program is a stand-in. A rate of its own for a start that builds, here: which cases need one is for the blind readers of `expected-suites.sh ask` to say.
+- **Rejected**: the shell's comments or its reading of the launcher cut: without its comments it is read in 22 ms for 24.
+- **Measurements**: `measurements/2027-01-01/535-t42-start-that-builds/results.md`.
+- **Reopens**: a stored build is served that another toolchain or table of programs made, or a file put back is run unbuilt; or the middle green runs of `karo-gate.8`, `karo-gate.13`, `project-tools` and `review-gate` add up to more than 250 s (a GUESS; 269 before).

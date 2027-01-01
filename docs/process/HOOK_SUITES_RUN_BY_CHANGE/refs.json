@@ -98,6 +98,10 @@
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "scripts/gates/karo-gate.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/gates/project-suites.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
@@ -116,6 +120,10 @@
     {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "scripts/hooks/lib/engines.sh",
@@ -139,6 +147,10 @@
     },
     {
       "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-store.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
@@ -268,6 +280,7 @@
     "scripts/gates/project-suites.sh",
     "scripts/gates/review-gate.sh",
     "scripts/gates/static-run.sh",
+    "scripts/hooks/lib/build-slot.sh",
     "scripts/hooks/lib/engines.sh",
     "scripts/hooks/lib/gate-ask.sh",
     "scripts/hooks/lib/tool-refresh.sh",
@@ -346,6 +359,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "tests/hooks/expected-rates.tsv"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -1234,6 +1251,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T40"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T42"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -3848,6 +3869,14 @@
       "name": "535 T39"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t42-start-that-builds/look.py",
+      "name": "535 T42"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t42-start-that-builds/results.md",
+      "name": "535 T42"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t43-named/look.py",
       "name": "535 T43"
     },
@@ -4368,6 +4397,10 @@
     {
       "file": "scripts/gates/static-run.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "scripts/hooks/lib/engines.sh",

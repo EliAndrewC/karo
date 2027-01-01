@@ -73,7 +73,7 @@ build_slot_cargo() {
 # is newer and says something else than it did at that start (S161: cargo compiles nothing for a comment written in one).
 # BUILD_SLOT_WHY says which where it is empty (497 T46), for the build's Phase line (`build_slot_phase`)
 build_slot_tell() {
-  local stamp=$1 tree=$2 own=$3 bin line words files=() newer moved said f; shift 3
+  local stamp=$1 tree=$2 own=$3 bin line words files=() dirs=() newer= moved said f; shift 3
   BUILD_SLOT_TOLD= BUILD_SLOT_WHY="no record of a green build"
   [ -e "$stamp" ] || return 0
   BUILD_SLOT_WHY="no list of its sources that can be read"
@@ -85,7 +85,13 @@ build_slot_tell() {
   done
   [ "${#files[@]}" -gt 0 ] || return 0
   BUILD_SLOT_WHY="a listed source is gone"
-  newer=$(find "${files[@]}" -newer "$stamp" -print 2>/dev/null) || return 0
+  # by this shell, which starts no program for it (535 T42); a directory on the list, by what it holds
+  # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+  for f in "${files[@]}"; do
+    [ -e "$f" ] || return 0
+    if [ -d "$f" ]; then dirs+=("$f"); elif [ "$f" -nt "$stamp" ]; then newer+=${newer:+$'\n'}$f; fi
+  done
+  if [ "${#dirs[@]}" -gt 0 ]; then f=$(find "${dirs[@]}" -newer "$stamp" -print 2>/dev/null) || return 0; newer+=${newer:+${f:+$'\n'}}$f; fi
   for f in "$tree/rust/Cargo.lock" "${RUSTUP_HOME:-$HOME/.rustup}"/{settings.toml,update-hashes}; do
     [ "$f" -nt "$stamp" ] && { BUILD_SLOT_WHY="newer: ${f#"$tree/"}"; return 0; }
   done
@@ -107,8 +113,7 @@ build_slot_tell() {
 # _build_slot_manifests <tree> [find's test...]: cargo's configuration and every manifest of <tree> that passes the test, a line each
 _build_slot_manifests() {
   local tree=$1; shift
-  find "$tree/.cargo/config.toml" "$@" -print 2>/dev/null
-  find "$tree/rust" -name Cargo.toml "$@" -print 2>/dev/null
+  find "$tree/.cargo/config.toml" "$tree/rust" \( -path "$tree/.cargo/config.toml" -o -name Cargo.toml \) "$@" -print 2>/dev/null
 }
 
 # _build_slot_said <tree> <file>...: a line for each manifest or configuration - its path under <tree>, a tab and what it says to cargo:
@@ -162,10 +167,11 @@ build_slot_said() {
 # (each build of the tree under a name of its own, S1319: with one name the first to end kept the start of one begun after it, and an edit
 # made between the two read as built)
 build_slot_began() {
-  local us=$((${EPOCHREALTIME/[.,]/} - 10000))
-  mkdir -p "${1%/*}" 2>/dev/null && : > "$1.new.$BASHPID" 2>/dev/null && touch -d "@$((us / 1000000)).$(printf %06d $((us % 1000000)))" "$1.new.$BASHPID"
+  local us=$((${EPOCHREALTIME/[.,]/} - 10000)) now= was=
+  { [ -d "${1%/*}" ] || mkdir -p "${1%/*}" 2>/dev/null; } && : > "$1.new.$BASHPID" 2>/dev/null && touch -d "@$((us / 1000000)).$(printf %06d $((us % 1000000)))" "$1.new.$BASHPID"
   build_slot_said "$1.new.$BASHPID" "$2"
-  cmp -s "$1.new.$BASHPID.said" "$1.said" || rm -f "$1.said"
+  { IFS= read -rd '' now < "$1.new.$BASHPID.said"; IFS= read -rd '' was < "$1.said"; } 2>/dev/null
+  { [ -e "$1.new.$BASHPID.said" ] && [ "$now" = "$was" ]; } || [ ! -e "$1.said" ] || rm -f "$1.said"
   return 0
 }
 build_slot_ended() {

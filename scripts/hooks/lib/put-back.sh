@@ -22,7 +22,7 @@
 # `<stamp>.looked` is the time of the last look, written by one that met a change, the first after a build, and one that finds no build.
 # Its first line is `|<inode> <path>|...`, the directories above the paths; each line after it `<inode> <path>`
 sources_moved() {
-  local tree=$1 stamp=$2 since=$2 us rc line p known= above='|' newer= files=() old=() met=() up=() at=() paths=("${@:3}")
+  local tree=$1 stamp=$2 since=$2 us rc line p kind set moved told= known= above='|' newer= files=() old=() met=() up=() at=() paths=("${@:3}")
   # a hundredth of a second early, as a build's start is stamped: a file changed from here on is looked at again
   us=$((${EPOCHREALTIME/[.,]/} - 10000)); us=$((us / 1000000)).$(printf %06d $((us % 1000000)))
   _above
@@ -33,13 +33,19 @@ sources_moved() {
   [ ! "$stamp.looked" -nt "$stamp" ] || since=$stamp.looked
   [ ! -s "$stamp.looked" ] || read -r known < "$stamp.looked"
   line=$(find "${up[@]}" "${paths[@]}" \( "${at[@]}" -false \) -printf '|%i %p\n' -prune -o \
-    \( -newer "$stamp" -printf '.\n' -o -true \) \( -type f -o -type d \) -cnewer "$since" -print 2>/dev/null); rc=$?
+    \( -newer "$stamp" -printf '.\n' -o -true \) \( -type f -o -type d \) -cnewer "$since" -printf '%y %T@ %C@ %p\n' 2>/dev/null); rc=$?
   # one mark says it, and a tree newer than its build prints one a path: 6,081 of them read here cost 95 to 136 ms a call (S1933)
-  case $'\n'$line$'\n' in *$'\n.\n'*) newer=1 line=$(grep -vxF . <<< "$line") ;; esac
+  case $'\n'$line$'\n' in *$'\n.\n'*) newer=1; [ "${#line}" -lt 20000 ] || line=$(grep -vxF . <<< "$line") ;; esac
   while IFS= read -r line; do
-    case $line in '') ;; '|'*) above+=${line#?}'|' ;; *) files+=("$line") ;; esac
+    case $line in
+      ''|.) ;;
+      '|'*) above+=${line#?}'|' ;;
+      # a file whose own time is that of its last change, to the second, was not put back: no program is asked of it (535 T42)
+      *) IFS=' ' read -r kind set moved p <<< "$line"; told=1
+        [ "$kind" = f ] && [ "${set%%.*}" -ge "${moved%%.*}" ] || files+=("$p") ;;
+    esac
   done <<< "$line"
-  [ -n "$newer" ] || [ "${#files[@]}" -gt 0 ] || [ "$rc" -eq 0 ] || return 2
+  [ -n "$newer$told" ] || [ "$rc" -eq 0 ] || return 2
   # one above the paths is moved in only where the last look met another there
   [ "$above" = "$known" ] || for p in "${up[@]}"; do [[ $known != *" $p|"* ]] || files+=("$p"); done
   if [ "${#files[@]}" -gt 0 ]; then
