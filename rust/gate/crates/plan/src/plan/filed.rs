@@ -14,11 +14,27 @@ use super::template::without_stub;
 
 // Whether nobody has worked on `task`'s plan section in the feature directory `d`: `plan`, the open plan's text, holds its unfilled stub
 // alone or no section of it, or nothing written but its details over that stub ([`unwritten`]), or its own file still says what its
-// filing wrote ([`unchanged`]).
+// filing wrote ([`unchanged`]). A note filed on the task (a case seen again, `- **Note...` under its heading) is what was asked and no
+// work on the section, so the stub is asked for without it ([`without_notes`], S3697).
 // PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands
 #[must_use]
 pub fn unworked(d: &Path, plan: &str, task: &str) -> bool {
-    without_stub(plan, task).is_ok() || unwritten(plan).contains(task) || unchanged(d, task)
+    let bare = without_notes(plan);
+    without_stub(&bare, task).is_ok() || unwritten(&bare).contains(task) || unchanged(d, task)
+}
+
+// `plan` without each filed note: a top-level bullet opening `- **Note`, its indented lines and the blank lines after it.
+fn without_notes(plan: &str) -> String {
+    let mut in_note = false;
+    let mut kept = String::with_capacity(plan.len());
+    for line in plan.split_inclusive('\n') {
+        in_note = line.starts_with("- **Note")
+            || (in_note && (line.starts_with(' ') || line.trim().is_empty()));
+        if !in_note {
+            kept.push_str(line);
+        }
+    }
+    kept
 }
 
 // Whether the text of `task`'s open file in the feature directory `d` is that of the commit that filed it,

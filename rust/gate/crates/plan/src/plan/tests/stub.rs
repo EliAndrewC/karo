@@ -243,3 +243,19 @@ fn a_stub_with_the_older_column_is_still_a_stub() {
 }
 
 mod filed;
+
+// A filed note on an unfilled stub is what was asked, no work on the section (S3697): a withdrawal and a tick read it as nobody's. A
+// section somebody wrote stays filled, its note or not.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.built_here_stands.
+#[test]
+fn a_filed_note_leaves_a_stub_unworked() {
+    let [_, plain, ..] = stubs("T07");
+    let note = "- **Note, a second case** (method: the log read): said again.\n  It went on.\n\n";
+    let noted = plain.replacen("- **Approach**", &format!("{note}- **Approach**"), 1);
+    assert_ne!(noted, plain);
+    let nowhere = Path::new("/nonexistent");
+    let unworked = |plan: &str| super::super::filed::unworked(nowhere, plan, "T07");
+    assert!(unworked(&format!("{REAL}{noted}")));
+    let written = format!("{REAL}### T07 (the gate)\n\n{note}- **Approach**: a wider gate.\n");
+    assert!(!unworked(&written));
+}

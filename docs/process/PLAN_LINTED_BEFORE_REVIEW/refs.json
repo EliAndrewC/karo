@@ -291,6 +291,7 @@
     "rust/gate/crates/plan/src/plan/small/tests.rs",
     "rust/gate/crates/plan/src/plan/template.rs",
     "rust/gate/crates/plan/src/plan/tests/decide.rs",
+    "rust/gate/crates/plan/src/plan/tests/stub.rs",
     "rust/gate/crates/task_add/src/task_add.rs",
     "rust/gate/crates/task_add/src/task_add/tests.rs",
     "rust/gate/crates/task_add/src/task_withdraw/tests.rs"
@@ -338,6 +339,10 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S2137"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "S2281"
     },
     {
@@ -358,7 +363,15 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S3432"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "S3566"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S3697"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
@@ -571,6 +584,14 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
       "name": "S2002"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "S2137"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "S3697"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
@@ -1053,6 +1074,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/tests/decide.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.task_line_held"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/stub.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.built_here_stands"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add.rs",

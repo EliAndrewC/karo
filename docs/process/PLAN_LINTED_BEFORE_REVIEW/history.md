@@ -185,3 +185,11 @@
 - **Rejected**: comparing the section alone with the filing commit: a task filed with no stub has no boundary between finding and section.
 - **Measurements**: `measurements/2027-01-01/538-t37-edited-filings/results.md`.
 - **Reopens**: a task somebody worked on by writing under its details alone, its stub left, withdrawn unread.
+
+## A filed note over an unfilled stub is nobody's work (2027-01-01, S3697, `built_here_stands`)
+
+- **Weighed**: a further attempt after 538 T37, not enough because a case was left: a `- **Note` bullet written under the stub's heading
+  broke the byte-for-byte match, and S2137, built by S3432, could not be closed. **The cause**: filed text is told from work by its shape.
+- **Taken**: `filed::unworked` asks for the stub with each such note left aside.
+- **Rejected**: the note passed by `stub_block`: the drop of a stub beside a filled block would then lose the note.
+- **Reopens**: a task somebody worked on by writing only such bullets, closed unread.

@@ -26,7 +26,7 @@ A plan section reaches its review only once what a script can find in it has bee
 - `deferral_open`: a deferral naming a task no longer open;
 - `measurement_is_perf`: "Performance work?" answered no of a measurement;
 - `built_here_stands`: a `Built here:` line no tick could act on, or one naming a task another builder's tree holds
-  or whose section somebody has worked on: a template left unfilled, whatever the task's details above it say, or the text its filing wrote in its own file, is nobody's work.
+  or whose section somebody has worked on: a template left unfilled, whatever the task's details above it say, the text its filing wrote in its own file, or a note filed under its heading, is nobody's work.
 
 **By `make plan-delta` alone:**
 
