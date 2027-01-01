@@ -2,7 +2,8 @@
 // `pipe-race`). Each writes `<check>: <finding>` lines and, where red, is named on the run's last line,
 // `hooks-test FAILED: <check> ...`. A finding that opens with a path is about that file, and the paths after it are only cited,
 // such as the file where the cure is written. One that opens with words is read by every path it names, as a failing test's
-// message is. A file no change holds is dropped, there as here.
+// message is - unless the same check also has findings that open with a path: then the wordy one sums those up, and what it names
+// is cited (`pipe-race`'s last line names the helper that cures it, S3476). A file no change holds is dropped, there as here.
 //
 // Not read here: a guard's suite (`<name>.sh`) and `guard-messages`, which have units of their own.
 
@@ -71,12 +72,20 @@ pub(super) fn located(text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+// The paths a finding opens with: those of its first word.
+fn opening_paths(finding: &str, roots: &[PathBuf]) -> Vec<String> {
+    paths(finding.split([':', ' ']).next().unwrap_or_default(), roots)
+}
+
 // The units of the red checks' findings in `text`, whose colors are taken out.
 pub(super) fn units(text: &str, roots: &[PathBuf], add: &mut impl FnMut(Red)) {
+    let summed: BTreeSet<&str> = red_findings(text)
+        .filter(|(_, finding)| !opening_paths(finding, roots).is_empty())
+        .map(|(check, _)| check)
+        .collect();
     for (check, finding) in red_findings(text) {
-        let opening = finding.split([':', ' ']).next().unwrap_or_default();
-        let mut files = paths(opening, roots);
-        if files.is_empty() {
+        let mut files = opening_paths(finding, roots);
+        if files.is_empty() && !summed.contains(check) {
             files = paths(finding, roots);
         }
         for file in files {

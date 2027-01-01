@@ -109,6 +109,22 @@ fn a_shell_check_s_finding_opening_with_no_path_is_read_by_the_paths_it_names() 
     );
 }
 
+// A check's summary line only cites the paths it names where its other findings open with theirs; another check's wordy finding
+// is still read by them.
+#[test]
+fn a_summary_line_beside_path_findings_names_no_file() {
+    let said = "pipe-race: tests/hooks/a.sh:6: x | grep -q y\npipe-race: 1 line(s) pipe into grep -q - in a suite `seen` (source tests/hooks/seen.sh)\ncheck-a: no row for scripts/x.sh\nhooks-test FAILED: pipe-race check-a\n";
+    let read = reds(&[], SPAN, &at("/lane"), said);
+    let units: Vec<&str> = read.iter().map(|r| r.unit.as_str()).collect();
+    assert_eq!(
+        units,
+        [
+            "tests/hooks/a.sh named by pipe-race",
+            "scripts/x.sh named by check-a"
+        ]
+    );
+}
+
 // The file a failing line stands in, read of one row, never of the document its message cites.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change.
 #[test]
