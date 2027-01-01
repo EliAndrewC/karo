@@ -7,6 +7,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$TMP"' EXIT
 FAILED=0
 is() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi; }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# a look's wait starts no process: some 400 of `sleep`, the library's own looks among them, were a third of the suite (535 T43)
+mkfifo "$TMP/nap"; exec {NAP}<> "$TMP/nap"
+sleep() { local _; read -rt "$1" -u "$NAP" _; return 0; }
 until_() { local _; for _ in $(seq 600); do "$@" && return 0; sleep 0.05; done; return 1; }
 for v in $(compgen -e | grep -E '^KARO_|^CARGO_|^MAKE|^MFLAGS$'); do unset "$v"; done
 S="$TMP/slots"; mkdir -p "$S" "$TMP/cgroup"; echo $((10 << 30)) > "$TMP/cgroup/memory.max"

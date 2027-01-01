@@ -61,8 +61,11 @@ tool_store_list() {
 # tool_store_named <tree>: the files of STORE_LIST's crates that bear a test's name, `*_tests.rs`, but that a program's module names with no
 # `#[cfg(test)]` over it. WHY (S2854): `lane_tier/src/snapshot/git_tests.rs` is one; left out by its name, it made every build of
 # karo-gate `unkept`, 646 of the refresh's 735 asks in the day to 2026-12-29T15:43Z
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# A grep picks the few files that name such a module, and awk reads those alone: awk over every line of 2,300 files was 0.9 processor
+# seconds of each key, and a build asks its key twice (535 T43)
 tool_store_named() {
-  ( cd "$1" && grep '\.rs$' <<< "$STORE_LIST" | xargs -r -d '\n' awk '
+  ( cd "$1" && grep '\.rs$' <<< "$STORE_LIST" | { xargs -r -d '\n' grep -lE 'mod [a-z0-9_]+_tests;' || true; } | xargs -r -d '\n' awk '
       FNR == 1 { gate = "" }
       /^[ \t]*#\[/ { gate = gate $0; next }
       /^[ \t]*(pub(\([a-z]+\))? )?mod [a-z0-9_]+_tests;/ && gate !~ /test/ {

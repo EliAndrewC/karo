@@ -80,19 +80,27 @@ laid "$world/tests/hooks" "${mine[@]}"
 mapfile -t dirs < <(for at in "$TOOLS" "$ROOT"; do [ ! -d "$at/scripts" ] || (cd "$at/scripts" && find . -type d); done)
 (cd "$world/scripts" && mkdir -p "${dirs[@]}")
 stubs=()
+# placed <root>: PUT's files of <root>/scripts, each linked at its own folder in the world, by one process a folder and not one a file (535 T43)
+declare -A PUT=()
+put() { local d=.; [[ $1 != */* ]] || d=${1%/*}; PUT[$d]+=$1$'\n'; }
+placed() {
+  local d; local -a files
+  for d in "${!PUT[@]}"; do mapfile -t files <<< "${PUT[$d]%$'\n'}"; ln -sfn "${files[@]/#/$1/scripts/}" "$world/scripts/$d/"; done
+  PUT=()
+}
 while IFS= read -r p; do
   to=$world/scripts/$p
   case $p in
   *.sh)
     printf '#!/usr/bin/env bash\nif [ "${BASH_SOURCE[0]}" = "$0" ]; then exec %q "$@"; fi\n. %q\n' "$TOOLS/scripts/$p" "$TOOLS/scripts/$p" > "$to"
     stubs+=("$to") ;;
-  *) ln -s "$TOOLS/scripts/$p" "$to" ;;
+  *) put "$p" ;;
   esac
 done < <(cd "$TOOLS/scripts" && find . -type f -o -type l | sed 's|^\./||')
+placed "$TOOLS"
 [ "${#stubs[@]}" = 0 ] || chmod +x "${stubs[@]}"
-while IFS= read -r p; do
-  to=$world/scripts/$p; rm -f "$to"; ln -s "$ROOT/scripts/$p" "$to"
-done < <(cd "$ROOT" && [ -d scripts ] && cd scripts && find . -type f -o -type l | sed 's|^\./||')
+while IFS= read -r p; do put "$p"; done < <(cd "$ROOT" && [ -d scripts ] && cd scripts && find . -type f -o -type l | sed 's|^\./||')
+placed "$ROOT"
 
 # as hookrun.sh clears them: no session's escape, lane marker or feature reaches a suite
 while IFS='=' read -r name _; do case $name in *_OK) unset "$name" 2>/dev/null ;; esac; done < <(env)

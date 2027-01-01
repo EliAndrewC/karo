@@ -49,9 +49,11 @@ chmod +x "$TMP/cargo"
 export CALLS="$TMP/calls" KARO_TOOLS_HOME="$H" KARO_TOOLS_DIR="$TMP/tools" KARO_GATE_CARGO="$TMP/cargo" KARO_GUARD_CARGO="$TMP/cargo" KARO_TOOLS_CARGO="$TMP/cargo" KARO_TOOL_PHASE_GATE=/bin/true
 run() { local t=$1; shift; KARO_GATE_TARGET="$TMP/t-${t##*/}" "$t/scripts/gates/karo-gate.sh" "$@" 2> "$TMP/err"; }
 guard() { KARO_GUARD_TARGET="$TMP/t-${1##*/}" KARO_GUARD_BUILD_SECS=60 "$1/scripts/hooks/karo-guard.sh" x 2> "$TMP/err" < /dev/null; }
-built() { tr '\n' ',' < "$CALLS" 2>/dev/null; : > "$CALLS"; }
-last() { tail -n 1 "$TMP/tools/store/asks.log" | cut -f3,5 | tr '\t' ' '; }
-why() { tail -n 1 "$TMP/tools/store/asks.log" | cut -f5,8 | tr '\t' ' '; }  # the outcome and its reason (499 T86)
+# what a call built and how its ask went are read by the shell itself, not by two or three programs each (535 T43)
+built() { local l=(); [ ! -e "$CALLS" ] || mapfile -t l < "$CALLS"; [ "${#l[@]}" = 0 ] || printf '%s,' "${l[@]}"; : > "$CALLS"; }
+asked() { local l=() a; [ ! -e "$TMP/tools/store/asks.log" ] || mapfile -t l < "$TMP/tools/store/asks.log"; IFS=$'\t' read -ra a <<< "${l[-1]:-}"; echo "${a[$1]:-} ${a[$2]:-}"; }
+last() { asked 2 4; }
+why() { asked 4 7; }  # the outcome and its reason (499 T86)
 again() { rm -rf "$TMP/tools" "$TMP"/t-*; : > "$CALLS"; git -C "$A" checkout -q -- . ; git -C "$B" checkout -q -- .; }
 again
 
@@ -62,7 +64,7 @@ is "one build" "a karo-gate," "$(built)"
 is "the log says served" "karo-gate served" "$(last)"
 # 1a. THE ASK'S MAKE GOAL AND TASK (499 T33): the outermost make's goal (`-` with none) and the tree's task from its branch, `task/`
 # dropped; another branch by its name, a detached HEAD `-`
-two() { tail -n 1 "$TMP/tools/store/asks.log" | cut -f6,7 | tr '\t' ' '; }
+two() { asked 5 6; }
 is "no make, a plain branch: its name" "- $(git -C "$B" symbolic-ref --short HEAD)" "$(two)"
 a0=$(git -C "$A" symbolic-ref --short HEAD); git -C "$A" checkout -q -b task/499-T33; rm -rf "$TMP/t-a"; KARO_MAKE_GOAL=builder-checks run "$A" hamlet x > /dev/null
 is "a task branch under a make: its engines alone ask the store" "hamlet built builder-checks 499-T33" "$(last) $(two)"
@@ -198,6 +200,9 @@ is "and the log says which file moved" "unkept moved rust/gate/src/main.rs" "$(w
 # milliseconds after its checkout, and its build was left unkept - and one written the moment it is taken is
 looks() ( # <when: before or after>: the guard's source written just before the look or just after it, ten times; how many read as moved
   TOOLS=$TMP/tools when=$1 n=0 f=$A/rust/guard/src/main.rs; . "$A/scripts/hooks/lib/tool-store.sh"
+  # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+  # the key is asked once: what moved is told by the look's time, and a key a time was most of these ten (535 T43)
+  tool_store_hash "$A" karo-guard; eval "tool_store_hash() { STORE_HASH=$STORE_HASH STORE_LIST=${STORE_LIST@Q}; }"
   mkdir() { command mkdir "$@"; [ "$when" = after ] || echo guard > "$f"; }  # the last step before the look: the write lands beside it
   for _ in 1 2 3 4 5 6 7 8 9 10; do
     tool_store_open "$A" "$TMP/t-look/tool" karo-guard
@@ -326,6 +331,14 @@ printf '[package]\nname = "l7r_sketch"\n' > "$E/rust/sketch/Cargo.toml"; : > "$E
 is "a named engine is keyed by its crate" "rust/sketch/src/main.rs" "$(. "$ROOT/scripts/hooks/lib/tool-store.sh"; tool_store_list "$E" l7r-sketch; grep main.rs <<< "$STORE_LIST")"
 is "a program the table lacks has no list" "none" "$(. "$ROOT/scripts/hooks/lib/tool-store.sh"; tool_store_list "$E" l7r-other || echo none)"
 is "a suite's call owns the engine's folder" "rust/sketch" "$(. "$ROOT/scripts/hooks/lib/tool-source.sh"; TOOLS_OWN_TREE=$E tools_own l7r-sketch; echo "${TOOLS_OWN_IN[0]}")"
+
+# 10a. A PROGRAM'S OWN FILE UNDER A TEST'S NAME (S2854): `*_tests.rs` is keyed where a module names it with no `#[cfg(test)]` over it, and no
+# other is. Catches a pick of the files to read (535 T43) that passes one by, whose builds are then never kept, and an empty line in the key
+sketch=$E/rust/sketch/src; listed() { (. "$ROOT/scripts/hooks/lib/tool-store.sh"; tool_store_list "$E" l7r-sketch; paste -sd' ' <<< "$STORE_LIST"); }
+keyed="rust/Cargo.lock rust/Cargo.toml rust/sketch/Cargo.toml rust/sketch/src/main.rs"
+is "no module under a test's name: nothing added" "$keyed" "$(listed)"
+printf '#[cfg(test)]\nmod own_tests;\npub(crate) mod git_tests;\n' > "$sketch/main.rs"; : > "$sketch/own_tests.rs"; : > "$sketch/git_tests.rs"
+is "one that the program itself names is keyed, a test's is not" "${keyed/src\/main.rs/src/git_tests.rs rust/sketch/src/main.rs}" "$(listed)"
 
 # 11. SO ARE THE PROGRAMS KEPT WITH THE TOOLS (S3280): a program a toy table names is built from its row's folder and files, listed among
 # the programs, keyed with its pin and seen as a tree's own work; catches a library that spells a program, or builds its folder from its name

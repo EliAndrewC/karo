@@ -1,88 +1,3 @@
-## The four suites cut by 535 T13 are counted again, and guard-file-hooks is past its bar (2027-01-01, 535 T28, `long_suite_split`)
-
-- **Weighed**: a further attempt after 535 T13, not enough because a case was left: it moved cases to Rust and left `tests/hooks/expected-suites.tsv` counting them, so the four bars were read from old sums, three too large and one too small. **The cause**: the header of the counts said that one is only ever raised by hand, and a builder may start no agent, so a cut left its count. every case: 11 found by `make expected-suites` and the log of `tests/hooks/test-*.sh`, 4 mended, 7 filed as F535.T29 and F535.T38 (the six suites of 535 T11).
-- **Taken**: the lines of the four written anew by `make expected-suites SUITE="<the four>"`. Should take, old sum to new, and least time of 535 T13: `coordinator-hooks` 0.38 to 0.15 s, 2.0 s; `guard-file-hooks` 0.52 to 0.21 s, 1.5 s;
-  `main-tree-hooks` 0.24 to 0.08 s, 0.6 s; `no-poll-hooks` 0.17 to 0.26 s, 3.8 s. Only `guard-file-hooks` changes sides, and has its line in `tests/hooks/slow-suites.txt` again, to be worked on by F535.T39; `main-tree-hooks` stays off it.
-  The header and the opening comment of `expected-suites.sh` say that who takes a case out lowers the count, as plan D7 does since 535 T31.
-- **Rejected**: the old lines' counts of cases lowered by hand: the kinds of case changed too, and only the agents say what a kind needs.
-- **Reopens**: a later cut of a suite lands and its lines still count the cases that went.
-
-## The commit-msg suite has its expected time, and is within its bar (2027-01-01, 535 T29, `long_suite_split`)
-
-- **Weighed**: a further attempt after 535 T21, not enough because a case was left: `tests/hooks/test-commit-msg.sh` came after its lines, with S3446. **The cause**: the builder of a new suite may start no agent, so a session has to ask for the estimate. every case: 1 found by `make expected-suites`, which lists each suite with no expected time, 1 mended.
-- **Taken**: its five lines in `tests/hooks/expected-suites.tsv`, written by `make expected-suites SUITE=commit-msg`. It should take 0.74 s and its least green time was 1.5 s when filed and 0.8 s at the hand-in, so `tests/hooks/slow-suites.txt` needs no line for it.
-- **Taken**: the header of `tests/hooks/expected-suites.sh` says who asks, and when: before the hand-in. The builder of a new suite reports `NOT met` and asks the session to run the estimate in the builder's tree.
-- **Rejected**: lines written by the builder: whoever has seen the suite's time writes no count. A task filed for the lines, with the suite handed in before them: each new suite would land with no bar.
-- **Reopens**: another new suite lands with no expected time.
-
-## A builder runs a changed guard's suite again, each held to its own bar (2026-12-31, S3407, `long_suite_split`, `long_suite_refused`)
-
-- **Weighed**: a further attempt after S3368, not enough because other: nothing then named a slow suite.
-- **Taken**: on the GM's word, quoted in the step's row of `builder-steps.json`, the run of 535 T07 comes back. The flat bar of 20 s does not: a suite's
-  bar comes from its expected time (535 plan D7), and the setting `suite-bar-s` stays out.
-- **Rejected**: naming slow suites at promotion alone, with no builders' step: the GM decided on the builders' run.
-- **Reopens**: the GM's word, or 535 T08's weighing of what the lone runs add to a builder's wait.
-
-## The guard-file suite spells its calls itself and waits for no clock (2027-01-01, 535 T39, `long_suite_split`)
-
-- **Weighed**: a further attempt after 535 T10, not enough because a case was left: it gave the suite `guard_named` after four cases, and left a start of `jq` for each call and six pauses. **The cause**: programs started where the shell can write the value, and a pause the guard does not need: it takes a file put in place in its mark's own tick for the command's.
-- **Taken**: `js` in `tests/hooks/test-guard-file-hooks.sh` writes a JSON string in bash; `guard_named` stands after the first case; no `sleep`. 27 starts of `jq`, 7 of `basename` and 3 of the launcher are gone, no check is out, and the suite is off `tests/hooks/slow-suites.txt`: 0.9 s where its bar is 1.21 s. The same pause is out of `tests/hooks/test-gm-tree-hooks.sh`, the one other suite that had it. every case: 2 found by a grep for a `sleep` before the judged command in `tests/hooks/test-*.sh`, 2 mended, 0 filed.
-- **Rejected**: `js` in `tests/hooks/seen.sh` for every suite: each suite's own work is its own task, and an edit of that file runs them all again.
-- **Measurements**: `measurements/2027-01-01/535-t39-guard-file/results.md`.
-- **Reopens**: the suite turns red by chance in `scripted`, or its least green run is above 1.2 s.
-
-## A builder meets `check tool-signals` and `check rust-tooling` in `make builder-checks` too, each where a file it reads changed (2027-01-01, S3530, `suite_on_no_roster_refused`)
-
-- **Weighed**: a further attempt after S3498, not enough because a case was left by choice: these two scans stayed in `make hooks-test`
-  alone for their cost, and check-5083 and check-5131 were theirs. **The cause** of the cost: a lookbehind in `rust_tooling.rs` put a whole
-  pattern on the backtracking engine, 64% of the run's instructions.
-- **Taken**: the lookbehind is written without one, which about halves the CPU time, and `make builder-checks` asks each scan, beside its
-  other quick checks, where the delta holds a file of a kind that scan reads.
-- **Taken**: `rust-tooling` reads files git does not track yet, as `pipe-race` does: a builder asks before adding.
-- **Rejected**: asking them of every run: a change of documents alone can turn neither red.
-- **Rejected**: asking `tool-signals` only where a changed line names the usage log: the recipe would hold a second copy of the check's patterns.
-- **Measurements**: `measurements/2027-01-01/s3530-scan-cost/results.md`.
-- **Reopens**: a promotion red by `check-tool-signals` or `rust-tooling` for a change whose builder ran `make builder-checks`.
-
-## The six suites cut by 535 T11 are counted again, and all six stay past their bars (2027-01-01, 535 T38, `long_suite_split`)
-
-- **Weighed**: a further attempt after 535 T28, not enough because left by plan (a step of a job cut into steps): it counted the four suites of 535 T13 and filed these six. **The cause**: 535 T11 took cases out and left `tests/hooks/expected-suites.tsv` counting them, for the recount starts agents and a builder may not. every case: 6 found by `git log be3aad61ad9..HEAD -- tests/hooks/test-*.sh` and the Details of F535.T28, 6 mended, 0 filed.
-- **Taken**: the lines of the six written anew by `make expected-suites SUITE="<the six>"`, which a session ran. Should take, old sum to new, and least green time: `context-cap-hooks` 0.38 to 0.16 s, 1.7 s; `escalation-hooks` 0.35 to 0.25 s, 2.6 s;
-  `finished-run-hooks` 0.19 to 0.07 s, 4.2 s; `make-only-hooks` 1.02 to 0.75 s, 6.0 s; `karo-gate.13` 0.97 to 2.16 s, 24.6 s; `karo-gate.8` 0.63 to 2.05 s, 21 s. None changes sides, so each keeps its line in `tests/hooks/slow-suites.txt`.
-  The two launcher suites have fewer cases and a larger sum: the agents now give their cases starts of the launcher and the shell where the old lines gave a decision.
-- **Taken**: in `tests/hooks/slow-suites.txt` the reasons of `karo-gate.8` and `project-tools` name F535.T25 for what is left, where they named F535.T20, which is closed; those of `karo-gate.6` and `parts.3` say that F535.T32 and F535.T26 are done.
-- **Rejected**: the larger sums of the two launcher suites put back by hand: whoever has seen the times writes no need (535 plan D7).
-- **Reopens**: a later cut of a suite lands and its lines still count the cases that went.
-
-## A builder's estimate of a suite is refused, and READ= gives one suite's bar with no agent (2027-01-01, 535 T40, `long_suite_split`)
-
-- **Weighed**: a further attempt after 535 T29, not enough because nothing enforced the rule: it wrote that a builder asks the session, and 535 T39's builder typed `make expected-suites SUITE=guard-file-hooks` to read a bar; the suite's sum went from 0.21 to 0.42 s and was put back. **The cause**: the one form that took a suite's name was the estimate, and no target read one suite.
-- **Taken**: `READ="<suite> ..."` prints the lines of those suites alone. `builder-confine` refuses a builder's `SUITE=`, and the script's own `ask`, and names `READ=`. Who asks decides, not the tree: the session still makes a new suite's estimate in the builder's tree. every case: 2 found by reading the target and its script, 2 mended, 0 filed.
-- **Rejected**: a refusal in `expected-suites.sh` by the variable `CLAUDE_CODE_AGENT`: nothing shows that it tells a builder that a session started as its subagent, whom the guard knows by the brief.
-- **Rejected**: `SUITE=` rewritten to `READ=`: a builder with a new suite would take the table for the estimate it asked for.
-- **Reopens**: a builder needs the escape for an estimate that is no trial, or an estimate is refused to the session.
-
-## A builder always runs the tests of the code it changed, and a dear run names the slow suites (2027-01-01, `long_suite_refused`)
-
-- **Weighed**: a further attempt after 535 T07, S3368 and S3407, not enough because other: each weighed the run by what builders wait for it, and the step's look
-  reopened whether it stays. The GM ruled on 2027-01-01, about 9:45 AM ET (F535's `request.md`).
-- **Taken**: the run stays whatever it costs; tests for correctness are never left to a later stage. Builders waiting over 58 minutes a day names the slowest suites,
-  by `measurements/2026-12-31/535-t07-bar/step.py`, as work for F535.
-  Minutes later: "I would count changing a file that many guard tests share and then testing it on our stuff that seems fine for the builder to do, because testing it on everything that's affected really does seem more like completeness, and that is okay to run at promotion." So a shared file's other suites are completeness, promotion's, and a shared file owing none in the builder is no gap.
-- **Rejected**: the step dropped or narrowed once dearer than the repairs it spares.
-- **Reopens**: the GM's word alone.
-
-## The third group's suites wait on what they wait for, ask one launcher where two share the function, and have every case mapped (2027-01-01, 535 T14, `long_suite_split`)
-
-- **Weighed**: a further attempt after 535 T12 and 535 T24, not enough because left by plan (a step of a job cut into steps): they did the second group, and gave these guard suites `guard_named`. **The cause**: looks of 0.1 s and
-  fixed sleeps in `idle-tests-hooks`; in the launcher suites, one decision asked through two launchers, by a whole refresh, or of eight events alike.
-- **Taken**: `idle-tests-hooks` looks each 0.02 s with no program started; `karo-gate.21` asks the guard's launcher of a file and its directory alone; `karo-gate.23` asks `tools_target` where a target stands; `karo-gate.4` and
-  `karo-hook` start fewer launchers, with no gain shown. `cases.tsv` decides every group of cases of the ten for F535.T15.
-- **Rejected**: fewer refreshes in `karo-gate.4` and in the rest of `karo-gate.23`: each is what a case asks.
-- **Rejected**: more trials, to show a gain in `karo-gate.4` and `karo-hook`: the task had used its minutes, and nothing turned on it.
-- **Measurements**: `measurements/2027-01-01/535-t14-third-group/results.md`.
-- **Reopens**: a put-back that only the guard's launcher misses gets past `karo-gate.21`, or the ten suites' middle green runs add up to more than 280 s (a GUESS; 293 before).
-
 ## `deps --check` no longer wants `affects.json` of the sync suite, which reads it no more (2027-01-01, F534.T24, `derivation_tested`)
 
 - **Weighed**: a first attempt at this trouble, a file the check names after its suite stopped reading it; S1368 changed the floors, another trouble. **The cause**:
@@ -143,3 +58,11 @@
   **The cause**: as in the entry of `CHECK_RUN_AT_LATEST_STAGE` of the same day.
 - **Taken**: `own/driven.rs`. The reasons, the figures and what was turned down stand in that entry.
 - **Reopens**: what reopens that entry.
+
+## What five suites spent for no named cause is starts dearer than reckoned, and a build's key reads few files (2027-01-01, 535 T43, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T25, not enough because left by plan (a step of a job cut into steps): its plan review filed what was not accounted for here. **The cause**: a start of a launcher with its build was reckoned at 0.3 processor seconds and takes 0.45 to 1.1, and each small program costs 4 to 16 ms on the loaded machine; beside them, programs started a file, a look or a case at a time.
+- **Taken**: `tool_store_named` has `grep` pick the files that name a `*_tests` module before `awk` reads them, 0.93 to 0.04 s a key, for every launcher that builds. `scripts/gates/project-suites.sh` links a folder's files by one `ln`. `karo-gate.18` and `karo-gate.8` wait in the shell itself, `karo-gate.13` takes the key of its twenty looks once and reads its logs in the shell.
+- **Rejected**: fewer starts in `karo-gate.13` and `karo-gate.8`: each is the question of a case, and what one costs is F535.T42's. `project-tools` in this task: what it repeats is in the refresh library, F535.T44.
+- **Measurements**: `measurements/2027-01-01/535-t43-named/results.md`.
+- **Reopens**: a build is left `unkept unkeyed` for a file named `*_tests.rs`, or the four changed suites' middle green runs add up to more than 200 s (a GUESS; 212 before).

@@ -35,7 +35,10 @@ export CALLS="$TMP/calls" LISTED="$C" KARO_GATE_TARGET="$TMP/target" KARO_GATE_C
 BIN="$TMP/target/tool/karo-gate"
 gate() { "$C/scripts/gates/karo-gate.sh" "$@" 2>/dev/null; }
 # said <gate words>...: what the call printed and the builds it made
-said() { local out; : > "$CALLS"; out=$(gate "$@"); echo "$out, $(wc -l < "$CALLS" | tr -d ' ') built"; }
+said() { local out; : > "$CALLS"; out=$(gate "$@"); mapfile -t BUILDS < "$CALLS"; echo "$out, ${#BUILDS[@]} built"; }
+# a wait for the clock, and what a case writes, start no process (535 T43)
+mkfifo "$TMP/nap"; exec {NAP}<> "$TMP/nap"
+sleep() { local _; read -rt "$1" -u "$NAP" _; return 0; }
 # edit <file>: written now, past the last build's start whatever the clock's grain
 edit() { sleep 0.03; echo b >> "$C/rust/$1"; sleep 0.03; }
 # built: the tree as committed, the gate built from it. karo-rust is built where a case asks it, not before each of the 32 (535 T10)
@@ -85,7 +88,7 @@ is "a build that failed, then a test edited: built" "ran x, 1 built" "$(said x)"
 # and so does any edit of a file whose text the reader cannot be sure of. Catches a comment that sends a build to a wide slot, and a changed
 # word, or a changed file put back over a red build, read as nothing moved
 # put <file> <text>: the file written now, whole
-put() { mkdir -p "$(dirname "$C/$1")"; sleep 0.03; printf '%b' "$2" > "$C/$1"; sleep 0.03; }
+put() { [ -d "$C/${1%/*}" ] || mkdir -p "$C/${1%/*}"; sleep 0.03; printf '%b' "$2" > "$C/$1"; sleep 0.03; }
 said_at() { built; put "$1" "$2"; gate x > /dev/null; }  # built with <file> saying <text>
 said_at rust/Cargo.toml '[a]\nk = "v"\n'
 put rust/Cargo.toml '# why\n\n[a]\n  k = "v" # a note\r\n'
