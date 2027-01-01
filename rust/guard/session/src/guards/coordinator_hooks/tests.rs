@@ -114,12 +114,12 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
         &spec,
         "BLOCKED: specs/open/features/461-lane/spec.md - a spec or plan is drafted by an agent"
     ));
+    // would catch the agent named again, whose end opens a turn of the session
     assert!(refused(
         &spec,
-        "subagent_type: \"spec-cycle\", run_in_background: true, prompt: \"TREE="
+        "Ask for it once:  make spec-cycle F=461 WHAT="
     ));
-    assert!(refused(&spec, " FEATURE=461 WHAT=<what to draft> HEADING="));
-    assert!(refused(&spec, "or  make spec-cycle F=461 WHAT="));
+    assert!(!refused(&spec, "subagent_type"));
     assert!(refused(
         &spec,
         "COORDINATOR_EDIT_OK=\"<why: 2+ words, 8+ characters>\" true  then edit within 10 minutes"
@@ -151,7 +151,7 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
     ));
     assert!(refused(
         &ask(&event("Write", &write, &clone), &clone, 0.0),
-        &format!("TREE={} FEATURE=463 ", clone.display())
+        "make spec-cycle F=463 WHAT="
     ));
     let book = json!({"notebook_path": clone.join("scripts/n.ipynb")});
     assert!(refused(
@@ -420,27 +420,22 @@ fn make_carry_in_the_clone_needs_its_recorded_reason() {
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.escapes_separate.
 #[test]
 fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
-    let clone = Path::new("/karo/.worktrees/coordinator");
     let spec = refusal(
         Rule::Spec,
         "specs/open/features/461-landing-lane/plan.md",
         true,
-        clone,
     );
-    assert!(
-        spec.contains("TREE=/karo/.worktrees/coordinator FEATURE=461 ")
-            && spec.contains("before the command")
-    );
-    assert!(spec.contains("HEADING=\"...\" [TASK=T<n>]  - either returns one line.\n"));
+    assert!(spec.contains("make spec-cycle F=461 WHAT=") && spec.contains("before the command"));
+    assert!(spec.contains("[TASK=T<n>]  - the lane's runner does it and a helper of the desk"));
     assert!(!spec.contains("(recorded)"));
-    let code = refusal(Rule::Code, "scripts/x.sh", false, clone);
+    let code = refusal(Rule::Code, "scripts/x.sh", false);
     assert!(code.contains("a builder.\n") && code.contains("true  then edit within 10 minutes"));
     // both forms of both rules say a merge's conflicted file needs no escape
     for said in [
         &spec,
         &code,
-        &refusal(Rule::Spec, "specs/open/features/1-x/spec.md", false, clone),
-        &refusal(Rule::Code, "rust/x.rs", true, clone),
+        &refusal(Rule::Spec, "specs/open/features/1-x/spec.md", false),
+        &refusal(Rule::Code, "rust/x.rs", true),
     ] {
         assert!(said.contains("(a file a merge left conflicted passes without it)"));
     }

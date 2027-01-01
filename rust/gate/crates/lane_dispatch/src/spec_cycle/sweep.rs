@@ -71,6 +71,24 @@ fn start(at: At<'_>, mut v: Value) -> Option<Value> {
     log::written(at.common, at.now, moves::MOVE, &mv)
 }
 
+// What was asked, for a cycle that stopped: whoever takes its end up did not ask it, and the ask's file is gone by then.
+// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
+fn again(v: &Value, said: &str) -> String {
+    if !said.contains(": STOPPED") {
+        return String::new();
+    }
+    let given = ["what", "heading", "task", "lines"].map(|k| (k.to_uppercase(), text(v, k)));
+    let mut asked: Vec<String> = given
+        .into_iter()
+        .filter(|(_, w)| !w.is_empty())
+        .map(|(k, w)| format!("{k}=\"{}\"", w.replace('\n', " ")))
+        .collect();
+    if v["plan"] == true {
+        asked.push("PLAN=1".to_owned());
+    }
+    format!("; it was asked {}", asked.join(" "))
+}
+
 // The end of the cycle of `v`: its line said to the session, or that it left none, and its ask taken up.
 fn end(at: At<'_>, v: &Value) -> Vec<Value> {
     let (feature, out) = (text(v, "feature"), text(v, "agent_log"));
@@ -79,7 +97,7 @@ fn end(at: At<'_>, v: &Value) -> Vec<Value> {
         || format!("{LINE}{feature}: STOPPED - it ended with no line of report; read {out} and {out}.err, then ask again"),
         str::to_owned,
     );
-    let owed = json!({"why": "spec-cycle", "feature": feature, "line": format!("lane: {said}")});
+    let owed = json!({"why": "spec-cycle", "feature": feature, "line": format!("lane: {said}{}", again(v, &said))});
     let first = log::written(at.common, at.now, "owed", &owed);
     if first.is_none() {
         return Vec::new();

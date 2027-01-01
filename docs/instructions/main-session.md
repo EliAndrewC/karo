@@ -18,7 +18,7 @@ In full: `docs/process/feature-work.md`; each decision with its numbers: `docs/p
 - An improvement that serves no feature's goal is a STANDALONE TASK, with no spec: `make task-add FORM=file KIND= TITLE= DESCRIPTION= DETAILS=` and no
   `F=`. A feature is for work with a goal and an end of its own.
 - The coordinating session talks to the GM and hands the work out: a code change goes to a builder, a spec or plan to
-  `spec-cycle`. A small wording edit of a document is its own.
+  `make spec-cycle`, whose end a helper of the desk takes. A small wording edit of a document is its own.
 <!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
 - Before it changes what a task under way is for, it answers question 3 of `docs/process/question-lists/aim.md` of the new aim, in the message or file
   that changes it: does this take the cause away, or go round it?

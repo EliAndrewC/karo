@@ -174,3 +174,15 @@
 - **Rejected**: a count of alarms answered by waiting: `slow_run_answered` takes no such answer, but asks for a cause and says the flag again until one is given.
 - **Measurements**: `docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3623-five-notes/results.md`.
 - **Reopens**: a run of any kind past an hour and three times its usual time that the GM finds first; or `builder-checks` among those of `long-runs.py` on three days of a week (a GUESS).
+
+## A desk helper has the runner do an amendment, and does what an ask only says to send up (2027-01-01, S3686, `desk_answers_first`)
+
+- **Weighed**: a further attempt after S1844 and S2990, not enough because the rule was too loose: the helper's page sent every spec or plan cycle up, since it
+  could not wait for one, and was not mended when S2616 made the cycle a program that nobody waits for. **The cause**: what a helper may not do was written down as it stood on one day.
+- **Measurements**: `measurements/2027-01-01/s3686-cycles-sent-up/results.md`: 3 amendments sent up on 2027-01-01, and a trial's start and news for the GM because the ask said to wake the session.
+- **Taken**: the helper asks by `make spec-cycle`; the end goes to the helper free then, and a stopped cycle's line holds what was asked, so that it can be asked again.
+- **Taken**: an ask's own words "wake the session" decide nothing where its condition holds and it says what is to be done.
+- **Taken**: the refusal of the session's own spec write names `make spec-cycle` alone, since the agent's end opens a turn.
+- **Rejected**: a program that turns such a `SESSION:` line into an ask: the request's section and what is to change are told by reading.
+- **Rejected**: the good end of a cycle logged alone: what waits on it would be found by nobody.
+- **Reopens**: an amendment of a helper's that the GM's words did not bear, a hold of theirs lifted with no go on record, or a stopped cycle that nobody took up.

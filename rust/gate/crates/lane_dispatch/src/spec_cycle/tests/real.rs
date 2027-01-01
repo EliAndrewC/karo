@@ -312,7 +312,8 @@ fn the_runner_starts_an_ask_and_says_its_end() {
             now: NOW,
         };
         assert!(sweep::sweep(at, proc).is_empty());
-        assert_eq!(ask::cli(&common, &vars(&ASKED), NOW).code, 0);
+        let asks = [&ASKED[..], &[("PLAN", "1")]].concat();
+        assert_eq!(ask::cli(&common, &vars(&asks), NOW).code, 0);
         assert!(sweep::sweep(none, proc).is_empty());
         assert_eq!(sweep::sweep(at, proc)[0]["move"], sweep::STARTED);
         assert!(sweep::in_flight(&common, proc));
@@ -323,6 +324,10 @@ fn the_runner_starts_an_ask_and_says_its_end() {
         }
         let made = sweep::sweep(at, proc);
         assert!(made[0]["line"].as_str().unwrap().contains(line), "{made:?}");
+        // would catch a stopped cycle that the helper who takes its end cannot ask again
+        let asked = "; it was asked WHAT=\"a point\" HEADING=\"The GM\" PLAN=1";
+        let whole = made[0]["line"].as_str().unwrap();
+        assert_eq!(whole.ends_with(asked), does.is_empty(), "{whole}");
         assert_eq!(made[1]["move"], sweep::ENDED);
         assert!(ask::all(&common).is_empty());
     }

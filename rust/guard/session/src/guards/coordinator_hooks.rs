@@ -7,7 +7,7 @@
 // for `unbriefed`:
 //
 // - `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`, `spec`: a write of a feature's `spec.md`, `plan.md` or a part of its
-//   plan in its clone is refused, naming the one dispatch of the `spec-cycle` agent (`.claude/agents/spec-cycle.md`), which runs
+//   plan in its clone is refused, naming `make spec-cycle`, whose program runs
 //   `spec-amend` and `spec-fidelity` to FAITHFUL.
 // - `COORDINATOR_ONLY_ORCHESTRATES.code_writes`, `code`: a write of a file under `rust/` or `scripts/` in its clone is refused,
 //   naming `make builder-brief`.
@@ -498,7 +498,7 @@ pub(crate) fn judge(
         record("blocked", &rel, rule.name());
         let text = match doc {
             Some(Err(bar)) => doc::refusal(&rel, &bar, &escape(false)),
-            _ => refusal(rule, &rel, false, clone),
+            _ => refusal(rule, &rel, false),
         };
         return vec![Answer::Refuse(text)];
     }
@@ -532,7 +532,7 @@ pub(crate) fn judge(
                     .then(|| doc::shell(&rel, clone))
                     .flatten();
                 return vec![Answer::Refuse(doc.map_or_else(
-                    || refusal(rule, &rel, true, clone),
+                    || refusal(rule, &rel, true),
                     |bar| doc::refusal(&rel, &bar, &escape(true)),
                 ))];
             }
@@ -580,13 +580,13 @@ pub(crate) fn judge(
     }
 }
 
-// The refusal of a write of `rel` under `rule` in `clone`, the escape as the call can give it: in the command (`shell`), or a
+// The refusal of a write of `rel` under `rule`, the escape as the call can give it: in the command (`shell`), or a
 // permit first. The spec refusal names a first spec and the `## Review history` line as the agent's too, since the session would
-// otherwise write those by hand, and gives the dispatch the clone, which the agent's file says the dispatch names.
+// otherwise write those by hand.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes`
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.code_writes`
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
-pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> String {
+pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool) -> String {
     let escape = escape(shell);
     match rule {
         Rule::Spec => {
@@ -595,11 +595,10 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
             format!(
                 "BLOCKED: {rel} - a spec or plan is drafted by an agent, not by the coordinating session: an \
                  amendment, a new feature's first spec and each Review history line.\n\
-                 Dispatch it once:  Agent(subagent_type: \"spec-cycle\", run_in_background: true, prompt: \"TREE={} \
-                 FEATURE={feature} WHAT=<what to draft> HEADING=<the request.md section it comes from> [TASK=T<n>]\"), or  make spec-cycle \
-                 F={feature} WHAT=\"...\" HEADING=\"...\" [TASK=T<n>]  - either returns one line.\n\
-                 {escape}\n",
-                clone.display()
+                 Ask for it once:  make spec-cycle F={feature} WHAT=\"<what to draft>\" HEADING=\"<the request.md section it comes \
+                 from>\" [TASK=T<n>]  - the lane's runner does it and a helper \
+                 of the desk takes its end; what must follow it goes on the owed list (make owe).\n\
+                 {escape}\n"
             )
         }
         Rule::Other => format!(

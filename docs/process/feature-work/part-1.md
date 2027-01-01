@@ -14,7 +14,7 @@ incidents behind them.*
 - **The route**, in order:
   1. The claim: `make claim SLUG=<slug>` takes the number and makes `specs/open/features/NNN-<slug>/` ([`worktrees/part-3.md`](../worktrees/part-3.md), "Concurrent sessions"); export both lines it prints.
   2. The GM's words, as he wrote them, in that directory's `request.md`.
-  3. The spec and its review: the coordinating session dispatches `spec-cycle`, whose `spec-amend` writes `spec.md` and whose `spec-fidelity` judges it against `request.md`. The plan's decisions (`plan.md`) are written and reviewed the same way.
+  3. The spec and its review: the coordinating session asks for it by `make spec-cycle`, whose `spec-amend` writes `spec.md` and whose `spec-fidelity` judges it against `request.md`. The plan's decisions (`plan.md`) are written and reviewed the same way.
   4. The tasks: `make task-add F=<NNN> KIND=<kind>/<domain> TITLE= DESCRIPTION= DETAILS=` files each as a file of its own in the feature's `tasks/`, its plan section in the same file ("A standalone task or a feature", below).
   <!-- PROCESS: WORK_PRICED_BEFORE_START.price_told_first, WORK_PRICED_BEFORE_START.spend_beside_share, WORK_PRICED_BEFORE_START.stop_past_price -->
   <!-- PROCESS: WORK_PRICED_BEFORE_START.new_price_is_told, WORK_PRICED_BEFORE_START.no_daily_cap -->
