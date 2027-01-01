@@ -596,7 +596,7 @@ fn ruled(root: &Path, spec: &str, tasks: &[&str]) {
         let id = task.split(' ').next().unwrap();
         let file = root.join(karo_gate_core::ci::fixtures::task_file(spec, id));
         let text = std::fs::read_to_string(&file).unwrap();
-        let named = text.replacen("\nkind: ", &format!("\nrule: {RULE}\nkind: "), 1);
+        let named = text.replacen("\nkind: ", &format!("\nrule: \"{RULE}\"\nkind: "), 1);
         assert_ne!(named, text, "{text}");
         std::fs::write(&file, named).unwrap();
     }

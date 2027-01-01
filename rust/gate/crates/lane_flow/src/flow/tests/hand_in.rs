@@ -12,7 +12,7 @@ use std::path::Path;
 
 use super::{handed, reviewed, World, DEVELOP, FEATURE, SPEC, STAGING, WORK};
 
-const OWN: &str = "---\nid: F900.T01\ntitle: the flow's first task\ntype: Lane\nrule: none: the flow's own work\n---\n\nWhy.\n";
+const OWN: &str = "---\nid: F900.T01\ntitle: the flow's first task\ntype: Lane\nrule: \"none: the flow's own work\"\n---\n\nWhy.\n";
 
 // `files` written over `staging`'s tip as one filing's commit there, which it gives back.
 pub(super) fn filed(w: &World, files: &[(&str, &str)]) -> String {
@@ -176,7 +176,10 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
         let text = git(&w.root, &["show", &format!("{tip}:{rel}")]);
         let parts = format!("title: {title}\ndescription: it stops no write\n");
         assert!(text.contains(&parts), "{text}");
-        assert!(text.contains("\nrule: none: a test's own task\n"), "{text}");
+        assert!(
+            text.contains("\nrule: \"none: a test's own task\"\n"),
+            "{text}"
+        );
         let list = git(&w.root, &["show", &format!("{tip}:{SPEC}/tasks.md")]);
         assert!(!list.contains(title), "{list}");
         assert!(w.ticked_at(&tip, "T01") && !w.ticked_at(&tip, id));
@@ -208,7 +211,7 @@ fn a_late_note_in_a_task_s_file_is_a_file_of_its_own_after_the_hand_in() {
         let kept = closed.contains(had.trim_end()) && !closed.contains("a slip");
         assert!(kept, "{closed}");
         let own = at("F900.T01a.md");
-        let parts = "title: a slip\ndescription: a slip (folded into T01 late";
+        let parts = "title: a slip\ndescription: 'a slip (folded into T01 late";
         assert!(own.contains(parts), "{own}");
     }
 }
