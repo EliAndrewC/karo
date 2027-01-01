@@ -147,3 +147,13 @@
 - **Rejected**: every task of a failed batch charged: a large batch would weigh more than a small one for one and the same repair.
 - **Rejected**: the old hours counted again as failed promotions: they had no such repair, and their searches filed several for one red.
 - **Reopens**: a promotion that fails and files no such repair, or a setting whose harm shows in the size of the repairs and not in their count.
+
+## Whether validation ran is among what an answer held under (2027-01-01, S2510, `result_stands_while_near`; the GM)
+
+- **Weighed**: a further attempt after S2518, not enough because a case was left: it keeps settings that are numbers, and validation is a switch, off since
+  2026-12-22 by a hold of the lane with its setting at `on`. The GM: the number of places "we found to be optimal with validation switched off might be
+  too low" (he meant too high) "while we're doing these kinds of checks". The choices: the switch as 1 or 0; or the lane's log.
+- **Taken**: the log, which tells a hold too and goes back before this change, so the six answers kept for the two settings are compared without an edit.
+- **Taken**: an answer told of already is told once more at a turn, since 11 of the 12 kept had been told of for something small.
+- **Rejected**: the switch as 1 or 0: it stood at `on` all the while.
+- **Reopens**: validation turned on and `make settled` silent on `builders`, or an answer called OWED AGAIN for a hold of an hour.

@@ -123,13 +123,18 @@ fn answers(common: &Path, full: &[Value], now: f64) -> String {
     )
 }
 
+// The rounds of the log whose every line is asked about. Each question is asked of the whole log up to that line, so the time grows with the
+// square of the rounds. Two hold each fault: the tier's snapshot is told from an older one in the second, every other line in the first.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+const ROUNDS: usize = 2;
+
 // Catches a line dropped that a question still turns on, at every line of a log and with a wait going on after it.
 #[test]
 fn the_lines_kept_answer_as_the_whole_log_does() {
-    let all = lines(3);
+    let all = lines(ROUNDS);
     let t = TempDir::new("lane-seen-kept");
     std::fs::create_dir_all(karo_text::names::lane_dir(t.path())).unwrap();
-    // promotion idle said after the second of the three snapshots
+    // promotion idle said after the first of the two snapshots
     let said = at(all.len() / 2);
     let wake = json!({"event": "wake", "t": said, "found": [{"kind": idle::IDLE}]});
     crate::watchdog::record(t.path(), &wake).unwrap();

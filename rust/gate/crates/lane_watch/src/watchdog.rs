@@ -60,6 +60,7 @@ pub mod looks;
 pub mod needless;
 pub mod nothing_left;
 pub mod orphan;
+pub mod overload;
 pub mod pick;
 pub mod progress;
 pub mod restart;
@@ -94,6 +95,10 @@ pub const ACT_KNOB: &str = "LANE_WATCHDOG_ACT_S";
 // polls ([`crate::wake::WAIT_POLL_S`]) and one of its checks.
 // PROCESS: GUESS
 const HANDOVER_S: f64 = 30.0;
+
+// The findings that wait for no quiet moment of the session.
+// PROCESS: COORDINATOR_KEPT_AWAKE.standstill_owned, COORDINATOR_KEPT_AWAKE.overload_answered
+const AT_WORK_TOO: [&str; 3] = [progress::DEVELOP, progress::stuck::STUCK, overload::KIND];
 
 // One watch, with what it reads and calls handed in so that a test can drive it.
 pub struct Watch<'a> {
@@ -244,18 +249,26 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         let found = filing::left(w.common, now, (w.find)())?;
         let mut found = kept::left(w.common, now, found)?;
         let idle = idle();
-        // a standstill waits for no quiet moment: a session at work an hour would else never be told of it
+        // a standstill waits for no quiet moment: a session at work an hour would else never be told of it; nor does an overload, which a busy
+        // session may be the cause of and which is said once
         if idle.is_some_and(|i| i < w.idle_s) {
-            found.retain(|f| [progress::DEVELOP, progress::stuck::STUCK].contains(&f.kind));
+            found.retain(|f| AT_WORK_TOO.contains(&f.kind));
         }
         if found.is_empty() {
             continue;
         }
+        let full = found.iter().any(|f| f.kind == overload::KIND);
         if w.unattended {
             hand_on(w.common, now, &found)?;
-            continue;
         }
-        let woke = (w.desk)(now, found)?;
+        let woke = if w.unattended {
+            Vec::new()
+        } else {
+            (w.desk)(now, found)?
+        };
+        if full {
+            overload::handed(w.common);
+        }
         if !woke.is_empty() {
             return woken(w.common, now, idle, woke);
         }
@@ -346,6 +359,13 @@ fn lane_stalls(
     // a knob that is no number is the default
     let unswept = locks::knob(env, disk::STALE_KNOB, disk::STALE_S).unwrap_or(disk::STALE_S);
     found.extend(disk::found(common, &log, at, unswept, bounds.again_s));
+    let who = || overload::who::live(common);
+    let reads = overload::Reads {
+        common,
+        env,
+        who: &who,
+    };
+    found.extend(overload::found(&reads, at));
     found.extend(needless::found(&events_dir(common), &log, at));
     found.extend(served::found(&events_dir(common), &log, at));
     found.extend(effort::found(common, env("HOME").as_deref(), &log));
@@ -793,6 +813,20 @@ pub fn report_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: f64)
 #[must_use]
 pub fn slow_run_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: f64) -> Reply {
     flag::figures::cli(common, &events_dir(common), env, now)
+}
+
+// `karo-gate lane watchdog overload` (`make overload`): who uses the machine now, or the last overload answered ([`overload::cli`]).
+#[must_use]
+pub fn overload_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: f64) -> Reply {
+    let who = || overload::who::live(common);
+    overload::cli(
+        &overload::Reads {
+            common,
+            env,
+            who: &who,
+        },
+        now,
+    )
 }
 
 // `karo-gate lane watchdog turns` (`make session-turns [DAYS=<n>]`): the coordinating session's turns, a row a day ([`turns::cli`]).

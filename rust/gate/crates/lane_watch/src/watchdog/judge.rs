@@ -164,6 +164,10 @@ pub fn report(common: &Path, act_s: f64, (since, now): (f64, f64)) -> Vec<String
         "watchdog: stalls of the machine: {}",
         super::hooks::stall::tally(common, now)
     ));
+    out.push(format!(
+        "watchdog: overloads of the machine: {}",
+        super::overload::tally(&all)
+    ));
     let slow = super::hooks::tally(common, now);
     out.push(format!("watchdog: slow hooks: {slow}"));
     out.extend(restarts(common, &all));

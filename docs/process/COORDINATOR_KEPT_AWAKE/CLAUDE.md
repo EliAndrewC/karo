@@ -87,6 +87,10 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   nothing. No hold silences it; no escape.
 - `stray_code_said`: the watchdog also says, then hourly, a live process started from a worktree's old scripts, 12 hours (GUESS) behind
   `develop`, and 3 tools (GUESS) built in an hour (GUESS) into a folder nobody owns. No hold silences it; no escape.
+- `overload_answered`: the watchdog also says, once an overload, that for 10 minutes (GUESS) work has waited 50% of the time for a processor, or
+  all work 20% for the disk or 5% for memory, the session at work or not, with who uses them by kind, program and task. An hour (GUESS) under
+  all three ends it. Answered from `docs/process/question-lists/overload.md` by `make overload DID= WHY=`; it lowers nothing itself. No hold
+  silences it; no escape: `DID=none` says it was wrong.
 - `promotion_idle`: the watchdog also says, then each 10 minutes (GUESS), that changes wait on `staging` with no batch in test for 3
   minutes (GUESS), and what the runner does. Time held on purpose, by a hold or a repair in work, is not
   counted. No other alarm says it; no escape.

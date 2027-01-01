@@ -200,6 +200,13 @@ fn a_tree_left_by_work_outside_the_set_holds_no_member_back() {
     assert!(names(&ranked(&clone, "").work).is_empty());
     brief("2026-12-27T01:00:01Z", "");
     assert_eq!(names(&ranked(&clone, "").work), ["470 T1"]);
+    // the trees are looked at again within the minute: a kept ranking ends by then
+    let later = karo_os::iso::now_secs() + 10; // no file reads as just written
+    let _ =
+        crate::builder_queue::policy::kept::ranked_at(&clone, false, later, || ranked(&clone, ""));
+    let kept = std::fs::read_to_string(git.join(crate::builder_queue::policy::kept::FILE)).unwrap();
+    let print: serde_json::Value = serde_json::from_str(kept.lines().next().unwrap()).unwrap();
+    assert!(print["lapses"].as_u64().unwrap() <= karo_os::iso::now_secs() + 60);
     // a lane repair's tree is the lane's own work
     brief("2026-12-27T01:00:01Z", ", \"repair\": \"r9\"");
     assert!(names(&ranked(&clone, "").work).is_empty());

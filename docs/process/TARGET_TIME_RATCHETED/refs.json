@@ -206,6 +206,10 @@
       "citation": "# PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/figure.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
@@ -310,6 +314,7 @@
     ".claude/agents/pace-look.md",
     ".settings/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-134.md",
+    "docs/process/BUILDER_MEMORY_WARNED/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/history/02.md",
@@ -342,6 +347,7 @@
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/measurements/results/2026-12-24T15-04-19Z/found.txt",
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1811-share-served/results.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/history.md",
@@ -413,6 +419,7 @@
     "rust/gate/crates/pace/src/pace/usual.rs",
     "rust/gate/crates/pace/src/pace/walk.rs",
     "rust/gate/crates/process_checks/Cargo.toml",
+    "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
     "rust/gate/crates/task_add/src/task_add/figure.rs",
     "rust/gate/crates/task_add/src/task_add/tests/figure.rs",
     "rust/gate/crates/tree/src/measure/ratchet.rs",
@@ -462,6 +469,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S1927"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2077"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -550,6 +561,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3337"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3464"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
@@ -1104,6 +1119,10 @@
       "name": "S3337"
     },
     {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3464"
+    },
+    {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2026-12-28/s2475-turns/results.md",
       "name": ".settings/pace.json"
     },
@@ -1126,6 +1145,14 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2026-12-28/s2475-turns/results.md",
       "name": "S2475"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3464-whole-tree/cpu.py",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3464-whole-tree/results.md",
+      "name": "S3464"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
@@ -1755,6 +1782,10 @@
     },
     {
       "file": "rust/gate/crates/process_checks/Cargo.toml",
+      "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
       "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
     },
     {

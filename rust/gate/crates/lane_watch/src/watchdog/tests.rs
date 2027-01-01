@@ -106,6 +106,17 @@ fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
         watch(&busy).unwrap(),
         ["watchdog: develop-unmoved holds", RESTART]
     );
+    // an overload too, which the session at work may be the cause of
+    // Asserts COORDINATOR_KEPT_AWAKE.overload_answered.
+    let full = || vec![finding("pick"), finding(super::overload::KIND)];
+    let busy = Watch {
+        find: &full,
+        ..busy
+    };
+    assert_eq!(
+        watch(&busy).unwrap(),
+        ["watchdog: overloaded holds", RESTART]
+    );
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.

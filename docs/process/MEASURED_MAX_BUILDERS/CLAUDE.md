@@ -5,7 +5,7 @@ The number of builders at once is a recorded setting, moved on what the machine 
   Where two projects are worked it is the factory's record, for both (`POOL_TREES_KEPT_BUSY.two_projects_one_scheduler`).
   A count the measurements support is set without asking the GM. A new count is judged on the tasks landed an hour, read by kind of task
   (`SETTING_CHANGED_WITHOUT_TASK.judged_by_kind`; its sheet, `.settings/sheets/builders.md`): a total that holds while compiled tasks
-  fall is told as a squeeze. How fast it is raised: `SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly`. No wait sends a count back, nor a kill by the memory guard: what grew is found and mended, the count kept up.
+  fall is told as a squeeze. How fast it is raised: `SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly`. No wait sends a count back, nor a kill by the memory guard: what grew is found and mended, the count kept up. That holds after a trial, and keeps nobody from trying fewer while the machine is overloaded (`COORDINATOR_KEPT_AWAKE.overload_answered`).
 - `filled_to_count`: free builder trees are filled up to the count kept filled, the recorded one less the sampler's steps, and none
   past it.
 - `stepped_by_sampler`: the sampler steps the count kept filled down by one, at most every five minutes (the

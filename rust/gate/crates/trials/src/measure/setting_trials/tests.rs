@@ -409,6 +409,23 @@ fn the_look_judges_by_kind_names_what_else_moved_and_tells_a_squeeze_nobody_aske
     );
 }
 
+// Catches a trial judged although validation, which fills the machine, was turned between its two sides by a hold of the lane, and one called
+// spoiled by it whose sheet does not name it.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+#[test]
+fn a_hold_of_the_lane_spoils_a_trial_that_validation_bears_on() {
+    let spoiled = |affects: &str, moves: &[(f64, bool)]| {
+        let sheet = super::sheet::Sheet::read(&sheet(affects)).unwrap();
+        super::look::validation_turned(&sheet, moves, ((0.0, 10.0), (10.0, 20.0)))
+    };
+    let named = "- `validation`: it fills the machine.\n";
+    assert!(spoiled(named, &[(10.0, false)])
+        .unwrap()
+        .starts_with("validation turned"));
+    assert_eq!(spoiled(named, &[(10.0, false), (13.0, true)]), None);
+    assert_eq!(spoiled("None.\n", &[(10.0, false)]), None);
+}
+
 // Catches a spoiled trial judged or told, and a look at the hours before that holds an older move of what affects it.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
 #[test]

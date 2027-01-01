@@ -8,8 +8,9 @@
 
 use std::collections::BTreeMap;
 
-use karo_lane::lane_log::{answers, HandIn, Mentions};
+use karo_lane::lane_log::{answers, mentions, HandIn, Mentions};
 use karo_text::names::{own, STAGING};
+use serde_json::Value;
 
 use super::super::facts::held_by_each;
 use super::on_main::{DEVELOP, MAIN};
@@ -69,6 +70,16 @@ fn ejected(out: &[super::Work], g: &super::Ground) -> BTreeMap<String, String> {
         }
     }
     let lane = g.reads.lane();
+    // the index of every commit the log names is made only where an `eject` line names one of these
+    let mine: Vec<&str> = out
+        .iter()
+        .flat_map(names)
+        .filter_map(|n| last.get(&n).map(|h| h.commit.as_str()))
+        .collect();
+    let of_ours = |l: &Value| mine.iter().any(|c| mentions(l, c));
+    if !lane.iter().any(|l| l["event"] == "eject" && of_ours(l)) {
+        return BTreeMap::new();
+    }
     let index = Mentions::new(lane);
     out.iter()
         .flat_map(names)

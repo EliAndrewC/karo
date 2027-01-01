@@ -115,7 +115,9 @@ pub fn spawn(cmd: &mut Command) -> io::Result<Child> {
 // The start's ([`retried`]), or the wait's, which is never retried: the child ran.
 pub fn output(cmd: &mut Command) -> io::Result<Output> {
     let asked = crate::known::question(cmd);
-    if let Some(kept) = asked.as_ref().and_then(crate::known::kept) {
+    let wording = crate::known::wording(cmd);
+    let before = |asked| crate::known::kept(asked, &wording);
+    if let Some(kept) = asked.as_ref().and_then(before) {
         // a test's own answers come before a kept one
         return Ok(given(cmd, "").unwrap_or(kept));
     }
@@ -124,7 +126,7 @@ pub fn output(cmd: &mut Command) -> io::Result<Output> {
     let said = started.ended()?;
     // a ref that moved while git ran may have been read on either side of its move
     if let Some(asked) = asked.filter(|a| ran && crate::known::question(cmd).as_ref() == Some(a)) {
-        crate::known::keep(asked, &said);
+        crate::known::keep(asked, &wording, &said);
     }
     Ok(said)
 }

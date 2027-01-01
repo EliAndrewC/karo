@@ -6,6 +6,9 @@
 // rustc is in the pool where its `CARGO_MAKEFLAGS` names a fifo under the build slots' directory (the rustc crate's `slot/pool.rs`),
 // and by that alone: a cargo that holds a token and compiles at its own `-j 1` is named here too, told apart by its command line.
 //
+// A rustc that names no jobserver is read by its cargo's: the compiler cache (sccache) takes `CARGO_MAKEFLAGS` from the compiler it
+// starts, so each build through it was named a stray (S3488). A cargo that was named none either is one.
+//
 // The count is without the pool's `token-quick`, which is given only at times: a sample one over it with every rustc in the pool
 // has no entry. The same read by hand is `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t69-cargo-outside-pool/look.sh`.
 
@@ -18,7 +21,11 @@ use super::{args_of, read};
 
 // The jobserver of a rustc that was named none.
 const NONE: &str = "none";
+// The variable cargo names its jobserver to a rustc by, and those it reads its own from: the first that is set, whatever it says.
+const CARGO_TELLS: [&str; 1] = ["CARGO_MAKEFLAGS"];
+const CARGO_READS: [&str; 3] = ["CARGO_MAKEFLAGS", "MAKEFLAGS", "MFLAGS"];
 
+// PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins
 // The entries for `rustc` (the pids of the sample's compilers) under `proc`, by pid of their cargo, where they are more than the pool
 // under `slots` has tokens at the memory `limit`; empty where they are not, or where each is in the pool.
 #[must_use]
@@ -37,11 +44,14 @@ pub fn of(proc: &Path, slots: &Path, limit: Option<u64>, rustc: &[u32]) -> Vec<V
         if env.is_empty() {
             continue;
         }
-        let server = jobserver(&env);
+        let cargo = cargo(proc, pid);
+        let server = named(&env, &CARGO_TELLS)
+            .or_else(|| named(&environ(proc, cargo?), &CARGO_READS))
+            .unwrap_or_else(|| NONE.to_owned());
         if server.starts_with(&pool) {
             continue;
         }
-        let by = runner(proc, pid);
+        let by = cargo.or_else(|| parent(proc, pid)).unwrap_or(pid);
         let target = value(&environ(proc, by), "CARGO_TARGET_DIR")
             .or_else(|| out_dir(proc, pid))
             .unwrap_or_default();
@@ -82,15 +92,14 @@ fn value(env: &[String], name: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-// The jobserver `env` names, the last where it names several, as make reads them.
-fn jobserver(env: &[String]) -> String {
-    value(env, "CARGO_MAKEFLAGS")
-        .unwrap_or_default()
+// The jobserver `env` names in the first of `vars` that is set, the last where it names several, as make reads them.
+fn named(env: &[String], vars: &[&str]) -> Option<String> {
+    vars.iter()
+        .find_map(|v| value(env, v))?
         .split_whitespace()
         .filter_map(|w| w.strip_prefix("--jobserver-auth="))
         .next_back()
-        .unwrap_or(NONE)
-        .to_owned()
+        .map(str::to_owned)
 }
 
 // Where a rustc writes, which stands for the target directory of a cargo that was given none in its environment.
@@ -111,10 +120,8 @@ fn parent(proc: &Path, pid: u32) -> Option<u32> {
     (above > 1 && at(proc, above).exists()).then_some(above)
 }
 
-// Whose compiler `pid` is: the nearest cargo above it (a wrapper may stand between), else its parent, else itself.
-fn runner(proc: &Path, pid: u32) -> u32 {
+// The nearest cargo above `pid`, whose compiler it is; a wrapper may stand between.
+fn cargo(proc: &Path, pid: u32) -> Option<u32> {
     std::iter::successors(parent(proc, pid), |&p| parent(proc, p))
         .find(|&p| read(&at(proc, p).join("comm")).trim() == "cargo")
-        .or_else(|| parent(proc, pid))
-        .unwrap_or(pid)
 }

@@ -486,3 +486,24 @@ fn a_refused_hand_in_the_session_answered_is_named_once_nothing_holds_it() {
     karo_lane::pool_hold::set_as(w.common(), &name, ("its tools", NOW), (None, &on)).unwrap();
     assert!(w.names().is_empty());
 }
+
+// Would catch: a launch, its start on the lane's log, or an end written after the runner's first ask and not seen at its next, so that a
+// second builder is started in the tree, or a stopped one is left.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_runner_sees_a_launch_its_start_and_an_end_written_since_it_last_asked() {
+    crate::builder_queue::lasting::RUNNER.set(true);
+    let mut w = World::new("runner-kept");
+    let utc = "2026-12-22T01:00:00Z";
+    w.hold("b1", "T35", utc);
+    w.line(json!({"event": "brief", "kind": "fix"}), "b1", utc);
+    assert_eq!(w.names(), ["491 T35"]);
+    w.launch("b1", "2026-12-22T01:00:05Z", "/a.log");
+    assert_eq!(w.names(), ["491 T35"]);
+    w.start("b1", "2026-12-22T01:00:05Z", "/a.log");
+    assert!(w.names().is_empty());
+    w.hold("b2", "T36", utc);
+    w.brief("b2", utc);
+    w.end("b2", "2026-12-22T01:30:30Z", "2026-12-22T03:31:00Z");
+    assert_eq!(w.names(), ["491 T36"]);
+}

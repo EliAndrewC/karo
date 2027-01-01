@@ -5,10 +5,12 @@
 // ([`super::super::staging_start`]), which holds its line. A lane repair is never held: its entry is the lane's own, and its brief
 // says where to read its line.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
+use std::sync::Arc;
 
 use super::super::facts::git_ok;
+use super::super::lasting::{self, Lasting};
 use super::super::staging_start::{
     staging_start, subject_tasks, task_line, task_lines, DEVELOP, STAGING,
 };
@@ -31,21 +33,16 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
         .collect();
     keys.sort_unstable();
     keys.dedup();
-    let mut develop = karo_records::features::tasks::TextsAt::new(g.clone, *DEVELOP);
-    develop.prefetch(&keys);
+    let on_develop = develop_lines(g.clone, &keys);
     let staged = Staged::read(g.clone);
     let tools = ToolWaits::new(g.clone, &super::super::common_of(g.clone));
-    // each feature's lines by task, read once for all its work
-    let mut lines = BTreeMap::new();
     let mut kept = Vec::with_capacity(out.len());
     for w in out.drain(..) {
         if matches!(w.source, Source::Repair(_)) {
             kept.push(w);
             continue;
         }
-        let on = lines
-            .entry(w.key.clone())
-            .or_insert_with(|| task_lines(develop.get(&w.key)));
+        let on = &on_develop[&w.key];
         let lacking = w.tasks.iter().find(|t| !on.contains_key(*t)).cloned();
         // a line `develop` holds that names a make target only `staging` holds waits for the promotion of the hand-in that put it
         // there
@@ -70,6 +67,33 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
     *out = kept;
 }
 
+// The task lines of each of the features `keys` as `develop` holds them, by their tasks' ids: read once for all a feature's work, and kept in
+// the lane's runner while `develop` stands, which a filing does not move.
+fn develop_lines(clone: &Path, keys: &[&str]) -> BTreeMap<String, Lines> {
+    static LINES: Lasting<Lines> = Lasting::new();
+    let held = lasting::held();
+    let tip = || karo_os::ref_tips::id(clone, *DEVELOP);
+    // made at the first feature not kept, and read for them all together
+    let texts = std::cell::RefCell::new(None);
+    let read = |key: &str| {
+        let mut texts = texts.borrow_mut();
+        let develop = texts.get_or_insert_with(|| {
+            let mut t = karo_records::features::tasks::TextsAt::new(clone, *DEVELOP);
+            t.prefetch(keys);
+            t
+        });
+        Lines::new(task_lines(develop.get(key)))
+    };
+    let of = |k: &&str| {
+        let at = clone.join(*DEVELOP).join(k);
+        ((*k).to_owned(), LINES.get((&at, held), tip, || read(k)))
+    };
+    keys.iter().map(of).collect()
+}
+
+// A feature's task lines by their tasks' ids.
+type Lines = Arc<HashMap<String, String>>;
+
 // The file `path` as `rev` holds it in `clone`, none where it lacks it. Asked of the reading's one `git cat-file` ([`karo_os::objects`]):
 // the Makefile stands in some twenty pieces, and a `git show` apiece at `develop` and at `staging` was 44 of a listing's 97 gits.
 fn file_at(clone: &Path, rev: &str, path: &str) -> Option<String> {
@@ -83,14 +107,20 @@ fn file_at(clone: &Path, rev: &str, path: &str) -> Option<String> {
 }
 
 // The Makefile's targets at `rev` in `clone`, none where it cannot be read. Kept while a ranking's memo stands
-// ([`super::super::memo`]), since one ranking asks for each rev's Makefile several times.
+// ([`super::super::memo`]), since one ranking asks for each rev's Makefile several times, and in the lane's runner while `rev` stands where it did.
 fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
-    super::super::memo::kept("makefile-targets", &clone.join(rev), || {
+    static TARGETS: Lasting<BTreeSet<String>> = Lasting::new();
+    let at = clone.join(rev);
+    let read = || {
         let _one_git = karo_os::ref_tips::Reading::begin();
         karo_lane_facts::builder_brief::targets(
             &karo_text::makefile::text_by(|path| file_at(clone, rev, path).ok_or(()))
                 .unwrap_or_default(),
         )
+    };
+    let tip = || karo_os::ref_tips::id(clone, rev);
+    super::super::memo::kept("makefile-targets", &at, || {
+        TARGETS.get((&at, lasting::held()), tip, read)
     })
 }
 
@@ -105,9 +135,19 @@ pub fn known(clone: &Path) -> BTreeSet<String> {
     known
 }
 
-// The targets of the clone's own Makefile.
+// The targets of the clone's own Makefile, kept in the lane's runner while no piece of it moves.
 fn here(clone: &Path) -> BTreeSet<String> {
-    karo_lane_facts::builder_brief::targets(&karo_text::makefile::text(clone).unwrap_or_default())
+    static HERE: Lasting<BTreeSet<String>> = Lasting::new();
+    let print = || {
+        let files = karo_text::makefile::files(clone).into_iter();
+        let files: Vec<_> = files.map(|f| clone.join(f)).collect();
+        let files: Vec<&Path> = files.iter().map(|f| f.as_path()).collect();
+        Some(lasting::stats(&files))
+    };
+    HERE.get((clone, lasting::held()), print, || {
+        let text = karo_text::makefile::text(clone).unwrap_or_default();
+        karo_lane_facts::builder_brief::targets(&text)
+    })
 }
 
 // THE TARGETS A HAND-IN PUT ON `staging` THAT `develop` LACKS: those of `staging`'s Makefile that neither `develop`'s nor the

@@ -304,7 +304,7 @@ fn run_once(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String
     let _ =
         std::fs::hard_link(&job.exe, &linked).is_ok() || std::fs::copy(&job.exe, &linked).is_ok();
     let mut env = job.env.clone();
-    tests_tmp(&mut env, tmp);
+    tests_tmp(&world.root, &mut env, tmp);
     for (k, v) in [
         (
             "LLVM_PROFILE_FILE",

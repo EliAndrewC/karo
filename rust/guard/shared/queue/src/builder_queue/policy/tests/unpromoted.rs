@@ -337,3 +337,16 @@ fn the_targets_of_a_branch_are_those_of_its_pieces_and_a_missing_piece_leaves_no
     let known = crate::builder_queue::policy::unpromoted::known(&clone);
     assert!(known.is_empty(), "{known:?}");
 }
+
+// Would catch: the runner sizing a task by a Makefile of the coordinator's tree that has changed since it last read it.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_runner_sees_a_target_written_into_the_clones_makefile_since() {
+    crate::builder_queue::lasting::RUNNER.set(true);
+    let (_dir, clone) = world("targets-kept", "");
+    let known = || crate::builder_queue::policy::unpromoted::known(&clone);
+    put(&clone.join("Makefile"), "one:\n\ttrue\n");
+    assert!(known().contains("one") && known().contains("one"));
+    put(&clone.join("Makefile"), "one:\n\ttrue\nanother:\n\ttrue\n");
+    assert!(known().contains("another"));
+}

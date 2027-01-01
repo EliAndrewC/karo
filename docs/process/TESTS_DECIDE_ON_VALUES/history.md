@@ -86,3 +86,24 @@
   alone does, and the longest is now 0.9 s.
 - **Measurements**: `measurements/2027-01-01/f538-t17-lane-snapshot/results.md` - the slowest test 3.2 to 0.9 s; the coverage clock not read.
 - **Reopens**: the crate's coverage tests above 15 s alone at a load under 66, or a fault in one of the six roads that real git shows and the git in memory hides.
+
+## What the index holds and what a commit lacks are asked of git once too (2027-01-01, S3450, `cheaper_form_sought`)
+
+- **Weighed**: a further attempt after S3425, not enough because a case was left: nobody had said which of its 34,779 starts bring a new answer. A trace of every start with its answer says 30,602 of 34,647 do, or change the repository. **The cause**: each caller asks git by itself, and the one place they all pass knew only some forms of question.
+- **Taken**: `rust/guard/shared/os/src/known.rs` keeps an answer about the index as of the sum git writes at its end, read at every ask; more forms of what commits hold; and that a commit lacks a path, for the same words alone. 32,682 starts, 6% fewer.
+- **Taken**: the timing S3425 owed, from the gate's log: S3400 and S3425 took 70 of 301 processor seconds a run.
+- **Rejected**: keeping `git status` or `for-each-ref`: nothing git writes says that no file, or no ref under a name, has moved.
+- **Rejected**: keeping a path missing from an id's commit as `cat-file --batch` tells it: it says the same of a commit that may yet come.
+- **Rejected**: a main checkout's `--git-common-dir` read from the files too: 39 starts a run.
+- **Measurements**: `measurements/2027-01-01/s3450-repeated-answers/results.md`.
+- **Reopens**: an answer of `known.rs` that git would not have given; or the starts above 34,000 with no tests added.
+
+## A test that asks a whole log at each line has two rounds of it (2027-01-01, F538.T25, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after F538.T18, not enough because a case was left by plan: it mended the one test that held the crate's time and filed two near the bar.
+  **The cause**: `the_lines_kept_answer_as_the_whole_log_does` asks every question of the whole log at each line, so its time grows with the square of the rounds, and it had three.
+- **Taken**: two rounds. Of 18 faults put into `needed`, the same twelve turn it red over two rounds as over three.
+- **Taken**: `a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open` is left and listed: 46 ms, its 101 having been read at a load of 35.
+- **Rejected**: one round: a dropped snapshot of the tier then passes.
+- **Measurements**: `measurements/2027-01-01/f538-t25-lane-watch/results.md`.
+- **Reopens**: more than one test of the crate over 100 ms by `make test-times`, or a line `needed` drops too early that a third round would have shown.

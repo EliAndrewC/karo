@@ -70,6 +70,10 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/wake/seen/tests.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/memory_tests.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
@@ -375,6 +379,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "538 T19"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "538 T25"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history/01.md",
@@ -694,6 +702,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane_watch"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/lane_watch/src/wake/seen/tests.rs"
     },
     {
@@ -798,6 +810,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S3450"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "536 T01"
     },
     {
@@ -811,6 +827,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "538 T19"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "538 T25"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/assign.rules",
@@ -2827,6 +2847,34 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f538-t17-lane-snapshot/results.md",
       "name": "538 T17"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f538-t25-lane-watch/results.md",
+      "name": "538 T25"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3450-repeated-answers/results.md",
+      "name": "S3400"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3450-repeated-answers/results.md",
+      "name": "S3425"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3450-repeated-answers/results.md",
+      "name": "S3450"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3450-repeated-answers/results.md",
+      "name": "S3495"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3450-repeated-answers/trace.py",
+      "name": "rust/guard/shared/os/src/spawn.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3450-repeated-answers/trace.py",
+      "name": "rust/guard/shared/os/src/tool.rs"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/CLAUDE.md",

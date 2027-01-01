@@ -22,6 +22,7 @@ use serde_json::{json, Value};
 use super::passed::Passed;
 use super::run::{mark, said_of, Mark};
 use crate::builder_queue::branches::DEVELOP;
+use crate::builder_queue::lasting::{self, Lasting};
 
 // The `move` the lane's runner logs for a run-list builder that stopped before building (the module's doc).
 pub const EARLY: &str = "run-early";
@@ -129,7 +130,7 @@ impl<'a> Landings<'a> {
 // The tasks held off at `now` (epoch seconds) by the lane log's `lines`, `clone` reading what a hold names ([`Landings`]); each with the
 // time it lapses by the clock, where a time bounds it. Its reads are one memo's, whoever asks: each hold's task is read at `staging`, and
 // asked with no scope standing each read asked git where that stands and made the text anew, 11 s of a runner's pass (S2648).
-fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<(Early, Option<f64>)> {
+fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<Lapsing> {
     let _memo = crate::builder_queue::memo::Scope::begin();
     let landings = Landings::new(clone);
     let landed = |t: &str| landings.holds(t);
@@ -203,13 +204,35 @@ pub fn standing(common: &Path, clone: &Path, now: f64) -> Vec<Early> {
     let length = std::fs::metadata(&lane).map_or(0, |m| m.len());
     let asked = clone.join(format!("{length}@{}", (now / 60.0).floor()));
     crate::builder_queue::memo::kept("held early", &asked, || {
+        let held = standing_kept(common, clone, now).into_iter();
+        held.map(|(e, _)| e).collect()
+    })
+}
+
+// A task held off, with the time its hold lapses by the clock, where a time bounds it.
+type Lapsing = (Early, Option<f64>);
+
+// [`standing_in`] of the lane's log under `common`: kept in the lane's runner, whose every pick asks it several times, while the two logs,
+// the repairs, the two branches and the minute stand.
+fn standing_kept(common: &Path, clone: &Path, now: f64) -> Vec<Lapsing> {
+    static HELD: Lasting<Vec<Lapsing>> = Lasting::new();
+    let dir = karo_text::names::lane_dir(common);
+    let lane = dir.join(karo_text::names::LANE_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
+    let repairs = dir.join(karo_lane::repair_type::FILE);
+    let print = || {
+        let files = lasting::stats(&[&lane, &pool, &repairs]);
+        let tips = lasting::tips(clone)?;
+        Some(format!("{} {tips} {files}", (now / 60.0).floor()))
+    };
+    let mut held = HELD.get((clone, lasting::held()), print, || {
         let token = format!("\"{EARLY}\"");
         let lines = karo_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]);
         standing_in(&lines, clone, now)
-            .into_iter()
-            .map(|(e, _)| e)
-            .collect()
-    })
+    });
+    // the bound of a hold that names nothing ends at a second, not with the minute
+    held.retain(|(e, lapses)| e.named || lapses.is_none_or(|t| now < t));
+    held
 }
 
 // Whether the task `name` was held off at or after `since` (epoch seconds) and is no longer, its last move's hold ended.
@@ -220,11 +243,11 @@ pub fn waited(common: &Path, name: &str, since: f64) -> bool {
     let mut lines = karo_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]).clone();
     lines.retain(|l| l["task"] == name);
     let clone = karo_lane_facts::knobs::clone_of(common);
-    moves(&lines)
-        .first()
-        .and_then(|m| at(m))
-        .is_some_and(|t| t >= since)
-        && standing_in(&lines, &clone, karo_os::iso::now()).is_empty()
+    let last = moves(&lines).first().and_then(|m| at(m));
+    last.is_some_and(|t| t >= since) && {
+        let held = standing(common, &clone, karo_os::iso::now());
+        !held.iter().any(|e| e.name == name)
+    }
 }
 
 // The holds of the names `takes` takes lifted at `utc`; the names lifted. Each lift is an [`EARLY`] move of
@@ -297,7 +320,12 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
 // Each piece of `out` but a lane repair with a task held off, read from the ranking's one reading of the lane's log, dropped and
 // said in `passed`; the earliest time a hold lapses by the clock is told to the kept ranking (`super::kept::lapses_at`).
 pub(super) fn held_back(out: &mut Vec<super::Work>, g: &super::Ground, passed: &mut Vec<Passed>) {
-    let early = standing_in(g.reads.lane(), g.clone, karo_os::iso::now());
+    let now = karo_os::iso::now();
+    let early = if lasting::held() {
+        standing_kept(&super::super::common_of(g.clone), g.clone, now)
+    } else {
+        standing_in(g.reads.lane(), g.clone, now)
+    };
     for (_, t) in &early {
         #[expect(
             clippy::cast_possible_truncation,

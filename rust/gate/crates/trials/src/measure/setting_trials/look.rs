@@ -11,7 +11,7 @@ use serde_json::{json, Map, Value};
 
 use super::record::{self, append, at, look_at, said, text};
 use super::sheet::{Lines, Sheet};
-use super::{next, stood, Place};
+use super::{conditions, next, stood, Place};
 use crate::measure::how_sure::known::{Figure, Period};
 use crate::measure::how_sure::sums::Word;
 use crate::measure::how_sure::{compared, held, stamp, too_short, week_before, Compared, Loss};
@@ -226,6 +226,20 @@ fn changes(rows: &[Value], set: &Value, sheet: &Sheet) -> (Vec<Value>, Vec<Strin
     (all, spoiled)
 }
 
+// What spoils a trial whose sheet names validation, by its `moves`: a hold of the lane turns it with nothing set, so no set tells of it.
+pub fn validation_turned(
+    sheet: &Sheet,
+    moves: &[(f64, bool)],
+    (before, after): (Period, Period),
+) -> Option<String> {
+    sheet.affected_by(conditions::VALIDATION)?;
+    conditions::turned(
+        conditions::ran(moves, before),
+        conditions::ran(moves, after),
+    )
+    .then(|| "validation turned between the two sides".to_owned())
+}
+
 // What the session is told.
 fn told(set: &Value, first: &[String], word: &str, figures: &Figures) -> String {
     let put = if first.is_empty() {
@@ -346,7 +360,9 @@ fn judged(place: &Place, rows: &[Value], set: &Value, now: f64) -> Result<Value,
     let first = record::first(rows, set);
     let sides = Sides::of(place, rows, &sheet, (before, after));
     let figures = figures_of(place, &sheet, before.0, &sides)?;
-    let (changes, spoiled) = changes(rows, set, &sheet);
+    let (changes, mut spoiled) = changes(rows, set, &sheet);
+    let moves = conditions::validation(&place.common);
+    spoiled.extend(validation_turned(&sheet, &moves, (before, after)));
     let verdict = verdict(&figures, &first);
     let unread = (!spoiled.is_empty())
         .then(|| format!("spoiled by {}", spoiled.join("; ")))

@@ -1,0 +1,14 @@
+==131667== Callgrind, a call-graph generating cache profiler
+==131667== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==131667== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==131667== Command: /home/agent/.cache/l7r-tools/good.d0a7fd9a293ade81105138f7dfc7e571a420ed69/karo-gate measure ttt --root . --since 2026-12-24T00:00Z --until 2026-12-24T12:00Z
+==131667== 
+==131667== For interactive control, run 'callgrind_control -h'.
+==131667== brk segment overflow in thread #1: can't grow to 0x8c63000
+==131667== (see section Limitations in user manual)
+==131667== NOTE: further instances of this message will not be shown
+==131667== 
+==131667== Events    : Ir
+==131667== Collected : 49189219123
+==131667== 
+==131667== I   refs:      49,189,219,123
