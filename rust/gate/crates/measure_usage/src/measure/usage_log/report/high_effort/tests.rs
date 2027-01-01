@@ -87,15 +87,26 @@ impl World {
         let common = self.dir.join("repo/.git");
         let kinds = set::at(&common, secs(NOW)).unwrap();
         let span = (secs(NOW - 2 * HOUR_S), secs(NOW));
-        let (found, _) = runs::all(&self.dir.join("home/.claude/projects"), span);
+        let (found, _) = runs::all(&[self.dir.join("home/.claude/projects")], span);
+        let reads = short_reads::efforts(&common);
         let task = |id: &str| set::task_kind(&common, id, secs(NOW));
-        let (out, number) = render(&kinds, &found, &task, span);
+        let (out, number) = render(&kinds, (&found, &reads), &task, span);
         out + &number
     }
 }
 
 fn user(ago: u64, branch: &str) -> Value {
     json!({"type": "user", "timestamp": utc(NOW - ago), "gitBranch": branch})
+}
+
+// The first row of a session begun `ago` seconds before NOW by `entrypoint`, opening on `words`.
+fn started(ago: u64, entrypoint: Option<&str>, words: &str) -> Value {
+    let mut row = user(ago, "HEAD");
+    row["message"] = json!({"role": "user", "content": words});
+    if let Some(by) = entrypoint {
+        row["entrypoint"] = by.into();
+    }
+    row
 }
 
 fn answer(model: &str, effort: Option<&str>) -> Value {
@@ -203,7 +214,7 @@ fn the_map_projects_own_runs_are_in_no_figure() {
     };
     let told = |run: Run| {
         let span = (MAPS_AT.1 - 9.0, MAPS_AT.1 + 9.0);
-        render(&Kinds::new(), &[run], &|_| String::new(), span)
+        render(&Kinds::new(), (&[run], &[]), &|_| String::new(), span)
     };
     let (out, number) = told(of("-diagram--worktrees-b1", MAPS_AT.1));
     assert_eq!(number, "NUMBER 0 WORK 0\n");
@@ -315,7 +326,7 @@ fn each_run_of_ours_in_the_stretch_is_counted_once() {
     w.helper("late", "judge", 0, "HEAD", &["high"]);
     let own = [
         json!({"type": "mode"}),
-        user(500, ""),
+        started(500, Some("cli"), ""),
         answer("claude-opus-5-6", Some("high")),
     ];
     let copy = [
@@ -338,7 +349,7 @@ fn each_run_of_ours_in_the_stretch_is_counted_once() {
         out.contains("Runs at high: 1 of the 1 that tell their effort, 100.0%. 1 more tell none.");
     assert!(held, "{out}");
     let left =
-        "Left out: 1 sessions started as no agent, 1 of them at high; 0 runs of the map project";
+        "Left out: 1 sessions of the GM's own, begun at a terminal, 1 of them at high; 0 runs of the map project";
     assert!(out.contains(left), "{out}");
 }
 
@@ -390,4 +401,140 @@ fn no_number_stands_where_it_is_not_known() {
         .nth(1)
         .unwrap()
         .contains(apart));
+}
+
+// Catches work at high that leaves the figure by losing its agent's name, two sorts of it told as one and one sort told as two, the same
+// at low counted, and the GM's own session counted or passed over in silence.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_programs_session_with_no_agent_counts_by_its_first_words() {
+    let w = World::new("high-effort-nameless");
+    w.agent(9000, "judge", "low", "low");
+    let put = |id: &str, by: Option<&str>, words: &str, effort: &str| {
+        let rows = [
+            started(900, by, words),
+            answer("claude-opus-5-6", Some(effort)),
+        ];
+        w.transcript(&format!("{PROJECT}/{id}.jsonl"), &rows);
+    };
+    let sdk = Some("sdk-cli");
+    put("low", sdk, "Judge the plan", "low");
+    put("gm", Some("cli"), "Why is this slow", "high");
+    let out = w.told();
+    assert_eq!(number(&out), "NUMBER 0 WORK 1");
+    let own = "Left out: 1 sessions of the GM's own, begun at a terminal, 1 of them at high;";
+    assert!(out.contains(own), "{out}");
+    assert!(!out.contains("Why is this slow"), "{out}");
+    put("a", sdk, "Read /tmp/S1.md\nand rule | on it", "high");
+    put("b", sdk, "Read /tmp/S2.md and rule | on it", "max");
+    put("c", sdk, "Judge the plan", "high");
+    put("d", None, "Say how", "xhigh");
+    let out = w.told();
+    assert_eq!(number(&out), "NUMBER 3 WORK 5");
+    for said in [
+        "| no agent: Read * and rule \\| on it | what each call asks | - | 2 | 2 | 2 | - |",
+        "| no agent: Judge the plan | what each call asks | - | 1 | 1 | 2 | - |",
+        "| no agent: Say how |",
+        "Of these 5 runs, 0 are of agents and builders and 5 are sessions that a program started as no agent, 4 of those at high and 1 that",
+    ] {
+        assert!(out.contains(said), "{said}\n{out}");
+    }
+}
+
+// Catches a session whose opening tells nothing left out of the figure, and the words of a list of parts not read.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_session_with_no_words_is_told_by_its_branch_or_folder() {
+    let w = World::new("high-effort-wordless");
+    w.agent(9000, "judge", "low", "low");
+    let high = || answer("claude-opus-5-6", Some("high"));
+    let parts = json!([{"type": "image"}, {"type": "text", "text": "Look at it"}]);
+    let mut listed = user(900, "HEAD");
+    listed["message"] = json!({"content": parts});
+    w.transcript("-karo/a.jsonl", &[listed, high()]);
+    w.transcript("-karo/b.jsonl", &[user(900, "task/standalone-S1"), high()]);
+    w.transcript("-karo/c.jsonl", &[user(900, "HEAD"), high()]);
+    let out = w.told();
+    assert_eq!(number(&out), "NUMBER 3 WORK 3");
+    for kind in [
+        "Look at it",
+        "no agent, on task/standalone-S1",
+        "no agent, in -karo",
+    ] {
+        assert!(out.contains(kind), "{kind}\n{out}");
+    }
+}
+
+// Catches a short read at high seen nowhere, one that set no effort or is from before it was kept told as "not high", and one of another hour.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_short_read_counts_by_the_effort_it_asked_for() {
+    let w = World::new("high-effort-reads");
+    w.agent(9000, "judge", "low", "low");
+    w.helper("a", "judge", 1000, "HEAD", &["low"]);
+    let agent = "home/.claude/projects/-karo--worktrees-b1/s1/subagents/agent-a.jsonl";
+    let agent = std::fs::File::options()
+        .write(true)
+        .open(w.dir.join(agent))
+        .unwrap();
+    let then = std::time::UNIX_EPOCH + std::time::Duration::from_secs(NOW - 7200);
+    agent.set_modified(then).unwrap();
+    let mut lines = Vec::new();
+    let mut add = |ago: u64, reader: &str, effort: Option<Value>| {
+        let mut row = json!({"utc": utc(NOW - ago), "reader": reader, "models": {}});
+        if let Some(effort) = effort {
+            row["effort"] = effort;
+        }
+        lines.push(row.to_string());
+        let file = w.dir.join("repo/.git").join(short_reads::FILE);
+        put(&file, &lines.join("\n"));
+        w.cli(7200, 0).stdout
+    };
+    let out = add(9000, "early", Some("high".into()));
+    assert_eq!(number(&out), "NUMBER 0 WORK 1");
+    let held = out.contains("Short reads: 0, 0 of them asked at high.");
+    assert!(held, "{out}");
+    assert!(out.contains("not known here: none."), "{out}");
+    let _ = add(900, "asks", Some("medium".into()));
+    let _ = add(900, "bug-origins", Some(Value::Null));
+    let out = add(900, "older", None);
+    assert_eq!(number(&out), "NUMBER 0 WORK 4");
+    assert!(out.contains("not known here: bug-origins 1."), "{out}");
+    assert!(out.contains("so not known: 1."), "{out}");
+    let out = add(900, "asks", Some("high".into()));
+    assert_eq!(number(&out), "NUMBER 1 WORK 5");
+    let row = "| short read: asks | what each call asks | - | 1 | 1 | 2 | - |";
+    assert!(out.contains(row), "{out}");
+}
+
+// Catches the runs of a session with a configuration folder of its own seen nowhere, and such a folder that cannot be read not told.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn the_runs_under_another_configuration_folder_count() {
+    let w = World::new("high-effort-folders");
+    w.agent(9000, "judge", "low", "low");
+    let (other, gone) = (w.dir.join("other"), w.dir.join("gone"));
+    let rows = [
+        started(900, Some("sdk-cli"), "Judge the plan"),
+        answer("claude-opus-5-6", Some("high")),
+    ];
+    let text = rows.iter().map(Value::to_string).collect::<Vec<_>>();
+    let file = other.join("projects/-karo/a.jsonl");
+    put(&file, &text.join("\n"));
+    let open = std::fs::File::options().write(true).open(&file).unwrap();
+    let then = std::time::UNIX_EPOCH + std::time::Duration::from_secs(NOW - 7200);
+    open.set_modified(then).unwrap();
+    let kept = json!({other.display().to_string(): {}, gone.display().to_string(): {}});
+    put(
+        &w.dir.join("repo/.git").join(folders::FOLDERS),
+        &kept.to_string(),
+    );
+    let out = w.cli(7200, 0).stdout;
+    assert_eq!(number(&out), "NUMBER 1 WORK 1");
+    let said = format!(
+        "Not read: the transcripts under {}/projects,",
+        gone.display()
+    );
+    assert!(out.contains(&said), "{out}");
+    assert_eq!(out.matches("Not read: ").count(), 1);
 }

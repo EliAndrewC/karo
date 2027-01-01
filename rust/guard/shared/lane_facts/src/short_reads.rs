@@ -4,8 +4,8 @@
 //
 // The flag that keeps no transcript stands in this file alone, so a new reader that asks through [`ask`] is counted.
 //
-// A LINE: `utc`, when the reply came; `reader`, who asked; `models`, each model's raw counts under the names an hour line has. A read
-// stopped at its limit gives no reply, so what it took is not known and it has no line.
+// A LINE: `utc`, when the reply came; `reader`, who asked; `effort`, the one it asked for, null where it set none (a line from before
+// S3018 has no such key); `models`, each model's raw counts under the names an hour line has. A read stopped at its limit gives no reply, so what it took is not known and it has no line.
 
 use std::io::Write as _;
 use std::path::Path;
@@ -55,20 +55,21 @@ pub fn ask(tree: &Path, by: &Asker, system: &str, prompt: &str) -> Option<String
     let said = tool::ask_within(&std::env::temp_dir(), "claude", &args, by.limit);
     let reply: Value = serde_json::from_str(&said.out).ok()?;
     if let Some(common) = karo_text::layout::common_dir(tree) {
-        keep(&common.join(FILE), by.name, &reply);
+        keep(&common.join(FILE), by, &reply);
     }
     Some(reply["result"].as_str()?.to_owned())
 }
 
 // Adds the line of `reply` to `file`; none where it names no model. One that cannot be written is lost, and no read fails for it.
-fn keep(file: &Path, reader: &str, reply: &Value) {
+fn keep(file: &Path, by: &Asker, reply: &Value) {
     let used = reply["modelUsage"].as_object().into_iter().flatten();
     let models: Map<String, Value> = used.map(|(m, u)| (m.clone(), counts(u))).collect();
     if models.is_empty() {
         return;
     }
     let now = std::time::UNIX_EPOCH.elapsed().map_or(0, |d| d.as_secs());
-    let row = json!({"utc": iso::utc(now), "reader": reader, "models": models});
+    let row =
+        json!({"utc": iso::utc(now), "reader": by.name, "effort": by.effort, "models": models});
     let _ = file.parent().map(std::fs::create_dir_all);
     let open = std::fs::OpenOptions::new()
         .create(true)
@@ -101,6 +102,35 @@ pub fn kept(common: &Path) -> Vec<(f64, Map<String, Value>)> {
         let row: Value = serde_json::from_str(line).ok()?;
         let at = iso::parse(row["utc"].as_str()?)?;
         Some((at, row["models"].as_object()?.clone()))
+    };
+    text.lines().filter_map(read).collect()
+}
+
+// The effort a read asked for, as its line says it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Effort {
+    At(String),
+    // It set none, so it ran at whatever its model does by itself.
+    Unset,
+    // Its line is from before the effort was kept.
+    NotKept,
+}
+
+// Each read kept under `common`: when its reply came, who asked, and the effort asked for. A line with no time is skipped.
+#[must_use]
+pub fn efforts(common: &Path) -> Vec<(f64, String, Effort)> {
+    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
+    let read = |line: &str| {
+        let row: Value = serde_json::from_str(line).ok()?;
+        let at = iso::parse(row["utc"].as_str()?)?;
+        let reader = row["reader"].as_str().unwrap_or("a reader with no name");
+        let effort = match row.get("effort") {
+            None => Effort::NotKept,
+            Some(said) => said
+                .as_str()
+                .map_or(Effort::Unset, |e| Effort::At(e.to_owned())),
+        };
+        Some((at, reader.to_owned(), effort))
     };
     text.lines().filter_map(read).collect()
 }

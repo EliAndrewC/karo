@@ -19,7 +19,7 @@ Paths are under `src/measure/`.
 | `usage_log/report/token_spend.rs` | `make token-spend`: the hours' tokens by price, whoever paid; the starts on a key; tokens a point of the week |
 | `usage_log/report/throttle_spend.rs` | `make throttle-spend`: the tokens in six builder-hours; the builders' hours are `at_work.rs`'s, of `lane_facts` |
 | `usage_log/report/busy_spend.rs` | `make busy-spend`: the tokens of the six busiest hours, beside the lesser of two paces of work; a task's lines come from `pace`'s `changed.rs` |
-| `usage_log/report/high_effort.rs`, `high_effort/` | `make high-effort`: the kinds of builder and agent at high effort; `set.rs`, what each was set at, from the history of `staging`; `runs.rs`, what each run ran at, from its transcript |
+| `usage_log/report/high_effort.rs`, `high_effort/` | `make high-effort`: the kinds of builder and agent at high effort, and work no agent's name stands on; `set.rs`, what each was set at, from the history of `staging`; `runs.rs`, what each run ran at, from its transcript |
 | `usage_log/after.rs` | the lines written later, and `make usage-fill` |
 | `usage_log/read.rs`, `activity.rs`, `parts.rs`, `phases.rs` | a task's transcripts; what a turn was for; the clock's parts; `parts/held.rs`, what held a task up and what ran beside it |
 | `usage_log/weeks.rs`, `sources.rs` | whose week a reading is; tokens by hour, the short reads' from `short_reads.rs` of `lane_facts` |

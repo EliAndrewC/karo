@@ -1,5 +1,5 @@
 // `make high-effort SINCE=<utc> [UNTIL=<utc>]`: the kinds of builder and agent that stood at high effort at UNTIL, as a list of them all
-// would show it to the GM, its last line `NUMBER <kinds at high> WORK <runs of agents and builders that began>`.
+// would show it to the GM, its last line `NUMBER <kinds at high> WORK <runs that began>`.
 //
 // A KIND COUNTS ONCE, where at UNTIL it is set at high or above ([`set`]), or where a run of it ran so ([`runs`]) that began in the stretch
 // and after its last change of setting. The first alone would call good a kind whose setting says `session` and whose runs are at high; the
@@ -13,15 +13,22 @@
 // UNKNOWN IS NEVER 0: where `staging`'s history does not tell the settings, or the stretch begins before the transcripts still kept, there
 // is no `NUMBER` line and the exit is 1. A run whose lines tell no effort is counted apart.
 //
-// IN NO TRANSCRIPT, so in no figure here: the short questions a hook or a report puts to `claude -p`.
+// WORK THAT NO AGENT'S NAME STANDS ON (S3018), so that a check does not leave the figure by losing its name: a session that a program
+// started as no agent is of a kind told by its first words ([`nameless`]), and a short read, which leaves no transcript, is of its reader's
+// kind by the effort it asked for (`short_reads.rs` of `lane_facts`). Each call sets its own effort, so every run at high counts. The GM's
+// own sessions, begun at a terminal, are told and do not count; one that does not say how it was started does. A read that set no effort,
+// or whose line is from before it was kept, is told as such, never as "not high".
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+use karo_lane_facts::short_reads::{self, Effort};
 
 use super::super::super::events::fixed;
 use super::super::super::shared::iso_of;
+use super::super::folders;
 use super::busy_spend::count;
 use super::rate::stretch;
 use super::{head, line};
@@ -55,6 +62,53 @@ fn for_maps(run: &Run, kind: &dyn Fn(&str) -> String) -> bool {
     task.is_some_and(|t| kind(t).ends_with("/map"))
 }
 
+// Whether `run` is a session of the GM's own, begun at a terminal as no agent.
+fn the_gms(run: &Run) -> bool {
+    run.kind.is_none() && run.entrypoint.as_deref() == Some("cli")
+}
+
+// The kind of a session started as no agent: its first words, or else its branch, or else its folder.
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+fn nameless(run: &Run) -> String {
+    if !run.words.is_empty() {
+        format!("no agent: {}", run.words)
+    } else if !matches!(run.branch.as_str(), "" | "HEAD") {
+        format!("no agent, on {}", run.branch)
+    } else {
+        format!("no agent, in {}", run.folder)
+    }
+}
+
+// A short read: when its reply came, who asked, and the effort asked for.
+type Read = (f64, String, Effort);
+
+// The reads put into `ran`, each under its reader, and the line that tells how many there were and at what effort.
+fn of_reads(reads: &[Read], ran: &mut BTreeMap<String, Ran>) -> String {
+    let (mut at_high, mut old) = (0, 0);
+    let mut unset: BTreeMap<&str, usize> = BTreeMap::new();
+    for (_, reader, effort) in reads {
+        let is_high = matches!(effort, Effort::At(e) if high(e));
+        at_high += usize::from(is_high);
+        old += usize::from(*effort == Effort::NotKept);
+        if *effort == Effort::Unset {
+            *unset.entry(reader).or_default() += 1;
+        }
+        let one = ran.entry(format!("short read: {reader}")).or_default();
+        one.by_call(is_high);
+    }
+    let none: Vec<String> = unset.iter().map(|(r, n)| format!("{r} {n}")).collect();
+    let none = if none.is_empty() {
+        "none".to_owned()
+    } else {
+        none.join(", ")
+    };
+    format!(
+        "Short reads: {}, {at_high} of them asked at high. Set no effort, so at their model's own, not known here: {none}. From before the \
+         effort was kept, so not known: {old}.",
+        reads.len()
+    )
+}
+
 // What a kind's runs in the stretch tell.
 #[derive(Default)]
 struct Ran {
@@ -64,6 +118,18 @@ struct Ran {
     still: usize,
     // Those for other work than the maps'.
     other: usize,
+    // Each call sets its effort: a short read, or a session started as no agent.
+    each_call: bool,
+}
+
+impl Ran {
+    // Adds a run whose own call set its effort.
+    fn by_call(&mut self, at_high: bool) {
+        self.each_call = true;
+        self.runs += 1;
+        self.high += usize::from(at_high);
+        self.still += usize::from(at_high);
+    }
 }
 
 // A line of a table.
@@ -84,6 +150,9 @@ impl Row<'_> {
 
     // What it is set at: one word, or what each setting says where they differ.
     fn told(&self) -> String {
+        if self.ran.each_call {
+            return "what each call asks".to_owned();
+        }
         let Some(set) = self.set else {
             return format!("nothing, so {SESSION}");
         };
@@ -122,7 +191,7 @@ fn table(out: &mut String, title: &str, rows: &[&Row]) {
     head(out, &columns);
     for row in rows {
         let cells = [
-            row.kind.to_owned(),
+            row.kind.replace('|', "\\|"),
             row.told(),
             row.set.map_or("-".to_owned(), |s| iso_of(s.since)),
             row.ran.still.to_string(),
@@ -135,38 +204,43 @@ fn table(out: &mut String, title: &str, rows: &[&Row]) {
     out.push('\n');
 }
 
-// The report of the kinds as `kinds` sets them and of the `found` runs of the stretch, `task` giving a task's kind; its last line apart.
+// The report of the kinds as `kinds` sets them and of the `found` runs and the short `reads` of the stretch, `task` giving a task's kind; its last line apart.
 fn render(
     kinds: &Kinds,
-    found: &[Run],
+    (found, reads): (&[Run], &[Read]),
     task: &dyn Fn(&str) -> String,
     (since, until): (f64, f64),
 ) -> (String, String) {
-    let every = kinds.keys().map(|k| (k.as_str(), Ran::default()));
-    let mut ran: BTreeMap<&str, Ran> = every.collect();
-    let (mut untold, mut nobody, mut nobody_high) = (0, 0, 0);
+    let every = kinds.keys().map(|k| (k.clone(), Ran::default()));
+    let mut ran: BTreeMap<String, Ran> = every.collect();
+    let (mut untold, mut nobody, mut nobody_high, mut unsaid) = (0, 0, 0, 0);
     let (away, ours): (Vec<&Run>, Vec<&Run>) = found.iter().partition(|r| theirs(r));
+    let (own, ours): (Vec<&Run>, Vec<&Run>) = ours.into_iter().partition(|r| the_gms(r));
+    let is_high = |run: &Run| run.effort.as_deref().is_some_and(high);
     let (mut all, mut all_high) = (0, 0);
     for run in ours {
-        let at_high = run.effort.as_deref().is_some_and(high);
-        let Some(kind) = &run.kind else {
-            nobody += 1;
-            nobody_high += usize::from(at_high);
-            continue;
-        };
+        let at_high = is_high(run);
         all += 1;
         all_high += usize::from(at_high);
         untold += usize::from(run.effort.is_none());
+        let Some(kind) = &run.kind else {
+            nobody += 1;
+            nobody_high += usize::from(at_high);
+            unsaid += usize::from(run.entrypoint.is_none());
+            ran.entry(nameless(run)).or_default().by_call(at_high);
+            continue;
+        };
         let changed = kinds.get(kind).map_or(0.0, |s| s.since);
-        let one = ran.entry(kind).or_default();
+        let one = ran.entry(kind.clone()).or_default();
         one.runs += 1;
         one.high += usize::from(at_high);
         one.still += usize::from(at_high && run.from > changed);
         one.other += usize::from(MAPS.contains(&kind.as_str()) && !for_maps(run, task));
     }
+    let of_reads = of_reads(reads, &mut ran);
     let rows = ran.iter().map(|(kind, ran)| Row {
         kind,
-        set: kinds.get(*kind),
+        set: kinds.get(kind),
         ran,
     });
     let rows: Vec<Row> = rows.collect();
@@ -202,12 +276,24 @@ fn render(
     let told = all - untold;
     let _ = writeln!(
         out,
-        "Runs at high: {all_high} of the {told} that tell their effort, {}%. {untold} more tell none.\nLeft out: {nobody} sessions \
-         started as no agent, {nobody_high} of them at high; {} runs of the map project, in its own folder.",
+        "Runs at high: {all_high} of the {told} that tell their effort, {}%. {untold} more tell none.\nOf these {all} runs, {} are of \
+         agents and builders and {nobody} are sessions that a program started as no agent, {nobody_high} of those at high and {unsaid} that \
+         do not say how they were started, counted as a program's.\n{of_reads}\nLeft out: {} sessions of the GM's own, begun at a \
+         terminal, {} of them at high; {} runs of the map project, in its own folder.",
         fixed(100.0 * count(all_high) / count(told.max(1)), 1),
+        all - nobody,
+        own.len(),
+        own.iter().filter(|r| is_high(r)).count(),
         away.len()
     );
-    (out, format!("NUMBER {} WORK {all}\n", counted.len()))
+    let work = all + reads.len();
+    (out, format!("NUMBER {} WORK {work}\n", counted.len()))
+}
+
+// Those of `projects` but the first, the user's own, that cannot be read.
+fn unread(projects: &[PathBuf]) -> impl Iterator<Item = &PathBuf> {
+    let others = projects.iter().skip(1);
+    others.filter(|p| std::fs::read_dir(p).is_err())
 }
 
 // `karo-gate measure high-effort [--root <tree>] --since <utc> [--until <utc>]`, the home directory `home`.
@@ -219,7 +305,10 @@ pub fn cli(args: &[String], now: u64, home: &Path) -> Reply {
             Ok(kinds) => kinds,
             Err(why) => return (String::new(), Some(why)),
         };
-        let (found, kept) = runs::all(&home.join(".claude/projects"), (since, until));
+        let projects = folders::projects(common, &home.join(".claude/projects"));
+        let (found, kept) = runs::all(&projects, (since, until));
+        let mut reads = short_reads::efforts(common);
+        reads.retain(|(at, ..)| (since..until).contains(at));
         // a task's runs are many, and each look reads the history
         let known = RefCell::new(BTreeMap::<String, String>::new());
         let task = |id: &str| {
@@ -227,7 +316,14 @@ pub fn cli(args: &[String], now: u64, home: &Path) -> Reply {
             let mut known = known.borrow_mut();
             known.entry(id.to_owned()).or_insert_with(read).clone()
         };
-        let (out, number) = render(&kinds, &found, &task, (since, until));
+        let (mut out, number) = render(&kinds, (&found, &reads), &task, (since, until));
+        for gone in unread(&projects) {
+            let _ = writeln!(
+                out,
+                "Not read: the transcripts under {}, a configuration folder of its own, so its runs are in no figure.",
+                gone.display()
+            );
+        }
         if since >= kept {
             return (out + &number, None);
         }

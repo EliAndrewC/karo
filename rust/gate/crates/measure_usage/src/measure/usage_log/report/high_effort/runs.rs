@@ -1,7 +1,7 @@
 // The runs of agents and builders that began in a stretch, and the effort each ran at, from Claude Code's transcripts.
 //
 // A RUN is one transcript: a helper's (`subagents/agent-<id>.jsonl`, its kind in the `.meta.json` beside it) or a session's, whose kind is
-// the agent it was started as. A session started as none is the GM's own or a program's question, and has no kind here.
+// the agent it was started as. A session started as none has no kind here: what started it is kept, with the words it opens on.
 //
 // THE EFFORT is the one its answers' own lines tell, the highest of them where it changed, never what its setting would have it be.
 //
@@ -9,7 +9,7 @@
 
 use std::collections::BTreeMap;
 use std::io::{BufRead as _, BufReader};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
@@ -22,6 +22,10 @@ use super::set::{rank, BUILDER, SONNET};
 // PROCESS: GUESS (as `at_work.rs` of `lane_facts`, where 5 held them in 3604 transcripts)
 const HEAD: usize = 40;
 
+// How many of a session's first words tell its sort of work.
+// PROCESS: GUESS (twenty checks of 2026-12-29 with their names taken off came to five sorts so, S3018)
+const WORDS: usize = 12;
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(super) struct Run {
     // None for a session that was started as no agent.
@@ -32,6 +36,10 @@ pub(super) struct Run {
     pub branch: String,
     // The folder of `~/.claude/projects` it stands in.
     pub folder: String,
+    // What started it: `cli` at a terminal, `sdk-cli` and the like by a program, none where its lines do not say.
+    pub entrypoint: Option<String>,
+    // The first words put to it.
+    pub words: String,
 }
 
 // The run of the transcript at `path`; none where it did not begin from `lo` until `hi`.
@@ -62,6 +70,12 @@ fn read(path: &Path, (lo, hi): (f64, f64)) -> Option<Run> {
             let branch = row["gitBranch"].as_str();
             branch.unwrap_or_default().clone_into(&mut run.branch);
         }
+        if run.entrypoint.is_none() {
+            run.entrypoint = row["entrypoint"].as_str().map(str::to_owned);
+        }
+        if run.words.is_empty() && row["type"] == "user" {
+            run.words = opening(&row["message"]["content"]);
+        }
         if row["type"] == "assistant" {
             let model = row["message"]["model"].as_str();
             sonnet = sonnet || model.is_some_and(|m| m.contains("sonnet"));
@@ -73,6 +87,18 @@ fn read(path: &Path, (lo, hi): (f64, f64)) -> Option<Run> {
     }
     run.from = from?;
     Some(run)
+}
+
+// The first words of a message's `content`, on one line. One that holds a digit or a slash is a name, a number or a path that changes from
+// one run to the next of the same work, so it reads `*`.
+fn opening(content: &Value) -> String {
+    let parts = content.as_array().into_iter().flatten();
+    let parts = parts.filter_map(|p| p["text"].as_str());
+    let words = content.as_str().into_iter().chain(parts);
+    let words = words.flat_map(str::split_whitespace).take(WORDS);
+    let own = |w: &str| w.contains(|c: char| c.is_ascii_digit() || c == '/');
+    let words = words.map(|w| if own(w) { "*" } else { w });
+    words.collect::<Vec<_>>().join(" ")
 }
 
 // Whether the line `row` may tell a higher effort than `held`: a day's transcripts are gigabytes, and nearly every answer only repeats its
@@ -94,11 +120,13 @@ fn higher(held: &mut Option<String>, effort: Option<&str>) {
     }
 }
 
-// The runs under `projects` that began in `span`, and the time before which some are missing: Claude Code deletes a transcript ten days
+// The runs under each of `projects` that began in `span`, and the time before which some are missing: Claude Code deletes a transcript ten days
 // after its last write (`cleanupPeriodDays`), so that of the oldest write still held. Another project's are left out.
-pub(super) fn all(projects: &Path, span: (f64, f64)) -> (Vec<Run>, f64) {
+pub(super) fn all(projects: &[PathBuf], span: (f64, f64)) -> (Vec<Run>, f64) {
     let mut found = Vec::new();
-    walk(projects, 0.0, &mut found);
+    for dir in projects {
+        walk(dir, 0.0, &mut found);
+    }
     found.retain(|p| !theirs(p));
     found.sort();
     let mut kept = f64::INFINITY;
@@ -113,7 +141,7 @@ pub(super) fn all(projects: &Path, span: (f64, f64)) -> (Vec<Run>, f64) {
         else {
             continue;
         };
-        let folder = path.strip_prefix(projects).ok();
+        let folder = projects.iter().find_map(|p| path.strip_prefix(p).ok());
         let folder = folder.and_then(|p| p.iter().next()).unwrap_or_default();
         run.folder = folder.to_string_lossy().into_owned();
         let name = path.file_stem().unwrap_or_default();

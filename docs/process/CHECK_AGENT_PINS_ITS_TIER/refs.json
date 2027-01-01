@@ -154,7 +154,7 @@
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
-    "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+    "docs/process/GM_ESCALATIONS_FILTERED/history/10.md",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/07.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-31T03-22-00Z/results.md",
@@ -2265,7 +2265,7 @@
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/10.md",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
