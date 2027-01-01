@@ -125,3 +125,13 @@
 - **Rejected**: the old hand-ins: whether one is superseded or on `main` is asked of every hand-in of the log.
 - **Measurements**: `measurements/2027-01-01/s3569-settled-rows/results.md`.
 - **Reopens**: S3570 reads a runner at more than 100 MB two hours after its start (a GUESS), or a reader asks a line that is gone.
+
+## The runner keeps one copy of what its ranking reads (2027-01-01, S3469)
+
+- **Weighed**: a further attempt after S1003, not enough because a case was left: it weighed the kept logs alone. With it live the runner
+  held 274 to 374 MB, and one ranking left 125 MB beside the logs, in stores that outlive it.
+- **Taken**: three copies given up: the logs' lines that an idle hold is asked of are the kept rows, a task file's text is not kept for the few
+  rulings there are, and the thread that makes the ranking for another keeps none itself. A ranking leaves 66 MB.
+- **Rejected**: the stores emptied between batches: a ranking is made every 30 s, so each would read and parse them all again.
+- **Measurements**: `measurements/2027-01-01/s3469-ranking-copies/results.md`.
+- **Reopens**: as S1003's: S3570's reading, or memguard ends a runner.

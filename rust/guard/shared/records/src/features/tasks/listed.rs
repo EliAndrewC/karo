@@ -37,6 +37,8 @@ struct Kept {
     texts: BTreeMap<String, Arc<str>>,
     // The standalone tasks' files as read ([`tasks`]), each by its object's id.
     tasks: BTreeMap<String, Arc<Listed>>,
+    // The rulings' rows of a file ([`rows`]), by its object's id.
+    rows: BTreeMap<String, Arc<str>>,
     // What a reader made of a spec root ([`of_root`]), by the root's id and the reader's own words.
     made: BTreeMap<(String, String), String>,
 }
@@ -47,6 +49,7 @@ const fn nothing() -> Mutex<Kept> {
         commits: Recent::new(),
         texts: BTreeMap::new(),
         tasks: BTreeMap::new(),
+        rows: BTreeMap::new(),
         made: BTreeMap::new(),
     })
 }
@@ -121,6 +124,7 @@ impl Kept {
         let named: HashSet<&String> = lists.iter().flat_map(|l| l.1.values()).collect();
         self.texts.retain(|id, _| named.contains(id));
         self.tasks.retain(|id, _| named.contains(id));
+        self.rows.retain(|id, _| named.contains(id));
         let roots: HashSet<&String> = lists.iter().map(|l| &l.0).collect();
         self.made.retain(|(id, _), _| roots.contains(id));
     }
@@ -322,6 +326,53 @@ pub(in crate::features) fn tasks(
         }
     });
     Some(given)
+}
+
+// What `of` takes, by path and text, out of each of the files `paths` (each from the repository's root) of `rev`, in that order: a file it
+// lacks has "". Each file is read once for its object's id and its text not kept for this: few task files hold a ruling, and the texts of
+// all 2,800, asked at every ranking, were 18 MB of the lane's runner (S3469). None where no listing of the revision is to be had.
+pub(in crate::features) fn rows(
+    dir: &Path,
+    rev: &str,
+    paths: &[String],
+    of: &dyn Fn(&str, &str) -> String,
+) -> Option<Vec<Arc<str>>> {
+    let rels: Vec<String> = paths
+        .iter()
+        .map(|p| p.strip_prefix("specs/").map(str::to_owned))
+        .collect::<Option<_>>()?;
+    let files = files(dir, rev, paths.len())?;
+    let id = |rel: &String| files.get(rel);
+    // what is still to read, and those whose text another reader keeps
+    let (lacking, had): (Vec<String>, HashSet<&String>) = kept(|k| {
+        let own = rels.iter().filter_map(|r| Some((r, id(r)?)));
+        let own: Vec<_> = own.filter(|(_, i)| !k.rows.contains_key(*i)).collect();
+        let had = own.iter().filter(|(_, i)| k.texts.contains_key(*i));
+        let had = had.map(|(_, i)| *i).collect();
+        (own.into_iter().map(|(r, _)| r.clone()).collect(), had)
+    });
+    let texts = read(dir, rev, &lacking)?;
+    let all = paths.iter().zip(&rels);
+    Some(kept(|k| {
+        all.map(|(path, rel)| {
+            let Some(id) = id(rel) else {
+                return Arc::default();
+            };
+            if let Some(rows) = k.rows.get(id) {
+                return Arc::clone(rows);
+            }
+            let Some(Some(text)) = texts.get(rel) else {
+                return Arc::default();
+            };
+            let rows: Arc<str> = of(path, text).into();
+            k.rows.insert(id.clone(), Arc::clone(&rows));
+            if !had.contains(id) {
+                k.texts.remove(id);
+            }
+            rows
+        })
+        .collect()
+    }))
 }
 
 #[cfg(test)]

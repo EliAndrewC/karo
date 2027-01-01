@@ -241,9 +241,13 @@ impl Held {
     }
 }
 
-// This thread's held ranking dropped, for one that is to be made afresh though nothing moved ([`super::sweep::warm`]).
-pub(super) fn drop_held() {
+// `rank`'s ranking, made afresh though nothing moved and not held by this thread after, for a thread that shares what it makes
+// ([`super::sweep::warm`]): its own copy, 11 MB (S3469), would be given to none.
+pub(super) fn unheld(rank: impl FnOnce() -> Ranking) -> Ranking {
     HELD.set(None);
+    let r = rank();
+    HELD.set(None);
+    r
 }
 
 // This thread's held ranking dated `secs` further back, for the tests of its lapse.

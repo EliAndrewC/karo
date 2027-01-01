@@ -22,6 +22,7 @@ use serde_json::Value;
 
 use super::archive::MD_BOUND;
 use super::lookup::{self, is_standalone, is_task_id, place_of, same_number, At, Feature, Folder};
+use super::tasks::listed;
 use super::{py_name, task_view};
 
 pub const HEADING: &str = "## Rulings";
@@ -118,15 +119,21 @@ fn held(at: At, home: &Feature) -> Vec<(String, String)> {
     dirs.extend(tasks.into_iter().map(|(dir, _)| named(dir, ".md")));
     let mut out = Vec::new();
     for (dir, names) in dirs.iter().filter(|(_, names)| !names.is_empty()) {
-        let mut texts = at.texts(dir, names);
-        for name in names {
-            let text = texts.remove(name).flatten().unwrap_or_default();
-            let path = format!("{dir}/{name}");
-            let rows = rows_of(&path, &text);
-            if !rows.trim().is_empty() {
-                out.push((path, rows));
-            }
-        }
+        let paths: Vec<String> = names.iter().map(|n| format!("{dir}/{n}")).collect();
+        let kept = match at {
+            At::Rev(repo, rev) => listed::rows(repo, rev, &paths, &rows_of),
+            At::Tree(_) => None,
+        };
+        let rows = kept.unwrap_or_else(|| {
+            let mut texts = at.texts(dir, names);
+            let text = |n: &String| texts.remove(n).flatten().unwrap_or_default();
+            let read = names.iter().map(text).zip(&paths);
+            read.map(|(text, path)| rows_of(path, &text).into())
+                .collect()
+        });
+        let found = paths.into_iter().zip(rows);
+        let found = found.filter(|(_, rows)| !rows.trim().is_empty());
+        out.extend(found.map(|(path, rows)| (path, rows.to_string())));
     }
     out
 }

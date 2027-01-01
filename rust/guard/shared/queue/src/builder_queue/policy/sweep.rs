@@ -323,8 +323,8 @@ pub fn warm(clone: &Path, logs: &Reading) {
     let moved = made.and_then(|m| since(&m, &asked, clone, logs));
     if !moved.is_some_and(|(_, moved)| moved.closes_alone()) {
         // or the thread's own copy of the same ranking would be given again, dated as new
-        super::kept::drop_held();
-        make(&shared, (begun, asked), || super::kept::afresh(clone, logs));
+        let rank = || super::kept::unheld(|| super::kept::afresh(clone, logs));
+        make(&shared, (begun, asked), rank);
     }
 }
 

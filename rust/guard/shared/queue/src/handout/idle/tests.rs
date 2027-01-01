@@ -196,6 +196,28 @@ fn the_held_idle_trees_are_read_from_the_logs_and_a_live_launch_keeps_one_counte
     assert_eq!(said(&[]), "");
 }
 
+// Would catch: a line of another event, which the rows that the lane's runner keeps hold too, read as a brief or an end of its tree.
+// Asserts MEASURED_MAX_BUILDERS.idle_hold_uncounted.
+#[test]
+fn a_hold_is_read_the_same_among_every_other_line_of_the_logs() {
+    let b2 = tree("/p/b2", &["T656"], "2026-12-17T11:12:23Z");
+    let sent = moved(
+        DISPATCHED,
+        "2026-12-17T11:15:32Z",
+        "477 T656",
+        "/l/a.log",
+        "/p/b2",
+    );
+    let end = json!({"utc": "2026-12-17T12:25:04Z", "event": "move", "move": ENDED, "agent_log": "/l/a.log"});
+    let other = json!({"utc": "2026-12-17T13:00:00Z", "event": "owed", "tree": "/p/b2", "move": ENDED, "agent_log": "/l/a.log"});
+    let lane = [other.clone(), sent, other.clone(), end, other.clone()];
+    let pool = [other.clone(), brief("2026-12-17T11:12:23Z", "/p/b2"), other];
+    let lines = Lines::of(&lane, &pool);
+    assert_eq!(lines.on("/p/b2").1, [&pool[1]]);
+    let at = super::ended(&lines, &b2);
+    assert_eq!(at.as_deref(), Some("2026-12-17T12:25:04Z"));
+}
+
 // The idle rule's count (`builder_queue::held_at`) passes a held-idle tree over as the handout's count does.
 // Asserts MEASURED_MAX_BUILDERS.idle_hold_uncounted.
 #[test]

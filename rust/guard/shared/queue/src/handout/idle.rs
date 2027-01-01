@@ -21,9 +21,9 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
+use karo_lane::lane_log::tail::Rows;
 use karo_text::builder_pool::Tree;
 
-use crate::builder_queue::lasting::{self, Lasting};
 use crate::builder_queue::memo;
 
 pub mod answered;
@@ -105,7 +105,10 @@ impl<'a> Lines<'a> {
             }
         }
         let mut by: HashMap<_, Vec<_>> = HashMap::new();
-        for l in pool {
+        for l in pool
+            .iter()
+            .filter(|l| l["event"] == "brief" || l["event"] == hand::EVENT)
+        {
             let tree = l["tree"].as_str().unwrap_or_default();
             by.entry(tree).or_default().push(l);
         }
@@ -226,24 +229,14 @@ pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&
 
 // [`held_idle`] of the held trees `trees`, over the logs' lines read here.
 fn read_idle<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&'a Tree, String)> {
-    let read = logs(common);
-    held_idle(common, proc, (&read.0, &read.1), trees)
+    let [lane, pool] = logs(common);
+    held_idle(common, proc, (&lane, &pool), trees)
 }
 
-// The lines of the lane's and the pool's logs under `common` that a hold is asked of, kept in the lane's runner while neither file moves.
-fn logs(common: &Path) -> Arc<(Vec<Value>, Vec<Value>)> {
-    static LINES: Lasting<Arc<(Vec<Value>, Vec<Value>)>> = Lasting::new();
-    let lane = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
-    let pool = common.join(karo_text::names::POOL_LOG);
-    let print = || Some(lasting::stats(&[&lane, &pool]));
-    LINES.get((common, lasting::held()), print, || {
-        Arc::new(logs_read(common))
-    })
-}
-
-// [`logs`] read now.
-fn logs_read(common: &Path) -> (Vec<Value>, Vec<Value>) {
-    let lane = karo_lane::lane_log::kept::lines_kept(
+// The lines of the lane's and the pool's logs under `common` that a hold is asked of. In the lane's runner they are the rows it keeps, every
+// other line among them: a copy of these alone, kept beside the rows, was 25 MB of it (S3469).
+fn logs(common: &Path) -> [Arc<Rows>; 2] {
+    let lane = karo_lane::lane_log::kept::rows_kept(
         &karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG),
         common,
         &[
@@ -255,12 +248,12 @@ fn logs_read(common: &Path) -> (Vec<Value>, Vec<Value>) {
             "\"restart-brief\"",
         ],
     );
-    let pool = karo_lane::lane_log::kept::lines_kept(
+    let pool = karo_lane::lane_log::kept::rows_kept(
         &common.join(karo_text::names::POOL_LOG),
         common,
         &["\"brief\"", "\"builder-ended\""],
     );
-    (lane, pool)
+    [lane, pool]
 }
 
 // How a reader names the held-idle trees `idle`: `b2 (477 T656, its builder ended 2026-12-17T12:25:04Z)`, comma-separated.

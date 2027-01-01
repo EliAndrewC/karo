@@ -265,6 +265,34 @@ fn the_standalone_tasks_of_a_branch_are_listed_and_read_once() {
     assert_eq!(read().len(), LIST_FROM + 2);
 }
 
+// Would catch: every task file's text kept in the lane's runner for the few that hold a ruling (S3469), a text another reader keeps dropped,
+// a file read again at each asking, one commit's rows given for another's, and the rows kept past the listing that names their file.
+#[test]
+fn a_file_s_rows_are_kept_and_not_its_text() {
+    let file = "specs/open/features/9-x/tasks/F9.T1.md";
+    let mut paths = vec![file.to_owned(); LIST_FROM];
+    paths[1] = "specs/gone.md".to_owned();
+    let of = |path: &str, text: &str| format!("{path}: {text}");
+    let asked = over_turns(|dir| {
+        let [(one, _), (two, second)] = TURNS;
+        let _ = read(dir, &whole(two), &many());
+        for (rev, held) in [TURNS; 2].concat() {
+            let got = rows(dir, &whole(rev), &paths, &of).unwrap();
+            assert_eq!((&*got[0], &*got[1]), (&*format!("{file}: {held}"), ""));
+        }
+        let texts: Vec<String> = kept(|k| k.texts.values().map(ToString::to_string).collect());
+        assert_eq!(texts, [second]);
+        let outside = ["docs/a.md".to_owned()];
+        assert!(rows(dir, &whole(one), &outside, &of).is_none());
+        kept(|k| {
+            k.commits = Recent::new();
+            k.drop_unnamed();
+            assert!(k.rows.is_empty() && k.texts.is_empty());
+        });
+    });
+    assert_eq!(asked, (2, 2));
+}
+
 // Would catch: a directory beside the spec root, or one whose name only opens with its name, answered from the spec root's listing.
 #[test]
 fn a_directory_outside_the_spec_root_is_left_to_git() {

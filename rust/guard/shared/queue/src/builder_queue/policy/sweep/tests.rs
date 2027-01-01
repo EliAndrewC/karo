@@ -637,6 +637,12 @@ fn a_ranking_is_made_ahead_of_the_place_that_takes_it() {
     warm(&clone, &logs);
     assert!(at().unwrap() >= first);
     assert_eq!(copy(), 2);
+    // a ranking made for the other thread stays in no copy of this one's (S3469)
+    let _ = kept::unheld(|| {
+        assert_eq!(copy(), 3);
+        r.clone()
+    });
+    assert_eq!(copy(), 4);
 }
 
 // Catches a place freed while the next ranking is made that waits for it, and a ranking done late that takes the place of one begun after it.
