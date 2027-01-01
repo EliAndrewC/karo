@@ -11,6 +11,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S3561", "rule": "conflict_ruled_or_stopped", "past_cases": "caught 30 of 31, stopped 0 of 52", "figures": {"works": {"target": "look-script SCRIPT=docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2027-01-01/s3561-declared/declared.py ARGS={start}", "figure": "on a Rust source that only declares, in %: ([0-9.]+)", "above": 5, "before": 17.2, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2027-01-01/s3561-declared/declared.py ARGS={start}", "figure": "lost a name or hold one twice: ([0-9.]+)", "above": 0, "before": 0, "clock": false, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2027-01-01/s3561-declared/declared.py ARGS={start}", "figure": "files of declarations settled: ([0-9.]+)", "below": 1, "before": 0, "clock": false}}},
     {
       "kind": "event",
       "case": "more than 1 in 50 of the last 50 landed tasks had a landing refused over work that was not unfinished, as sessions report it (a GUESS), or one more landing lacks its task's code"

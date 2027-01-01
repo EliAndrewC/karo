@@ -20,12 +20,15 @@
 // In any file but a Markdown one, lines that each only name a rule, as a comment above a test or an item does, are kept from both
 // sides, each once ([`rule_lines`]): what such a line says does not turn on its place among the others.
 //
-// Anything else both added at one place - two functions of a Rust source, two paragraphs - stops, since their order can matter.
+// NOR IS A PASSAGE OF A RUST SOURCE that only imports names or names modules, nor whole items added to one at one place
+// ([`declared`]).
+//
+// Anything else both added at one place - statements of one function, two paragraphs - stops, since their order can matter.
 
 use std::collections::BTreeSet;
 
 use super::words::Prose;
-use super::{both, Kind};
+use super::{both, declared, Kind};
 
 // The names of the targets `side` defines.
 fn targets(side: &str) -> Vec<&str> {
@@ -78,7 +81,9 @@ fn blocks(ours: &str, theirs: &str, kind: Prose) -> Result<String, String> {
                 let audit = Some((ours, theirs)).filter(|_| kind == Prose::Audit);
                 audit.and_then(|(o, t)| findings(o, t)).ok_or(why)
             }),
-        Prose::Rust => Err("both sides added lines at one place of a source file".to_owned()),
+        Prose::Rust => declared::names(ours, "", theirs)
+            .or_else(|| declared::items(ours, theirs))
+            .ok_or_else(|| "both sides added lines at one place of a source file".to_owned()),
     }
 }
 
@@ -317,7 +322,8 @@ pub fn merged(text: &str, kind: Prose) -> Result<(String, &'static str), String>
             let both = match kind {
                 Prose::Makefile => names(ours, base, theirs),
                 Prose::Markdown => cells(ours, base, theirs),
-                Prose::Audit | Prose::Rust => None,
+                Prose::Rust => declared::names(ours, base, theirs),
+                Prose::Audit => None,
             };
             let Some(text) = both else {
                 return Err(changed(base));

@@ -66,6 +66,10 @@
       "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/carry/declared.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/carry/generated.rs",
       "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
     },
@@ -236,6 +240,8 @@
     "rust/gate/crates/land_carry/src/carry/added.rs",
     "rust/gate/crates/land_carry/src/carry/apply.rs",
     "rust/gate/crates/land_carry/src/carry/decided.rs",
+    "rust/gate/crates/land_carry/src/carry/declared.rs",
+    "rust/gate/crates/land_carry/src/carry/declared/tests.rs",
     "rust/gate/crates/land_carry/src/carry/generated.rs",
     "rust/gate/crates/land_carry/src/carry/history/tests.rs",
     "rust/gate/crates/land_carry/src/carry/id_lists.rs",
@@ -449,6 +455,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "S3413"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "S3561"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -761,6 +771,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
       "name": "rust/gate/crates/land_run/src/tests.rs"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "S3561"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
@@ -2867,6 +2881,26 @@
       "name": "532 T30"
     },
     {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2027-01-01/s3561-declared/declared.py",
+      "name": "S3561"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2027-01-01/s3561-declared/results.md",
+      "name": "S1587"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2027-01-01/s3561-declared/results.md",
+      "name": "S2428"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2027-01-01/s3561-declared/results.md",
+      "name": "S3413"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2027-01-01/s3561-declared/results.md",
+      "name": "S3561"
+    },
+    {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/CLAUDE.md",
       "name": "S1280"
     },
@@ -3142,6 +3176,14 @@
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/decided.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/declared.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/declared/tests.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {

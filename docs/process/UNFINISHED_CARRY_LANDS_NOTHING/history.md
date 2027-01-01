@@ -131,3 +131,18 @@
 - **Rejected**: the same for any table: a cell of prose in lowercase words would be merged by guess.
 - **Measurements**: `../POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3413-changed-so-far/results.md`.
 - **Reopens**: a merged row lacks a target one side added, or holds one a side took out.
+
+## What a Rust source declares is kept from both sides (2027-01-01, S3561, `conflict_ruled_or_stopped`)
+
+- **Weighed**: a further attempt after S1280, S3413, S2527 and S2764, not enough because a case was left: S1280 rejected `mod` lines and test cases
+  and gave no reason, and 29 of the 169 hand-ins stopped on a Rust source since 2026-12-27 met such a file. **The cause**: S1280's, a conflict of
+  place asked of git's lines; the order of imports, modules and whole items says nothing.
+- **Taken**: `conflict_ruled_or_stopped` merges imports and `mod` lines as a set, and keeps whole items both sides added at one place where no
+  name is on both. A passage that holds a declaration right under an attribute or a comment stops: one alone does not show its `#[cfg(test)]`, which would
+  go to another module (found by the plan review). A merge that leaves a use with no import stops and names it. Of 319 stopped hand-ins 13 more pass; of S3413's 86 pairs
+  foretold by nothing, 3 whole and 5 in part. The rest need a person.
+- **Rejected**: lines next to each other, each changed by one side, in 52 tasks: S1587 stops them, as two such edits can say two things.
+- **Rejected**: match arms, struct fields and statements: their order can matter.
+- **Rejected**: make files: their 9 stops are recipes and help text that both sides rewrote.
+- **Measurements**: `measurements/2027-01-01/s3561-declared/results.md`.
+- **Reopens**: a merged source lacks a name one side declared, holds one twice, or does not compile for it.

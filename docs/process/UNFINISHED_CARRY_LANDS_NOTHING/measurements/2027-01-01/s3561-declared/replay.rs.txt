@@ -1,0 +1,36 @@
+// Put into the carry's crate as a test module (`carry/`), it asks each stopped hand-in of `carry/foresee.rs`, which applies nothing, and writes
+// each Rust file that merges. Its rows are the event log's `overlap` rows, as `../../2026-12-28/s1280-stopped-carries/cases.sh` lists them.
+#[test]
+fn replay() {
+    let root = std::path::PathBuf::from("/karo/.worktrees/b3");
+    let cases = std::fs::read_to_string("/tmp/standalone-s3561-cases.tsv").unwrap();
+    let rows: Vec<&str> = cases.lines().filter(|l| *l >= "2026-12-27").collect();
+    let parts: Vec<String> = std::thread::scope(|s| {
+        let hands: Vec<_> = rows.chunks(rows.len().div_ceil(6)).map(|c| { let root = &root; s.spawn(move || {
+            let mut out = String::new();
+            for row in c {
+                let f: Vec<&str> = row.split('\t').collect();
+                let id = f[..4].join("\t");
+                match super::foresee::stops(root, f[2], f[3]) {
+                    Ok(v) if v.is_empty() => out += &format!("{id}\tCLEAN\n"),
+                    Ok(v) => for p in v { out += &format!("{id}\t{}\n", p.replace('\n', " ")); },
+                    Err(e) => out += &format!("{id}\tERR {}\n", e.replace('\n', " ")),
+                }
+                if std::env::var("S3561_OUT").unwrap().contains("after") {
+                    let d = std::path::PathBuf::from(format!("/ext/builds/scratch/standalone-s3561-m/{}", f[2]));
+                    std::fs::create_dir_all(&d).unwrap();
+                    for p in f[4].split(' ').filter(|p| p.ends_with(".rs")) {
+                        let at = |r: &str| super::text_at(root, r, p).unwrap_or_default();
+                        let sides = vec![at(&format!("{}^", f[2])), at(f[3]), at(f[2])];
+                        if sides.iter().any(String::is_empty) { continue; }
+                        if let Ok((text, _)) = super::ruled(root, &d, p, (f[2], false), &sides) {
+                            std::fs::write(d.join(p.replace('/', "%")), text).unwrap();
+                        }
+                    }
+                }
+            }
+            out })}).collect();
+        hands.into_iter().map(|h| h.join().unwrap()).collect()
+    });
+    std::fs::write(std::env::var("S3561_OUT").unwrap(), parts.concat()).unwrap();
+}

@@ -315,7 +315,7 @@ fn added_blocks_are_kept_both_only_where_the_files_kind_says_what_a_block_is() {
         make("a:\n\t@true\n", "b:\n\t@true\na: b\n"),
         Err("both sides added the target `a`".to_owned())
     );
-    let rust = added::merged(&conflict("", "fn a() {}\n", "", "fn b() {}\n"), Prose::Rust);
+    let rust = added::merged(&conflict("", "a();\n", "", "b();\n"), Prose::Rust);
     assert_eq!(
         rust,
         Err("both sides added lines at one place of a source file".to_owned())

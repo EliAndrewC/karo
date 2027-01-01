@@ -6,3 +6,4 @@
 - `2026-12-25/s1468-past-applies/` - 2,333 resolved applies looked at for lost or doubled work, by kind of file.
 - `2026-12-28/s1280-stopped-carries/` - 316 stopped carries replayed before and after S1280's rules.
 - `2026-12-28/s2527-ident-lists/` - what still stopped on a history or an `ident.json` after S1280, and 63 `ident.json` merges counted for lost entries.
+- `2027-01-01/s3561-declared/` - what 169 stops on a Rust source held, and the 30 files that only declare, merged and held to what landed.

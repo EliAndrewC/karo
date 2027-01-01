@@ -84,6 +84,7 @@ mod boxes;
 mod claims_rows;
 mod crossed;
 pub mod decided;
+mod declared;
 mod deleted;
 pub mod foresee;
 mod generated;
@@ -423,7 +424,16 @@ fn ruled(
         }
     }
     if let Some(kind) = prose {
-        return added::merged(&merge_file(root, &files)?, kind);
+        let merge = |sides: &[String]| {
+            for (file, text) in files.iter().zip(sides) {
+                std::fs::write(file, text).map_err(super::io)?;
+            }
+            added::merged(&merge_file(root, &files)?, kind)
+        };
+        return match kind {
+            words::Prose::Rust => declared::merged(sides, &merge),
+            _ => merge(sides),
+        };
     }
     added::held_only(&merge_file(root, &files)?)
 }
