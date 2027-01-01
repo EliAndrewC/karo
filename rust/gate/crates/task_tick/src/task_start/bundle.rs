@@ -10,7 +10,6 @@
 // and nothing in the record says how one hold would serve several stages. It is refused, named, and started by itself.
 
 use std::fmt::Write as _;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_os::plan_text::task_sections;
@@ -54,25 +53,8 @@ pub fn mark(common: &Path, d: &Path, name: &str, tasks: &[&str]) -> Raise<PathBu
     let pointer = json!({"feature_directory": home});
     karo_os::tooling_home::point(&top, &format!("{}\n", dumps(&pointer, Some(2), true)))
         .map_err(|e| format!("{}'s feature.json: {e}", top.display()))?;
-    // when each started, for the report's per-task split, the bundle's first task last; each row names its tree, so that a reader asking
-    // for this tree's task in force reads only its own
-    let starts = common.join(karo_records::features::marks::STARTS);
-    let mut rows = String::new();
-    let tree = top.to_string_lossy();
-    for t in tasks.iter().skip(1).chain(tasks.first()) {
-        let row = dumps(
-            &json!({"feature": name, "task": t, "utc": utc, "tree": tree}),
-            None,
-            true,
-        );
-        let _ = writeln!(rows, "{row}");
-    }
-    std::fs::OpenOptions::new()
-        .append(true)
-        .create(true)
-        .open(&starts)
-        .and_then(|mut f| f.write_all(rows.as_bytes()))
-        .map_err(|e| format!("{}: {e}", starts.display()))?;
+    // when each started, for the report's per-task split
+    karo_gate_task_base::log_starts(common, name, tasks, &utc, &top)?;
     Ok(top)
 }
 

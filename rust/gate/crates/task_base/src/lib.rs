@@ -167,6 +167,34 @@ pub fn utc_text(secs: u64) -> String {
     format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
+// A row a task in the start log (`task-starts.jsonl`, in the git common directory `common`), a bundle's first task last, so that it is
+// the one in force (`filed::in_force`); each names its tree, so that a reader asking for a tree's task reads only its own. `make
+// task-start` writes them, and `make builder-brief` for the builder it hands a tree.
+pub fn log_starts(
+    common: &Path,
+    name: &str,
+    tasks: &[&str],
+    utc: &str,
+    tree: &Path,
+) -> Result<(), String> {
+    use std::fmt::Write as _;
+    use std::io::Write as _;
+    let starts = common.join(karo_records::features::marks::STARTS);
+    let tree = tree.to_string_lossy();
+    let mut rows = String::new();
+    for t in tasks.iter().skip(1).chain(tasks.first()) {
+        let row = serde_json::json!({"feature": name, "task": t, "utc": utc, "tree": tree});
+        let row = karo_text::pyjson::dumps(&row, None, true);
+        let _ = writeln!(rows, "{row}");
+    }
+    std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .open(&starts)
+        .and_then(|mut f| f.write_all(rows.as_bytes()))
+        .map_err(|e| format!("{}: {e}", starts.display()))
+}
+
 #[must_use]
 pub fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {

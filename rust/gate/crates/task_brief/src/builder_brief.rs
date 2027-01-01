@@ -829,6 +829,15 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
         (departed.is_some(), runs == Some(false)),
         reuse,
     );
+    // The task's start, which the stall, idle, static-runs, task-time and landing readers go by: no builder's brief asks `make
+    // task-start` (S3719). The row alone, no mark: a mark holds landings, and this brief has no work in its tree yet. A repair or a
+    // fix-up starts no task of its own. A log that cannot be written is told, the tree being held by now.
+    if repair.is_none() && !main && a.kind != repairs::FIXUP {
+        let tasks: Vec<&str> = bundle.iter().map(String::as_str).collect();
+        if let Err(why) = karo_gate_task_base::log_starts(&common, &name, &tasks, &env.now, &tree) {
+            let _ = writeln!(notes, "builder-brief: NOTE - no task start recorded: {why}");
+        }
+    }
     // the brief's crates kept on its tree's entry, which the overlap rule reads where the task's line names no path
     notes.push_str(&builder_tree::record_crates(&common, env, &tree, a.crates));
     // the builder's defined agent, whose file omits the root CLAUDE.md; an ad-hoc type loads it

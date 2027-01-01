@@ -47,6 +47,8 @@ fn a_taskless_repair_is_briefed_under_main_with_its_id_its_task() {
     drop(dir);
 }
 
+// Asserts DEFECTS_FIXED_WHERE_FOUND.fixed_here.
+// SLOW: git starts in a scratch repository whose tree the brief takes.
 #[test]
 fn kind_integrate_briefs_an_integrate_repair_as_its_fix() {
     let (dir, root) = world("brief-integrate");
@@ -86,6 +88,8 @@ fn kind_integrate_briefs_an_integrate_repair_as_its_fix() {
         merge
     );
     assert_eq!(pool_of(&root)[0].holder(), "main r2");
+    // a repair starts no task of its own
+    assert!(!common_of(&root).join("task-starts.jsonl").exists());
     drop(dir);
 }
 
@@ -122,6 +126,38 @@ fn a_brief_s_crates_are_kept_on_its_tree_s_entry() {
         said.contains("the brief's crates are not recorded"),
         "{said}"
     );
+    drop(dir);
+}
+
+// Catches a brief that hands a task out with no start on record, which the stall, idle, static-runs, task-time and landing readers
+// of `task-starts.jsonl` then never see (S3719); and a start log that cannot be written ending the brief of a tree already held.
+// Asserts DEFECTS_FIXED_WHERE_FOUND.fixed_here.
+// SLOW: two briefs, each a take of a tree in a scratch repository.
+#[test]
+fn a_brief_records_its_task_s_start_in_the_builder_s_tree() {
+    let (dir, root) = world("brief-starts");
+    let e = env(&dir);
+    let common = common_of(&root);
+    let r = run(&words(&["T01", "9001", "fix"]), &root, &e, "");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let tree = pool_of(&root)[0].tree.clone();
+    let log = std::fs::read_to_string(common.join("task-starts.jsonl")).unwrap();
+    let row: serde_json::Value = serde_json::from_str(log.trim()).unwrap();
+    assert_eq!(row["task"], "T01");
+    assert!(
+        row["feature"].as_str().unwrap().starts_with("9001"),
+        "{row}"
+    );
+    assert_eq!(row["utc"], e.now.as_str());
+    assert_eq!(row["tree"], tree.to_str().unwrap());
+    // no mark, which would hold landings
+    assert!(!common.join("task-marks").exists());
+    // a log that cannot be written is told, and the brief stands
+    std::fs::remove_file(common.join("task-starts.jsonl")).unwrap();
+    std::fs::create_dir(common.join("task-starts.jsonl")).unwrap();
+    let r = run(&words(&["T01", "9001", "fix"]), &root, &e, "");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(r.stderr.contains("no task start recorded"), "{}", r.stderr);
     drop(dir);
 }
 
