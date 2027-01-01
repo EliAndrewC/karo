@@ -9,6 +9,7 @@ use std::path::Path;
 
 use karo_base::state::field;
 use karo_lane::owed_due::stamp;
+use karo_os::tool;
 use karo_records::features::{spec_dir, task_view};
 use karo_text::names::STANDALONE;
 use karo_text::py_text::is_standalone;
@@ -40,6 +41,20 @@ fn secs(utc: &str) -> u64 {
 
 // Whether `task`, `S12` or `F123.T04`, is ticked on develop.
 fn ticked(clone: &Path, task: &str) -> bool {
+    ticked_at(clone, karo_project::text("{branches.develop}"), task)
+}
+
+// Whether `task` is ticked on develop now and was not at `called`: its work landed since then.
+pub(super) fn landed_since(clone: &Path, task: &str, called: &str) -> bool {
+    let develop = karo_project::text("{branches.develop}");
+    let before = format!("--before={called}");
+    let args = ["rev-list", "-1", "--first-parent", &before, develop];
+    let then = tool::ask(clone, "git", &args, "");
+    let then = then.out.trim();
+    ticked(clone, task) && (then.is_empty() || !ticked_at(clone, then, task))
+}
+
+fn ticked_at(clone: &Path, rev: &str, task: &str) -> bool {
     let (feature, id) = if is_standalone(task) {
         (STANDALONE, task)
     } else {
@@ -48,11 +63,7 @@ fn ticked(clone: &Path, task: &str) -> bool {
             .unwrap_or_default()
     };
     spec_dir::matching(clone, feature).iter().any(|home| {
-        let files = task_view::of_named(
-            clone,
-            karo_project::text("{branches.develop}"),
-            &spec_dir::name(home),
-        );
+        let files = task_view::of_named(clone, rev, &spec_dir::name(home));
         task_view::holding(&files, id).is_some_and(|t| !t.open)
     })
 }

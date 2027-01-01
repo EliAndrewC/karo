@@ -70,9 +70,10 @@ fn turn(row: &mut Value, state: &str, why: &str) {
     row["told"] = json!(false);
 }
 
-// Sends `row` back to its start, its numbers kept as wrong.
+// Sends `row` back to its start, its numbers kept as wrong, each with when it was called so.
 fn wrong(row: &mut Value, why: &str) {
-    for n in list(row, "numbers").to_vec() {
+    for mut n in list(row, "numbers").to_vec() {
+        n["called"] = json!(stamp(now()));
         push(row, "wrong", n);
     }
     turn(row, "open", why);

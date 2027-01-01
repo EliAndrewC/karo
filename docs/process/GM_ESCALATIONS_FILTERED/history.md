@@ -111,3 +111,15 @@
 - **Taken**: `ORIGIN=new` on the filing, as the labels' look gives, and the refusal kept from its opening; S3713 holds the missing test.
 - **Rejected**: a longer tail: the command to run again grows with the filing's words and pushes the reason out again.
 - **Reopens**: the filing refused again for a field newly asked.
+
+## A number once called wrong is taken again where a task has landed on its counter since (2027-01-01, S3665, `complaint_proved`)
+
+- **Weighed**: a further attempt after S1842 and S3018, not enough because a case was left: S1842 refused a wrong number for good, and S3018 mended `make high-effort`, and `make complaint-number` still refused the
+  command for complaint #9. **The cause**: a wrong number was known by its command, bar and hours alone, so a mended counter read as the one that was tried.
+- **Taken**: `MENDED=<task>` on `make complaint-number`, refused unless the task is closed on develop and was not closed there when the number was last called
+  wrong. The call's time is kept with the number; a row from before it goes by when it last turned, which is that time or later. The number is still run at
+  each moment and tried again by `make complaint-tried`, which is what judges whether the task mended what was found.
+- **Rejected**: another bar or other hours to get past the comparison: the same number under a changed name.
+- **Rejected**: clearing the wrong list when a task lands: no record says which task mends which number.
+- **Reopens**: a number taken again with a task that did not touch its counter and passed by the reader too.
+- **Measurements**: `measurements/2027-01-01/s3665-mended/results.md`.

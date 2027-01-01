@@ -11,6 +11,7 @@ use karo_lane::owed_due::stamp;
 use karo_os::tool;
 use serde_json::{json, Value};
 
+use super::tick::landed_since;
 use super::{change, is, list, push, say, turn, wrong, Given};
 
 // What a number read over a stretch.
@@ -44,8 +45,12 @@ pub(super) fn line(n: &Value) -> String {
     let last = n["last"]
         .as_f64()
         .map_or(String::new(), |v| format!(", {v} since the fixes"));
+    let mended = match field(n, "mended") {
+        "" => String::new(),
+        task => format!(", taken again as {task} mended it"),
+    };
     format!(
-        "`{}` over {} hours, {}{now}{last}",
+        "`{}` over {} hours, {}{now}{last}{mended}",
         field(n, "run"),
         figure(n, "hours"),
         bar(n)
@@ -150,6 +155,27 @@ fn read_given(given: &Given) -> Result<Value, String> {
     Ok(n)
 }
 
+// When the number `n` was last called wrong in `row`, if it was. A row written before that time was kept with each number has only when it
+// last turned, which is that time or later.
+fn called_wrong(row: &Value, n: &Value) -> Option<String> {
+    let same = |w: &&Value| {
+        ["run", "most", "least", "hours"]
+            .iter()
+            .all(|k| w[*k] == n[*k])
+    };
+    let called = |w: &Value| {
+        let kept = field(w, "called");
+        let at = if kept.is_empty() {
+            field(row, "since")
+        } else {
+            kept
+        };
+        at.to_owned()
+    };
+    // times of one form, so the last of them is the greatest
+    list(row, "wrong").iter().filter(same).map(called).max()
+}
+
 // `make complaint-number`: the number chosen, or one more beside it, run at each moment the GM complained.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 pub(super) fn chosen(clone: &Path, given: &Given) -> Result<String, String> {
@@ -160,13 +186,15 @@ pub(super) fn chosen(clone: &Path, given: &Given) -> Result<String, String> {
     } else {
         list(&row, "numbers").to_vec()
     };
-    let same = |w: &Value| {
-        ["run", "most", "least", "hours"]
-            .iter()
-            .all(|k| w[*k] == n[*k])
-    };
-    if list(&row, "wrong").iter().any(same) {
-        return Err("this number was tried and was wrong (make complaints): choose another, or put one beside it (BESIDE=1)".to_owned());
+    if let Some(called) = called_wrong(&row, &n) {
+        let task = given.get("MENDED");
+        if task.is_empty() {
+            return Err("this number was tried and was wrong (make complaints): choose another, or put one beside it (BESIDE=1). Where a task has since mended its counter, name it: MENDED=<task>".to_owned());
+        }
+        if !landed_since(clone, task, &called) {
+            return Err(format!("MENDED=\"{task}\" does not open this number again: wanted is a task closed on develop that was not closed there at {called}, by when the number had been called wrong"));
+        }
+        n["mended"] = json!(task);
     }
     let moments: Vec<&str> = list(&row, "moments")
         .iter()

@@ -32,10 +32,11 @@ stands where it does. Your prompt names yours. Take its one step, and stop.
    task-files`), file one where there is none, and stop. The row waits, and you are started on it again.
 4. Set the bar from what they said, or from a time they were content. Never from what we can reach.
 5. `make complaint-number ID=<n> RUN="make <target>" MOST=<bar>|LEAST=<bar> HOURS=<n> WORK=<n> COUNTS="<what of theirs it counts>" [STANDIN="<why
-   the thing itself cannot be counted>"] [BESIDE=1]`. It is run at each moment they complained, and refused where it calls one good. `BESIDE=1`
+   the thing itself cannot be counted>"] [BESIDE=1] [MENDED=<task>]`. It is run at each moment they complained, and refused where it calls one good. `BESIDE=1`
    adds a second number to the one that was wrong, where the two together cannot be cheated.
 
-A number listed as wrong is wrong: read why before you choose the next.
+A number listed as wrong is wrong: read why before you choose the next. `MENDED=<task>` takes the same one again, and only where a task that
+mended its counter has landed on develop since it was called wrong; `make complaint-tried` then tries it again.
 
 ## It is `tried`: count its sources
 

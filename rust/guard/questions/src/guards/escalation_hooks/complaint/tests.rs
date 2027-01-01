@@ -316,6 +316,58 @@ fn a_number_is_tried_before_any_fix_is_chosen() {
     assert!(all.contains("  wrong number: `make screen-turns`"), "{all}");
 }
 
+// Would catch a counter that a task mended left refused for good, and one taken again on no task, an open one, one that landed before it was
+// called wrong, or against a moment it calls good.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_wrong_number_is_taken_again_once_a_task_mended_its_counter() {
+    let cheat = format!("CHEAT={CHEAT}");
+    let passed = ["ID=1", &cheat, "PASSES=yes"];
+    let mut again = TURNS.to_vec();
+    again.push("MENDED=S7");
+    let again: [&str; 7] = again.try_into().unwrap();
+    // called wrong long before any commit here
+    clock("2020-01-01T00:00:00Z");
+    let d = world();
+    clock("2020-01-01T00:00:00Z");
+    open(&d);
+    number(Some(20.0), 9);
+    right(&d, "complaint-number", TURNS);
+    right(&d, "complaint-tried", passed);
+    wrong(&d, "complaint-number", TURNS, "name it: MENDED=<task>");
+    wrong(
+        &d,
+        "complaint-number",
+        again,
+        "does not open this number again",
+    );
+    tick_task(&d);
+    number(Some(3.0), 9);
+    wrong(
+        &d,
+        "complaint-number",
+        again,
+        "calls the hours before it good",
+    );
+    number(Some(20.0), 9);
+    let said = right(&d, "complaint-number", again);
+    assert!(said.contains("taken again as S7 mended it"), "{said}");
+    // called wrong again, after the task landed: it takes a later one
+    clock("2090-01-01T00:00:00Z");
+    right(&d, "complaint-tried", passed);
+    wrong(&d, "complaint-number", again, "at 2090-01-01T00:00:00Z");
+    // a row from before the time was kept with a number goes by when it last turned
+    change(&d, 1, |row| {
+        for n in row["wrong"].as_array_mut().unwrap() {
+            n.as_object_mut().unwrap().remove("called");
+        }
+    })
+    .unwrap();
+    wrong(&d, "complaint-number", again, "at 2090-01-01T00:00:00Z");
+    change(&d, 1, |row| row["since"] = json!("2020-01-01T00:00:00Z")).unwrap();
+    right(&d, "complaint-number", again);
+}
+
 // Would catch a bar that also calls bad a day the GM did not mind, and a day with nothing in it taken for a good one.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
