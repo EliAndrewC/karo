@@ -26,6 +26,7 @@ pub mod landed;
 pub mod page;
 pub mod said;
 pub mod settings;
+pub mod start;
 
 use settings::Settings;
 
@@ -103,13 +104,13 @@ fn holder<'r>(reports: &'r [settings::Report], step: &str) -> &'r str {
 }
 
 // The text of `report` over the hours `from` to `to`: its commands one after another, a `{TEXT}` in one taken from the `TEXT=` that the one before
-// printed. Why there is none, else.
+// printed; and the lines that say what the text lacks. Why there is none, else.
 fn printed(
     place: &Place<'_>,
     report: &settings::Report,
     (from, to): (&str, &str),
-) -> Result<String, String> {
-    let mut text = String::new();
+) -> Result<(String, Vec<String>), String> {
+    let (mut text, mut lacks) = (String::new(), Vec::new());
     for command in &report.commands {
         let named = text
             .split("TEXT=")
@@ -130,7 +131,9 @@ fn printed(
                 format!("its report failed: {why}")
             }
         })?;
+        lacks.extend(said::older(&text));
     }
+    lacks.extend(said::opening(&text));
     let quiet = !report.nothing.is_empty()
         && text
             .lines()
@@ -139,7 +142,7 @@ fn printed(
     if text.trim().is_empty() || quiet {
         return Err("nothing ran".to_owned());
     }
-    Ok(text)
+    Ok((text, lacks))
 }
 
 // The first row of the run `now`, over the hours since `from`: its reports, `kept` as files or not, what stands out numbered, the steps with no
@@ -155,14 +158,16 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
     });
     let (flags, missing, total) = said::flags(&steps);
     let reports = set.reports();
-    let (mut read, mut items) = (Vec::new(), Vec::new());
+    let (mut read, mut items, mut asked) = (Vec::new(), Vec::new(), 0);
+    // the seconds a day that a step must lose for anyone to be asked of it
+    let least = set.number("worth-a-look") * total;
     for r in &reports {
         let Some(checklist) = place.file(&r.checklist) else {
             skipped.push(format!("{}: it has no checklist yet", r.name));
             continue;
         };
-        let text = match printed(place, r, (from, now)) {
-            Ok(text) => text,
+        let (text, lacks) = match printed(place, r, (from, now)) {
+            Ok(told) => told,
             Err(why) => {
                 skipped.push(format!("{}: {why}", r.name));
                 continue;
@@ -179,17 +184,22 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
             .filter(|f| holder(&reports, f["step"].as_str().unwrap_or_default()) == r.name)
         {
             let mut item = flag.clone();
-            item["id"] = json!((items.len() + 1).to_string());
             item["report"] = json!(r.name);
-            ids.push(item["id"].clone());
+            // a small one is kept with no number: the page names it, and what the run before left is filed while its step still stands out
+            // PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
+            if item["loss_s"].as_f64().unwrap_or_default() >= least {
+                asked += 1;
+                item["id"] = json!(asked.to_string());
+                ids.push(item["id"].clone());
+            }
             items.push(item);
         }
-        for (id, share) in r.lines.then(|| said::lines(&text)).into_iter().flatten() {
+        for (id, share, theirs) in r.lines.then(|| said::lines(&text)).into_iter().flatten() {
             ids.push(json!(id));
-            items.push(json!({"id": id, "report": r.name, "line": true, "tokens_share": share}));
+            items.push(json!({"id": id, "report": r.name, "line": true, "tokens_share": share, "theirs": theirs}));
         }
         ids.extend(said::questions(&checklist).into_iter().map(Value::from));
-        read.push(json!({"name": r.name, "file": file, "checklist": r.checklist, "ids": ids}));
+        read.push(json!({"name": r.name, "file": file, "checklist": r.checklist, "ids": ids, "first": r.first, "least": least, "lacks": lacks, "number": said::number(&text).map(|(n, _)| n)}));
     }
     if !place.agent(READER) || !place.agent(CAUSE) {
         skipped.push("every checklist: its agents are not there yet".to_owned());
@@ -199,8 +209,8 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
     json!({"run": now, "n": 0, "since": from, "reports": read, "items": items, "missing": missing, "total": total, "landed": landed, "skipped": skipped, "seconds": began.elapsed().as_secs()})
 }
 
-// The items of the run `of` that a reader called wrong, and the landed tasks that lowered nothing: what the cause reader is asked of, those
-// that lose most first.
+// The items of the run `of` that a reader called wrong, and the landed tasks that lowered nothing: what the cause reader is asked of, the
+// questions of a report that leads first, then those that lose most.
 #[must_use]
 pub fn wrong(of: &[Value]) -> Vec<String> {
     let mut steps: Vec<(f64, String)> = Vec::new();
@@ -222,10 +232,10 @@ pub fn wrong(of: &[Value]) -> Vec<String> {
         .filter(|l| l["helped"] == false)
         .filter_map(|l| l["task"].as_str());
     let failed = failed.map(str::to_owned);
-    failed
-        .chain(steps.into_iter().map(|(_, id)| id))
-        .chain(others)
-        .collect()
+    let all = failed.chain(steps.into_iter().map(|(_, id)| id));
+    let mut all: Vec<String> = all.chain(others).collect();
+    all.sort_by_key(|id| !filed::leads(of, id));
+    all
 }
 
 // The tokens that the agents of the run `of` used.
@@ -235,17 +245,21 @@ pub fn tokens(of: &[Value]) -> u64 {
 }
 
 // The steps that the cause reader found to accomplish more than their sentence says, each with what more.
-fn raised(of: &[Value], cause: &Value) -> BTreeMap<String, String> {
+fn raised(of: &[Value], cause: &Value) -> Vec<(String, String)> {
     let causes = cause["causes"].as_array().into_iter().flatten();
     let more = causes.filter(|c| c["kind"] == "ESTIMATE").flat_map(|c| {
         let why = c["why"].as_str().unwrap_or_default().to_owned();
         words(&c["of"]).into_iter().map(move |id| (id, why.clone()))
     });
-    more.filter_map(|(id, why)| Some((filed::item(of, &id)?["step"].as_str()?.to_owned(), why)))
-        .collect()
+    // a step that two findings name is asked of once
+    let each: BTreeMap<String, String> = more
+        .filter_map(|(id, why)| Some((filed::item(of, &id)?["step"].as_str()?.to_owned(), why)))
+        .collect();
+    each.into_iter().collect()
 }
 
-fn missing(of: &[Value]) -> BTreeMap<String, String> {
+// The steps with no estimate, in the order of the steps' report: those with the most time first.
+fn missing(of: &[Value]) -> Vec<(String, String)> {
     words(&of[0]["missing"])
         .into_iter()
         .map(|s| (s, String::new()))
@@ -381,7 +395,11 @@ pub fn take(
     match agent {
         READER => row["answers"] = said::read(&text, &names),
         CAUSE => {
-            row["causes"] = json!(said::causes(&text, &names));
+            // it may name a line that its finding is about, though no reader called that line wrong by itself
+            let items = of[0]["items"].as_array().into_iter().flatten();
+            let lines = items.filter_map(|i| i["id"].as_str().map(str::to_owned));
+            let known: Vec<String> = names.iter().cloned().chain(lines).collect();
+            row["causes"] = json!(said::causes(&text, &known));
             row["nothing"] = json!(filed::nothing(&of, &row));
         }
         estimates::SENTENCE => {
@@ -428,6 +446,14 @@ fn line(of: &[Value]) -> String {
     if last["closed"] == true && !silent.is_empty() {
         let _ = write!(out, "; not answered: {}", silent.join(", "));
     }
+    let unasked = page::unasked(of).len();
+    if last["closed"] == true && unasked > 0 {
+        let _ = write!(out, "; called wrong and not asked about: {unasked}");
+    }
+    let untold = page::untold(of);
+    if last["closed"] == true && !untold.is_empty() {
+        let _ = write!(out, "; not told by its report: {}", untold.join(", "));
+    }
     for s in words(&first["skipped"]) {
         let _ = write!(out, "; skipped: {s}");
     }
@@ -435,7 +461,7 @@ fn line(of: &[Value]) -> String {
 }
 
 // `make process-review-report`: the last runs, a line each, then how many were begun, how many of those begun over `least-hours` ago never closed or had no
-// checklist read, and the most tokens one used, in millions.
+// checklist read, the most tokens one used, in millions, and how many questions the last whole run found no answer to in its reports.
 fn report(place: &Place<'_>, now: f64) -> Result<String, String> {
     let set = Settings::read(&place.tree)?;
     let all = rows(&place.common);
@@ -457,12 +483,14 @@ fn report(place: &Place<'_>, now: f64) -> Result<String, String> {
     let whole = |of: &&Vec<Value>| {
         of.iter().any(|r| r["closed"] == true) && of.iter().any(|r| r["took"] == READER)
     };
+    let read = runs.iter().rev().find(whole);
+    let untold = read.map_or(0, |of| page::untold(of).len());
     let unclosed = runs.iter().filter(|of| old(of) && !whole(of)).count();
     #[allow(clippy::cast_precision_loss)]
     let most = runs.iter().map(|of| tokens(of)).max().unwrap_or(0) as f64 / 1e6;
     let _ = writeln!(
         out,
-        "RUNS {}\nUNCLOSED {unclosed}\nMOST-TOKENS {most:.2}",
+        "RUNS {}\nUNCLOSED {unclosed}\nMOST-TOKENS {most:.2}\nUNTOLD {untold}",
         runs.len()
     );
     Ok(out)
@@ -476,7 +504,7 @@ fn shown(place: &Place<'_>, now: &str) -> Result<String, String> {
     Ok(off + &page::text(&set, &[row]))
 }
 
-// `karo-gate measure process-review show|keep|report|changes <since>|answered <run> <n> <log> <tokens> <1 at the soft cap>`.
+// `karo-gate measure process-review show|keep|report|changes <since>|start-load <1: only where it is due>|answered <run> <n> <log> <tokens> <1 at the soft cap>`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place<'_>) -> Reply {
     let given: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -486,11 +514,12 @@ pub fn cli(args: &[String], place: &Place<'_>) -> Reply {
         ["keep"] => begin(place, &now),
         ["report"] => report(place, karo_os::iso::now()),
         ["changes", since] => changes::report(place, karo_os::iso::now(), since),
+        ["start-load", due] => start::report(place, karo_os::iso::now(), !due.is_empty()),
         ["answered", utc, n, log, used, capped] => match (n.parse(), used.parse()) {
             (Ok(n), Ok(used)) => take(place, (utc, n), Path::new(log), (used, capped == "1")),
             _ => Err(format!("{n:?} is no row's number, or {used:?} no count of tokens")),
         },
-        _ => Err("usage: karo-gate measure process-review show|keep|report|changes <since>|answered <run> <n> <log> <tokens> <1 at the soft cap> (make process-review, process-review-report, changes-short, process-review-answered)".to_owned()),
+        _ => Err("usage: karo-gate measure process-review show|keep|report|changes <since>|start-load <1: only where it is due>|answered <run> <n> <log> <tokens> <1 at the soft cap> (make process-review, process-review-report, changes-short, start-load, process-review-answered)".to_owned()),
     };
     let (stdout, stderr, code) = match done {
         Ok(said) => (said, String::new(), 0),

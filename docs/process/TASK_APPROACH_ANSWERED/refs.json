@@ -519,6 +519,10 @@
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
+      "name": "S1108"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
       "name": "S1991a"
     },
     {
@@ -615,7 +619,19 @@
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
+      "name": "S3299a"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
       "name": "529 T02"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
+      "name": "535 T09a"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
+      "name": "537 T02a"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/results/2026-12-24T20-41-49Z/commands.txt",

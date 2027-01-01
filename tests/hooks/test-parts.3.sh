@@ -13,6 +13,7 @@ unset KARO_SUITE_CASES   # the runner's, for a suite's own parts: those that the
 # run always as under a lane fix-up's attempt that keeps hooks, its red attempt the same (470 T117): the fixture's recipes must not see it
 export KARO_LANE_ATTEMPT=lane-1-1 KARO_KEPT_ACROSS="abc1234 lane-1-1 hooks"
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
+. "$HERE/seen.sh"
 pass=0 fail=0
 check() { if eval "$2"; then pass=$((pass + 1)); echo "ok    $1"; else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
 D=$(mktemp -d)
@@ -21,8 +22,11 @@ trap 'rm -rf "$D"' EXIT
 # of other code than the tree's, a miss is left to the crate's own tests (rust/guard/src/suite_tools/messages/tests.rs), and said (as S3071's)
 check_new() { if eval "$2" > "$D/new-said"; then pass=$((pass + 1)); echo "ok    $1"; elif [ -e "$D/other-guard" ]; then echo "left: $1: the kept guard, of other code than this tree's, answered"; else fail=$((fail + 1)); cat "$D/new-said"; echo "FAIL: $1"; fi; }
 A="$D/a"; B="$D/b"
-GATES="review-gate entry-gate claims-gate cohort-gate plan-gate static-run review-tree karo-gate"
-OTHERS="sync-with-main land-tooling state-sync"
+# The roster's every name costs a run some dozen processes and its suite's own run, so it holds the fewest that the cases need (535 T05: eight,
+# where fifteen stood): a gate the settings name, one the recipe names, the gate it calls, two scripts, a guard and the two the recipe always asks for
+GATES="review-gate entry-gate karo-gate"
+OTHERS="land-tooling state-sync"
+N=9   # their suites and the user-level self-test
 mkdir -p "$A/scripts/hooks" "$A/scripts/gates" "$A/tests/hooks" "$A/.settings" "$A/.tooling/logs"
 git -C "$A" init -q -b main
 stub() { printf '#!/bin/sh\nexit 0\n' > "$1"; chmod +x "$1"; }
@@ -35,7 +39,8 @@ mkdir -p "$A/scripts/hooks/lib" && printf '. "%s/scripts/hooks/lib/engines.sh"\n
 BIN=$(KARO_SUITE_OTHER="$D/other-guard" KARO_GUARD_PRINT_FRESH=1 "$ROOT/scripts/hooks/karo-guard.sh" < /dev/null 2> "$D/guard-fresh")
 # no fresh binary, no fixture (451 T449): a wrapper exec'ing an empty path failed 14 cases for a cause none named
 [ -n "$BIN" ] || { echo "hooks-test: the guard does not build - $(head -1 "$D/guard-fresh")" >&2; exit 1; }
-printf '#!/bin/sh\n[ -z "$KARO_GUARD_PRINT_FRESH" ] || exec env -u KARO_SUITE_OTHER "%s/scripts/hooks/karo-guard.sh" "$@"\nKARO_GUARD_TREE=$(cd "$(dirname "$0")/../.." && pwd) exec "%s" "$@"\n' "$ROOT" "$BIN" > "$A/scripts/hooks/karo-guard.sh"
+# asked for the fresh binary, the real launcher answers the first run alone: its answer is the same each time, and the launcher's own suite tests it
+printf '#!/bin/sh\n[ -z "$KARO_GUARD_PRINT_FRESH" ] || { [ ! -e "'"$D"'/asked" ] || { echo "'"$BIN"'"; exit; }; : > "'"$D"'/asked"; exec env -u KARO_SUITE_OTHER "%s/scripts/hooks/karo-guard.sh" "$@"; }\nKARO_GUARD_TREE=$(cd "$(dirname "$0")/../.." && pwd) exec "%s" "$@"\n' "$ROOT" "$BIN" > "$A/scripts/hooks/karo-guard.sh"
 chmod +x "$A/scripts/hooks/karo-guard.sh"
 # (KARO_SUITE_OTHER unset there: a kept guard older than the real tree would leave the stamps this file is about unwritten)
 cp "$HERE/hookrun.sh" "$A/tests/hooks/"
@@ -67,38 +72,38 @@ mkdir -p "$A/.git/hooks-test" && printf '%s' "$uk" > "$A/.git/hooks-test/missing
 # fixture's `make guard-messages` then asked for that suite in a tree that has none (2 of 49 failed, green run alone).
 mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SUITE -u HOOKS_ALL -u HOOKS_OWN -u HOOKS_NAMED -u KARO_LANE_ATTEMPT -u KARO_KEPT_ACROSS make --no-print-directory -f "$ROOT/Makefile" "${@:2}" 2>&1 ); }
 runs() { if [ -f "$1/runs-$2" ]; then wc -l < "$1/runs-$2"; else echo 0; fi; }
+# needed <key>: a wording of A recorded as needing its length, as `make guard-messages KEY=` has the guard record it (that form is run below)
+needed() { ( cd "$A" && scripts/hooks/karo-guard.sh messages verdict "$A/.git/hooks-test/messages" "$A/.tooling/logs/guard-messages.tsv" "$1" PASS fixture "a fixture" ) > /dev/null; }
 owed() { printf '%s\n' "$1" | grep -c "OVER BUDGET: $2 "; }
 
 # the main tree's first run renders every suite; each wording is then recorded as needing its length
 out=$(mk "$A" hooks-test)
 check "the fixture's first run is red on its over-long wordings alone" 'case $out in *"hooks-test FAILED: guard-messages"*) true ;; *) false ;; esac'
 for k in $(printf '%s\n' "$out" | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{16\}\),.*/\1/p'); do
-  mk "$A" guard-messages KEY="$k" VERDICT=PASS BY=fixture OVER="a fixture" > /dev/null
+  needed "$k"
 done
 git -C "$A" add -A; git -C "$A" -c user.name=t -c user.email=t@t commit -qm base
-out=$(mk "$A" hooks-test)
-check "recorded so, the main tree's run is green and skips every suite" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
+out=$(mk "$A" hooks-test HOOKS_JOBS=2 LAST_RUN_OK="a reason")
+check "recorded so, the main tree's run is green and skips every suite, a variable it reads and an escape taken" 'case $out in *"0 guard suites green, $N unchanged"*) true ;; *) echo "$out"; false ;; esac'
 # a variable the recipe does not read, meant to pick a suite, runs none (HOOKS_ONLY= ran all 96)
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.unread_variable_refused.
 for v in HOOKS_ONLY=fx-hooks GUARD=fx-hooks; do
   rc=0; out=$(mk "$A" hooks-test "$v") || rc=$?
   check "hooks-test refuses ${v%%=*}=, no suite run" '[ "$rc" != 0 ] && case $out in *"it does not read ${v%%=*}=,"*"SUITE=<guard>"*) case $out in *"guard suites green"*) false ;; esac ;; *) echo "$out"; false ;; esac'
 done
-out=$(mk "$A" hooks-test HOOKS_JOBS=2 LAST_RUN_OK="a reason")
-check "... and takes one it reads, and an escape" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
 printf 'over:\n\t@$(MAKE) --no-print-directory -f "$(REAL)" hooks-test\n' > "$D/over.mk"
 over() { ( cd "$A" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SUITE -u HOOKS_ALL -u HOOKS_OWN -u HOOKS_NAMED -u KARO_LANE_ATTEMPT -u KARO_KEPT_ACROSS make --no-print-directory -f "$D/over.mk" over REAL="$ROOT/Makefile" "$@" 2>&1 ); }
 out=$(over CRATE=x)
-check "... and under another make, that make's own variables" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
+check "... and under another make, that make's own variables" 'case $out in *"0 guard suites green, $N unchanged"*) true ;; *) echo "$out"; false ;; esac'
 rc=0; out=$(over HOOKS_ONLY=x) || rc=$?
 check "... but no HOOKS_ name it does not read" '[ "$rc" != 0 ] && case $out in *"it does not read HOOKS_ONLY=,"*) true ;; *) echo "$out"; false ;; esac'
 count=$(mk "$A" guard-messages | sed -n 's/^guard-messages: \([0-9]*\) wordings, each within.*/\1/p')
-check_new "its store holds every wording" '[ "${count:-0}" -ge 14 ]'
+check_new "its store holds every wording" '[ "${count:-0}" -ge "$((N - 1))" ]'
 
 # A FRESH TREE STILL SKIPS EVERY SUITE (the shared stamps, commit d7456c4c8d), and its store is filled all the same
 git -C "$A" worktree add -q --detach "$B" HEAD
 out=$(mk "$B" hooks-test)
-check "a fresh worktree of the same content runs no suite" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
+check "a fresh worktree of the same content runs no suite" 'case $out in *"0 guard suites green, $N unchanged"*) true ;; *) echo "$out"; false ;; esac'
 check "... none at all" '[ -z "$(ls "$B" | grep "^runs-")" ]'
 check "... and its own store holds every wording" '[ "$(mk "$B" guard-messages | sed -n "s/^guard-messages: \([0-9]*\) wordings, each within.*/\1/p")" = "$count" ]'
 
@@ -219,8 +224,6 @@ check "... and runs no suite" '[ "$(runs "$B" state-sync)" = "$s0" ]'
 PAD= suite "$A" fx-hooks "a short wording no review has read"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check_new "a wording no review has read is no red of its suite's run, and no review is asked" '[ "$rc" = 0 ] && case $out in *"message-check"*|*"GUARD MESSAGE"*) echo "$out"; false ;; *"1 wordings, each within"*) true ;; *) echo "$out"; false ;; esac'
-out=$(mk "$A" hooks-test); rc=$?
-check_new "... nor of the full run" '[ "$rc" = 0 ] && case $out in *"GUARD MESSAGE"*) echo "$out"; false ;; esac'
 suite "$A" fx-hooks "a wording only the one suite run renders"
 printf '{"guard":"state-sync","event":"PreToolUse","kind":"refuse","text":"an over-long wording another guard left in the store%s"}\n' "$LONG" > "$A/.git/hooks-test/messages/state-sync.sh.jsonl"
 f0=$(runs "$A" fx-hooks); s0=$(runs "$A" state-sync)
@@ -232,9 +235,8 @@ check_new "... with no review asked" 'case $out in *"message-check"*) echo "$out
 check "... in the tree's store, where a verdict is recorded from" 'grep -q "a wording only the one suite run renders" "$A/.git/hooks-test/messages/fx-hooks.sh.jsonl"'
 check "... judged alone: another guard's stored wording is not its" '[ "$(owed "$out" state-sync)" = 0 ]'
 k=$(printf '%s\n' "$out" | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{16\}\),.*/\1/p' | head -1)
-mk "$A" guard-messages KEY="$k" VERDICT=FAIL BY=fixture > /dev/null
-out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
-check_new "a failed review leaves it the red its length makes it" '[ "$rc" != 0 ] && [ "$(owed "$out" fx-hooks)" = 1 ]'
+# (a FAIL leaves it red, and the full run asks no review either: suite_tools/messages/tests.rs, past_its_budget_a_wording_passes_only_where_every_word_is_recorded_as_needed
+# and a_wording_no_review_has_read_or_one_failed_passes_the_check_and_is_bundled, 535 T05)
 mk "$A" guard-messages KEY="$k" VERDICT=PASS BY=fixture OVER="a fixture" > /dev/null
 out=$(mk "$A" guard-messages SUITE=test-fx-hooks.sh); rc=$?
 check_new "recorded as needed, the suite's run is green (its file name taken as well as its guard's)" '[ "$rc" = 0 ] && case $out in *"1 wordings, each within"*) true ;; *) echo "$out"; false ;; esac'
@@ -271,21 +273,27 @@ check "a guard with no suite is refused with its fix" '[ "$rc" != 0 ] && case $o
 # guard's wordings too (test-checks-hooks.sh renders check-bundle-hooks' and record-edit-hooks' refusals): 7 such wordings owed a review
 # only the whole-store check named, and PRUNE=1 could drop a row only another suite renders. Now every other suite's renderings OF THAT
 # GUARD are judged beside its own - the tree store's file, or, for a suite the store lacks, its newest keyed rendering - never another
-# guard's. Here zz-hooks, no suite of the tree's store, renders fx-hooks' first wording, recorded PASS; a row nothing renders is dropped.
+# guard's. Here zz-hooks, no suite of the tree's store, renders fx-hooks' first wording, recorded PASS.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# WHICH renderings are taken is hookrun.sh's decision, so most cases ask it as the recipe does and read what it copied (535 T06): by
+# `make` stand the first PRUNE=1, the first run at a key not this tree's (the recipe makes its exit 3 no red) and BUNDLE=1. That a row
+# nothing renders is dropped: rust/guard/src/suite_tools/messages/tests.rs, a_recorded_wording_no_suite_renders_is_named_and_pruned.
+stored() { # [<kept dir>]: fx-hooks' renderings into $D/taken, their text into $took, its words into $out, its exit into $rc
+  rm -rf "$D/taken" "$D/kept"; out=$(cd "$A" && tests/hooks/hookrun.sh --stored "$M" fx-hooks "$D/taken" "$R" "$@" 2>&1); rc=$?
+  took=$(cat "$D/taken"/*.jsonl)
+}
 R="$A/.git/hooks-test/rendered"; M="$A/.git/hooks-test/messages"
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"refuse","text":"an older keyed wording of fx, superseded"}\n' > "$R/zz-hooks.sh@0000000000000001.jsonl"
 touch -d '1 hour ago' "$R/zz-hooks.sh@0000000000000001.jsonl"
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"refuse","text":"the old wording of fx%s"}\n{"guard":"state-sync","event":"PreToolUse","kind":"refuse","text":"a state-sync wording zz renders"}\n' "$LONG" >"$R/zz-hooks.sh@0000000000000002.jsonl"
-printf 'deadbeefdeadbeef\tPASS\t9\tfx-hooks\trefuse\tfixture\t\ta wording no suite renders\n' >> "$A/.tooling/logs/guard-messages.tsv"
 out=$(mk "$A" guard-messages SUITE=fx-hooks PRUNE=1); rc=$?
 check "PRUNE=1 keeps a guard's recorded wording another suite renders (its newest keyed rendering)" '[ "$rc" = 0 ] && grep -q "	fx-hooks	refuse	fixture	a fixture	the old wording of fx" "$A/.tooling/logs/guard-messages.tsv" || { echo "$out"; false; }'
-check "... and drops the row no suite renders" '! grep -q "^deadbeefdeadbeef" "$A/.tooling/logs/guard-messages.tsv"'
-out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
-check_new "... and outside PRUNE=1 neither rendering of a suite this tree lacks is judged (477 T137: no key of it here)" '[ "$rc" = 0 ] && case $out in *"1 wordings, each within"*) true ;; *) echo "$out"; false ;; esac'
+stored
+check "... and outside PRUNE=1 neither rendering of a suite this tree lacks is taken (477 T137: no key of it here)" '[ "$rc" = 0 ] && [ ! -e "$D/taken/also-zz-hooks.sh.jsonl" ] && [ -n "$took" ] || { echo "$out"; false; }'
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"notice","text":"a wording of fx only another suite renders%s"}\n{"guard":"state-sync","event":"PreToolUse","kind":"refuse","text":"an over-long state-sync wording in that suite%s"}\n' "$LONG" "$LONG" > "$M/yy-hooks.sh.jsonl"
-out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
-check "SUITE= names a guard's wording another suite in the tree's store renders" '[ "$rc" != 0 ] && [ "$(printf "%s\n" "$out" | grep -c "OVER BUDGET: fx-hooks notice")" = 1 ] || { echo "$out"; false; }'
-check "... never that suite's renderings of another guard" '[ "$(owed "$out" state-sync)" = 0 ]'
+stored
+check "a guard's wording another suite in the tree's store renders is taken" '[ "$rc" = 0 ] && seen took -q "a wording of fx only another suite renders" || { echo "$out"; false; }'
+check "... never that suite's renderings of another guard" '! seen took -q "an over-long state-sync wording"'
 rm -f "$M/yy-hooks.sh.jsonl"
 # feature 477 T137: ONLY A RENDERING AT THIS TREE'S KEY IS JUDGED. T128 judged a suite the store lacks on its NEWEST keyed rendering,
 # its key not computed, so another tree's content stood for this one's: ba4d3d828f's builder was judged on checks-hooks' and
@@ -301,13 +309,13 @@ check "... and is no red for it, nor asks that suite's run (S2277)" '[ "$rc" = 0
 bundled=$(mk "$A" guard-messages SUITE=fx-hooks BUNDLE=1); rc=$?
 check "... but a bundle names that suite with its run here, and fails" '[ "$rc" != 0 ] && case $bundled in *"fix: make guard-messages SUITE=state-sync"*) true ;; *) echo "$bundled"; false ;; esac'
 check "... and judges nothing of it" 'case $out in *"at another tree"*) echo "$out"; false ;; *) true ;; esac'
-out=$(mk "$A" guard-messages SUITE=fx-hooks PRUNE=1); rc=$?
-check "PRUNE=1 owes nothing on it either" '[ "$rc" = 0 ] || { echo "$out"; false; }'
+stored "$D/kept"
+check "under PRUNE=1 it is kept apart to keep rows alone, never to be judged" '[ "$rc" = 0 ] && ! seen took -q "at another tree" && grep -q "at another tree" "$D/kept"/*.jsonl || { echo "$out"; false; }'
 cp "$D/ss-keyed" "$R/state-sync.sh@$ssk.jsonl"
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"notice","text":"a wording of fx at this tree'"'"'s content%s"}\n' "$LONG" >> "$R/state-sync.sh@$ssk.jsonl"
 touch "$R/state-sync.sh@ffffffffffffffff.jsonl"
-out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
-check "its rendering at this tree's key is judged, the newer one at another tree's not" '[ "$rc" != 0 ] && [ "$(owed "$out" fx-hooks)" = 1 ] && case $out in *"| a wording of fx at this tree"*) true ;; *) echo "$out"; false ;; esac'
+stored
+check "its rendering at this tree's key is taken, the newer one at another tree's not" '[ "$rc" = 0 ] && seen took -q "a wording of fx at this tree" && ! seen took -q "at another tree" || { echo "$out"; false; }'
 mv "$D/ss-store" "$M/state-sync.sh.jsonl"; mv "$D/ss-keyed" "$R/state-sync.sh@$ssk.jsonl"; rm -f "$R/state-sync.sh@ffffffffffffffff.jsonl"
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 # 477 T84: A GREEN STAMPED OUTSIDE THE CORRECTNESS TIER IS NOT GREEN INSIDE IT. From check-1595 (2026-12-07 10:54Z) the tier held
@@ -318,7 +326,7 @@ mv "$D/ss-store" "$M/state-sync.sh.jsonl"; mv "$D/ss-keyed" "$R/state-sync.sh@$s
 f0=$(runs "$A" fx-hooks); s0=$(runs "$A" state-sync)
 out=$(mk "$A" hooks-test HOOKS_OWN=HEAD)
 check "the tier runs a changed suite whose only green stamp is from outside the tier" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ] || { echo "$out"; false; }'
-check "... while a suite whose hook did not change, which it never runs, still stands on that stamp (464 T65's hooks stamp)" '[ "$(runs "$A" state-sync)" = "$s0" ] && case $out in *" 1 guard suites green, 14 unchanged since"*) true ;; *) echo "$out"; false ;; esac'
+check "... while a suite whose hook did not change, which it never runs, still stands on that stamp (464 T65's hooks stamp)" '[ "$(runs "$A" state-sync)" = "$s0" ] && case $out in *" 1 guard suites green, $N unchanged since"*) true ;; *) echo "$out"; false ;; esac'
 out=$(mk "$A" hooks-test HOOKS_OWN=HEAD)
 check "... and holds it on its own green at that key" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ] || { echo "$out"; false; }'
 # 499 T04: A SUITE THE TIER NAMES RUNS THOUGH ITS HOOK DID NOT CHANGE. check-3378 (2026-12-20) was red in sync-with-main.sh's suite
@@ -401,7 +409,7 @@ check "... nor where the tools are this tree's own code" '[ "$(runs "$O" fx-hook
 # `edit-fx` names as it runs; the gate's launcher answers `stamp` as the real one does, its key every script's content.
 printf '#!/bin/sh\ncd "$(dirname "$0")/../.." || exit 1\nk=$(cat scripts/*.sh scripts/*/*.sh tests/hooks/*.sh | sha256sum | cut -c1-16)\ncase "$1 $2" in "stamp --key") echo "$k" ;; "stamp --write") [ "$#" -lt 4 ] || [ "$4" = "$k" ] || exit 1; echo "$k" > .git/area-stamp ;; esac\nexit 0\n' > "$A/scripts/gates/karo-gate.sh"
 suite "$A" fx-hooks "the old wording of fx"
-for k in $(mk "$A" hooks-test | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{16\}\),.*/\1/p'); do mk "$A" guard-messages KEY="$k" VERDICT=PASS BY=fixture OVER="a fixture" > /dev/null; done
+for k in $(mk "$A" hooks-test | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{16\}\),.*/\1/p'); do needed "$k"; done
 printf 'r="$(dirname "$0")/../.."; [ ! -f "$r/edit-fx" ] || echo "# edited" >> "$r/$(cat "$r/edit-fx")"\n' >> "$A/tests/hooks/test-fx-hooks.sh"
 cp "$A/scripts/hooks/fx-hooks.sh" "$D/fx-kept"; cp "$A/scripts/state-sync.sh" "$D/sync-kept"; rm -f "$A/.git/area-stamp"
 echo scripts/state-sync.sh > "$A/edit-fx"

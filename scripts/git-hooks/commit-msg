@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# PROCESS: README_WRITTEN_BY_GM.readme_refused, README_WRITTEN_BY_GM.gm_delegated_escape
+# A README IS THE GM'S TO WRITE: a commit a session makes that adds, changes or removes one is refused. The files of a commit are asked
+# here once, where a guard once read every call for a write of one (S3446); the hand-in asks the same of its own list, since its commit may
+# skip git's hooks (`land_hand_in/src/hand_in/gm_readme.rs`).
+#
+# - A session's commit is one made with `CLAUDECODE` in the environment, as each command of a session has it: the GM's own is not asked.
+# - The GM's word for an edit he handed over stands in the message, as a line `README_OK: <his words>`, so the history keeps it.
+# - In a merge, a README as the merged branch has it is that branch's, and passes.
+# - Where git gives no answer the commit goes on.
+#
+# ESCAPE OWES NO RECORD: README_OK - the line stands in the commit's message, which the history keeps
+# git runs it with the message's file, for `git commit` and `git merge`; `core.hooksPath` is this folder.
+[ -n "${CLAUDECODE:-}" ] || exit 0
+found=()
+while IFS= read -r -d '' file; do
+  name=${file##*/}
+  [[ ${name,,} =~ ^readme(\.[a-z0-9]+)?$ ]] && found+=("$file")
+done < <(git diff --cached --name-only --no-renames -z 2>/dev/null)
+[ "${#found[@]}" -gt 0 ] || exit 0
+
+if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+  own=()
+  for file in "${found[@]}"; do
+    git diff --cached --quiet MERGE_HEAD -- ":(top,literal)$file" || own+=("$file")
+  done
+  found=(${own[@]+"${own[@]}"})
+  [ "${#found[@]}" -gt 0 ] || exit 0
+fi
+
+# The reason is two words and eight characters at the least, as every escape's is.
+while IFS= read -r line; do
+  [[ $line =~ ^README_OK:[[:space:]]*(.*[^[:space:]]) ]] || continue
+  why=${BASH_REMATCH[1]}
+  [ "${#why}" -ge 8 ] && [[ $why == *[[:space:]]* ]] && exit 0
+done < "$1"
+
+{
+  echo "commit-msg: refused - nothing committed: a README is the GM's to write, and this commit changes ${#found[@]}:"
+  printf '  %s\n' "${found[@]:0:5}"
+  [ "${#found[@]}" -le 5 ] || echo "  and $((${#found[@]} - 5)) more: git diff --cached --name-only"
+  echo "Take it out (git restore --staged -- <file>) and commit again. What a session must know goes in a CLAUDE.md, or a document one names."
+  echo "Where the GM handed this edit over, give the message a line of its own: README_OK: <his words>"
+} >&2
+exit 1

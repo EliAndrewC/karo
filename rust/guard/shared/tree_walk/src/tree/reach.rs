@@ -1,4 +1,4 @@
-// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused, README_WRITTEN_BY_GM.readme_refused
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
 // What a file tool reaches through a directory and does not name: the files under one it removes or moves (`rm -r docs`), and the file
 // it puts into one (`cp /tmp/a.md docs/`). The guards that keep a file by its name or its text read both here.
 
@@ -69,7 +69,7 @@ mod tests {
     use super::{reach, Reach};
 
     // Catches a directory taken whole read as a file alone, a source not put under its directory, and a move's source read as its place.
-    // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused, README_WRITTEN_BY_GM.readme_refused.
+    // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
     #[test]
     fn a_tool_reaches_what_it_takes_and_what_it_puts_in_a_directory() {
         let read = |cmd: &str| -> Vec<Reach> {

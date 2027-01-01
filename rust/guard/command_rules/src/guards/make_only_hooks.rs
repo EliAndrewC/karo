@@ -334,31 +334,28 @@ fn runs_foreign(cmd: &str) -> bool {
     interp::OTHERS.iter().any(|lang| cmd.contains(lang))
 }
 
+// Whether `text` holds a name that makes a command worth walking: a guard file's last part, or where the guards' sources stand.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+// It is a function of its own so that a test asks it of every guard file, which by whole commands took that test 10 s.
+fn names_guard(text: &str) -> bool {
+    // the crates' directory and what stands below it may be named apart (`cd rust/guard && sed -i .. shared/os/src/log.rs`)
+    let apart = text.contains("rust/guard") && text.contains("src/");
+    // the project's own guards and their libraries, as the tools' below, and its table of budgets: `rust/` may be named apart
+    let mut own = karo_paths::guard_files::own_folders()
+        .map(|own| own.trim_start_matches("rust/"))
+        .chain(karo_paths::guard_files::budgets_name());
+    let mut listed = GUARD_NAMES.iter().chain(SOURCE_NAMES);
+    apart || own.any(|own| text.contains(own)) || listed.any(|n| text.contains(n))
+}
+
 // Whether the command writes a guard file from the shell: by the walk's writes, by the patterns over the text, or through an
 // interpreter - a shell's body judged as a command of its own, another's by the files it names - with a `for` loop's variable read once
 // for each word. `depth` counts the bodies and loops already entered; `looped` is a loop's own reading, whose loops are all read already.
 fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize, looped: bool) -> bool {
-    // the crates' directory and what stands below it may be named apart (`cd rust/guard && sed -i .. shared/os/src/log.rs`)
-    let apart = |text: &str| text.contains("rust/guard") && text.contains("src/");
-    // the project's own guards and their libraries, as the tools' below, and its table of budgets: `rust/` may be named apart
-    let own = |text: &str| {
-        karo_paths::guard_files::own_folders()
-            .map(|own| own.trim_start_matches("rust/"))
-            .chain(karo_paths::guard_files::budgets_name())
-            .any(|own| text.contains(own))
-    };
-    let names = |text: &str| {
-        apart(text)
-            || own(text)
-            || GUARD_NAMES
-                .iter()
-                .chain(SOURCE_NAMES)
-                .any(|n| text.contains(n))
-    };
     // a script file's guard files are named in its text, not in the command, so a Python command that names none is walked for them; the
     // one walk is read for both questions, since it is the dearest reading of the command. A program that writes can join a guard file's
     // path from pieces that hold none of the names, so its joins are read as the paths they make
-    let named_here = names(cmd) || beside_guards(cmd, here);
+    let named_here = names_guard(cmd) || beside_guards(cmd, here);
     let entered = |body: &str, looped: bool| {
         let clean = strip_quotes(&strip_heredocs(body));
         guard_write(body, &clean, here, depth + 1, looped)
@@ -385,10 +382,10 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize, looped: bool) -
     if !named_here
         && !targets.iter().any(|t| {
             t.program.as_deref().is_some_and(|b| {
-                names(b)
+                names_guard(b)
                     || (t.how != "read"
                         && interp::joined_guard(b, t.path.as_deref())
-                            .is_some_and(|whole| names(&whole)))
+                            .is_some_and(|whole| names_guard(&whole)))
             })
         })
     {
@@ -606,7 +603,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
             }
             Vec::new()
         }
-        "bare-cargo" => refuse(&verdict, "cargo run outside make.", "make static (clippy, rustfmt --check) | make format FILE=<path> or make format CRATE=<dir> (rustfmt, that file or crate alone) | make rust-test (cargo test)"),
+        "bare-cargo" => refuse(&verdict, "cargo run outside make.", "make static (clippy, rustfmt --check) | make format FILE=<path> or make format CRATE=<dir> (rustfmt, that file or crate alone) | make rust-test (cargo test) | make scratch-build DIR=<a copy outside the tree> CARGO=\"<words>\""),
         "bare-rustfmt" => refuse(&verdict, "rustfmt run outside make: it rewrites a file's `mod` children too.", "make format FILE=<path> (that file alone) | make format CRATE=<dir> (one crate) | make static (rustfmt --check)"),
         "bare-binary" => refuse(&verdict, "a Rust binary run directly rather than through make.", by_make(karo_project::gives("packages.phases"))),
         "foreign-makefile" => refuse(&verdict, "a make given a makefile (`-f`) or a recipe (`--eval`) on its command line. This project's targets are in its own Makefile.", "make <target>   (from the repository root)"),

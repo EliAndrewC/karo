@@ -183,7 +183,7 @@
     "docs/process/HELD_CODE_LEFT_UNCHECKED/refs.json",
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
-    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
@@ -1397,6 +1397,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
+      "name": "S3276"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": "S3315"
     },
     {
@@ -1422,6 +1426,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": "532 T88"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
+      "name": "537 T09"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/why.md",

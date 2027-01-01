@@ -32,6 +32,9 @@ const LOOK: Duration = Duration::from_millis(100);
 // A pick of the run list given the names held back: its name and its brief command ([`super::pick`]'s).
 pub type Picker<'a> = &'a dyn Fn(&[String]) -> Option<(String, String)>;
 
+// [`Picker`] given the starts under way too, which the names held back hold among others: each has its place ([`super::places`]).
+pub type Beside<'a> = &'a dyn Fn(&[String], &[String]) -> Option<(String, String)>;
+
 // A start's end: its task's name, and the lines it wrote or the panic it ended in.
 type End = (String, std::thread::Result<Vec<Value>>);
 
@@ -136,7 +139,7 @@ pub fn dispatch_all(
     pick: Picker<'_>,
     most: usize,
 ) -> Vec<Value> {
-    fill(common, env, at, pick, (most, None)).made
+    fill(common, env, at, &|back, _| pick(back), (most, None)).made
 }
 
 // [`dispatch_all`] with why it began no more. A place goes to the `other` project worked beside this one, where there is one, when that has
@@ -146,7 +149,7 @@ pub fn fill(
     common: &Path,
     env: Env<'_>,
     (now, retry_s): (&str, f64),
-    pick: Picker<'_>,
+    pick: Beside<'_>,
     (most, mut other): (usize, Option<Other<'_>>),
 ) -> Filled {
     let mut why = USED_UP;
@@ -195,7 +198,7 @@ pub fn fill(
             // read before the pick, so that a place freed since is not said to be one it found no task for
             let trees = karo_text::builder_pool::read(common);
             seen = free(common);
-            let Some(picked) = pick(&back) else {
+            let Some(picked) = pick(&back, &under.names) else {
                 // counted only where nothing was picked: the count reads every process and both logs, and a start need not wait for it
                 open = places::open_of(common, &trees);
                 if other.as_mut().is_some_and(|o| o.start(under.names.len())) {

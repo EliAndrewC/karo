@@ -1,0 +1,8 @@
+# S3446: the tests of the three readers moved from readme_hooks to guards/reached, kept as they stood. Milliseconds: one run, 2026-12-31, load 3 to 7
+test	status	ms	why, or checked by
+command_rules guards::reached::by_tree::tests::a_file_an_rsync_writes_or_deletes_is_a_hit	kept	92	asks the real rsync by its dry run, a program a case
+command_rules guards::reached::by_tree::tests::a_file_a_find_deletes_is_a_hit	kept	42	asks the real find, a program a case
+command_rules guards::reached::by_dir::tests::a_file_reached_through_a_directory_is_a_hit	kept	23	some 70 commands judged whole on one repository
+command_rules guards::reached::by_tree::tests::a_file_a_copied_directory_brings_is_a_hit	kept	16	some 30 commands judged whole on files on the disk
+command_rules guards::reached::by_tree::tests::a_find_asked_changes_nothing	kept	12	asks the real find, to see that it writes nothing
+land_hand_in hand_in::tests::gm_readme::a_readme_is_not_handed_in	kept	42	runs builder-done whole twice: refused, then taken

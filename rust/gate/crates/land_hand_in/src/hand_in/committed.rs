@@ -11,9 +11,9 @@ use karo_text::logs_dir;
 
 use super::super::unfinished::lines;
 use super::{
-    by_reading, claims_owed, copied, formatted, generated, git, io, late, must, others, own_tick,
-    page, past_filing, plan, relocated, rerun, rows, said, settled, staged, staging, stepped,
-    trial, unclosed, unreviewed, Asked, FirstPass, Hand,
+    by_reading, claims_owed, copied, formatted, generated, git, gm_readme, io, late, must, others,
+    own_tick, page, past_filing, plan, relocated, rerun, rows, said, settled, staged, staging,
+    stepped, trial, unclosed, unreviewed, Asked, FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -222,8 +222,11 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
     staging::all(&hand.tree)?;
     let staged = lines(&must(
         &hand.tree,
-        &["diff", "--cached", "--name-only", "HEAD"],
+        &["diff", "--cached", "--name-only", "--no-renames", "HEAD"],
     )?);
+    if let Some(why) = gm_readme::refusal(&staged, message) {
+        return Ok(Err(said(format!("hand-in: refused - nothing committed, the work applied onto {tree}'s base {base} uncommitted; answer it, then run it again ({again}):\n  {why}\n"), 2)));
+    }
     if staged.is_empty() {
         hand.spent()?;
         return Ok(Err(said(format!("hand-in: nothing to hand in - the base {base} already holds every change of the work (its scratch commit {}); make builder-tree-release T={} F={} frees the tree\n", Hand::short(&hand.sha), hand.f.tasks().join(","), hand.f.feature()), 2)));

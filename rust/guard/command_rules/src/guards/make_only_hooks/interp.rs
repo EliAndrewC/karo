@@ -3,7 +3,7 @@
 // readers, each over a part of the command that the walk does not read as a file written:
 //
 // - a Python program's body, which the walk's target carries once it is judged a writer: the files its string literals name, read by
-//   `karo_tree_walk::tree::program` and re-exported here for the README and gate-write guards. A guard directory named counts
+//   `karo_tree_walk::tree::program` and re-exported here for the gate-write guard. A guard directory named counts
 //   (`Path('rust/guard/src/guards') / name`).
 // - a shell's body (`bash -c '...'`, `bash <<EOF`, `cat <<EOF | bash`): judged as a command of its own.
 // - a Perl, Ruby or Node body (`-e '...'` or a heredoc): its literals are read as Python's are, none exempted as a read, and then the
@@ -312,7 +312,7 @@ fn fed(cmd: &str, start: usize, rest: &str) -> Option<String> {
 }
 
 // What an interpreter's body is written in: a shell's words, or the language of a program.
-pub(super) enum Body {
+pub(crate) enum Body {
     Shell(String),
     Program { lang: String, text: String },
 }
@@ -348,7 +348,7 @@ pub(super) fn heredocs(cmd: &str) -> Vec<Heredoc> {
 }
 
 // The bodies a command hands an interpreter that is not Python.
-pub(super) fn bodies(cmd: &str) -> Vec<Body> {
+pub(crate) fn bodies(cmd: &str) -> Vec<Body> {
     let text = |c: &Captures, n: usize| c.get(n).map_or("", |m| m.as_str()).to_owned();
     let mut out: Vec<Body> = SHELL_C
         .captures_iter(cmd)

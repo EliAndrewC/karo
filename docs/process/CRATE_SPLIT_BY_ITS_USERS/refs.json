@@ -2926,10 +2926,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/task_add/src/task_add/cap.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
       "name": "rust/gate/crates/task_add/src/task_add/checklist.rs"
     },
     {
@@ -3002,10 +2998,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/task_add/src/task_add/task_move/fill.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
       "name": "rust/gate/crates/task_add/src/task_add/task_move/gather.rs"
     },
     {
@@ -3027,10 +3019,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
       "name": "rust/gate/crates/task_add/src/task_add/tests/benefit.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/task_add/src/task_add/tests/cap.rs"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",

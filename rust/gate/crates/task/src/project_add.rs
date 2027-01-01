@@ -23,9 +23,7 @@ pub(crate) fn added(
         return Ok(done);
     };
     let tools = tools.ok_or("this account has no home, so no build of the tools is found")?;
-    let ready = new_project::ready(&project.folder, tools, &utc_now()).map_err(|why| {
-        format!("{done}it is not ready for a task: {why} - run this again once that is mended")
-    })?;
+    let ready = new_project::ready(&project.folder, tools, &utc_now()).map_err(unready(&done))?;
     let other = list.worked().iter().any(|p| p.name == name);
     let last = if other {
         String::new()
@@ -33,6 +31,13 @@ pub(crate) fn added(
         format!("{name}: its tasks start once `other` in the list names it\n")
     };
     Ok(format!("{done}{name}: {ready}{last}"))
+}
+
+// What is said where the project `done` added could not be made ready.
+fn unready(done: &str) -> impl Fn(String) -> String + '_ {
+    move |why| {
+        format!("{done}it is not ready for a task: {why} - run this again once that is mended")
+    }
 }
 
 // `karo-gate project-add <name> [<path>] [<folder>]` in the tree at `cwd`, the link made by `link`. One not given, or

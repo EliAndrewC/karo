@@ -190,3 +190,10 @@
 - **Taken**: the builder judges the size by its approach and sends the review first where it looks larger; and `make builder-checks` and `make decide`
   tell one whose work has passed the bound to send it now.
 - **Reopens**: over half of first reviews still sent after a check.
+
+## A mended block of the plan's own is settled as a section's is (2027-01-01, 534 T15, `harm_earns_a_round`)
+
+- **Weighed**: a first attempt at this trouble: on 534 T13 a block review whose findings named no harm was sent again after its mends. **The cause**: `reviewed` in `mended.rs` read the judged blocks from one task's section alone.
+- **Taken**: a block no section holds is read from `plan.md`; a review of such blocks alone is settled by `make plan-delta` as "the plan".
+- **Rejected**: settling another task's block with this one's: its mend is that task's to say.
+- **Reopens**: a mended review sent again, or a finding with a harm cleared by this.

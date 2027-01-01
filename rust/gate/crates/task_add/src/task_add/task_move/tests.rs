@@ -1,4 +1,4 @@
-// Tests of `karo-gate task-move`: the fill, the gather, the rewrite, and a whole move, in which the task's file, review
+// Tests of `karo-gate task-move`: the order, the gather, the rewrite, and a whole move, in which the task's file, review
 // record, run-list place and map line go under its new reference.
 
 use std::fmt::Write as _;
@@ -8,20 +8,14 @@ use karo_gate_core::ci::fixtures::task_files;
 use karo_os::plan_text::task_sections;
 use karo_os::tempdir::TempDir;
 use karo_records::features::archive::plan_parts;
-use karo_records::features::archive::request;
 use serde_json::{json, Value};
 
 use crate::held::unborn;
 
-use super::fill::{assign, limit, ordered};
 use super::rewrite::{self, Moved};
-use super::{further_slug, gather, mapped, run, Settings};
+use super::{gather, mapped, ordered, run, Settings};
 
 mod carried;
-
-mod claimed;
-
-mod e2e;
 
 pub(crate) mod one;
 
@@ -29,57 +23,11 @@ fn ids(n: usize) -> Vec<String> {
     (1..=n).map(|k| format!("T{k}")).collect()
 }
 
-// How many tasks each successor takes.
-fn sizes(count: usize, held: &[usize], limit: usize) -> Vec<usize> {
-    assign(count, held, limit).unwrap()
-}
-
-// 120 open tasks into a successor holding 10 fill it to 50 and claim further ones holding 50 and 30.
-// Asserts FEATURE_TASK_CAP.successor_part_filled.
-#[test]
-fn a_hundred_and_twenty_fill_a_successor_of_ten_to_fifty_then_fifty_and_thirty() {
-    assert_eq!(sizes(120, &[10], limit(50, 100)), [40, 50, 30]);
-}
-
-// A successor already holding 50 receives none.
-// Asserts FEATURE_TASK_CAP.successor_part_filled.
-#[test]
-fn a_successor_holding_fifty_receives_none() {
-    assert_eq!(sizes(120, &[50], limit(50, 100)), [0, 50, 50, 20]);
-}
-
-// With the fill at 150 the cap holds: the successor stops at 99 and a further one takes 31.
-// Asserts FEATURE_TASK_CAP.successor_part_filled.
-#[test]
-fn a_fill_past_the_cap_stops_at_the_task_before_it() {
-    assert_eq!(limit(150, 100), 99);
-    assert_eq!(sizes(120, &[10], limit(150, 100)), [89, 31]);
-}
-
-// A successor filled to nothing could take no task: refused, and never looped over.
-#[test]
-fn a_fill_of_none_is_refused() {
-    assert!(assign(3, &[0], 0).unwrap_err().contains("3 open task(s)"));
-    assert_eq!(assign(0, &[0], 0), Ok(vec![0]));
-}
-
 // Tasks come in the lane's order - the run list's, then the boxes' - each once, only open ones.
 #[test]
 fn tasks_come_in_the_lane_s_order() {
     let run = vec!["T4".to_owned(), "T9".to_owned()];
     assert_eq!(ordered(&ids(5), &run), ["T4", "T1", "T2", "T3", "T5"]);
-}
-
-// A further successor's slug counts on from the first's number, or starts at 2.
-#[test]
-fn a_further_successor_s_slug_counts_on_from_the_first() {
-    let first = Path::new("specs/open/features/489-lane-builder-followups-2");
-    assert_eq!(further_slug(first, 1), "lane-builder-followups-3");
-    assert_eq!(further_slug(first, 2), "lane-builder-followups-4");
-    assert_eq!(
-        further_slug(Path::new("specs/open/features/490-procedures"), 1),
-        "procedures-2"
-    );
 }
 
 fn moved(pairs: &[(&str, &str, &str)]) -> Moved {
@@ -161,6 +109,7 @@ fn a_review_record_moves_with_its_task() {
 }
 
 // Would catch: a ruling that stands in a moved task's own file copied beside it, and so read twice.
+// Asserts FEATURE_TASK_CAP.moved_only_at_close.
 #[test]
 fn a_ruling_in_a_moved_task_s_own_file_is_not_copied() {
     let dir = unborn("task-move-own-ruling");
@@ -176,7 +125,7 @@ fn a_ruling_in_a_moved_task_s_own_file_is_not_copied() {
     let kept = row("ask:9001-T03-with-T02");
     put(&d.join("tasks/F9001.T03.md"), &file("F9001.T03", &kept));
     let m = moved(&[("T2", "9002", "T01")]);
-    let n = super::records::copied(&d, std::slice::from_ref(&to), &m).unwrap();
+    let n = super::records::copied(&d, &to, &m).unwrap();
     let copies = karo_records::features::rulings::text(&to);
     assert_eq!(n, 1, "{copies}");
     assert!(copies.contains("T03-with-"), "{copies}");
@@ -247,9 +196,6 @@ fn the_gather_takes_the_open_tasks_files_and_refuses_what_it_cannot_place() {
     assert_eq!(refused.len(), 3);
 }
 
-// A split request's index, its two parts beside it in `request/`.
-const REQUEST_INDEX: &str = "# Request\n\n<!-- request split into request/ (477 T294): the GM's words, whole dated sections, in the parts listed below -->\n\n- `request/01-a.md` (30 bytes)\n- `request/02-b.md` (30 bytes)\n\n<!-- the index ends here: a section below it was added since the last split and follows every part -->\n";
-
 const SECTION: &str = "## T02 (why: after T01)\n\nThe approach, naming T01 and T03.\n";
 
 // A closing feature 9001 of five open tasks, T02 with a filled section and a current review, T05 on
@@ -280,59 +226,40 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
         &to,
         "# Tasks\n\n- [x] T01 a\n- [ ] T02 b\n- [ ] GM review\n",
     );
-    put(&to.join("request.md"), REQUEST_INDEX);
-    put(
-        &to.join("request/01-a.md"),
-        "<!-- Part 1 -->\n\n## A\n\n> a\n",
-    );
-    put(
-        &to.join("request/02-b.md"),
-        "<!-- Part 2 -->\n\n## B\n\n> b\n",
-    );
     let common = dir.join("common");
     let hold = json!({"tasks": [{"name": "9001 T05", "reason": "r", "utc": "u"}], "cap": 3, "run": {"tasks": ["9001 T05:2", "9001 T02", "9002 T02"], "kind": {"9001 T05": "local"}}});
     put(&common.join("pool-hold.json"), &hold.to_string());
     (root, d, common)
 }
 
-// A whole move: the run list's task first, the successor filled to 4 and then a further one claimed; each
-// task's file, review, hold and map line under its new reference; every old file closed; the digest the plan
+// A whole move: the run list's task first, every task into the one successor; each task's file, review, hold and map line under its new reference; every old file closed; the digest the plan
 // gate asks for found for the moved section.
 // Asserts FEATURE_TASK_CAP.moved_only_at_close.
-// Asserts FEATURE_TASK_CAP.successor_part_filled.
+// Asserts FEATURE_TASK_CAP.one_successor_takes_all.
 // Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
-fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
+fn a_closing_feature_moves_into_its_successor() {
     let dir = unborn("task-move-run");
     let (root, d, common) = world(&dir);
     let to = root.join("specs/open/features/9002-y-2");
-    let claimed: std::cell::RefCell<Vec<String>> = std::cell::RefCell::default();
-    let claim = |slug: &str| {
-        claimed.borrow_mut().push(slug.to_owned());
-        let p = root.join(format!("specs/open/features/9003-{slug}"));
-        std::fs::create_dir_all(&p).unwrap();
-        Ok(p)
-    };
     let s = Settings {
-        fill: 4,
-        cap: 100,
         date: "2026-12-17".into(),
         common: Some(common.clone()),
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
         one: false,
-        claim: &claim,
     };
-    let out = run(&root, &d, &[to.clone()], &s).unwrap();
-    assert_eq!(*claimed.borrow(), ["y-3"]);
-    let further = root.join("specs/open/features/9003-y-3");
-    // 9002 held 2: the run list's T05 and T02 fill it to 4; T03, T04 and T06 go to 9003
-    assert!(out.contains("9001 T05 -> 9002 T03") && out.contains("9001 T02 -> 9002 T04"));
-    assert!(
-        out.contains("9001 T03 -> 9003 T01")
-            && out.contains("9001 T04 -> 9003 T02")
-            && out.contains("9001 T06 -> 9003 T03")
-    );
+    let out = run(&root, &d, &to, &s).unwrap();
+    // the run list's T05 and T02, then the boxes in their order
+    for pair in [
+        "T05 -> 9002 T03",
+        "T02 -> 9002 T04",
+        "T03 -> 9002 T05",
+        "T04 -> 9002 T06",
+        "T06 -> 9002 T07",
+    ] {
+        assert!(out.contains(pair), "{pair}: {out}");
+    }
     let moved_in = read(&to.join("tasks/F9002.T04.md"));
     assert!(
         moved_in.contains("title: two, after 9001 T01\n")
@@ -340,7 +267,7 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     );
     let plan = plan_parts::full(&to);
     let sec = &task_sections(&plan)["T04"];
-    let want = "## T04 (why: after 9001 T01)\n\nThe approach, naming 9001 T01 and 9003 T01.\n";
+    let want = "## T04 (why: after 9001 T01)\n\nThe approach, naming 9001 T01 and 9002 T05.\n";
     assert_eq!(sec, want);
     let rec: Value =
         serde_json::from_str(&karo_records::features::review_record::text(&to).unwrap()).unwrap();
@@ -357,12 +284,7 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
         .1;
     assert_eq!(block["sha256"], karo_base::sha256::hex(body.as_bytes()));
     assert_eq!(block["moved_from"]["task"], "9001 T02");
-    // the request whole: the index and every part it names
-    assert_eq!(read(&further.join("request.md")), REQUEST_INDEX);
-    assert_eq!(request::parts(&further).len(), 2);
-    assert_eq!(request::full(&further), request::full(&to));
-    assert!(request::full(&further).contains("> a\n## B\n\n> b\n"));
-    assert!(read(&further.join("tasks/F9003.T03.md")).contains("moved-from: F9001.T06\n"));
+    assert!(read(&to.join("tasks/F9002.T07.md")).contains("moved-from: F9001.T06\n"));
     assert!(read(&d.join("tasks/closed/F9001.T02.md"))
         .contains("withdrawn: 2026-12-17: moved to 9002 T04\n"));
     assert_eq!(
@@ -382,40 +304,22 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     assert_eq!(map.lines().count(), 5);
 }
 
-// A request part that cannot be copied (a directory under a part's name) fails the move, the part named.
-#[test]
-fn a_request_part_that_cannot_be_copied_is_named() {
-    let dir = unborn("task-move-part");
-    let (first, further) = (
-        dir.join("specs/open/features/9002-y-2"),
-        dir.join("specs/open/features/9003-y-3"),
-    );
-    put(&first.join("request/01-a.md/held"), "x");
-    std::fs::create_dir_all(&further).unwrap();
-    let e = super::started(&further, &first).unwrap_err();
-    assert!(e.contains("specs/open/features/9002-y-2/request/01-a.md: "),);
-}
-
 // A box the move cannot place refuses the whole move, nothing written.
+// Asserts FEATURE_TASK_CAP.moved_only_at_close.
 #[test]
 fn a_refused_move_writes_nothing() {
     let dir = unborn("task-move-refused");
     let (root, d, common) = world(&dir);
     put(&d.join("tasks/09-stale.md"), "- [ ] T01 done\n");
     let before = read(&d.join("tasks/F9001.T02.md"));
-    let claim = |_: &str| -> Result<PathBuf, String> { Err("no claim".into()) };
-    assert!(claim("y-3").is_err());
     let s = Settings {
-        fill: 50,
-        cap: 100,
         date: "d".into(),
         common: Some(common),
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
         one: false,
-        claim: &claim,
     };
-    let err = run(&root, &d, &[root.join("specs/open/features/9002-y-2")], &s).unwrap_err();
+    let err = run(&root, &d, &root.join("specs/open/features/9002-y-2"), &s).unwrap_err();
     assert!(err.contains("tasks/09-stale.md - no task's file"), "{err}");
     assert_eq!(read(&d.join("tasks/F9001.T02.md")), before);
     assert!(!root.join(super::MAP).exists());
@@ -425,10 +329,11 @@ fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// The command: its usage, a feature or successor it cannot find, a feature naming none, and a move into the successors the
+// The command: its usage, a feature or successor it cannot find, a feature naming none, and a move into the last open successor the
 // closing spec's `**Successors**:` line names.
+// Asserts FEATURE_TASK_CAP.one_successor_takes_all.
 #[test]
-fn the_command_reads_its_successors_from_the_spec() {
+fn the_command_reads_its_successor_from_the_spec() {
     let dir = crate::held::repo("move-cli");
     let root = crate::tests::root_of(&dir);
     let env = crate::tests::env_of(&[]);
@@ -436,9 +341,16 @@ fn the_command_reads_its_successors_from_the_spec() {
     assert_eq!(cli(&[]).code, 2);
     assert!(cli(&["9404"]).stderr.contains("no single feature 9404"));
     assert!(cli(&["9001"]).stderr.contains("names no successor"));
-    assert!(cli(&["9001", "9405"])
-        .stderr
-        .contains("for the successor 9405"));
+    for none in ["9405", "9002 9003"] {
+        let said = cli(&["9001", none]);
+        assert!(
+            said.stderr.contains(&format!(
+                "no single feature `{none}` for the successor: one takes every task"
+            )),
+            "{}",
+            said.stderr
+        );
+    }
     put(
         &root.join("specs/open/features/9002-y/tasks.md"),
         "# Tasks\n\n- [ ] GM review\n",
@@ -446,7 +358,11 @@ fn the_command_reads_its_successors_from_the_spec() {
     let spec = read(&root.join("specs/open/features/9001-x/spec.md"));
     put(
         &root.join("specs/open/features/9001-x/spec.md"),
-        &format!("{spec}\n**Successors**: 9002\n"),
+        &format!("{spec}\n**Successors**: 9002, 9003\n"),
+    );
+    put(
+        &root.join("specs/open/features/9003-z/spec.md"),
+        "# Z\n\n**Status**: Done 2026-12-17\n",
     );
     let moved = cli(&["9001"]);
     assert_eq!(moved.code, 0, "{}", moved.stderr);
@@ -460,35 +376,28 @@ fn the_command_reads_its_successors_from_the_spec() {
         .stderr
         .contains("refused, nothing written"));
     std::fs::remove_file(root.join("specs/closed/features/9001-x/tasks/01-stale.md")).unwrap();
-    // a further successor to claim, through the tree's gate - which this fixture lacks, so the claim raises
-    let full = (1..=49)
-        .map(|n| format!("- [ ] T{n:02} t\n"))
-        .collect::<Vec<_>>()
-        .concat();
-    task_files(
-        &root.join("specs/open/features/9006-v"),
-        format!("# Tasks\n\n{full}"),
-    );
     task_files(
         &root.join("specs/closed/features/9001-x"),
-        "# Tasks\n\n- [ ] T90 more\n- [ ] T91 more\n",
+        "# Tasks\n\n- [ ] T90 more\n",
     );
-    assert!(cli(&["9001", "9006"]).stderr.contains("karo-gate.sh"));
     // another filing of the feature holding its lock refuses the move
     let wait = crate::tests::env_of(&[("KARO_TASK_ADD_LOCK_WAIT", "0")]);
     dir.held_lock(0, usize::MAX, || {});
-    let refused = super::cli_with(&words(&["9001", "9006"]), &root, &wait);
+    let refused = super::cli_with(&words(&["9001", "9002"]), &root, &wait);
     assert!(refused.stderr.contains("still holds"), "{}", refused.stderr);
     dir.held_lock(0, 0, || {});
     assert_eq!(super::cli(&[], &root).code, 2);
-    assert_ne!(super::cli(&words(&["9001", "9006"]), &root).code, 0);
+    assert_eq!(super::cli(&words(&["9001", "9002"]), &root).code, 0);
+    // nothing left open: nothing moved
+    let none = cli(&["9001", "9002"]);
+    assert!(none.stdout.contains("0 tasks moved"), "{}", none.stderr);
 }
 
-// The fill's edges: a named successor left empty still has its list; a review entry with no decisions moves; a map line whose new reference
+// The rewrite's edges: a review entry with no decisions moves; a map line whose new reference
 // already leads on, but not back, is no loop.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
-fn the_edges_of_the_fill_and_the_rewrite() {
-    assert_eq!(assign(1, &[0, 0], 5).unwrap(), [1, 0]);
+fn the_edges_of_the_rewrite() {
     let r = rewrite::record(
         &json!({"section_sha256": "old"}),
         "477 T5",
@@ -504,44 +413,6 @@ fn the_edges_of_the_fill_and_the_rewrite() {
         "d",
     );
     assert!(chain.unwrap().ends_with("477 T5\t489 T07\td\n"));
-}
-
-// In a whole move, a successor already at the fill receives none, every task going to further successors claimed in turn. With no
-// hold file there is no run list, so they go in the order of their boxes.
-// Asserts FEATURE_TASK_CAP.successor_part_filled.
-#[test]
-fn a_full_successor_receives_none() {
-    let dir = unborn("task-move-full");
-    let (root, d, _) = world(&dir);
-    let to = root.join("specs/open/features/9002-y-2");
-    let claim = |slug: &str| {
-        let p = root.join(format!("specs/open/features/9100-{slug}"));
-        std::fs::create_dir_all(&p).unwrap();
-        Ok(p)
-    };
-    let s = Settings {
-        fill: 2,
-        cap: 100,
-        date: "d".into(),
-        common: None,
-        open_repairs: Vec::new(),
-        stay: std::collections::BTreeSet::new(),
-        one: false,
-        claim: &claim,
-    };
-    let out = run(&root, &d, &[to.clone()], &s).unwrap();
-    assert!(!out.contains("-> 9002"), "{out}");
-    let (first, last) = (
-        out.contains("9001 T02 -> 9100 T01"),
-        out.contains("9001 T06 -> 9100 T01"),
-    );
-    assert!(first && last, "{out}");
-    assert_eq!(
-        karo_records::features::tasks::open_text(&to).unwrap(),
-        "# Tasks\n\n- [ ] GM review\n- [ ] T02 [touches: none] b\n"
-    );
-    let further = root.join("specs/open/features/9100-y-5");
-    assert!(further.join("tasks").is_dir() && !further.join("tasks.md").exists());
 }
 
 // The references a record or a trigger writes, `477-T5` (an ask's trigger) and `plan:477-x#T5` (a plan unit), are qualified

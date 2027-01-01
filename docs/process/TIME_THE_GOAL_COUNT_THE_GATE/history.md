@@ -120,3 +120,15 @@
 - **Taken**: the short form leaves the names out and says so in its last line, with the `FULL=1` command that has them. The page and `LISTS=1`, which the GM is
   given, keep them: S3123's trouble was a report to the GM without the answer.
 - **Reopens**: a report to the GM made from the short form that lacks the answer.
+
+## One limit over many things comes from each one's own sum (2026-12-31, S3459, `should_take_worked_out`)
+
+- **Weighed**: a further attempt after S1546, not enough because a question was missing: question 12 asked for a sum of one step's work, and nothing asked
+  it of a limit laid over many. **The cause**: one sum for an average thing answers the question as asked. A flat 5 s was set over some 90 guard suites from a sum for one
+  invented suite, and written down as the GM's. They, 2026-12-31: "I did not suggest a 5 second limit, I only suggested that 5 seconds was a lot more reasonable than 20 seconds."
+- **Taken**: question 12 of `speed-ups.md`, question 2 of `expected-times.md`, question 4 of `aim.md`, which every plan answers, and the pages of `plan-review` and
+  `spec-fidelity` ask for each one's own estimate. One flat figure stands where all do the same work, where it only ends a hang, or where the GM gave it as a limit.
+- **Taken**: a figure the GM names in a comparison or as a reaction is quoted with its sentence and called ours.
+- **Rejected**: a refusal by a tool: whether two things do the same work is read, not matched.
+- **Measurements**: `measurements/2026-12-31/s3459-flat-limits/results.md`: every flat limit, whose it is, and the three of ours that should be per thing (F535, S3470).
+- **Reopens**: a flat limit of ours set over unlike things after this date with no estimate of each, or a figure of the GM's in passing written down as their limit.

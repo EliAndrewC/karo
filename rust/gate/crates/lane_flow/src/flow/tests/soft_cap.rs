@@ -55,6 +55,7 @@ fn under_the_soft_cap_s_pause_the_runner_briefs_a_repair_but_no_listed_task() {
     // the soft cap's pause, at a figure no cap in force passes: the listed task is not offered
     let soft = Pause {
         start: Vec::new(),
+        one_by_one: false,
         reason: "the weekly soft cap (100%) is reached".to_owned(),
         utc: now.to_owned(),
         soft_cap: Some(karo_base::soft_cap::SoftCap {

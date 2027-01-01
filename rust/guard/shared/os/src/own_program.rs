@@ -36,7 +36,12 @@ pub fn path() -> PathBuf {
 // [`path`] for a process that outlives its build: the kernel's link in place of the file's path.
 #[must_use]
 pub fn running() -> &'static Path {
-    Path::new(exe().map_or(NONE, |_| RUNNING))
+    running_of(exe().as_deref())
+}
+
+// [`running`] of the program `exe`.
+fn running_of(exe: Option<&Path>) -> &'static Path {
+    Path::new(exe.map_or(NONE, |_| RUNNING))
 }
 
 #[cfg(test)]
@@ -59,5 +64,6 @@ mod tests {
             assert_eq!(of(program), Some(program.into()));
         }
         assert_eq!(startable(None), None);
+        assert_eq!(running_of(Some(Path::new("/x/tool"))), Path::new(RUNNING));
     }
 }

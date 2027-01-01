@@ -40,6 +40,7 @@ pub const VERBS: &[&str] = &[
     "pool-start",
     "designate",
     "goals",
+    "work-mode",
     "prioritize",
     "paperwork-tree",
     "project-add",
@@ -82,8 +83,8 @@ impl LaneSteps for Remote {
             .unwrap_or_else(lane_ask::refused)
     }
     fn after_verb(&self, verb: &str, mut done: Reply, cwd: &Path) -> Reply {
-        // the lane's after-step starts a runner only after a `pool-run`, a `pool-start` or a `designate` that passed (`karo_gate_lane::pool_run::after_verb`)
-        if !["pool-run", "pool-start", "designate"].contains(&verb) || done.code != 0 {
+        // the lane's after-step starts a runner only after a `pool-run`, `pool-start`, `designate` or `work-mode` that passed (`karo_gate_lane::pool_run::after_verb`)
+        if !["pool-run", "pool-start", "designate", "work-mode"].contains(&verb) || done.code != 0 {
             return done;
         }
         let input = json!({"verb": verb, "done": lane_ask::reply_json(&done)});

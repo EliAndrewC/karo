@@ -17,6 +17,9 @@ of slow steps. Whoever has seen one of these does not estimate that step.
    - **DEEPER WHEN**: the sentence can be read as two different amounts of work. Then it is `UNCLEAR`, with what is missing.
 2. **For what amount?**
    - **SETTLED BY**: where the work grows with the change, one stated amount: a crate, a hundred changed lines, a suite, a task. Else `run`.
+   - **DEEPER WHEN**: the time is for many things that do different work, as the suites or the tests do. Then each has its own estimate, a test's from
+     what it tests and a suite's from its tests, and none is made for an average one. One figure serves them all only where they do the same work, or
+     where the GM gave it as a limit. A number they named in a comparison or as a reaction is not one: it is quoted with its sentence, and ours.
 3. **What does the sum come to?**
    - **SETTLED BY**: the sum that question 12 of [speed-ups.md](speed-ups.md) asks for, in one line: each thing with its count and its rate. Here it is
      the time somebody would wait, so work that can go side by side on this machine counts once.
@@ -37,6 +40,24 @@ of slow steps. Whoever has seen one of these does not estimate that step.
    | minutes | 600 s |
 
    - **SETTLED BY**: the size that the sum falls in, also where it is close to an end. It is never rounded up: a step is flagged only far above its size, so a larger one hides more.
+
+## A guard suite, case by case
+
+A suite has no size of the six: each is several times as long at its upper end as at its lower, too wide to hold a suite to (535 plan D7). One agent writes the suite's cases in groups that
+test the same kind of thing; another, shown those lines and the names of the kinds alone, answers the three questions below for each group; a program multiplies by
+`tests/hooks/expected-rates.tsv` and adds. The command is `make expected-suites SUITE=<suite>`. Whoever has seen how long a suite takes writes none of it.
+
+1. **What must one case do, at the least, to test what it tests?**
+   - **SETTLED BY**: counts of the kinds, and of nothing else. A question with an answer is a decision, asked in the program that decides, with no start of it. A launcher, the built program, `make`
+     or a shell script is started only where the start itself is what the cases test, or where nothing smaller could show it. Git is called only where what is tested is in a repository.
+     The gate and the guard stand built before any suite starts.
+   - **DEEPER WHEN**: a case needs something that is none of the kinds, and is no small file or piece of text, which count as nothing. Then it is `UNCLEAR`, with what it is.
+2. **What is set up once for all of the group's cases?**
+   - **SETTLED BY**: counts of the kinds again. Cases that only read a thing share it; one that changes it needs its own, and that stands under question 1. What several groups of a suite share stands with the
+     first of them alone.
+3. **Does one real run stand somewhere?**
+   - **SETTLED BY**: each suite starts what it is the suite of at least once for real, as it is started in use, so that the decisions asked inside are known to be the ones used. That one start stands under "once" of its
+     first group, unless a case of the suite starts it already.
 
 ## When an estimate may be raised
 

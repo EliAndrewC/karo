@@ -6,7 +6,6 @@ A feature is filed, or landed open again, only with the GM's approval in his own
 - `new_features_only`: new means numbered 377 or above and not held already; an edit, a rename, a renumber or a merge's other side passes.
 - `asked_is_approved`: a feature he asked to be filed needs no second asking; a request gm-assistant filed for him quotes his
   standing words, which the refusal prints.
-- `overflow_line`: the successor of a full feature carries `**Approved**: overflow of <its number> (the GM, 2026-12-18)` instead.
 - `landed_open`: a session's `sync-with-main.sh done` or `push` that lands a closed feature open is refused. Finish the work and close
   it again, or add his approval.
 - `hidden_task`: so is one that adds an unticked task under a status line that says closed. Do the task and tick it, or add his approval.

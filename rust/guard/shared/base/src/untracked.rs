@@ -34,6 +34,8 @@ type Scans = HashMap<PathBuf, Option<Scan>>;
 
 thread_local! {
     static HELD: RefCell<Option<Scans>> = const { RefCell::new(None) };
+    // Every file of the last tree asked for while held ([`with_tracked`]): a check asked git for the same 20,000 names four times.
+    static LISTED: RefCell<Option<(PathBuf, Vec<String>)>> = const { RefCell::new(None) };
     // The scans this thread made, for the tests of every crate that asks here.
     // PROCESS: NONE - a test-only counter, no process decision lies behind it.
     static SCANS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -103,6 +105,7 @@ struct Release;
 impl Drop for Release {
     fn drop(&mut self) {
         HELD.with(|h| *h.borrow_mut() = None);
+        LISTED.set(None);
     }
 }
 
@@ -275,14 +278,25 @@ pub fn lines(root: &Path) -> String {
 }
 
 // Every file under `specs` ([`taken`]), tracked, which the index names with no look at the disk, or untracked: sorted, each once; None
-// where git cannot say.
+// where git cannot say. Inside [`held`] the whole list is asked of git once.
+// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
 #[must_use]
 pub fn with_tracked(root: &Path, specs: &[&str]) -> Option<Vec<String>> {
+    let kept = |l: &Option<(PathBuf, Vec<String>)>| {
+        let (_, files) = l.as_ref().filter(|(r, _)| r == root && specs.is_empty())?;
+        Some(files.clone())
+    };
+    if let Some(files) = LISTED.with_borrow(kept) {
+        return Some(files);
+    }
     let tracked = ["ls-files", "-z", "--cached", "--"];
     let mut found = git_z(root, &[&tracked, specs].concat())?;
     found.extend(files(root)?.into_iter().filter(|p| taken(specs, p)));
     found.sort();
     found.dedup();
+    if specs.is_empty() && HELD.with_borrow(Option::is_some) {
+        LISTED.set(Some((root.to_owned(), found.clone())));
+    }
     Some(found)
 }
 

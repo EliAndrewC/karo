@@ -6,11 +6,19 @@
       "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->"
     },
     {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-31/s3447-builders-look/results.md",
+      "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after -->"
+    },
+    {
       "file": "docs/process/conversion-sites.md",
       "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_done.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
     },
     {
@@ -86,6 +94,10 @@
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/after.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only"
     },
@@ -139,6 +151,22 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_dir.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_git.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_tree.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
@@ -228,8 +256,10 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/conversion-sites.md",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/makefile.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/foretold.rs",
+    "rust/gate/crates/task_brief/src/builder_done.rs",
     "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
     "rust/guard/command_rules/src/guards/guard_file_hooks/after.rs",
     "rust/guard/command_rules/src/guards/guard_file_hooks/after/tests.rs",
@@ -248,11 +278,19 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/programs.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/reach.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
+    "rust/guard/command_rules/src/guards/reached.rs",
+    "rust/guard/command_rules/src/guards/reached/by_dir.rs",
+    "rust/guard/command_rules/src/guards/reached/by_dir/tests.rs",
+    "rust/guard/command_rules/src/guards/reached/by_git.rs",
+    "rust/guard/command_rules/src/guards/reached/by_tree.rs",
+    "rust/guard/command_rules/src/guards/reached/by_tree/tests.rs",
+    "rust/guard/command_rules/src/guards/reached/tests.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/shared/base/src/escape/edit.rs",
     "rust/guard/shared/hooks/src/after_script/tests.rs",
     "rust/guard/shared/paths/src/guard_files.rs",
     "rust/guard/shared/paths/src/guard_files/tests.rs",
+    "rust/guard/shared/tree_walk/src/tree/moves.rs",
     "rust/guard/shared/tree_walk/src/tree/program/argv.rs",
     "rust/guard/shared/tree_walk/src/tree/program/commands.rs",
     "rust/guard/shared/tree_walk/src/tree/program/commands/built.rs",
@@ -381,6 +419,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S2292"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S2340"
     },
     {
@@ -410,6 +452,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S3027"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S3447"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -856,6 +902,10 @@
       "name": "S3027"
     },
     {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "S3447"
+    },
+    {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-29/s2541-shell-refusals/refusals.py",
       "name": "S2953"
     },
@@ -990,6 +1040,30 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-30/s3027-reasons/results.md",
       "name": "532 T40"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-31/s3447-builders-look/look.py",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-31/s3447-builders-look/look.py",
+      "name": "scripts/hooks"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-31/s3447-builders-look/look.py",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-31/s3447-builders-look/results.md",
+      "name": "S2292"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-31/s3447-builders-look/results.md",
+      "name": "S3427"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/2026-12-31/s3447-builders-look/results.md",
+      "name": "S3447"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
@@ -1278,11 +1352,19 @@
       "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/makefile.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs",
       "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/foretold.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_done.rs",
       "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
     },
     {
@@ -1442,6 +1524,38 @@
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/reached.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_dir.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_dir/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_git.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_tree.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/by_tree/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/reached/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
     },
@@ -1460,6 +1574,10 @@
     {
       "file": "rust/guard/shared/paths/src/guard_files/tests.rs",
       "rule": "GUARD_EDIT_STATES_REASON.files_held"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/moves.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/program/argv.rs",

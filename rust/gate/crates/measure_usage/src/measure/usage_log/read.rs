@@ -10,11 +10,12 @@ use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
 use karo_base::soft_cap::object;
-use karo_lane_facts::transcripts::{folders, once};
+use karo_lane_facts::transcripts::{folders, life, once};
 use karo_lane_facts::{builder_brief, builder_brief::Marker};
 use serde_json::{json, Value};
 
 use super::super::events::ts;
+use super::beside;
 use super::rule_block::on_block;
 
 // How many of a transcript's rows are read for its prompt. GUESS, a margin: a headless session's prompt comes after six rows, and a
@@ -194,13 +195,6 @@ fn head(path: &Path) -> Head {
         .unwrap_or(Head::Other)
 }
 
-// When the file at `path` was made, which a renamed folder leaves as it was; none where the disk keeps no such time.
-fn begun(path: &Path) -> Option<f64> {
-    let made = std::fs::metadata(path).and_then(|m| m.created()).ok()?;
-    let made = made.duration_since(std::time::UNIX_EPOCH).ok()?;
-    Some(made.as_secs_f64())
-}
-
 // Every `.jsonl` under `dir` last written at or after `since`.
 pub(super) fn walk(dir: &Path, since: f64, out: &mut Vec<PathBuf>) {
     for path in std::fs::read_dir(dir)
@@ -250,12 +244,16 @@ impl Index {
         Self::read(once(under_all(own, since)))
     }
 
-    // Those of [`Self::new`] begun by `until`, none of the later ones opened: of a stretch nine days old those were 17,500 of 18,400.
-    pub fn between(projects: &[PathBuf], (since, until): (f64, f64)) -> Self {
+    // Those of [`Self::new`] that were written in one of `spans`, each from its start to its end, none of the others opened: of a stretch nine
+    // days old those were 17,500 of 18,400. One whose times cannot be read is kept.
+    pub fn between(projects: &[PathBuf], spans: &[(f64, f64)]) -> Self {
         let own = projects.iter().flat_map(|p| folders(p));
-        let mut all = once(under_all(own, since));
-        all.retain(|p| written(p) <= until || begun(p).is_none_or(|at| at <= until));
-        Self::read(all)
+        let since = spans.iter().map(|s| s.0).fold(f64::INFINITY, f64::min);
+        let mut all = under_all(own, since);
+        let of = |(from, to): (f64, f64)| spans.iter().any(|s| from <= s.1 && to >= s.0);
+        // before one of two copies is taken: one written on after it was copied does not say when it began, and the other does
+        all.retain(|p| life(p).is_none_or(of));
+        Self::read(once(all))
     }
 
     // Every transcript under `projects`, whatever its folder is called: whose it is, [`super::sources`] tells. For tokens alone: a
@@ -270,9 +268,9 @@ impl Index {
 
     // Each of `paths` with its head.
     fn read(paths: Vec<PathBuf>) -> Self {
-        let all = paths.into_iter().map(|p| (head(&p), p));
+        let heads = beside::each(&paths, |p| head(p));
         Self {
-            all: all.map(|(h, p)| (p, h)).collect(),
+            all: paths.into_iter().zip(heads).collect(),
         }
     }
 

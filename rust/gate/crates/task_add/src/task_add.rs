@@ -567,7 +567,6 @@ fn red_exit_note(section: &str) -> String {
 }
 
 mod asks;
-mod cap;
 mod change;
 mod checked;
 mod checklist;
@@ -584,6 +583,7 @@ mod id;
 pub mod in_flight;
 mod kind;
 mod label;
+pub mod late;
 pub mod lookups;
 mod needed;
 mod needs;

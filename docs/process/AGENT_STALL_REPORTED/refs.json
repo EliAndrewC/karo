@@ -119,6 +119,7 @@
     "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
     "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
     "rust/guard/shared/os/src/transcript.rs",
+    "rust/guard/shared/os/src/transcript/tests.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/live.rs",
@@ -332,6 +333,10 @@
     },
     {
       "file": "rust/guard/shared/os/src/transcript.rs",
+      "rule": "AGENT_STALL_REPORTED.moved_alone_read"
+    },
+    {
+      "file": "rust/guard/shared/os/src/transcript/tests.rs",
       "rule": "AGENT_STALL_REPORTED.moved_alone_read"
     },
     {

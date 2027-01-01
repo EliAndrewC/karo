@@ -144,16 +144,21 @@ struct Stands {
     unapplied: Option<String>,
 }
 
-// `tree` as its refusals read it; or why git could not name its git directory, nothing more asked of it.
-fn stands(tree: &Path, doors: &Doors) -> Result<Stands, String> {
-    let git_dir = (doors.git_dir)(tree)?;
-    let op = OPS.iter().find(|(m, _)| git_dir.join(m).exists()).copied();
+// The paths `git add -A` would stage in `tree`, each with its two status letters.
+fn paths_of(tree: &Path, doors: &Doors) -> Vec<(String, String)> {
     let ask = |new: &str| {
         let status = ["status", "--porcelain", "--no-renames", new, "-z"];
         (doors.git)(tree, &status)
     };
     let rows = read_rows(tree).unwrap_or_else(|| every_path(ask, |said| said.1.as_bytes()).1);
-    let paths = changed(&rows);
+    changed(&rows)
+}
+
+// `tree` as its refusals read it; or why git could not name its git directory, nothing more asked of it.
+fn stands(tree: &Path, doors: &Doors) -> Result<Stands, String> {
+    let git_dir = (doors.git_dir)(tree)?;
+    let op = OPS.iter().find(|(m, _)| git_dir.join(m).exists()).copied();
+    let paths = paths_of(tree, doors);
     // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tool_commits
     let marked =
         |path: &String| std::fs::read_to_string(tree.join(path)).is_ok_and(|t| has_conflict(&t));
@@ -229,16 +234,18 @@ fn unfit_of(tree: &Path, s: &Stands, a: &Ask) -> Option<String> {
     if s.unapplied.is_some() {
         return s.unapplied.clone();
     }
-    let guards: Vec<&str> = s
-        .paths
+    unsaid(&s.paths, a)
+}
+
+// PROCESS: GUARD_EDIT_STATES_REASON.builders_source_at_hand_in
+// The refusal of a commit of `paths` that changes a guard file with no reason given.
+fn unsaid(paths: &[(String, String)], a: &Ask) -> Option<String> {
+    let guards: Vec<&str> = paths
         .iter()
         .map(|(_, path)| path.as_str())
         .filter(|path| guard_file(path))
         .collect();
-    if a.guard.is_empty() && !guards.is_empty() {
-        return Some(format!("builder-done: refused - nothing done: the commit changes a guard file ({}), and its message owes a GUARD_EDIT_OK: line with the reason. Run it again with GUARD=:\n  {} GUARD=\"<what the guard-file edit does, and why it is legitimate>\"\n", guards.join(", "), a.command()));
-    }
-    None
+    (a.guard.is_empty() && !guards.is_empty()).then(|| format!("builder-done: refused - nothing done: the commit changes a guard file ({}), and its message owes a GUARD_EDIT_OK: line with the reason. Run it again with GUARD=:\n  {} GUARD=\"<what the guard-file edit does, and why it is legitimate>\"\n", guards.join(", "), a.command()))
 }
 
 // A ref git would not write, and its words.
@@ -485,6 +492,13 @@ impl Found {
     #[must_use]
     pub fn unfit(&self) -> Option<String> {
         unfit(&self.tree, &self.ask(), &self.doors)
+    }
+
+    // The one of those refusals that a hand-in resumed after a stop is asked again: its words are given anew, and the builder may have
+    // changed a guard file since.
+    #[must_use]
+    pub fn guard_unsaid(&self) -> Option<String> {
+        unsaid(&paths_of(&self.tree, &self.doors), &self.ask())
     }
 
     // `sha`, the tree's commit, kept under the tasks' refs, its `done` line logged, the tree released and the next two commands printed

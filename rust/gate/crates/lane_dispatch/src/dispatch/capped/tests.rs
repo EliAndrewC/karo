@@ -12,11 +12,20 @@ fn a_light_tree_s_builder_finds_the_capped_programs_first_and_a_rust_tree_s_its_
     let t = karo_os::tempdir::TempDir::new("capped");
     let common = t.path().join(".git");
     let light = Path::new("/w/.worktrees/light2");
-    assert_eq!(path(&common, Path::new("/w/.worktrees/b2"), None), Ok(None));
+    // Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
+    let got = path(&common, Path::new("/w/.worktrees/b2"), Some("/a".into()));
+    assert_eq!(got, Ok("/w/.worktrees/b2/scripts/gates/placed:/a".into()));
     let dir = karo_text::names::lane_dir(&common).join(DIR);
-    let got = path(&common, light, Some("/a:/b".into())).unwrap().unwrap();
-    assert_eq!(got, format!("{}:/a:/b", dir.display()).as_str());
-    let got = path(&common, light, None).unwrap().unwrap();
+    let got = path(&common, light, Some("/a:/b".into())).unwrap();
+    assert_eq!(
+        got,
+        format!(
+            "{}:/w/.worktrees/light2/scripts/gates/placed:/a:/b",
+            dir.display()
+        )
+        .as_str()
+    );
+    let got = path(&common, light, None).unwrap();
     assert!(got
         .to_string_lossy()
         .ends_with(":/usr/local/bin:/usr/bin:/bin"));

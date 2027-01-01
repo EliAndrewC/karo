@@ -323,3 +323,53 @@ fn a_verdict_is_told_by_its_kinds() {
         assert!(!names_alone(&of(d)));
     }
 }
+
+// The plan of `whole(note)` with a block of the plan's own, ending `more`, before T01's section.
+fn summed(note: &str, more: &str) -> String {
+    let own = format!("# Plan\n\n## Summary\n\nsum.\n{more}\n");
+    whole(note).replacen("# Plan\n", &own, 1)
+}
+
+// A review of the blocks of the plan whose keys `wanted` takes, refusing `D1` with `harm`.
+fn blocks_judged(dir: &Path, wanted: &dyn Fn(&str) -> bool, harm: &str) {
+    let all = blocks(&whole_plan(dir)).into_iter();
+    let all = all.filter(|(k, ..)| wanted(k));
+    let named: Value = all.map(|(k, b, _)| (k, json!(block_digest(&b)))).collect();
+    let v = json!({"blocks": named, "decisions": [block("D1", harm)]});
+    record_blocks(dir, &v, WHO, None).unwrap();
+}
+
+// Would catch a second review asked for a mended finding with no harm where a block judged is the plan's own, beside the task's.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round.
+#[test]
+fn a_block_of_the_plan_beside_the_section_is_settled_with_it() {
+    let (_root, dir) = world();
+    plan_files(&dir, summed("a", ""));
+    blocks_judged(&dir, &|k| k.starts_with("##"), "");
+    assert!(settle_plan(&dir, "T01", &section(&dir)).is_err());
+    say(&dir, "**Mended.** D1: so");
+    let done = settle_plan(&dir, "T01", &section(&dir)).unwrap();
+    assert!(done.unwrap().contains("T01 is CLEAR"));
+    let kept = review_record::value(&dir).unwrap();
+    assert_eq!(kept["blocks"]["## Summary"]["verdict"], "CLEAR");
+}
+
+// Would catch a review of the plan's own blocks alone, which no task's section holds, that no mend ever clears.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round.
+#[test]
+fn a_review_of_the_plan_s_own_blocks_is_settled_by_plan_delta() {
+    let (root, dir) = world();
+    std::fs::remove_file(root.join("docs/process/A/history.md")).unwrap();
+    plan_files(&dir, summed("a", ""));
+    plan_judged(&dir, false, &json!([]));
+    blocks_judged(&dir, &|k| k == "## Summary", "");
+    let asked = run(&root, &["delta", "999"]);
+    let held = asked.stderr.contains("the plan was judged");
+    assert!(held, "{} {}", asked.stdout, asked.stderr);
+    plan_files(&dir, summed("a", "\n**Mended.** D1: so\n"));
+    let done = run(&root, &["delta", "999"]);
+    let held_2 = done.stdout.contains("the plan is CLEAR");
+    assert!(held_2, "{} {}", done.stdout, done.stderr);
+    let kept = review_record::value(&dir).unwrap();
+    assert_eq!(kept["blocks"]["## Summary"]["verdict"], "CLEAR");
+}

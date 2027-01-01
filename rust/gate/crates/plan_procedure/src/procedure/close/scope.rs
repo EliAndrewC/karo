@@ -534,7 +534,7 @@ fn home_of(root: &Path, under: &str, (number, feature): (&str, &str)) -> String 
 }
 
 // The directory name of each successor that the spec of the feature directory named `feature` names, in the tree `root`: where the
-// feature is at its task cap, a conversion's hand-in files its close-out task and its findings there.
+// feature is closed, a conversion's hand-in files its close-out task and its findings there.
 fn successors(root: &Path, feature: &str) -> Vec<String> {
     let number = feature.split('-').next().unwrap_or_default();
     let homes = karo_records::procedure::close_out::homes(root, number);

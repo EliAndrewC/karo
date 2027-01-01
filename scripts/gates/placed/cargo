@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# TOOL_RECORD: each build's Phase line (step `build`, name `placed-cargo`, its exit) in the event log of the tree this file stands in, by build_slot_phase
+# cargo <word>... - the account's cargo, on a compiler place, its compilers ended with it. Its folder stands ahead on the PATH of each agent the
+# lane starts and of a replay's runs (`karo_lane_facts::placed_cargo`), and `make scratch-build` runs it by its path, so a cargo that a script
+# or a scratch copy calls by its name joins the pool whoever wrote the call.
+# WHY (S3448): on 2026-12-31 a script in /tmp built a scratch copy outside the places, and the TERM sent to its cargo left three rustc at work
+# with no parent: cargo ends none of them where a signal ends it.
+# PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins
+set -uo pipefail
+here=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd); top=$(cd "$here/../../.." && pwd)
+. "$here/../../hooks/lib/build-slot.sh"
+build_slot_cargo cargo
+real=$BUILD_SLOT_HOME/.cargo/bin/cargo
+[ -x "$real" ] || while read -r real; do case $real in */scripts/gates/placed/cargo) real= ;; *) break ;; esac; done < <(type -ap cargo)
+[ -n "$real" ] || { echo "cargo: none on this machine but $here/cargo, which runs it" >&2; exit 127; }
+verb= value=
+for word in "$@"; do
+  [ -z "$value" ] || { value=; continue; }
+  case $word in -Z | -C | --config | --color) value=1 ;; -* | +*) ;; *) verb=$word; break ;; esac
+done
+# what compiles nothing, and a cargo under a build that has its place already
+case $verb in
+  '' | fmt | metadata | tree | pkgid | locate-project | version | help | fetch | update | generate-lockfile | clean | new | init | add | remove | search | vendor) exec "$real" "$@" ;;
+esac
+[ -z "${KARO_BUILD_SLOT_HELD:-}" ] || exec "$real" "$@"
+
+job= life= t0= rc=1
+ended() {
+  trap '' TERM INT HUP
+  [ -z "$job" ] || { kill -KILL -- "-$job"; wait "$job"; } 2>/dev/null
+  build_slot_drop
+  [ -z "$t0" ] || build_slot_phase "$(build_slot_writer "" "${KARO_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}")" "$top" "$t0" "$1" placed-cargo "" "" build
+}
+trap 'ended "$?"' EXIT; trap 'exit 143' TERM; trap 'exit 130' INT; trap 'exit 129' HUP
+build_slot_cargo "$real"
+build_slot_take "$PWD (pid $$): cargo $*" "" "$top" placed-cargo build
+t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
+[ -n "${RUSTC_WRAPPER:-}" ] || [ -z "${BUILD_SLOT_WAY:-}" ] || export RUSTC_WRAPPER=$BUILD_SLOT_WAY
+# A GROUP OF ITS OWN for cargo and all it starts, ended as a whole however this ends. This shell holds the one writing end of a pipe; where it is
+# killed outright and can end nothing, the reader in the group sees the pipe close and ends the group.
+pipe=$(mktemp -u "${TMPDIR:-/tmp}/placed-cargo.XXXXXX") && mkfifo "$pipe" || exit 1
+exec {both}<>"$pipe" {reads}<"$pipe" {life}>"$pipe" {both}>&-; rm -f "$pipe"
+set -m
+(
+  exec {life}>&-; group=$BASHPID
+  { read -r -u "$reads" _; kill -KILL -- "-$group"; } > /dev/null 2>&1 &
+  exec {reads}<&-; exec "$real" "$@"
+) &
+job=$!
+set +m
+exec {reads}<&-
+wait "$job" 2>/dev/null; rc=$?
+exit "$rc"

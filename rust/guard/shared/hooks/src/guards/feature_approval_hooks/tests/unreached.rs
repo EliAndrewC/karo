@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::super::{at_rev, is_new, judge_staging, standing, why};
-use super::{based, commit, git, line, refused, repo, run_push, spec, OPEN, OVERFLOW, QUOTE};
+use super::{based, commit, git, line, refused, repo, run_push, spec, OPEN, QUOTE};
 use karo_os::tool::ask;
 
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
@@ -46,21 +46,26 @@ fn a_merges_other_side_is_not_new_and_a_first_spec_is() {
     assert!(is_new(&at, "specs/open/features/395-bare/spec.md", "bare"));
 }
 
+const OVERFLOW: &str = "# x\n\n**Approved**: overflow of 477 (the GM, 2026-12-18)\n";
+
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
-// Catches an issue that gm-assistant did not write passed on the standing words, and a bad quote beside an overflow line refused for the
-// overflow alone.
+// Catches an issue that gm-assistant did not write passed on the standing words.
 #[test]
-fn an_issue_of_another_author_and_a_bad_quote_beside_an_overflow_line() {
+fn an_issue_of_another_author_and_a_short_quote_beside_the_retired_overflow_line() {
     let std = "you should treat features that I have asked to be filed as automatic approval";
     let req = "# Request: EliAndrewC/karo#7\n\nthe body, by someone else\n";
     assert!(!standing(&line(std), req));
-    let (_dir, at, _) = repo("overflow-quoted");
+    let (_dir, at, _) = repo("overflow-retired");
     spec(&at, "390-new", &format!("{OVERFLOW}{}", line("ok go")));
     let none: [String; 0] = [];
     let got = judge_staging("git add -A", &at, || &none[..]);
     assert_eq!(got.len(), 1);
     assert_eq!(got[0].0, "short");
+    // the line of a feature at the cap, which stands no more, approves nothing by itself
+    spec(&at, "390-new", OVERFLOW);
+    let got = judge_staging("git add -A", &at, || &none[..]);
+    assert_eq!(got[0].0, "no-line");
 }
 
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.

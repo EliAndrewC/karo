@@ -64,6 +64,7 @@ pub static COMMON: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
         "builder-pool.log",
         "pool-clone-refused.json",
         "pool-hold.json",
+        karo_lane::pool_hold::mode::FILE, // the GM's mode ONE BY ONE, read as a pause
         karo_lane::pool_hold::category::FILE,
         karo_lane::pool_hold::designated::FILE,
         super::forms::FILE,

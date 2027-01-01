@@ -11,12 +11,31 @@
 use std::collections::HashMap;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 // How a folder of the project's opens: the name it has now, then the one it had.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 pub const FOLDERS: [&str; 2] = ["-karo", "-diagram"];
 // A workflow's own record, which every workflow has by this name: no transcript, and never another's copy.
 const JOURNAL: &str = "journal.jsonl";
+
+// How long before its last word a transcript was begun at most, in seconds, where the disk does not say when.
+// PROCESS: GUESS (no builder's nor reviewer's session of 2026-12 ran a day)
+const LASTS_S: f64 = 86_400.0;
+
+// When the transcript at `path` was begun and last written, in epoch seconds; none where it is gone. A copy bears the time of the last word of
+// what it copies and was itself made after that (5,546 of 37,657 on 2026-12-31): it is given as begun [`LASTS_S`] before that word.
+#[must_use]
+pub fn life(path: &Path) -> Option<(f64, f64)> {
+    let held = std::fs::metadata(path).ok()?;
+    let secs = |at: std::io::Result<SystemTime>| {
+        let at = at.ok()?.duration_since(UNIX_EPOCH).ok()?;
+        Some(at.as_secs_f64())
+    };
+    let written = secs(held.modified())?;
+    let begun = secs(held.created()).filter(|at| *at <= written);
+    Some((begun.unwrap_or(written - LASTS_S), written))
+}
 
 // What stands after `folder` in `name`, where `name` is that folder or one of a path under it.
 #[must_use]
@@ -103,6 +122,24 @@ mod tests {
         let both = ["-karo--worktrees-b1", "-diagram--worktrees-b1"];
         assert_eq!(every_name("-karo--worktrees-b1"), both);
         assert_eq!(every_name("-w-x"), ["-w-x"]);
+    }
+
+    // Catches a copy taken for one begun when it was copied, days after its last word.
+    // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+    #[test]
+    fn a_transcript_was_begun_before_its_last_word() {
+        let d = karo_os::tempdir::TempDir::new("facts-life");
+        let at = d.join("a.jsonl");
+        std::fs::write(&at, "1").unwrap();
+        let day = UNIX_EPOCH + std::time::Duration::from_secs(900_000);
+        let file = std::fs::File::options().write(true).open(&at).unwrap();
+        file.set_modified(day).unwrap();
+        assert_eq!(life(&at), Some((900_000.0 - LASTS_S, 900_000.0)));
+        file.set_modified(SystemTime::now() + std::time::Duration::from_secs(60))
+            .unwrap();
+        let (begun, written) = life(&at).unwrap();
+        assert!((59.0..LASTS_S).contains(&(written - begun)));
+        assert_eq!(life(&d.join("none")), None);
     }
 
     // Catches a transcript copied at the rename counted twice, the copy that went on lost for the one that did not, and a workflow's

@@ -22,6 +22,8 @@ karo_os = { path = "../../../guard/shared/os" }
 karo_base = { path = "../../../guard/shared/base" }
 karo_hooks = { path = "../../../guard/shared/hooks" }
 karo_records = { path = "../../../guard/shared/records" }
+# whether what a feature has left waits for something not soon (S3456)
+karo_lane = { path = "../../../guard/shared/lane" }
 # the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
 karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
 serde_json = { workspace = true }

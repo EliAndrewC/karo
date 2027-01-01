@@ -129,7 +129,15 @@ fn main_world(tag: &str, taken: bool) -> (TempDir, PathBuf, PathBuf, String, Str
     let base = git(&root, &["rev-parse", "HEAD"]);
     let staging = on(&root, &base, "staging's", &[("rust/lib.rs", "fn s() {}\n")]);
     git(&root, &["update-ref", STAGING, &staging]);
-    let main = on(&root, &base, "main's", &[("rust/lib.rs", "fn m() {}\n")]);
+    let main = on(
+        &root,
+        &base,
+        "main's",
+        &[
+            ("rust/lib.rs", "fn m() {}\n"),
+            ("docs/README.md", "main's\n"),
+        ],
+    );
     let entry = format!("{{\"utc\": \"2026-11-29T01:00:00Z\", \"repair\": \"r1\", \"feature\": \"\", \"tasks\": [], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"main-{main}\", \"why\": \"main\", \"units\": [], \"attempt\": \"a\"}}\n");
     put(&root, ".git/karo-lane/repairs.jsonl", &entry);
     if taken {
@@ -881,4 +889,20 @@ fn a_merge_s_repair_is_asked_for_a_green_over_what_it_wrote_itself() {
         }
         assert_eq!((unready(&tree), tip(&root)), (String::new(), staging));
     }
+}
+
+// Would catch a README written in a repair, whose commit runs no message hook, reaching `staging`; or one that main brings refused.
+// Asserts README_WRITTEN_BY_GM.readme_refused.
+#[test]
+fn a_repair_brings_main_s_readme_and_none_of_its_own() {
+    let (_dir, root, tree, _staging, main) = main_world("integrate-readme", true);
+    resolved(&tree);
+    put(&tree, "docs/README.md", "the repair's\n");
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);
+    assert!(said.stderr.contains("changes 1: docs/README.md"));
+    put(&tree, "docs/README.md", "main's\n");
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert_eq!(parents(&root, &tip(&root))[1], main);
 }

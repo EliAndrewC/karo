@@ -35,6 +35,7 @@ const LOOK: Look = Look {
     name: "gm-tree",
     places: &[],
     token: None,
+    by_time: |_| None,
 };
 
 // PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass

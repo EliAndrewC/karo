@@ -487,6 +487,18 @@ pub struct Pause {
     // The tasks the runner starts all the same under a soft cap's pause ([`start`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub start: Vec<String>,
+    // Whether it is the mode ONE BY ONE the GM set, read as a pause where no other stands ([`mode::by_word`]): only the tasks he names start, as
+    // under the soft cap, until he says otherwise. The hold's file never holds one.
+    #[serde(default)]
+    pub one_by_one: bool,
+}
+
+impl Pause {
+    // Whether the tasks the GM names still start under it: the soft cap's, or the mode ONE BY ONE set by his word. Any other starts nothing.
+    #[must_use]
+    pub fn names_start(&self) -> bool {
+        self.soft_cap.is_some() || self.one_by_one
+    }
 }
 
 // A pause as the hold's file stores it.
@@ -508,6 +520,7 @@ pub(crate) fn pause_of(z: &Value) -> Option<Pause> {
         utc: z["utc"].as_str().unwrap_or_default().to_owned(),
         soft_cap: soft_cap::of(&z["soft_cap"]),
         start: Vec::deserialize(&z["start"]).unwrap_or_default(),
+        one_by_one: false,
     })
 }
 
@@ -515,7 +528,7 @@ pub(crate) fn pause_of(z: &Value) -> Option<Pause> {
 pub const FILED: &str = "filed under the pool's pause";
 
 // The pause standing under `common`, if any: a soft cap's whose cap in force has passed the figure it was made at, or whose week
-// has reset, stands no more ([`soft_cap`]; the cap's directory from the environment, `USAGE_CAP_DIR` or the home's).
+// has reset, stands no more, and beneath any stands the mode ONE BY ONE where the GM set it ([`mode::by_word`]; [`soft_cap`]; the cap's directory from the environment, `USAGE_CAP_DIR` or the home's).
 #[must_use]
 pub fn paused(common: &Path) -> Option<Pause> {
     paused_in(common, soft_cap::cap_dir(&karo_text::env::opt).as_deref())
@@ -530,7 +543,8 @@ pub fn paused_in(common: &Path, caps: Option<&Path>) -> Option<Pause> {
 // [`paused_in`] at the time `now` (epoch seconds).
 #[must_use]
 pub fn paused_at(common: &Path, caps: Option<&Path>, now: f64) -> Option<Pause> {
-    stored(common).filter(|z| lifted(z, caps, now).is_none())
+    let own = stored(common).filter(|z| lifted(z, caps, now).is_none());
+    own.or_else(|| mode::by_word(common))
 }
 
 // Why the pause `z` stands no more at `now`, where it is a soft cap's and has lifted ([`soft_cap::lifted`]).
@@ -579,6 +593,7 @@ pub fn pause(common: &Path, reason: &str, utc: &str) -> Result<(), String> {
         utc: utc.to_owned(),
         soft_cap: None,
         start: Vec::new(),
+        one_by_one: false,
     };
     pause_as(common, &z)
 }
@@ -638,6 +653,7 @@ pub fn filings_on(common: &Path, reason: &str, utc: &str) -> Result<(), String> 
         utc: utc.to_owned(),
         soft_cap: None,
         start: Vec::new(),
+        one_by_one: false,
     };
     write_all(common, stored(common).as_ref(), Some(&f), &recorded(common))
 }
@@ -802,8 +818,10 @@ pub mod designated;
 pub mod detection;
 pub mod ended;
 pub mod first;
+pub mod later;
 pub mod lock;
 pub mod log;
+pub mod mode;
 pub mod named;
 pub mod on;
 pub mod run;

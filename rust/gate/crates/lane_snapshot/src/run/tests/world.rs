@@ -77,6 +77,9 @@ pub(super) const ASK: &str = concat!(
     "\n"
 );
 
+// The re-check's stand-in: green where the tree holds `lib/two/fixed.rs`, the fix a later hand-in carries.
+pub(super) const RECHECK: &str = "rust-recheck:\n\t@test -f lib/two/fixed.rs\n";
+
 // The world in the develop branch layout (`karo_text::layout`, [`Shape::Layout`](karo_text::layout::Shape::Layout)): the main
 // checkout `repo` and the coordinator's tree `repo/.worktrees/coordinator` named in the pool's registry beside the lane's tree, so
 // the runner reads its `specs/`, rulings and `origin/main` where the session keeps them. The coordinator's tree is
@@ -85,7 +88,16 @@ pub(super) const ASK: &str = concat!(
 // It stands on the ground that the crate running these tests gives it: the real git, or the one in memory (`lane_batch`'s
 // `src/tests/held.rs`, which does these recipes in Rust, so one changed here is changed there).
 pub(in super::super) fn world(tag: &str) -> World {
-    let (dir, ground) = super::super::ground::ground(tag);
+    world_on(super::super::ground::ground(tag))
+}
+
+// [`world`] on the git in memory, in either crate: a batch's road that real git need not show again is crossed here.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+pub(super) fn held_world(tag: &str) -> World {
+    world_on(super::super::held_ground::ground(tag))
+}
+
+fn world_on((dir, ground): (TempDir, Box<dyn std::any::Any>)) -> World {
     let origin = dir.path().join("origin.git");
     let clone = dir.path().join("repo");
     std::fs::create_dir_all(&clone).unwrap();
@@ -112,7 +124,8 @@ pub(in super::super) fn world(tag: &str) -> World {
             .replace("@PUSH@", PUSH_LINES)
             .replace("@CARRY@", CARRY_LINES)
             .replace("@PROBE@", PROBE_LINES)
-            + ASK),
+            + ASK
+            + RECHECK),
     );
     karo_gate_core::ci::fixtures::tasks(
         &clone,

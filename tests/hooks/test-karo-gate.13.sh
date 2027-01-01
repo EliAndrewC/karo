@@ -246,19 +246,22 @@ again; run "$A" x > /dev/null; built > /dev/null; : > "$(ls -d "$TMP"/tools/stor
 is "a kept binary cut short: built" "karo-gate of b" "$(run "$B" x)"
 kept() { ls -d "$TMP"/tools/store/karo-gate.*/ | wc -l; }
 edit() { echo "$1" >> "$A/rust/gate/src/main.rs"; run "$A" x > /dev/null; }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# another <n>: one more kept build, and the function that decides which go asked itself; `edit 5` is the real build that asks it (535 T10)
+another() { mkdir "$TMP/tools/store/karo-gate.another$1"; (. "$A/scripts/hooks/lib/tool-store.sh"; STORE=$TMP/tools/store; tool_store_prune karo-gate); }
 export KARO_TOOLS_STORE_KEEP=2
-for i in 1 2 3; do edit "$i"; done
+for i in 1 2 3; do another "$i"; done
 is "past the count but used in the last hours: all four kept" 4 "$(kept)"
-touch -d '7 hours ago' "$TMP"/tools/store/karo-gate.*/; edit 4
+touch -d '7 hours ago' "$TMP"/tools/store/karo-gate.*/; another 4
 is "used 7 hours ago: kept" 5 "$(kept)"
 touch -d '9 hours ago' "$TMP"/tools/store/karo-gate.*/; edit 5
 is "unused for 9 hours: gone, but for the newest two" 2 "$(kept)"
-for i in 6 7; do edit "$i"; done; KARO_TOOLS_STORE_MOST=3 edit 8
+for i in 6 7; do another "$i"; done; KARO_TOOLS_STORE_MOST=3 another 8
 is "past the most kept: gone, however lately used" 3 "$(kept)"
 unset KARO_TOOLS_STORE_KEEP
-echo '1 8 2' > "$TMP/tools/store/keep"; edit 9
+echo '1 8 2' > "$TMP/tools/store/keep"; another 9
 is "the store's own setting, read by every tree: two at most" 2 "$(kept)"
-echo '1 8 none' > "$TMP/tools/store/keep"; edit 10
+echo '1 8 none' > "$TMP/tools/store/keep"; another 10
 is "a setting that does not read: passed over" 3 "$(kept)"
 again; (unset KARO_TOOLS_DIR; HOME="$H"; run "$A" x > /dev/null)
 is "a seam with no tools directory: no store" no "$([ -e "$H/.cache/l7r-tools/store" ] && echo yes || echo no)"

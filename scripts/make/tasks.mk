@@ -155,9 +155,9 @@ task-withdraw:  ## [project] close a filed task found to be a duplicate or no de
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" task-withdraw "$(F)" "$(T)"
 
 # PROCESS: FEATURE_TASK_CAP.moved_only_at_close, FEATURE_TASK_CAP.one_task_moved
-task-move:      ## [project] with T=, one named task moved from a feature to the standalone tasks, from them into a feature, or between two features, none closed: its file, reviews, holds and run-list place carried, the waits that name it renamed, specs/task-map.tsv written, nothing committed (S1522)   T=T07 F=483 TO=standalone, T=S12 TO=483; without T=, close out a feature the GM asks to close (one at its cap stays open, 494 T99): its open tasks carried into its successors in the lane's order, each renumbered with its line and plan section or its own file, its review record, run-list place and holds, each successor filled to min(TASK_FILL, TASK_CAP - 1) and further ones claimed, every old box ticked 'Withdrawn <date>: moved to <new>', specs/task-map.tsv written; nothing committed (489 T05)   F=477 [TO="489 ..."]
+task-move:      ## [project] with T=, one named task moved from a feature to the standalone tasks, from them into a feature, or between two features, none closed: its file, reviews, holds and run-list place carried, the waits that name it renamed, specs/task-map.tsv written, nothing committed (S1522)   T=T07 F=483 TO=standalone, T=S12 TO=483; without T=, close out a feature the GM asks to close, or one whose every open task waits for something not soon, with TO=standalone (489 T05, S3456): its open tasks carried into its one successor in the lane's order, each renumbered with its line and plan section or its own file, its review record, run-list place and holds, every old box ticked 'Withdrawn <date>: moved to <new>', specs/task-map.tsv written; nothing committed   F=477 [TO=489]
 	@if [ -n "$(T)" ] && [ -z "$(TO)" ]; then printf 'make task-move: T=<task> wants TO=<feature or standalone>, and F=<its feature> unless it is a standalone task\n' >&2; exit 2; fi
-	@if [ -z "$(F)$(T)" ]; then printf 'make task-move: F=<closing feature> is required, and TO="<successor> ..." (TO=standalone, a general feature) where its spec names no **Successors**: line\n' >&2; exit 2; fi
+	@if [ -z "$(F)$(T)" ]; then printf 'make task-move: F=<closing feature> is required, and TO=<successor> (TO=standalone, a general feature) where its spec names no **Successors**: line\n' >&2; exit 2; fi
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" task-move $(if $(T),--one "$(T)" "$(or $(F),standalone)" "$(TO)","$(F)" $(if $(TO),"$(TO)",))
 
 # PROCESS: BUILDER_SCHEDULING_POLICY.ruled_priority_given_unasked
@@ -181,7 +181,7 @@ claim:          ## [project] claim the next feature number under the host-wide l
 	@if [ -z "$(SLUG)$(RENUMBER)" ]; then printf 'make claim: SLUG=<kebab-slug> is required (or RENUMBER=specs/open/features/NNN-slug to move an existing directory) - e.g. make claim SLUG=cheaper-widgets\n' >&2; exit 2; fi
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" claim $(if $(PEEK),--dry-run,) $(if $(RENUMBER),--renumber "$(RENUMBER)",-- "$(SLUG)")
 
-open-features:   ## [project] list the features not yet closed - filed, planned, in progress - by the stage each is owed at   [ALL=1: also the closed; BY=affects: by tag; CHECK=1: refuse missing or unknown tags and a wrong folder; SETTLE=1: move what is in the wrong folder]
+open-features:   ## [project] list the features not yet closed - filed, planned, in progress - by the stage each is owed at, and each with nothing left to work now, with the command that closes it (S3456)   [ALL=1: also the closed; BY=affects: by tag; CHECK=1: refuse missing or unknown tags and a wrong folder; SETTLE=1: move what is in the wrong folder]
 ##  ALL=1   also list the closed features and the reason each is closed
 ##  BY=affects  group the open features by their `**Affects**:` tags (.tooling/affects.json) instead of by stage
 ##  AFFECTS=tooling  only the features carrying that tag, same layout (several: AFFECTS="tooling, magistracy")

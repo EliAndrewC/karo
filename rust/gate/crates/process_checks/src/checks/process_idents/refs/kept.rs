@@ -74,9 +74,12 @@ fn stored(
     for path in &paths {
         let ours = std::fs::read_to_string(root.join(path)).unwrap_or_default();
         if changed.contains(path.as_str()) {
-            let list: Value = serde_json::from_str(&committed.next()?).ok()?;
-            let ours = serde_json::from_str(&ours).unwrap_or(Value::Null);
-            doubted.extend(disputed(&ours, &list));
+            let theirs = committed.next()?;
+            let list: Value = serde_json::from_str(&theirs).ok()?;
+            if ours != theirs {
+                let ours = serde_json::from_str(&ours).unwrap_or(Value::Null);
+                doubted.extend(disputed(&ours, &list));
+            }
             lists.push(list);
         } else {
             lists.push(serde_json::from_str(&ours).ok()?);

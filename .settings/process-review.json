@@ -5,12 +5,16 @@
   "days": 14,
   "tokens": 5000000,
   "shares": {"process-review": 600000, "step-sentence": 300000, "step-estimate": 300000},
+  "steps-an-asking": 8,
   "tokens-a-point": 69000000,
+  "worth-a-look": 0.002,
   "findings": 8,
   "tasks": 3,
   "judged": 10,
   "look-after-hours": 48,
   "look-tail-after-hours": 96,
+  "varies-too-much": 0.5,
+  "settled-after-hours": 408,
   "steps": "step-times TEXT=1",
   "sizes": "docs/process/question-lists/expected-times.md",
   "estimates": ".settings/step-estimates.json",
@@ -26,8 +30,8 @@
       "name": "promotion",
       "holds": "promotion:",
       "checklist": "docs/process/question-lists/review-promotion.md",
-      "commands": ["promotion-report SINCE={since} UNTIL={until}"],
-      "nothing": "no promotion"
+      "commands": ["promotion-report SINCE={since} UNTIL={until}", "promotion-report TEXT={TEXT}"],
+      "nothing": ": 0 reached develop"
     },
     {
       "name": "changes",
@@ -36,8 +40,26 @@
       "checklist": "docs/process/question-lists/review-changes.md",
       "commands": ["changes-short"],
       "nothing": "no change was judged"
+    },
+    {
+      "name": "start-load",
+      "holds": "start-load:",
+      "first": true,
+      "lines": true,
+      "checklist": "docs/process/question-lists/review-start-load.md",
+      "commands": ["start-load DUE=1"],
+      "nothing": "not due"
     }
   ],
+  "start-load": {
+    "days": 30,
+    "grown": 10,
+    "tail-mb": 32,
+    "files": [
+      ["CLAUDE.md", "ours"],
+      ["~/.claude/CLAUDE.md", "theirs"]
+    ]
+  },
   "changes": {
     "looks": "docs/process/*/measurements/looks.jsonl",
     "trials": ".tooling/logs/setting-trials.jsonl",

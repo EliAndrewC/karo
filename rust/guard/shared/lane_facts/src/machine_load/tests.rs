@@ -207,3 +207,41 @@ fn a_log_is_read_for_a_past_stretch_alone() {
     // twenty before the late one, then what it takes to tell that none of the stretch follows
     assert!((80..100).contains(&count(&young)));
 }
+
+// Would catch what stands between two stretches read for them, and a line that both reach shown twice, which would be a step twice as long.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_log_is_read_for_two_past_stretches_and_no_line_twice() {
+    let d = karo_os::testkit::dir("machine-load-stretches");
+    let at = d.join("a.jsonl");
+    let line = |t: &str, n: usize| {
+        let pad = "x".repeat(1000);
+        format!("{{\"t\":\"2026-12-{t}:00:00.000Z\",\"n\":{n},\"pad\":\"{pad}\"}}\n")
+    };
+    let own = [line("10T08", 1), line("10T12", 2), line("25T08", 3)];
+    let between = line("17T08", 9);
+    let text = [
+        own[..2].concat(),
+        between.repeat(700),
+        own[2].clone(),
+        line("30T08", 8).repeat(200),
+    ];
+    std::fs::write(&at, text.concat()).unwrap();
+    let spans = |each: &[(&str, &str)]| -> Vec<String> {
+        let of = |t: &str| iso::epoch(&format!("2026-12-{t}:00:00Z"));
+        let spans: Vec<(f64, f64)> = each.iter().map(|(a, b)| (of(a), of(b))).collect();
+        let mut seen = Vec::new();
+        super::ran::stretches(&at, &spans, &mut |l| {
+            seen.push(String::from_utf8_lossy(l).into_owned());
+        })
+        .unwrap();
+        seen
+    };
+    let count = |seen: &[String], l: &str| seen.iter().filter(|s| *s == l).count();
+    let apart = spans(&[("10T07", "10T10"), ("25T07", "25T10")]);
+    assert!(own.iter().all(|l| count(&apart, l) == 1));
+    assert!(count(&apart, &between) < 500);
+    // the second stretch begins where the first is still read
+    let near = spans(&[("10T07", "10T08"), ("10T11", "10T13")]);
+    assert!(own[..2].iter().all(|l| count(&near, l) == 1));
+}

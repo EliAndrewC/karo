@@ -145,7 +145,7 @@ pub fn operands<'a>(tool: &str, args: &[&'a str]) -> (Option<&'a str>, Vec<&'a s
 // The files `tool` writes of its `args`: where a copy goes, the last of its operands where no option names the place; an `mv`'s sources
 // too, since it takes them away, and then its destination; the files past a `sed`'s or a `perl`'s script and past a mode or an owner;
 // else every operand.
-// PROCESS: README_WRITTEN_BY_GM.destination_judged, SESSION_WRITES_IN_OWN_TREE.landing_judged
+// PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged
 pub(super) fn written<'a>(tool: &str, args: &[&'a str]) -> Vec<&'a str> {
     let (values, mut ops) = read(tool, args);
     let has = |options: &[&str]| values.iter().any(|(o, _)| options.contains(o));
@@ -176,7 +176,7 @@ mod tests {
     use super::super::walk;
 
     // Catches a source taken for the place written, or an option's value for either, whichever tool holds it.
-    // Asserts README_WRITTEN_BY_GM.destination_judged, SESSION_WRITES_IN_OWN_TREE.landing_judged.
+    // Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
     #[test]
     fn a_tool_writes_its_operands_and_none_of_its_options_values() {
         for (cmd, wrote) in [

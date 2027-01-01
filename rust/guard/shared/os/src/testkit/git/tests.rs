@@ -119,3 +119,33 @@ fn a_start_is_told_by_the_test_that_made_it() {
     assert!(named(Some("m::tests::a")).is_ok() && named(None).is_ok());
     assert_eq!(std::fs::read_to_string(&at).unwrap(), "m::tests::a\n-\n");
 }
+
+// Catches a start told to no file where one is named, and a directory for tests to stand outside of that is not there.
+// Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
+#[test]
+fn a_start_is_told_where_asked_and_elsewhere_is_a_repository() {
+    let d = super::elsewhere();
+    assert!(d.path().is_dir());
+    let at = d.path().join("starts");
+    super::starting_told(None);
+    super::starting_told(Some(at.clone().into_os_string()));
+    assert_eq!(std::fs::read_to_string(at).unwrap().lines().count(), 1);
+}
+
+// Would catch a file in the repository held in memory given an id that is not git's own for its bytes.
+// Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
+#[test]
+fn a_held_file_has_git_s_own_id() {
+    let clone = crate::testkit::memory_clone_at("held-blob");
+    std::fs::write(clone.join("hello"), "hello\n").unwrap();
+    let repo = clone.to_string_lossy();
+    super::run(&repo, &["add", "hello"]);
+    let listed = super::run(&repo, &["ls-files", "-s", "hello"]);
+    assert!(
+        listed
+            .out
+            .contains("ce013625030ba8dba906f756967f9e9ca394464a"),
+        "{}",
+        listed.out
+    );
+}

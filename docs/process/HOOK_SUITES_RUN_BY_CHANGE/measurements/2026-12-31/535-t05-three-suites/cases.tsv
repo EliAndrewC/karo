@@ -1,0 +1,46 @@
+suite	case	what_it_proves	state	held_by	test_or_case	note
+land-tooling	1 no FILES; an engine path; uncommitted changes	the three refusals before anything is made	stays	-	-	one fixture; bash alone decides
+land-tooling	1 a saved workflow; an ident's file	each kind of path is offered as tooling	out	land-tooling	a saved workflow is offered as tooling; an ident's file is offered as tooling, an audit entry is not	one landing with no FILES answers for all the kinds, where three ran
+land-tooling	1 an ignore file lands alone	an ignore file is tooling end to end	stays	-	-	-
+land-tooling	1b a current page lands beside the Makefile	the page comes with the Makefile	out	land-tooling	a current page lands beside the piece	one pattern (Makefile or scripts/make/*.mk) decides both; both refusals stay
+land-tooling	1b stale page, twice; a current page	the page check refuses and the page lands	stays	-	-	-
+land-tooling	1c a lint failure, run twice	nothing lands; the tests and suites never start; the record says failed	out	land-tooling	...and stops before the tests and the guard suites start (385 T67)	one failed landing carries the three checks
+land-tooling	1c a landed run records landed	the record says landed	out	land-tooling	...and a landed run records landed	on the landing of scripts/c.py
+land-tooling	1c no lint by default	no Python is started	stays	-	-	-
+land-tooling	1d an owed pass; LEDGER_ROWS_OK	the ledger is asked first and can be waived	stays	-	-	which passes are owed is the gate's: rust/gate/crates/reviews
+land-tooling	2, 2a, 2a2	the landing whole, by the real script and launcher; again; over its own earlier landing	stays	-	-	the one run with nothing stood in
+land-tooling	2b overlap; a failing job; the default tooling run	the two checks run side by side; a red one is named	stays	-	-	-
+land-tooling	3 a failed check lands nothing	a red check stops the landing	out	land-tooling	a failing job is named and lands nothing	the same branch
+land-tooling	3 a conflict; 3c a stale base, and under a running gate	the merge of main, and its refusals	stays	-	-	3c under a gate asks the real launcher for its lock
+land-tooling	3 the kept guard, three landings	which guard the suites run	stays	-	-	-
+land-tooling	3b a landed test, failing and passing	the landed test is run	stays	-	-	-
+land-tooling	4 the ledger named in FILES	the ledger's rows land	out	land-tooling	the ledger lands unnamed when the tree changed it	unnamed is the harder of the two
+land-tooling	5 a part of the citation rules	that path is tooling	out	land-tooling	a part of the citation-rule inventory lands beside the guard fix	on the landing of case 4
+land-tooling	6 the backup is off for the push	SYNC_BACKUP=off	out	land-tooling	the push saw SYNC_BACKUP=off, and a refusal's reason is shown	on the landing of case 7
+land-tooling	7 the caller's escapes	the checks see none, the push does	stays	-	-	-
+land-tooling	8 a stopped cherry-pick is refused with the command	the carry is found and the command named	stays	rust/gate/crates/land_base/src/unfinished/tests.rs	the_printed_commands_finish_a_stopped_cherry_pick	what is found and said is the Rust test's already; this is the one real run that shows it asked first
+land-tooling	5 (last) the coordinator's tree lands; the log; the role tree	the paths are the resolver's	out	land-tooling	landed; each step is timed in the log; the worktree is gone	case 2 reads the same files
+land-tooling	5 (last) the main checkout; a builder's tree	both are refused	stays	-	-	-
+parts.3	the first run; recorded so; a fresh tree	the recipe judges, records and skips	stays	-	-	-
+parts.3	... and takes one it reads, and an escape	HOOKS_JOBS= and an _OK are read	out	parts.3	recorded so, the main tree's run is green and skips every suite, a variable it reads and an escape taken	on the run before it
+parts.3	HOOKS_ONLY=, GUARD=; under another make	a variable not read is refused	stays	-	-	make decides
+parts.3	526 T03, S9: the attempt's stamps	which stamp a kept suite leaves	stays	-	-	the recipes of hooks-test and done
+parts.3	F532.T67: the port	make done reads the switch	stays	-	-	the recipe of done
+parts.3	effects (a) and (b), 451 T304	each tree its own store, the stamps shared	stays	-	-	-
+parts.3	451 T414, T449	a red log is kept; no guard, no run	stays	-	-	-
+parts.3	... nor of the full run	a wording no review has read is no red	out	rust/guard/src/suite_tools/messages/tests.rs	a_wording_no_review_has_read_or_one_failed_passes_the_check_and_is_bundled	EXAMPLE: the full run and SUITE= ask the same `messages check`
+parts.3	a failed review leaves it the red its length makes it	a FAIL does not pass a long wording	out	rust/guard/src/suite_tools/messages/tests.rs	past_its_budget_a_wording_passes_only_where_every_word_is_recorded_as_needed	EXAMPLE
+parts.3	SUITE= once; named; judged alone; recorded; stamped	guard-messages SUITE= end to end	stays	-	-	the one real run of a verdict typed
+parts.3	S123 progress; 527 T36 stdin; shards; no such guard	what a run says and what it reads	stays	-	-	-
+parts.3	477 T128: PRUNE=1 drops the row no suite renders	a stale row goes	move	rust/guard/src/suite_tools/messages/tests.rs	a_recorded_wording_no_suite_renders_is_named_and_pruned	held there already: take out the check and its deadbeef row, keep the run for the check before it
+parts.3	477 T128, T137: which renderings --stored takes	another suite's rendering counts at this tree's key alone	stays	-	-	hookrun.sh decides; ask it as `tests/hooks/hookrun.sh --stored` with its arguments, not through make: 5 of the 8 runs. BUNDLE=1 and the first SUITE= stay by make
+parts.3	477 T84, 499 T04, 501 T60: the tier	a tier run stands on a tier's green; HOOKS_NAMED runs	stays	-	-	what own picks: rust/guard/src/suite_tools/deps/own/tests.rs, a_guards_module_its_shim_and_its_suite_select_it_alone
+parts.3	S2882, 535 T02, r805: older tools	a suite is put off or run again	stays	-	-	12 tier runs, each a state the next stands on
+parts.3	524 T92, r599, 496 T31, 500 T18, 501 T77	the stamp, the fan-out, the roster, a signal	stays	-	-	-
+karo-guard	0 to 6c, 6f to 6h3: builds, limits, heals, locks	what the launcher does with a build	stays	-	-	bash, in the launcher that builds the Rust: no Rust test can hold it (S3276 turned that down for the gate's)
+karo-guard	6d fresh; 6e cold; 6g find	the walk of the sources	stays	-	-	-
+karo-guard	6i3 ten commands that run develop's guard	which commands those are	stays	-	-	no build in them: 10 launches
+karo-guard	6i3 twelve commands that run this tree's	which commands those are	stays	-	-	EXAMPLE: built by the first alone, where each built again
+karo-guard	6i, 6i2, 6j: develop's guard, its crash, its bound	who answers a hook	stays	-	-	-
+karo-guard	8, 8b: the settings' commands, the launcher karo-hook	each entry reaches the dispatcher	stays	-	-	-
+karo-guard	7 the real crate	the real guard answers through the launcher	stays	-	-	-

@@ -47,9 +47,13 @@ pub fn questions(checklist: &str) -> Vec<String> {
 // How a report's own numbered line ends: the share, in 100, of its days' tokens that went on what it names.
 pub const OF_DAYS: &str = " in 100 of these days' tokens";
 
-// The lines that a report numbers itself, in the form of a checklist's questions: the name of each, and the share of tokens it ends with.
+// How such a line says that what it names is a file of the GM's own: a finding on it is told to them, and no task is filed.
+pub const THEIRS: &str = "the GM's own file";
+
+// The lines that a report numbers itself, in the form of a checklist's questions: the name of each, the share of tokens it ends with, and whether it
+// names a file of the GM's own.
 #[must_use]
-pub fn lines(report: &str) -> Vec<(String, f64)> {
+pub fn lines(report: &str) -> Vec<(String, f64, bool)> {
     let share = |l: &str| {
         let words = l.trim_end().strip_suffix(OF_DAYS)?;
         words.rsplit(' ').next()?.parse::<f64>().ok()
@@ -57,8 +61,14 @@ pub fn lines(report: &str) -> Vec<(String, f64)> {
     let each = report
         .lines()
         .filter_map(|l| Some((questions(l).pop()?, l)));
-    each.map(|(name, l)| (name, share(l).unwrap_or_default() / 100.0))
-        .collect()
+    each.map(|(name, l)| {
+        (
+            name,
+            share(l).unwrap_or_default() / 100.0,
+            l.contains(THEIRS),
+        )
+    })
+    .collect()
 }
 
 // The names and the answer of a line `<name>, <name>: <answer>`, where every name is one of `names`.
@@ -73,13 +83,34 @@ fn named<'a>(line: &'a str, names: &[String]) -> Option<(Vec<&'a str>, &'a str)>
     known.then(|| (who, what.trim()))
 }
 
-// Of `names`, each that a reader called `FINE` or `WRONG`, with its words.
+// The lines of a report's command that say which form of ours could not be read, so that an older one stands in and the text may lack parts.
+pub fn older(text: &str) -> impl Iterator<Item = String> + '_ {
+    let is = |l: &&str| l.starts_with(".settings/") && l.contains(" does not read (");
+    text.lines().filter(is).map(str::to_owned)
+}
+
+// The line by which a report's command says that what it printed is the opening alone, where the review asked for no more.
+pub fn opening(text: &str) -> Option<String> {
+    let line = text.lines().find(|l| l.starts_with("For a model"))?;
+    Some(format!("this is its opening alone. {line}"))
+}
+
+// How the answer of a question begins that the report could not answer: it is not passed.
+pub const UNTOLD: &str = "UNTOLD";
+
+// Of `names`, each that a reader called `FINE`, `WRONG` or `UNTOLD`, with its words; a `FINE not told` is no `FINE`.
+// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
 #[must_use]
 pub fn read(said: &str, names: &[String]) -> Value {
     let mut out = json!({});
     for (who, what) in said.lines().filter_map(|l| named(l, names)) {
+        let missing = what.strip_prefix("FINE not told");
+        let what = missing.map_or_else(
+            || what.to_owned(),
+            |m| format!("{UNTOLD} {}", m.trim_start_matches([':', ' '])),
+        );
         let why = what.split_once(' ').map_or("", |(_, w)| w.trim());
-        if ["FINE", "WRONG"].contains(&what.split(' ').next().unwrap_or_default())
+        if ["FINE", "WRONG", UNTOLD].contains(&what.split(' ').next().unwrap_or_default())
             && !why.is_empty()
         {
             for w in who {

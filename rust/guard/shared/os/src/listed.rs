@@ -273,7 +273,16 @@ pub fn told_within(
     input: &str,
     limit: impl Into<f64>,
 ) -> Result<Option<String>, String> {
-    let limit = limit.into();
+    within_seconds(root, listed, input, limit.into())
+}
+
+// [`told_within`], its limit in seconds.
+fn within_seconds(
+    root: &Path,
+    listed: (&str, &str),
+    input: &str,
+    limit: f64,
+) -> Result<Option<String>, String> {
     let Some(one) = listed::line(root, listed.0, listed.1)? else {
         return Ok(None);
     };

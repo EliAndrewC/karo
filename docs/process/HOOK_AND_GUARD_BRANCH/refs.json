@@ -302,7 +302,6 @@
     "rust/gate/crates/lane_watch/src/watchdog/restart/tests.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
-    "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs",
     "rust/guard/builders/src/guards/last_run_hooks.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
@@ -760,7 +759,19 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "scripts/hooks/lib"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
       "name": "scripts/hooks/lib/tool-refresh.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "tests/hooks/test-project-suites.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
@@ -781,6 +792,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
       "name": "S2838"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S2839"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
@@ -820,7 +835,31 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S2948"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S2967"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S3042"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
       "name": "S3095"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S3181"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S3198"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S3212"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
@@ -990,10 +1029,6 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
-      "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
-    },
-    {
-      "file": "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {

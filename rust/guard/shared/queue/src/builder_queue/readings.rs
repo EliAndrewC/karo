@@ -104,6 +104,16 @@ pub fn landings(root: &Path, feature: &str) -> Result<HashMap<String, i64>, Stri
     Ok(out)
 }
 
+// The tasks of its own feature that the box line `line` says it lands before.
+pub(super) fn lands_before(line: &str) -> Vec<&str> {
+    // the plain words are looked for first, for speed: a line without them cannot match the regex
+    if !line.contains("lands before ") {
+        return Vec::new();
+    }
+    let found = BEFORE.captures_iter(line).map_while(Result::ok);
+    found.filter_map(|c| c.get(1).map(|m| m.as_str())).collect()
+}
+
 // What a task named by an open GM question waits on, where nothing else holds it ([`waits`]); the ready-for-the-GM list matches it.
 const GM_ANSWER: &str = "the GM's answer to a question naming it";
 

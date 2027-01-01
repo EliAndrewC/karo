@@ -182,8 +182,10 @@ impl Tasks {
             let all = self.marks.get(mark).into_iter().flatten();
             all.map(|t| self.of_task(t, rule, &mut BTreeSet::new()))
         };
-        if let Some(End::Mended(t)) = filed(&removal).find(|e| matches!(e, End::Mended(_))) {
-            return End::Out(t);
+        // a removal that was withdrawn took nothing out, whatever its reason says
+        let mut removals = self.marks.get(&removal).into_iter().flatten();
+        if let Some(t) = removals.find(|t| self.done(t)) {
+            return End::Out(t.clone());
         }
         let all: Vec<End> = filed(mark).chain(filed(&removal)).collect();
         if let Some(open) = all.iter().find(|e| matches!(e, End::Open(_))) {
@@ -193,6 +195,12 @@ impl Tasks {
             return End::Open("its task is being filed".to_owned());
         }
         all.into_iter().max().unwrap_or(End::Alone)
+    }
+
+    // Whether the task `t` landed its work: closed on both branches, and not withdrawn.
+    fn done(&self, t: &str) -> bool {
+        let own = self.all.get(t);
+        own.is_some_and(|o| o.closed && o.withdrawn.is_empty()) && self.landed.contains(t)
     }
 
     // What became of a miss that the task `t` holds. One withdrawn says it in its reason; where that names the task that carries the case, by that one.
@@ -414,7 +422,7 @@ fn percent(part: usize, of: usize) -> f64 {
 
 // What each task took, in tokens and minutes, by the usage log; and the tokens of all those whose lines are after `from`. A later line of a task may
 // hold a part of an earlier again, so its largest counts.
-fn spent(place: &Place<'_>, from: f64) -> (BTreeMap<String, (u64, f64)>, u64) {
+pub(super) fn spent(place: &Place<'_>, from: f64) -> (BTreeMap<String, (u64, f64)>, u64) {
     let log = std::fs::read(place.common.join(super::landed::USAGE)).unwrap_or_default();
     let log = String::from_utf8_lossy(&log);
     let (mut each, mut late) = (BTreeMap::new(), BTreeMap::new());

@@ -225,7 +225,11 @@ pub(super) fn resume(
     if !matches!(end, Applied::Verified { .. }) {
         return outcome(hand, end, first);
     }
-    if let Some(why) = untested.or_else(|| procedure::refused(hand.f, &hand.tree, None)) {
+    let unsaid = || hand.f.guard_unsaid().filter(|_| !hand.named.bring);
+    let why = untested
+        .or_else(unsaid)
+        .or_else(|| procedure::refused(hand.f, &hand.tree, None));
+    if let Some(why) = why {
         return Ok(said(why, 2));
     }
     // the work stands resolved and verified on the base this hand-in stopped on, and a commit there is stale on arrival where the

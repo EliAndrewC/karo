@@ -65,6 +65,8 @@ struct Reader<'a> {
     set: &'a Settings,
     words: Words,
     runs: Vec<Run>,
+    // where in `runs` the whole of a command stands, by its step, tree and run
+    wholes: HashMap<String, usize>,
     // the runs of the followed commands, from the first line to the last: by command, session and tree, then by the run's id
     followed: BTreeMap<String, BTreeMap<Rc<str>, Run>>,
     // the lines before and after such runs, by command, session and tree
@@ -97,6 +99,7 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
         set,
         words: Words::default(),
         runs: Vec::new(),
+        wholes: HashMap::new(),
         followed: BTreeMap::new(),
         about: BTreeMap::new(),
         moved: BTreeSet::new(),
@@ -174,6 +177,33 @@ pub fn stamp(at: f64) -> String {
     utc(at.max(0.0) as u64)
 }
 
+// Each amount of `more` put into `of`, the larger of the two where both name it.
+pub(super) fn most(of: &mut Vec<(Rc<str>, usize)>, more: &[(Rc<str>, usize)]) {
+    for (word, n) in more {
+        match of.iter_mut().find(|(w, _)| w == word) {
+            Some((_, had)) => *had = (*had).max(*n),
+            None => of.push((Rc::clone(word), *n)),
+        }
+    }
+}
+
+// A command as a step's name, `check x --all` as `check-x-all`; none where it has no word. It ends with the first option: what follows is that
+// option's value, a commit say, and each would be a step of its own.
+// PROCESS: PROCESS_REVIEWED_DAILY.expected_time_blind
+fn worded(command: &str) -> Option<String> {
+    let mut words = Vec::new();
+    for word in command.split_whitespace() {
+        words.extend(
+            word.split(|c: char| !c.is_alphanumeric() && c != '_')
+                .filter(|w| !w.is_empty()),
+        );
+        if word.starts_with("--") {
+            break;
+        }
+    }
+    (!words.is_empty()).then(|| words.join("-"))
+}
+
 impl Reader<'_> {
     fn events(&mut self, log: &Path, from: f64) -> std::io::Result<()> {
         let day = stamp(from);
@@ -213,11 +243,18 @@ impl Reader<'_> {
             return;
         };
         let (make, src, own) = (v.text("make"), v.text("src"), v.text("step"));
-        let step = format!("{}:{own}", if make.is_empty() { src } else { make });
+        let command = if make.is_empty() { src } else { make };
+        let step = format!("{command}:{own}");
         let of = format!("{src} {step}");
-        if own.is_empty() || self.set.events.leave_out.iter().any(|f| fits(f, &of)) {
+        if own.is_empty() || self.set.events.leaves_out(&of) {
             return;
         }
+        let apart = &self.set.events.apart;
+        let step = if apart.steps.iter().any(|f| fits(f, &of)) {
+            worded(v.text(&apart.field)).map_or(step, |w| format!("{command}:{w}"))
+        } else {
+            step
+        };
         // a session that was guessed at, by whom the tree is held, did not wait
         let waited = v.has("sid") && !v.has("fallback");
         let run = self.run(&step, v, (from, to), waited);
@@ -240,7 +277,30 @@ impl Reader<'_> {
                 make,
             );
         }
-        self.runs.push(run);
+        if own == self.set.events.whole && !run.id.is_empty() {
+            self.once(format!("{step} {} {}", v.text("clone"), run.id), run);
+        } else {
+            self.runs.push(run);
+        }
+    }
+
+    // The line of a whole command, `of` its step, tree and run. Each program that one command starts writes such a line, and all of them begin where
+    // the command did (`by_name` in `walked.rs`), so they are one run, told by the one that ended last. One that begins after the last had ended is another command's, whose
+    // process got the same number.
+    // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+    fn once(&mut self, of: String, run: Run) {
+        let at = self.wholes.get(&of).copied();
+        match at.and_then(|at| self.runs.get_mut(at)) {
+            Some(had) if run.from <= had.to && had.from <= run.to => {
+                if run.to >= had.to {
+                    *had = run;
+                }
+            }
+            _ => {
+                self.wholes.insert(of, self.runs.len());
+                self.runs.push(run);
+            }
+        }
     }
 
     // The line `run` of the step `own` put to its followed run. The lines before and after a run name none: were they
@@ -270,12 +330,7 @@ impl Reader<'_> {
             (whole.to, whole.red) = (run.to, run.red);
         }
         whole.secs = whole.to - whole.from;
-        for (word, n) in &run.of {
-            match whole.of.iter_mut().find(|(w, _)| w == word) {
-                Some((_, had)) => *had = (*had).max(*n),
-                None => whole.of.push((Rc::clone(word), *n)),
-            }
-        }
+        most(&mut whole.of, &run.of);
     }
 
     // Each followed run from where its call began to where that ended. By the clock: the log holds the line before a run after those of the run.
@@ -327,13 +382,18 @@ impl Reader<'_> {
         let Some(to) = v.time("t") else {
             return;
         };
+        let step = format!("make:{make}");
+        // a command that runs what it is given has no time of its own
+        if self.set.events.leaves_out(&format!("call {step}")) {
+            return;
+        }
         let from = if ended {
             v.time("t0")
         } else {
             v.number("ms").map(|ms| to - ms / 1000.0)
         };
         if let Some(from) = from {
-            let mut run = self.run(&format!("make:{make}"), v, (from, to), !ended);
+            let mut run = self.run(&step, v, (from, to), !ended);
             run.id = self.words.of(&id);
             run.red |=
                 v.text("ev") == "PostToolUseFailure" || v.number("exit").is_some_and(|c| c != 0.0);

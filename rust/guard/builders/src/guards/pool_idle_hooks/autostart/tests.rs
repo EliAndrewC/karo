@@ -95,6 +95,13 @@ impl<'a> Held<'a> {
 
     // `ask` given this clock.
     pub(in super::super) fn by<T>(&self, ask: impl FnOnce(Clock) -> T) -> T {
+        let (mut ask, mut said) = (Some(ask), None);
+        self.lent(&mut |clock| said = ask.take().map(|a| a(clock)));
+        said.unwrap()
+    }
+
+    // The clock lent to `ask`: its two parts are made here, once for every caller of [`Held::by`].
+    fn lent(&self, ask: &mut dyn FnMut(Clock)) {
         let pause = |d: Duration| {
             (self.meanwhile)();
             self.paused.set(self.paused.get() + d);
@@ -102,7 +109,7 @@ impl<'a> Held<'a> {
         ask(Clock {
             now: &|| self.from + self.paused.get(),
             pause: &pause,
-        })
+        });
     }
 }
 

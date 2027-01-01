@@ -104,3 +104,30 @@
 - **Weighed**: a first attempt: the filing by a program with nobody to run the command, which was given none. **The cause**: 534 T02 took out the one program that filed so.
 - **Taken**: that exception out. The programs that file today run `make task-add` itself, and were given the command already.
 - **Reopens**: a program that is misled by a command in a refusal.
+
+## The cap on a feature's tasks is taken out (2026-12-31, S3440, `task_cap`)
+
+- **Weighed**: a further attempt after 489 T02, 489 T05, 498 T12 and S1872, not enough because other: the cap was a precaution until someone had
+  looked, and 498 T12 freed the general features alone. S2167 found no effect of size (1.06 times the tokens a task, 0.83 to 1.33) and did
+  not rule one out. The cap kept, its number raised, or the cap
+  taken out with what only it needed. **The cause**: a limit set as a precaution, before a task was a file of its own, outlived what it guarded against.
+- **Taken**: the cap out, decided on the GM's words of 2026-12-31: "If ripping it out will save time and tokens then we can do that [...]
+  What do you recommend?" With it go `full_left_open`, `successor_part_filled` and, of
+  `FEATURE_FILED_WITH_GM_APPROVAL`, the overflow line, since no feature is full. A closed feature still takes no task.
+- **Taken**: `one_successor_takes_all`. The move of a closing feature goes into one successor, the last open one its spec names.
+- **Rejected**: a higher number alone: `make task-move` would still share tasks out at 50 a successor and claim further ones, and the
+  count, the fill and the overflow approval would be kept and tested for a case that cannot come up.
+- **Measurements**: `measurements/2026-12-31/s3440-no-cap/results.md`.
+- **Reopens**: a tool or an agent found reading a feature's files whole, at a cost that grows with its tasks.
+
+## What comes much later leaves its feature (2026-12-31, S3456, `late_task_split_out`, `moved_only_at_close`)
+
+- **Weighed**: a first attempt: the entries above are about full, general or closed features. The split made when the wait is given, against
+  only at the close, as the task first asked; and the close made by a tool, against one named with its command.
+- **Taken**: `late_task_split_out`, and `moved_only_at_close` widened to a feature whose every open task waits for something not soon, both on the GM's words
+  of 2026-12-31 (`why.md`). Until then F532 stood open at 96 of 98 tasks done.
+- **Rejected**: a checklist line for whoever files: it has to be remembered, and the filing knows the day.
+- **Rejected**: a close by the tool: whether what is left is what the feature was made for is judgment.
+- **Rejected**: a move when a whole kind of work is put on hold: that may lift the same day. The look names the feature once nothing else is left.
+- **Measurements**: `measurements/2026-12-31/s3456-late-tasks/results.md`.
+- **Reopens**: tasks split out and then moved back, or features that go on standing open for one task that waits.

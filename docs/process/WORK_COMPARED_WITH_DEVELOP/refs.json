@@ -563,10 +563,6 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
-      "name": "rust/guard/command_rules/src/guards/readme_hooks/by_merge.rs"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
       "name": "rust/guard/guide"
     },
     {
@@ -806,6 +802,10 @@
     {
       "file": "rust/guard/shared/os/src/work_base/tests.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/guard/shared/os/src/work_base/tests.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
     {
       "file": "rust/guard/shared/project/src/text/tests/shell.rs",

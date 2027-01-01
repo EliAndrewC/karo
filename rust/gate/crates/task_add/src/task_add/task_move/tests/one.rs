@@ -240,7 +240,6 @@ fn a_task_that_cannot_move_is_refused_with_nothing_written() {
     assert!(locked.stderr.contains("still holds"), "{}", locked.stderr);
     dir.held_lock(0, 0, || {});
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
-    assert!(super::super::unclaimed("z-2").unwrap_err().contains("z-2"));
 }
 
 // Would catch: a held task given a new id while the hold's file cannot be read, so that its hold names the old one once that is mended.

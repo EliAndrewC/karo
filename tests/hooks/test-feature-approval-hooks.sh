@@ -197,27 +197,12 @@ git -C "$FIX" checkout -q -- README.md
 run "ls specs"
 [ "$RC" -eq 0 ] && ok "a command that is no git add/commit passes untouched" || no "ls was refused" "(rc=$RC)"
 
-echo "3c. an overflow feature (489 T53): a successor claimed by the move or at the task cap needs no words of the GM"
-# Asserts FEATURE_FILED_WITH_GM_APPROVAL.overflow_line.
-LONG="$FIX/specs/open/features/477-long"; mkdir -p "$LONG"
-printf '# 477\n' > "$LONG/spec.md"
-for i in $(seq 1 99); do printf -- '- [x] T%02d x\n' "$i"; done > "$LONG/tasks.md"
-printf '477 T9\t492 T01\t2026-12-18\n' > "$FIX/specs/task-map.tsv"
-git -C "$FIX" add -A >/dev/null 2>&1; git -C "$FIX" commit -qm long >/dev/null 2>&1
-spec 492-long-3 '**Approved**: overflow of 477 (the GM, 2026-12-18)'
-run "git add specs/open/features/492-long-3/spec.md"
-[ "$RC" -eq 0 ] && ok "a successor the task map names passes on its overflow line" || no "the move's successor was refused" "(rc=$RC) $OUT"
-rm -rf "$FIX/specs/open/features/492-long-3"
-spec 493-idea '**Approved**: overflow of 477 (the GM, 2026-12-18)'
+echo "3c. a spec that names a feature it overflowed from, and quotes no words of the GM, is refused (S3440)"
+# Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
+spec 390-long-3 '**Approved**: overflow of 477 (the GM, 2026-12-18)'
 run "git add -A"
-[ "$RC" -eq 2 ] && seen OUT -q "493-idea/spec.md: is no successor" && ok "...and a feature claimed any other way is refused on the same line" || no "a feature no move claimed passed" "(rc=$RC) $OUT"
-sed -i '$d' "$LONG/tasks.md"; printf '\n**Successors**: 493\n' >> "$LONG/spec.md"
-run "git add -A"
-[ "$RC" -eq 2 ] && seen OUT -q "holds fewer than 99 tasks" && ok "...as is one named by a predecessor under the cap" || no "a successor of a feature under the cap passed" "(rc=$RC) $OUT"
-printf -- '- [x] T99 x\n' >> "$LONG/tasks.md"
-run "git add -A"
-[ "$RC" -eq 0 ] && ok "...but one its predecessor at the cap names on its Successors line passes" || no "the cap's successor was refused" "(rc=$RC) $OUT"
-rm -rf "$FIX/specs/open/features/493-idea"; git -C "$FIX" reset -q --hard HEAD
+[ "$RC" -eq 2 ] && seen OUT -q "390-long-3/spec.md: no approval line" && ok "an overflow line alone approves nothing" || no "an overflow line passed" "(rc=$RC) $OUT"
+clean
 
 echo "4. the refusal is recorded"
 # Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.

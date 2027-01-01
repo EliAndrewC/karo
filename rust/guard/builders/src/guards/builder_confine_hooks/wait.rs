@@ -52,7 +52,7 @@ fn says_long(cmd: &str) -> bool {
 }
 
 // The time of the first tool call of the message holding the call `id`, in the transcript `own`; none where `id` is not in it.
-fn message_began(own: &Path, id: &str) -> Option<f64> {
+pub(super) fn message_began(own: &Path, id: &str) -> Option<f64> {
     let file = std::fs::File::open(own).ok()?;
     let mut first: (String, f64) = (String::new(), 0.0);
     for line in BufReader::new(file).lines().map_while(Result::ok) {

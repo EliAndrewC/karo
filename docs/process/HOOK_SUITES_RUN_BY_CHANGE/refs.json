@@ -54,6 +54,14 @@
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
     },
     {
+      "file": "scripts/gates/karo-gate.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/gates/project-suites.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/gates/project-suites.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
@@ -62,12 +70,24 @@
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
     },
     {
+      "file": "scripts/hooks/lib/engines.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/hooks/lib/tool-source.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
     },
     {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/make/hooks-test.mk",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "scripts/make/hooks-test.mk",
@@ -124,6 +144,8 @@
     "docs/process/TESTS_DECIDE_ON_VALUES/history/01.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-31/s3459-flat-limits/results.md",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/citation-trials/522-T66.md",
@@ -144,17 +166,27 @@
     "rust/guard/src/suite_tools/deps/tests.rs",
     "rust/guard/src/suite_tools/trace.rs",
     "rust/guard/src/suite_tools/trace/tests.rs",
+    "scripts/gates/karo-gate.sh",
     "scripts/gates/project-suites.sh",
     "scripts/gates/static-run.sh",
+    "scripts/hooks/lib/engines.sh",
     "scripts/hooks/lib/tool-source.sh",
     "scripts/make/hooks-test.mk",
     "scripts/make/hooks.mk",
+    "tests/hooks/expected-rates.tsv",
+    "tests/hooks/expected-suites.sh",
+    "tests/hooks/guard-shim.sh",
     "tests/hooks/hookrun.sh",
     "tests/hooks/karo-gate-fakes.sh",
+    "tests/hooks/seen.sh",
+    "tests/hooks/test-karo-gate.13.sh",
     "tests/hooks/test-karo-gate.17.sh",
     "tests/hooks/test-karo-gate.6.sh",
+    "tests/hooks/test-karo-guard.sh",
+    "tests/hooks/test-parts.1.sh",
     "tests/hooks/test-parts.2.sh",
-    "tests/hooks/test-parts.3.sh"
+    "tests/hooks/test-parts.3.sh",
+    "tests/hooks/test-review-gate.sh"
   ],
   "names": [
     {
@@ -163,27 +195,7 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "scripts/hooks"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "scripts/make/hooks-test.mk"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "tests/hooks"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "tests/hooks/hookrun.sh"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S1269"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S1368"
+      "name": "tests/hooks/test-parts.3.sh"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -211,18 +223,6 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S3299"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S3316"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S3331"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3339"
     },
     {
@@ -231,51 +231,15 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3407"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "451 T20"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "464 T74"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "467 T38"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "469 T09"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "470 T09"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "473 T03"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "477 T182"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "491 T30"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "496 T31"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "523 T57"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "524 T92"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "528 T64"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -287,11 +251,15 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T03"
+      "name": "535 T04"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T04"
+      "name": "535 T05"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T06"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -303,11 +271,35 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T17"
+      "name": "535 T09"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T10"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T11"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T18"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T20"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T21"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T25"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
@@ -394,6 +386,102 @@
       "name": "523 T76"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "scripts/hooks"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "scripts/make/hooks-test.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "S1269"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "S1368"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "S2882"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "S3299"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "S3316"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "S3331"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "464 T74"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "467 T38"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "469 T09"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "473 T03"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "477 T182"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "491 T30"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "496 T31"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "523 T57"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "524 T92"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "528 T64"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "535 T01"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "535 T02"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "535 T03"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/02.md",
+      "name": "535 T17"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "rust/guard/src/lib.rs"
     },
@@ -416,6 +504,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "rust/guard/src/suite_tools/trace/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "tests/hooks/expected-suites.sh"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -451,7 +543,27 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T05"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T06"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T09"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T10"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T17"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T21"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
@@ -572,22 +684,6 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
       "name": "rust/guard/command_rules/src/guards/no_poll_hooks/on_main.rs"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
-      "name": "rust/guard/command_rules/src/guards/readme_hooks/by_merge.rs"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
-      "name": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
-      "name": "rust/guard/command_rules/src/guards/readme_hooks/tests/copies.rs"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
-      "name": "rust/guard/command_rules/src/guards/readme_hooks/tests/programs.rs"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
@@ -1894,6 +1990,166 @@
       "name": "535 T18"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "rust/gate/crates/land_base/src/unfinished/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "rust/gate/crates/reviews"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "rust/guard/src/suite_tools/deps/own/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "rust/guard/src/suite_tools/messages/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "S9"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "S123"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "S2882"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "S3276"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "385 T67"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "451 T304"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "451 T414"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "477 T84"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "477 T128"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "496 T31"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "499 T04"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "500 T18"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "501 T60"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "501 T77"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "524 T92"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "526 T03"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "527 T36"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "532 T67"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/cases.tsv",
+      "name": "535 T02"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/look.py",
+      "name": "535 T05"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/results.md",
+      "name": ".claude/workflows"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/results.md",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/results.md",
+      "name": "scripts/land-tooling.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/results.md",
+      "name": "tests/hooks/slow-suites.txt"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/results.md",
+      "name": "535 T05"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/results.md",
+      "name": "535 T06"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t05-three-suites/results.md",
+      "name": "535 T20"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/look.py",
+      "name": "rust/guard/src/suite_tools/messages/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/look.py",
+      "name": "tests/hooks/test-parts.3.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/look.py",
+      "name": "535 T06"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/results.md",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/results.md",
+      "name": "tests/hooks/test-parts.3.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/results.md",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t06-parts3/results.md",
+      "name": "535 T06"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/faults.py",
       "name": "rust/guard"
     },
@@ -1950,6 +2206,150 @@
       "name": "535 T07"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t09-order/order.py",
+      "name": "535 T09"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t09-order/results.md",
+      "name": "S3276"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t09-order/results.md",
+      "name": "S3407"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t09-order/results.md",
+      "name": "535 T09"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/band/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/split/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/tests/resume.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/unedited/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/programs.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/own_build.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/underway/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests/ended.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "rust/guard/run_state/src/guards/finished_run_hooks/tests/tracked.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "scripts/hooks/lib/tool-source.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "scripts/hooks/lib/tool-store.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "S1549"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "S1591"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "S3276"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "449 T247"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/cases.tsv",
+      "name": "451 T63"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/look.py",
+      "name": "535 T10"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/results.md",
+      "name": "tests/hooks/slow-suites.txt"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/results.md",
+      "name": "535 T10"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/results.md",
+      "name": "535 T11"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/results.md",
+      "name": "535 T18"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/results.md",
+      "name": "535 T20"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t10-first-group/results.md",
+      "name": "535 T25"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t17-unnamed-make/results.md",
       "name": "tests/hooks/makefile.sh"
     },
@@ -1960,6 +2360,66 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t17-unnamed-make/results.md",
       "name": "535 T17"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/look.py",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/look.py",
+      "name": "535 T21"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/order.py",
+      "name": "tests/hooks"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/order.py",
+      "name": "535 T09"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/order.py",
+      "name": "535 T21"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/prompt-example.md",
+      "name": "tests/hooks/expected-rates.tsv"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/rates.sh",
+      "name": "535 T21"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/results.md",
+      "name": "tests/hooks/expected-suites.tsv"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/results.md",
+      "name": "tests/hooks/slow-suites.txt"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/results.md",
+      "name": "S3276"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/results.md",
+      "name": "535 T05"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/results.md",
+      "name": "535 T09"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/results.md",
+      "name": "535 T10"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/results.md",
+      "name": "535 T21"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t21-expected/results.md",
+      "name": "535 T23"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/s3276-karo-gate/cases.tsv",
@@ -2015,6 +2475,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
+      "name": "tests/hooks/test-karo-gate.25.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
       "name": "tests/hooks/test-sync-with-main.sh"
     },
     {
@@ -2027,11 +2491,19 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
+      "name": "S3276"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
       "name": "S3299"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
       "name": "S3331"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
+      "name": "S3424"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
@@ -2051,7 +2523,19 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
+      "name": "535 T05"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
+      "name": "535 T06"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
       "name": "535 T07"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
+      "name": "535 T09"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
@@ -2074,6 +2558,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-31/s3459-flat-limits/results.md",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "docs/process/audits/suite-reach-floors.md",
@@ -2188,6 +2676,14 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
     },
     {
+      "file": "scripts/gates/karo-gate.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/gates/project-suites.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/gates/project-suites.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
@@ -2196,8 +2692,16 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
     },
     {
+      "file": "scripts/hooks/lib/engines.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/hooks/lib/tool-source.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "scripts/make/hooks-test.mk",
@@ -2228,6 +2732,18 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
     {
+      "file": "tests/hooks/expected-rates.tsv",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/expected-suites.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/guard-shim.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "tests/hooks/hookrun.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
     },
@@ -2252,11 +2768,27 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "tests/hooks/seen.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/test-karo-gate.13.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "tests/hooks/test-karo-gate.17.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
     },
     {
       "file": "tests/hooks/test-karo-gate.6.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/test-karo-guard.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/test-parts.1.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
@@ -2285,6 +2817,10 @@
     },
     {
       "file": "tests/hooks/test-parts.3.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/test-parts.3.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
     {
@@ -2294,6 +2830,10 @@
     {
       "file": "tests/hooks/test-parts.3.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.unread_variable_refused"
+    },
+    {
+      "file": "tests/hooks/test-review-gate.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     }
   ]
 }

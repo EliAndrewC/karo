@@ -648,3 +648,33 @@ fn only_the_finished_tasks_commits_are_read() {
     assert_eq!(of(&done), Ok(vec![(own, subject, vec!["b".to_owned()])]));
     assert_eq!(of(&[]), Ok(vec![]));
 }
+
+// Would catch a commit that is a task's own passed over by the short way to it: named after another task, by the last of several ids, or closed under
+// a subject that names none; and one of another feature's task of the same id, or that names but one of two, taken for its own.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_commit_is_found_to_be_each_task_s_that_owns_it() {
+    let task = |feature: &str, ids: &[&str]| finished::Done {
+        feature: feature.to_owned(),
+        tasks: ids.iter().map(|id| (*id).to_owned()).collect(),
+        utc: String::new(),
+        turns: 0.0,
+        of_builders: None,
+        clock: None,
+    };
+    let done = [
+        task("standalone", &["S1"]),
+        task("534-validation", &["T1", "T2"]),
+        task("535", &["T1"]),
+    ];
+    let files = ["S1.md", "F535.T1.md", "F534.T1.md"].map(str::to_owned);
+    let closings = finished::Closings::from([("abcdef0".to_owned(), files.to_vec())]);
+    let owners = finished::Owners::of(&done);
+    let of = |hash, subject| Vec::<usize>::from_iter(owners.owning((hash, subject), &closings));
+    assert_eq!(of("1", "S9, S1: two"), [0]);
+    assert_eq!(of("1", "534 T2,T1 and S1: a mend"), [0, 1]);
+    assert_eq!(of("1", "534 T1: one of two"), [0; 0]);
+    assert_eq!(of("1", "a word on S1: and 535 T1"), [0]);
+    assert_eq!(of("abcd", "words alone"), [0, 2]);
+    assert_eq!(of("abce", "words alone"), [0; 0]);
+}

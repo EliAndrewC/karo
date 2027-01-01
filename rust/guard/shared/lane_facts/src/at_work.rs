@@ -19,7 +19,6 @@
 use std::collections::HashMap;
 use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
-use std::time::UNIX_EPOCH;
 
 use karo_os::iso;
 use karo_text::builder_pool::is_light;
@@ -103,9 +102,10 @@ fn ended(path: &Path) -> Option<f64> {
     }
 }
 
-// The builders of the clone whose git common directory is `common`, from the transcripts under `projects`.
+// The builders of the clone whose git common directory is `common` that began by `until`, from the transcripts under `projects`. One begun
+// later is not opened: of a stretch nine days old those were most (534 T13).
 #[must_use]
-pub fn read(common: &Path, projects: &Path) -> Read {
+pub fn read(common: &Path, projects: &Path, until: f64) -> Read {
     let trees = common.with_file_name(WORKTREES).display().to_string();
     let trees = transcripts::every_name(&format!("{}-", trees.replace(['/', '.'], "-")));
     let under = |dir: &Path| std::fs::read_dir(dir).into_iter().flatten().flatten();
@@ -123,10 +123,13 @@ pub fn read(common: &Path, projects: &Path) -> Read {
     let mut since = f64::INFINITY;
     let stay = |path: PathBuf| {
         let tree = tree_of(&path.parent()?.file_name()?.to_string_lossy())?;
+        let (begun, written) = transcripts::life(&path)?;
+        if begun > until {
+            since = since.min(written);
+            return None;
+        }
         let from = started(&path)?;
         let to = ended(&path)?;
-        let written = std::fs::metadata(&path).ok()?.modified().ok()?;
-        let written = written.duration_since(UNIX_EPOCH).ok()?.as_secs_f64();
         since = since.min(written);
         Some(Stay { tree, from, to })
     };

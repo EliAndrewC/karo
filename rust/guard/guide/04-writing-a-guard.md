@@ -49,7 +49,7 @@ git add --` ran five times in the week to 2026-11-27 and was a write no reader s
 What no guard reads, each accepted as a limit with its count over the 71,565 Bash calls of 2026-11-20 to 11-27 (the session
 transcripts; the event logs keep no command text): a name the shell builds (`$GIT`, `g\it`, `$(which git)`), 0 uses - reading it
 means running the shell; and a program a shell runs from its `-c` string (`sh -c 'git ...'`), 1 use, a probe under `/tmp`, for the
-walk's guards (make-only, no-poll and readme read the string themselves). The walk would have to unquote the string it blanks, read
+walk's guards (make-only and no-poll read the string themselves). The walk would have to unquote the string it blanks, read
 `-c` among bundled options, walk it where the shell stands and give its writes a segment no guard finds in the command (451 T453's
 section). Since 451 T453 the rest read `spelled` too: a quoted `"git"` at the history guard, and claims-file's git exemption,
 `rust/maps/shared/src/parked.rs`'s `git mv`, phase-source's readers, house-style's held `$(git grep ...)` and shell-check's `is_git_commit` -
@@ -109,7 +109,7 @@ nothing, while exit code 2 costs a model round trip. The ladder:
 - **TEACH FIRST, FREE** where a block cannot be avoided but the lesson can arrive earlier
   (`guard-file` at Read time, `batching` one turn below its bar, `measure` on the first run).
 - **STAY A REFUSAL** where the action is destructive or irreversible, or the refusal IS the content:
-  `repo-safety`, `source-block`, `readme`, `discard`, `clone-sync`'s name-routing and live-claim,
+  `repo-safety`, `source-block`, `discard`, `clone-sync`'s name-routing and live-claim,
   `no-branch`, and the blocks inside `measure` and `gate`. `F164/research.md`
   R3 records why for each, and R6 does the same for the Makefile's own refusals - nearly all ask for
   a DECISION (a written reason, an authorization at a terminal, a procedure), which no substitution

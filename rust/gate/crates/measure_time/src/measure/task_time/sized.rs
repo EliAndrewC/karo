@@ -340,7 +340,9 @@ fn diffs(root: &Path, commits: &[Commit]) -> HashMap<String, Vec<(String, u64, u
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(root);
     cmd.args(["log", "--no-walk=unsorted", "--stdin", "--numstat", FORMAT]);
-    let out = karo_os::spawn::fed(&mut cmd, hashes).map_or_else(|_| Vec::new(), |o| o.stdout);
+    let out = karo_os::spawn::fed(&mut cmd, hashes)
+        .map(|o| o.stdout)
+        .unwrap_or_default();
     parse(&String::from_utf8_lossy(&out))
         .into_iter()
         .map(|c| (c.sha, c.files))

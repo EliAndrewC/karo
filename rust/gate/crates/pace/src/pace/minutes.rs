@@ -243,20 +243,33 @@ impl Lines {
 // # Errors
 // Git's own words.
 pub fn code_lines(common: &Path, hashes: &[&str]) -> Result<BTreeMap<String, Lines>, String> {
+    let rows = file_rows(common, hashes)?;
+    let one = |(hash, rows): (String, Vec<String>)| (hash, lines_of(&rows));
+    Ok(rows.into_iter().map(one).collect())
+}
+
+// The rows of git's `--numstat` of each of the commits `hashes`, a file each.
+//
+// # Errors
+// Git's own words.
+pub(super) fn file_rows(
+    common: &Path,
+    hashes: &[&str],
+) -> Result<BTreeMap<String, Vec<String>>, String> {
     if hashes.is_empty() {
         return Ok(BTreeMap::new());
     }
     let mut words = vec!["log", "--no-walk=unsorted", "--format=%x01%h", "--numstat"];
     words.extend(hashes);
     let said = super::git(common, &words)?;
-    let one = |(hash, _, rows): super::finished::Commit| {
-        let rows = rows.iter().filter_map(|r| code_row(r));
-        (hash, rows.fold(Lines::default(), Lines::plus))
-    };
-    Ok(super::finished::parsed(&said)
-        .into_iter()
-        .map(one)
-        .collect())
+    let all = super::finished::parsed(&said).into_iter();
+    Ok(all.map(|(hash, _, rows)| (hash, rows)).collect())
+}
+
+// The lines of code and of tests that `rows` of it hold.
+pub(super) fn lines_of(rows: &[String]) -> Lines {
+    let rows = rows.iter().filter_map(|r| code_row(r));
+    rows.fold(Lines::default(), Lines::plus)
 }
 
 // The lines of a row of git's `--numstat`, `<added>\t<taken>\t<path>`, where the file is code; a file of bytes has dashes for numbers.

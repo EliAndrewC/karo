@@ -52,18 +52,36 @@ pub fn start(log: &mut File, day: &str) -> std::io::Result<u64> {
 //
 // # Errors
 // The log cannot be opened, or read on.
-pub fn stretch(
+pub fn stretch(at: &Path, span: (f64, f64), see: &mut dyn FnMut(&[u8])) -> std::io::Result<()> {
+    stretches(at, &[span], see)
+}
+
+// The same of several `spans`, the earliest first: a line that two of them reach is shown once.
+//
+// # Errors
+// The log cannot be opened, or read on.
+pub fn stretches(
     at: &Path,
-    (since, until): (f64, f64),
+    spans: &[(f64, f64)],
     see: &mut dyn FnMut(&[u8]),
 ) -> std::io::Result<()> {
-    let (day, last) = (utc(since), utc(until + AFTER_S));
     let mut log = File::open(at)?;
-    let from = start(&mut log, day.trim_end_matches('Z'))?;
+    let mut read = 0;
+    for span in spans {
+        let from = start(&mut log, utc(span.0).trim_end_matches('Z'))?;
+        read = one(&mut log, from.max(read), span.1, see)?;
+    }
+    Ok(())
+}
+
+// Shows `see` the lines of `log` from the place `from` on, until those of `until` are over, and says where it ended.
+fn one(log: &mut File, from: u64, until: f64, see: &mut dyn FnMut(&[u8])) -> std::io::Result<u64> {
+    let last = utc(until + AFTER_S);
     log.seek(SeekFrom::Start(from))?;
     let mut lines = BufReader::with_capacity(1 << 20, log);
-    let (mut line, mut younger) = (Vec::new(), 0);
+    let (mut line, mut younger, mut at) = (Vec::new(), 0, from);
     while younger < PROBE && lines.read_until(b'\n', &mut line)? > 0 {
+        at += line.len() as u64;
         see(&line);
         let head = String::from_utf8_lossy(&line[..line.len().min(400)]);
         younger = match head.split_once("\"t\":\"") {
@@ -72,7 +90,7 @@ pub fn stretch(
         };
         line.clear();
     }
-    Ok(())
+    Ok(at)
 }
 
 #[expect(

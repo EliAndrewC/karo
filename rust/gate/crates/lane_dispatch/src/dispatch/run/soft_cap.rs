@@ -51,7 +51,7 @@ pub fn reached(
     (r.usage >= cap).then_some((r, cap))
 }
 
-// Writes the soft cap's pause at `now`, and says it, where the runner works a run list or the stand-in for one, no pause stands,
+// Writes the soft cap's pause at `now`, and says it, where the runner works a run list or the stand-in for one, no pause but the GM's ONE BY ONE stands,
 // the newest reading is at its account's cap, the runner's builders run on no key with budget left, and the pause was not said
 // before in the account's week for that run list, account and cap: said once for good, the second week to reach the cap would pause
 // nothing. The cap's directory comes from `env` (`USAGE_CAP_DIR`, else the home's). Returns the lines written.
@@ -64,7 +64,8 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
         return Vec::new();
     };
     let clock = karo_os::iso::parse(now).unwrap_or(0.0);
-    if pool_hold::paused_at(common, Some(&dir), clock).is_some() {
+    // the mode ONE BY ONE is no pause of the pool's: the cap's stands above it, and the session saves usage by that
+    if pool_hold::paused_at(common, Some(&dir), clock).is_some_and(|z| !z.one_by_one) {
         return Vec::new();
     }
     let Some((r, cap)) = reached(env, clock) else {
@@ -89,6 +90,7 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     let reason = karo_gate_task_brief::pool_hold::soft_cap_reason(&r, cap);
     let z = Pause {
         start: Vec::new(),
+        one_by_one: false,
         reason: reason.clone(),
         utc: now.to_owned(),
         soft_cap: Some(SoftCap {

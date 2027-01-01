@@ -9,8 +9,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use super::finished::{branch, closings, commits, parsed, Commit, Done};
-use super::minutes::{code_lines, new_place, Lines};
+use super::finished::{branch, closings, commits, Done, Owners};
+use super::minutes::{file_rows, lines_of, new_place, Lines};
 
 // A task: its feature and its ids, several where they were handed in as one.
 pub type Key = (String, Vec<String>);
@@ -33,23 +33,12 @@ fn crate_of(path: &str) -> Option<&str> {
 // Git's own words.
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 pub fn sizes(common: &Path, since: &str, tasks: &[Key]) -> Result<Vec<Size>, String> {
-    let own = changed(common, since, tasks)?;
-    let hashes: Vec<&str> = own.iter().flatten().flatten().map(|c| &*c.0).collect();
-    if hashes.is_empty() {
-        return Ok(vec![None; own.len()]);
-    }
-    let code = code_lines(common, &hashes)?;
-    let mut words = vec!["log", "--no-walk=unsorted", "--format=%x01%h", "--numstat"];
-    words.extend(&hashes);
-    let rows: BTreeMap<String, Vec<String>> = parsed(&super::git(common, &words)?)
-        .into_iter()
-        .map(|(hash, _, rows)| (hash, rows))
-        .collect();
-    let size = |commits: &Vec<(String, usize)>| {
+    let (own, rows) = found(common, since, tasks)?;
+    let size = |commits: &Vec<String>| {
         let (mut crates, mut all, mut of) = (BTreeSet::new(), 0, Lines::default());
-        for (hash, _) in commits {
-            of = of.plus(code.get(hash).copied().unwrap_or_default());
-            for row in rows.get(hash).into_iter().flatten() {
+        for rows in commits.iter().filter_map(|hash| rows.get(hash)) {
+            of = of.plus(lines_of(rows));
+            for row in rows {
                 let cells: Vec<&str> = row.splitn(3, '\t').collect();
                 let count = |n: usize| cells.get(n).and_then(|c| c.parse::<usize>().ok());
                 all += count(0).unwrap_or(0) + count(1).unwrap_or(0);
@@ -72,6 +61,20 @@ pub fn sizes(common: &Path, since: &str, tasks: &[Key]) -> Result<Vec<Size>, Str
 // # Errors
 // Git's own words.
 pub fn changed(common: &Path, since: &str, tasks: &[Key]) -> Result<Vec<Own>, String> {
+    let (own, rows) = found(common, since, tasks)?;
+    let size = |hash: String| {
+        let lines = rows.get(&hash).map(|r| lines_of(r)).unwrap_or_default();
+        (hash, lines.code + lines.tests())
+    };
+    let of = |own: Option<Vec<String>>| own.map(|o| o.into_iter().map(size).collect());
+    Ok(own.into_iter().map(of).collect())
+}
+
+// The hashes of the commits of each task, none where no commit of its work is found; and what each of them changed, a row a file.
+type Found = (Vec<Option<Vec<String>>>, BTreeMap<String, Vec<String>>);
+
+// The commits of each of `tasks` with what they changed, which git is asked once: three times over the same commits took 75 s of `make ttt` (534 T13).
+fn found(common: &Path, since: &str, tasks: &[Key]) -> Result<Found, String> {
     let done = |(feature, tasks): &Key| Done {
         feature: feature.clone(),
         tasks: tasks.clone(),
@@ -86,19 +89,17 @@ pub fn changed(common: &Path, since: &str, tasks: &[Key]) -> Result<Vec<Own>, St
     let closings = closings(common, on)?;
     let all = commits(common, on, (&done, &closings))?;
     let hashes: Vec<&str> = all.iter().map(|c| c.0.as_str()).collect();
-    let lines = code_lines(common, &hashes)?;
-    let of = |d: &Done| {
-        let own = all.iter().filter(|c| d.owns(&c.0, &c.1, &closings));
-        let own: Vec<&Commit> = own.collect();
-        let work = |c: &&Commit| {
-            d.closed_by(&c.0, &closings) || c.2.iter().any(|f| !f.starts_with("specs/"))
-        };
-        let size = |c: &&Commit| {
-            let lines = lines.get(&c.0).copied().unwrap_or_default();
-            (c.0.clone(), lines.code + lines.tests())
-        };
-        let known = own.iter().any(work);
-        known.then(|| own.iter().map(size).collect())
-    };
-    Ok(done.iter().map(of).collect())
+    let rows = file_rows(common, &hashes)?;
+    // of each task its commits, and whether one of them is its work
+    let mut own = vec![(Vec::new(), false); done.len()];
+    let owners = Owners::of(&done);
+    for (hash, subject, files) in &all {
+        let code = files.iter().any(|f| !f.starts_with("specs/"));
+        for n in owners.owning((hash, subject), &closings) {
+            own[n].0.push(hash.clone());
+            own[n].1 |= code || done[n].closed_by(hash, &closings);
+        }
+    }
+    let of = |(own, known): (Vec<String>, bool)| known.then_some(own);
+    Ok((own.into_iter().map(of).collect(), rows))
 }

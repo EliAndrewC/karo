@@ -88,7 +88,14 @@ pub fn first_line(path: &Path, line: &str, width: usize) -> std::io::Result<()> 
 
 #[cfg(test)]
 mod tests {
-    use super::{first_line, put};
+    use super::{exchanged, first_line, put};
+
+    // Catches an exchange the kernel refused taken for one made.
+    #[test]
+    fn an_exchange_of_files_that_are_not_there_is_an_error() {
+        let dir = crate::tempdir::TempDir::new("exchange-none");
+        assert!(exchanged(&dir.path().join("a"), &dir.path().join("b")).is_err());
+    }
 
     // Catches a swap that loses or mixes the texts, leaves its second file behind, fails where the file is new, or takes a failure for a write.
     #[test]

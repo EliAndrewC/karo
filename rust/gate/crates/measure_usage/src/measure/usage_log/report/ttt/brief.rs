@@ -14,7 +14,7 @@ use karo_text::names::POOL_LOG;
 use serde_json::Value;
 
 use super::calls::Kind;
-use super::places::{at, text, tree_of};
+use super::places::{at, ids, text, tree_of, Ids};
 use super::steps::step;
 use super::story::Stretch;
 
@@ -34,6 +34,15 @@ const WHOLE_S: f64 = 1.0;
 // Whether the event log's `line` may be of a run of `make builder-brief`, asked before it is parsed.
 pub fn is_run(line: &str) -> bool {
     line.contains("\"builder-brief\"") && line.contains("\"Phase\"")
+}
+
+// When each brief was written for a builder of the pool, and its tasks, by the pool's log under `common`.
+pub fn given(common: &Path) -> Vec<(f64, Ids)> {
+    let lines = lines_with(&common.join(POOL_LOG), &["\"brief\""]);
+    let briefs = lines.iter().filter(|l| text(l, "event") == "brief");
+    briefs
+        .filter_map(|l| Some((at(l)?, ids(text(l, "detail")))))
+        .collect()
 }
 
 // The time of the run that `line` tells of; none where it is another step's.

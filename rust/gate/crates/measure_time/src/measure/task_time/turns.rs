@@ -117,12 +117,21 @@ pub struct Unbooked {
 // task's own table ends.
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the report's own maps, one hasher")]
+pub fn of<'l>(
+    stream: impl Into<Lines<'l>>,
+    agents: &[Agent],
+    read: &Read,
+    ends: (&HashMap<Key, f64>, f64),
+) -> (HashMap<Key, Turns>, Unbooked, Split) {
+    of_lines(stream.into(), agents, read, ends)
+}
+
 #[expect(
     clippy::too_many_lines,
     reason = "the turn table's one pass over the stream, its steps in order (lane-74's fix-up r118)"
 )]
-pub fn of<'l>(
-    stream: impl Into<Lines<'l>>,
+fn of_lines(
+    stream: Lines<'_>,
     agents: &[Agent],
     read: &Read,
     (ends, lo): (&HashMap<Key, f64>, f64),
@@ -132,7 +141,7 @@ pub fn of<'l>(
     let mut feature: HashMap<String, String> = HashMap::new();
     // the session's own tool lines by tool-use id: (the line's feature, the tasks it names, none for a line without the field)
     let mut own: HashMap<Word, (Word, Option<Vec<String>>)> = HashMap::new();
-    for e in stream.into().each() {
+    for e in stream.each() {
         let e = &*e;
         let aid = or_s(e, "aid");
         if !aid.is_empty() {

@@ -43,3 +43,13 @@ FR-007's bar becomes 5 s, for a suite run alone on a calm machine, still a GUESS
 small scratch repository at 0.05 s (1 s), so 4 s. A suite past it stands in `tests/hooks/slow-suites.txt` with its own time and its reason, as now. Every open task that names 20 s names 5 s
 (T06, T09, T11, T13, T15, T18, and S3437 outside the feature). Of 96 suites 75 took over 5 s at their last run, 44 over 20 s, on a loaded machine: they are to be counted calm, and those that
 need new tasks named. The feature's price was told as 4 to 6 points: no new task that takes it past 6 starts before the GM is told the new price.
+
+## The GM, 2026-12-31, about 8:40 PM ET (verbatim)
+
+> Sounds good, but consider yourself pre-authorized to go as high as 9 points of usage on the suite speedup.
+
+They replace the last sentence of the session's account above (no new task past 6 points before the GM is told).
+
+## The GM, 2026-12-31, about 9:35 PM ET (verbatim), on the bar of 5 s
+
+> TO BE CLEAR: I did not suggest a 5 second limit, I only suggested that 5 seconds was a lot more reasonable than 20 seconds.  That kind of target should come from a first-principles "what is being tested" estimate on a per-test basis.  Do our checklists not cover that?

@@ -348,10 +348,6 @@
       "why": "both assert perf_by_benefit's filing: a performance task refused without its benefit and filed with it, a title's own field read and a malformed one refused - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },
     {
-      "tests": "rust/gate/crates/task_add/src/task_add/tests/cap.rs",
-      "why": "the feature's task cap and successors, the filing's"
-    },
-    {
       "tests": "rust/gate/crates/task_add/src/task_add/tests/checklist.rs",
       "why": "the filing checklist a measurement or docs filing is asked, PLAN_REVIEWED_BEFORE_TICK.blocks_judged's; asserts no rule of this card"
     },

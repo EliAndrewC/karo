@@ -89,6 +89,37 @@ fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised(
     assert!(at_cap(&common, &|_| None, now).is_empty());
 }
 
+// Catches a cap reached under the GM's ONE BY ONE that no record says, so that the session saves no usage, and builders on an API key that
+// then start the whole queue.
+// Asserts POOL_TREES_KEPT_BUSY.mode_of_work_said.
+#[test]
+fn the_cap_is_recorded_above_one_by_one_and_ends_it_for_no_account() {
+    use karo_lane::pool_hold::{mode, paused, resume};
+    let (t, common) = repo("soft-cap-one-by-one");
+    let dir = t.path().join("caps");
+    std::fs::create_dir_all(&dir).unwrap();
+    let caps = dir.to_string_lossy().into_owned();
+    let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
+    let now = "2026-12-20T12:00:00Z";
+    // `paused` reads the real clock and this machine's caps, which name no such account: its cap is 90
+    let resets = karo_os::iso::now() + 3600.0;
+    std::fs::write(dir.join("caps.json"), r#"{"s3441-none": {"cap": 99}}"#).unwrap();
+    reading(&dir, ("s1", Some("s3441-none")), (99.0, resets), 10);
+    run_list(&common, &["499 T10"], now);
+    mode::set(&common, "the GM's word", now).unwrap();
+    assert_eq!(at_cap(&common, &env, now).len(), 2);
+    assert!(paused(&common).unwrap().soft_cap.is_some());
+    assert!(
+        crate::offer::runner_pause(&common, true)
+            .unwrap()
+            .one_by_one
+    );
+    resume(&common).unwrap();
+    assert!(paused(&common).unwrap().one_by_one);
+    mode::clear(&common).unwrap();
+    assert!(crate::offer::runner_pause(&common, true).is_none());
+}
+
 // Would catch the second week to reach the cap pausing nothing: the stand-in for a run list is never set anew, so a pause said once
 // for it would be said once for good.
 // Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
@@ -220,6 +251,7 @@ fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
     // a soft cap's pause standing (a session's) passes the key's builders; the GM's own does not
     let z = karo_lane::pool_hold::Pause {
         start: Vec::new(),
+        one_by_one: false,
         reason: "the soft cap".to_owned(),
         utc: now.to_owned(),
         soft_cap: Some(karo_base::soft_cap::SoftCap {

@@ -79,3 +79,19 @@ fn a_tree_with_no_gates_takes_the_scripts_kept_beside_the_program() {
     assert_eq!(scripts_for(&tree, Some(&exe)), tree.join("scripts"));
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+// Would catch a program of the gate that says it started and is still taken for a test. `started` sets flags of the whole process, so the
+// test runs again as a child of its own, which says it and ends.
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+#[test]
+fn a_process_that_said_it_started_is_real() {
+    const CHILD: &str = "KARO_GATE_STARTED_CHILD";
+    const NAME: &str = "program::tests::a_process_that_said_it_started_is_real";
+    if std::env::var_os(CHILD).is_some() {
+        super::started();
+        println!("real {}", real());
+        return;
+    }
+    let (passed, said) = karo_os::testkit::passes_in_time(NAME, CHILD, 60);
+    assert!(passed && said.contains("real true") && !real(), "{said}");
+}

@@ -303,9 +303,9 @@ const OUT = `${take.path}/karo-close-out`
 const verdictFile = n => `${OUT}/${F}-${T}-format${n}.md`
 const fixes = []
 
-// A FILING REFUSED FOR ITS FEATURE GOES TO THE SUCCESSOR NAMED (494 T62): `make task-add` refuses a feature's 100th task and any in a
-// Closed feature, naming the successor that takes it (task_add/cap.rs, closed.rs) - 490 T92's close-out (2026-12-19) stopped there,
-// four faults unfiled. So the filing is made again in that successor, a step of its own, a full successor passed to its own in turn,
+// A FILING REFUSED FOR ITS FEATURE GOES TO THE SUCCESSOR NAMED (494 T62): `make task-add` refuses any task in a
+// Closed feature, naming the successor that takes it (task_add/closed.rs) - 490 T92's close-out (2026-12-19) stopped there,
+// four faults unfiled. So the filing is made again in that successor, a step of its own, a closed successor passed to its own in turn,
 // and every later filing of the run goes there at once. A task's id is kept with its feature, as two features hold the same ids.
 let filesIn = F
 const successorOf = r => (`${r.line} ${r.text}`.match(/task-add: refused, nothing written\b.*File it in a successor\b.*?make task-add F=(\d+)/s) || [])[1]
@@ -608,12 +608,12 @@ const driftOwed = text => {
 // beside T68, each a fault their own builder had filed, though `filed` named both tasks, its words matching no claim's key. So the open
 // tasks the conversion's builder filed (its report's `filed: T<n>`), those `filed` names, those of any open feature that name a claim's file
 // (S1312: 519 T62 and 509 T49 held three of 519 T54's four faults, and both name its file) and those whose line,
-// or a finding folded into it, says the task found them, in its feature, in a successor that takes the filings of a feature at its cap or among the standalone tasks, are written to one file
+// or a finding folded into it, says the task found them, in its feature, in a successor that takes the filings of a closed feature or among the standalone tasks, are written to one file
 // by `make found-by` (`procedure::found_by`), which reads a task as a line or as a file of its own, where a search for lines here found
 // none of the second kind (498 T43), and which fails, so the close-out stops, where it cannot read them; and the fix-reader answers for
 // each code claim whether one of them holds it; a held claim is settled by that task as a filed one is. The conversion and its
 // close-out, `[procedure: ...]` lines, hold no fault. None open, nothing is asked. The successors since 522 T92: 519 T92's close-out,
-// 519 full, filed 522 T89 beside 522 T41, the same fault in that report's words.
+// 519 taking no more, filed 522 T89 beside 522 T41, the same fault in that report's words.
 // THE RUN'S OWN FILINGS ARE AMONG THEM (S1370): a format fix round's builder filed 523 T46 and the drift step 523 T48 seven minutes later, one
 // fault, as T46's line said neither `by` nor `in` the task. So whatever their words, the tasks whose files this tree adds to staging's
 // are named too, and, a round's builder in a tree of its own handing its filings in, those its report says it filed.
@@ -733,7 +733,7 @@ const driftText = async (pass, dfile, text) => {
     }
   }
   if (!left.length) return {}
-  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault${CONVERSION ? ' (the old decision.md, or a recorded ruling, decides what the code does not do; a behavior the code states as chosen is no fault)' : ''}: make task-add F=${filesIn} KIND=local/tooling BLOCKING=0 PRIORITY=no RESEARCH=rendering LANDS_CODE="the code the decision's text corrects" DOCS_MINUTES=0 TYPE="Rule text" SORT="put right" SPEEDUP="no: a close-out's own filing" DESCRIPTION="<it, to 800 characters>" TITLE="<what it is, to 120 characters, no colon>" (refused at the cap or as Closed: in the successor the refusal names), the faults of one source file one task, with DETECTION=1 in place of BLOCKING=0 where one lets a wrong write through, then named by its feature and id in docs/process/${ID}/history.md (the text stands, the code is to follow: the task in its Taken, its Reopens what would overturn that choice, never the fix)`
+  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault${CONVERSION ? ' (the old decision.md, or a recorded ruling, decides what the code does not do; a behavior the code states as chosen is no fault)' : ''}: make task-add F=${filesIn} KIND=local/tooling BLOCKING=0 PRIORITY=no RESEARCH=rendering LANDS_CODE="the code the decision's text corrects" DOCS_MINUTES=0 TYPE="Rule text" SORT="put right" SPEEDUP="no: a close-out's own filing" DESCRIPTION="<it, to 800 characters>" TITLE="<what it is, to 120 characters, no colon>" (refused as Closed: in the successor the refusal names), the faults of one source file one task, with DETECTION=1 in place of BLOCKING=0 where one lets a wrong write through, then named by its feature and id in docs/process/${ID}/history.md (the text stands, the code is to follow: the task in its Taken, its Reopens what would overturn that choice, never the fix)`
   return builderRound(step, dfile, `the claims whose fix is the text, as left by verdict-apply: ${left.join(', ')}. ${rule}`, left.map(i => i.split(' (')[0]).join(', '))
 }
 // THE ENTRY HOLDS THE FORMAT ITS DECISION PASSED (495 T20): it is written after process-format's three runs, and the closing run

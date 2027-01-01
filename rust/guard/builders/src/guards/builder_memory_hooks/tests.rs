@@ -21,13 +21,7 @@ pub(super) fn ask(w: &World, agent: &str) -> Vec<String> {
         input,
     };
     let answers = decide(&e, &Session::from_input(&e.input));
-    answers
-        .into_iter()
-        .filter_map(|a| match a {
-            Answer::Notice(text) => Some(text),
-            _ => None,
-        })
-        .collect()
+    noticed(answers)
 }
 
 fn warn(w: &World, holder: &str, record: &Value) {
@@ -70,4 +64,22 @@ fn a_warning_with_no_process_read_names_none_and_a_failed_call_is_told_too() {
     assert!(ask(&w, "a1")[0].contains("may take. Stop what holds"));
     // a call that memguard ended comes back as a failure
     assert!(GUARD.events.contains(&"PostToolUseFailure"));
+}
+
+// The texts of the notices among `answers`.
+fn noticed(answers: Vec<Answer>) -> Vec<String> {
+    answers
+        .into_iter()
+        .filter_map(|a| match a {
+            Answer::Notice(text) => Some(text),
+            _ => None,
+        })
+        .collect()
+}
+
+// Asserts BUILDER_MEMORY_WARNED.warned_at_next_call.
+#[test]
+fn only_a_notice_is_read_as_one() {
+    let answers = vec![Answer::Rewrite(json!({})), Answer::Notice("n".to_owned())];
+    assert_eq!(noticed(answers), ["n"]);
 }

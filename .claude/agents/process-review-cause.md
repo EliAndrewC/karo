@@ -51,6 +51,24 @@ Such a `TASK` names all its changes before the colon (`C2, L3, L8`), its figure 
 
     C2, L3, L8, L20: TASK the figure of a rule counts calls that the rule leaves out | NOW 16.4 in 100 fell short | SHOULD 12 in 100 | BY make changes-short SINCE=<when it lands> | WHY S3027, S3034 and S3178: each ...
 
+## A finding about what loads into each main session
+
+<!-- PROCESS: PROCESS_REVIEWED_DAILY.start_load_read_monthly -->
+Names that begin with `M` or `N` are of the report `make start-load`, and are no step: leave the first three questions above. Each `M` line there is a part of what that session opens with. The cheap reader had that text alone;
+you have the tree.
+
+1. **Would a session go wrong without it?** Where the reader says that a guard or a tool tells it, find that one (`make guards`, `git grep`) and its message. Where it says that a page would do, name the page, and what would send a session
+   there in time. What fails this stays. Say nothing of a cut that only makes words shorter and saves under a tenth of its part.
+2. **Is there a task already?** `make task-files` and the closed tasks that changed the same page: what one put in for a fault that happened stays in.
+3. **Name each cut** with the words it takes out, by their first and last, the bytes saved, and what tells the session instead.
+
+One `TASK` for `N1`, one for `N3`, with every `M` line it cuts before the colon; its figure is the bytes of the whole:
+
+    N1, M4, M9: TASK three rules in the session's page are said by a guard as well | NOW 46000 bytes | SHOULD 44100 bytes | BY make start-load | WHY M4: from "Never edit" to "its tree", 610 bytes, builder-confine refuses it; M9: ...
+
+`N2` is about the GM's own file, which nobody here changes: answer it in the same form on a line of its own, with lines of that file alone, its title and its WHY in plain words to them. The program files no task of it and tells it to them.
+`N4`, two parts that disagree: say which holds, by what the tree shows, and give the `TASK` the line of the other. Where one of the two is the GM's own, name both lines: they are told, and the task is for our page alone.
+
 ## A task that landed, where the page lists one
 
 Its figure before and after stands on the page, and the program has seen that it fell by no more than it varies from day to day. Read its commit. `OUT` and why, and the program files its

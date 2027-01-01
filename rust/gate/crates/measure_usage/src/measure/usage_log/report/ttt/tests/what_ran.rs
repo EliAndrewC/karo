@@ -343,7 +343,7 @@ fn a_wait_on_the_page_names_its_run_and_the_machine_is_told_by_builder() {
     let waited = "waiting for an earlier command to end: compiling a trial copy of the code";
     assert_eq!(said, ["compiling a trial copy of the code", waited]);
     let w = known();
-    let machine = machine::Machine::read(&w.common(), 0.0);
+    let machine = machine::Machine::read(&w.common(), (0.0, f64::from(u32::MAX)));
     let from = secs(T0);
     let (first, second) = ((from - 15.0, from + 5.0), (from + 35.0, from + 45.0));
     let got = machine.told((first.0, second.1), &[first, second]);

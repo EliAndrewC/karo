@@ -156,6 +156,18 @@ pub fn run(cwd: &Path, w: &Words, env: &dyn Fn(&str) -> Option<String>, utc: &st
     reply(out + &listed(&p, asked), String::new(), 0)
 }
 
+// Whether `work` names open tasks and features alone, asked before anything is ended for it.
+//
+// # Errors
+// Why a word is none.
+pub(super) fn named(cwd: &Path, work: &str) -> Result<(), String> {
+    let w = Words {
+        work: work.to_owned(),
+        ..Words::default()
+    };
+    read(&pool(cwd).map_err(|no| no.to_string())?, &w).map(drop)
+}
+
 // The words of `w` as names, each one designated anew an open task or a feature there is.
 //
 // # Errors

@@ -59,7 +59,11 @@ fn own_files(dir: &Path) -> Vec<std::path::PathBuf> {
     let mut out = Vec::new();
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let path = entry.path();
-        if path.is_dir() {
+        // the directory says which is one: the disk is asked only of a link, not of each of some 5,000 files
+        if entry
+            .file_type()
+            .is_ok_and(|t| t.is_dir() || t.is_symlink() && path.is_dir())
+        {
             out.extend(own_files(&path));
         } else if entry.file_name() != FILE {
             out.push(path);
@@ -192,10 +196,15 @@ fn by_line(text: &str) -> Option<impl Iterator<Item = &str>> {
 // The files `name`'s stored list holds that `wanted` takes, each once.
 fn lists(root: &Path, name: &str, wanted: impl Fn(&str) -> bool) -> BTreeSet<String> {
     let text = std::fs::read_to_string(root.join(place(name)).join(FILE)).unwrap_or_default();
-    if let Some(files) = by_line(&text) {
+    lists_in(&text, wanted)
+}
+
+// [`lists`] of a stored list's text.
+fn lists_in(text: &str, wanted: impl Fn(&str) -> bool) -> BTreeSet<String> {
+    if let Some(files) = by_line(text) {
         return files.filter(|f| wanted(f)).map(str::to_owned).collect();
     }
-    let mut files = listed(&serde_json::from_str(&text).unwrap_or(Value::Null));
+    let mut files = listed(&serde_json::from_str(text).unwrap_or(Value::Null));
     files.retain(|f| wanted(f));
     files
 }
@@ -279,8 +288,18 @@ fn judged(root: &Path, changed: &[String], mut out: BTreeSet<String>) -> BTreeSe
         .into_iter()
         .filter(|n| !out.contains(n))
         .collect();
+    // most lists name no file of those crates, which one look over the text tells without cutting it into lines
+    let mut sought: Vec<String> = crates.iter().map(|k| format!("{k}/src/")).collect();
+    sought.extend(suites.then(|| "/src/guards/".to_owned()));
+    let holds = |text: &[u8], w: &String| memchr::memmem::find(text, w.as_bytes()).is_some();
     let tested = each(&left, |name| {
-        let code = lists(root, name, |f| near(f, &crates, suites));
+        let text = std::fs::read(root.join(place(name)).join(FILE)).unwrap_or_default();
+        if !sought.iter().any(|w| holds(&text, w)) {
+            return false;
+        }
+        let code = lists_in(&String::from_utf8_lossy(&text), |f| {
+            near(f, &crates, suites)
+        });
         let code: Vec<String> = code.into_iter().collect();
         !test_files::among(&tests, &code).is_empty()
     });
@@ -343,11 +362,12 @@ fn names_one(root: &Path, name: &str, paths: &BTreeSet<String>) -> bool {
         .map(|p| memchr::memmem::Finder::new(p.as_bytes()))
         .collect();
     own_files(&root.join(&own)).iter().any(|f| {
-        let text = std::fs::read_to_string(f).unwrap_or_default();
+        let bytes = std::fs::read(f).unwrap_or_default();
         // most files hold none of the paths in any form, which costs far less to tell than each path they name
-        if !sought.iter().any(|p| p.find(text.as_bytes()).is_some()) {
+        if !sought.iter().any(|p| p.find(&bytes).is_some()) {
             return false;
         }
+        let text = String::from_utf8(bytes).unwrap_or_default();
         let mut found = named_paths(&text, |w| paths.contains(w), &own);
         found.next().is_some()
     })

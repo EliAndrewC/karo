@@ -86,6 +86,12 @@ fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
     let started = ask("designate", ok()).stdout;
     assert!(started.contains("lane: the runner started"), "{started}");
     assert_eq!(crate::runner::stop(&common, true, 5.0).code, 0);
+    // so does a mode set, and none the mode only asked for
+    assert_eq!(ask("work-mode", ok()), ok());
+    let words = |k: &str| (k == "WORK_MODE_SET").then(|| "DESIGNATED".to_owned());
+    let set = super::after_in("work-mode", ok(), &exe, (&Told(t.path()), &words)).stdout;
+    assert!(set.contains("lane: the runner started"), "{set}");
+    assert_eq!(crate::runner::stop(&common, true, 5.0).code, 0);
     // outside a repository the verb's reply stands
     let nowhere = TempDir::new("t420-pool-run-norepo");
     assert_eq!(

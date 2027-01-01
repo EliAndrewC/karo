@@ -126,6 +126,15 @@ fn a_fix_up_that_conflicts_with_staging_moves_the_batch_on_and_is_finished_by_th
     assert_eq!(early.code, 2);
     has(&early.stderr, "an unmerged path stands: rust/lib.rs");
     put(&tree, LIB, "fn staging() {}\nfn fix() {}\n");
+    // a README written in the merge is refused, the merge left standing
+    // Asserts README_WRITTEN_BY_GM.readme_refused.
+    put(&tree, "docs/README.md", "ours\n");
+    git(&tree, &["add", "-A"]);
+    let refused = handed(&tree);
+    assert_eq!(refused.code, 2, "{}", refused.stderr);
+    has(&refused.stderr, "this work changes 1: docs/README.md");
+    std::fs::remove_file(tree.join("docs/README.md")).unwrap();
+    git(&tree, &["add", "-A"]);
     git(&tree, &["add", "--", LIB]);
     let said = handed(&tree);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));

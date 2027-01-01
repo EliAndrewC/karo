@@ -1,4 +1,4 @@
-# How the project measures its own work - part 2 of 4
+# How the project measures its own work - part 2 of 5
 
 Part 2 of [measurement.md](../measurement.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T33).
 

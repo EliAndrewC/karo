@@ -3,6 +3,9 @@
 //
 // A run's time is first divided by how many times as long the machine's load made it ([`machine_load::slowed`], over the minutes it ran in). One
 // past the trusted slowdown, or with no sample, is counted and not judged: the quiet minutes of a busy day still tell what a step takes.
+//
+// A slow run is one many times the usual that is also past what its step was estimated to take for the amount it was of: where most runs have nothing
+// to do, ten times the usual one is far less than the real work needs. The estimate is the one that stood when the day was added.
 // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
 
 use std::collections::BTreeMap;
@@ -13,7 +16,7 @@ use karo_os::guard_times::{Counted, SLOT_S};
 use serde::{Deserialize, Serialize};
 
 use super::read::{stamp, Run};
-use super::settings::Settings;
+use super::settings::{estimate_of, Estimate, Settings};
 
 // PROCESS: NONE - the seconds of a day
 pub const DAY_S: f64 = 86_400.0;
@@ -46,7 +49,7 @@ pub struct Row {
     // the median for one of each amount
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub per: BTreeMap<String, f64>,
-    // the runs many times the median, of those whose load can be taken out, and the seconds they took over it
+    // the runs many times the median and past the estimate, of those whose load can be taken out, and the seconds they took over the larger of the two
     pub slow: usize,
     pub slow_s: f64,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -117,19 +120,41 @@ fn slowdown((from, to): (f64, f64), load: &BTreeMap<i64, f64>) -> Option<f64> {
     (!met.is_empty()).then(|| machine_load::slowed(met.iter().sum::<f64>() / count(met.len())))
 }
 
+// The most seconds that a run of these amounts may take by the estimate of its step, one that counts no such amount being of one; 0 with no estimate.
+fn expected(estimate: Option<&Estimate>, of: &[(Rc<str>, usize)], set: &Settings) -> f64 {
+    estimate.map_or(0.0, |e| {
+        let n = of.iter().find(|(word, _)| **word == *e.per);
+        set.sizes[e.size].1 * count(n.map_or(1, |(_, n)| (*n).max(1)))
+    })
+}
+
 // The lines of `runs`, by day and step.
 #[must_use]
-pub fn rows(runs: &[Run], load: &BTreeMap<i64, f64>, set: &Settings) -> Vec<Row> {
+pub fn rows(
+    runs: &[Run],
+    load: &BTreeMap<i64, f64>,
+    estimates: &BTreeMap<String, Estimate>,
+    set: &Settings,
+) -> Vec<Row> {
     let mut by: BTreeMap<(i64, &str), Vec<&Run>> = BTreeMap::new();
     for r in runs {
         by.entry((number(r.to), &r.step)).or_default().push(r);
     }
     by.into_iter()
-        .map(|((day, step), runs)| row(day, step, &runs, load, set))
+        .map(|((day, step), runs)| {
+            let estimate = estimate_of(estimates, step);
+            row((day, step), &runs, load, estimate, set)
+        })
         .collect()
 }
 
-fn row(day: i64, step: &str, runs: &[&Run], load: &BTreeMap<i64, f64>, set: &Settings) -> Row {
+fn row(
+    (day, step): (i64, &str),
+    runs: &[&Run],
+    load: &BTreeMap<i64, f64>,
+    estimate: Option<&Estimate>,
+    set: &Settings,
+) -> Row {
     let met: Vec<Option<f64>> = runs
         .iter()
         .map(|r| slowdown((r.from, r.to), load))
@@ -145,7 +170,10 @@ fn row(day: i64, step: &str, runs: &[&Run], load: &BTreeMap<i64, f64>, set: &Set
     let median = at_part(&mut secs, 0.5);
     let mut slow: Vec<&(&Run, f64)> = clean
         .iter()
-        .filter(|(_, s)| median.is_some_and(|m| m > 0.0 && *s >= m * set.tail.times))
+        .filter(|(r, s)| {
+            median.is_some_and(|m| m > 0.0 && *s >= m * set.tail.times)
+                && *s > expected(estimate, &r.of, set)
+        })
         .collect();
     slow.sort_by(|a, b| b.1.total_cmp(&a.1));
     let mut per: BTreeMap<String, Vec<f64>> = BTreeMap::new();
@@ -177,7 +205,7 @@ fn row(day: i64, step: &str, runs: &[&Run], load: &BTreeMap<i64, f64>, set: &Set
         slow: slow.len(),
         slow_s: round(
             slow.iter()
-                .map(|(_, s)| s - median.unwrap_or_default())
+                .map(|(r, s)| s - expected(estimate, &r.of, set).max(median.unwrap_or_default()))
                 .sum(),
         ),
         slowest: slow
@@ -194,7 +222,12 @@ fn row(day: i64, step: &str, runs: &[&Run], load: &BTreeMap<i64, f64>, set: &Set
 //
 // Its slow runs are told where they lose the seconds of a slower step that day: of 25,000 runs a day three are soon ten times the usual one.
 #[must_use]
-pub fn counted_rows(counted: &[Counted], load: &BTreeMap<i64, f64>, set: &Settings) -> Vec<Row> {
+pub fn counted_rows(
+    counted: &[Counted],
+    load: &BTreeMap<i64, f64>,
+    estimates: &BTreeMap<String, Estimate>,
+    set: &Settings,
+) -> Vec<Row> {
     let mut slots: BTreeMap<i64, Option<f64>> = BTreeMap::new();
     let mut by: BTreeMap<(i64, &str, &str), Vec<(&Counted, Option<f64>)>> = BTreeMap::new();
     for c in counted {
@@ -207,6 +240,7 @@ pub fn counted_rows(counted: &[Counted], load: &BTreeMap<i64, f64>, set: &Settin
     }
     let runs = |c: &Counted| usize::try_from(c.runs).unwrap_or(usize::MAX);
     let rows = by.into_iter().map(|((day, guard, event), of)| {
+        let step = format!("hook:{guard}:{event}");
         let clean = of.iter().filter_map(|(c, met)| {
             let met = met.filter(|m| *m <= set.trusted)?;
             Some((*c, c.secs / met))
@@ -216,8 +250,11 @@ pub fn counted_rows(counted: &[Counted], load: &BTreeMap<i64, f64>, set: &Settin
         let mut secs: Vec<(f64, usize)> = clean.iter().map(|(c, s)| (*s, runs(c))).collect();
         let median = at_part_of_runs(&mut secs, 0.5);
         let usual = median.unwrap_or_default();
-        clean.retain(|(_, s)| *s >= usual * set.tail.times);
-        let over = clean.iter().map(|(c, s)| (s - usual) * f64::from(c.runs));
+        let due = expected(estimate_of(estimates, &step), &[], set);
+        clean.retain(|(_, s)| *s >= usual * set.tail.times && *s > due);
+        let over = clean
+            .iter()
+            .map(|(c, s)| (s - usual.max(due)) * f64::from(c.runs));
         let slow_s = round(over.sum());
         if slow_s < set.slower.loses {
             clean.clear();
@@ -225,7 +262,7 @@ pub fn counted_rows(counted: &[Counted], load: &BTreeMap<i64, f64>, set: &Settin
         let loads = of.iter().filter_map(|(c, met)| Some(((*met)?, runs(c))));
         Row {
             day: name(day),
-            step: format!("hook:{guard}:{event}"),
+            step,
             runs: of.iter().map(|(c, _)| runs(c)).sum(),
             judged: secs.iter().map(|(_, n)| n).sum(),
             total: round(of.iter().map(|(c, _)| c.secs * f64::from(c.runs)).sum()),

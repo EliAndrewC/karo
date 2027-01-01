@@ -107,7 +107,7 @@ fn a_close_out_brief_is_refused_where_it_names_no_close_out_s_round() {
         .all(karo_text::builder_pool::Tree::free));
 }
 
-// A round filed in its feature's successor, the feature at the task cap, is briefed there by `CLOSE_OUT=<feature>:T<n>`.
+// A round filed in its feature's successor, the feature closed, is briefed there by `CLOSE_OUT=<feature>:T<n>`.
 #[test]
 fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
     let (dir, root) = world("brief-close-out-successor");

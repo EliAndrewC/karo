@@ -48,6 +48,8 @@ reminds (`GM_ESCALATIONS_FILTERED.correction_names_question`).
   frees the rest; no task carries it. Written on 2026-12-31 (S3310): the GM has not gone through it.
 - `review-tasks.md`, `review-promotion.md`, `review-changes.md` - the daily checklists for finished tasks, for promotions and for the changes that did not work out, seven questions, five and four, which the agent `process-review` answers
   from a report; no task carries them. Written on 2026-12-31 (F537.T04): the GM has not gone through them.
+- `review-start-load.md` - the monthly checklist for what loads into each main session, four words for each part and four questions; the same agent answers it, no task carries it. Written on
+  2026-12-31 (S3442): the GM has not gone through it.
 - `expected-times.md` - the five questions for saying how long a step of our tooling should take without having seen what it takes, and when such an
   estimate may be raised; the agent `step-estimate` answers it, no task carries it. Written on 2026-12-31 (537 T03): the GM has not gone through it.
 - `types.md` (as signed, but for what Research means and for Token-efficiency: the GM, 2026-12-25) - the twelve types of work and the signs that suggest them: when a task's types are settled.

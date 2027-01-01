@@ -164,6 +164,9 @@ mod described;
 #[cfg(test)]
 mod ground;
 #[cfg(test)]
+#[path = "../../lane_batch/src/tests/held.rs"]
+mod held_ground;
+#[cfg(test)]
 mod resumed;
 #[cfg(test)]
 mod tests;

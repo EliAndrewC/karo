@@ -54,12 +54,12 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `spec_commit_hooks` (467 T32) - a `spec-amend` or `spec-cycle` commit carries only its own feature's `specs/` paths (the cycle's ledger rows by `make ledger-owed COMMIT=`, never by git, 467 T42), `SPEC_COMMIT_OK` escapes; `gate_write_hooks` (T024) - no write the gate would see while it runs; |
 |  | `spec_commit_hooks/swept.rs` (477 T33) - the main session's broad `git add` or commit refused where it takes a `spec-cycle` or `spec-amend` edit still uncommitted (each such edit recorded in `<git common dir>/karo-agent-edits.json` with `HEAD`'s blob, spent by any commit of the file or, 477 T38, once the file matches `HEAD` again, at the guard's next call - 477 T48: a write not yet landed, a Bash command's recorded before it runs, only past `GRACE`, ten minutes), naming the path-only add; `SWEEP_OK` escapes; |
 |  | `spec_commit_hooks/swept.rs` `settle` (477 T54) - a Bash record settled at its own call's `PostToolUse` or `PostToolUseFailure` (by `tool_use_id`): dropped if its file still matches `HEAD`, landed otherwise; `GRACE` the backstop for a call in the background alone; |
-|  | `feature_approval_hooks` (T025) - no new feature without the GM's quoted approval, or an overflow feature's line naming its predecessor (489 T53); |
+|  | `feature_approval_hooks` (T025) - no new feature without the GM's quoted approval; |
 |  | `budget_change_hooks` (T026) - a work budget changes only with the GM's own words; |
 |  | `ledger_hooks` (T027) - no commit of a ledger row short of a cell; |
 |  | `archive_first_hooks` (T030) - the archive before the web; |
 |  | `claims_file_hooks` (T031) - the claims sheet only through its tool; |
-|  | `readme_hooks` (T032) - no README; `by_merge.rs` (S2090) asks git for one a merge, a patch or a stash brings; `after.rs` (S2063) tells one a script left changed; |
+|  | `reached.rs` - no guard: the file a call reaches through a directory or a git command, for `make_only_hooks`. A README is asked of at the commit (`scripts/git-hooks/commit-msg`, S3446) |
 |  | `download_copy_hooks` (T033) - not the GM's download copy (`reach.rs`, 522 T89: a shell command's writes by where the shared walk places them, with an inner shell's script, a glob or brace and a write that names the copy's folder); |
 |  | `phase_source_hooks` (T046) - a stage rebuilt from its derivation, not its old code, `search.rs` a search judged by the held files it reaches and the exclusions it names, `search/filter.rs` what each tool's flags leave out as measured, `search/tools.rs` each tool's words read (T204); |
 |  | `new_file_hooks` (T047) - a new prefixed file takes a reserved prefix; |

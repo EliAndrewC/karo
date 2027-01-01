@@ -53,30 +53,40 @@ ranat=$(gate stamp --key hooks 2>/dev/null)
 W=$(mktemp -d)
 world=$W/tree; mkdir -p "$world/tests/hooks" "$world/scripts" "$W/logs" "$W/tmp"
 shopt -s dotglob
-for f in "$ROOT"/*; do case ${f##*/} in tests | scripts) ;; *) ln -s "$f" "$world/" ;; esac; done
-for f in "$ROOT"/tests/*; do [ "${f##*/}" = hooks ] || ln -s "$f" "$world/tests/"; done
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# laid <folder> <file>...: each linked there, a link copied as the link it is, by two processes and not one a file: some 400 a run (535 T10)
+laid() {
+  local to=$1 f; local -a links=() files=(); shift
+  for f in "$@"; do if [ -L "$f" ]; then links+=("$f"); elif [ -e "$f" ]; then files+=("$f"); fi; done
+  [ "${#links[@]}" = 0 ] || cp -P "${links[@]}" "$to/"
+  [ "${#files[@]}" = 0 ] || ln -sfn "${files[@]}" "$to/"
+}
+mine=(); for f in "$ROOT"/*; do case ${f##*/} in tests | scripts) ;; *) mine+=("$f") ;; esac; done
+[ "${#mine[@]}" = 0 ] || ln -s "${mine[@]}" "$world/"
+mine=(); for f in "$ROOT"/tests/*; do [ "${f##*/}" = hooks ] || [ ! -e "$f" ] || mine+=("$f"); done
+[ "${#mine[@]}" = 0 ] || ln -s "${mine[@]}" "$world/tests/"
 # the tools' runner and helpers, never their suites; a guard's link is copied as the link it is, so it names the helper beside it
-for f in "$TOOLS"/tests/hooks/*; do
-  case ${f##*/} in test-*) continue ;; esac
-  if [ -L "$f" ]; then cp -P "$f" "$world/tests/hooks/"; else ln -s "$f" "$world/tests/hooks/"; fi
-done
-for f in "$ROOT"/tests/hooks/*; do
-  to=$world/tests/hooks/${f##*/}; rm -rf "$to"
-  if [ -L "$f" ]; then cp -P "$f" "$to"; else ln -s "$f" "$to"; fi
-done
+mine=(); for f in "$TOOLS"/tests/hooks/*; do case ${f##*/} in test-*) ;; *) mine+=("$f") ;; esac; done
+laid "$world/tests/hooks" "${mine[@]}"
+mine=("$ROOT"/tests/hooks/*); gone=("${mine[@]/#*\//$world/tests/hooks/}"); rm -rf "${gone[@]}"  # the project's own in place of the tools' of that name
+laid "$world/tests/hooks" "${mine[@]}"
 # The tools' scripts as stubs: run or sourced, each is the tools' own file at the tools' own path, so a launcher reads its sources and
 # its kept build there and not in the world.
+mapfile -t dirs < <(for at in "$TOOLS" "$ROOT"; do [ ! -d "$at/scripts" ] || (cd "$at/scripts" && find . -type d); done)
+(cd "$world/scripts" && mkdir -p "${dirs[@]}")
+stubs=()
 while IFS= read -r p; do
-  to=$world/scripts/$p; mkdir -p "${to%/*}"
+  to=$world/scripts/$p
   case $p in
   *.sh)
     printf '#!/usr/bin/env bash\nif [ "${BASH_SOURCE[0]}" = "$0" ]; then exec %q "$@"; fi\n. %q\n' "$TOOLS/scripts/$p" "$TOOLS/scripts/$p" > "$to"
-    chmod +x "$to" ;;
+    stubs+=("$to") ;;
   *) ln -s "$TOOLS/scripts/$p" "$to" ;;
   esac
 done < <(cd "$TOOLS/scripts" && find . -type f -o -type l | sed 's|^\./||')
+[ "${#stubs[@]}" = 0 ] || chmod +x "${stubs[@]}"
 while IFS= read -r p; do
-  to=$world/scripts/$p; mkdir -p "${to%/*}"; rm -f "$to"; ln -s "$ROOT/scripts/$p" "$to"
+  to=$world/scripts/$p; rm -f "$to"; ln -s "$ROOT/scripts/$p" "$to"
 done < <(cd "$ROOT" && [ -d scripts ] && cd scripts && find . -type f -o -type l | sed 's|^\./||')
 
 # as hookrun.sh clears them: no session's escape, lane marker or feature reaches a suite

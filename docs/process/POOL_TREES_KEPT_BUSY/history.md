@@ -1,3 +1,16 @@
+## One command says the mode of work, and the main session is told it (2026-12-31, S3441, `mode_of_work_said`)
+
+- **Weighed**: a first attempt; RN-264 asked for modes with sets of pool sizes, which this is not. What the session may do by itself below the
+  cap and above it stood in `docs/instructions/gm-standing.md` and the card, and it had to work out from three commands which of them held.
+  **The cause**: no command gave the state a name, and no start or summary told it.
+- **Taken**: the mode worked out at each asking from the pause, the designated work and the run list; setting it sets those. ONE BY ONE set by
+  the GM has a file of its own, read as a pause where no other stands, under which `make pool-start` works as under the cap's.
+- **Rejected**: the mode kept in a record of its own: a second truth, wrong after the first `make designate`. A mode set over the cap ending the cap's
+  pause: the cap is the GM's, and they raise it. The mode said at every prompt: words the session has already. ONE BY ONE written
+  as the pool's pause itself: it wrote over the cap's pause or the GM's stop, and the next mode then lifted that (the plan review, 2026-12-31).
+- **Measurements**: `measurements/2026-12-31/s3441-mode-told/results.md`.
+- **Reopens**: the main session adding work the mode leaves to the GM, or asking them for what it may do itself, after it was told the mode.
+
 ## Tasks the GM names started with no pause too (2026-12-31, S3411, `soft_cap_starts_nothing`)
 
 - **Weighed**: a further attempt after S3088, not enough because a case was left: `make pool-start` refused with no pause standing. At 23:24Z that day
@@ -139,3 +152,30 @@
 - **Rejected**: the read back of `make task-move` alone: the sweep may come after it, and a hold set by hand is lost the same way.
 - **Measurements**: `measurements/2026-12-31/s3417-holds-ended/results.md`.
 - **Reopens**: a `hold-lifted` line whose `ends` has `session` or a time still ahead, or a held task handed out under an id it had before.
+
+## What a hand-in files or edits is ranked into the kept ranking (2026-12-31, S3403, `runner_dispatches`)
+
+- **Weighed**: a further attempt after S3377, not enough because a case was left: 102 of 251 hand-ins also filed or edited a task, and each made the
+  freed place wait for a whole ranking. **The cause**: the kept ranking could lose a task and never take one in. Any spec change but a close ended it,
+  and a filing also writes `pool-designated.json` and `pool-priority.json`, each of which ended it by itself.
+- **Taken**: the moved tasks alone are gathered, merged with the kept work and all of it ordered again by the whole ranking's own last steps; the
+  thread beside makes a whole one meanwhile. What may change any task's place (a hold, `make designate`, a new repair) still ends the ranking.
+- **Taken**: a task a moved one holds back, or that waits on it by name, is ranked in though it did not move; else a place could be given a task whose
+  prerequisite was filed a moment before (found by the plan review).
+- **Rejected**: the designated set and the class walks made anew for the moved tasks: 6.1 and 2.0 of 13.9 processor seconds.
+- **Rejected**: the old ranking served until the next, as S3377 found: a pick must see what was filed a moment before.
+- **Measurements**: `measurements/2026-12-31/s3403-ranked-in/results.md`. Places freed by such hand-ins stood empty no longer than the others, so
+  the ranking is a small part of that wait.
+- **Reopens**: a task briefed from a corrected ranking that a whole one would not have offered.
+
+## A start under way has its place by its name, whatever its tree reads as (2026-12-31, 538 T20, `runner_dispatches`)
+
+- **Weighed**: a first attempt at this trouble, beside S1550, whose `Reopens` names a builder started past the count. **The cause**: a stopped
+  task's tree is held before its start, so the sweep's next pick runs beside that start. The pick reads the trees held idle, the processes
+  and the lane's log one after another, and a builder that came in between was idle by the first and at work by the last: counted by neither.
+- **Taken**: the sweep hands each pick its starts under way, and both counts, a new task's and the next stopped one's, take their places by name.
+- **Rejected**: the next pick kept waiting for a stopped task's start: a brief takes half a minute, and the other free places would stand empty.
+- **Rejected**: the three readings put in another order: one process can still come between any two of them.
+- **Rejected**: every name held back counted: a builder that ended unread is among them, and its place is open.
+- **Measurements**: `measurements/2026-12-31/f538-t20-start-beside/results.md`.
+- **Reopens**: a start refused for a live builder in its tree, or a builder past the count beside a stopped task's start.

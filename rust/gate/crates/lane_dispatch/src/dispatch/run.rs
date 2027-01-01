@@ -644,7 +644,7 @@ fn handed(
         common,
         env,
         (now, retry_s),
-        &|back| {
+        &|back, under| {
             if stopping() {
                 return None;
             }
@@ -652,8 +652,10 @@ fn handed(
             let secs = began + swept.elapsed().as_secs_f64();
             // the stopped builders and the logs are asked by several of the pick's steps, and read once for them all
             let _memo = karo_queue::builder_queue::memo::Scope::begin();
-            stopped::pick(common, back, (secs, retry_s), keyed)
-                .or_else(|| pick(common, &[back, &unread(common)].concat(), keyed))
+            stopped::pick(common, (back, under), (secs, retry_s), keyed)
+                .or_else(|| {
+                    picked::pick_beside(common, &[back, &unread(common)].concat(), under, keyed)
+                })
                 // a pick takes up to half a minute, and its brief as long again
                 .filter(|_| !stopping())
         },

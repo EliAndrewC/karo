@@ -155,7 +155,7 @@ fn start_ready(
 ) -> (Vec<Value>, String) {
     let env = |k: &str| read.iter().find(|(r, _)| *r == k)?.1.clone();
     let left = RefCell::new(names.to_vec());
-    let pick = |_: &[String]| {
+    let pick = |_: &[String], _: &[String]| {
         let of = |p: &karo_queue::handout::Pick| {
             let named = |t: &String| left.borrow().contains(&format!("{} {t}", p.key));
             !p.repair && p.tasks.iter().any(named)
@@ -189,7 +189,7 @@ fn start(
     (names, kind): (&[String], &str),
 ) -> (Vec<Value>, String) {
     let left = RefCell::new(names.to_vec());
-    let pick = |_: &[String]| {
+    let pick = |_: &[String], _: &[String]| {
         let mut left = left.borrow_mut();
         let name = (!left.is_empty()).then(|| left.remove(0))?;
         let (feature, task) = name.split_once(' ')?;

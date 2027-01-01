@@ -437,7 +437,7 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
-    "docs/process/README_WRITTEN_BY_GM/history.md",
+    "docs/process/README_WRITTEN_BY_GM/history/01.md",
     "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
@@ -896,7 +896,15 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/looks.jsonl",
+      "name": "S3197"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/looks.jsonl",
       "name": "S3405"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/looks.jsonl",
+      "name": "S3440"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
@@ -1673,7 +1681,7 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
     },
     {
-      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "file": "docs/process/README_WRITTEN_BY_GM/history/01.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
     },
     {

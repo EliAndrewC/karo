@@ -143,6 +143,11 @@ fn each_stop_point_step_is_let_through() {
         // The same step for a red promotion's repair. Would catch a finished repair refused at the cap, develop held shut behind it.
         "cd /t && timeout 170 make promotion-fix MSG=\"the red mended\" GUARD=\"what the edit does\"",
         "T=T1",
+        "git diff",
+        "cat /t/a; echo done; ls /t",
+        "make task-withdraw F=451 T=T9 WHY=\"a duplicate\"",
+        "make plan-verdict F=451 FILE=/tmp/v.json",
+        "make dispatch-dropped TYPE=impl-drift BUNDLE=/tmp/b/MANIFEST.md WHY=\"the round was folded\"",
     ] {
         assert!(allowed(&bash(cmd)), "{cmd}");
     }
@@ -169,6 +174,10 @@ fn every_other_kind_is_refused_naming_it() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     for (cmd, what) in [
         ("make quick", "make quick"),
+        // a builder runs no claims command (516 T19)
+        ("make claims-triage", "make claims-triage"),
+        ("make claims-owed", "make claims-owed"),
+        ("make land F=451 T=T05", "make land"),
         ("cd /t && make decide F=1 T=T1 && make land", "make land"),
         ("make", "make .DEFAULT_GOAL"),
         ("cargo build", "`cargo build`"),

@@ -322,7 +322,34 @@ fn a_withdrawn_task_is_told_by_its_reason_and_by_the_task_that_carries_its_case(
             line(&text, "S4")
         );
     }
-    // a removal that was withdrawn took nothing out
-    w.prints(HEADS, "staging:specs/closed/S38.md:watch: the daily review, S8 taken out\nstaging:specs/closed/S38.md:withdrawn: it helps\n");
-    assert!(line(&report(&w, "").unwrap(), "S8").contains("; LET GO (S38: it helps);"));
+}
+
+// Catches a removal that was withdrawn told as a change taken out, and one that landed hidden by a mend still open.
+// Asserts PROCESS_REVIEWED_DAILY.short_changes_asked.
+#[test]
+fn only_a_removal_that_landed_took_the_change_out() {
+    let w = world("changes-removal");
+    known(&w);
+    let landed = "develop:specs/closed/S38.md:title: c\ndevelop:specs/closed/S71.md:title: b\n";
+    w.prints(LANDED, landed);
+    let removal = "staging:specs/closed/S38.md:watch: the daily review, S8 taken out\nstaging:specs/closed/S71.md:title: b\n";
+    for (why, end) in [
+        ("it helps", "; LET GO (S38: it helps);"),
+        ("mended by S9", "; MENDED (S38: mended by S9);"),
+        ("joined to S71, which holds it", "; MENDED (S71);"),
+        ("its rule is gone", "; TAKEN OUT (S38: its rule is gone);"),
+    ] {
+        let heads = format!("{removal}staging:specs/closed/S38.md:withdrawn: {why}\n");
+        w.prints(HEADS, &heads);
+        let text = report(&w, "").unwrap();
+        assert!(line(&text, "S8").contains(end), "{}", line(&text, "S8"));
+    }
+    // one that landed took it out, whether or not the rule went with it and a mend is open
+    let heads = format!("{removal}staging:specs/open/S70.md:watch: look S8 A.r works\n");
+    w.prints(HEADS, &heads);
+    for cards in ["develop:d/A/CLAUDE.md:- `r`: a rule\n", ""] {
+        w.prints(CARDS, cards);
+        let text = report(&w, "").unwrap();
+        assert!(line(&text, "S8").contains("; TAKEN OUT (S38);"));
+    }
 }

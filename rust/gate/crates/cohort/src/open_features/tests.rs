@@ -509,6 +509,51 @@ fn a_feature_not_begun_is_no_fault_and_one_emptied_by_a_move_is() {
     );
 }
 
+// Catches a feature that hangs open for one late task with nobody told, and one not begun, or with work to do, named beside it.
+// Asserts FEATURE_TASK_CAP.moved_only_at_close.
+#[test]
+fn a_feature_whose_every_open_task_comes_much_later_is_named_with_its_command() {
+    let dir = repo("todo-late");
+    put(&dir, ".tooling/affects.json", VOCAB);
+    let late = "description: counted once. (waits: 2999-01-01T00:00Z)\n";
+    for (name, done, open) in [
+        ("7-late", true, [late, late]),
+        ("8-going", true, [late, ""]),
+        ("9-unbegun", false, [late, late]),
+    ] {
+        let home = format!("specs/open/features/{name}");
+        put(
+            &dir,
+            &format!("{home}/spec.md"),
+            "# It\n**Affects**: tooling\n",
+        );
+        let number = name.split('-').next().unwrap();
+        let task = |id: &str, more: &str| {
+            format!("---\nid: F{number}.{id}\ntitle: it\n{more}type: Lane\nkind: local/tooling\n---\n\nIt.\n")
+        };
+        if done {
+            let text = task("T01", "verify: done 2026-12-31\n");
+            put(
+                &dir,
+                &format!("{home}/tasks/closed/F{number}.T01.md"),
+                &text,
+            );
+        }
+        for (id, more) in ["T02", "T03"].iter().zip(open) {
+            put(
+                &dir,
+                &format!("{home}/tasks/F{number}.{id}.md"),
+                &task(id, more),
+            );
+        }
+    }
+    let r = run(&dir, &["--root", &dir.to_string_lossy()]);
+    let want = "NOTHING LEFT TO WORK NOW (1)\n  7-late has nothing left to work now: T02, it waits until 2999-01-01T00:00";
+    assert!(r.stdout.contains(want), "{}{}", r.stdout, r.stderr);
+    let command = "make task-move F=7 TO=standalone";
+    assert!(r.stdout.contains(command), "{}", r.stdout);
+}
+
 // A feature in the new folder layout is named where it stands, never at the old layout's path.
 #[test]
 fn the_check_names_a_moved_feature_where_it_stands() {

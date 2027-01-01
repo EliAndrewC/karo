@@ -233,3 +233,10 @@ fn a_window_is_cut_at_each_midnight_and_where_it_begins() {
     assert_eq!(cuts((day, 1.5 * day), day), [(day, 1.5 * day)]);
     assert_eq!(cuts((day, day), day), [(day, day)]);
 }
+
+#[test]
+fn what_a_ledger_says_names_its_free_seconds() {
+    let mut l = Ledger::default();
+    l.free.insert("tests".to_owned(), 3.0);
+    assert_eq!(said(&l)["free tests"], (3000, 0, 0));
+}

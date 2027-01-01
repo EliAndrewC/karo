@@ -42,6 +42,15 @@ fn read(text: &str) -> Result<Value, String> {
     entries(text).map(Value::Object)
 }
 
+// The words in force on this thread: work handed to another one puts them in force there by [`speak`].
+pub fn spoken() -> Option<&'static Value> {
+    NOW.get()
+}
+
+pub fn speak(words: Option<&'static Value>) {
+    NOW.set(words);
+}
+
 // The word of `key` in the table `table`, and the second one beside it where it has one.
 pub fn pair(table: &str, key: &str) -> Option<(&'static str, Option<&'static str>)> {
     let of = |all: &'static Value| match all.get(table)?.get(key)? {

@@ -1,0 +1,4 @@
+# 534 T15: the tests of settling a mended block of the plan kept at 10 ms or more. Milliseconds: make builder-checks, 2027-01-01, load 5.
+test	crate	status	ms	why
+plan::rule_first::alone::mended::tests::a_review_of_the_plan_s_own_blocks_is_settled_by_plan_delta	rust/gate/crates/plan	kept	31	writes a plan and its review record and reads both back through git, as the other tests of the settling do
+plan::rule_first::alone::mended::tests::a_block_of_the_plan_beside_the_section_is_settled_with_it	rust/gate/crates/plan	kept	26	writes a plan and its review record and reads both back through git, as the other tests of the settling do

@@ -72,9 +72,14 @@ fn counted(line: &str) -> bool {
 }
 
 // The arguments of each call of one of `helpers` on `line`; none for an assignment spelled as awk's (`ok = 0`). A line that holds no
-// helper's name calls none, and is not asked of the pattern.
+// helper's name as a word of its own calls none, and is not asked of the pattern.
 fn calls<'a>(line: &'a str, helpers: &BTreeSet<String>) -> Vec<&'a str> {
-    if !helpers.iter().any(|h| line.contains(h.as_str())) {
+    let part = |c: char| c.is_alphanumeric() || c == '_';
+    let called = |h: &String| {
+        line.match_indices(h.as_str())
+            .any(|(at, _)| !line[..at].ends_with(part) && !line[at + h.len()..].starts_with(part))
+    };
+    if !helpers.iter().any(called) {
         return Vec::new();
     }
     COMMAND
@@ -99,7 +104,12 @@ fn functions(lines: &[&str]) -> Vec<(String, usize, usize)> {
     while at < lines.len() {
         let from = at;
         at += 1;
-        let Ok(Some(c)) = FUNCTION.captures(lines[from]) else {
+        // a line with no `()` opens none, and is not asked of the pattern
+        let opens = lines[from].contains("()");
+        let Some(c) = opens
+            .then(|| FUNCTION.captures(lines[from]).ok()?)
+            .flatten()
+        else {
             continue;
         };
         if c[2].starts_with("case_") {
@@ -147,7 +157,9 @@ fn helpers(lines: &[&str], functions: &[(String, usize, usize)]) -> BTreeSet<Str
 
 // The label of the case `line` asserts; none where it asserts none.
 fn case(line: &str, helpers: &BTreeSet<String>) -> Option<String> {
-    if let Ok(Some(c)) = CASE.captures(line) {
+    // a label is quoted: a line with no quote names none
+    let labelled = line.contains('"');
+    if let Some(c) = labelled.then(|| CASE.captures(line).ok()?).flatten() {
         return (&c[1] != "echo").then(|| c[2].to_owned());
     }
     let call = calls(line, helpers).first().copied();
@@ -180,7 +192,8 @@ pub(super) fn cases(rel: &str, text: &str, out: &mut Vec<Listed>) {
         }
     };
     for (at, line) in lines.iter().enumerate() {
-        if let Some(heading) = group(&SECTION, line) {
+        let heads = line.contains("echo") || line.contains("---");
+        if let Some(heading) = heads.then(|| group(&SECTION, line)).flatten() {
             close(&section, &mut open, out);
             section = Some(heading);
             above.clear();

@@ -445,7 +445,7 @@ pub fn account(
         .collect();
     let (mut stays, mut since) = (Vec::new(), f64::INFINITY);
     for folder in projects {
-        let read = at_work::read(common, folder);
+        let read = at_work::read(common, folder, hi + BRIEFED_S);
         since = since.min(read.since);
         stays.extend(read.stays);
     }

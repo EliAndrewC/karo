@@ -88,7 +88,7 @@ pub fn read(common: &Path) -> Option<Hold> {
 }
 
 // Why the lane winds down under `common`: a hold placed with `make lane-hold WIND_DOWN=1`, or any hold that stands while the pool is paused
-// (`make pool-pause`, [`crate::pool_hold::paused`]) for any reason but the weekly soft cap. None where no hold stands, or where it is a
+// (`make pool-pause`, [`crate::pool_hold::paused`]) for any reason but the weekly soft cap or the mode ONE BY ONE. None where no hold stands, or where it is a
 // plain hold with no such pause. Under a
 // wind-down the lane's runner parks its batch in flight at its next safe point, with no new gate attempt and no builder launched, where a
 // plain hold lets it finish (`rust/gate/crates/lane_batch/src/run/park.rs`). The pause alone winds nothing down: a lane that is not held
@@ -106,7 +106,7 @@ pub fn winding(common: &Path) -> Option<String> {
             "the lane is wound down by make lane-hold WIND_DOWN=1 ({by})"
         ));
     }
-    let pause = crate::pool_hold::paused(common).filter(|z| z.soft_cap.is_none())?;
+    let pause = crate::pool_hold::paused(common).filter(|z| !z.names_start())?;
     Some(format!(
         "the lane is held ({by}) under the pool's pause ({})",
         pause.reason

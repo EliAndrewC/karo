@@ -275,7 +275,7 @@ pub fn file_in<'a>(feature: &str, path: &'a str) -> Option<&'a str> {
 
 // Whether `path` (from the tree's root, a closing `/` ignored) is one of the [`conversion_records`] of the feature named
 // `feature`, in either layout: a record itself, a records directory, or a file under one. A standalone task's file, open or closed,
-// is a record of every conversion's: `make task-add` files a finding there where the feature is full or closed.
+// is a record of every conversion's: `make task-add` files a finding there where the feature is closed.
 // PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope
 #[must_use]
 pub fn is_conversion_record(feature: &str, path: &str) -> bool {

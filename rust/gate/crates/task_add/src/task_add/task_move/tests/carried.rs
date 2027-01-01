@@ -10,20 +10,15 @@ fn a_map_that_does_not_read_refuses_the_move_and_an_id_that_left_is_not_given_ag
     let (root, d, common) = world(&dir);
     let to = root.join("specs/open/features/9002-y-2");
     let before = (read(&d.join("tasks.md")), read(&to.join("tasks.md")));
-    let claim = |_: &str| -> Result<PathBuf, String> { Err("no claim".into()) };
-    assert!(claim("y-3").is_err());
     let s = Settings {
-        fill: 50,
-        cap: 100,
         date: "d".into(),
         common: Some(common),
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
         one: false,
-        claim: &claim,
     };
     put(&root.join(super::super::MAP), "not a map line\n");
-    let err = run(&root, &d, &[to.clone()], &s).unwrap_err();
+    let err = run(&root, &d, &to, &s).unwrap_err();
     let refused =
         err.starts_with("task-move: refused, nothing written - specs/task-map.tsv line 1");
     assert!(refused, "{err}");
@@ -34,7 +29,7 @@ fn a_map_that_does_not_read_refuses_the_move_and_an_id_that_left_is_not_given_ag
     // 9002 T03 left for 9001 T05, so 9001 T05 going back takes the id after it and closes no loop ([`the_map_refuses_a_loop`] asks the map)
     let map = root.join(super::super::MAP);
     put(&map, "9002 T03\t9001 T05\t2026-12-01\n");
-    let out = run(&root, &d, &[to.clone()], &s).unwrap();
+    let out = run(&root, &d, &to, &s).unwrap();
     assert!(out.contains("9001 T05 -> 9002 T04"), "{out}");
     assert!(mapped("x", &[], "d").is_err());
     assert_eq!(
@@ -50,9 +45,10 @@ fn told(d: &Path) -> Vec<Value> {
     rows.collect()
 }
 
-// In a whole move, the rulings and reviews that name a moved task are copied into each successor holding one, their bare references
+// In a whole move, the rulings and reviews that name a moved task are copied into the successor, their bare references
 // qualified and a `moved_from` added, and the old lines kept; a line naming no moved task is left. The open repair entries that
 // name a moved task are renamed to its successor; an answered one, another feature's and one naming none are left.
+// Asserts FEATURE_TASK_CAP.moved_only_at_close.
 #[test]
 fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     let dir = unborn("task-move-records");
@@ -93,14 +89,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
         .collect::<Vec<_>>()
         .concat();
     put(&common.join("karo-lane/repairs.jsonl"), &text);
-    let claim = |slug: &str| {
-        let p = root.join(format!("specs/open/features/9003-{slug}"));
-        std::fs::create_dir_all(&p).unwrap();
-        Ok(p)
-    };
     let s = Settings {
-        fill: 4,
-        cap: 100,
         date: "2026-12-17".into(),
         common: Some(common.clone()),
         open_repairs: ["r1", "r3", "r4"]
@@ -111,10 +100,9 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
             .into(),
         stay: std::collections::BTreeSet::new(),
         one: false,
-        claim: &claim,
     };
-    let out = run(&root, &d, &[to.clone()], &s).unwrap();
-    let said = out.contains("4 ruling and review lines copied, 1 open repairs renamed");
+    let out = run(&root, &d, &to, &s).unwrap();
+    let said = out.contains("3 ruling and review lines copied, 1 open repairs renamed");
     assert!(said, "{out}");
     let rows = |p: &Path| -> Vec<Value> {
         read(p)
@@ -122,8 +110,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
             .map(|l| serde_json::from_str(l).unwrap())
             .collect()
     };
-    let further = root.join("specs/open/features/9003-y-3");
-    // 9002 took T05 (T03) and T02 (T04); 9003 T03 (T01), T04 (T02) and T06 (T03)
+    // T05 is T03 there, T02 T04, T03 T05, T04 T06 and T06 T07
     let ours = told(&to);
     assert_eq!(ours.len(), 3, "{ours:?}");
     assert!(ours.contains(&json!({"own": 1})), "{ours:?}");
@@ -140,23 +127,18 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
         stuck["moved_from"]["tasks"],
         json!(["9001 T03", "9001 T05"])
     );
-    let theirs = told(&further);
-    assert_eq!(theirs.len(), 1);
-    assert_eq!(theirs[0]["trigger"], "ask:tier-9001-T03-stuck");
-    let reviews = rows(&further.join("gm-review.jsonl"));
-    assert_eq!(reviews[0]["question"], "hold 9003 T03?");
+    let reviews = rows(&to.join("gm-review.jsonl"));
+    assert_eq!(reviews[0]["question"], "hold 9002 T07?");
     // a question to the GM stands on his one list, so no row of it is copied
     assert_eq!(reviews.len(), 1);
     // the row alone says that the feature it went to waits on the GM: no box is written of it
-    assert!(!further.join("tasks.md").exists());
-    assert!(!to.join("gm-review.jsonl").exists());
     assert!(!read(&to.join("tasks.md")).contains("make gm-reviewed"));
     assert_eq!(read(&d.join("arbiter.jsonl")).lines().count(), 5);
     let after = rows(&common.join("karo-lane/repairs.jsonl"));
     assert_eq!(after[0]["feature"], "9002-y-2");
     assert_eq!(
         after[0]["tasks"],
-        json!(["T04", "9003:T01", "9001:T01", "T03", "7:T1"])
+        json!(["T04", "T05", "9001:T01", "T03", "7:T1"])
     );
     assert_eq!(after[0]["moved_from"]["feature"], "9001-x");
     assert_eq!(&after[1..], &repairs[1..]);
@@ -166,6 +148,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
 // feature's directory gone. Its done row names no moved task, and were it left behind the successor would read the fix as open and
 // the scheduler would hold its tasks. A fix pending on a task ticked in the closing feature is done there too; one open at the move
 // stays open.
+// Asserts FEATURE_TASK_CAP.moved_only_at_close.
 #[test]
 fn a_fix_made_before_the_move_stands_made_in_the_successor() {
     use karo_gate_reviews::reviews::closing::open_fixes;
@@ -190,26 +173,23 @@ fn a_fix_made_before_the_move_stands_made_in_the_successor() {
     let open = |d: &Path| -> Vec<String> { open_fixes(d).into_iter().map(|(t, _)| t).collect() };
     assert_eq!(open(&d), ["ask:open"]);
     let s = Settings {
-        fill: 50,
-        cap: 100,
         date: "2026-12-18".into(),
         common: None,
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
         one: false,
-        claim: &|_: &str| Err("no further successor".to_owned()),
     };
-    let out = run(&root, &d, &[to.clone()], &s).unwrap();
-    assert!((s.claim)("x").is_err());
+    let out = run(&root, &d, &to, &s).unwrap();
     std::fs::remove_dir_all(&d).unwrap();
     assert_eq!(open(&to), ["ask:open"], "{out}");
     assert!(!karo_records::features::rulings::text(&to).contains("ask:left"));
 }
 
-// A wait two tasks' words say is written on the task that waits where they went to different successors, in its file's header:
-// `after T5` on the one that says it, `lands before T5` on T5. Two in one successor keep the words alone, and other words are no wait.
+// A wait two tasks' words say is written on the task that waits where one of them stays behind, in its file's header:
+// `after T5` on the one that says it, `lands before T5` on T5. Two that move together keep the words alone, and other words are no wait.
+// Asserts FEATURE_TASK_CAP.moved_only_at_close.
 #[test]
-fn a_wait_between_two_successors_is_carried() {
+fn a_wait_on_a_task_that_stays_is_carried() {
     let dir = unborn("task-move-crossing");
     let (root, d, _) = world(&dir);
     let to = root.join("specs/open/features/9002-y-2");
@@ -221,40 +201,32 @@ fn a_wait_between_two_successors_is_carried() {
         &d.join("tasks/F9001.T04.md"),
         "---\nid: F9001.T04\ntitle: four, after T01\ntype: Lane\n---\n",
     );
-    let claim = |slug: &str| {
-        let p = root.join(format!("specs/open/features/9003-{slug}"));
-        std::fs::create_dir_all(&p).unwrap();
-        Ok(p)
-    };
     let s = Settings {
-        fill: 4,
-        cap: 100,
         date: "2026-12-24".into(),
         common: None,
         open_repairs: Vec::new(),
-        stay: std::collections::BTreeSet::new(),
+        stay: ["T1", "T2"].map(str::to_owned).into(),
         one: false,
-        claim: &claim,
     };
-    // T01 and T02 to 9002 as T03 and T04; T03, T04 and T05 to 9003
-    run(&root, &d, &[to.clone()], &s).unwrap();
-    let further = root.join("specs/open/features/9003-y-3");
-    let three = read(&further.join("tasks/F9003.T01.md"));
-    assert!(three.contains("title: three, after 9002 T04\n"), "{three}");
+    // T01 and T02 stay; T03, T04 and T05 keep their numbers in 9002, which held two
+    run(&root, &d, &to, &s).unwrap();
+    let three = read(&to.join("tasks/F9002.T03.md"));
+    assert!(three.contains("title: three, after 9001 T02\n"), "{three}");
     assert!(
-        three.contains("\nwaits-on: F9002.T03, F9002.T04\n"),
+        three.contains("\nwaits-on: F9001.T01, F9001.T02\n"),
         "{three}"
     );
-    let five = read(&further.join("tasks/F9003.T03.md"));
+    let five = read(&to.join("tasks/F9002.T05.md"));
     assert!(
-        five.contains("title: five, after T01, thereafter 9002 T03\n"),
+        five.contains("title: five, after T03, thereafter 9001 T01\n"),
         "{five}"
     );
     assert!(!five.contains("waits-on"), "{five}");
-    let file = read(&further.join("tasks/F9003.T02.md"));
-    assert!(file.contains("\nwaits-on: F9002.T04, F9002.T03\n"));
-    let first = karo_records::features::task_view::open_tasks(&to);
-    assert!(!first.contains("waits-on"), "{first}");
+    let file = read(&to.join("tasks/F9002.T04.md"));
+    assert!(
+        file.contains("\nwaits-on: F9001.T02, F9001.T01\n"),
+        "{file}"
+    );
 }
 
 // A whole move: each file under its new id in the successor's `tasks/`, its waits
@@ -294,17 +266,13 @@ fn a_task_s_file_moves_whole() {
     let ruling = json!({"trigger": "ask:x", "why": "F9001.T08 is held"});
     put(&d.join("arbiter.jsonl"), &format!("{ruling}\n"));
     let s = Settings {
-        fill: 50,
-        cap: 100,
         date: "2026-12-24".into(),
         common: Some(common.clone()),
         open_repairs: Vec::new(),
         stay: std::collections::BTreeSet::new(),
         one: false,
-        claim: &|_: &str| Err("no further successor".to_owned()),
     };
-    assert!((s.claim)("x").is_err());
-    let out = run(&root, &d, &[to.clone()], &s).unwrap();
+    let out = run(&root, &d, &to, &s).unwrap();
     // the run list's T08, then T02 to T07
     for says in [
         "9001 T08 -> 9002 T03",

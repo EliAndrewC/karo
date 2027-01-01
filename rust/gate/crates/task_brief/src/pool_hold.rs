@@ -245,8 +245,14 @@ fn list(p: &Pool) -> Reply {
     if let Some(z) = pool_hold::paused(common) {
         let _ = writeln!(
             out,
-            "pool-hold: the pool is PAUSED since {} - {} (make pool-resume ends it)",
-            z.utc, z.reason
+            "pool-hold: the pool is PAUSED since {} - {} ({} ends it)",
+            z.utc,
+            z.reason,
+            if z.one_by_one {
+                "make work-mode SET= GM="
+            } else {
+                "make pool-resume"
+            }
         );
         if !z.start.is_empty() {
             let _ = writeln!(
@@ -458,6 +464,7 @@ pub fn pause_with(cwd: &Path, reason: &str, soft: Option<Env<'_>>, utc: &str) ->
     });
     let z = pool_hold::Pause {
         start: Vec::new(),
+        one_by_one: false,
         reason,
         utc: utc.to_owned(),
         soft_cap,
@@ -570,6 +577,11 @@ fn resume_pause(common: &Path) -> Reply {
             format!("pool-resume: not written - {e}\n"),
             1,
         ),
+        Ok(None) if pool_hold::paused(common).is_some() => reply(
+            "pool-resume: no pause stands but the mode ONE BY ONE, which make work-mode SET= GM= ends - nothing resumed\n".to_owned(),
+            String::new(),
+            0,
+        ),
         Ok(None) => reply(
             "pool-resume: the pool is not paused - nothing to resume\n".to_owned(),
             String::new(),
@@ -609,6 +621,8 @@ pub mod category;
 pub mod designate;
 // the goals the GM set, and the check of them when the work runs out
 pub mod goals;
+// the mode of work, read and set
+pub mod mode;
 // the holds past their end, said by make builder-next
 pub(crate) mod ended;
 // the tree a task just held still holds, and how its builder is stopped

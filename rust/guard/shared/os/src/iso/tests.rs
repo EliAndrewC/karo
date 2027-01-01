@@ -193,3 +193,21 @@ fn a_second_is_written_as_the_utc_that_reads_back_to_it_and_now_is_after_it() {
     // the year this was written, whatever day the test runs
     assert!(super::now() > super::epoch("2026-01-01T00:00:00Z"));
 }
+
+#[test]
+fn whole_seconds_are_now_without_its_fraction_and_the_gm_s_offset_takes_its_knob() {
+    let (before, whole, after) = (super::now(), super::now_secs(), super::now());
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a time of now fits a double exactly"
+    )]
+    let whole = whole as f64;
+    let held = whole >= before.floor() && whole <= after;
+    assert!(held, "{before} {whole} {after}");
+    karo_text::env::unset("KARO_OWED_UTC_OFFSET_HOURS");
+    assert_eq!(super::gm_utc_offset_hours(), -5);
+    for (set, want) in [("2", 2), ("east", -5)] {
+        karo_text::env::set("KARO_OWED_UTC_OFFSET_HOURS", set);
+        assert_eq!(super::gm_utc_offset_hours(), want, "{set}");
+    }
+}

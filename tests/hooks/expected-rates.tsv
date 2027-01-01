@@ -1,0 +1,14 @@
+# What one of each thing that a guard suite's case may need takes, in processor seconds: the rates of tests/hooks/expected-suites.sh (535 plan D7).
+# `bar-times` and `bar-over` are no rates: a suite is past its bar at over that many times its expected seconds and at least that many seconds more.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# name	value	what it is	where from
+decision	0.001	a question asked in the program that decides, with no start of it	GUESS
+shell	0.01	a start of a shell script	measured 2027-01-01T03:42Z by rates.sh of 535 T21, load 92 on 22 cores: 0.010
+git	0.01	a git call on a scratch repository	measured 2027-01-01T03:42Z by rates.sh of 535 T21, load 92 on 22 cores: 0.011 to read, 0.019 to add or commit
+copy	0.03	a copy of a scratch repository of 20 files, or its making	measured 2027-01-01T03:42Z by rates.sh of 535 T21, load 92 on 22 cores: 0.031, the copy
+program	0.03	a start of the built gate or guard	measured 2027-01-01T03:42Z by rates.sh of 535 T21, load 92 on 22 cores: 0.011 the guard, 0.026 the gate
+launcher	0.05	a start of the built gate or guard through its launcher, a shell script that reads a few files	GUESS
+make	0.05	a run of make	measured 2027-01-01T03:42Z by rates.sh of 535 T21, load 92 on 22 cores: 0.043
+wait	0.1	a wait that is itself what the case tests	GUESS
+bar-times	3	past its bar: over so many times its expected seconds	GUESS
+bar-over	1	and at least so many seconds above them	GUESS

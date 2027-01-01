@@ -114,8 +114,8 @@ fn one(old: &str, new: &str) -> Settled {
     Settled {
         closing: "standalone".to_owned(),
         found: super::super::gather::Found::default(),
-        dirs: Vec::new(),
-        taken: vec![vec![(old.to_owned(), new.to_owned())]],
+        dir: std::path::PathBuf::new(),
+        taken: vec![(old.to_owned(), new.to_owned())],
         moved: [(super::id_key(old), ("538".to_owned(), new.to_owned()))].into(),
         crossing: std::collections::BTreeMap::new(),
     }

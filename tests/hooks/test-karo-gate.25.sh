@@ -182,6 +182,7 @@ back=$( . "$C/scripts/hooks/lib/build-slot.sh"; exec {BUILD_SLOT_TOKEN}<> "$SLOT
 is "one place lent: it comes back once a common one is free, kept in its stead" "free held" "$back"
 # A GROWN PLACE GIVEN BACK (S2124, `slot/way.rs`): a broker that has grown, with a call waiting for its first, lays its mark; the compile that takes it
 # waits, a common token comes free, and the next one cargo returns is that compile's. Catches a tool build that keeps all it grew by to its end
+# (the lane's places held: the broker would grow by one of them again within 250 ms of the give-back, and the compile, as it should, go on at once)
 # Asserts COMPILER_PLACES_SHARED.grown_place_given_back.
 gives() {
   local broker wanting at=$SLOTS/way.fifo got
@@ -198,6 +199,7 @@ gives() {
   printf + >&8; { read -r -t 20 -u 7 got && echo goes on; } 7<> "$at.go"
   kill "$wanting"; rm -f "$at" "$at.tick" "$at.go" "$at.yield"; wait "$broker"; rm -f "$at.lent"; exec 8>&-
 }
+hold token-2 token-3
 is "a grown place: given back between two crates, its compile first at the next" "grown ++
 common held held
 given held free

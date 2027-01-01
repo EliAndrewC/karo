@@ -80,6 +80,7 @@
     "scripts/container/sccache.pin",
     "scripts/gates/any-tree.mk",
     "scripts/gates/last-run/make",
+    "scripts/gates/placed/cargo",
     "scripts/hooks/karo-hook",
     "scripts/statusline-segment"
   ],

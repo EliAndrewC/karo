@@ -49,10 +49,9 @@ fn a_child_passes_with_its_answer_or_is_killed_at_the_deadline() {
         "testkit::tests::a_child_passes_with_its_answer_or_is_killed_at_the_deadline";
     // one that never answers in its time: it is killed at a deadline already past
     const HANGS: &str = "KARO_TESTKIT_HANGS";
-    if std::env::var_os(HANGS).is_some() {
-        std::thread::sleep(std::time::Duration::from_secs(60));
-        return;
-    }
+    // only that child sleeps: a killed child's lines are counted nowhere, so the sleep is on a line every run passes
+    let hangs = u64::from(std::env::var_os(HANGS).is_some());
+    std::thread::sleep(std::time::Duration::from_secs(60 * hangs));
     if std::env::var_os(ANSWERS).is_some() {
         println!("the child's answer");
         return;
@@ -90,4 +89,49 @@ fn the_layout_s_trees_stand_under_the_main_checkout() {
         trees.join(karo_text::builder_pool::COORDINATOR)
     );
     assert!(coordinator.join(".git").is_file() && main.join(".git").is_dir());
+}
+
+// Catches an entry of the log read from another test's directory, or a fixture's repository not held in memory.
+#[test]
+fn what_is_logged_is_read_back_and_a_memory_clone_stands() {
+    let input = serde_json::json!({});
+    let rows = super::logged(|| {
+        for (i, rule) in ["b", "a"].into_iter().enumerate() {
+            let entry = crate::log::Entry {
+                guard: "g",
+                event: "e",
+                detail: "",
+                rule,
+                context: None,
+                input: &input,
+                session_name: "",
+            };
+            let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs(i as u64);
+            assert!(crate::log::write_at(&crate::log::dir(), &entry, at).is_some());
+        }
+    });
+    assert_eq!(rows, ["g e a", "g e b"]);
+    let clone = super::memory_clone_at("testkit-memory");
+    assert!(clone.join(".tooling/feature.json").is_file());
+}
+
+// Catches a record written in no form its readers take, and a drive's folders laid where the readers do not look.
+#[test]
+fn a_repository_of_knobs_holds_its_record_its_list_and_its_drive() {
+    assert_eq!(super::knobs::toml("not json"), "not json");
+    let text = super::knobs::toml(r#"{"a": 1, "t": {"b": "c", "d": {}}}"#);
+    assert_eq!(text, "a = 1\n[t]\nb = \"c\"\n");
+    let (t, common) = super::knobs::recorded("testkit-knobs", &serde_json::json!({"a": 2}));
+    assert_eq!(common, t.common);
+    let record = t.path().join(karo_text::settings_file::SWITCHES);
+    assert_eq!(std::fs::read_to_string(record).unwrap(), "a = 2\n");
+    super::knobs::listed(&t, "{}");
+    assert_eq!(
+        std::fs::read_to_string(t.path().join(".settings/knobs.json")).unwrap(),
+        "{}"
+    );
+    let o = super::knobs::outside("testkit-drive", "land");
+    assert!(o.marker.is_file() && o.cache.is_dir() && o.cache == o.caches.join("land"));
+    let git = std::fs::read_to_string(o.tree.join(".git")).unwrap();
+    assert!(git.starts_with("gitdir: ") && o.repo.common.join("builder-pool.json").is_file());
 }

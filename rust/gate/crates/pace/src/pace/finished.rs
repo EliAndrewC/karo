@@ -1,7 +1,7 @@
 // THE TASKS FINISHED since the last look, by the log of finished tasks (`karo-events/usage/usage.jsonl`, the hand-in's), which holds each one's
 // turns by what they were for; and what each changed, by the commit that closed its file and those whose subject names it.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
 use karo_text::names::STANDALONE;
@@ -209,10 +209,54 @@ pub fn file(key: &str, id: &str) -> String {
     }
 }
 
+fn words(text: &str) -> impl Iterator<Item = &str> {
+    text.split(|c: char| !c.is_ascii_alphanumeric())
+}
+
 // Whether `word` stands in `text` as a word of its own.
 fn holds(text: &str, word: &str) -> bool {
-    text.split(|c: char| !c.is_ascii_alphanumeric())
-        .any(|w| w == word)
+    words(text).any(|w| w == word)
+}
+
+// The files that the commit `hash`, which may be a short one, took away from the open tasks.
+fn closed_in<'c>(hash: &str, closings: &'c Closings) -> &'c [String] {
+    let closed = closings.range(hash.to_owned()..).next();
+    let closed = closed.filter(|(whole, _)| whole.starts_with(hash));
+    closed.map_or(&[], |(_, names)| names)
+}
+
+// The tasks `done` by the first id of each and by its file: every commit that is a task's own names the one or closed the other, so a commit is
+// held against those few alone. Held against every task, the commits of ten days took a minute of `make ttt` (534 T14).
+pub(super) struct Owners<'a> {
+    done: &'a [Done],
+    by: HashMap<String, Vec<usize>>,
+}
+
+impl<'a> Owners<'a> {
+    pub(super) fn of(done: &'a [Done]) -> Self {
+        let mut by = HashMap::<_, Vec<_>>::new();
+        for (n, d) in done.iter().enumerate() {
+            let file = d.files().into_iter().take(1);
+            for key in d.tasks.iter().take(1).cloned().chain(file) {
+                by.entry(key).or_default().push(n);
+            }
+        }
+        Self { done, by }
+    }
+
+    // The places in `done` of those that the commit `hash` of the subject `subject` is the own of ([`Done::owns`]).
+    pub(super) fn owning(
+        &self,
+        (hash, subject): (&str, &str),
+        closings: &Closings,
+    ) -> BTreeSet<usize> {
+        let words = words(subject.split(':').next().unwrap_or_default());
+        let closed = closed_in(hash, closings).iter().map(String::as_str);
+        let maybe = words.chain(closed).filter_map(|key| self.by.get(key));
+        let maybe: BTreeSet<usize> = maybe.flatten().copied().collect();
+        let own = |n: &usize| self.done[*n].owns(hash, subject, closings);
+        maybe.into_iter().filter(own).collect()
+    }
 }
 
 impl Done {
@@ -240,10 +284,8 @@ impl Done {
 
     // Whether the commit `hash` closed each of its tasks.
     pub(super) fn closed_by(&self, hash: &str, closings: &Closings) -> bool {
-        // the hash may be a short one
-        let closed = closings.range(hash.to_owned()..).next();
-        let closed = closed.filter(|(whole, _)| whole.starts_with(hash));
-        closed.is_some_and(|(_, names)| self.files().iter().all(|f| names.contains(f)))
+        let names = closed_in(hash, closings);
+        !names.is_empty() && self.files().iter().all(|f| names.contains(f))
     }
 
     // The lines of its commits, by `lines` of each.
@@ -338,9 +380,10 @@ pub fn commits(
         common,
         &["log", rev, "--no-merges", &since, "--format=%h %s"],
     )?;
+    let owners = Owners::of(done);
     let theirs = |l: &&str| {
-        let (hash, subject) = l.split_once(' ').unwrap_or_default();
-        done.iter().any(|d| d.owns(hash, subject, closings))
+        let commit = l.split_once(' ').unwrap_or_default();
+        !owners.owning(commit, closings).is_empty()
     };
     let hashes = all
         .lines()

@@ -149,3 +149,14 @@
 - **Rejected**: the setting refused but for a coverage task: such a task has `make crate-checks`, so nobody is left whom it would serve.
 - **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-31/s3422-steps-without-a-row/results.md`.
 - **Reopens**: a `cover-run` line of `make builder-checks` in the log, or a builder of no coverage task that runs `make crate-checks` for its coverage.
+
+## A function generic over its caller's types keeps its body in a plain one, so that its lines are run as its own tests run them (2027-01-01, F538.T01, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after F538.T15, not enough because a case was left: its list of 2026-12-31 held lines that
+  existing tests already drove, as `tiers.rs` line 228 in `an_attempt_keeps_its_gate_spans`. **The cause**: a closure inside a
+  generic function is compiled once for each type or closure a caller hands in, and a copy that only other crates' callers use is
+  never run by the crate's own tests.
+- **Taken**: the generic function only converts what it is given and hands it to a plain one (`batches_of`, `of_lines`,
+  `windows_of`, `within_seconds`, `Held::lent`), or names no closure (`held::made`).
+- **Rejected**: a test per instantiation: it breaks again with the next caller's type.
+- **Reopens**: a line run by a test of its crate still listed in a function that is not generic.

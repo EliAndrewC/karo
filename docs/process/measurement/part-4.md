@@ -1,4 +1,4 @@
-# How the project measures its own work - part 4 of 4
+# How the project measures its own work - part 4 of 5
 
 Part 4 of [measurement.md](../measurement.md), which lists every part; the end of section 6, moved here when part 2 passed the 20,000-byte bar, and its reports from Tokens, turns and tool calls on, moved when part 2 neared it again (500 T10).
 
@@ -67,6 +67,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make slow-run` | why a flagged slow run was slow: a figure for each question of `docs/process/question-lists/slow-run.md` (S1639) | `rust/gate/crates/lane_watch/src/watchdog/flag/figures.rs` |
 | `make test-times` | each test of a crate timed alone, those over a tenth of a second listed; with `GIT=1`, a crate's modules with more than 5 tests that start the real git (S2428) | `rust/gate/crates/rustc/src/rustc/times.rs` |
 | `make suite-lines` | where a guard suite's seconds go: its cases, programs and lines, dearest first (535 T04) | `tests/hooks/suite-lines.sh` |
+| `make expected-suites` | what each guard suite should take by what its cases must do, beside its least green time, and which are past their bar (535 T21) | `tests/hooks/expected-suites.sh` |
 | `make split-count` | how many tracked files are the factory's, the map project's and the project settings, by the lists of `.settings/split/`, and how many are unplaced (F532); `TIES=one-project`: the places in factory code that take it there is one project | `rust/gate/crates/split/src/count.rs` |
 | `make test-starts` | the most real git processes that the tests of three mended crates started in one run of the last three days, and their mean seconds at promotion (S2301, S2313) | `rust/gate/crates/pace/src/pace/starts.rs` |
 | `make crate-users` | how many crates are built on each crate named, by their libraries or their tests, at HEAD: those compiled again at its every edit (S2393) | `rust/gate/crates/pace/src/pace/crates.rs` |
@@ -91,7 +92,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 |---|---|---|
 | `make docs-audit` | is each `docs/` path still live: one keep or delete verdict a path (a measurement unit or process ident folder as one), with its evidence - code, the Makefile, an agent, a reviewed doc or an open task's line naming it; a closed task's files, `.tooling/logs/` and saved measurements are history | `rust/gate/crates/measure/src/measure/docs_audit.rs` |
 
-The report that re-runs recorded measurements, the targets that measure only beside their own work, and the helpers the reports share, are in [part-4.md](part-4.md).
+The targets that measure only beside their own work, and the helpers the reports share, are in [part-5.md](part-5.md).
 
 **Re-running recorded measurements**
 
@@ -110,37 +111,3 @@ The report that re-runs recorded measurements, the targets that measure only bes
 `make figures` re-runs, among others, two commands no target runs directly: `karo-gate measure push-check-times` (each of the push's
 checks timed, `rust/gate/crates/measure/src/measure/push_check_times.rs`) and `karo-gate measure spec <feature> <name>` (the past
 features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec.rs`).
-
-**Targets that call a measurement only beside their own work.** Each of these acts first; the measurement is a side line:
-
-- `make done` (the whole gate, tier 3): records the run's host snapshot, failures and phases (`karo-gate measure runstats`,
-  `rust/gate/crates/measure/src/measure/runstats.rs`) and holds the run to its runtime ratchet, the median of its recorded green runs
-  (`karo-gate measure gatecost`, `rust/gate/crates/measure/src/measure/gatecost.rs`, and `measure ratchet`,
-  `rust/gate/crates/tree/src/measure/ratchet.rs`).
-- `make quick`: holds a run that built no tool to its ceiling, net of the host's load (`measure ratchet`, the same file).
-- `make help`: lists every target, then prints `make done`'s median time over its recent recorded runs (`measure gatecost`).
-- `make hooks-test`: runs every hook suite and writes one Phase line a suite (`measure event-log phase`).
-- `make events-refile`: rewrites the event logs, re-filing the lines written before 451 T26 under the feature of their task, and
-  prints its counts.
-- `make coordinator-handover`: in section 6's first table ([part-2.md](part-2.md)).
-
-`make step-back` writes the round arbiter's step-back bundle, the hour's time, dispatches, refusals and fix yields
-(`rust/gate/crates/measure_session/src/measure/stepback_bundle.rs`).
-
-**Measurements no target runs**, each asked as `karo-gate measure <name>`, all of what a review check costs:
-
-- `model-trial`: a review check run again on another model against a recorded run, its reply and its cost beside the old one's
-  (`rust/gate/crates/trials/src/measure/model_trial.rs`).
-
-**Helpers the reports share** (no command of their own): `rust/gate/crates/measure_where/src/measure/events.rs` (the event log for
-a feature, the one log in the git common directory that every tree writes to, and any transcript, deduplicated and in time
-order), `rust/gate/crates/measure_where/src/measure/lean.rs` (reads a few fields of a JSON line without building the whole value, for
-transcripts and event logs), `rust/gate/crates/measure_where/src/measure/task_phases.rs` (tells the session's
-tool calls from its subagents', for `make feature-report` and `make where-time`), and
-`rust/gate/crates/measure_where/src/measure/regressions.rs` (the regression rate: tasks filed with `REGRESSES=` per task landed, for
-`make task-time` and `make feature-report`). `rust/gate/crates/measure_where/src/measure/shared.rs` holds what the task times share with
-the other reports: the categories, the pool's holds, the ticks, the `SINCE=last` marker and the samples' files.
-`rust/gate/crates/measure_where/src/measure/spec_figures.rs` finds a past feature's file and writes its figures beside the command that takes
-them again, for the `measure spec` commands.
-`rust/gate/crates/core/src/measure/tool_inventory.rs` lists the project's tools from the code (guards, checks, targets, steps), for
-`make tool-yield` and `make fix-yield`.

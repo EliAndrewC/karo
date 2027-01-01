@@ -45,8 +45,13 @@ pub const STARTS: &str = "KARO_GIT_STARTS";
 // test made itself.
 pub(crate) fn starting(cmd: &Command) {
     if cmd.get_program() == "git" {
-        let _ = std::env::var_os(STARTS).map(|at| tell(Path::new(&at)));
+        starting_told(std::env::var_os(STARTS));
     }
+}
+
+// The line told to the file `at`, where one is named.
+fn starting_told(at: Option<std::ffi::OsString>) {
+    let _ = at.map(|at| tell(Path::new(&at)));
 }
 
 fn tell(at: &Path) -> std::io::Result<()> {

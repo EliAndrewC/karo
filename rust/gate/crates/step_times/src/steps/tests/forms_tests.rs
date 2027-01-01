@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 
 use super::super::day::{begins, name};
-use super::{no_git, stamp, World, DAY};
+use super::{limits, no_git, stamp, World, DAY, FILE};
 
 // The flags that `text` lists.
 fn flags(text: &str) -> Vec<Value> {
@@ -135,6 +135,24 @@ fn what_stands_out_is_told_with_its_loss_the_most_first() {
     );
 }
 
+// Asserts PROCESS_REVIEWED_DAILY.expected_time_blind.
+// Would catch steps with no estimate listed by name, so that the review asks of the costly ones last.
+#[test]
+fn the_steps_with_no_estimate_come_with_the_most_time_first() {
+    let mut w = World::unsampled("steps-none");
+    for (make, secs) in [("a", 1.0), ("b", 3.0), ("c", 2.0)] {
+        w.runs(DAY - 1, 1, secs, &json!({"make": make}));
+    }
+    w.write();
+    w.put("tree/conf/guesses.json", "[]");
+    let said = w.asked(&["TEXT=1"], &no_git).stdout;
+    let of: Vec<_> = said
+        .lines()
+        .filter_map(|l| l.strip_prefix("UNESTIMATED "))
+        .collect();
+    assert_eq!(of, ["b:knead", "c:knead", "a:knead"]);
+}
+
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
 // Would catch a table that adds the time somebody waited to the time nobody did, and one that fails with git.
 #[test]
@@ -228,4 +246,35 @@ fn what_cannot_be_read_or_kept_is_said() {
     std::fs::remove_dir_all(w.at("git")).unwrap();
     w.put("git", "a file");
     assert!(w.asked(&[], &no_git).stderr.starts_with("step-times: "));
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+// Would catch a daily run with no flags while the tree's settings lack a field that develop's program needs, develop's settings read where the tree's
+// own do, and a file that neither can give passed over.
+#[test]
+fn settings_ahead_of_the_program_give_way_to_develops() {
+    let w = World::unsampled("steps-ahead");
+    let develops = |words: &[&str]| match words {
+        ["show", "develop:.settings/step-times.json"] => Ok(limits().to_string()),
+        _ => no_git(words),
+    };
+    let instead = "the settings on develop were read instead";
+    let own = w.asked(&["TEXT=1"], &develops);
+    assert_eq!(own.code, 0);
+    assert!(!own.stdout.contains(instead));
+    let mut ahead = limits();
+    ahead["tail"].as_object_mut().unwrap().remove("runs");
+    w.put(&format!("tree/{FILE}"), &ahead.to_string());
+    let said = w.asked(&["TEXT=1"], &develops);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert!(said.stdout.contains("missing field `runs`"));
+    assert!(said.stdout.contains(instead));
+    // all else as with the tree's own
+    let rest = said.stdout.lines().filter(|l| !l.contains(instead));
+    assert!(rest.eq(own.stdout.lines()));
+    for git in [&no_git as &dyn Fn(&[&str]) -> _, &|_| Ok("{}".to_owned())] {
+        let none = w.asked(&["TEXT=1"], git);
+        assert_eq!(none.code, 1);
+        assert!(none.stderr.contains("missing field `runs`"));
+    }
 }

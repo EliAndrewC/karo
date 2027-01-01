@@ -1,0 +1,4 @@
+# S3425: this task's tests kept at 10 ms or more. Milliseconds: make rust-test, 2026-12-31, at a load of 3.8 (the test program's own measure).
+test	crate	status	ms	why
+known::tests::e2e::what_the_files_answer_is_what_git_answers	karo_os	kept	30	the files' answers are held to the real git's on files git wrote, so git itself is what is asked; one repository serves all 20 questions
+objects::tests::what_an_id_holds_is_asked_once_and_a_missing_one_again	karo_os	kept	11	counts the real git processes of a read, and an object that comes between two of them, as the module's other tests

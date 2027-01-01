@@ -3,17 +3,16 @@
   "summary": "A README is the GM's to write: a session writes none in the project's tree",
   "values": [],
   "triggers": [
-    {"kind": "event", "case": "the guard refuses a call that writes or removes no README of the tree, or a README a session wrote is found in it"},
-    {"kind": "event", "case": "README_OK used more than once in the span of the last 50 landed tasks (over 2%, a GUESS; a bound, each use taken as a task of its own, since the guard log names none)"}
+    {"kind": "looks", "task": "S3446", "rule": "readme_refused", "past_cases": "caught 15 of 15, stopped 1 of 2", "figures": {"works": {"target": "look-script SCRIPT=docs/process/README_WRITTEN_BY_GM/measurements/2026-12-31/s3446-where-asked/count.sh ARGS={start}", "figure": "READMES WITH NO WORD OF THE GM'S ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/README_WRITTEN_BY_GM/measurements/2026-12-31/s3446-where-asked/count.sh ARGS={start}", "figure": "[\\s\\S]*MINUTES OF THE OLD GUARD ([0-9.]+)", "above": 0, "before": 36.0, "clock": true, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/README_WRITTEN_BY_GM/measurements/2026-12-31/s3446-where-asked/count.sh ARGS={start}", "figure": "[\\s\\S]*ESCAPES USED ([0-9.]+)", "above": 2, "before": 0, "clock": false}}},
+    {"kind": "event", "case": "the commit or the hand-in refuses work that changes no README, or a README a session wrote with no word of the GM's is found on develop"},
+    {"kind": "event", "case": "more than one commit with a `README_OK:` line in the span of the last 50 landed tasks (over 2%, a GUESS)"}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "rust/guard/command_rules/src/guards/readme_hooks/after.rs tells a README that a script left changed"},
-    {"kind": "tool", "what": "rust/guard/command_rules/src/guards/readme_hooks.rs refuses a README written, removed or brought by git in the tree, by a file tool or a Bash command"}
+    {"kind": "tool", "what": "scripts/git-hooks/commit-msg refuses a session's commit that changes a README"},
+    {"kind": "tool", "what": "rust/gate/crates/land_hand_in/src/hand_in/gm_readme.rs refuses a hand-in that does"}
   ],
   "self_assessment": [
-    {"kind": "tool", "what": "the READMEs tracked in the tree, those added since the last run, and the readme rows of make guard-log with whether each refused call wrote or removed a README of the tree, by the commands in a run's commands.txt"}
+    {"kind": "tool", "what": "the READMEs tracked on develop, each with whether its last commit holds a `README_OK:` line, and the commits that used the line, by docs/process/README_WRITTEN_BY_GM/measurements/2026-12-31/s3446-where-asked/count.sh"}
   ],
-  "untested_by_design": [
-    {"tests": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs::the_text_without_its_triples_is_the_patterns", "why": "the scan for triple-quoted strings held equal to the pattern it replaced for speed, whatever the text names"}
-  ]
+  "untested_by_design": []
 }

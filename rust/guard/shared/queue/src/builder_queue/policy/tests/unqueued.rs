@@ -213,6 +213,7 @@ fn a_ready_feature_reached_by_its_class_alone_with_no_cause_is_said_so() {
         unqueued: BTreeSet::new(),
         unqueued_err: None,
         reads: &reads,
+        only: None,
     };
     let (work, passed) = gather_passed(&Policy::default(), &g);
     assert_eq!(work.iter().map(Work::name).collect::<Vec<_>>(), ["9131 T2"]);

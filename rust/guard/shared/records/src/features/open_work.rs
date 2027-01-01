@@ -5,7 +5,8 @@
 // costs; `physical` that it decides how something real was made and owes the research boxes; `rendering` that nothing is searched.
 
 use super::lookup::{features, is_task_id, standalone_home, At, Which};
-use super::{task_file, tasks};
+use super::task_file::{self, TaskFile};
+use super::tasks;
 use karo_os::change_kind;
 use karo_text::names::STANDALONE;
 
@@ -43,14 +44,19 @@ fn kind_of(line: &str) -> String {
 fn of_file(rel: &str, text: &str) -> Option<OpenWork> {
     let name = rel.rsplit('/').next()?;
     let read = task_file::read(name, text).ok();
-    let task = read.filter(|t| !t.finished())?;
+    read.filter(|t| !t.finished()).map(|t| of_task(&t))
+}
+
+// The marks of `task`, filed or about to be.
+#[must_use]
+pub fn of_task(task: &TaskFile) -> OpenWork {
     // a task moved out of a list may carry the tag in its title still
     let tag = task.other("kind").map_or_else(
         || task.title.clone(),
         |k| format!("{}{k}]", change_kind::OPEN),
     );
     let of_feature = task.id.strip_prefix('F').and_then(|id| id.split_once('.'));
-    Some(OpenWork {
+    OpenWork {
         name: of_feature.map_or_else(
             || format!("{STANDALONE} {}", task.id),
             |(feature, id)| format!("{feature} {id}"),
@@ -58,7 +64,7 @@ fn of_file(rel: &str, text: &str) -> Option<OpenWork> {
         kind: kind_of(&tag),
         types: listed(task.work_type.as_deref().unwrap_or_default()),
         research: listed(task.other(RESEARCH).unwrap_or_default()),
-    })
+    }
 }
 
 // Every open task at `at`, the features' and the standalone ones, each with its marks.

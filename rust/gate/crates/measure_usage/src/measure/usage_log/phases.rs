@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use karo_lane_facts::machine_load::ran::stretch;
+use karo_lane_facts::machine_load::ran::stretches;
 use karo_os::iso;
 use serde_json::Value;
 
@@ -116,7 +116,13 @@ pub fn load(common: &Path, since: f64) -> Logged {
 }
 
 // Every feature's event log under `common` written at or after `since`, `see` given the text of each from then until a while after `until`.
-pub fn each(common: &Path, (since, until): (f64, f64), see: &mut dyn FnMut(&str)) {
+pub fn each(common: &Path, span: (f64, f64), see: &mut dyn FnMut(&str)) {
+    each_of(common, &[span], see);
+}
+
+// The same of several `spans`, in order of time, no line given twice.
+pub fn each_of(common: &Path, spans: &[(f64, f64)], see: &mut dyn FnMut(&str)) {
+    let since = spans.iter().map(|s| s.0).fold(f64::INFINITY, f64::min);
     let logs = std::fs::read_dir(common.join("karo-events"));
     for file in logs.into_iter().flatten().flatten().map(|e| e.path()) {
         if file.extension().is_none_or(|x| x != "jsonl") || written(&file) < since {
@@ -124,7 +130,7 @@ pub fn each(common: &Path, (since, until): (f64, f64), see: &mut dyn FnMut(&str)
         }
         let mut text = Vec::new();
         // a log that cannot be opened, or read on, gives what was read of it
-        let _ = stretch(&file, (since, until), &mut |l| text.extend_from_slice(l));
+        let _ = stretches(&file, spans, &mut |l| text.extend_from_slice(l));
         see(&String::from_utf8_lossy(&text));
     }
 }

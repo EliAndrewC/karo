@@ -336,7 +336,8 @@ fn asked(
         crate::kept_build::under_make(&mut program, dir);
     }
     // a gate crate's test, built without `in_memory`, gives its answers here
-    if let Some(given) = crate::spawn::answered(&program, stdin) {
+    let given = crate::spawn::answered(&program, stdin);
+    if let Some(given) = given.or_else(|| crate::known::told(&program)) {
         return Ok(read(given));
     }
     let mut child = crate::spawn::spawn(

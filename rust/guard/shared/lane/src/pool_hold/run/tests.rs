@@ -193,6 +193,7 @@ fn the_pause_a_run_lifted_is_kept_with_it() {
     let (_dir, common) = common("lifted");
     let z = super::super::Pause {
         start: Vec::new(),
+        one_by_one: false,
         reason: "the GM stopped it".to_owned(),
         utc: "t".to_owned(),
         soft_cap: None,

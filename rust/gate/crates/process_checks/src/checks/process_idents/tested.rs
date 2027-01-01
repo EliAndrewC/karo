@@ -27,6 +27,7 @@ use std::path::Path;
 
 use karo_gate_comments::{comment_form, ident_scope, test_files};
 use karo_gate_core::record::repo::cat_blobs;
+use karo_gate_process_claims::process::each::each;
 use serde_json::Value;
 
 use super::format::rule;
@@ -41,6 +42,7 @@ pub(super) const DESIGN: &str = "untested_by_design";
 // One test of the code citing an ident: its file, its name (a suite case's label) and the words a citation of a rule is read from, a
 // line each: a Rust test's doc and body comments; a suite case's section heading and that section's comments, or under no heading the
 // comment directly above it. And what it is told by from the test as it stood: its code, and what its `Asserts` lines say.
+#[derive(Clone)]
 pub(super) struct Listed {
     pub file: String,
     pub name: String,
@@ -71,6 +73,8 @@ pub(super) struct Stood<'a> {
     was: HashSet<(String, String)>,
     // The test files a judgment of the change can turn on: its own, those gone among them, and those of the code it holds.
     near: BTreeSet<String>,
+    // The tests of each of those as it stands, read once: several decisions cite the code of one file, and each asked for its tests.
+    now: BTreeMap<String, Vec<Listed>>,
 }
 
 impl<'a> Stood<'a> {
@@ -85,14 +89,18 @@ impl<'a> Stood<'a> {
                 tests_in(file, &text, &mut was);
             }
         }
+        let near: BTreeSet<String> = files
+            .into_iter()
+            .cloned()
+            .chain(test_files::of(root, changed))
+            .collect();
+        let paths: Vec<&String> = near.iter().collect();
+        let now = each(&paths, |f| ((*f).clone(), tests_of(root, f)));
         Self {
             changed,
             was: was.into_iter().map(|t| (t.name, t.code)).collect(),
-            near: files
-                .into_iter()
-                .cloned()
-                .chain(test_files::of(root, changed))
-                .collect(),
+            now: now.into_iter().collect(),
+            near,
         }
     }
 
@@ -178,12 +186,10 @@ fn asserts_alone(root: &Path, name: &str, file: &str) -> bool {
 }
 
 // The test files that owe a rule of the ident `name`: those of `code`, less the files there that name its rules in a test's own
-// statement alone ([`asserts_alone`]). With `near`, no code is read but that of a test file it holds.
+// statement alone ([`asserts_alone`]).
 // PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule
-fn owing(root: &Path, name: &str, code: &[String], near: Option<&BTreeSet<String>>) -> Vec<String> {
-    let of = |f: &String| test_files::of(root, std::slice::from_ref(f));
-    let tested = |f: &String| near.is_none_or(|near| of(f).iter().any(|t| near.contains(t)));
-    let cites = |f: &&String| tested(f) && !asserts_alone(root, name, f);
+fn owing(root: &Path, name: &str, code: &[String]) -> Vec<String> {
+    let cites = |f: &&String| !asserts_alone(root, name, f);
     let citing: Vec<String> = code.iter().filter(cites).cloned().collect();
     test_files::of(root, &citing)
 }
@@ -200,14 +206,41 @@ fn tests_in(rel: &str, text: &str, out: &mut Vec<Listed>) {
     }
 }
 
-// The tests of `code`, the files citing an ident, in the order found; of the test files `near` holds alone, where it is given.
-pub(super) fn listed(root: &Path, code: &[String], near: Option<&BTreeSet<String>>) -> Vec<Listed> {
+// Each test of the file `rel` as it stands under `root`.
+fn tests_of(root: &Path, rel: &str) -> Vec<Listed> {
+    let text = std::fs::read_to_string(root.join(rel)).unwrap_or_default();
+    let mut out = Vec::new();
+    tests_in(rel, &text, &mut out);
+    out
+}
+
+// Those of `code` with a test file that `near` holds, told by their paths: to look each one's test files up on the disk, for every
+// decision, cost more than reading those that matter. One that holds its own tests is its own test file.
+// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
+fn beside(code: &[String], near: &BTreeSet<String>) -> Vec<String> {
+    let files: BTreeSet<&str> = near.iter().map(String::as_str).collect();
+    let tested = |f: &&String| {
+        near.contains(*f) || !test_files::among(&files, std::slice::from_ref(*f)).is_empty()
+    };
+    code.iter().filter(tested).cloned().collect()
+}
+
+// The tests of `code`, the files citing an ident, in the order found; of the test files `near` holds alone, where it is given. Those
+// that `stood` has read are taken from it.
+pub(super) fn listed(
+    root: &Path,
+    code: &[String],
+    near: Option<&BTreeSet<String>>,
+    stood: Option<&Stood<'_>>,
+) -> Vec<Listed> {
     let mut out = Vec::new();
     let mut files = test_files::of(root, code);
     files.retain(|f| near.is_none_or(|near| near.contains(f)));
     for rel in files {
-        let text = std::fs::read_to_string(root.join(&rel)).unwrap_or_default();
-        tests_in(&rel, &text, &mut out);
+        match stood.and_then(|s| s.now.get(&rel)) {
+            Some(read) => out.extend(read.iter().cloned()),
+            None => out.extend(tests_of(root, &rel)),
+        }
     }
     out
 }
@@ -340,8 +373,10 @@ pub(super) fn check(
     let card = super::rules::card(root, name, &mut scratch);
     let rules: Vec<String> = card.iter().map(|(r, _)| format!("{name}.{r}")).collect();
     let wide = near.map(|near| widened(root, code, v, near));
-    let tests = listed(root, code, wide.as_ref());
-    let owing = owing(root, name, code, wide.as_ref());
+    let beside = wide.as_ref().map(|wide| beside(code, wide));
+    let code = beside.as_deref().unwrap_or(code);
+    let tests = listed(root, code, wide.as_ref(), stood);
+    let owing = owing(root, name, code);
     bare(name, &card, &tests, problems);
     // the entries listed untested by design
     let json = format!("{}ident.json", place(name));

@@ -95,3 +95,19 @@ fn one_record_says_whether_the_gm_wrote_it() {
         assert_eq!(super::gm_wrote(&rec), his, "{rec}");
     }
 }
+
+// Catches a last record read as part of a line where it is longer than a step back, and a trailing blank line taken for it.
+// Asserts AGENT_STALL_REPORTED.moved_alone_read.
+#[test]
+fn the_last_record_is_read_whole_from_the_end() {
+    let d = crate::tempdir::TempDir::new("last-record");
+    let path = d.path().join("s.jsonl");
+    assert!(super::last_line(&path).is_none() && super::last_record(&path).is_none());
+    let long = format!("{{\"n\":\"{}\"}}", "x".repeat(10_000));
+    std::fs::write(&path, format!("{{\"n\":1}}\n{long}\n\n")).unwrap();
+    let (line, read) = super::last_line(&path).unwrap();
+    assert_eq!(line, long.as_bytes());
+    assert!(read > long.len() as u64);
+    std::fs::write(&path, "{\"n\":2}\n").unwrap();
+    assert_eq!(super::last_record(&path).unwrap()["n"], 2);
+}

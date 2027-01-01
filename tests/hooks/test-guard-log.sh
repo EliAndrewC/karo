@@ -94,7 +94,6 @@ fires gate-hooks escaped gate-ok pretool "$(bash_in 'make done # GATE_OK: the su
 fires builder-pool-hooks blocked BUILDER_TREE_OK-no-reason pretool "$(bash_in 'git worktree remove /karo/.worktrees/b1 # BUILDER_TREE_OK')"
 
 echo "2. a file's path or an edit's text"
-fires readme-hooks blocked readme-is-the-gm-s pretool "$(edit_in "$R/README.md" hello Write)" CLONE_MAIN="$R"
 fires guard-file-hooks blocked recipe-comment-substitution pretool "$(edit_in /r/Makefile $'\t: "GUARD_EDIT_OK: `make done` in a recipe comment"')"
 fires guard-file-hooks blocked no-marker pretool "$(edit_in /r/scripts/hooks/gate-hooks.sh x)"
 fires guard-file-hooks escaped guard-edit-ok pretool "$(edit_in /r/scripts/hooks/gate-hooks.sh 'GUARD_EDIT_OK: fixing a guard that fires on correct work')"

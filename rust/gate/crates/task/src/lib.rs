@@ -47,7 +47,8 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "task-add" => task_add::cli(args, cwd, &std::env::var("TASK_TITLE").unwrap_or_default()),
         "set-down" => set_down::cli(args, cwd),
         // the picks held for the GM's go, which the scheduling policy passes over
-        "pool-hold" => pool_hold::cli(cwd),
+        // and a task held well past the rest of its feature moved out of it
+        "pool-hold" => task_add::late::held(cwd, pool_hold::cli(cwd), &|k| std::env::var(k).ok()),
         // the open tasks counted, and what waits by category
         "open-tasks" => pool_hold::category::open(cwd),
         // the pool's pause, under which the Stop hook that reports idle trees names no task to hand out and each filing is held as it is
@@ -65,6 +66,8 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "designate" => pool_hold::designate::cli(cwd),
         // the goals the GM set, and the check of them when the work runs out
         "goals" => pool_hold::goals::cli(cwd),
+        // the mode of work, read from the pause and the lists above and set by them
+        "work-mode" => pool_hold::mode::cli(cwd),
         // a task put first on the run list, what it waits on pulled ahead of it
         "prioritize" => pool_hold::run::prioritize::cli(cwd),
         _ => the_projects(verb, args, cwd),

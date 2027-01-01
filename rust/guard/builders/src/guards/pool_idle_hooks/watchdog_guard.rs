@@ -41,16 +41,16 @@ pub fn cli(stdin: &str) -> Reply {
     let Some(_held) = guard::take(&common, &bounds, start, karo_os::iso::now()) else {
         return answer(None, "");
     };
-    let proc =
-        karo_text::env::opt(karo_os::session::PROC_ENV).unwrap_or_else(|| "/proc".to_owned());
-    let session = session_proc::session(Path::new(&proc), std::process::id());
+    let named = karo_text::env::opt(karo_os::session::PROC_ENV);
+    let proc = named.as_deref().unwrap_or("/proc");
+    let session = session_proc::session(Path::new(proc), std::process::id());
     let said = guard::watch(&guard::Guard {
         common: &common,
         bounds,
         now: &karo_os::iso::now,
         sleep: &|s| std::thread::sleep(Duration::from_secs_f64(s.max(0.0))),
         active: &|| written(field(&input, "transcript_path")),
-        live: &|| session.is_none_or(|pid| Path::new(&proc).join(pid.to_string()).is_dir()),
+        live: &|| session.is_none_or(|pid| Path::new(proc).join(pid.to_string()).is_dir()),
     });
     said.map_or_else(
         || answer(None, ""),

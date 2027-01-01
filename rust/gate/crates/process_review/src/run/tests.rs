@@ -12,6 +12,8 @@ use super::{begin, cli, rows, said, take, Place};
 
 mod changes;
 mod judged;
+mod sifted;
+mod start;
 mod words;
 
 const NOW: &str = "2026-12-31T12:00:00Z";
@@ -55,7 +57,7 @@ impl World {
 
     // The settings, with `more` over them.
     fn set(&self, more: &Value) {
-        let mut set = json!({"on": true, "least-hours": 12, "days": 14, "tokens": 1000, "shares": {"process-review": 300}, "tokens-a-point": 100, "findings": 8, "tasks": 3, "judged": 2, "look-after-hours": 48, "look-tail-after-hours": 96, "steps": "steps", "sizes": "lists/sizes.md", "estimates": ".settings/estimates.json", "reports": [
+        let mut set = json!({"on": true, "least-hours": 12, "days": 14, "tokens": 1000, "shares": {"process-review": 300}, "steps-an-asking": 2, "tokens-a-point": 100, "findings": 8, "tasks": 3, "judged": 2, "look-after-hours": 48, "look-tail-after-hours": 96, "varies-too-much": 0.5, "settled-after-hours": 408, "steps": "steps", "sizes": "lists/sizes.md", "estimates": ".settings/estimates.json", "reports": [
             {"name": "tasks", "holds": "", "checklist": "lists/tasks.md", "commands": ["tasks {since}", "tasks TEXT={TEXT}"], "nothing": ""},
             {"name": "moves", "holds": "move:", "checklist": "lists/tasks.md", "commands": ["moves"], "nothing": "no moves"}]});
         for (k, v) in more.as_object().into_iter().flatten() {
@@ -235,6 +237,34 @@ fn a_run_goes_through_its_agents_and_files_three_at_most() {
     assert_eq!(w.last()["filed"][0]["title"], "A");
 }
 
+// Catches every new step asked of in one go, where an agent ended at its share loses them all; the steps with the most time not asked of first; and a
+// size asked for before the last sentence, or for a step that got none.
+// Asserts PROCESS_REVIEWED_DAILY.expected_time_blind.
+#[test]
+fn sentences_are_asked_for_a_few_steps_at_a_time_and_a_lost_asking_loses_only_its_own() {
+    let w = World::new("review-few");
+    let new = ["z", "c", "y", "b", "x"].map(|s| format!("UNESTIMATED {s}\n"));
+    w.prints("steps", &new.concat());
+    w.begin(NOW);
+    let ask = w.last()["ask"].clone();
+    assert_eq!(
+        (&ask["agent"], &ask["of"]),
+        (&json!("step-sentence"), &json!(["z", "c"]))
+    );
+    // ended at its share: it said nothing, and it is not asked again in this run
+    w.answer("", 1, false);
+    assert_eq!(w.last()["ask"]["of"], json!(["y", "b"]));
+    // the one sent back goes with the next step
+    w.answer("`y` | every page is known\n`b` | known in 3 s", 1, false);
+    assert_eq!(w.last()["ask"]["of"], json!(["b", "x"]));
+    w.answer("`b` | a page is known\n`x` | a link is known", 1, false);
+    let ask = w.last()["ask"].clone();
+    assert_eq!(
+        (&ask["agent"], &ask["of"]),
+        (&json!("step-estimate"), &json!(["y", "b", "x"]))
+    );
+}
+
 // Catches an Opus reader started for nothing, and a finding filed past the week's cap or gone from the page.
 // Asserts PROCESS_REVIEWED_DAILY.checklist_read_cheaply.
 #[test]
@@ -349,7 +379,7 @@ fn the_commands_say_how_it_stands() {
     w.begin("2026-01-01T00:00:00Z");
     assert!(ask(&["report"])
         .stdout
-        .ends_with("RUNS 1\nUNCLOSED 1\nMOST-TOKENS 0.00\n"));
+        .ends_with("RUNS 1\nUNCLOSED 1\nMOST-TOKENS 0.00\nUNTOLD 0\n"));
     let log = w.dir.path().join("none").display().to_string();
     assert_eq!(
         ask(&["answered", "2026-01-01T00:00:00Z", "0", &log, "7", "0"]).code,

@@ -37,3 +37,17 @@ Where you cannot tell what a step is for, write `UNKNOWN: <what you looked at>` 
 A program reads it. One line a step, in the page's order, every step of the page and nothing else:
 
 `<step>` | <the sentence>
+
+# A guard suite's cases
+
+Where your prompt names guard suites instead, `make expected-suites` started you, and the reply is another (535 T21). Read each suite's file whole, and any file of cases that it alone sources. Then
+write its cases in groups that test the same kind of thing, most suites in two to eight:
+
+`<suite>` | <how many cases> | <what they test>
+
+- **A case** is one thing asked and checked: each row of a table, each call of a helper that checks one answer. Count them; where a loop makes them, count what it makes.
+- **What they test** is one sentence: which question is put to what, and what has to come out. Where the thing tested lies in a repository, a file or a running process, say so, and whether a case changes it.
+- **Leave out** how the suite does it, every program it starts, and its fixtures, unless the start of that program, or the wait for something, is itself what is tested. Then say that.
+- Rules 3 and 4 above hold: no word of how, and no time, also none that the suite's comments tell or that a case hands in: "a record past its age", not "three hours old".
+
+One line a group, the suites in the prompt's order, and nothing else.

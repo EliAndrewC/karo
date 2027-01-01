@@ -849,10 +849,17 @@ fn a_message_with_two_faults_is_refused_once_for_both() {
     assert!(held, "{got:?}");
     assert!(refused(&got, how::HOW), "{got:?}");
     assert!(stop(&d).is_empty(), "once");
-    let e = Event {
-        name: "SessionStart".to_owned(),
-        input: json!({"source": "compact"}),
+    // after a summary the list and the mode of work, at another start the mode alone, and to a sub-agent neither
+    let start = |input| {
+        let e = Event {
+            name: "SessionStart".to_owned(),
+            input,
+        };
+        judge(&e, &Session::from_input(&e.input), &d)
     };
-    let said = judge(&e, &Session::from_input(&e.input), &d);
-    assert_eq!(said, [Answer::Print(how::HOW.to_owned())]);
+    let mode = Answer::Print(karo_lane::pool_hold::mode::said(&common));
+    let list = Answer::Print(how::HOW.to_owned());
+    assert_eq!(start(json!({"source": "compact"})), [list, mode.clone()]);
+    assert_eq!(start(json!({"source": "startup"})), [mode]);
+    assert!(start(json!({"source": "compact", "agent_id": "a1"})).is_empty());
 }

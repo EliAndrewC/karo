@@ -321,3 +321,40 @@ fn a_shell_write_of_a_recipe_comment_that_would_run_is_refused() {
         assert!(refused(&left[1..], "GUARD FILES were changed"), "{cmd}");
     }
 }
+
+// Catches the look going on in a builder's tree, where the hand-in asks the reason of every guard file; left out for the other tree of the
+// same command; or taken with it the look for a recipe comment that would run, which the hand-in does not ask.
+#[test]
+fn a_builders_tree_is_looked_at_for_recipe_comments_alone() {
+    karo_project::testkit::shop();
+    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
+    // Asserts RECIPE_COMMENT_NEVER_RUNS.shell_write_read.
+    let d = committed("after-builder");
+    for name in ["b6", "light2"] {
+        let tree = d.join(".worktrees").join(name);
+        for folder in [".git", ".settings", "scripts/make", "rust/guard/src"] {
+            std::fs::create_dir_all(tree.join(folder)).unwrap();
+        }
+        write(
+            &tree,
+            "scripts/make/b.mk",
+            "b:\n\t: \"see `make a`\"\n",
+            -60,
+        );
+        let run = format!("cd {} && python3 /tmp/e.py", tree.to_string_lossy());
+        let got = during(&d, &run, || {
+            for f in ["rust/guard/src/lib.rs", SWITCHES, "Makefile"] {
+                write(&tree, f, "new\n", 10);
+            }
+            write(&d, SOURCE, name, 10);
+        });
+        assert!(refused(&got, &p(&d, SOURCE)), "{name}");
+        assert!(!refused(&got, &p(&tree, "")), "{name}");
+        write(&d, SOURCE, "old\n", 0);
+        let left = during(&d, &run, || {
+            write(&tree, "scripts/make/a.mk", "a:\n\t: \"see `make b`\"\n", 20);
+        });
+        assert!(refused(&left, &p(&tree, "scripts/make/a.mk")), "{name}");
+        assert!(!refused(&left, "b.mk"), "{name}");
+    }
+}

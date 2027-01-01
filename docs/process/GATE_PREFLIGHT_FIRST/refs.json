@@ -74,6 +74,10 @@
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs",
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -83,6 +87,10 @@
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings/kin.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
@@ -132,6 +140,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
+    },
+    {
+      "file": "rust/guard/shared/base/src/untracked.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
       "file": "rust/guard/shared/os/src/tool.rs",
@@ -231,11 +243,14 @@
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/cite.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/settings/kin.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/settings/kin/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/delta_reads.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/refresh.rs",
     "rust/gate/crates/rustc/src/rustc/given_back.rs",
     "rust/gate/crates/rustc/src/rustc/kept/reached.rs",
@@ -253,6 +268,8 @@
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
+    "rust/guard/shared/base/src/untracked.rs",
+    "rust/guard/shared/base/src/untracked/tests.rs",
     "rust/guard/shared/os/src/tool.rs",
     "scripts/gates/builder-green.sh",
     "scripts/make/builder-checks.mk",
@@ -340,6 +357,14 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S2414"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2608"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2897"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -675,7 +700,19 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S2608"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S3024"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/2026-12-31/s2608-process-idents-cpu/results.md",
+      "name": "S2608"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/2026-12-31/s2608-process-idents-cpu/results.md",
+      "name": "S3464"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
@@ -696,6 +733,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "scripts/gates/builder-green.sh"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "scripts/gates/last-run.sh"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
@@ -836,6 +877,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "S2956"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "S3024"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
@@ -1076,6 +1121,10 @@
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -1092,7 +1141,15 @@
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/delta_reads.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs",
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
@@ -1170,6 +1227,14 @@
     {
       "file": "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
       "rule": "GATE_PREFLIGHT_FIRST.write_held_while_gated"
+    },
+    {
+      "file": "rust/guard/shared/base/src/untracked.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/guard/shared/base/src/untracked/tests.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
       "file": "rust/guard/shared/os/src/tool.rs",

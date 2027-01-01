@@ -133,7 +133,7 @@ impl World {
     }
 
     // The correctness tier's `moved` line (`karo_gate_lane_tier::snapshot`'s step 4): `develop` moved to `to` after a green run of `ran`, `prefix`
-    // where the move was a bisection's prefix (`e2e/placed.rs`).
+    // where the move was a bisection's prefix (`batches.rs`).
     pub(super) fn tier_moved(&self, ran: &str, to: &str, prefix: bool) {
         let mut v = json!({"tier": karo_gate_lane_base::tier::TIER, "id": "check-1", "snapshot": ran, "from": "x"});
         if prefix {

@@ -1,0 +1,4 @@
+# 2026-12-31, 9:30 PM ET: the agent process-review tried on the checklist start-load (S3442), from the tree's root, by its own agent file.
+# start.txt is the real text of `make start-load`, asked with the tree's own build; page.md names it and says that 58 numbered lines stand in it.
+KARO_GATE_OWN_BUILD=1 scripts/gates/karo-gate.sh measure process-review start-load "" > start.txt
+claude -p "The checklist is `start-load`. The page is <page.md>. The report's text is <start.txt>. Answer as your instructions say." --agent process-review --model sonnet --effort low --output-format json --permission-mode bypassPermissions --settings '{"disableAllHooks": true}'

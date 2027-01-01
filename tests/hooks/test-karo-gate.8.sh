@@ -38,11 +38,11 @@ gate() { "$C/scripts/gates/karo-gate.sh" "$@" 2>/dev/null; }
 said() { local out; : > "$CALLS"; out=$(gate "$@"); echo "$out, $(wc -l < "$CALLS" | tr -d ' ') built"; }
 # edit <file>: written now, past the last build's start whatever the clock's grain
 edit() { sleep 0.03; echo b >> "$C/rust/$1"; sleep 0.03; }
-# built: the tree as committed, both binaries built from it
-built() { git -C "$C" checkout -q -- .; git -C "$C" clean -qfd; rm -rf "$TMP/target"; sleep 0.03; gate x > /dev/null; gate rust x > /dev/null; }
+# built: the tree as committed, the gate built from it. karo-rust is built where a case asks it, not before each of the 32 (535 T10)
+built() { git -C "$C" checkout -q -- .; git -C "$C" clean -qfd; rm -rf "$TMP/target"; sleep 0.03; gate x > /dev/null; }
 
 # 1. a file no binary was built from: the binary there is, no build
-built
+built; gate rust x > /dev/null
 is "nothing moved: no build" "ran x, 0 built" "$(said x)"
 for f in gate/src/tests.rs gate/CLAUDE.md guard/src/lib.rs gate/src/new_tests.rs; do
   edit "$f"

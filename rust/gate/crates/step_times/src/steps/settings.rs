@@ -71,8 +71,8 @@ pub struct Slower {
     pub loses: f64,
 }
 
-// Raised by `runs` runs of `times` the median in the last `days` days, however little they lose; ended when those days hold none, though they hold runs
-// enough to be judged by.
+// Raised by `runs` runs in the last `days` days that took `times` the median and more than the step was estimated to take, however little they lose;
+// ended when those days hold none, though they hold runs enough to be judged by.
 #[derive(Debug, Deserialize)]
 pub struct Tail {
     pub times: f64,
@@ -99,9 +99,12 @@ pub struct Unestimated {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Events {
-    // The lines that are no step: `<source> <step>`, a `*` standing for any words.
+    // The lines that are no step, `<source> <step>`, and the calls, `call make:<command>`; a `*` stands for any words.
     pub leave_out: Vec<String>,
     pub each: Each,
+    pub apart: Apart,
+    // The step whose line is of a whole command, written by each program that the command starts.
+    pub whole: String,
     // The commands that one run of is followed over many calls: their time is from the first line of a run to its last.
     pub followed: Vec<String>,
     // The step before a followed run's first line and the one after its last, which name no run.
@@ -122,11 +125,26 @@ pub struct Each {
     pub unless: String,
 }
 
+// The steps, by the forms of [`Events::leave_out`], whose lines are of different work each, told apart by what `field` says: `<command>:<field's words>`.
+#[derive(Debug, Deserialize)]
+pub struct Apart {
+    pub steps: Vec<String>,
+    pub field: String,
+}
+
 // The events whose every run keeps its whole time, and those whose every guard keeps its own; of any other the guards count their times.
 #[derive(Debug, Deserialize)]
 pub struct Hooks {
     pub whole: Vec<String>,
     pub guards: Vec<String>,
+}
+
+impl Events {
+    // Whether `of`, in the form of [`Events::leave_out`], is no step.
+    #[must_use]
+    pub fn leaves_out(&self, of: &str) -> bool {
+        self.leave_out.iter().any(|f| fits(f, of))
+    }
 }
 
 impl Settings {
@@ -135,7 +153,36 @@ impl Settings {
     pub fn read(tree: &Path) -> Result<Self, String> {
         let at = karo_text::settings_dir::at(tree, FILE);
         let text = std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))?;
-        serde_json::from_str(&text).map_err(|e| format!("{FILE}: {e}"))
+        Self::of(&text)
+    }
+
+    fn of(text: &str) -> Result<Self, String> {
+        serde_json::from_str(text).map_err(|e| format!("{FILE}: {e}"))
+    }
+
+    // The tree's settings; where this program cannot read them, those on `branch`, and the words that say so. The lane's runner has the build of that
+    // branch and stands in a tree ahead of it, so a field that a change took out is missing there until the change is on `branch` too.
+    // PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks
+    //
+    // # Errors
+    // Neither could be read: why the tree's could not.
+    pub fn read_or_of(
+        tree: &Path,
+        branch: &str,
+        git: &dyn Fn(&[&str]) -> Result<String, String>,
+    ) -> Result<(Self, Option<String>), String> {
+        let why = match Self::read(tree) {
+            Ok(set) => return Ok((set, None)),
+            Err(why) => why,
+        };
+        let theirs = git(&["show", &format!("{branch}:{FILE}")]).and_then(|t| Self::of(&t));
+        match theirs {
+            Ok(set) => Ok((
+                set,
+                Some(format!("{why}: the settings on {branch} were read instead")),
+            )),
+            Err(_) => Err(why),
+        }
     }
 }
 
@@ -156,6 +203,19 @@ pub fn fits(form: &str, name: &str) -> bool {
 pub struct Estimate {
     pub size: usize,
     pub per: String,
+}
+
+// The estimate that `step` is held to: what a guard was estimated to take holds for each event it is told by.
+#[must_use]
+pub fn estimate_of<'a>(
+    estimates: &'a BTreeMap<String, Estimate>,
+    step: &str,
+) -> Option<&'a Estimate> {
+    let guard = || {
+        let (guard, _) = step.strip_prefix("hook:")?.rsplit_once(':')?;
+        estimates.get(&format!("hook:{guard}"))
+    };
+    estimates.get(step).or_else(guard)
 }
 
 // The estimates by step, and the words on what of the file does not hold. A file that is not there yet holds none.

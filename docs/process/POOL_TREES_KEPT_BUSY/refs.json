@@ -110,6 +110,14 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.two_projects_one_scheduler`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/picked.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/places.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/resume.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     },
@@ -242,6 +250,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.out_of_work_checked`"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/mode.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.mode_of_work_said`"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/pool_hold/on.rs",
       "citation": "// PROCESS: POOL_TREES_KEPT_BUSY.decision_clears"
     },
@@ -276,6 +288,10 @@
     {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/mode.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.mode_of_work_said`"
     },
     {
       "file": "rust/guard/shared/lane/src/clone_refused.rs",
@@ -320,6 +336,10 @@
     {
       "file": "rust/guard/shared/lane/src/pool_hold/log.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/mode.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.mode_of_work_said`"
     },
     {
       "file": "rust/guard/shared/lane/src/pool_hold/run.rs",
@@ -475,6 +495,10 @@
     },
     {
       "file": "scripts/make/queue.mk",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.mode_of_work_said`"
+    },
+    {
+      "file": "scripts/make/queue.mk",
       "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.next_named`"
     },
     {
@@ -527,6 +551,7 @@
     "Makefile",
     "docs/instructions/builder-brief.md",
     "docs/instructions/builder/common.md",
+    "docs/instructions/gm-standing.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
@@ -659,6 +684,9 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/one_path/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/other.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/other/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/picked.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/places.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/places/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/refused/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/resume.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
@@ -752,6 +780,8 @@
     "rust/gate/crates/task_brief/src/pool_hold/ended/tests.rs",
     "rust/gate/crates/task_brief/src/pool_hold/goals.rs",
     "rust/gate/crates/task_brief/src/pool_hold/goals/tests.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/mode.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/mode/tests.rs",
     "rust/gate/crates/task_brief/src/pool_hold/on.rs",
     "rust/gate/crates/task_brief/src/pool_hold/on/tests.rs",
     "rust/gate/crates/task_brief/src/pool_hold/on/tests/status_out_of_git.rs",
@@ -775,6 +805,7 @@
     "rust/guard/builders/src/guards/pool_idle_hooks/tests/unwoken.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks/tests/watched.rs",
     "rust/guard/guide/03-guards.md",
+    "rust/guard/questions/src/guards/escalation_hooks/mode.rs",
     "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
     "rust/guard/shared/base/src/soft_cap/tests.rs",
     "rust/guard/shared/lane/src/clone_refused.rs",
@@ -793,6 +824,8 @@
     "rust/guard/shared/lane/src/pool_hold/lock.rs",
     "rust/guard/shared/lane/src/pool_hold/lock/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/log.rs",
+    "rust/guard/shared/lane/src/pool_hold/mode.rs",
+    "rust/guard/shared/lane/src/pool_hold/mode/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/on/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/run.rs",
     "rust/guard/shared/lane/src/pool_hold/run/tests.rs",
@@ -869,8 +902,20 @@
       "name": "S3377"
     },
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+      "name": "S3403"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "docs/instructions/gm-standing.md"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S958"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1550"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -942,6 +987,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3403"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3408"
     },
     {
@@ -951,6 +1000,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3417"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3441"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -983,6 +1036,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "538 T10"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "538 T20"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/01.md",
@@ -2458,11 +2515,19 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S3403"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S3411"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S3417"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S3441"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -2483,6 +2548,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "532 T32"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "538 T20"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-11-27/tree-idle/results-2026-12-01.md",
@@ -2797,6 +2866,18 @@
       "name": "S3310"
     },
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/f538-t20-start-beside/results.md",
+      "name": "538 T20"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/f538-t20-start-beside/results.md",
+      "name": "900 T01"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/f538-t20-start-beside/results.md",
+      "name": "900 T02"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3220-bugs-filed/joined.py",
       "name": "specs/open"
     },
@@ -2905,6 +2986,18 @@
       "name": "S3403"
     },
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3403-ranked-in/results.md",
+      "name": "S3377"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3403-ranked-in/results.md",
+      "name": "S3403"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3403-ranked-in/results.md",
+      "name": "S3439"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3417-holds-ended/holds.py",
       "name": "S3417"
     },
@@ -2923,6 +3016,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3417-holds-ended/results.md",
       "name": "538 T10"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s3441-mode-told/results.md",
+      "name": "S3441"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-31/s958-held-apart/apart.py",
@@ -3238,6 +3335,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S2725"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "S2737"
     },
     {
@@ -3346,6 +3447,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S3194"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "S3220"
     },
     {
@@ -3371,6 +3476,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "S3377"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S3403"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
@@ -3863,6 +3972,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
     },
     {
+      "file": "docs/instructions/gm-standing.md",
+      "rule": "POOL_TREES_KEPT_BUSY.mode_of_work_said"
+    },
+    {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
       "rule": "POOL_TREES_KEPT_BUSY.designated_only"
     },
@@ -4147,6 +4260,18 @@
       "rule": "POOL_TREES_KEPT_BUSY.two_projects_one_scheduler"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/picked.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/places.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/places/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/refused/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
@@ -4189,6 +4314,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs",
       "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.mode_of_work_said"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap/tests.rs",
@@ -4659,6 +4788,14 @@
       "rule": "POOL_TREES_KEPT_BUSY.out_of_work_checked"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/mode.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.mode_of_work_said"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/mode/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.mode_of_work_said"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/pool_hold/on.rs",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     },
@@ -4763,6 +4900,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/mode.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.mode_of_work_said"
+    },
+    {
       "file": "rust/guard/shared/base/src/soft_cap/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
     },
@@ -4833,6 +4974,14 @@
     {
       "file": "rust/guard/shared/lane/src/pool_hold/log.rs",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/mode.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.mode_of_work_said"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/mode/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.mode_of_work_said"
     },
     {
       "file": "rust/guard/shared/lane/src/pool_hold/on/tests.rs",
@@ -5157,6 +5306,10 @@
     {
       "file": "scripts/make/queue.mk",
       "rule": "POOL_TREES_KEPT_BUSY.designated_only"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "rule": "POOL_TREES_KEPT_BUSY.mode_of_work_said"
     },
     {
       "file": "scripts/make/queue.mk",

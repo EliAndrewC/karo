@@ -15,10 +15,10 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use karo_records::features::gm_box_open;
 use karo_records::features::lookup::{self, is_home_dir, At, Kind};
 use karo_records::features::task_file::{self, TaskFile};
 use karo_records::features::tasks::{id_key, line_id};
-use karo_records::features::{gm_box_open, TASK_CAP, TASK_FILL};
 
 use super::task_move::{held, number, run, Settings};
 use crate::tick::leaving::{Leaving, Lookups};
@@ -110,16 +110,13 @@ pub fn let_go(
     let lock = |at: &Path| super::lock(&root, at, env).map_err(|refused| refused.stderr);
     let _held = (lock(&d)?, lock(&to)?);
     let settings = Settings {
-        fill: TASK_FILL,
-        cap: TASK_CAP,
         date: utc_text(now_secs())[..10].to_owned(),
         common: None,
         open_repairs: Vec::new(),
         stay,
         one: false,
-        claim: &|_| Err("the standalone tasks have no successor".to_owned()),
     };
-    run(&root, &d, &[to], &settings).map(Some)
+    run(&root, &d, &to, &settings).map(Some)
 }
 
 // What `make tick` hands its tick: the lookups of `tree`'s features, asked for and let go.

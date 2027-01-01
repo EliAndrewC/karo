@@ -13,8 +13,9 @@ use serde_json::{json, Value};
 
 use super::super::tests::{moves_named, run_list, BY};
 use super::super::{CGROUP, DISPATCHED, REFUSED};
-use super::{dispatch_all, holds, Under};
+use super::{dispatch_all, fill, holds, Under};
 use crate::dispatch::PROGRAM;
+use crate::{log, moves};
 
 const NOW: (&str, f64) = ("2026-12-25T05:00:00Z", 60.0);
 const REFUSES: &str = "echo 'builder-brief: refused - its opening check'; exit 2";
@@ -118,7 +119,8 @@ fn tasks(made: &[Value]) -> Vec<&str> {
     made.iter().filter_map(|l| l["task"].as_str()).collect()
 }
 
-// Catches starts made one after another, a slow brief holding the ones behind it, and a pick walked before the last one's tree is taken.
+// Catches starts made one after another, a slow brief holding the ones behind it, and a pick walked before the last one's tree is taken, and
+// a pick not told which of the names held back are starts under way, each with a place of its own (538 T20).
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn two_briefs_are_under_way_at_once_the_second_picked_once_the_first_holds_its_tree() {
@@ -128,16 +130,24 @@ fn two_briefs_are_under_way_at_once_the_second_picked_once_the_first_holds_its_t
         format!("{}{}{}", p.makes("second-begun"), p.takes(2), p.block(2)),
     ];
     let seen = Mutex::new(Vec::new());
-    let pick = |back: &[String]| {
-        seen.lock().unwrap().push((back.to_vec(), p.holder_of(1)));
+    // T5 refused a moment ago: held back, and no start under way
+    let heads = super::super::heads(&p.common);
+    let run = "2026-12-25T04:00:00Z";
+    let refused = json!({"move": REFUSED, "task": "477 T5", "run": run, "heads": heads});
+    log::append(&p.common, NOW.0, moves::MOVE, &refused).unwrap();
+    let pick = |back: &[String], under: &[String]| {
+        seen.lock()
+            .unwrap()
+            .push((back.to_vec(), under.to_vec(), p.holder_of(1)));
         p.pick(&briefs, back)
     };
-    let made = dispatch_all(&p.common, &Pool::env, NOW, &pick, 2);
+    let made = fill(&p.common, &Pool::env, NOW, &pick, (2, None)).made;
     assert_eq!(made.len(), 2, "{made:?}");
     assert!(made.iter().all(|l| l["move"] == DISPATCHED));
     let seen = seen.into_inner().unwrap();
-    assert_eq!(seen[0], (Vec::new(), "free".to_owned()));
-    assert_eq!(seen[1], (vec!["477 T1".to_owned()], "477 T1".to_owned()));
+    let (t1, t5) = ("477 T1".to_owned(), "477 T5".to_owned());
+    assert_eq!(seen[0], (vec![t5.clone()], Vec::new(), "free".to_owned()));
+    assert_eq!(seen[1], (vec![t5, t1.clone()], vec![t1.clone()], t1));
     assert_eq!(moves_named(&p.common, DISPATCHED).len(), 2);
 }
 

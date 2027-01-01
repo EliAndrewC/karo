@@ -76,7 +76,8 @@ last() { tail -n 1 "$TOOLS/store/asks.log" | cut -f 5,8; }
 
 echo "1. with no build named as running there is nothing to build on; with one, a call waits for the program and a hook's never does"
 till "$P" x; is "none named: refused" 1 "$?"; has "...saying what names one" "make running-build TO=newest" "$(cat "$TMP/err")"
-running "$S1"
+# (no `settle`: the project has no place yet, so its lock never came free and the wait ran its whole 20 s, 535 T10)
+"$LIB/tool-running.sh" "$S1" > "$TMP/run" 2>&1
 KARO_GATE_HOOK=1 till "$P" x; is "a hook's query is skipped, as any tool's not built" 75 "$?"
 sleep 0.3; settle; is "...and starts its build" 1 "$(built)"
 is "...which the next one runs, for the tree it was asked of" "till1 on tools1 for b1: x" "$(KARO_GATE_HOOK=1 till "$P/.worktrees/b1" x)"

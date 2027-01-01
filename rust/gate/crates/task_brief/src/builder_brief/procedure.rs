@@ -281,7 +281,7 @@ fn close_out_args(o: &Of, lines: &[(&String, String)]) -> Result<String, String>
         let read = close_out::keys(o.clone, &feature).join(", ");
         return Err(format!("make procedure-take would refuse its tree: looking for the open close-out task of {feature} {task} it finds {finds}, not {} {own} (features read, by the `**Successors**:` line of each spec: {read}) - mend that line, or withdraw the double", o.key));
     }
-    // named with its own feature where its conversion's was at its task cap and it stands in the successor
+    // named with its own feature where its conversion's was closed and it stands in the successor
     let other = Some(o.key).filter(|k| *k != feature);
     let own = karo_queue::builder_queue::policy::on_main::written(other, own);
     let name = format!("{feature} {task}");

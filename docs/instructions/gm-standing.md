@@ -15,7 +15,7 @@ rest is the session's account. A direction a rule holds names the rule instead. 
 - Map engine and building-plan drawing tasks are held until the GM says. S1911 waits for their word. Keep the 1,103 library pictures. When map work opens, lift S3451's hold with it: the first map task that lands shows it.
 - Nothing under `l7r-handoffs/kept/sources/` is deleted; `/diagram/.git/l7r-handoffs/kept/sources/all` is the only copy. No transcript in `~/.claude` is deleted.
 - F534's own talk comes first: "I'm not suggesting that we turn validation back on just yet, because I think we do need to talk more about the efficiency of these checks", and "we need to get things back to a sensible baseline so that we can take kind of up-to-date measurements".
-- While the restricted (designated) scheduler is on: below the soft cap the session adds follow-ups and fixes itself; above it the GM names each.
+- What the session may start and add by itself is the mode of work's: `make work-mode` says it (`POOL_TREES_KEPT_BUSY.mode_of_work_said`).
 - They do not yet trust the process reviewer to run unattended for days: "in the past, that has made things worse. And once we reach a point where it is no longer making things worse, then that will be a very good sign indeed".
 - Until S3454's proof (F532.T37 before it moved) passes, do not say that Python work is ready.
 - Never stop a `claude bg-spare` process. End the agents and sessions you started; never the GM's, Host's or another project's.

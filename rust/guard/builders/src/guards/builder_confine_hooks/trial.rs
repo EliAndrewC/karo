@@ -382,8 +382,9 @@ pub(crate) fn minutes(
 }
 
 // The load of the last minute and the cores it is held against.
-fn load() -> (String, usize) {
-    let file = karo_text::env::opt("KARO_LOADAVG").unwrap_or_else(|| "/proc/loadavg".to_owned());
+pub(super) fn load() -> (String, usize) {
+    let named = karo_text::env::opt("KARO_LOADAVG");
+    let file = named.as_deref().unwrap_or("/proc/loadavg");
     let text = std::fs::read_to_string(file).unwrap_or_default();
     let load = text.split(' ').next().unwrap_or_default().to_owned();
     let cores = std::thread::available_parallelism().map_or(0, usize::from);

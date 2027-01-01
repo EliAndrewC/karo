@@ -7,3 +7,12 @@
 # 1.3 MB, measured 2026-11-25). A here-string has no writer process to kill. A command's text is captured first: `o=$(cmd) && seen o -q X`
 # keeps what pipefail asked of the writer, its success. `karo-gate check pipe-race`, run by every `make hooks-test`, refuses the pipe form.
 seen() { local __seen_var=$1; shift; grep "$@" <<< "${!__seen_var}"; }
+
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# guard_named: from here on the suite's guard is asked as the program the launcher would run, the launcher asked for its name once (535 T10;
+# `start` in guard-shim.sh). A suite calls it after its first cases, which so stay real starts of the launcher, and show the guard is wired in.
+# Where the launcher names none, every call goes on through it.
+guard_named() {
+  KARO_SHIM_PROGRAM=$(KARO_GUARD_PRINT_FRESH=1 "$HOOK" PreToolUse 2>/dev/null </dev/null)
+  if [ -x "$KARO_SHIM_PROGRAM" ]; then export KARO_SHIM_PROGRAM; else unset KARO_SHIM_PROGRAM; fi
+}

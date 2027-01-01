@@ -1,4 +1,4 @@
-// Every form a session writes a guard file with from the shell, each over every held guard file.
+// Every form a session writes a guard file with from the shell, and every held guard file.
 
 use super::v;
 
@@ -112,7 +112,26 @@ const WRITE_FORMS: &[&str] = &[
     "python3 - <<'EOF'\nimport pathlib\ndef patch(path):\n    p = pathlib.Path(path); p.write_text(p.read_text())\npatch('{F}')\nEOF",
 ];
 
-// A guard file written from the shell is refused in every form a session uses, and every miss is listed at once.
+// One form of each way the guard reads a write: a redirect, a `cd` and the bare name, a tool's operand, a command the walk cannot place, a
+// Python program, and a shell's body. They are asked of every held file.
+const WAYS: &[&str] = &[
+    "cat > {F} <<'EOF'\nx\nEOF",
+    "cd {D} && cat > {B} <<'EOF'\nx\nEOF",
+    "cat > /karo/.clones/s/{F} <<'EOF'\nx\nEOF",
+    "sed -i 's/a/b/' {F}",
+    "find . -name x -exec sed -i s/a/b/ {F} \\;",
+    "python3 - <<'EOF'\nfrom pathlib import Path\n(Path('{D}') / '{B}').write_text('y')\nEOF",
+    "bash -c 'sed -i s/a/b/ {F}'",
+];
+
+// The held files that every form is asked of: one named by its last part, and a guard's source, which is named by its directory.
+const ASKED_ALL: &[&str] = &[
+    ".settings/project/guards.toml",
+    "rust/guard/src/guards/make_only_hooks.rs",
+];
+
+// A guard file written from the shell is refused in every form a session uses, and every miss is listed at once. Every form is asked of two
+// files and every file by the ways above, not each form of each file, which was 798 verdicts and 4 s (538 T19).
 #[test]
 fn every_shell_write_of_a_guard_file_is_refused() {
     karo_project::testkit::shop();
@@ -120,7 +139,9 @@ fn every_shell_write_of_a_guard_file_is_refused() {
     let verdicts: Vec<(String, String)> = HELD
         .iter()
         .flat_map(|(file, dir, base)| {
-            WRITE_FORMS.iter().map(move |f| {
+            let all = ASKED_ALL.contains(file);
+            let forms = if all { WRITE_FORMS } else { WAYS };
+            forms.iter().map(move |f| {
                 f.replace("{F}", file)
                     .replace("{D}", dir)
                     .replace("{B}", base)
@@ -128,6 +149,7 @@ fn every_shell_write_of_a_guard_file_is_refused() {
         })
         .map(|cmd| (v(&cmd), cmd))
         .collect();
+    assert!(verdicts.len() > ASKED_ALL.len() * WRITE_FORMS.len());
     let missed: Vec<&(String, String)> = verdicts
         .iter()
         .filter(|(got, _)| got != "guard-write")

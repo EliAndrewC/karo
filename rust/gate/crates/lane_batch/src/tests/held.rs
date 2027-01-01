@@ -1,7 +1,7 @@
-// The ground of the step's world (`lane_snapshot/src/run/tests/world.rs`) in this crate: the git in memory, with no `git` started. What
-// the recipes of the tests' Makefiles do, which a real `make` would do with a `git` of its own, is done here in Rust, by the same
-// files of the common directory. One `make` is started all the same: the gate of `stream.rs` that is read while it runs, whose recipe
-// asks git nothing.
+// The ground in memory of the step's world (`lane_snapshot/src/run/tests/world.rs`), for every test of it in this crate and, in the step's own,
+// for `batches.rs`: the git in memory, with no `git` started. What the recipes of the tests' Makefiles do, which a real `make` would do with a
+// `git` of its own, is done here in Rust, by the same files of the common directory. One `make` is started all the same: the gate of
+// `stream.rs` that is read while it runs, whose recipe asks git nothing.
 // PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started, TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few
 
 use std::any::Any;
@@ -20,6 +20,9 @@ use karo_gate_task_tree::told;
 use karo_os::os_lock::{asked, LOCK_EX, LOCK_NB};
 use karo_os::spawn::answering;
 use karo_os::tempdir::TempDir;
+
+// The tracked file whose text the stand-in landing's refusal is, while the tree holds it (`RED_LINES` of `world.rs`).
+pub(super) const PART: &str = "specs/open/features/461-x/archive/refuse.md";
 
 // The world's directory, and the git it is answered by, which its drop puts back.
 pub(super) fn ground(tag: &str) -> (TempDir, Box<dyn Any>) {
@@ -176,7 +179,7 @@ impl<'a> Make<'a> {
         Ok(())
     }
 
-    // `make done`: refused once by the gate lock (`BUSY` of `placed.rs`), else its reds.
+    // `make done`: refused once by the gate lock where the common directory holds `busy`, its text printed and the file removed; else its reds.
     fn done(&mut self) -> Ran {
         let busy = self.common.join("busy");
         if let Ok(said) = read_to_string(&busy) {
@@ -187,7 +190,9 @@ impl<'a> Make<'a> {
         self.gated("done")
     }
 
-    // `BAD` and `OWN` of `placed.rs`: a path the tree is red for, and the coverage of the fix-up's own file.
+    // The reds of `batches.rs`. While the common directory's `bad` names a path the tree holds: a failing test in a file no change holds, so
+    // placed on no change and bisected. While it holds `own`: `g.txt` red in its coverage until `mend.txt` stands beside it, then
+    // `mend.txt`, the one file the fix-up adds.
     fn bad(&mut self) -> Ran {
         let paths = read_to_string(self.common.join("bad")).unwrap_or_default();
         if let Some(p) = paths.split_whitespace().find(|p| self.holds(p)) {
@@ -222,7 +227,7 @@ impl<'a> Make<'a> {
 
     // The refusal the tree itself holds, its text printed.
     fn refused(&mut self) -> Ran {
-        let refusal = read_to_string(self.tree.join(super::unowned::PART));
+        let refusal = read_to_string(self.tree.join(PART));
         self.failing(refusal.is_ok(), &refusal.unwrap_or_default())
     }
 

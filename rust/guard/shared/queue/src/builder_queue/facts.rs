@@ -109,6 +109,13 @@ impl Reads {
         texts.into_inner()
     }
 
+    // The texts an earlier ranking read, taken as read but those under `moved`, whose files changed since.
+    pub(super) fn given(&self, texts: BTreeMap<PathBuf, String>, moved: &[PathBuf]) {
+        let stands = |at: &PathBuf| !moved.iter().any(|d| at.starts_with(d));
+        let texts = texts.into_iter().filter(|(at, _)| stands(at));
+        self.texts.borrow_mut().extend(texts);
+    }
+
     // [`spec_text`] of `name` in the feature directory `dir`, read once a ranking: a later ask is answered from the first.
     pub fn spec(&self, dir: &Path, name: &str) -> String {
         let at = dir.join(name);
@@ -439,21 +446,34 @@ pub(super) fn open_staged(clone: &Path) -> Option<Rc<Boxes>> {
         if !karo_os::work_base::tiered(clone) {
             return None;
         }
-        let dirs = feature_dirs(clone);
-        let facts = super::task_index::spec_facts(&dirs);
-        let open = dirs.into_iter().zip(facts).filter(|(_, f)| !f.closed);
-        let mut dirs: Vec<PathBuf> = open.map(|(d, _)| d).collect();
+        let mut dirs = feature_dirs(clone);
         dirs.push(karo_records::features::spec_dir::dir(
             clone,
             karo_text::names::STANDALONE,
         ));
-        let texts = spec_texts(&dirs, karo_records::features::tasks::OPEN);
-        let boxes = texts.iter().map(|t| super::readings::open_boxes(t));
-        let names = dirs
-            .iter()
-            .map(|d| karo_records::features::spec_dir::name(d));
-        Some(Rc::new(names.zip(boxes).collect()))
+        Some(open_staged_of(dirs))
     })
+}
+
+// [`open_staged`] answered by the directories `dirs` alone for the length of the ranking under way, which asks of no other ([`super::policy`]'s
+// kept one): every feature's boxes are the larger part of its class walks.
+pub(super) fn staged_alone(clone: &Path, dirs: &[PathBuf]) {
+    super::memo::kept("open boxes staged", clone, || {
+        karo_os::work_base::tiered(clone).then(|| open_staged_of(dirs.to_vec()))
+    });
+}
+
+// The open boxes of those of the directories `dirs` that no Status closes, by the directory's name.
+fn open_staged_of(mut dirs: Vec<PathBuf>) -> Rc<Boxes> {
+    let facts = super::task_index::spec_facts(&dirs);
+    let mut closed = facts.into_iter().map(|f| f.closed);
+    dirs.retain(|_| closed.next() != Some(true));
+    let texts = spec_texts(&dirs, karo_records::features::tasks::OPEN);
+    let boxes = texts.iter().map(|t| super::readings::open_boxes(t));
+    let names = dirs
+        .iter()
+        .map(|d| karo_records::features::spec_dir::name(d));
+    Rc::new(names.zip(boxes).collect())
 }
 
 // THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` - as [`STAGING`] holds it,

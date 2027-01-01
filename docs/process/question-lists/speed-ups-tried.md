@@ -97,3 +97,16 @@ little of that by itself; question 4 needs it.
   from what the change needs it came to about 3. On 2026-12-28 it filed a check's goal as under a second, which was the GM's own expectation
   (rows 3 and 24 of `make question-misses`). Question 12 forbade the first already, but was asked only in a task's file, after the goal was named.
   It is now asked where the goal is first set.
+
+# Cases of questions 3, 4, 6 and 12, three of them moved here to make room (2026-12-31, S3459)
+
+- Tests were blamed for being slow. Alone they took one to three seconds. The rest was mostly a build waiting up to 57 seconds for its turn.
+  Question 3 would have caught the wrong cause, with one run.
+- The full check compiled everything three times and ran the tests twice. And a limit on compilers was made by hand, when the build tool has a shared
+  one of its own. Question 4 would have caught both, if the search was made.
+- A stage of the map engine made 38 to 44% fewer calls, and took 0 to 6% less time. Much of the work had only been written out in place. Question 6
+  would have caught it, had anyone tried to name the work that was gone.
+- A limit of 5 s was set over some 90 guard suites from a sum for one invented suite, and written down as if the GM had asked for it. The GM,
+  2026-12-31: "I did not suggest a 5 second limit, I only suggested that 5 seconds was a lot more reasonable than 20 seconds.  That kind of target should
+  come from a first-principles "what is being tested" estimate on a per-test basis." Question 12 asked for a sum of one step and let it pass (row 96 of
+  `make question-misses`); it now asks for each one's own.

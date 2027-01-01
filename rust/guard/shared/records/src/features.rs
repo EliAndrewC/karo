@@ -606,17 +606,6 @@ pub fn closed_by_status(d: &Path) -> Result<bool, String> {
     Ok(closes(&status_of(&read_text(&spec)?)))
 }
 
-// The cap on a feature's tasks: `make task-add` refuses the filing that would be a feature's TASK_CAP-th, counting every id the
-// feature holds, open, done or withdrawn, so that features stay small. A feature already past it keeps its tasks and takes no
-// more. `make task-move` and the feature-approval guard read it too; it is set here alone.
-// PROCESS: FEATURE_TASK_CAP.task_cap
-pub const TASK_CAP: usize = 100;
-
-// The most tasks `make task-move` fills a successor to, its own tasks among them, counted as [`TASK_CAP`] counts: a successor
-// is filled to the lesser of this and the task before the cap. It is set here alone.
-// PROCESS: FEATURE_TASK_CAP.successor_part_filled
-pub const TASK_FILL: usize = 50;
-
 // The features the spec text `text`'s `**Successors**:` line names, in order: each run of digits on it, none without the line.
 // A closing feature's successors are recorded there by a spec amendment, and `make task-add`'s refusal names them.
 #[must_use]

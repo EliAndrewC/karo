@@ -35,6 +35,14 @@ fn numbered(i: &Value) -> String {
         "; {flag}; expected {}",
         i["should"].as_str().unwrap_or("not known")
     );
+    // its loss is that of several days' slow runs, and `longest` is of the last day alone
+    if let Some(slowest) = i["slowest"][0].as_str() {
+        let _ = write!(
+            out,
+            "; {} of {} runs were slow, one of them {slowest}",
+            i["slow"], i["slow_of"]
+        );
+    }
     if i["past"].is_number() {
         let _ = write!(out, "; the week before {} s", i["past"]);
     }
@@ -56,8 +64,50 @@ fn numbered(i: &Value) -> String {
     out + "\n"
 }
 
-// What an ended run has no answer to: each checklist that nobody read, and each finding or question that its agent said nothing of or that nobody
-// was asked of.
+// The steps of the report `r` that stand out and lose too little for anyone to be asked of them, by name alone: many of one kind may still have one cause.
+fn small(first: &Value, r: &Value) -> String {
+    let all = list(&first["items"]).filter(|i| i["report"] == r["name"] && i["id"].is_null());
+    let all: Vec<(&str, f64, &Value)> = all
+        .filter_map(|i| {
+            let loses = i["loss_s"].as_f64().unwrap_or_default();
+            Some((i["step"].as_str()?, loses, &i["figure"]))
+        })
+        .collect();
+    if all.is_empty() {
+        return String::new();
+    }
+    let named = all.iter().map(|(s, l, m)| format!("`{s}` {l:.0}, {m}"));
+    let named: Vec<String> = named.collect();
+    format!("\nNobody is asked of these {} by themselves, as each loses under {:.0} s a day, {:.0} s in all; each with what a day loses and its median: {}.\n", all.len(), r["least"].as_f64().unwrap_or_default(), all.iter().map(|(_, l, _)| l).sum::<f64>(), named.join("; "))
+}
+
+// What the cause reader of the run `of` was asked of; none where it was not started.
+fn asked(of: &[Value]) -> Option<Vec<String>> {
+    let row = of.iter().find(|r| r["took"] == super::CAUSE)?;
+    Some(words(&row["of"]))
+}
+
+// Whether a cause was given for the finding `id`.
+fn caused(of: &[Value], id: &String) -> bool {
+    of.iter()
+        .any(|r| list(&r["causes"]).any(|c| words(&c["of"]).contains(id)))
+}
+
+// The findings that the cause reader was not asked of, being past the number it takes, and named in no answer of its own accord.
+// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
+#[must_use]
+pub fn unasked(of: &[Value]) -> Vec<String> {
+    let Some(asked) = asked(of) else {
+        return Vec::new();
+    };
+    let wrong = super::wrong(of).into_iter();
+    wrong
+        .filter(|id| !asked.contains(id) && !caused(of, id))
+        .collect()
+}
+
+// What an ended run has no answer to: each checklist that nobody read, each finding or question that its agent said nothing of, and every cause
+// where the run ended before the reader of causes began. What that reader was never to be asked of is counted apart ([`unasked`]).
 #[must_use]
 pub fn unanswered(of: &[Value]) -> Vec<String> {
     let unread = list(&of[0]["reports"]).filter(|r| !of.iter().any(|t| t["of"] == r["ids"]));
@@ -69,15 +119,24 @@ pub fn unanswered(of: &[Value]) -> Vec<String> {
             .into_iter()
             .filter(|id| !r["answers"][id].is_string())
     });
-    let caused = |id: &String| {
-        of.iter()
-            .any(|r| list(&r["causes"]).any(|c| words(&c["of"]).contains(id)))
-    };
-    let wrong = super::wrong(of).into_iter().filter(|id| !caused(id));
+    let wrong = asked(of).unwrap_or_else(|| super::wrong(of));
+    let wrong = wrong.into_iter().filter(|id| !caused(of, id));
     unread
         .chain(silent)
         .chain(wrong.map(|id| format!("the cause of {id}")))
         .collect()
+}
+
+// The questions that a reader found no answer to in their report.
+// PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply
+#[must_use]
+pub fn untold(of: &[Value]) -> Vec<String> {
+    let answers = of.iter().filter_map(|r| r["answers"].as_object()).flatten();
+    let untold = answers.filter(|(_, said)| {
+        said.as_str()
+            .is_some_and(|s| s.starts_with(super::said::UNTOLD))
+    });
+    untold.map(|(id, _)| id.clone()).collect()
 }
 
 #[allow(clippy::cast_precision_loss)]
@@ -116,9 +175,14 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
             "\n## {name}\n\nIts text: {}\n\n",
             r["file"].as_str().unwrap_or_default()
         );
-        for i in list(&first["items"]).filter(|i| i["report"] == name && i["line"] != true) {
+        for l in words(&r["lacks"]) {
+            let _ = writeln!(out, "Parts of that text may be missing: {l}\n");
+        }
+        let flags = list(&first["items"]).filter(|i| i["report"] == name && i["line"] != true);
+        for i in flags.filter(|i| i["id"].is_string()) {
             out += &numbered(i);
         }
+        out += &small(first, r);
         let own = list(&first["items"]).filter(|i| i["report"] == name && i["line"] == true);
         let own = own.count();
         if own > 0 {
@@ -137,10 +201,14 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
             && l["after"].as_f64()
                 > l["should"]
                     .as_str()
-                    .and_then(|s| s.split_whitespace().next()?.parse().ok());
+                    .and_then(|s| s.split_whitespace().find_map(|w| w.parse().ok()))
+                    .or(l["after"].as_f64());
         let said = match (helped, short) {
             (true, true) => "it helped, by less than was promised",
             (true, false) => "it helped",
+            _ if l["helped"].is_null() => {
+                "not settled, as it varies too much to tell yet: it is read again at the next run"
+            }
             _ => "it did not help",
         };
         let _ = writeln!(out, "- {} for `{}`: {} s before, {} s now, {} s from day to day, promised {}; {cost:.2} points of the week; {said}", l["task"].as_str().unwrap_or_default(), l["step"].as_str().unwrap_or_default(), l["before"], l["after"], l["varies"], l["should"].as_str().unwrap_or("nothing"));
@@ -183,7 +251,23 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
         if !silent.is_empty() {
             let _ = writeln!(out, "- not answered: {}", silent.join(", "));
         }
-        for (title, field) in [("Filed", "filed"), ("Left for the next run", "left")] {
+        let unasked = unasked(of).len();
+        if unasked > 0 {
+            let _ = writeln!(out, "- called wrong and not asked about: {unasked}, since the reader of causes takes {} at most, those that lose most", set.number("findings"));
+        }
+        let untold = untold(of);
+        if !untold.is_empty() {
+            let _ = writeln!(
+                out,
+                "- not told by its report, so not passed: {}",
+                untold.join(", ")
+            );
+        }
+        for (title, field) in [
+            ("Filed", "filed"),
+            ("Told to the GM, whose file it is", "told"),
+            ("Left for the next run", "left"),
+        ] {
             if list(&last[field]).next().is_some() {
                 let why = last["why_left"].as_str().filter(|_| field == "left");
                 let why = why.map_or_else(String::new, |w| format!("{w}\n\n"));

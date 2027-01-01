@@ -42,9 +42,71 @@ fn ask(clone: &Path, names: &str) -> Option<String> {
     batch(clone, names.to_owned()).map(|b| String::from_utf8(b).unwrap())
 }
 
+// Would catch a body cut short taken for whole, and a git that said nothing taken for an answer.
+#[test]
+fn a_reply_cut_short_is_an_error() {
+    let read = |text: &str| {
+        let mut out = Vec::new();
+        let mut from = text.as_bytes();
+        super::reply(&mut from, &mut out)
+            .map(|()| out)
+            .map_err(|e| e.kind())
+    };
+    let eof = Err(std::io::ErrorKind::UnexpectedEof);
+    assert_eq!(read("a blob 2\nhi\n"), Ok(b"a blob 2\nhi\n".to_vec()));
+    assert_eq!(read("no missing\n"), Ok(b"no missing\n".to_vec()));
+    assert_eq!(read("a blob 10\nhi"), eof);
+    assert_eq!(read(""), eof);
+}
+
+// Would catch a reading that starts a git past the answer its caller gave, and a refusal taken for its output.
+#[test]
+fn a_reading_takes_the_answer_it_was_given() {
+    let reading = Reading::begin();
+    for (code, want) in [(0, Some("said".to_owned())), (256, None)] {
+        let before =
+            crate::spawn::answering(Some(std::rc::Rc::new(move |_: &Command, _: &str| {
+                Some(std::process::Output {
+                    status: std::os::unix::process::ExitStatusExt::from_raw(code),
+                    stdout: b"said".to_vec(),
+                    stderr: Vec::new(),
+                })
+            })));
+        assert_eq!(ask(Path::new("/nowhere"), "a\n"), want);
+        crate::spawn::answering(before);
+    }
+    drop(reading);
+}
+
 // The process ids of the gits kept.
 fn kept() -> Vec<u32> {
     OPEN.with_borrow(|o| o.values().map(|s| s.child.id()).collect())
+}
+
+// Would catch: an object's text asked of git again, one that was missing still told as missing once it is there,
+// and one read put twice to what answers in a git's place, so that a test counts two reads where one git ran (r811).
+#[test]
+fn what_an_id_holds_is_asked_once_and_a_missing_one_again() {
+    let (_d, clone, ids) = world("once", &["a"]);
+    let asks = || crate::spawn::SPAWNED.get();
+    let (name, want) = (format!("{}\n", ids[0]), Some(said(&ids[0], "a")));
+    let puts = std::rc::Rc::new(std::cell::Cell::new(0));
+    let count = std::rc::Rc::clone(&puts);
+    let answers = std::rc::Rc::new(move |_: &Command, _: &str| {
+        count.set(count.get() + 1);
+        None
+    });
+    let given = crate::spawn::answering(Some(answers));
+    assert_eq!((ask(&clone, &name), puts.get()), (want.clone(), 1));
+    crate::spawn::answering(given);
+    let before = asks();
+    assert_eq!((ask(&clone, &name), asks()), (want, before));
+    // the id git gives a blob that holds `b`
+    let later = "63d8dbd40c23542e740659a7168a0ce3138ea748";
+    let missing = Some(format!("{later} missing\n"));
+    assert_eq!(ask(&clone, &format!("{later}\n")), missing);
+    assert_eq!(put(&clone, "b"), later);
+    assert_eq!(ask(&clone, &format!("{later}\n")), Some(said(later, "b")));
 }
 
 // Would catch: a git started for each read of a reading, one left running after it, and an object written meanwhile read as missing.

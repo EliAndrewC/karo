@@ -69,6 +69,7 @@ fn a_soft_cap_pause_ends_the_turn_quietly() {
     put(&common.join("karo-lane/lane.jsonl"), &format!("{batch}\n"));
     let z = karo_lane::pool_hold::Pause {
         start: Vec::new(),
+        one_by_one: false,
         reason: "the weekly soft cap (60%) is reached".to_owned(),
         utc: "2026-12-20T16:48:00Z".to_owned(),
         soft_cap: Some(karo_base::soft_cap::SoftCap {

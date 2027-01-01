@@ -277,6 +277,10 @@ tools_check() {
     return 0
   fi
   tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$TOOLS_WANT" ] && return 0
+  # A REFRESH THAT RUNS HOLDS THE LOCK, AND THE ONE STARTED BELOW WOULD END AT IT: asked first, so that while develop is ahead of its build a call
+  # pays one process for it, not the four that read its library and the two that start it, a third of the call (535 T09)
+  # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+  [ -n "${2:-}" ] || flock -n "$TOOLS/lock" true 2>/dev/null || return 0
   tools_lib "$clone"; lib=$TOOLS_LIB
   if [ "${2:-}" = ahead ] && tools_first "$TOOLS/good/clone" && [ "$TOOLS_LINE" = "$clone" ]; then
     # (75: `lane-wait` is held)
@@ -311,11 +315,19 @@ tools_unedited() {
 # directory are those the run judges (KARO_SUITE_OTHER_OF, `<tree>:<directory>`; unset, any). WHY (535 T03): a suite's scratch copy of the
 # launchers inherited the mark's path and made it for the whole run, so validation kept no suite's pass.
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content
-tools_other() {
+tools_other() { ! tools_judging "$1" || : > "$KARO_SUITE_OTHER"; }
+
+# tools_judging <tree> [<build>]: true where a suites' run is still to be told whether the program it is handed is its tree's code: the run
+# judges <tree> and has no mark yet, nor an answer for <build> (`tools_same_said`). Asked before the compare with git, which each start of a
+# launcher made, a suite's scratch trees' too (535 T09). No edit made meanwhile is missed: the run takes its key again at its end (HOOKS_HELD)
+tools_judging() {
   local of=${KARO_SUITE_OTHER_OF:-}
-  [ -z "$of" ] || { [ "$1" -ef "${of%%:*}" ] && [ "$TOOLS" = "${of#*:}" ]; } || return 0
-  : > "$KARO_SUITE_OTHER"
+  [ -n "${KARO_SUITE_OTHER:-}" ] && [ ! -e "$KARO_SUITE_OTHER" ] || return 1
+  [ -z "$of" ] || { [ "$1" -ef "${of%%:*}" ] && [ "$TOOLS" = "${of#*:}" ]; } || return 1
+  [ -z "${2:-}" ] || [ -z "$of" ] || [ ! -e "$KARO_SUITE_OTHER.same.$2" ]
 }
+# tools_same_said <build>: that answer kept for the run's later calls
+tools_same_said() { [ -z "${KARO_SUITE_OTHER_OF:-}" ] || : > "$KARO_SUITE_OTHER.same.$1"; }
 
 # tools_other_of <tree>: KARO_SUITE_OTHER_OF for a run of the suites over <tree>
 tools_other_of() ( tools_cargo; tools_at "$TOOLS_REAL"; printf '%s:%s' "$1" "$TOOLS" )

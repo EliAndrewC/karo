@@ -141,10 +141,7 @@ fn a_red_s_whole_output_comes_with_its_call() {
         ask(&w, "PostToolUse", "a1", &format!("{CHECK} | tail -1"))
     };
     let first = tell(&format!("red\t{red}"));
-    let Answer::Notice(text) = &first[0] else {
-        panic!("{first:?}")
-    };
-    assert!(text.ends_with(":\nthe finding\nthe end"), "{text}");
+    assert!(matches!(&first[0], Answer::Notice(t) if t.ends_with(":\nthe finding\nthe end")));
     assert_eq!(
         (first.len(), tell(&format!("{red}read\t{red}")).len()),
         (1, 2)

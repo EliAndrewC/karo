@@ -82,7 +82,7 @@ fn a_command_that_writes_files_it_does_not_name_is_known() {
 // read or packed.
 #[test]
 fn a_command_that_unpacks_or_patches_is_known() {
-    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after, README_WRITTEN_BY_GM.script_judged_after.
+    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     for cmd in [
         "git show x | git apply",
         "git -C d am p",
@@ -177,11 +177,13 @@ const WHOLE: Look = Look {
     name: "whole",
     places: &[],
     token: None,
+    by_time: |_| None,
 };
 
 // Catches a file changed, made or deleted by a command and missed, one gone before it laid to it, and a look past its places.
 #[test]
 fn what_a_command_changed_is_found_in_the_looks_places() {
+    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let d = world("places");
     let all = found(&WHOLE, &d, || {
         write(&d, "a", "new\n");
@@ -195,6 +197,7 @@ fn what_a_command_changed_is_found_in_the_looks_places() {
         name: "one",
         places: &["a"],
         token: None,
+        by_time: |_| None,
     };
     assert_eq!(found(&one, &d, || ()), ["a"]);
 }
@@ -202,6 +205,7 @@ fn what_a_command_changed_is_found_in_the_looks_places() {
 // Catches a commit the command made passed where the look reads commits, or told where it does not.
 #[test]
 fn a_commit_is_looked_at_only_with_a_token() {
+    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let d = world("commits");
     let s = d.to_string_lossy().into_owned();
     let commit = |message: &str| {
@@ -213,6 +217,7 @@ fn a_commit_is_looked_at_only_with_a_token() {
         name: "with",
         places: &["a"],
         token: Some("X_OK"),
+        by_time: |_| None,
     };
     assert_eq!(found(&with, &d, || commit("one")), ["a"]);
     assert!(found(&WHOLE, &d, || commit("two")).is_empty());

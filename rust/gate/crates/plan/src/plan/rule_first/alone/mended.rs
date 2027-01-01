@@ -10,6 +10,7 @@
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -20,7 +21,7 @@ use super::super::super::history::History;
 use super::super::super::lint::task_line::line_of;
 use super::super::super::record::{settled, starting_record, store, Stop};
 use super::super::super::rule;
-use super::super::super::sections::{block_digest, digest, section_blocks};
+use super::super::super::sections::{block_digest, blocks, digest, section_blocks, task_sections};
 use super::super::super::status::text_of;
 use super::super::super::{once, second, today};
 use super::super::{rounds, FOUND};
@@ -193,6 +194,20 @@ pub(in crate::plan) fn settle(
     Ok(Some(done(task, &done_so)))
 }
 
+// What stands for a task where a review judged blocks of the plan's own alone, which no task's section holds.
+pub(in crate::plan) const PLAN: &str = "the plan";
+
+// The blocks of `plan` that no task's section holds: `(key, text)`.
+pub(in crate::plan) fn of_the_plan(plan: &str) -> BTreeMap<String, String> {
+    let sections = task_sections(plan);
+    let held: BTreeSet<String> = sections
+        .values()
+        .flat_map(|s| section_blocks(s).map(|(k, ..)| k))
+        .collect();
+    let all = blocks(plan).into_iter().filter(|(k, ..)| !held.contains(k));
+    all.map(|(k, b, _)| (k, b)).collect()
+}
+
 // The last plan review of `section`, `task`'s own, where it ruled it BLOCKED: its row, the text it judged and that text as it stands now, and the
 // verdict in `record` to clear, a section's or its blocks'. A review of other tasks' blocks beside these is none.
 fn reviewed(
@@ -211,7 +226,17 @@ fn reviewed(
         let all = r["blocks"].as_array().into_iter().flatten();
         all.filter_map(Value::as_str).map(str::to_owned).collect()
     };
-    let touches = |r: &&Value| of_task(r) || own.iter().any(|(k, ..)| keys(r).contains(k));
+    let plans = of_the_plan(&once::text(&spec_dir.join("plan.md")));
+    // the plan's own: a review of its blocks alone, one of them still BLOCKED
+    let blocked = |k: &String| record["blocks"][k]["verdict"] == "BLOCKED";
+    let alone = |r: &Value| {
+        let all = keys(r);
+        r["tasks"].is_null() && all.iter().all(|k| plans.contains_key(k)) && all.iter().any(blocked)
+    };
+    let touches = |r: &&Value| match task {
+        PLAN => alone(r),
+        _ => of_task(r) || own.iter().any(|(k, ..)| keys(r).contains(k)),
+    };
     let row = rows.iter().rev().find(touches)?;
     // what Opus found in the same text, whatever the first read said of it
     let more = second::beside(record, task);
@@ -236,7 +261,9 @@ fn reviewed(
     }
     let (mut was, mut now, mut named) = (String::new(), String::new(), json!({}));
     for key in keys(row) {
-        let (_, body, _) = own.iter().find(|(k, ..)| *k == key)?;
+        // a block of the section, or of the plan's own; another task's is a reviewer's
+        let mine = own.iter().find(|(k, ..)| *k == key);
+        let body = mine.map(|(_, b, _)| b).or_else(|| plans.get(&key))?;
         let sha = text_of(&record["blocks"][&key], "sha256")?;
         was += &history.block(&key, sha)?;
         now += body;

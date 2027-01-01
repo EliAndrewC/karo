@@ -210,12 +210,23 @@ fn tree_of(r: &Run, lines: &[&Event]) -> String {
 //
 // A line's time the reader cannot read.
 #[expect(clippy::implicit_hasher, reason = "the map `read_subagents` makes")]
+pub fn batches<'l>(
+    (stream, aside): (impl Into<Lines<'l>>, &[Event]),
+    runs: &Runs,
+    commands: &HashMap<Word, Word>,
+    carried: &[Carry],
+) -> Result<Vec<Batch>, Raised> {
+    batches_of((stream.into(), aside), runs, commands, carried)
+}
+
+// A plain function, so that its closures are compiled once, whatever type a caller of [`batches`] hands in.
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
 #[expect(
     clippy::too_many_lines,
     reason = "the batches' one pass, its closures sharing the gate spans (lane-74's fix-up r118)"
 )]
-pub fn batches<'l>(
-    (stream, aside): (impl Into<Lines<'l>>, &[Event]),
+fn batches_of(
+    (stream, aside): (Lines<'_>, &[Event]),
     runs: &Runs,
     commands: &HashMap<Word, Word>,
     carried: &[Carry],
@@ -274,7 +285,6 @@ pub fn batches<'l>(
         .collect();
     let ids: HashSet<Word> = landing.iter().map(|r| r.id).collect();
     let feature_of: HashMap<String, String> = stream
-        .into()
         .each()
         .filter(|e| is(e, "ev", "PreToolUse") && ids.contains(&e.word("id")))
         .map(|e| (or_s(&e, "id"), or_s(&e, "feature")))

@@ -23,7 +23,7 @@
 //    with no `GUARD=`) and a green over each crate the repair's own code changes (`confirmed.rs`), but not `Found::unready`'s last ask, a done commit of the tasks not yet carried: a `revert` entry is held
 //    under the failing change's task, whose done commit stands uncarried because its own repair builds on it.
 // 4. No first pass is asked: [`super::pass`] needs a spec directory, which a `main` entry has none of. What is asked is the rule a
-//    changed exit owes (`process_exits.rs`).
+//    changed exit owes (`process_exits.rs`), and the GM's word for a README (`gm_readme.rs`), since `git commit-tree` runs no hook.
 // 5. The work is committed (the formatting hook run, then `git commit-tree`, the parents named) and `staging` moved by the swap. A lost swap carries the commit
 //    onto the tip that stands, at most `HAND_IN_TRIES` times: a merge by merging it in uncommitted (`keep::merge`), a plain commit
 //    by the no-commit carry (`carry::apply`). A carry that stops is left in the tree for the builder, the commit kept at the
@@ -45,7 +45,8 @@ use super::super::keep;
 use super::super::unfinished::{git, git_dir, lines};
 use super::staged::{between, HAND_IN_TRIES};
 use super::{
-    confirmed, io, lined, must, process_exits, said, scratch_ref, staging, stepped, Asked,
+    confirmed, gm_readme, io, lined, must, process_exits, said, scratch_ref, staging, stepped,
+    Asked,
 };
 
 // The file of the tree's own git directory the commit's message is written to.
@@ -163,7 +164,8 @@ pub fn handed(f: &Found) -> Result<Reply, String> {
         };
         // which rule of a process decision the repair's own work changes; for a merge, what neither parent holds
         let main = Some(r.main.as_str()).filter(|m| !m.is_empty());
-        let whys = process_exits::merged(&asked, main);
+        let mut whys = process_exits::merged(&asked, main);
+        whys.extend(readme_owed(tree, (&head, &r.main), &text)?);
         if whys.is_empty() {
             return Ok(Ok(()));
         }
@@ -175,6 +177,26 @@ pub fn handed(f: &Found) -> Result<Reply, String> {
         return Ok(refusal);
     }
     swapped(f, &r, head, &message)
+}
+
+// Why the staged work may not be committed on `head` with the message `text`, for a README it changes. One that stands as `merged` has it, the
+// commit's second parent where that is named, is that parent's.
+// PROCESS: README_WRITTEN_BY_GM.readme_refused
+pub(super) fn readme_owed(
+    tree: &Path,
+    (head, merged): (&str, &str),
+    text: &str,
+) -> Result<Option<String>, String> {
+    let changed = |of: &str| {
+        let diff = ["diff", "--cached", "--name-only", "--no-renames", of];
+        must(tree, &diff).map(|out| lines(&out))
+    };
+    let mut files = changed(head)?;
+    if !merged.is_empty() {
+        let own = changed(merged)?;
+        files.retain(|f| own.contains(f));
+    }
+    Ok(gm_readme::refusal(&files, text))
 }
 
 // The staged work committed on `head` with the message at `message`, `r.main` its second parent where named, and `staging` moved to

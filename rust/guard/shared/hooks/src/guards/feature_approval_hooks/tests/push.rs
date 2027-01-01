@@ -549,21 +549,3 @@ fn a_feature_that_changed_folder_is_read_where_it_stands() {
     git(&at, &["add", "."]);
     assert!(refused(&run("git commit -m x", &at, &tr), new));
 }
-
-// An overflow line's predecessor is read where it stands, its **Successors** line there.
-// Asserts FEATURE_FILED_WITH_GM_APPROVAL.overflow_line.
-#[test]
-fn a_moved_predecessor_names_its_successor() {
-    let (_dir, at, tr) = overflowed("moved-477", 99, "# 477\n\n**Successors**: 492\n");
-    git(&at, &["add", "."]);
-    moved(
-        &at,
-        "specs/open/features/477-long",
-        "specs/closed/features/477-long",
-    );
-    commit(&at, "moved");
-    spec(&at, "492-long-3", OVERFLOW);
-    git(&at, &["add", "."]);
-    let got = run("git commit -m x", &at, &tr);
-    assert!(got.is_empty(), "{got:?}");
-}

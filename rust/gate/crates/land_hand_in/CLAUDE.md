@@ -35,6 +35,7 @@ Each ask holds up every builder, so it has a row in `checks/builder-steps.json`;
 - `also_elsewhere.rs`: an `ALSO=` task that another builder's tree holds, or one of another feature that no tick could close.
 - `process_exits.rs`: a changed refusal or setting with no answer for its process decision.
 - `record.rs`: a measurement with no record.
+- `gm_readme.rs`: a README among the commit's files, without the GM's words in the message.
 - `procedure.rs`: a procedure's task with questions unanswered.
 
 **What it writes into the commit**

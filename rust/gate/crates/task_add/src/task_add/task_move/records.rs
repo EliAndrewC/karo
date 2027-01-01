@@ -1,7 +1,7 @@
 // The records that still bind a moved task, carried with it:
 //
 // - THE RULINGS AND REVIEWS: each ruling of the closing feature and each line of its `gm-review.jsonl` that names a moved task is copied
-//   into each successor holding a task it names, a ruling where `rulings` puts it there. One that stands in a moved task's own file goes
+//   into the successor, a ruling where `rulings` puts it there. One that stands in a moved task's own file goes
 //   with that file. A task is named bare (`T241`, read as the closing feature's), qualified
 //   (`477 T241`, `477:T241`, or `477-T241` as an ask's trigger writes it) or as a plan unit's (`plan:477-lane-builder-followups#T241`).
 //   The copy's bare references are qualified, and a `moved_from` names the closing feature and the old references. The old line stays as
@@ -9,13 +9,12 @@
 //   A row still pending on a task that the closing feature has ticked is copied with the status done, or a fix already made would read as
 //   open in the successor and hold its every tick.
 // - THE OWED REPAIRS: each OPEN entry of the lane's `repairs.jsonl` of the closing feature that names a moved task is renamed in place.
-//   Its `feature` becomes the successor holding its first moved task; each task gets its new id, bare in that successor, `<feature>:T<n>`
-//   in another, and `<closing>:T<n>` for a task left behind; and a `moved_from` holds its old feature and tasks. An entry that is
+//   Its `feature` becomes the successor; each moved task gets its new id, bare, and one left behind reads `<closing>:T<n>`; and a `moved_from` holds its old feature and tasks. An entry that is
 //   answered, superseded or landed is left: renamed, it would be judged against the successor's tasks and could open again.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use karo_gate_reviews::reviews::closing::landing;
 use karo_records::features::tasks::id_key;
@@ -99,8 +98,8 @@ fn unmoved(d: &Path, moved: &Moved) -> String {
     kept.flat_map(|l| [l, "\n"]).collect()
 }
 
-// The closing feature `d`'s record lines naming a moved task, copied into each successor of `dirs` holding one; how many copies.
-pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize, String> {
+// The closing feature `d`'s record lines naming a moved task, copied into the successor `to`; how many copies.
+pub(crate) fn copied(d: &Path, to: &Path, moved: &Moved) -> Result<usize, String> {
     let (closing, slug) = (number(d), dir_name(d));
     let mut n = 0;
     for file in FILES {
@@ -109,11 +108,11 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
         } else {
             std::fs::read_to_string(d.join(file)).unwrap_or_default()
         };
-        let mut into: BTreeMap<String, String> = BTreeMap::new();
+        let mut add = String::new();
         // the fixes pending on a task ticked here: done, which the successor cannot read once this directory is gone
         let ticked = landing::ticked_by_task(d);
-        // each ruling copied, to the successors it went to, which its fix rows follow
-        let mut rulings: BTreeMap<String, (BTreeSet<String>, Vec<String>)> = BTreeMap::new();
+        // each ruling copied, with the old references it names, which its fix rows follow
+        let mut rulings: BTreeMap<String, Vec<String>> = BTreeMap::new();
         // an old question row stays: the one list of the GM's questions has it, wherever its task goes
         let parsed = text
             .lines()
@@ -129,9 +128,9 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
                 .flat_map(|s| named(s, &closing, &slug, moved))
                 .collect();
             let mut olds: Vec<String> = keys.values().map(|t| said(&closing, t)).collect();
-            let mut to: BTreeSet<String> = keys.keys().map(|k| moved[k].0.clone()).collect();
-            if let Some((homes, of)) = v["fix_of"].as_str().and_then(|t| rulings.get(t)) {
-                to.extend(homes.iter().cloned());
+            let mut goes = !keys.is_empty();
+            if let Some(of) = v["fix_of"].as_str().and_then(|t| rulings.get(t)) {
+                goes = true;
                 olds.extend(
                     of.iter()
                         .filter(|t| !olds.contains(t))
@@ -139,52 +138,46 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
                         .collect::<Vec<_>>(),
                 );
             }
-            if let Some(t) = v["trigger"].as_str().filter(|_| !to.is_empty()) {
-                rulings.insert(t.to_owned(), (to.clone(), olds.clone()));
+            if let Some(t) = v["trigger"].as_str().filter(|_| goes) {
+                rulings.insert(t.to_owned(), olds.clone());
+            }
+            if !goes {
+                continue;
             }
             let made = v["status"] == "pending"
                 && v["fix_of"]
                     .as_str()
                     .is_some_and(|t| ticked.iter().any(|d| d == t));
-            for f in to {
-                let mut copy = qualified(&v, &closing, moved);
-                copy["moved_from"] = json!({"feature": slug, "tasks": olds});
-                if made {
-                    copy["status"] = json!("done");
-                }
-                let _ = writeln!(into.entry(f.clone()).or_default(), "{copy}");
-                n += 1;
+            let mut copy = qualified(&v, &closing, moved);
+            copy["moved_from"] = json!({"feature": slug, "tasks": olds});
+            if made {
+                copy["status"] = json!("done");
             }
+            let _ = writeln!(add, "{copy}");
+            n += 1;
         }
-        for dir in dirs {
-            let Some(add) = into.remove(&number(dir)) else {
-                continue;
-            };
-            if file == rulings::OLD {
-                for line in add.lines() {
-                    let row = serde_json::from_str(line).unwrap_or_default();
-                    rulings::append(dir, &row, line)?;
-                }
-                continue;
-            }
-            let mut was = std::fs::read_to_string(dir.join(file)).unwrap_or_default();
-            if !was.is_empty() && !was.ends_with('\n') {
-                was.push('\n');
-            }
-            write_file(&dir.join(file), format!("{was}{add}").as_bytes())?;
+        if add.is_empty() {
+            continue;
         }
+        if file == rulings::OLD {
+            for line in add.lines() {
+                let row = serde_json::from_str(line).unwrap_or_default();
+                rulings::append(to, &row, line)?;
+            }
+            continue;
+        }
+        let mut was = std::fs::read_to_string(to.join(file)).unwrap_or_default();
+        if !was.is_empty() && !was.ends_with('\n') {
+            was.push('\n');
+        }
+        write_file(&to.join(file), format!("{was}{add}").as_bytes())?;
     }
     Ok(n)
 }
 
-// The repair entry `e` of the closing feature (number `closing`) renamed; `None` where it names no moved task. `names` gives a
-// successor's number its directory's name.
-pub(crate) fn repair(
-    e: &Value,
-    closing: &str,
-    moved: &Moved,
-    names: &BTreeMap<String, String>,
-) -> Option<Value> {
+// The repair entry `e` of the closing feature (number `closing`) renamed; `None` where it names no moved task. `to` is the
+// successor's directory's name.
+pub(crate) fn repair(e: &Value, closing: &str, moved: &Moved, to: &str) -> Option<Value> {
     let tasks: Vec<String> = e["tasks"]
         .as_array()
         .into_iter()
@@ -192,25 +185,24 @@ pub(crate) fn repair(
         .filter_map(Value::as_str)
         .map(str::to_owned)
         .collect();
-    let of = |t: &str| -> Option<(String, String)> {
+    let of = |t: &str| -> Option<String> {
         let (k, id) = karo_text::names::own(closing, t);
         (k == closing)
-            .then(|| moved.get(&id_key(id)).cloned())
+            .then(|| moved.get(&id_key(id)).map(|(_, n)| n.clone()))
             .flatten()
     };
-    let owner = tasks.iter().find_map(|t| of(t))?.0;
+    tasks.iter().find_map(|t| of(t))?;
     let renamed: Vec<String> = tasks
         .iter()
         .map(|t| match of(t) {
-            Some((f, n)) if f == owner => n,
-            Some((f, n)) => format!("{f}:{n}"),
+            Some(n) => n,
             None if t.contains(':') => t.clone(),
             None => format!("{closing}:{t}"),
         })
         .collect();
     let mut out = e.clone();
     out["moved_from"] = json!({"feature": e["feature"], "tasks": tasks});
-    out["feature"] = json!(names.get(&owner).cloned().unwrap_or(owner));
+    out["feature"] = json!(to);
     out["tasks"] = json!(renamed);
     Some(out)
 }
@@ -222,10 +214,10 @@ pub(crate) fn repairs_text(
     slug: &str,
     open: &[karo_queue::builder_queue::repairs::Repair],
     moved: &Moved,
-    dirs: &[PathBuf],
+    to: &Path,
 ) -> (String, usize) {
     let closing = slug.split('-').next().unwrap_or_default();
-    let names: BTreeMap<String, String> = dirs.iter().map(|d| (number(d), dir_name(d))).collect();
+    let to = dir_name(to);
     let mut n = 0;
     let out = text
         .split_inclusive('\n')
@@ -235,7 +227,7 @@ pub(crate) fn repairs_text(
                 && v["repair"]
                     .as_str()
                     .is_some_and(|r| open.iter().any(|o| o.id == r));
-            match ours.then(|| repair(&v, closing, moved, &names)).flatten() {
+            match ours.then(|| repair(&v, closing, moved, &to)).flatten() {
                 Some(new) => {
                     n += 1;
                     format!("{new}\n")

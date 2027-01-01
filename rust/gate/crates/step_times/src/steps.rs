@@ -99,20 +99,19 @@ fn reply(said: Result<String, (String, i32)>) -> Reply {
 // # Errors
 // The settings could not be read, or the days not be written.
 pub fn gathered(place: &Place<'_>, now: f64, again: Option<i64>) -> Result<Steps, String> {
-    let set = Settings::read(&place.tree)?;
+    let (set, instead) = Settings::read_or_of(&place.tree, page::branch(), place.git)?;
     let today = day::number(now);
-    let (all, mut left) = kept(place, &set, today, again)?;
     let (mut estimates, faults) = settings::estimates(&place.tree, &set);
+    let (all, mut left) = kept(place, &set, &estimates, today, again)?;
+    left.extend(instead);
     left.extend(faults);
     let mut rows: BTreeMap<String, Vec<Row>> = BTreeMap::new();
     for r in all {
         rows.entry(r.step.clone()).or_default().push(r);
     }
-    // what a guard was estimated to take holds for each event it is told by
-    for step in rows.keys().filter(|s| s.starts_with("hook:")) {
-        let guard = step.rsplit_once(':').and_then(|(g, _)| estimates.get(g));
-        if let Some(e) = guard.cloned() {
-            estimates.entry(step.clone()).or_insert(e);
+    for step in rows.keys() {
+        if let Some(e) = settings::estimate_of(&estimates, step).cloned() {
+            estimates.insert(step.clone(), e);
         }
     }
     let answers = answered(&lane_dir(&place.common).join(&set.answers));
@@ -138,15 +137,15 @@ pub fn gathered(place: &Place<'_>, now: f64, again: Option<i64>) -> Result<Steps
 fn kept(
     place: &Place<'_>,
     set: &Settings,
+    estimates: &BTreeMap<String, Estimate>,
     today: i64,
     again: Option<i64>,
 ) -> Result<(Vec<Row>, Vec<String>), String> {
     let dir = lane_dir(&place.common);
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let lock = karo_os::tool::flock_within(&dir.join(LOCK), LOCK_S);
-    let Ok(Some(_held)) = lock else {
-        return Err("another call has been adding the days for two minutes: ask again".to_owned());
-    };
+    let busy = "another call has been adding the days for two minutes: ask again";
+    let _held = lock.ok().flatten().ok_or(busy)?;
     let at = dir.join(ROWS);
     let text = std::fs::read_to_string(&at).unwrap_or_default();
     let mut rows: Vec<Row> = text
@@ -166,8 +165,8 @@ fn kept(
     let span = (day::begins(from), day::begins(today));
     let read = read::runs(&place.common, &place.hooks, set, span);
     let load = machine_load::minutes(&place.common, (span.0 - day::DAY_S, span.1));
-    rows.extend(day::rows(&read.runs, &load, set));
-    rows.extend(day::counted_rows(&read.counted, &load, set));
+    rows.extend(day::rows(&read.runs, &load, estimates, set));
+    rows.extend(day::counted_rows(&read.counted, &load, estimates, set));
     let lines: Vec<String> = rows
         .iter()
         .filter_map(|r| serde_json::to_string(r).ok())

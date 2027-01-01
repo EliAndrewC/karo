@@ -93,7 +93,7 @@ fi
 # KEPT and KEPT_FOLDER: its word and its folder, empty for any other call
 # GUARD_EDIT_OK: S3256 - one launcher arm for the programs a project lists by a word, in place of an arm each; no refusal changed
 . "$HERE/../hooks/lib/engines.sh"
-KEPT= KEPT_FOLDER=
+KEPT= KEPT_FOLDER= TABLES_ONCE=1
 if [ "$BIN" = "$TARGET/tool/karo-gate" ] && [[ ${1:-} =~ ^[a-z][a-z-]*$ ]] && project_row kept-programs "${KARO_PROJECT_TREE:-$TREE}" "$1" '([^" ]+) ([^" ]+) ([^" ]+)([^"]*)'; then
   KEPT=$1 KEPT_FOLDER=${BASH_REMATCH[1]}; shift
   BIN="$TARGET/tool/${BASH_REMATCH[3]}"; PKG=(-p "${BASH_REMATCH[2]}" --bin "${BASH_REMATCH[3]}")
@@ -211,7 +211,7 @@ gate_program() {
     land|tick|backup-push|meets-staging) GATE_AREA=land ;;
     task-start|task-unstart|task-withdraw|task-move|task-add|task-tag|set-down|phase-read|open-tasks) GATE_AREA=task ;;
     builder-tree|builder-brief|builder-done|queue|builder-next|own-split) GATE_AREA=task ;;
-    pool-hold|feature-rank|labels|pool-pause|pool-resume|pool-run|pool-start|designate|goals|prioritize|paperwork-tree|project-add|project-sample) GATE_AREA=task ;;
+    pool-hold|feature-rank|labels|pool-pause|pool-resume|pool-run|pool-start|designate|goals|work-mode|prioritize|paperwork-tree|project-add|project-sample) GATE_AREA=task ;;
     stamp|delta|ci|cohort|switches|github-token|plan|rust|push-gate|push-checks|lock|own-make|state) GATE_AREA=rest ;;
     content-ids|log|escape|json-field|record|registry|arbiter|checks-close|gm-review) GATE_AREA=rest ;;
     open-features|close-check|impl-check|claims|tunables|research-backlog|claim) GATE_AREA=rest ;;
@@ -251,8 +251,20 @@ gate_area() {
   [ -e "$TREE/rust/gate/programs/$GATE_AREA/Cargo.toml" ] || GATE_AREA=
   [ -n "$GATE_AREA" ] || return 0
   BIN="$TARGET/tool/karo-gate-$GATE_AREA"; PKG=(-p "karo_gate_program_$GATE_AREA" --bin "karo-gate-$GATE_AREA") TAG=.$GATE_AREA
+  SOURCES_OF=rust/gate/programs/$GATE_AREA
+}
+# sources_all: SOURCES made whole by the manifests, for karo-gate and its areas' programs, where a step is to read them. NOT ASKED OF A CALL
+# THAT RUNS A KEPT BUILD, as most do: the walk of every gate crate's manifest was a sixth of its time (535 T09)
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+SOURCES_OF=
+sources_all() {
+  local of=$SOURCES_OF p
+  [ -n "$of" ] || return 0
+  SOURCES_OF=
   declare -F tools_closure > /dev/null || . "$HERE/../hooks/lib/tool-source.sh"
-  tools_closure "$TREE" "rust/gate/programs/$GATE_AREA"; tools_outside "$TREE"; SOURCES=("${TOOLS_PATHS[@]}" "${TOOLS_OUTSIDE[@]}")
+  tools_closure "$TREE" "$of"
+  if [ "$of" != rust/gate ]; then tools_outside "$TREE"; SOURCES=("${TOOLS_PATHS[@]}" "${TOOLS_OUTSIDE[@]}"); return 0; fi
+  for p in "${TOOLS_PATHS[@]}"; do case $p/ in "$TREE"/rust/gate/*|"$TREE"/rust/guard/*) ;; *) SOURCES+=("$p") ;; esac; done
 }
 if [ "$BIN" = "$TARGET/tool/karo-gate" ]; then
   whole=
@@ -269,11 +281,7 @@ if [ "$BIN" = "$TARGET/tool/karo-gate" ]; then
 fi
 # GUARD_EDIT_OK: S2822 - the packages outside rust/gate and rust/guard that the gate's crates build on, among its sources; no refusal changed
 # (read from the manifests, some 10 ms: unnamed, an edit of one ran the binary there was)
-if [ "$BIN" = "$TARGET/tool/karo-gate" ]; then
-  declare -F tools_closure > /dev/null || . "$HERE/../hooks/lib/tool-source.sh"
-  tools_closure "$TREE" rust/gate
-  for p in "${TOOLS_PATHS[@]}"; do case $p/ in "$TREE"/rust/gate/*|"$TREE"/rust/guard/*) ;; *) SOURCES+=("$p") ;; esac; done
-fi
+[ "$BIN" != "$TARGET/tool/karo-gate" ] || SOURCES_OF=rust/gate
 # the run's fresh binary (`KARO_GATE_FRESH`) in a builder's tree is its cheap one, below
 [ "${KARO_GATE_FRESH:-}" != "$TARGET/cheap/${BIN##*/}" ] || BIN=$KARO_GATE_FRESH
 # gate_like: true for karo-gate and its areas' programs
@@ -374,6 +382,7 @@ if [ "$TOOLS_WHICH" = kept ]; then
   if [ -n "$SIDE" ] || [ "$TOOLS_RUN" != "$TOOLS/good" ]; then :  # a build named as running is every such tree's
   elif tools_paper "$TREE"; then match="$TOOLS_PAPER/.tools-same.$SHARED$TAG"
   elif tools_light "$TREE"; then match="$TARGET/tool/.tools-same.$SHARED$TAG"; fi
+  [ -z "$match" ] || sources_all
   use_kept() {
     [ -n "$match" ] && tools_same "$TREE" "$SHARED" "$match" "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" \
       || { [ -z "$match" ] && [ -n "$TOOLS_BIN" ]; } || tools_use "$TOOLS_CLONE" "$SHARED"
@@ -398,13 +407,20 @@ if [ "$TOOLS_WHICH" = kept ]; then
     case ${KARO_GATE_FRESH:-} in "$TOOLS"/good*/"$SHARED") [ ! -x "$KARO_GATE_FRESH" ] || TOOLS_BIN=$KARO_GATE_FRESH ;; esac
     tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
     [ -z "${KARO_GATE_PRINT_FRESH:-}" ] || [ ! -x "$TOOLS/good.$sha/$SHARED" ] || TOOLS_BIN=$TOOLS/good.$sha/$SHARED
-    if [ -n "${KARO_TEST_DEP_LOG:-}" ] && [ -n "${KARO_GATE_FRESH:-}" ]; then
+    # said once a suite for each build and tree: every start wrote the same lines again
+    said=; [ ! -d "${KARO_TEST_DEP_SAID:-}" ] || { said=$TREE/$SHARED$TAG; said=$KARO_TEST_DEP_SAID/${said//\//%}; }
+    if [ -n "${KARO_TEST_DEP_LOG:-}" ] && [ -n "${KARO_GATE_FRESH:-}" ] && { [ -z "$said" ] || [ ! -e "$said" ]; }; then
+      sources_all
       for p in "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"; do
         printf '%s\tc-tree\t%s\n' "${KARO_TEST_DEP_FILE:-}" "$p"
       done >> "$KARO_TEST_DEP_LOG"
+      [ -z "$said" ] || : > "$said"
     fi
     # hookrun.sh stamps no suite run on other code than the tree's (516)
-    [ -z "${KARO_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$sha" "${SOURCES[@]}" "${GUARD_SRC[@]}" || tools_other "$TREE"
+    if tools_judging "$TREE" "$sha.$SHARED$TAG"; then
+      sources_all
+      if tools_unedited "$TREE" "$sha" "${SOURCES[@]}" "${GUARD_SRC[@]}"; then tools_same_said "$sha.$SHARED$TAG"; else tools_other "$TREE"; fi
+    fi
     # DEVELOP'S COPY OLDER THAN THE DATA IT READS, where git can tell: said once a make, by no hook, runner or call that takes what there is
     case ${1:-} in layout|log|escape|json-field|--version) ;; *)
       [ -n "$SIDE$HOOK${KARO_GATE_STALE_OK:-}${KARO_GATE_NO_BUILD:-}${KARO_GATE_PRINT_FRESH:-}${KARO_GATE_KEPT_SAID:-}" ] || ! tools_behind "$TREE" "$SHARED" "${1:-}" "$TARGET/tool" \
@@ -418,6 +434,7 @@ if [ "$TOOLS_WHICH" = kept ]; then
   fi
   run_shared "$@"
 fi
+sources_all  # from here on the tree's own build is looked at, or made
 if [ -n "${TOOLS_ASKED:-}" ]; then
   echo "karo-gate: KARO_GATE_OWN_BUILD=1: ${TREE##*/} builds and runs its own ${BIN##*/}, not develop's kept copy; logged as own-build in the guard log" >&2
   [ ! -r "$HERE/../hooks/lib/guardlog.sh" ] || ( unset KARO_GATE_OWN_BUILD KARO_GATE_PRINT_FRESH KARO_GATE_FRESH; INPUT=; . "$HERE/../hooks/lib/guardlog.sh"
@@ -544,7 +561,7 @@ if as_it_stands && [ "$RUN" = "$BIN" ] && { gate_like || [ "$SHARED" = karo-rust
   tools_at "$real"; tools_clone_of "$TREE"
   # a builder's own is its cheap one, of the verb's area (below), which a run that names develop's karo-gate has not asked for yet; in a
   # subshell, so that where it is not current this call goes on as it was
-  TOOLS_BIN=$([ "$BIN" != "$TARGET/tool/karo-gate" ] || gate_area "${1:-}"
+  TOOLS_BIN=$([ "$BIN" != "$TARGET/tool/karo-gate" ] || { gate_area "${1:-}"; sources_all; }
     BIN="$TARGET/cheap/${BIN##*/}"; [ ! -x "$BIN" ] || stale || printf '%s' "$BIN")
   if [ -n "$TOOLS_BIN" ]; then :
   elif [ -n "$TOOLS_CLONE" ]; then tools_newest "$TREE" "$SHARED" "$TOOLS_CLONE" || tools_use "$TOOLS_CLONE" "$SHARED"
@@ -659,7 +676,7 @@ elif stale; then
         fi
       fi
       # a suite handed another code's program is to stamp nothing
-      [ "$how" != any ] || [ -z "${KARO_SUITE_OTHER:-}" ] || [ -z "${SUITE_RUN:-}${KARO_GATE_PRINT_FRESH:-}" ] || { sha=${TOOLS_BIN%/*}; tools_first "$sha/commit"; tools_unedited "$TREE" "$TOOLS_LINE" "${from[@]}"; } || tools_other "$TREE"
+      [ "$how" != any ] || ! tools_judging "$TREE" || [ -z "${SUITE_RUN:-}${KARO_GATE_PRINT_FRESH:-}" ] || { sha=${TOOLS_BIN%/*}; tools_first "$sha/commit"; tools_unedited "$TREE" "$TOOLS_LINE" "${from[@]}"; } || tools_other "$TREE"
       if [ -n "$how" ] && [ -n "${KARO_GATE_PRINT_FRESH:-}" ]; then printf '%s\n' "$TOOLS_BIN"; exit 0; fi
       if [ "$how" = mine ]; then
         KARO_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
@@ -696,7 +713,7 @@ elif stale; then
   . "$HERE/../hooks/lib/tool-store.sh"
   ! tools_no_compile "$TREE" "$SHARED" || exit 1
   # no kept build answers and the tree is to build its own (a check it adds): its area's program, though a run named karo-gate (S134)
-  if [ "$BIN" = "$TARGET/tool/karo-gate" ] && [ -z "${KARO_GATE_FRESH_ALL:-}" ]; then gate_area "${1:-}"; RUN=$BIN; fi
+  if [ "$BIN" = "$TARGET/tool/karo-gate" ] && [ -z "${KARO_GATE_FRESH_ALL:-}" ]; then gate_area "${1:-}"; sources_all; RUN=$BIN; fi
   # A BUILDER'S OWN BUILD IS THE CHEAP ONE (the GM, 2026-12-23: "We should **definitely** not have builders use the same fast-running
   # slow-to-build version we all use for tools"): the dev profile, whose crates the tree's own test builds have mostly compiled
   # (`<target>/debug`), copied to `<target>/cheap/`, never `tool/`: so no store keeps it, and nothing that shares or adopts a build

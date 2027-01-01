@@ -22,7 +22,7 @@ fn git(dir: &Path, args: &[&str]) {
 // Catches a file that a stash held untracked left out, a stash's number read as it stood before the command moved it, and the command's
 // own stash taken for one that stood.
 // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
-// Asserts README_WRITTEN_BY_GM.readme_refused.
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
 #[test]
 fn a_stash_brings_the_files_it_holds() {
     let dir = TempDir::new("brought-stash");
