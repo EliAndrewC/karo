@@ -1,0 +1,5 @@
+# The bugs filed 2026-12-29 to 2027-01-01, 40 of them drawn by chance, then the commit each was filed by. Run at e75ed4f7fa4.
+grep -rlE '^severity: .*(2026-12-(29|30|31)|2027-01-01)' specs --include='*.md' | sort > bugs.txt
+shuf -n 40 --random-source=<(yes 3589) bugs.txt | sort > sample.txt
+git log HEAD --since=2026-12-28 --diff-filter=A --format='C %s' --name-only -- specs
+# Read of each: its title, its description, and the lines of its text that say observed, seen, found by, the GM or method.

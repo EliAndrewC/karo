@@ -12,6 +12,8 @@ New tasks are counted by where they came from, never as one number set against t
     here holds it. `make task-add` refuses it as a task (`trivial.rs`).
   - The bar is the GM's: of follow-ups for every ten tasks finished, one is very good and the effort to go under it not worth it, near ten is the trouble, and
     with more than ten the work never catches up.
+  - Who met a bug (a check, a reader, a builder, a program of the lane, the GM) is no field and no filing is asked it. Its task's own words tell it in
+    nine of ten, so whoever wants the count reads a sample of them; where it was filed from does not tell it.
   - The four are gone over every 30 days, by `DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at`.
 - `origins_backfilled`: which commit brought each bug that was mended is looked up afterwards, by `make bug-origins`, which catches up from
   its last run. No filing and no mend is asked for it. A commit that took lines from more than 60 files is read by 60 of them, spread over all, and its

@@ -68,3 +68,14 @@
 - **Rejected**: a time limit on each blame: what a mend is laid to would change with the load.
 - **Measurements**: `measurements/2027-01-01/s3680-sweeps/results.md`.
 - **Reopens**: `make bug-origins` from the last run's day still not done in 1200 s where that day is one day back, or a mend with `files_not_read` whose bug a commit brought that is in neither `brought_by` nor `turned_down`.
+
+## How a bug was found is read from its task, and no filing is asked it (2027-01-01, S3589, `kinds_apart`)
+
+- **Weighed**: a field with one word at each filing of a bug, working it out from where the task was filed, and reading the tasks when someone wants the count.
+  A first attempt: S1222 left it aside, and said that it could not be worked out, without a sample read.
+- **Taken**: the third. Of 40 bugs drawn by chance from 211, the task's own words told who met it in 36. Answers RN-240 with `kinds_apart`.
+- **Rejected**: the place of filing: 36 of the 40 were filed from the coordinator's tree, whoever met them.
+- **Rejected**: the word at each filing: some 50 bugs are filed a day, nothing we decide waits on the count, and the GM wants no lasting cost at a filing
+  (`origins_backfilled`).
+- **Reopens**: a decision that needs this count every week, or a sample of 40 where the words do not tell in ten or more.
+- **Measurements**: `measurements/2027-01-01/s3589-how-found/results.md`. Of the 36, the GM met 14, a check 8, a program of the lane 7, a reader 4, a builder 3.

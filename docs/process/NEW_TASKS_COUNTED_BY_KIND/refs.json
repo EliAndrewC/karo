@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "citation": "<!-- PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart -->"
+    },
+    {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3680-sweeps/look.sh",
       "citation": "# PROCESS: NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
     },
@@ -166,7 +170,175 @@
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
+      "name": "S3589"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
       "name": "S3680"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S2819"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S2880"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S2915"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S2934"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S2949"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3008"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3018"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3059"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3068"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3071"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3078"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3081"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3083"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3099"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3102"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3106"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3118"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3125"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3128"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3131"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3135"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3139"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3155"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3170"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3178"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3194"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3207"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3214"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3222"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3234"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3235"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3245"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3249"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3276"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3294"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3299"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3303"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3306"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3315"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3319"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3589-how-found/results.md",
+      "name": "S3589"
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3680-sweeps/results.md",
