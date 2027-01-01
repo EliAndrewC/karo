@@ -36,7 +36,7 @@ where={}
 for f in files:
     m=re.search(r'standalone-tasks/(S\d+)\.md$',f)
     if m: where['standalone '+m[1]]=f
-    m=re.search(r'features/(\d+)-[^/]*/tasks/F\d+\.(T\d+)\.md$',f)
+    m=re.search(r'features/(\d+)-[^/]*/tasks/(?:closed/)?F\d+\.(T\d+)\.md$',f)
     if m: where[m[1]+' '+m[2]]=f
 T={}
 for d,a,b,c in runs:
@@ -74,5 +74,5 @@ one=[p for p in pairs if meet(T[p[0]][8],T[p[1]][8]) and not free(p[0])]
 print(f"pairs at work at once that name one decision, in %: {100*len(one)/max(1,len(pairs)):.1f}")
 rows=[json.loads(l) for l in open(common+'/karo-lane/lane.jsonl') if '"run-places"' in l]
 rows=[r for r in rows if r['utc']>=since]
-print(f"places' lines that say one stood empty for a decision, in %: {100*sum(r['empty']>0 and 'a decision both' in r['why'] for r in rows)/max(1,len(rows)):.1f}")
+print(f"places' lines that say one stood empty for a decision, in %: {100*sum(r['empty']>0 and 'a decision both' in str(r.get('held')) for r in rows)/max(1,len(rows)):.1f}")
 print(f"tasks whose file says what they touch, in %: {100*sum(bool(T[k][2]) for k in ks)/max(1,len(ks)):.1f}")

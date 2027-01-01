@@ -25,7 +25,8 @@
 // ([`Crates::alone`]), not for the crates beside it.
 //
 // THE DECISION A TASK'S `rule` NAMES ([`ruled`]) is a path of it too, beside those of its line: a task that serves, changes or adds a rule
-// writes that decision's card, history or triggers, so two at once meet there, whatever code each names.
+// writes that decision's card, history or triggers, so two at once meet there, whatever code each names. Two that only serve it wait too: they
+// work on the same code, which neither says, and 61 of 166 such pairs stopped a hand-in, where 2 in 100 of the other pairs did (S3683).
 // PROCESS: `POOL_TREES_KEPT_BUSY.overlap_by_decision`
 //
 // WHAT A HELD TREE HAS CHANGED SO FAR ([`changed`]) counts beside what its task's file says: in 116 of the 118 stopped hand-ins that

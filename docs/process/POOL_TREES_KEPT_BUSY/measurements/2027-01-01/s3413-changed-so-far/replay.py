@@ -52,5 +52,5 @@ row=[u for d in conf for u,ps in conf[d] if 'scripts/make/CLAUDE.md' in ps]
 print('hand-ins stopped by scripts/make/CLAUDE.md:',len(row))
 print('first edits found, in % of changed files:',round(100*sum(map(len,first.values()))/max(1,sum(len(T[d][5]) for d in T))))
 print(f"handed out beside a tree that had changed its file, which neither file said, in %: {100*early/max(1,len(pairs)):.2f}")
-print(f"places' lines that say one stood empty for a changed file, in %: {100*sum(r['empty']>0 and 'that tree has changed already' in r['why'] for r in rows)/max(1,len(rows)):.1f}")
+print(f"places' lines that say one stood empty for a changed file, in %: {100*sum(r['empty']>0 and 'that tree has changed already' in str(r.get('held')) for r in rows)/max(1,len(rows)):.1f}")
 print(f"tasks whose file names a file or a decision, in %: {100*sum(bool(T[k][7]|T[k][8]) for k in ks)/max(1,len(ks)):.1f}")

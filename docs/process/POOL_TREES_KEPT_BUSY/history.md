@@ -136,3 +136,18 @@
 - **Rejected**: said again until answered: each wake costs the session a turn, and the listing and the review's count stay.
 - **Rejected**: the same under a run list: each filing is held until its end, so nothing stands unheld there.
 - **Reopens**: the GM asking a second time for a task that stood outside the designated work, or over half of those named being no wish.
+
+## Two tasks that only serve one decision go on waiting for each other (2027-01-01, S3683, `overlap_by_decision`)
+
+- **Weighed**: a further attempt after S958, not enough because other: 538's five mends of one rule went one after another, and no count had been made of
+  tasks that only serve. **The cause**: they work on the same code, which their files do not say; the shared decision is what tells of it.
+- **Taken**: the rule stands, unchanged, and a test holds the case. 61 of 166 such pairs stopped a hand-in (37%), 185 of 8,183 with no decision
+  in common (2%). The premise does not hold either: all 208 pairs wrote a page of the decision.
+- **Taken**: the wait costs order, not work: a place stood empty beside such a wait for 3.0 minutes in the first 20 hours, 0.25% of the time.
+  S958's case to reopen did come true in those lines, 4 of 35 (11.4%, its own line being 10%); by time it is too little to weigh against the stops.
+- **Taken**: the looks of S958 and S3413 read the empty places from `why`, where no decision or file is ever named, and so always 0: they read `held` now,
+  and the next look of S958 may so read a miss.
+  S958's reader of tasks finds those of a feature's `tasks/closed/` too.
+- **Rejected**: no wait where both files say what they touch: 12 of 25 stopped. None where they serve two different rules: 15 of 48.
+- **Measurements**: `measurements/2027-01-01/s3683-serves-alone/results.md`.
+- **Reopens**: places empty beside such waits for over 2% of the time (GUESS), or the share of such pairs that stop falling near the others' 2%.

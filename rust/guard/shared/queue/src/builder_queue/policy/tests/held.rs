@@ -657,7 +657,7 @@ fn two_tasks_on_one_python_package_are_not_handed_out_together() {
 }
 
 // Catches two tasks on one decision handed out together, whose cards, histories and triggers then met at the second's hand-in, and one kept
-// waiting behind a task that names no rule or another decision.
+// waiting behind a task that names no rule or another decision. T17 and the tree's task both only serve theirs.
 // Asserts POOL_TREES_KEPT_BUSY.overlap_by_decision.
 #[test]
 fn two_tasks_whose_rule_names_one_decision_are_not_handed_out_together() {
@@ -668,12 +668,18 @@ fn two_tasks_whose_rule_names_one_decision_are_not_handed_out_together() {
         &home.join("spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    karo_os::testkit::tasks::put(&home, "- [ ] T12 [rule: changes A_RULE.one] [touches: none] a\n- [ ] T13 [rule: serves B_RULE.x, A_RULE.two] [touches: none] b\n- [ ] T14 [rule: serves B_RULE.x] [touches: none] c\n- [ ] T15 [rule: none: A_RULE.one is another matter] [touches: none] d\n- [ ] T16 [touches: docs/process/A_RULE/why.md] e\n");
+    karo_os::testkit::tasks::put(&home, "- [ ] T12 [rule: changes A_RULE.one; serves C_RULE.x] [touches: none] a\n- [ ] T13 [rule: serves B_RULE.x, A_RULE.two] [touches: none] b\n- [ ] T14 [rule: serves B_RULE.x] [touches: none] c\n- [ ] T15 [rule: none: A_RULE.one is another matter] [touches: none] d\n- [ ] T16 [touches: docs/process/A_RULE/why.md] e\n- [ ] T17 [rule: serves C_RULE.y] [touches: none] f\n");
     let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
     karo_text::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
     let r = ranked(&clone, "");
     let all = names(&r.work);
-    for (task, offered) in [("T13", false), ("T14", true), ("T15", true), ("T16", false)] {
+    for (task, offered) in [
+        ("T13", false),
+        ("T14", true),
+        ("T15", true),
+        ("T16", false),
+        ("T17", false),
+    ] {
         let name = format!("9101 {task}");
         assert_eq!(all.contains(&name), offered, "{task}: {all:?}");
     }
