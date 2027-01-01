@@ -78,7 +78,8 @@ pub(super) struct Log {
     pub(super) fixes: Vec<f64>,
     // The runs of promotion's checks, those of a search in a red snapshot with them.
     pub(super) runs: Vec<(f64, Value)>,
-    // The reds told with the command that ends them (`lane_tier`'s `shut_in.rs`).
+    // The reds told with the command that ends them: the `owed` lines marked `shut_in`, which nothing has written since 533 T06
+    // deleted promotion's search, so only older lines of the log count.
     pub(super) told: usize,
     // The commits taken out of `staging`, with their reverts.
     pub(super) out: BTreeSet<String>,
