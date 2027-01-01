@@ -18,6 +18,7 @@ karo_text = { path = "../../../guard/shared/text" }
 karo_os = { path = "../../../guard/shared/os" }
 karo_base = { path = "../../../guard/shared/base" }
 karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
+karo_tree_walk = { path = "../../../guard/shared/tree_walk" }
 karo_lane = { path = "../../../guard/shared/lane" }
 karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
 serde_json = { workspace = true }

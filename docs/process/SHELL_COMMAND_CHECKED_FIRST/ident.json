@@ -4,14 +4,18 @@
   "values": [
     {"name": "PARSE_LIMIT", "value": 10, "date": "2026-11-08", "measurement": null, "at": "rust/guard/command_rules/src/guards/shell_check_hooks.rs:PARSE_LIMIT"},
     {"name": "MESSAGE_FILE_BYTES", "value": 200000, "date": "2026-11-08", "measurement": null, "at": "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs:MESSAGE_FILE_BYTES"},
-    {"name": "SHALLOW", "value": 2, "date": "2026-12-24", "measurement": null, "at": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs:SHALLOW"},
+    {"name": "SHALLOW", "value": 2, "date": "2026-12-24", "measurement": null, "at": "rust/guard/shared/tree_walk/src/disk.rs:SHALLOW"},
+    {"name": "SEARCH_S", "value": 60, "date": "2027-01-01", "measurement": null, "at": "rust/gate/crates/measure_sampler/src/measure/sampler/leftover.rs:SEARCH_S"},
+    {"name": "LEFT_S", "value": 600, "date": "2027-01-01", "measurement": null, "at": "rust/gate/crates/measure_sampler/src/measure/sampler/leftover.rs:LEFT_S"},
     {"name": "LIMIT_S", "value": 60, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/core/src/word_origin.rs:LIMIT_S"},
     {"name": "WAIT_S", "value": 50, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/core/src/word_origin.rs:WAIT_S"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S3481", "rule": "ended_call", "past_cases": "caught 8 of 8, stopped 0 of 21", "figures": {"works": {"target": "look-script SCRIPT=docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2027-01-01/s3481-leftover/count.sh ARGS={start}", "figure": "MINUTES PAST THEIR TIME ([0-9.]+)", "above": 10, "before": 21, "clock": false}, "unbroken": {"by_hand": "the session: the lines ` ended, ` with `a search of the whole disk` or `what an ended call left running` of <git common dir>/karo-events/samples/sampler.log since the landing, each held against its call's transcript; one that ended work somebody still waited for is a miss; 0 of 21 on 2027-01-01", "no_command": "whether somebody still waited for the work is a judgment", "clock": false, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2027-01-01/s3481-leftover/count.sh ARGS={start}", "figure": "[\\s\\S]*SAMPLES LOOKED ([0-9]+)", "below": 1, "before": 0, "clock": false}}},
     {"kind": "event", "case": "its escapes and its refusals of a command right as written, by make guard-log GUARD=shell-check, above 10 of the last 500 landed tasks (2%, a GUESS; each taken as a task of its own, so a bound from above; 6 escapes measured 2026-12-25)"}
   ],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/command_rules/src/guards/shell_check_hooks.rs and the files of its directory refuse or rewrite the command"}],
+  "enforcement": [{"kind": "tool", "what": "rust/guard/command_rules/src/guards/shell_check_hooks.rs and the files of its directory refuse or rewrite the command"},
+    {"kind": "tool", "what": "rust/gate/crates/measure_sampler/src/measure/sampler/leftover.rs, run with every sample of the memory sampler, ends a search of the whole disk and what an ended call left running"}],
   "self_assessment": [{"kind": "tool", "what": "the guard log's shell-check entries counted by event and rule, and each escape read, recorded under measurements/results/"}],
   "untested_by_design": [
     {"tests": "rust/gate/crates/core/src/word_origin/tests.rs::a_git_that_cannot_run_stops_the_search", "why": "what the search the rule sends a reader to says where git cannot run"},

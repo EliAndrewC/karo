@@ -37,7 +37,7 @@ const LONGEST_S: f64 = 3660.0;
 const IDLE_WORK: [&str; 7] = ["sh", "bash", "dash", "zsh", "yes", "stress", "stress-ng"];
 // Linux's clock ticks a second, in which `/proc/<pid>/stat` gives its times.
 // PROCESS: NONE (a unit, no process decision)
-const TICKS: f64 = 100.0;
+pub(super) const TICKS: f64 = 100.0;
 
 // A busy loop: its pid and start, which name it for good, its age in seconds and where it works.
 struct Loop {
@@ -117,14 +117,16 @@ fn tell(env: &Env, mut told: Vec<(Option<String>, bool)>, at: u64) -> Vec<String
         .collect()
 }
 
+// The seconds the machine has been up.
+pub(super) fn uptime(proc: &Path) -> f64 {
+    let text = read(&proc.join("uptime"));
+    let first = text.split_whitespace().next();
+    first.and_then(|w| w.parse().ok()).unwrap_or(0.0)
+}
+
 // Every busy loop under `proc`, the oldest first.
 fn found(proc: &Path) -> Vec<Loop> {
-    let uptime = read(&proc.join("uptime"));
-    let up: f64 = uptime
-        .split_whitespace()
-        .next()
-        .and_then(|w| w.parse().ok())
-        .unwrap_or(0.0);
+    let up = uptime(proc);
     let mut out: Vec<Loop> = std::fs::read_dir(proc)
         .into_iter()
         .flatten()
@@ -167,6 +169,6 @@ fn own_time(dir: &Path) -> f64 {
     ticks.filter_map(|f| f.parse::<f64>().ok()).sum::<f64>() / TICKS
 }
 
-fn cwd(dir: &Path) -> Option<PathBuf> {
+pub(super) fn cwd(dir: &Path) -> Option<PathBuf> {
     std::fs::read_link(dir.join("cwd")).ok()
 }

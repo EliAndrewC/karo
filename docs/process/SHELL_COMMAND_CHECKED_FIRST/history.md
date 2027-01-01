@@ -111,3 +111,19 @@
 - **Measurements**: the new rules asked of the 22,263 calls that hold `rm`, a doubled dollar or a like form, of the 324,346 Bash calls in the transcripts: caught 24 of
   the 34 denied that hold no `$$(`; stopped 6 of 20,289 that ran.
 - **Reopens**: a prompt raised by a spelling a refusal names, a form of the 10 seen again, or a Claude Code version that no longer asks.
+
+## A search of the whole disk and what an ended call left running are ended by the memory sampler (2027-01-01, S3481, `ended_call`, `whole_disk`)
+
+- **Weighed**: a further attempt after 519 T94 and S2043, not enough because a case was left: both refuse a search by a hook, and a replay's
+  session runs with `disableAllHooks`, as a script's own `find` is seen by none. On 2027-01-01T04:25Z seven such searches ran, 114 to 1,325 s
+  old, four of them with no parent, as a compiler was ended at the memory cap. **The cause**: nothing looks at what runs, only at what
+  is typed, and Claude Code ends a call's shell without all that the shell started.
+- **Taken**: the memory sampler, which runs while builders are handed out and ends busy loops already, reads each process every ten seconds: a search of the whole
+  disk is ended at a minute, and what an ended call left at ten. The guard and the sampler read a search by one function, `karo_tree_walk::disk`.
+- **Rejected**: a `find` of ours ahead on the replay's `PATH`, as `cargo` has: the shell of a session makes `find` a function of its own, which
+  never asks the `PATH`.
+- **Rejected**: a replay's runner ending what its session started: it holds for replays alone, and four of the seven had been left by a session that still ran.
+- **Rejected**: every process with no parent whose call is gone: the compiler cache's servers and a check that goes on without its call are such.
+- **Measurements**: `measurements/2027-01-01/s3481-leftover/results.md`.
+- **Reopens**: a line of `sampler.log` that ended work somebody waited for, a process of an ended call that runs on because it writes elsewhere, or such a command
+  seen in a gap of the sampler's (27 over 2 minutes from 2026-12-24 to 2027-01-01, the longest 47).

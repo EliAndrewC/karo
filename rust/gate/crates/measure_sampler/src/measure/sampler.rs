@@ -49,6 +49,7 @@ pub mod adjust;
 pub mod busy;
 pub mod cores;
 pub mod kinds;
+pub mod leftover;
 pub mod off_pool;
 pub mod others;
 pub mod over;
@@ -587,6 +588,7 @@ pub fn work(
     let mut last = others::Last::new();
     let mut over = over::Over::default();
     let mut busy = busy::Busy::default();
+    let mut leftover = leftover::Leftover::default();
     let mut adjuster = {
         let lines = adjust::Lines::of(&env.common);
         adjust::Adjuster::seeded(&env.samples(), at0, env.every_s, &lines)
@@ -634,6 +636,10 @@ pub fn work(
         }
         // busy loops past what may run beside other trees' compiles, ended and counted on the row
         for line in busy.after(env, &mut row, at) {
+            append(&dir.join(LOG), &line);
+        }
+        // searches of the whole disk, and what ended calls left running
+        for line in leftover.after(env, &mut row, at) {
             append(&dir.join(LOG), &line);
         }
         append(&env.samples(), &row.to_string());

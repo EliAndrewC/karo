@@ -6,6 +6,14 @@
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
     },
     {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/leftover.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.ended_call"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/leftover.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST"
     },
@@ -130,6 +138,14 @@
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
     },
     {
+      "file": "rust/guard/shared/tree_walk/src/disk.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/disk.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
       "file": "scripts/make/files.mk",
       "citation": "# PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
     }
@@ -149,6 +165,8 @@
     "docs/process/claims-index.json",
     "rust/gate/crates/core/src/word_origin.rs",
     "rust/gate/crates/core/src/word_origin/tests.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/leftover.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/tests/leftover.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/conflict.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/conflict/tests.rs",
@@ -166,6 +184,7 @@
     "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs",
     "rust/guard/shared/text/src/shape.rs",
+    "rust/guard/shared/tree_walk/src/disk.rs",
     "rust/guard/src/guards/case_tables.rs",
     "rust/guard/src/guards/case_tables/shell_check.rs",
     "scripts/make/files.mk"
@@ -205,11 +224,19 @@
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "S3481"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
       "name": "451 T453"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
       "name": "497 T83"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "519 T94"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
@@ -313,11 +340,11 @@
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
-      "name": "rust/guard/command_rules/src/guards/shell_check_hooks.rs"
+      "name": "rust/gate/crates/measure_sampler/src/measure/sampler/leftover.rs"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
-      "name": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs"
+      "name": "rust/guard/command_rules/src/guards/shell_check_hooks.rs"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
@@ -336,6 +363,14 @@
       "name": "rust/guard/shared/text/src/shape/tests"
     },
     {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "rust/guard/shared/tree_walk/src/disk.rs"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "S3481"
+    },
+    {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2026-12-29/permission-prompts/results.md",
       "name": "S1047"
     },
@@ -346,6 +381,14 @@
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2026-12-29/permission-prompts/tried.txt",
       "name": "S2308"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2027-01-01/s3481-leftover/orphans.txt",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2027-01-01/s3481-leftover/results.md",
+      "name": "S3481"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/looks.jsonl",
@@ -432,6 +475,22 @@
     {
       "file": "rust/gate/crates/core/src/word_origin/tests.rs",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/leftover.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.ended_call"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/leftover.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/leftover.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.ended_call"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/leftover.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_disk"
     },
     {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
@@ -560,6 +619,10 @@
     {
       "file": "rust/guard/shared/text/src/shape.rs",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/disk.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_disk"
     },
     {
       "file": "rust/guard/src/guards/case_tables.rs",

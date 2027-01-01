@@ -22,7 +22,10 @@ A Bash command that cannot work, or that parses into something its writer did no
   result assigned to `n` first.
 - `whole_disk`: a `find`, `bfs`, `du`, recursive `grep` or `rg` over `/`, or over `.` after a `cd /`, and a `pkill -f` of a `find`.
   Instead: search the folder that holds the file, or `/` to a depth of 2 with `find` or `rg`; list the walks with
-  `pgrep -af '^bfs '` and `kill` your own.
+  `pgrep -af '^bfs '` and `kill` your own. One that runs all the same, begun where no hook is or in a script, is ended by the memory
+  sampler at `SEARCH_S` (60 s), unless the call's command carries the escape.
+- `ended_call`: what an agent's Bash call left running when the call, or its Claude Code, ended is ended by the memory sampler at `LEFT_S`
+  (10 minutes old), with what it started. Instead: `setsid` and a log of its own for what is to outlive its call.
 - `whole_history`: a `git log` with `-S` or `-G` over no path or over the whole tree, in a tree whose `Makefile` has `word-origin`.
   Instead: the `make word-origin WORD="<the word>"` the refusal prints, or the search with a path.
 

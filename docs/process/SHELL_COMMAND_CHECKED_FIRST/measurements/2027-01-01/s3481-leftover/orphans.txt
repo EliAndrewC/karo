@@ -1,0 +1,21 @@
+102318 leader=itself claude=0 age=232874 out=/dev/null tmux -u new-session -d -P -F #{session_name} -x 141 -y 41 
+18328 leader=gone claude=0 age=233319 out=/dev/null pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/p
+18344 leader=gone claude=0 age=233319 out=/tmp/container-audio/mic.fifo sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/conta
+18348 leader=gone claude=0 age=233319 out=/dev/null sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16l
+18488 leader=itself claude=0 age=233087 out=/dev/null /home/agent/.local/bin/claude daemon run --origin transient --spawned-by {"label":"claude 
+18909 leader=itself claude=1 age=233084 out=/dev/null /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --st
+2 leader=live claude=0 age=233447 out=pipe:[2541920822] sleep infinity 
+2225471 leader=itself claude=1 age=4174 out=/dev/null /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --f
+2251746 leader=itself claude=1 age=55234 out=/tmp/claude-1000/-karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/tasks/br1co2hhh.output python3 /karo/.git/karo-queue-page/snapshot.py 
+3730339 leader=itself claude=1 age=47485 out=/dev/null bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+3876125 leader=itself claude=1 age=1657 out=/dev/null bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh lint-fix CRATE=rust/gate/cr
+687402 leader=live claude=1 age=475 out=/karo/.git/karo-lane/agents/measure-reader-2027-01-01T115803Z.log claude -p --agent measure-reader --permission-mode bypassPermissions --disable-slash-comma
+859688 leader=itself claude=1 age=162 out=/dev/null bash /karo/.worktrees/b10/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/
+865642 leader=gone claude=1 age=157 out=/dev/null /home/agent/.cache/karo-sccache/0.23.0/sccache 
+867611 leader=itself claude=1 age=151 out=/dev/null bash -c bash /tmp/standalone-s3558-build.sh new N > /tmp/standalone-s3558-bN.out 2>&1; bas
+875219 leader=itself claude=1 age=137 out=/dev/null /home/agent/.cache/l7r-tools/good.bda3f8d3171850f3079cea878f8b59f3b229eab6/karo-guard --sc
+926694 leader=gone claude=1 age=34 out=/dev/null /home/agent/.cache/karo-sccache/0.23.0/sccache 
+928633 leader=itself claude=1 age=31 out=/dev/null make -s process-looks 
+934952 leader=itself claude=1 age=16 out=/dev/null bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/g
+938453 leader=gone claude=1 age=12 out=/dev/null /home/agent/.cache/karo-sccache/0.23.0/sccache 
+966174 leader=itself claude=1 age=42946 out=/dev/null /home/agent/.cache/l7r-tools/good.3a6486f47bf7d313d01307c04d5f0d06fff324c0/karo-gate lane 

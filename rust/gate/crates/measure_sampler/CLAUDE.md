@@ -8,4 +8,5 @@
 | `sampler/adjust.rs`, `adjust/` | the steps of the builder count and of the memory limit |
 | `sampler/pss.rs`, `others.rs` | each tree's memory; the other containers' |
 | `sampler/busy.rs` | the busy loops ended while other trees compile |
+| `sampler/leftover.rs` | searches of the whole disk, and the commands of ended calls, ended |
 | `sampler/report.rs`, `report/` | `make sampler-report` |
