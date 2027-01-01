@@ -374,6 +374,7 @@
     "docs/process/PROCESS_REVIEWED_DAILY/history/02.md",
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
+    "docs/process/REPORT_TO_GM_READS_ALONE/refs.json",
     "docs/process/REVIEWER_CALIBRATION/history.md",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
@@ -1307,10 +1308,6 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3642"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
-      "name": "S3656"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -4494,11 +4491,19 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S3642"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "S3649"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "S3650"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S3656"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
@@ -4515,6 +4520,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "534 T02"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "534 T09"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/results/2026-12-25T08-09-32Z/commands.txt",

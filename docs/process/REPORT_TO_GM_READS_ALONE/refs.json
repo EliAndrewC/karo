@@ -70,6 +70,8 @@
     "docs/instructions/main-session.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/history/09.md",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
@@ -447,6 +449,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
     },
     {

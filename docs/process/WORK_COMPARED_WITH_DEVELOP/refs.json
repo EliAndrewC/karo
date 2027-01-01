@@ -496,10 +496,6 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "S3656"
-    },
-    {
-      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "S3664"
     },
     {
@@ -2505,6 +2501,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
       "name": "S3640"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
+      "name": "S3656"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
