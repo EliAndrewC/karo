@@ -499,6 +499,8 @@
     "rust/guard/session/src/guards/coordinator_hooks/tests/archive_merge.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/briefed.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/doc.rs",
+    "rust/guard/session/src/guards/coordinator_hooks/tests/git.rs",
+    "rust/guard/session/src/guards/coordinator_hooks/tests/layout.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/plan_dir.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/records.rs",
     "rust/guard/session/src/guards/coordinator_hooks/tests/takes.rs",
@@ -843,6 +845,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/guard/session/src/guards/coordinator_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "rust/guard/session/src/guards/coordinator_hooks/tests/layout.rs"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
@@ -2020,10 +2026,6 @@
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/tests.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_writes"
-    },
-    {
-      "file": "rust/guard/session/src/guards/coordinator_hooks/tests.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.log_scripts"
     },
     {
@@ -2053,6 +2055,22 @@
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/tests/doc.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/tests/git.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/tests/git.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_writes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/tests/layout.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
+    },
+    {
+      "file": "rust/guard/session/src/guards/coordinator_hooks/tests/layout.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.pool_required"
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks/tests/plan_dir.rs",
