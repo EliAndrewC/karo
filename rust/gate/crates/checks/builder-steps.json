@@ -1823,7 +1823,13 @@
         "8 crates, the middle run's, fixed at 3.3 each (the rate of a crate's lint: GUESS from measured parts, S2311, 2026-12-28)": 26.4,
         "the same 8 crates linted strictly at 3.3 each": 26.4
       },
-      "takes": 274
+      "takes": 274,
+      "judged": {
+        "verdict": "adopt",
+        "by": "builder-step-check-2027-01-01T002828Z",
+        "on": "2027-01-01",
+        "key": "b9786c71bc2aaff1"
+      }
     },
     {
       "step": "builder-checks: scripts/hooks/karo-guard.sh",
