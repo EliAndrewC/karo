@@ -17,6 +17,9 @@ of slow steps. Whoever has seen one of these does not estimate that step.
    - **DEEPER WHEN**: the sentence can be read as two different amounts of work. Then it is `UNCLEAR`, with what is missing.
 2. **For what amount?**
    - **SETTLED BY**: where the work grows with the change, one stated amount: a crate, a hundred changed lines, a suite, a task. Else `run`.
+   - **DEEPER WHEN**: the time is for many things that do different work, as the suites or the tests do. Then each has its own estimate, a test's from
+     what it tests and a suite's from its tests, and none is made for an average one. One figure serves them all only where they do the same work, or
+     where the GM gave it as a limit. A number they named in a comparison or as a reaction is not one: it is quoted with its sentence, and ours.
 3. **What does the sum come to?**
    - **SETTLED BY**: the sum that question 12 of [speed-ups.md](speed-ups.md) asks for, in one line: each thing with its count and its rate. Here it is
      the time somebody would wait, so work that can go side by side on this machine counts once.

@@ -249,10 +249,10 @@ method), or - in the Review history only - a round label (`on round N's own run`
   number. `make figures SPEC=specs/open/features/NNN-slug` re-runs every recorded command and restores the file. A
   COUNT that moved is a finding. A TIMING carries `varies` and a band, and the load at both ends of its
   run: one outside its band is worth a sentence, not a verdict, because this container is shared.
+- **One flat limit over many things that do different work** (suites, tests), not each one's own estimate, is a finding, unless the GM
+  set it or it only ends a hang. One they named in a comparison or reaction is the session's (S3459).
 - **You remain free to measure independently** (feature 239 FR-013). The contract removes your having to
-  REBUILD an instrument to check arithmetic; it does not ask you to trust a recorded number. The stale
-  figures in the record were caught by a reviewer that re-derived them - that instinct is why these
-  rounds are worth their time.
+  REBUILD an instrument to check arithmetic; it does not ask you to trust a recorded number.
 
 ---
 

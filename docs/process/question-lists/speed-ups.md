@@ -73,9 +73,7 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
 - **DEEPER WHEN**: most of it is waiting, or it runs more often than its input changes. If it waits, find what it waits behind, and
   whether quick jobs stand behind slow ones. If it runs too often, find what sets it off. If a cache misses, find why. Look
   no further than that one part.
-- **What happened**: tests were blamed for being slow. Alone they took one to three seconds. The rest was mostly a build waiting up
-  to 57 seconds for its turn.
-- **It would have caught**: the wrong cause, with one run.
+- **What happened**: its case stands in [speed-ups-tried.md](speed-ups-tried.md).
 - **From**: RN-002, RN-015, RN-123, RN-132, RN-169, RN-202, RN-207, RN-208. Answers RN-121. Answers RN-132.
 
 ## 4. Has this been done already, tried, or ruled on?
@@ -85,9 +83,7 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
   and one on how the tool or the language itself offers to do it.
 - **DEEPER WHEN**: the search finds the same idea, turned down or taken back. Then read that entry whole, its `falsifier` line first,
   and say what is different now. If nothing is, stop.
-- **What happened**: the full check compiled everything three times and ran the tests twice. And a limit on compilers was made by
-  hand, when the build tool has a shared one of its own.
-- **It would have caught**: both, if the search was made.
+- **What happened**: its case stands in [speed-ups-tried.md](speed-ups-tried.md).
 - **From**: RN-010, RN-012, RN-027, RN-029, RN-063, RN-077, RN-123, RN-206, RN-207. Answers RN-012. Answers RN-123. Answers RN-206.
   Answers RN-207.
 
@@ -121,9 +117,7 @@ another step, at another time, or under another name.
   and count both in the saving. Work put off until later is counted with the mending it brings. Or 50 crates or more are built on it (S2393). Then a
   new dependency goes to the tests or programs that use it, never to a library under the others; and an edit is made where fewer build on
   it, or what one landing makes others compile (1 to 86 minutes) is set against question 5's saving.
-- **What happened**: a stage of the map engine made 38 to 44% fewer calls, and took 0 to 6% less time. Much of the work had only been
-  written out in place.
-- **It would have caught**: that, had anyone tried to name the work that was gone.
+- **What happened**: its case stands in [speed-ups-tried.md](speed-ups-tried.md).
 - **From**: RN-009, RN-015, RN-090; the performance checklist's second question.
 
 ## 7. What does the faster way give up?
@@ -197,10 +191,15 @@ Asked as soon as a time is called a goal, or reasonable: in a message, a filing 
   count beside it and its rate; its memory likewise. It is no answer where a thing has no size, where the figure is another's (a title's, the
   GM's, another task's) without its sum, or where it is what the work takes now, whole or trimmed. After, for each, `<n> times above` (what it takes now, divided by what it should),
   and what accounts for the rest. A rest nobody can explain is written `not accounted for`.
+  **One limit or target over many things** (suites, tests, commands, hooks) comes from each one's own sum: for a test, from what it tests. A sum for an
+  average one that nobody has is no answer. One flat figure stands only where all do the same work, where it does no more than end a hang, or where the
+  GM gave it as a limit. A figure they name in a comparison or as a reaction is no limit of theirs: quote it with its whole sentence, and call ours the
+  number made of it.
   A small change writes it in one line of its section: `**Should take.** <each thing, with its size or count and its rate, and the sum in
   processor seconds>; <n> times above`. One counted and not timed (question 8) gives both from its count: the pieces done now, divided by those needed.
 - **DEEPER WHEN**: it stands ten times or more above, or a rest is not accounted for. Then it is not finished. Go on, or hand it in as a
   part and write `goes on in <id>`, the task that takes the rest, filed before the hand-in. The hand-in refuses it with neither.
+- **What happened**: its case stands in [speed-ups-tried.md](speed-ups-tried.md).
 - **From**: RN-258; the hand-edit checklist's first question. Answers RN-258.
 
 ## 13. Which turns could have been one command, and which steps could run side by side?

@@ -86,6 +86,8 @@ title's, the plan's own, and one that stood before and is kept. Asked of a plan 
 - **SETTLED BY**: the purpose in one sentence, from the GM's words or the task's `purpose` where it has them; and for each limit whose it is, and one
   concrete thing it would hide or stop, as it would happen: "twenty pointless 5-second steps in a row would vanish". "Nothing is hidden" names no such
   thing and is no answer. Under 100 code lines one sentence does; work with no limit in it says so in a few words.
+  A limit or target laid over many things that do different work also says where each one's own estimate stands, or why one figure is right for
+  all (question 12 of [speed-ups.md](speed-ups.md)). A number the GM named in a comparison or as a reaction is ours, not theirs: quote its whole sentence.
 - **DEEPER WHEN**: what a limit of ours would hide or stop is what the purpose wants. Then the limit goes, or is moved to where it does not, though the
   title names it. Or the limit is the GM's own: then put that one example to them, as a question.
 - **What happened**: the GM, 2026-12-30: "the whole point is to be able to see where the time goes, and seeing a bunch of 5 second tasks which are all
