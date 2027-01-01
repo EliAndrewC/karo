@@ -34,6 +34,7 @@
     {"name": "IMAGE_FLOOR_GB", "value": 30, "date": "2026-12-28", "measurement": null, "at": "rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs:IMAGE_FLOOR_GB"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S2799", "rule": "swept_hourly", "figures": {"works": {"target": "look-script SCRIPT=docs/process/DISK_SWEPT_BY_AGE/measurements/2027-01-01/S2799-forecasts/count.py ARGS={start}", "figure": "told again after an untrue forecast: ([0-9.]+)", "above": 2, "before": 23, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/DISK_SWEPT_BY_AGE/measurements/2027-01-01/S2799-forecasts/count.py ARGS={start}", "figure": "short disk left unsaid: ([0-9.]+)", "above": 1, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/DISK_SWEPT_BY_AGE/measurements/2027-01-01/S2799-forecasts/count.py ARGS={start}", "figure": "disk warnings told: ([0-9.]+)", "below": 1, "clock": false}}},
     {"kind": "event", "case": "a gate refused for want of disk space while the low-disk removals were on, or a live build rebuilt because a sweep took it"}
   ],
   "enforcement": [

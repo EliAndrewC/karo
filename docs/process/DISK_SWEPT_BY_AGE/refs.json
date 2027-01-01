@@ -54,6 +54,18 @@
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
+    },
+    {
       "file": "rust/guard/shared/project/src/builds.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.only_under_root"
     },
@@ -610,6 +622,10 @@
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "S2799"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "name": "449 T101"
     },
     {
@@ -865,6 +881,10 @@
       "name": "tests/hooks/test-scratch-sweep-hooks.sh"
     },
     {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "S2799"
+    },
+    {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements.jsonl",
       "name": "451 T246"
     },
@@ -1039,6 +1059,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-12-19/dead-builds/results.md",
       "name": "494 T97"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2027-01-01/S2799-forecasts/results.md",
+      "name": "S2799"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/looks.jsonl",

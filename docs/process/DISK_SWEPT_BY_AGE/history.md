@@ -109,3 +109,15 @@
   the hourly sweep, where it comes first because its few trees would else be left without time.
 - **Rejected**: the sweeps following the link, since a process holds a file by its real path and a held build would read as free.
 - **Reopens**: the external drive filling, or the hourly sweep reaching fewer of the laptop's trees for it.
+
+## A forecast reads what is free now and the last hours' fall, and one that did not come true is not told again (2027-01-01, S2799, `swept_hourly`)
+
+- **Weighed**: a further attempt after S2108, not enough because a case was left: its low point of a day kept a dip for 24 hours after the
+  space was given back. **The cause**: the forecast read the lowest sweep of a day and never what the disk did after it.
+- **Taken**: the level is what the last sweep left free, and the fall must reach the floor within a day both from the day before's low
+  point and over the last 6 h (`RECENT`, a GUESS), which also gives the time said. A forecast whose time passed with the disk no lower
+  is quiet for a day.
+- **Rejected**: the rate of the last hours alone: builds take and give back tens of gigabytes within hours, which S2108 stopped saying.
+  Dropping a dip only once wholly given back: /tmp came back to 43.7 of 51.9 GB on 2026-12-29, and the warning went on.
+- **Measurements**: `measurements/2027-01-01/S2799-forecasts/results.md`.
+- **Reopens**: a disk that ran short with no forecast the day before, or one forecast told from space since given back.

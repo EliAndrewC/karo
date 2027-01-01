@@ -111,6 +111,53 @@ fn a_disk_that_only_breathes_says_nothing() {
     }
 }
 
+// Catches the warnings of 2026-12-29: one log took /tmp from 48.0 to 22.9 GB free, and with the space given back by 07:14 the disk was
+// still said to fill, hourly for a day, a second smaller dip at 10:50 among them.
+// Asserts DISK_SWEPT_BY_AGE.swept_hourly.
+#[test]
+fn a_dip_given_back_is_not_forecast_from() {
+    let record = [
+        (0.0, 55.0),
+        (24.0, 51.9),
+        (52.85, 48.0),
+        (53.85, 22.9),
+        (55.23, 43.7),
+        (55.83, 42.9),
+        (58.83, 36.0),
+    ]
+    .map(|(h, free)| sweep(h, (0.0, 160.0), (0.0, free)));
+    assert_eq!(ask(&record[..4], &[], 53.9).len(), 1);
+    for (n, at) in [(5, 55.3), (6, 55.9), (7, 58.9)] {
+        assert_eq!(ask(&record[..n], &[], at), [], "after {n} sweeps");
+    }
+}
+
+// Catches a forecast that did not come true told again, or one kept quiet though the disk went lower since, or a short disk kept quiet.
+// Asserts DISK_SWEPT_BY_AGE.swept_hourly.
+#[test]
+fn a_forecast_that_did_not_come_true_is_not_told_again() {
+    let fall = image(12.0, &[90.0, 80.0, 70.0, 70.0, 45.0]);
+    let told = ask(&fall, &[], 48.1);
+    let log = [said(&told[0])];
+    // its time was 07:12 of the third day: at 08:00 the disk stands no lower
+    let then = |free: &[(f64, f64)]| {
+        let later = free
+            .iter()
+            .map(|(h, free)| sweep(*h, (0.0, *free), (0.0, 90.0)));
+        fall.iter().cloned().chain(later).collect::<Vec<_>>()
+    };
+    // fails with: no fall in the last hours
+    assert_eq!(ask(&then(&[(56.0, 45.0)]), &[], 56.1), []);
+    let again = then(&[(54.0, 48.0), (56.0, 45.0)]);
+    assert_eq!(ask(&again, &[], 56.1).len(), 1);
+    assert_eq!(ask(&again, &log, 56.1), []);
+    assert_eq!(
+        ask(&then(&[(54.0, 48.0), (56.0, 40.0)]), &log, 56.1).len(),
+        1
+    );
+    assert_eq!(ask(&then(&[(56.0, 29.0)]), &log, 56.1).len(), 1);
+}
+
 // Catches a disk filling from day to day said only once it is short, or said where it recovers, has too short a record, or would take
 // longer than a day.
 // Asserts DISK_SWEPT_BY_AGE.swept_hourly.
@@ -120,7 +167,8 @@ fn a_low_point_that_falls_to_the_floor_within_a_day_is_said_with_when() {
     let fall = image(12.0, &[90.0, 80.0, 70.0, 60.0, 45.0]);
     let got = ask(&fall, &[], 48.1);
     assert_eq!(got.len(), 1);
-    let when = "45.0 GB free, under 30 GB by 2026-12-26T14:24:00Z at this rate: its low point of a day fell from 70.0 to 45.0 GB;";
+    let when = "45.0 GB free, under 30 GB by 2026-12-26T12:00:00Z at this rate: it fell from 60.0 GB at 2026-12-25T12:00:00Z, and the low \
+                point of the day before was 70.0 GB;";
     assert!(got[0].line.contains(when), "{}", got[0].line);
     for (step, free, why) in [
         (12.0, [90.0, 80.0, 70.0, 45.0, 46.0], "it left more free"),
@@ -133,6 +181,9 @@ fn a_low_point_that_falls_to_the_floor_within_a_day_is_said_with_when() {
         let trend = got.iter().any(|f| f.line.contains("at this rate"));
         assert!(!trend, "{why}");
     }
+    // a disk that has stood since it fell is not filling
+    let flat = image(12.0, &[90.0, 80.0, 70.0, 45.0, 45.0]);
+    assert_eq!(ask(&flat, &[], 48.1), []);
     // a dip under the floor was said as it stood: the disk back above it is not falling
     let dip = image(10.0, &[90.0, 80.0, 70.0, 60.0, 29.0, 60.0, 50.0]);
     assert_eq!(ask(&dip, &[], 60.1), []);

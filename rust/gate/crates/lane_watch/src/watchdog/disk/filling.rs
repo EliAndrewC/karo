@@ -1,7 +1,8 @@
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 // A disk running out while its sweeps end on time, so that [`super::found`] is silent. Builds take tens of gigabytes and give them back
-// within hours, and none of that is said: a disk is short under its floor, or where the fall of its low point from one day to the next
-// would bring it there within a day. The rest stays in the sweeps' record, which gives, for the disk of the repository and the build output
+// within hours, and none of that is said: a disk is short under its floor, or where it stands so far under the low point of the day before,
+// and has so fallen in the last hours, that either fall would bring it there within a day. A forecast whose time passed with the disk no
+// lower is not told again. The rest stays in the sweeps' record, which gives, for the disk of the repository and the build output
 // (the image) and for `/tmp`'s, what was freed, what was free as the sweep ended, and the largest folders passed over and why
 // (`rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly/passed.rs`). Said for each disk once and then hourly. Before either, and
 // whatever is free, comes a sweep whose time ran out with no build folder reached, or that found none where sweeps before it did (the
@@ -27,6 +28,9 @@ pub const TMP_LOW_KNOB: &str = "LANE_WATCHDOG_TMP_LOW_GB";
 // The two days compared, and the time between two sayings of a sweep that reached no build folder.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 const DAY: f64 = 86_400.0;
+// GUESS knob: the hours a forecast's rate is read over. Sweeps are hourly, so a dip given back shows within them.
+// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
+const RECENT: f64 = 6.0 * 3600.0;
 
 // The finding's kind in the watchdog's log.
 pub const KIND: &str = "disk-filling";
@@ -73,35 +77,53 @@ fn passes<'a>(record: &'a [Value], disk: &str, free: &str) -> Vec<Pass<'a>> {
         .collect()
 }
 
-// A disk's low point of one day and of the day after it, and when the same fall again reaches the floor.
+// A disk's low point of the day before, what it has free now and had free some hours ago, and when the fall of those hours reaches the
+// floor.
 struct Trend {
     was: f64,
-    low: f64,
+    then: (f64, f64),
     at: f64,
 }
 
-// The trend at the sweep at `i` where it reaches `floor` within a day; None where that sweep left more free than the one before, or the
-// record does not hold two days. A low point already under the floor was said as it stood, and a disk back above it has recovered.
+// The trend at the sweep at `i` where it reaches `floor` within a day, by the fall from the low point of the day before to what is free now
+// and by the fall of the last hours both: space a dip took and gave back is in neither. None where that sweep left more free than the one
+// before, is under the floor, which is said as it stands, or the record does not hold two days.
+// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 fn trend(all: &[Pass], i: usize, floor: f64) -> Option<Trend> {
-    let now = all[i].t;
-    let rose = i > 0 && all[i].free > all[i - 1].free;
-    if rose || now - all[0].t < 2.0 * DAY {
+    let (now, free) = (all[i].t, all[i].free);
+    let before = &all[..i];
+    let last = before.last()?;
+    if free > last.free || free < floor || now - all[0].t < 2.0 * DAY {
         return None;
     }
-    // the low point of the sweeps that ended `from` to `to` days before this one
-    let low = |from: f64, to: f64| {
-        let aged = all[..=i]
-            .iter()
-            .filter(|p| (from * DAY..to * DAY).contains(&(now - p.t)));
-        aged.map(|p| p.free).min_by(f64::total_cmp)
-    };
-    let (was, low) = (low(1.0, 2.0)?, low(0.0, 1.0)?);
-    let days = (low - floor) / (was - low);
-    (was > low && low >= floor && days < 1.0).then_some(Trend {
+    // the low point of the sweeps that ended one to two days before this one
+    let aged = before
+        .iter()
+        .filter(|p| (DAY..2.0 * DAY).contains(&(now - p.t)));
+    let was = aged.map(|p| p.free).min_by(f64::total_cmp)?;
+    // the first sweep of the last hours, or the one before this where they hold no other
+    let then = before.iter().find(|p| now - p.t <= RECENT).unwrap_or(last);
+    let reaches = |fall: f64, secs: f64| (fall > 0.0).then(|| (free - floor) / fall * secs);
+    let day = reaches(was - free, DAY)?;
+    let lately = reaches(then.free - free, now - then.t)?;
+    (day < DAY && lately < DAY).then_some(Trend {
         was,
-        low,
-        at: now + days * DAY,
+        then: (then.free, then.t),
+        at: now + lately,
     })
+}
+
+// Whether `log`, the watchdog's, holds a forecast for `disk` whose time passed in the day before `now` with the disk, now `free`, no lower
+// than when it was told: it did not come true.
+// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
+fn untrue(log: &[Value], disk: &str, now: f64, free: f64) -> bool {
+    let told = log.iter().filter_map(|l| l["found"].as_array()).flatten();
+    told.filter(|f| f["kind"] == KIND && f["evidence"]["disk"] == disk)
+        .filter_map(|f| {
+            let by = karo_os::iso::parse(f["evidence"]["by"].as_str()?)?;
+            Some((by, f["evidence"]["free_gb"].as_f64()?))
+        })
+        .any(|(by, then)| by <= now && now - by < DAY && free >= then)
 }
 
 // The largest folders the last sweep in `all` to size any passed over, as the finding names them. A sweep that freed something sizes none.
@@ -222,20 +244,23 @@ pub fn found(
         let (Some(first), Some(last)) = (run, all.last()) else {
             continue;
         };
-        if now - last.t >= bound {
+        let forecast = trend(&all, all.len() - 1, floor);
+        if now - last.t >= bound || forecast.is_some() && untrue(log, disk, now, last.free) {
             continue;
         }
         let Some(key) = fresh(log, disk, all[first].t, now, again) else {
             continue;
         };
-        let how = trend(&all, all.len() - 1, floor).map_or_else(
+        let by = forecast.as_ref().map(|t| stamp(t.at));
+        let how = forecast.map_or_else(
             || format!("under {floor:.0} GB"),
             |t| {
                 format!(
-                    "under {floor:.0} GB by {} at this rate: its low point of a day fell from {:.1} to {:.1} GB",
+                    "under {floor:.0} GB by {} at this rate: it fell from {:.1} GB at {}, and the low point of the day before was {:.1} GB",
                     stamp(t.at),
-                    t.was,
-                    t.low
+                    t.then.0,
+                    stamp(t.then.1),
+                    t.was
                 )
             },
         );
@@ -249,7 +274,7 @@ pub fn found(
                 last.freed,
                 largest(&all),
             ),
-            evidence: json!({"key": key, "free_gb": last.free, "freed_gb": last.freed}),
+            evidence: json!({"key": key, "disk": disk, "by": by, "free_gb": last.free, "freed_gb": last.freed}),
         });
     }
     out
