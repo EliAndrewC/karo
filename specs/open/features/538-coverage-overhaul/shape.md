@@ -2,10 +2,15 @@
 
 **Phase**: trials
 **Trial**: T02
-**The GM's go**:
+**The GM's go**: 2027-01-01, "do one trial at a time in sequence, where between trials, you fix up anything that seems to be wrong, and then after there's nothing left, you can proceed at that point with rolling out the whole remainder of the coverage tasks"
+**Ready to roll out**:
 
 No piece goes to a builder but the one task that the `**Trial**:` line names. The GM's go, once they give it, is written on its line as
 `<YYYY-MM-DD>, "<their words>"`. `make feature-shape F=538 GATE=1` ends each phase, and reads the table below where it ends the trials.
+
+The go has a condition (`request.md`, 2027-01-01, 10:29 AM ET). No number of coverage runs and no multiple of the expected time ends the trials: what does is the session's written
+judgment, after the last trial's steps are read beside what each should take, that no big general fault is left that would also slow a validation's fix-up. It goes on the line above as
+`<YYYY-MM-DD>, after trial <n>: <the judgment>; evidence: <the trial's breakdown>`, and stays empty until then. The gate reads it once its task has landed.
 
 In `plan.md` its own three tasks are named T01, T02 and T03: they were filed as T14, T15 and T16, and T01 to T13 are the pieces.
 
@@ -30,7 +35,7 @@ spared: 14.2 minutes (two ordinary test runs, 11.0, whose tests the coverage run
 checks run again after the hand-in refused). The processor's median speed was 0.55 GHz, at a power cap of 17.5 W in 321 of 323 samples (S3486).
 
 Trial 2 (9:56 to 11:14 PM ET) ran wholly without an ice pack under the laptop: they ran out at about 8 PM and a new one went in at about 11:30 PM (session Host, 2027-01-01). With one the
-laptop holds 25 W under load, without one it falls to 17 W. **The next trial starts only at a power cap of 25 W or more** (`cpu_limit_w` of the sampler).
+laptop holds 25 W under load, without one it falls to 17 W. A trial may run at any power cap; its speed and cap are written beside its times.
 
 **What the estimate missed.** It took a piece of 3 crates and 5 to 8 s for the coverage build. Crate `os` was edited, 33 crates depend on it, and they were built anew in four runs of
 the 13 (C1, T3 27 crates, C2, B2). Before the next trial's estimate, three checks of this kind: how many crates depend on the one edited, how many runs, and the processor's speed.
@@ -40,8 +45,8 @@ T02's figures: 14:27:25Z to 14:54:39Z on 2027-01-01, two builders (22.5 and 4.6 
 the old list's line numbers were far out of date, so a first coverage run was needed; a closure never called left its line listed, and the first builder looked for it elsewhere.
 How much of the extra runs and tokens each of these took was not split.
 
-**Trial 4's measure** is the count of coverage runs, 3 or fewer (the GM, 2027-01-01, `request.md`), which no power cap changes: it may run without an ice pack, and its minutes are
-then not judged. It starts once the tasks that bring the count down are in force, on one piece; the others of T03 to T13 stay held.
+**After each trial** its breakdown by step (`make ttt` or the like) is read beside what each step should take, and its big general faults are mended before the next one starts, one trial at a time.
+More than 3 coverage runs is a flag to look at, not a bar. Trial 4 starts once the tasks that bring the count down are in force, on one piece; the others of T03 to T13 stay held.
 
 ## What a piece should take
 
@@ -74,8 +79,8 @@ How to answer: docs/process/question-lists/answering.md. Asked: 1, 2.
      is S3400, T15, the trials with their mends, the GM's go, the pieces one after another in the one kept folder, T16; no restart is planned (`plan.md`, "The design gate").
 2. **What counts as a fault, and when do the trials stop?**
    - **Answer**: Procedure: a step, tool or instruction made the builder wait, repeat or go wrong. General: every piece would meet it. The piece's own: a line that is dead, wrong or hard to reach.
-     The first two count, and time lost counts as a wrong result does. The trials may stop when the last one shows neither and every cause is closed; the GM is then shown it and says go or not (`plan.md` D4, from their
-     `request.md`).
+     The first two count, and time lost counts as a wrong result does. The trials may stop when the session judges in writing that the last one leaves no big general fault that would also slow a validation's fix-up, and every cause is closed; the GM has
+     given the go on that condition (`request.md`, 2027-01-01).
 
 ### 538 Questions: Overhaul, reference change (docs/process/question-lists/overhaul.md)
 
