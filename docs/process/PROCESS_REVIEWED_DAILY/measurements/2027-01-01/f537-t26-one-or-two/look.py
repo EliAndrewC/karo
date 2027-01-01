@@ -9,7 +9,8 @@ git = lambda *w: subprocess.run(["git", "rev-parse", "--path-format=absolute", *
 common = git("--git-common-dir")
 kept = sys.argv[2] if len(sys.argv) > 2 else common + "/karo-lane/step-times.jsonl"
 settings = git("--show-toplevel") + "/.settings/"
-tops = dict(json.load(open(settings + "step-times.json"))["sizes"])
+limits = json.load(open(settings + "step-times.json"))
+tops = dict(limits["sizes"])
 top = {r["step"]: tops[r["size"]] for r in json.load(open(settings + "step-estimates.json")) if r["per"].endswith("one or two crates")}
 rows = [r for r in map(json.loads, open(kept)) if r["day"] > since and r["step"] in top]
 named = [(r["step"], *re.match(r"([\d.]+) s to (\S+)(?: \(run (.+)\))?", s).groups()) for r in rows for s in r.get("slowest", [])]
@@ -31,7 +32,7 @@ for line in lines.splitlines():
 of = lambda step, to, run: crates.get((run, "make") if step.startswith("make:") else (run, step, to[:19]))
 counted = [(step, float(s), of(step, to, run)) for step, s, to, run in named if of(step, to, run)]
 # a time is named to a tenth of a second
-within = [(step, s, n) for step, s, n in counted if s < top[step] * max(n / 2, 1) - 0.05]
+within = [(step, s, n) for step, s, n in counted if s < top[step] * max(n / 2, 1) ** limits["grows"]["crates"] - 0.05]
 print("slow runs named:", len(named), "- with their crates known:", len(counted), "- of more than two:", sum(n > 2 for _, _, n in counted))
 print("of them within their estimate:", len(within), *within[:6])
 print("runs of these steps:", sum(r["runs"] for r in rows))

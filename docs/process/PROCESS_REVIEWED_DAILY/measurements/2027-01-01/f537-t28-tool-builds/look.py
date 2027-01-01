@@ -37,7 +37,7 @@ def crates(r):
 
 counted = [(step, float(s), n) for step, s, to in named if (n := max(map(crates, lines.get((step, to[:19]), [])), default=0))]
 # a time is named to a tenth of a second
-within = [(step, s, n) for step, s, n in counted if s < top[step][0] * max(n / top[step][1], 1) - 0.05]
+within = [(step, s, n) for step, s, n in counted if s < top[step][0] * max(n / top[step][1], 1) ** limits["grows"]["crates"] - 0.05]
 print("slow runs named:", len(named), "- with their crates known:", len(counted), "- of more than one:", sum(n > 1 for _, _, n in counted))
 print("of them within their estimate:", len(within), *within[:6])
 print("runs of these steps:", sum(r["runs"] for r in rows))

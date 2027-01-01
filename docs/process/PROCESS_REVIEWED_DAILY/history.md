@@ -107,3 +107,15 @@
 - **Rejected**: every command told apart by its lines. `promotion-fix` does both kinds in one run, and `hooks-test` has an estimate for its suites already.
 - **Measurements**: `measurements/2027-01-01/f537-t29-suite-runs/results.md`: slow runs of `check-tier:run` 28 to 0 in four days, 1 of the new step; the tail of the one and the `above` of `promotion:hooks-changed` are gone, no flag is new.
 - **Reopens**: a slow run of `check-tier:run` is found by hand to be of suites, or a run of few suites is not called slow because others ran many.
+
+## A large run may take less than its estimate times its amount (2027-01-01, F537.T30, `wide_gap_flagged`)
+
+- **Weighed**: a further attempt after F537.T27, not enough because a case was left: it counted the crates of a large promotion and let it take its estimate that many times, which it filed as this. **The cause**: a limit was reckoned from how many a run was of, and never from
+  how long so many take; crates and suites go side by side.
+- **Taken**: the setting `grows` gives each thing that is counted a power, 0.6 for crates and 0.8 for suites, both measured. Sixty crates may take 462 s and not 1,800; their usual run takes 122 s.
+- **Taken**: the time for one of an amount, which the flags above and below go by, is reckoned by the same power, or a large slow run would still look quick there.
+- **Taken**: the look scripts of F537.T26 to F537.T29 reckon the new limit, or they would call each run it finds a fault.
+- **Rejected**: one power for all. By the crates' 0.6 the suites of `promotion:hooks-changed` were flagged above their estimate, and not by their own.
+- **Rejected**: a power for each step. Only five steps have large runs enough to measure one, and a step fitted to its own times could never be found slow.
+- **Measurements**: `measurements/2027-01-01/f537-t30-side-by-side/results.md`: slow runs of `promotion:rust-changed` 0 to 11 in seven days; two tails are new.
+- **Reopens**: a large run is flagged that by hand took what so many crates or suites should; or a thing is counted whose work goes one after another.

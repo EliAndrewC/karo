@@ -8,7 +8,8 @@
 // and of its slow ones, ran under a low power cap ([`capped`]).
 //
 // A slow run is one many times the usual that is also past what its step was estimated to take for the amount it was of: where most runs have nothing
-// to do, ten times the usual one is far less than the real work needs. The estimate is the one that stood when the day was added.
+// to do, ten times the usual one is far less than the real work needs. That grows less than the amount does, which is worked on side by side
+// ([`Settings::grows`]). The estimate is the one that stood when the day was added.
 // PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
 
 use std::collections::BTreeMap;
@@ -49,7 +50,7 @@ pub struct Row {
     // the share of the runs that somebody sat through
     pub waited: f64,
     pub red: usize,
-    // the median for one of each amount
+    // the median for one of each amount, by how the time grows with it
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub per: BTreeMap<String, f64>,
     // the runs many times the median and past the estimate, of those whose load can be taken out, and the seconds they took over the larger of the two

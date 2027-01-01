@@ -25,7 +25,7 @@ const DAY: i64 = 20_514;
 fn limits() -> Value {
     json!({
         "sizes": [["under 0.1 s", 0.1], ["some tenths", 0.7], ["about 1 s", 2], ["some seconds", 10], ["tens of seconds", 60], ["minutes", 600]],
-        "estimates": "conf/guesses.json", "answers": "said.jsonl", "open-tasks": "todo", "fill-days": 14, "runs": 5, "trusted": 2.24, "gone-days": 7,
+        "estimates": "conf/guesses.json", "answers": "said.jsonl", "open-tasks": "todo", "fill-days": 14, "runs": 5, "trusted": 2.24, "gone-days": 7, "grows": {},
         "above": {"raised": 3, "ended": 2, "days": 2, "of": 3}, "below": {"sizes": 2, "ended": 1.5},
         "slower": {"raised": 1.5, "ended": 1.2, "week": 7, "week-least": 2, "loses": 10},
         "tail": {"times": 10, "runs": 3, "days": 3}, "in-common": {"slow": 0.8, "all": 0.5},
@@ -165,6 +165,7 @@ fn the_tracked_settings_read_whole() {
         set.above.ended < set.above.raised
             && set.slower.ended < set.slower.raised
             && set.below.ended > 1.0
+            && set.grows.values().all(|g| *g > 0.0 && *g < 1.0)
     );
     // F537.T26: nine estimates for one or two crates were counted by nothing
     let tree = root.ancestors().nth(4).unwrap();
@@ -172,6 +173,10 @@ fn the_tracked_settings_read_whole() {
     let uncounted = |e: &&Estimate| e.per.ends_with(" crates") && e.per.contains(" two ");
     let uncounted = all.values().filter(uncounted);
     assert!(uncounted.into_iter().all(|e| e.amount.is_some()));
+    // F537.T30: what the amounts count goes side by side, and no power is for a thing that none counts
+    let fields = set.events.amounts.values().map(|(field, _)| field);
+    let fields: std::collections::BTreeSet<&String> = fields.collect();
+    assert!(set.grows.keys().eq(fields));
     // F537.T28: a build's estimate is for a changed crate, and that of a joined lint for a family of them
     // F537.T29: and a suite's for a suite
     for step in [

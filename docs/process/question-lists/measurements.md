@@ -4,7 +4,7 @@ The GM signed this list off on 2026-12-22 (495 T43), with the additions to quest
 task-add` writes its questions into each new task of the type Measurement (S1089); `make decide` and the hand-in ask for the answers (S1090).
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
-([types.md](types.md)). There are eleven questions. The first two are asked before the work starts, because the answer may be not to do
+([types.md](types.md)). There are eleven questions. The first two are asked before it starts, because the answer may be not to do
 it. The eleventh came after the sign-off (S1546). Past cases, questions left out, what the GM settled, the filing checklist's end: [measurements-tried.md](measurements-tried.md).
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what

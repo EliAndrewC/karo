@@ -9,7 +9,8 @@ git = lambda *w: subprocess.run(["git", "rev-parse", "--path-format=absolute", *
 common = git("--git-common-dir")
 kept = sys.argv[2] if len(sys.argv) > 2 else common + "/karo-lane/step-times.jsonl"
 settings = git("--show-toplevel") + "/.settings/"
-tops = dict(json.load(open(settings + "step-times.json"))["sizes"])
+limits = json.load(open(settings + "step-times.json"))
+tops = dict(limits["sizes"])
 MIXED, OWN = "check-tier:run", "check-tier:run-of-suites"
 # written out here and not read from the settings, so that a fault of those shows
 OF_SUITES = {"suite", "suite-checks", "suite-pick", "guard-cases"}
@@ -30,7 +31,7 @@ for step, secs, to, run in named:
     of_suites += 1
     n = max(len({r["name"] for r in of if r["step"] == "suite"}), 1)
     # a time is named to a tenth of a second
-    if step == MIXED or step in top and float(secs) < top[step] * n - 0.05:
+    if step == MIXED or step in top and float(secs) < top[step] * n ** limits["grows"]["suites"] - 0.05:
         wrong.append((step, float(secs), n, run))
 print("slow runs named:", len(named), "- of hook suites:", of_suites)
 print("of them held to the wrong time:", len(wrong), *wrong[:8])

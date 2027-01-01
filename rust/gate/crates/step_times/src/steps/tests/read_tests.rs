@@ -521,6 +521,44 @@ fn a_run_of_many_is_held_to_as_many_times_the_one_or_two_of_its_estimate() {
 }
 
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch the case of F537.T30: a promotion of sixty crates, worked on side by side, let take thirty times the time of two. Also a run of one or two held to
+// another time than its estimate, and the time for one of a large run told as if its loaves had gone one after another.
+#[test]
+fn a_large_run_is_let_take_less_than_its_estimate_times_its_amount() {
+    let mut w = World::unsampled("steps-side-by-side");
+    w.sampled(begins(DAY - 1), 21, |_| 0.0);
+    let mut limits = super::limits();
+    limits["grows"] = json!({"loaves": 0.5});
+    w.put(&format!("tree/{}", super::FILE), &limits.to_string());
+    w.put(
+        "tree/conf/guesses.json",
+        r#"[{"step": "dough:knead", "size": "some seconds", "per": "a tray of one or two loaves"}, {"step": "feast:knead", "size": "some seconds", "per": "a tray of one or two loaves"}]"#,
+    );
+    // four trays may take twice as long as one, and sixteen four times
+    for (n, secs, loaves) in [
+        (20, 0.1, 1),
+        (1, 9.0, 2),
+        (1, 11.0, 2),
+        (1, 19.0, 8),
+        (1, 22.0, 8),
+        (1, 39.0, 32),
+        (1, 43.0, 32),
+    ] {
+        let bread = json!({"make": "dough", "loaves": vec!["rye"; loaves]});
+        w.runs(DAY - 1, n, secs, &bread);
+    }
+    let bread = json!({"make": "feast", "loaves": vec!["rye"; 32]});
+    w.runs(DAY - 1, 5, 36.0, &bread);
+    w.write();
+    w.says(&[]);
+    let kept = w.kept();
+    let held = of(&kept, "dough:knead");
+    assert_eq!((held.slow, held.slow_s), (3, 1.0 + 2.0 + 3.0));
+    let one = of(&kept, "feast:knead");
+    assert_eq!(one.per["* of one or two loaves"], 9.0);
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
 // Would catch the same of a guard, which is held to its estimate by each event.
 #[test]
 fn a_guard_s_call_within_its_estimate_is_not_slow() {

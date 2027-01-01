@@ -7,6 +7,7 @@
   "runs": 5,
   "trusted": 2.24,
   "gone-days": 7,
+  "grows": {"crates": 0.6, "suites": 0.8},
   "above": {"raised": 3, "ended": 2, "days": 2, "of": 3},
   "below": {"sizes": 2, "ended": 1.5},
   "slower": {"raised": 1.5, "ended": 1.2, "week": 7, "week-least": 2, "loses": 10},

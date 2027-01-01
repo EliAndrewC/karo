@@ -29,6 +29,10 @@ pub struct Settings {
     pub trusted: f64,
     // A step that has not run for so many days bears no flag.
     pub gone_days: i64,
+    // By the field that [`Events::amounts`] count, the power of its amount by which a run may take longer than the estimate for one: 1 where none stands, as
+    // for work done one after another, and less where it goes side by side. Each was measured (F537.T30): at 0.6 sixty crates may take 8 times the time of
+    // two, and not 30.
+    pub grows: BTreeMap<String, f64>,
     pub above: Above,
     pub below: Below,
     pub slower: Slower,

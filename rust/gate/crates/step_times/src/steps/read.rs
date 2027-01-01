@@ -43,7 +43,7 @@ pub struct Run {
     pub cpu: Option<f64>,
     // what finds it again in its log
     pub id: Rc<str>,
-    // how many it was of each of the settings' amounts, one at the least
+    // for each of the settings' amounts, how many times as long as one of it the run may take, one at the least
     pub of: Vec<(Rc<str>, f64)>,
     pub fields: Vec<(Rc<str>, Rc<str>)>,
     // what tells how many it was of, where its own line does not
@@ -186,7 +186,9 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
     }
 }
 
-// How many of each of the settings' amounts a run was of, `held` saying how many of a field it had; one at the least.
+// How many times as long as one of each of the settings' amounts a run may take, `held` saying how many of a field it had; one at the least. Many are worked on
+// side by side, so a run of ten times as many is not let take ten times as long ([`Settings::grows`]).
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
 fn amounts(
     set: &Settings,
     words: &mut Words,
@@ -194,7 +196,9 @@ fn amounts(
 ) -> Vec<(Rc<str>, f64)> {
     let all = set.events.amounts.iter();
     let all = all.filter_map(|(word, (field, holds))| {
-        Some((words.of(word), (count(held(field)?) / holds).max(1.0)))
+        let n = (count(held(field)?) / holds).max(1.0);
+        let power = set.grows.get(field).copied().unwrap_or(1.0);
+        Some((words.of(word), n.powf(power)))
     });
     all.collect()
 }
