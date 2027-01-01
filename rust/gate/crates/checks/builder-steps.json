@@ -2108,7 +2108,13 @@
       },
       "should": 0.3,
       "should_sum": "a start of the gate 0.05, some 220 files of 7 MB read and matched 0.15, two git listings 0.1 (GUESS)",
-      "takes": 0.6
+      "takes": 0.6,
+      "judged": {
+        "verdict": "adopt",
+        "by": "builder-step-check-2027-01-01T135850Z",
+        "on": "2027-01-01",
+        "key": "42bd4532c27f8c23"
+      }
     }
   ]
 }
