@@ -182,6 +182,10 @@
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.base_named_where_counted"
     },
@@ -192,6 +196,10 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed, DECISION_REMEASURED_AT_TRIGGER.owed_not_refused"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/rules.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/page.rs",
@@ -457,9 +465,11 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/rules.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/looks.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/own_rules.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/rules.rs",
     "rust/gate/crates/process_review/src/run/page.rs",
     "rust/gate/crates/process_review/src/run/tests.rs",
@@ -501,39 +511,11 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": ".settings/step-estimates.json"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/results.md"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/standalone-s3656-every-limit/results.md"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "scripts/hooks/lib/cpu-spent.sh"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S2166"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S2330"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S3210"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -545,22 +527,6 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S3370"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S3427"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S3486"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S3520"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3607"
     },
     {
@@ -569,19 +535,7 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S3609"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S3610"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3622"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S3625"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -589,27 +543,11 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S3640"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3642"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S3649"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S3650"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3656"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S3657"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -1192,6 +1130,130 @@
       "name": "S3625"
     },
     {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": ".settings/step-estimates.json"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3649-five-notes/results.md"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S2066"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S2166"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S2330"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S2495"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S2496"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S2924"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S2945"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S2971"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3210"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3241"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3247"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3328"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3370"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3427"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3486"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3520"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3607"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3608"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3609"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3610"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3622"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3625"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3640"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3649"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3650"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "S3657"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/05.md",
+      "name": "535 T15"
+    },
+    {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "docs/process"
     },
@@ -1302,6 +1364,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3199"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3247"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -3928,6 +3994,70 @@
       "name": "S3447"
     },
     {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/count.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/count.py",
+      "name": "S3247"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "S2066"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "S2451"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "S2882"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "S2924"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "S2945"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "S3189"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "S3197"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "S3247"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "S3328"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "S3557"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "S3607"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "S3688"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "532 T87"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3247-commands-with-no-number/results.md",
+      "name": "535 T15"
+    },
+    {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2027-01-01/s3486-power-caps/caps-judged.py",
       "name": "docs/process"
     },
@@ -5070,6 +5200,10 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/rules.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.owed_not_refused"
     },
@@ -5100,6 +5234,10 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/looks.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/own_rules.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/rules.rs",

@@ -308,9 +308,7 @@ impl World<'_> {
         // the figure `name` as its command prints it, counted from the time `from`
         let read = |name: &str, from: &str| {
             let f = &one.trigger["figures"][name];
-            let command = words(f, "target")
-                .replace("{start}", from)
-                .replace("{now}", &now);
+            let command = called(words(f, "target"), from, &now);
             let printed = (!command.is_empty())
                 .then(|| (self.run)(&command))
                 .flatten();
@@ -565,6 +563,14 @@ fn imported(tree: &Path, stream: &str) -> Result<(), String> {
     }
     let why = String::from_utf8_lossy(&done.stderr);
     Err(format!("git fast-import made no commit: {}", why.trim()))
+}
+
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
+// The make target and words that `target` is run as, its times filled in. A `make` before them is dropped, since the look writes its own:
+// `make make queue` has no target `make`, and the eleven figures written so had no number at any look (S3247).
+pub(super) fn called(target: &str, start: &str, now: &str) -> String {
+    let words = target.strip_prefix("make ").unwrap_or(target);
+    words.replace("{start}", start).replace("{now}", now)
 }
 
 // The number `pattern`'s first group finds in `out`.

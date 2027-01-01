@@ -7,7 +7,7 @@
 // - an `<IDENT>.<rule>` that names no rule of the ident, anywhere in the tree outside `specs/`, in a file git tracks or would
 //   (`refs.rs`'s one `git grep` a run finds them);
 // - an `<IDENT>.<rule>` inside the ident's own directory, `refs.json` aside, which lists them in full; the delta form writes it bare
-//   itself in a file the change holds (`own_rules.rs`).
+//   itself in a file the change holds (`own_rules.rs`). A trigger's command in its `ident.json` keeps the full form (`in_command`).
 //
 // Not asked: the process claims' index, whose rows are recorded verdicts. Each quotes the citation it judged, by the rule's name of that day, and
 // only the next claims round writes it again, so a rule renamed would be refused where no builder may mend it. The citation itself is asked
@@ -107,6 +107,32 @@ pub(super) fn spans(name: &str, text: &str) -> Vec<std::ops::Range<usize>> {
     found
 }
 
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
+// Whether the `span` of `line`, a line of the file `rel`, stands in a trigger's command, the `target` of a decision's `ident.json`. Such a
+// command is run as it is written, and `make rule-history` takes no rule without its decision, so the full form is kept there: made bare, two
+// looks' commands were refused and their figures had no number (S3247).
+pub(super) fn in_command(rel: &str, line: &str, span: &std::ops::Range<usize>) -> bool {
+    const KEY: &str = "\"target\": \"";
+    let before = &line[..span.start];
+    // no command holds a quote unescaped, so one between the key and the span ends the command before it
+    let opened = before.rfind(KEY).map(|at| &before[at + KEY.len()..]);
+    rel.ends_with("/ident.json")
+        && opened.is_some_and(|words| !words.replace("\\\"", "").contains('"'))
+}
+
+// Whether the rule of `r`, a reference in the decision `name`'s own file, stands on its line in triggers' commands alone.
+fn commands_alone(root: &Path, name: &str, r: &Reference) -> bool {
+    let text = std::fs::read_to_string(root.join(&r.file)).unwrap_or_default();
+    let line = r.line.parse::<usize>().ok();
+    let line = line.and_then(|n| text.lines().nth(n.saturating_sub(1)));
+    line.is_some_and(|line| {
+        spans(name, line)
+            .iter()
+            .filter(|s| line[(*s).clone()] == r.rule)
+            .all(|s| in_command(&r.file, line, s))
+    })
+}
+
 // Where the rule written after an ident's name ends, `dot` just past the name: a `.`, then a lowercase letter and every lowercase
 // letter, digit and `_` that follows, no letter after them and no file's extension. None where no rule is written there.
 pub(super) fn rule_end(bytes: &[u8], dot: usize) -> Option<usize> {
@@ -174,7 +200,10 @@ pub(super) fn check(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
         if !known.contains(&bare) {
             let its = listed(&known);
             problems.push(format!("{}:{} names {}, no rule of {name} - {its} ({own}CLAUDE.md); name one of them, or add the rule to its card (483 plan D11)", r.file, r.line, r.rule));
-        } else if r.file.starts_with(&own) && karo_text::measurements::unit(&r.file).is_none() {
+        } else if r.file.starts_with(&own)
+            && karo_text::measurements::unit(&r.file).is_none()
+            && !commands_alone(root, name, r)
+        {
             // a saved measurement's files stay as its run wrote them, a patch among them
             problems.push(format!("{}:{} names {} in its own decision's files - write it bare there, `{bare}`; the full form is for files outside {own} (483 plan D11)", r.file, r.line, r.rule));
         }

@@ -6,7 +6,7 @@ use karo_lane_facts::watch_filing::{waiting, Filing};
 use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::take::{counted, take, World, DONE};
+use super::take::{called, counted, take, World, DONE};
 use super::*;
 use crate::checks::tests::{git, held, put};
 
@@ -178,6 +178,20 @@ fn a_malformed_trigger_says_what_it_wants() {
     let mut t = trigger("T1");
     t["landed"] = json!("soon");
     assert!(form(&t, false).unwrap().starts_with("landed:"));
+}
+
+// Would catch a figure written `make queue` run as `make make queue`, which fails and gives no number at every look, or a word of a
+// command lost that only opens as `make` does.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+#[test]
+fn a_command_is_run_without_the_make_written_before_it() {
+    for (target, want) in [
+        ("make queue", "queue"),
+        ("queue SINCE={start} TO={now}", "queue SINCE=a TO=b"),
+        ("makes ARGS=make", "makes ARGS=make"),
+    ] {
+        assert_eq!(called(target, "a", "b"), want);
+    }
 }
 
 // Would catch a cut that takes a neighbor's bytes or leaves a comma that breaks the file.

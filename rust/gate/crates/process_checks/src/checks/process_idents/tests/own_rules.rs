@@ -59,6 +59,36 @@ fn the_delta_form_writes_a_rule_bare_in_its_own_decision_s_changed_files() {
     assert!(!again.stdout.contains(WHY), "{}", again.stdout);
 }
 
+// Would catch: a look's command cut to a form that `make rule-history` refuses, so that its figure has no number (S2066), or refused in the
+// form that runs; and the full form let through in the words beside a command, or a command naming a rule the card lacks.
+#[test]
+fn a_trigger_s_command_keeps_its_rule_in_full() {
+    // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+    let root = repo("pi-own-command");
+    new_ident(&root, "NEW_RULE");
+    put(&root, &format!("{DIR}/NEW_RULE/CLAUDE.md"), CARD);
+    let at = format!("{DIR}/NEW_RULE/ident.json");
+    let command = r#"{"target": "rule-history RULE=NEW_RULE.carries FILES=\"a b\" THEN=NEW_RULE.carries_on,NEW_RULE.gone", "#;
+    let held = |case: &str| format!("{command}\"case\": \"{case}\"}}\n");
+    let settle = |rel: &str| super::super::own_rules::settle(&root, &[rel.to_owned()]).unwrap();
+    put(&root, &at, &held("as NEW_RULE.carries says"));
+    let out = run(&root, &[]);
+    refused(&out, "names NEW_RULE.carries in its own");
+    refused(&out, "names NEW_RULE.gone, no rule of NEW_RULE");
+    assert!(
+        !out.stderr.contains("NEW_RULE.carries_on"),
+        "{}",
+        out.stderr
+    );
+    assert_eq!(settle(&at), [at.as_str()]);
+    assert_eq!(read(&root, &at), held("as carries says"));
+    assert!(settle(&at).is_empty());
+    // elsewhere than in its ident.json such words are no command
+    put(&root, WHY, command);
+    settle(WHY);
+    assert!(read(&root, WHY).contains("RULE=carries FILES"));
+}
+
 #[test]
 fn a_rule_the_card_does_not_name_and_a_citation_are_left_for_a_person() {
     // Asserts DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another.

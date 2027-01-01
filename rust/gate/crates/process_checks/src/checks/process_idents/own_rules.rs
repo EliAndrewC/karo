@@ -4,7 +4,7 @@
 // judges, as it writes `refs.json`, and says which files it wrote. It writes only a file the change holds, and only a rule the card
 // names: a misspelled one needs a person, and is refused. A line holding `PROCESS:` is left as it stands, since a citation is in full
 // wherever it is, and so is a saved measurement's file, which stays as its run wrote it, and the
-// record of the looks, which quotes an agent.
+// record of the looks, which quotes an agent. A rule in a trigger's command stands in full too, since the command is run as written.
 //
 // In `why.md` it also cuts parentheses holding feature or task ids alone, `(S12)` or `(461 T148, S12)`, which `why_no_ids` refuses
 // and every builder mended by that cut (S2312a). An id that is part of a sentence needs a person, and is refused.
@@ -17,8 +17,8 @@ use fancy_regex::Regex;
 use super::refs::FILE;
 use super::{rules, DIR};
 
-// `line` with each `name.<rule>` whose rule `known` holds written bare.
-fn bared(name: &str, known: &[(String, usize)], line: &str) -> String {
+// `line`, of the file `rel`, with each `name.<rule>` whose rule `known` holds written bare, outside a trigger's command.
+fn bared(rel: &str, name: &str, known: &[(String, usize)], line: &str) -> String {
     let mut out = line.to_owned();
     if line.contains("PROCESS:") {
         return out;
@@ -26,7 +26,8 @@ fn bared(name: &str, known: &[(String, usize)], line: &str) -> String {
     // right to left, so that each earlier span still stands
     for span in rules::spans(name, line).into_iter().rev() {
         let start = span.start + name.len() + 1;
-        if known.iter().any(|(rule, _)| *rule == line[start..span.end]) {
+        let named = known.iter().any(|(rule, _)| *rule == line[start..span.end]);
+        if named && !rules::in_command(rel, line, &span) {
             out.replace_range(span.start..start, "");
         }
     }
@@ -85,7 +86,7 @@ pub(super) fn settle(root: &Path, changed: &[String]) -> Result<Vec<String>, Str
         let known = rules::card(root, name, &mut Vec::new());
         let new: String = text
             .split_inclusive('\n')
-            .map(|line| bared(name, &known, line))
+            .map(|line| bared(rel, name, &known, line))
             .collect();
         // an old-layout ident is held to no format
         let why = !known.is_empty() && rel.ends_with("/why.md");
