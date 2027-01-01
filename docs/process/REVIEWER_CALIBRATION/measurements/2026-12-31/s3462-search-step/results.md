@@ -110,3 +110,5 @@ without the step says that waits are counted from too late a start, which was no
 
 `scripts/`: `pick.py` (the draw of the new cases), `cases.tsv`, `copy.sh` and `rename.sh` (the second arm's clones), `page.py` (puts the step in), `tab.py` (each run's verdict, turns and dollars), `refused.py` (each refusal), `leak.py`. The
 replays stand under `/ext/builds/scratch/standalone-s3462-with`, `-with-new` and `-without`, and S3426's under `standalone-s3426-trial`, till those are cleared away.
+
+**Decided 2027-01-01: the step is NOT taken up, by our own rules, with no question to the GM** (their words, and what would reopen it: [history.md](../../../history.md); S3528).

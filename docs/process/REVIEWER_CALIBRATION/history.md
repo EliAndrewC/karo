@@ -195,3 +195,10 @@
 - **Rejected**: calling it a gain in known faults: 3 runs of 40 to 2 is chance.
 - **Measurements**: `measurements/2026-12-31/s3462-search-step/results.md`.
 - **Reopens**: the GM's word on the step; if it is taken up, the MANIFEST that bars a plan with no code from reading the repository is mended with it.
+- **Corrected 2027-01-01**: the step is NOT taken up, and is not the GM's to weigh. The GM, 2027-01-01 about 1:40 AM ET: "W.r.t. the
+  plan reviews step, do not we have existing threshold numbers which should be able to settle this? Do we need to update the
+  instructions for this kind of thing to refer to those numbers as the determinant?" They settle it: question 5 of
+  `docs/process/question-lists/reviews.md` says a review changed because a mistake got past it "must find it", and it caught 2 of 20
+  with the step and 2 of 20 without; and a builders' step is refused under `FEW` (2) counted faults
+  (`BUILDER_STEP_WEIGHED.worth_weighed`), where one of the five finds has been seen to do harm. S3528 writes this into the instructions.
+- **Reopens**, in place of the line above: two or more finds of that kind seen to do harm in 30 days (a GUESS).
