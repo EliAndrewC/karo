@@ -142,6 +142,10 @@
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/watched.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/turns/bought.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
@@ -1538,6 +1542,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3717"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "501 T34"
     },
     {
@@ -2817,6 +2825,10 @@
       "name": "S3702"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S3717"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-03/468-t129-wake-bytes/results.md",
       "name": "468 T129"
     },
@@ -3079,6 +3091,18 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3702-asked-programs/results.md",
       "name": "S3702"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3717-full-named/count.py",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3717-full-named/results.md",
+      "name": "S31"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3717-full-named/results.md",
+      "name": "S3717"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/CLAUDE.md",

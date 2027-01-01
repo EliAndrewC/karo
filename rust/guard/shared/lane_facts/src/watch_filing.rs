@@ -32,7 +32,8 @@ pub struct Filing {
     pub saves_tokens: bool,
     // Whether its task is put first in the queue.
     pub first: bool,
-    // The open task it goes into as a note, by its id, and into no other: where that one is closed the filing is dropped. "" where its mark finds the task.
+    // The open task it goes into as a note, by its id: where that one is closed the filing is dropped, and where it is full a task is filed
+    // to go on from it. "" where its mark finds the task.
     pub into: String,
     // Whether the task is put on the GM's list and named in the next answer to them, once, and a filing that fails wakes nobody.
     // PROCESS: TARGET_TIME_RATCHETED.past_figure_worked

@@ -344,3 +344,43 @@ fn a_full_task_takes_no_note_and_a_finding_already_held_is_not_filed_again() {
     batch(&w, 500.0, "rust/c/e.rs", "");
     assert_eq!((filer.count(), waiting(&w.common)), (2, Vec::new()));
 }
+
+// The look names a task by its id, and S3717 found that a full one refused such a note at every try, quietly. Would catch a note put into a
+// full named task, later ones not going into the task filed to go on from it, and that one filled in its turn taking a note.
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+// SLOW: four batches of the runner over a real repository
+#[test]
+fn a_note_into_a_full_named_task_goes_on_in_a_task_of_its_own() {
+    let w = World::new("watched-full-named");
+    let filer = filer(&w);
+    batch(&w, 50.0, "rust/c/z.rs", "");
+    let old = full("title: named");
+    on_staging(&w.root, &format!("{TASKS}/S31.md"), Some(&old));
+    let note = |note: &str| {
+        let one = Filing {
+            key: format!("raised {note}"),
+            mark: "the look, a figure".to_owned(),
+            title: "a figure is past".to_owned(),
+            note: note.to_owned(),
+            into: "S31".to_owned(),
+            ..Filing::default()
+        };
+        std::fs::create_dir_all(w.common.join("karo-lane")).unwrap();
+        one.keep(&w.common).unwrap();
+    };
+    note("3 of 9");
+    batch(&w, 100.0, "rust/c/a.rs", "");
+    assert_eq!(filer.told(0, "TASK_FOLD_INTO"), None);
+    let title = filer.told(0, "TASK_TITLE").unwrap();
+    assert_eq!(title, "S31 holds no more notes - a figure is past");
+    note("8 of 20");
+    batch(&w, 200.0, "rust/c/b.rs", "");
+    assert_eq!(filer.told(1, "TASK_FOLD_INTO").unwrap(), "S1");
+    on_staging(&w.root, &format!("{TASKS}/S1.md"), Some(&full("full: S31")));
+    note("9 of 21");
+    batch(&w, 300.0, "rust/c/c.rs", "");
+    assert_eq!(filer.told(2, "TASK_FOLD_INTO"), None);
+    let title = filer.told(2, "TASK_TITLE").unwrap();
+    assert!(title.starts_with("S1 holds no more notes"), "{title}");
+    assert_eq!((filer.count(), waiting(&w.common)), (3, Vec::new()));
+}

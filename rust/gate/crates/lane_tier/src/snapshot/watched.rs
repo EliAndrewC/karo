@@ -7,7 +7,8 @@
 // settles it, with a `watch-settled` line in the lane's log. An older closed task settles nothing: the finding is a new one.
 //
 // A note that would take its task's file past the bar is filed as a task of its own with the same mark, and later ones go into the newest
-// of that mark. A finding that a task of its mark already holds, word for word or by the commit it opens with, is not filed again: a
+// of that mark. One named into a task by its id, where that is full, is filed as a task of its own too, whose header names the full one
+// (`full: S<n>`); later notes for the named task go into it. A finding that a task of its mark already holds, word for word or by the commit it opens with, is not filed again: a
 // filing said to have failed, or one made by hand in other words, leaves the finding waiting here.
 //
 // A task whose filing says so (`listed`) goes on the GM's list and is named once in the next answer to them; its failed filing writes no `owed` line,
@@ -54,7 +55,7 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
         let open = if found.into.is_empty() {
             open_with(&tree, &found.header()).or_else(|| named(&tree, &found.hook))
         } else if is_open(&tree, &found.into) {
-            Some(found.into.clone())
+            Some(taking(&tree, &found))
         } else {
             found.done(t.common);
             continue;
@@ -66,37 +67,44 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
             found.done(t.common);
             continue;
         }
-        // one named by its id goes into no other
-        let open = open.filter(|id| !found.into.is_empty() || fits(&tree, id, &found.note));
+        // a full task takes no note, one named by its id either
+        let full = open.clone().filter(|id| !fits(&tree, id, &found.note));
+        let open = open.filter(|_| full.is_none());
+        let named = full.as_deref().filter(|_| !found.into.is_empty());
+        let header = named.map_or_else(|| found.header(), goes_on);
+        let title = named.map_or_else(
+            || found.title.clone(),
+            |id| format!("{id} holds no more notes: {}", found.title),
+        );
         // a note that finds the task by its mark meets one the GM was told of
         let fresh = open.is_none() || !found.into.is_empty();
         let filing = match open {
             Some(id) => noted(&found, id),
             None => {
                 let kept = found.first_kept(t.common);
-                if let Some(id) = kept.and_then(|k| closed_since(&tree, &found.header(), k)) {
+                if let Some(id) = kept.and_then(|k| closed_since(&tree, &header, k)) {
                     let row = json!({"key": found.key, "task": id, "at": t.now});
                     line(t.common, SETTLED, &row)?;
                     found.done(t.common);
                     continue;
                 }
-                own(t.common, &found)?
+                own(t.common, &found, named, &title)?
             }
         };
         match filing.filed_once(t.common) {
             Ok(id) => {
                 if found.listed {
-                    listed(t.common, &id, fresh.then_some(&*found.title))?;
+                    listed(t.common, &id, fresh.then_some(&*title))?;
                 }
                 found.done(t.common);
             }
             Err(why) if found.listed || !found.into.is_empty() => {
                 if unfiled_quietly(t, &found.key)? && found.listed {
-                    let said = format!("- a task could not be filed ({why}): {}", found.title);
+                    let said = format!("- a task could not be filed ({why}): {title}");
                     shown::to_tell(t.common, &said);
                 }
             }
-            Err(why) => unfiled(t, &found.key, &found.title, (&why, &filing))?,
+            Err(why) => unfiled(t, &found.key, &title, (&why, &filing))?,
         }
     }
     Ok(())
@@ -118,6 +126,25 @@ pub(super) fn listed(common: &Path, id: &str, title: Option<&str>) -> Result<(),
 // Whether the standalone task `id` stands open on `staging`.
 fn is_open(tree: &Path, id: &str) -> bool {
     task_on_staging(tree, id).is_some()
+}
+
+// The header line of a task filed to take the notes that the full task `id` cannot.
+fn goes_on(id: &str) -> String {
+    format!("full: {id}")
+}
+
+// The task that a note named into `found.into` goes into: that one, or, where it is full, the last of those filed to go on from it; that
+// last one where all are full.
+// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
+fn taking(tree: &Path, found: &Found) -> String {
+    let mut id = found.into.clone();
+    while !fits(tree, &id, &found.note) {
+        let Some(next) = open_with(tree, &goes_on(&id)) else {
+            break;
+        };
+        id = next;
+    }
+    id
 }
 
 // The open task, of `open` and those of `found`'s mark, that holds its finding already: as a note, or as the text of a task of its own.
@@ -182,16 +209,27 @@ fn noted(found: &Found, id: String) -> Filing {
     }
 }
 
-// The filing of `found` as a task of its own.
-fn own(common: &Path, found: &Found) -> Result<Filing, String> {
+// The filing of `found` as a task of its own, titled `title`; where `full` is the full task it was named into, the header and the text
+// of its task say so.
+fn own(common: &Path, found: &Found, full: Option<&str>, title: &str) -> Result<Filing, String> {
+    let mut of = found.clone();
+    title.clone_into(&mut of.title);
+    if let Some(id) = full {
+        of.asks = format!("{id}'s file holds no more notes and this goes on from it: do what {id} asks of this too. {}", found.asks);
+    }
+    let mut text = of.text();
+    if let Some(id) = full {
+        let header = found.header();
+        text = text.replacen(&header, &format!("{header}\n{}", goes_on(id)), 1);
+    }
     let section = found.section(common);
-    at(&section, std::fs::write(&section, found.text()))?;
+    at(&section, std::fs::write(&section, text))?;
     let section = section.display().to_string();
     Ok(Filing {
         args: ["task-add", "--form", "file", "--section", &section]
             .map(str::to_owned)
             .to_vec(),
-        env: found.answers(),
+        env: of.answers(),
         into: None,
     })
 }

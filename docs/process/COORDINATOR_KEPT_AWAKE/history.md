@@ -134,3 +134,14 @@
 - **Rejected**: `LABELS=none` in each filer's answers: it would hide the labels the words do settle, and the next ask would be missed again.
 - **Measurements**: `measurements/2027-01-01/s3702-asked-programs/results.md`.
 - **Reopens**: a filing of the runner's refused with a question left open.
+
+## A note into a full task named by its id is filed as a task of its own that goes on from it (2027-01-01, S3717, `filing_wakes_nobody`)
+
+- **Weighed**: a further attempt after S2316, not enough because a case was left: it measured the file only for a task found by a mark, and one
+  named by its id (`into`) refused its note each hour, quietly. **The cause**: the bar was asked of one of the two ways a task is found.
+- **Taken**: `watched.rs` asks `fits` of both. The full named task's note is filed as a task whose header says `full: S<n>`, and `taking` follows
+  that line for the next one. A task of its own keeps a first, listed finding first and listed, and a figure's mark makes it the figure's task.
+- **Rejected**: dropping the note: a named task put first by the look would lose its place with it.
+- **Rejected**: finding the follow-on by the mark: two named tasks share one figure's mark, and one's note would go into the other's.
+- **Measurements**: `measurements/2027-01-01/s3717-full-named/results.md`.
+- **Reopens**: a note refused for the 20,000-byte bar again.
