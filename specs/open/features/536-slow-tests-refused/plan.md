@@ -10,7 +10,7 @@
 
 Five tasks, one after another, each of use by itself. S1638 names a slow new test after a green run of its crate, and refuses one from 500 ms at
 `make builder-checks` (observed 2026-12-31, method: its code read in its builder's tree, not yet handed in). T01 makes its timing fair, and T02 makes it refuse from the GM's two bars. T03 lists today's slow tests, and T04 holds a changed test and the list to that list. T05 counts, thirty
-days on. T07, added the same day, comes before T02: it mends how T01's loop learns its least time. Today's slow tests are made fast elsewhere: `lane_tier`'s by S3073, and those of the last three days by a task that S1638 files.
+days on. T07, added the same day, comes before T02: it mends how T01's loop learns its least time. T08, added 2027-01-01, comes after T02: it adds the checklist's seventh line and holds a signed test to it. Today's slow tests are made fast elsewhere: `lane_tier`'s by S3073, and those of the last three days by a task that S1638 files.
 
 No map or generator is touched, so there is no single-artifact target and no performance bookend.
 
@@ -43,7 +43,8 @@ is named only (FR-016).
 
 - Up to three runs, ending at the first that is not over; a test is refused only where every run was. One let through by the lower two rows is named, and written
   on the run's `test` line in the event log, which T05 reads.
-- A run is stopped at ten times the upper bar as raised (for a listed test, at twice its row's raised time where that is longer), counts as over, and is the last.
+- A run is stopped at ten times the upper bar as raised (for a listed test, at twice its row's raised time where that is longer; for a signed
+  one, at ten times its own bar as raised where that is longer, D3), counts as over, and is the last.
 - S1638's refusal from 500 ms at `make builder-checks` stays until T02, now held against the calm time and never on a first time; all else is only named. T01 confirms this against S1638 as it landed.
 - S1638's `SURE`, a first time of 1 s taken as it stands, goes: FR-007 refuses nothing on a first time. So does its passing over of `e2e` modules.
 - The loop shows a busy processor, not a slow start of a program. So the tests that T01 tries at a load of 50 or more include some that read files and start
@@ -65,11 +66,11 @@ same lines of its function are among the tests that the change takes out of any 
   (GUESS), a task is filed for them.
 - Until T04, a changed test is named and not refused: with no list, nothing tells whether the change made it slow. New tests are refused at the two bars from T02 on.
 
-### D3 The tag and the checklist are two forms of one comment (T02, T04; FR-001 to FR-003, FR-011 to FR-013)
+### D3 The tag and the checklist are two forms of one comment (T02, T04, T08; FR-001 to FR-003, FR-011 to FR-013)
 
 **Figures.** measured 2026-12-31 (S1638's results page); the two bars are the GM's ruling, the sizes chosen here are GUESSES.
 
-Directly above the test and its attributes. The tag passes a test under 100 ms; the checklist passes any.
+Directly above the test and its attributes. The tag passes a test under 100 ms; the checklist passes any that keeps to the time on its line 7.
 
 ```
 // SLOW: <why>
@@ -78,10 +79,17 @@ Directly above the test and its attributes. The tag passes a test under 100 ms; 
 // SLOW, SIGNED:
 // 1. no, <a few words>
 // ... to 4, each `no, `; then 5 and 6, each in a few words
+// 7. 40 ms, 2,000 rows parsed at 20 us each
 ```
 
 - Lines 1 to 4 open with `no` or `yes`; a yes is refused, and so is a line with neither, as not answered (our choice).
-- The six questions stand in one text file beside the check, printed by the refusal. The card of `TESTS_DECIDE_ON_VALUES` names the file and does not repeat it.
+- Line 7 (T08) opens with a number and `ms` or `s`, then a comma and the counts, which hold at least one number (our choice); any other answer is refused as not
+  answered. The check does not add the counts up. The question as printed says that the time is counted from what the test proves and not taken from its time; the reviewer judges
+  whether it was, since a check cannot see it.
+- A signed test's bar in D1's table is its own: 3 times (GUESS, the margin of 535 plan D7) the time on its line 7, or 10 ms where that is more. A first time under
+  it costs nothing more; one past it is timed alone as D1 says. The refusal gives the expected time and the calm time, and says what passes it: a faster test, or a count
+  that had left out something the test must do, never a count raised because the test is slow.
+- The seven questions stand in one text file beside the check, printed by the refusal. The card of `TESTS_DECIDE_ON_VALUES` names the file and does not repeat it.
 - S1638 lets a test pass, whatever its time, by a row in `F491/kept-slow/`. For a new test the tag or the checklist replaces that, since the spec wants the reason beside the test; those
   lists take no new rows.
 
@@ -124,6 +132,7 @@ those of 10 ms or more as in D1. A test whose ratio is over 3 is taken again lat
 | T01 A slow new or changed test is timed fairly; red from 500 ms alone, as S1638 left it | FR-004, FR-006 to FR-009; the measuring of FR-010 | 20 runs at a load of 50 or more name no test that takes half the lower bar or less; the time added to a run is on a results page | S1638 |
 | T07 The loop's least time is learned from moments apart | FR-008, FR-009 | a least learned while builders work, within 1.1 times (GUESS) of the lowest known | T01 |
 | T02 A slow new test is refused, unless tagged or signed | FR-001 to FR-003, FR-005, FR-010 to FR-013; SC-001 to SC-003 for new tests | SC-001's new tests, tried at `make builder-checks`: refused, refused with a tag alone at the upper bar, passed when signed; the step's row with its verdict | T01, T07 |
+| T08 The checklist's seventh line says what the test should take, and a signed test is held to it | FR-001, FR-007, FR-011 and FR-012 for line 7; SC-001's cases of line 7 | a signed test with no time or no counts on line 7 is refused; one clearly over 3 times its line 7 is refused, and both times are told; one that keeps to it passes | T02 |
 | T03 Today's slow tests are listed | FR-014; SC-004's list | the file, and its two counts printed by one command | T01 |
 | T04 A changed test is held too, and the list only shrinks | FR-001, FR-002 and FR-004 for changed tests; FR-015, FR-016; the rest of SC-001 and SC-004 | a listed test made slower is refused, and one no slower is named; a row added is refused | T02, T03 |
 | T05 Thirty days on: the count, and the list timed again | FR-015, FR-018; SC-005 | the share of tests added since that take 100 ms or more, beside the 9 in 100 before, told to the GM where it is over 2 in 100; the list's growth | T02, T04; not before its date |
@@ -147,7 +156,7 @@ All GUESSES, reckoned from the usage log (`make task-time-turns-and-tokens SINCE
 | T05 | Sonnet, as a plain measurement | 8 |
 
 - Tooling tasks of the same kind (`mechanism`) took mostly 11 to 17 M each in those two days, a few 24 to 41 M. T01 and T02 are put at the upper end, T05 below it.
-- T07 was added later and is not in the sums here: some 8 M (GUESS), the session's model.
+- T07 was added later and is not in the sums here: some 8 M (GUESS), the session's model. T08 was added later too and is not in the sums here.
 - Together 66 M. By price, tokens weigh 0.143 of their count: 9.4 M. The session's part and the subagents' bring that to 1.64 times: 15.5 M. T05 on Sonnet costs
   about half as much a token, which takes off under 1 M.
 - **About 1 point of the week** (GUESS): 15 repairs of 2026-12-31 took 27.6 M tokens and about 0.4 points, by the coordinating session's figures, not measured again here,
