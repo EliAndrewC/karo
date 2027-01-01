@@ -9,6 +9,7 @@
     {"name": "ERROR_WAIT_S", "value": 120, "date": "2026-12-12", "measurement": null, "at": "rust/gate/crates/lane_runner/src/runner/check/revive.rs:ERROR_WAIT_S"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S3556", "rule": "refused_batch_is_no_work", "past_cases": "none on record: the 1,270 moves of running.log against the lanes of /diagram and /karo-sample", "figures": {"works": {"target": "look-script SCRIPT=docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2027-01-01/s3545-run-again/count.py", "figure": "LEFT ([0-9.]+)", "above": 0, "before": 0, "clock": false, "ongoing": true}, "unbroken": {"target": "look-script SCRIPT=docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/2027-01-01/s3556-freed-lanes/count.py ARGS={start}", "figure": "FAILED ([0-9.]+)", "above": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/2027-01-01/s3556-freed-lanes/count.py ARGS={start}", "figure": "USED ([0-9.]+)", "below": 1, "clock": false}}},
     {
       "kind": "event",
       "case": "a runner found dead with work waiting and no restart or gave-up line after it, or restarts after one same error in the span of the last 50 landed tasks reaching 5 of them (10%, a GUESS; a bound, each restart taken as a task), or a batch that stands on a killed runner's attempt after its gate's end, with a runner alive"

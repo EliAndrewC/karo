@@ -142,3 +142,45 @@ fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
         ", by the tree c: the hand landing of T101): the lane's runner is not started - make lane-release lifts the hold, and starts it where hand-ins wait; the correctness tier's runner, which the hold does not hold, starts alone\nlane: the correctness tier's runner started (pid {pid})\n"
     )));
 }
+
+// The running build's move asks each project's lane: the one that an older build refused gets its runner, and any other is left as it is,
+// with nothing said.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work.
+#[test]
+fn a_start_of_the_mended_starts_only_a_lane_that_another_build_refused() {
+    let dir = repo("lane-start-mended");
+    let common = dir.path().join(".git");
+    let tools = common.join("tools");
+    std::fs::create_dir_all(tools.join("running")).unwrap();
+    std::fs::write(tools.join("running/commit"), "b1").unwrap();
+    karo_text::env::set("KARO_TOOLS_DIR", &tools);
+    let exe = dir.path().join("fake-karo-gate");
+    karo_gate_core::write_executable(
+        &exe,
+        "#!/bin/sh\nfor c; do :; done\nexec 9<>\"$c/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\n\
+         echo $$ > \"$c/karo-lane/lane.lock\"\nexec sleep 30\n",
+    );
+    let put = |event: &str, fields: serde_json::Value| {
+        crate::log::append(&common, "2027-01-01T05:00:00Z", event, &fields).unwrap();
+    };
+    std::fs::create_dir_all(common.join("karo-lane")).unwrap();
+    put("batch", json!({"batch": "lane-1", "changes": ["abc"]}));
+    put(
+        "owed",
+        json!({"batch": "lane-1", "refused": 1, "build": "b1"}),
+    );
+    put("owed", json!({"batch": "lane-1", "repeat": 1}));
+    let asked = || {
+        let said = cli(&words(&["start", "--mended"]), dir.path(), &exe, &no_env);
+        (said.code, said.stdout, said.stderr)
+    };
+    let none = (0, String::new(), String::new());
+    assert_eq!(asked(), none);
+    std::fs::write(tools.join("running/commit"), "b2").unwrap();
+    let said = asked();
+    let pid = crate::locks::holder(&common);
+    let _ = crate::runner::stop(&common, true, 5.0);
+    karo_text::env::unset("KARO_TOOLS_DIR");
+    let started = format!("lane: the runner started (pid {})\n", pid.unwrap());
+    assert_eq!(said, (0, started, String::new()));
+}

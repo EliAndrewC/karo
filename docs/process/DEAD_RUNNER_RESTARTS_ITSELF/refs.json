@@ -18,6 +18,10 @@
       "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
     },
     {
+      "file": "rust/gate/crates/lane_batch/src/run/repeat.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
+    },
+    {
       "file": "rust/gate/crates/lane_runner/src/runner/check/revive.rs",
       "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted"
     },
@@ -36,6 +40,10 @@
     {
       "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
       "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.designed_end_stands"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
     },
     {
       "file": "rust/gate/crates/lane_runner/src/runner/supervise.rs",
@@ -80,6 +88,10 @@
     {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-running.sh",
+      "citation": "# PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
     }
   ],
   "named_by": [
@@ -95,6 +107,7 @@
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "rust/gate/crates/lane/src/lane/tests/over_git.rs",
     "rust/gate/crates/lane_batch/src/run/orphan.rs",
     "rust/gate/crates/lane_batch/src/run/orphan/tests.rs",
     "rust/gate/crates/lane_batch/src/run/repeat.rs",
@@ -105,9 +118,19 @@
     "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs",
     "rust/gate/crates/lane_runner/src/runner/supervise/tests/e2e.rs",
     "rust/gate/crates/memory/src/memuse.rs",
-    "rust/guard/shared/lane/src/tiers.rs"
+    "rust/guard/shared/lane/src/tiers.rs",
+    "scripts/hooks/lib/tool-running.sh",
+    "tests/hooks/test-karo-hook.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
+      "name": "S3545"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
+      "name": "S3556"
+    },
     {
       "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/history.md",
       "name": "470 T39"
@@ -142,6 +165,10 @@
     },
     {
       "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
+      "name": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2027-01-01/s3545-run-again/count.py"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/orphan.rs"
     },
     {
@@ -173,11 +200,43 @@
       "name": "rust/guard/shared/lane/src/tiers/tests.rs"
     },
     {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
+      "name": "S3556"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/2027-01-01/s3556-freed-lanes/count.py",
+      "name": ".settings/project/projects.toml"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/2027-01-01/s3556-freed-lanes/count.py",
+      "name": "S3556"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/2027-01-01/s3556-freed-lanes/replay.py",
+      "name": ".settings/project/projects.toml"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/2027-01-01/s3556-freed-lanes/replay.py",
+      "name": "S3556"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/2027-01-01/s3556-freed-lanes/results.md",
+      "name": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2027-01-01/s3545-run-again/count.py"
+    },
+    {
+      "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/2027-01-01/s3556-freed-lanes/results.md",
+      "name": "S3556"
+    },
+    {
       "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/why.md",
       "name": "rust/gate/crates/memory/src/memuse.rs"
     }
   ],
   "rules": [
+    {
+      "file": "rust/gate/crates/lane/src/lane/tests/over_git.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
+    },
     {
       "file": "rust/gate/crates/lane_batch/src/run/orphan.rs",
       "rule": "DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log"
@@ -253,6 +312,14 @@
     {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "rule": "DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-running.sh",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
+    },
+    {
+      "file": "tests/hooks/test-karo-hook.sh",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work"
     }
   ]
 }

@@ -11,7 +11,8 @@ supervisor, a process of its own that does this.
   nor validation's under a lane hold.
 - `refused_batch_is_no_work`: an open batch is not work waiting where the runner stopped it for 6 red attempts or for 90 minutes
   after the first began (both a GUESS, `ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped`), or because its next attempt would
-  repeat a refused one.
+  repeat a refused one. In a project that karo's running build serves, a move of that build starts the runner where an older build's
+  refusal stopped the lane, since the mend may be in the new one; not under a hold, nor for a tip refused more than 6 times (a GUESS).
 - `restarts_capped`: a runner started again 3 times (a GUESS) within an hour (a GUESS) is not started again at its next death. Its
   supervisor writes one `gave-up` line, which wakes the session once, and ends.
 - `unsupervised_promotion_restarted`: where promotion's supervisor is gone too, validation's runner starts promotion's, 30 s (a

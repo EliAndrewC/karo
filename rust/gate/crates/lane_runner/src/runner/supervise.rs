@@ -20,7 +20,8 @@
 //   error;
 // - a death with no work waiting: the supervisor ends, and the next hand-in starts the runner. An open batch that was stopped
 //   because it had run red too often or for too long, or because its next attempt would only repeat a refused one, is no work: a
-//   restarted runner would stop on it at once, again and again until the cap.
+//   restarted runner would stop on it at once, again and again until the cap. Where it was karo's own check that refused, the move of
+//   the running build that serves the project starts the runner again ([`freed`]).
 //
 // A runner restarted `restart-max` times within `restart-window-s` is not started again. The supervisor writes one `gave-up` line
 // and ends, and `make lane-wait` wakes the session with it once. The restarts are counted in the log, so a new supervisor counts
@@ -200,6 +201,21 @@ pub fn lane_work(common: &Path) -> Option<String> {
             main = karo_project::text("{branches.main}")
         )
     })
+}
+
+// Whether the lane stands still on what an older build of ours refused, in a project that our running build serves
+// ([`karo_gate_lane_batch::run::freed_by`]). The move of that build asks it (`make lane-start`'s `--mended`), since no supervisor outlives
+// such a stop. None does under a hold, whose release starts the runner.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work
+#[must_use]
+pub fn freed(common: &Path) -> bool {
+    if crate::hold::standing(common).is_some() {
+        return false;
+    }
+    let lane = crate::tier::lane_only(&log::read(common));
+    let open = log::batches(&lane).pop().filter(log::Batch::open);
+    let by = karo_os::kept_build::serving(&crate::built::launcher_tree(common));
+    karo_gate_lane_batch::run::freed_by(&lane, open.as_ref().map(|b| b.id.as_str()), by.as_deref())
 }
 
 // What waits for the correctness tier's runner: changes on `staging` not promoted to `develop`, else the pool's builders where this

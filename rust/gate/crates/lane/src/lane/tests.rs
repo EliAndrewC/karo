@@ -58,9 +58,9 @@ fn a_verb_the_lane_lacks_is_refused_with_its_usage() {
             &no_env,
         );
         assert_eq!(said.code, 2);
-        assert!(said
-            .stderr
-            .starts_with("usage: karo-gate lane status|start [--tier lane|check]|stop [--now]"));
+        assert!(said.stderr.starts_with(
+            "usage: karo-gate lane status|start [--tier lane|check|--mended]|stop [--now]"
+        ));
     }
 }
 

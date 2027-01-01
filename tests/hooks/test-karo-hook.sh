@@ -300,6 +300,19 @@ git init -q "$TMP/copy"; git -C "$TMP/copy" commit -q --allow-empty -m old; git 
 is "...asking the develop it was built from, where 'on' names a copy that lacks it (S3042)" "good.$S6" "$(at)"; echo "$C" > "$TOOLS/on"; last=$S6
 export GUARD_RC=1; next ""; unset GUARD_RC
 is "a build that does not start is not moved to" "good.$last" "$(at)"; has "...and that is said" "is not in use: make running-build says which build runs" "$REFRESHED"
+# Asserts DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work: red where a move leaves another project's lane unasked, where it asks the tools'
+# own or a project with no lane, or where what it starts keeps the move's lock
+L="$TMP/lane"; for d in "$L" "$TMP/bare"; do git init -q "$d"; git -C "$d" commit -q --allow-empty -m base; done
+mkdir -p "$L/.git/karo-lane" "$M/.git/karo-lane"; touch "$L/.git/karo-lane/lane.jsonl" "$M/.git/karo-lane/lane.jsonl"; LANES=$TOOLS/running-lanes.log
+asked() { for _ in $(seq 200); do [ "$(cat "$LANES" 2>/dev/null | grep -c '^gate')" -ge "$1" ] && break; sleep 0.05; done; sleep 0.3; cat "$LANES"; }
+git -C "$C" checkout -q --detach develop -- 2>/dev/null; printf 'factory = "karo"\nother = ""\npath = "%s"\npath = "%s"\npath = "%s"\n' "$M" "$L" "$TMP/bare" > "$C/.settings/project/projects.toml"
+S6=$(commit "a lane listed"); git -C "$C" branch -f develop "$S6"; programs "$TOOLS/good.$S6"; echo "$S6" > "$TOOLS/good.$S6/commit"; tools_refresh "$C" "$S6" > /dev/null 2>&1
+has "a move asks the lane of each other project that has one" "gate lane start --mended tree=$L " "$(asked 1)"
+is "...and no other" 1 "$(grep -c '^gate' "$LANES")"
+running newest > /dev/null; is "...nor again where nothing moved" 1 "$(grep -c '^gate' "$LANES")"
+printf '#!/usr/bin/env bash\n[ "$1" = lane ] || exit 0; echo "gate $*"; echo $$ > "%s"; exec sleep 20\n' "$TMP/runner" > "$TOOLS/good.$last/karo-gate"; running "$last" > /dev/null; asked 2 > /dev/null
+is "...a move by the command too, and a runner it starts keeps no lock of it" "2 free" "$(grep -c '^gate' "$LANES") $(flock -n "$TOOLS/running.lock" echo free)"
+kill "$(cat "$TMP/runner")"
 running "$S1" > /dev/null; ln -sfn "$before" "$TOOLS/running.before"; rm -f "$TOOLS/running.held"
 
 echo "6c. another project, with no scripts of its own: its hook settings and its small Makefile start the running build"

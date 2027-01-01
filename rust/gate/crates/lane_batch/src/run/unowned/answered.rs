@@ -19,7 +19,7 @@ use crate::attribute::{self, Change, Red};
 use crate::log::HandIn;
 use crate::run::{bring, last_wrote, Lane};
 
-const REFUSED: &str = "refused";
+pub(in crate::run) const REFUSED: &str = "refused";
 const ANSWERED: &str = "answered";
 
 // The strings of `line`'s list `key`.

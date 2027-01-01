@@ -31,7 +31,7 @@ use crate::supervised::Which;
 use crate::wake;
 use crate::watchdog::apart;
 
-const USAGE: &str = "usage: karo-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report|turns|screen-turns|screen-drawn|messages-held|ttt-shown|passed-over|slow-run|overload]|hold|release|end|eject|develop-fix|promotion-mend|quiet-job|desk|spec-cycle|builders-start|run-handout|run-stop|restart-override|restart-reviews|work-price|segment|tiers [set <knob>=<value> --why <reason>] ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=] [WORDS=], make watchdog-restart, make watchdog-report, make slow-run [RUN=], make overload [DID= WHY=], make session-turns [DAYS=], make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make promotion-mend C= [BATCH=] [ANSWERS=], make quiet-job SCRIPT= WHAT=, make desk ASK=|EVERY=, make spec-cycle F= WHAT= HEADING=, make restart-override T= F= REASON=, make restart-reviews, make work-price, make tiers [SET=<knob>=<value> REASON=], make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
+const USAGE: &str = "usage: karo-gate lane status|start [--tier lane|check|--mended]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report|turns|screen-turns|screen-drawn|messages-held|ttt-shown|passed-over|slow-run|overload]|hold|release|end|eject|develop-fix|promotion-mend|quiet-job|desk|spec-cycle|builders-start|run-handout|run-stop|restart-override|restart-reviews|work-price|segment|tiers [set <knob>=<value> --why <reason>] ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=] [WORDS=], make watchdog-restart, make watchdog-report, make slow-run [RUN=], make overload [DID= WHY=], make session-turns [DAYS=], make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make promotion-mend C= [BATCH=] [ANSWERS=], make quiet-job SCRIPT= WHAT=, make desk ASK=|EVERY=, make spec-cycle F= WHAT= HEADING=, make restart-override T= F= REASON=, make restart-reviews, make work-price, make tiers [SET=<knob>=<value> REASON=], make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
 
 // The coordinator watchdog's verbs: the watch itself, one read of its own that it asks of a child of its program, its stop with the
 // session's reason, its restart, the share of its wakes acted on, and the session's turns a day.
@@ -110,6 +110,15 @@ pub(crate) fn cli_in(
         ["segment", "--draft", file] => crate::segment::draft::cli(cwd, Some(file), asks),
         // Both tiers' runners, or the one `--tier` names. The lane's is first, since its start builds the program the correctness tier's
         // runs. Under a standing hold only the correctness tier's starts: the hold does not hold it.
+        // The move of our running build asks this in each project it may serve (`scripts/hooks/lib/tool-running.sh`): the lane's runner started
+        // where the build before refused what stopped it, a parked batch taken up; nothing said or done elsewhere.
+        ["start", "--mended"] => in_clone(&|c| {
+            if runner::supervise::freed(c) {
+                start(c, (exe, start_s), Some(Which::Lane))
+            } else {
+                reply(String::new(), String::new(), 0)
+            }
+        }),
         ["start", rest @ ..] => match tier_named(rest) {
             Ok(one) => in_clone(&|c| start(c, (exe, start_s), one)),
             Err(refused) => refused,

@@ -287,7 +287,7 @@ pub mod park;
 pub mod red;
 pub mod repeat;
 // whether a batch stands stopped at its repeat or its bar, which the runner's supervisor reads
-pub use repeat::stopped_before;
+pub use repeat::{freed_by, stopped_before};
 pub mod seam;
 pub mod sets;
 pub mod snapshot_base;

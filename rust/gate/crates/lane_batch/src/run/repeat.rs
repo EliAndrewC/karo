@@ -30,7 +30,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::unowned::{mended, refused_by, serving, BUILD};
+use super::unowned::{self, answered as tip, develop, mended, refused_by, serving, BUILD};
 use super::{git, short, Lane};
 use crate::left::same;
 
@@ -268,6 +268,29 @@ pub fn stopped_before(lines: &[Value], id: &str, by: Option<&str>) -> Option<&'s
     (repeat && standing(lines, &own, by).is_some()).then_some("a repeat of a refused set")
 }
 
+// Whether the lane stands still on a refusal by an older build than the one `by` now serving the project, so that a runner started now has
+// something to run: the `open` batch, whose last line is that refusal or the stop at its repeat; with none open, a tip of `develop` whose
+// refusal let no batch form, no batch or answer being after it. Such a tip meets no bar, so one that [`RUNS`] asks have refused is left: its
+// fault is its own, and a move of our build comes every few minutes.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work
+#[must_use]
+pub fn freed_by(lines: &[Value], open: Option<&str>, by: Option<&str>) -> bool {
+    if let Some(id) = open {
+        let own = window(lines, id);
+        let stopped = own.last().is_some_and(|(_, x)| {
+            x["event"] == "owed" && (x[REFUSED].is_u64() || x[REPEAT].is_u64())
+        });
+        let refusal = own.iter().rfind(|(_, x)| x[REFUSED].is_u64());
+        return stopped && refusal.is_some_and(|(_, x)| mended_by(x, by));
+    }
+    let since = lines.iter().rposition(|x| x["event"] == "batch");
+    let said = lines.iter().skip(since.unwrap_or_default());
+    let asks = said.filter(|x| x["event"] == unowned::EVENT || x["event"] == develop::WAIT);
+    let refused = |x: &&Value| x["event"] == unowned::EVENT || x["state"] == tip::REFUSED;
+    let last = asks.clone().next_back();
+    last.is_some_and(|x| refused(&x) && mended(x, by)) && asks.filter(refused).count() <= RUNS
+}
+
 // The round arbiter's ask of a batch past its bar: it takes the subject, the why and the files, and gives what its `make`
 // answered.
 pub type Asker<'a> = dyn Fn(&str, &str, &str) -> String + 'a;
@@ -298,7 +321,7 @@ pub fn guard(
             let then = if by_hand {
                 "answer what it refused in the clone, then make lane-start runs it (a supervisor's restart does not)".to_owned()
             } else {
-                let mend = by.as_ref().map_or("", |_| "; where karo's own check was at fault, make lane-start runs it again once another build of karo's tools serves this project");
+                let mend = by.as_ref().map_or("", |_| "; where karo's own check was at fault, it runs again by itself once another build of karo's tools serves this project");
                 format!("make lane-eject BATCH={id} C=<change> REASON=\"<the round arbiter's ruling>\" takes a change out, make lane-end ends the batch to re-form{mend}")
             };
             let line = format!(

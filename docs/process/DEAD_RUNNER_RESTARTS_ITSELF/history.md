@@ -78,3 +78,18 @@
 - **Rejected**: `FOREIGN_RED_EJECTS_NOTHING`: it says whose a red is, and this rule is about a runner that died.
 - **Taken**: this ident, the rule as the code has it; no behavior changed.
 - **Reopens**: an attempt ended from its log for a cause other than a dead runner.
+
+## The move of karo's running build starts the lane that an older build refused (2027-01-01, S3556, `refused_batch_is_no_work`)
+
+- **Weighed**: a first attempt at this trouble, which S3545 left aside by name. **The cause**: the mend comes as a move of the running
+  build, in no branch of the project, and nothing that lives there then looks for it.
+- **Taken**: `running_to`, which makes the move, asks `lane start --mended` in each other listed project with a lane. It starts the runner, or has
+  a live one take up its parked batch, only where the last thing the lane says is a refusal by another build: an open batch's, or a tip of
+  `develop` that let no batch form. Not under a hold, and a tip at most 6 times (a GUESS, the bar's own number), since a fault of its own
+  would else be asked at every move.
+- **Rejected**: a start at every move with no look at the hold: over the 1,270 kept moves it would have asked one held lane 240 times.
+- **Rejected**: the supervisor waiting for the build to change. Every reader of its lock (`runner_restarting`, `quiet::alive`) would call a lane
+  that stands still a restart for days, and the wait would end with the container.
+- **Rejected**: `make lane-start` in every project at each move: it would answer a refusal that waits for the session's own start.
+- **Measurements**: `measurements/2027-01-01/s3556-freed-lanes/results.md`.
+- **Reopens**: a lane stopped on karo's own check that stands still over an hour after a move.

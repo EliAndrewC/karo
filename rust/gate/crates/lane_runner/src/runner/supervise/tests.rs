@@ -395,7 +395,18 @@ fn a_batch_refused_by_another_build_than_the_serving_one_is_work() {
     }
     serve("b1");
     assert_eq!(lane_work(&common), None);
+    assert!(!super::freed(&common));
     serve("b2");
+    assert!(super::freed(&common));
+    let hold = karo_lane::lane_hold::Hold {
+        utc: "2027-01-01T05:00:00Z".to_owned(),
+        reason: "a landing by hand".to_owned(),
+        who: "the tree c".to_owned(),
+        wind_down: false,
+    };
+    karo_lane::lane_hold::write(&common, &hold).unwrap();
+    assert!(!super::freed(&common));
+    karo_lane::lane_hold::remove(&common).unwrap();
     assert_eq!(lane_work(&common), Some("batch lane-1 open".to_owned()));
     karo_text::env::unset("KARO_TOOLS_DIR");
 }

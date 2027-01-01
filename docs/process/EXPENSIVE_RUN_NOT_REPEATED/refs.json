@@ -136,6 +136,8 @@
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/ident.json",
+    "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/measurements/2027-01-01/s3556-freed-lanes/results.md",
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",

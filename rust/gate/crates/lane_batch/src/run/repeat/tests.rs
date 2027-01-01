@@ -463,10 +463,60 @@ fn a_refusal_names_its_build_and_the_guard_lets_the_next_build_run_it() {
     let one = "a".repeat(40);
     let met = || guard(&b.lane(), "lane-1", 2, (&[&one], "t"), &never);
     let err = met().unwrap_err();
-    let then =
-        "make lane-start runs it again once another build of karo's tools serves this project";
+    let then = "it runs again by itself once another build of karo's tools serves this project";
     assert!(err.contains(then), "{err}");
     running(b.dir.path(), "b2");
     assert_eq!(met(), Ok(()));
     karo_text::env::unset("KARO_TOOLS_DIR");
+}
+
+// Catches a lane started at a move of our build that the move cannot have freed, and one left still that it may have.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work.
+#[test]
+fn a_lane_is_freed_only_by_another_build_than_the_one_that_refused_it() {
+    let open = Some("lane-1");
+    let mut lines = refused_on(&json!("b1"));
+    // parked, a runner writes no repeat: the refusal itself is the last line
+    assert!(freed_by(&lines, open, Some("b2")));
+    assert!(!freed_by(&lines, open, Some("b1")));
+    assert!(!freed_by(&lines, open, None));
+    lines.push(json!({"event": "owed", "batch": "lane-1", REPEAT: 2}));
+    assert!(freed_by(&lines, open, Some("b2")));
+    assert!(!freed_by(&lines, open, Some("b1")));
+    // a stop at the bar, and a line of the batch since, are not the build's to free
+    let mut bar = lines.clone();
+    bar.push(json!({"event": "owed", "batch": "lane-1", BAR: {"asked": "m"}}));
+    assert!(!freed_by(&bar, open, Some("b2")));
+    let mut ran = lines.clone();
+    ran.push(run(3, &FULL, Some("t3"), AT));
+    assert!(!freed_by(&ran, open, Some("b2")));
+    // a refusal that the session answers waits for its start
+    for x in lines.iter_mut().filter(|x| x[REFUSED].is_u64()) {
+        x[ANSWER] = json!("make lane-start");
+    }
+    assert!(!freed_by(&lines, open, Some("b2")));
+}
+
+// Catches a refused tip of `develop` left still after a mend, its runner gone idle, and one started again once it was answered.
+// Asserts DEAD_RUNNER_RESTARTS_ITSELF.refused_batch_is_no_work.
+#[test]
+fn a_refused_tip_with_no_batch_open_is_freed_by_another_build_until_it_is_answered() {
+    let mut lines = vec![json!({"event": "batch", "batch": "lane-1"})];
+    assert!(!freed_by(&lines, None, Some("b2")));
+    assert!(!freed_by(&[], None, Some("b2")));
+    lines.push(json!({"event": unowned::EVENT, "batch": "lane-1", "build": "b1"}));
+    assert!(freed_by(&lines, None, Some("b2")));
+    assert!(!freed_by(&lines, None, Some("b1")));
+    lines.push(json!({"event": develop::WAIT, "state": "refused", "build": "b2"}));
+    assert!(!freed_by(&lines, None, Some("b2")));
+    assert!(freed_by(&lines, None, Some("b3")));
+    lines.push(json!({"event": develop::WAIT, "state": "answered", "build": "b3"}));
+    assert!(!freed_by(&lines, None, Some("b4")));
+    // a tip at fault itself is not asked at every build for ever
+    lines.pop();
+    let again = lines[2].clone();
+    lines.extend(vec![again.clone(); RUNS - 2]);
+    assert!(freed_by(&lines, None, Some("b3")));
+    lines.push(again);
+    assert!(!freed_by(&lines, None, Some("b3")));
 }
