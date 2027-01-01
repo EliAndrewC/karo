@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3680-sweeps/look.sh",
+      "citation": "# PROCESS: NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
+    },
+    {
       "file": "docs/process/question-lists/task-handling.md",
       "citation": "<!-- PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart -->"
     },
@@ -15,6 +19,10 @@
     },
     {
       "file": "rust/gate/crates/measure/src/measure/bug_origins.rs",
+      "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/bug_origins/blame.rs",
       "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
     },
     {
@@ -72,6 +80,7 @@
     "rust/gate/crates/core/src/origin.rs",
     "rust/gate/crates/core/src/regresses.rs",
     "rust/gate/crates/measure/src/measure/bug_origins.rs",
+    "rust/gate/crates/measure/src/measure/bug_origins/blame.rs",
     "rust/gate/crates/measure/src/measure/bug_origins/fixes.rs",
     "rust/gate/crates/measure/src/measure/bug_origins/reviews.rs",
     "rust/gate/crates/measure/src/measure/bug_origins/tests.rs",
@@ -109,6 +118,10 @@
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
+      "name": "S3680"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
       "name": "471 T15"
     },
     {
@@ -122,6 +135,10 @@
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
       "name": "529 T14"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
+      "name": "532 T40"
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
@@ -146,6 +163,14 @@
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
       "name": "S1222"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
+      "name": "S3680"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/2027-01-01/s3680-sweeps/results.md",
+      "name": "532 T40"
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
@@ -195,6 +220,10 @@
     },
     {
       "file": "rust/gate/crates/measure/src/measure/bug_origins.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/bug_origins/blame.rs",
       "rule": "NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
     },
     {

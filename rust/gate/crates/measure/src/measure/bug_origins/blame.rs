@@ -3,6 +3,10 @@
 // They are read at the commit before the fix by `git blame -w -M -C`, which follows a line through a change of layout, a move in its file
 // and a copy from a file of the same commit. An ejection takes lines out and writes the older ones back, so it and what it took out are both
 // passed over (`--ignore-rev`).
+//
+// A commit that took lines from many files is read by [`FILES`] of them, spread over all. The `-C` search makes one file cost up to half a
+// minute, and the reader is shown a few lines of a few commits whatever is found: a sweep of 21,000 files was hours of blame for that.
+// PROCESS: NEW_TASKS_COUNTED_BY_KIND.origins_backfilled
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -20,6 +24,10 @@ pub struct Line {
 
 // The lines taken away, by the commit that wrote them.
 pub type Written = BTreeMap<String, Vec<Line>>;
+
+// How many files of one commit are blamed: 36 of the 3,291 commits of 2026-12-28 to 2027-01-01 took lines from more.
+// PROCESS: GUESS
+pub const FILES: usize = 60;
 
 // The old and the new range of a hunk's head, each by its first line and its length.
 fn hunk(line: &str) -> Option<((usize, usize), (usize, usize))> {
@@ -68,11 +76,32 @@ fn is_text(path: &str, line: &str) -> bool {
     !path.ends_with("refs.json") && line.chars().any(char::is_alphanumeric)
 }
 
-// The lines the commit `sha` took away, by who wrote them: its lines of code, or any of its lines where the fix has no `code`.
-pub fn written(root: &Path, sha: &str, code: bool, undone: &[String]) -> Written {
+// `all` in an order whose every beginning is spread over the whole: each `step`th first, then the ones after those.
+pub fn spread<T>(all: impl IntoIterator<Item = T>, step: usize) -> Vec<T> {
+    let mut numbered: Vec<(usize, T)> = all.into_iter().enumerate().collect();
+    numbered.sort_by_key(|(at, _)| (at % step, *at));
+    numbered.into_iter().map(|(_, item)| item).collect()
+}
+
+// The lines the commit `sha` took away, by who wrote them: its lines of code, or any of its lines where the fix has no `code`. Beside them,
+// how many of its files were left unread once `most` had been blamed.
+pub fn written(
+    root: &Path,
+    sha: &str,
+    code: bool,
+    undone: &[String],
+    most: usize,
+) -> (Written, usize) {
     let mut out = Written::new();
     let before = format!("{sha}^");
-    for (path, lines) in taken(&diff(root, sha, &[".", ":(exclude)specs"])) {
+    let files = taken(&diff(root, sha, &[".", ":(exclude)specs"]));
+    let step = files.len().div_ceil(most).max(1);
+    let (mut left, mut asked) = (files.len(), 0);
+    for (path, lines) in spread(files, step) {
+        if asked == most {
+            break;
+        }
+        left -= 1;
         let text = git_text(root, &["show", &format!("{before}:{path}")]);
         let read: BTreeSet<usize> = if code {
             code_lines(&path, &text)
@@ -87,6 +116,7 @@ pub fn written(root: &Path, sha: &str, code: bool, undone: &[String]) -> Written
         if wanted.is_empty() {
             continue;
         }
+        asked += 1;
         let ranges = ranges(&wanted)
             .into_iter()
             .map(|(a, b)| format!("-L{a},{b}"));
@@ -101,7 +131,7 @@ pub fn written(root: &Path, sha: &str, code: bool, undone: &[String]) -> Written
             }
         }
     }
-    out
+    (out, left)
 }
 
 // The lines `wanted` as few ranges, a gap of up to three lines taken in: git looks for the copies of each range by itself, so a range a

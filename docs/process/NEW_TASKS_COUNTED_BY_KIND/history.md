@@ -56,3 +56,15 @@
 - **Rejected**: a fifth origin for a lint red: it would count what is no task.
 - **Rejected**: the kinds set anew by the daily review: the four are the GM's own of 2026-12-23 (RN-246). They are gone over every 30 days instead.
 - **Reopens**: a lint or format red that became a task of its own and was counted as a follow-up.
+
+## A commit that took lines from many files is blamed by 60 of them (2027-01-01, S3680, `origins_backfilled`)
+
+- **Weighed**: a further attempt after 529 T14, not enough because a case was left: a sweep over thousands of files was blamed file by file, and a catch-up of 4.4 days was not done in 107 minutes.
+  **The cause**: two commits of the move F532.T40 took lines from 26,401 of the 45,481 files that the 3,291 commits since 2026-12-28 did, and one file's `git blame -C` takes up to 16 processor seconds.
+- **Taken**: `FILES` in `blame.rs`, a GUESS: 60 files of a commit, spread evenly over all; 36 of the 3,291 commits have more. The record says how many were left, `files_not_read`. The two
+  blames then took 96 and 162 s at a load of 40.
+- **Rejected**: blame without `-C`: quicker on every file tried, and in several it lays a line to another commit than the full search does.
+- **Rejected**: asking the reader first whether the change mends a bug: a second read for every mend, and a sweep that does mend one would still run for hours.
+- **Rejected**: a time limit on each blame: what a mend is laid to would change with the load.
+- **Measurements**: `measurements/2027-01-01/s3680-sweeps/results.md`.
+- **Reopens**: `make bug-origins` from the last run's day still not done in 1200 s where that day is one day back, or a mend with `files_not_read` whose bug a commit brought that is in neither `brought_by` nor `turned_down`.

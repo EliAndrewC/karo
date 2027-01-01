@@ -14,6 +14,7 @@ New tasks are counted by where they came from, never as one number set against t
     with more than ten the work never catches up.
   - The four are gone over every 30 days, by `DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at`.
 - `origins_backfilled`: which commit brought each bug that was mended is looked up afterwards, by `make bug-origins`, which catches up from
-  its last run. No filing and no mend is asked for it.
+  its last run. No filing and no mend is asked for it. A commit that took lines from more than 60 files is read by 60 of them, spread over all, and its
+  record says how many were left (`files_not_read`).
 
 **Escape**: none; nothing here refuses a filing. The kind of change a task makes is `BUILDER_PRE_REVIEW`'s mark, another thing.

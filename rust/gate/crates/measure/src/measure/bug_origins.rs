@@ -30,7 +30,7 @@ pub(super) mod fixes;
 pub mod read;
 mod reviews;
 
-use blame::{shown, written, Line, Written};
+use blame::{shown, written, Line, Written, FILES};
 use fixes::{promotions, tasks_of, window, Commit, History, Promoted, Task};
 use read::{prompt, said, Reader, Said};
 use reviews::Reviews;
@@ -253,7 +253,7 @@ impl Run<'_> {
         if change.is_empty() {
             return Ok((End::Nothing, String::new()));
         }
-        let by = self.writers(task, code);
+        let (by, unread) = self.writers(task, code);
         let shown: Vec<(&Commit, &[Line])> = by
             .iter()
             .take(SHOWN)
@@ -273,7 +273,7 @@ impl Run<'_> {
         if !(task.tagged || said.bug) {
             return Ok((End::NoBug, said.why));
         }
-        put(&self.file(task), &self.record(task, &by, &said))?;
+        put(&self.file(task), &self.record(task, (&by, unread), &said))?;
         let end = if said.brought.is_empty() {
             End::CannotTell
         } else {
@@ -282,11 +282,14 @@ impl Run<'_> {
         Ok((end, String::new()))
     }
 
-    // The commits that wrote the lines `task` took away, its own left out, the one with the most lines first.
-    fn writers(&self, task: &Task, code: bool) -> Vec<(&Commit, Vec<Line>)> {
-        let mut by = Written::new();
+    // The commits that wrote the lines `task` took away, its own left out, the one with the most lines first; and how many files of
+    // a large change were not read for them.
+    fn writers(&self, task: &Task, code: bool) -> (Vec<(&Commit, Vec<Line>)>, usize) {
+        let (mut by, mut unread) = (Written::new(), 0);
         for sha in &task.commits {
-            for (writer, lines) in written(self.root, sha, code, &self.undone) {
+            let (found, left) = written(self.root, sha, code, &self.undone, FILES);
+            unread += left;
+            for (writer, lines) in found {
                 by.entry(writer).or_default().extend(lines);
             }
         }
@@ -297,11 +300,16 @@ impl Run<'_> {
             .filter_map(|(sha, lines)| Some((self.history.commits.get(&sha)?, lines)))
             .collect();
         out.sort_by_key(|(c, lines)| (std::cmp::Reverse(lines.len()), c.at));
-        out
+        (out, unread)
     }
 
-    // The file of a mend.
-    fn record(&self, task: &Task, by: &[(&Commit, Vec<Line>)], said: &Said) -> Value {
+    // The file of a mend, whose writers are `by`, `unread` of its files left out.
+    fn record(
+        &self,
+        task: &Task,
+        (by, unread): (&[(&Commit, Vec<Line>)], usize),
+        said: &Said,
+    ) -> Value {
         let brought: Vec<Value> = said
             .brought
             .iter()
@@ -324,6 +332,7 @@ impl Run<'_> {
             "why": said.why,
             "turned_down": turned_down,
             "not_shown": by.len().saturating_sub(SHOWN),
+            "files_not_read": unread,
         })
     }
 

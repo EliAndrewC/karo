@@ -6,7 +6,7 @@ use std::sync::Mutex;
 use karo_gate_core::ci::fixtures::{git, put, repo};
 use serde_json::Value;
 
-use super::blame::{ranges, Line};
+use super::blame::{ranges, spread, Line, FILES};
 use super::fixes::{file_of, promotions, tasks_of, Commit, Task};
 use super::read::{prompt, said, Reader};
 use super::{cli, counted, last_of, put as put_json, End, DIR, LAST};
@@ -374,7 +374,15 @@ fn two_writers_are_ordered_and_the_one_not_named_is_turned_down() {
     let dir = repo("bug-origins-two");
     let root: &Path = &dir;
     let page = "a.md";
-    let one = commit(root, "S1: words", &[(page, "first words\n---\n")]);
+    let one = commit(
+        root,
+        "S1: words",
+        &[
+            (page, "first words\n---\n"),
+            ("b.md", "b\n"),
+            ("c.md", "c\n"),
+        ],
+    );
     let two = commit(
         root,
         "S2: more words",
@@ -388,6 +396,8 @@ fn two_writers_are_ordered_and_the_one_not_named_is_turned_down() {
         &[(page, "new\n---\n"), (&closed("S3"), &fixed)],
     );
     let dashes = commit(root, "a rule gone", &[(page, "new\n")]);
+    let sweep = [(page, "---\n"), ("b.md", "B\n"), ("c.md", "C\n")];
+    let sweep = commit(root, "three pages", &sweep);
     promote(root, "2026-12-25T10:00:00Z");
     let read = |_: &str| {
         Some("{\"bug\": true, \"brought\": [\"A\"], \"sure\": \"sure\", \"why\": \"w\"}".to_owned())
@@ -397,7 +407,23 @@ fn two_writers_are_ordered_and_the_one_not_named_is_turned_down() {
     let three = json_of(root, "2026-12-25/S3.json");
     assert_eq!(three["brought_by"][0]["commit"], two.as_str(), "{three}");
     assert_eq!(three["turned_down"], serde_json::json!([one]), "{three}");
-    let written = super::blame::written(root, &mend, false, &[]);
+    let (written, left) = super::blame::written(root, &mend, false, &[], FILES);
+    assert_eq!((left, &three["files_not_read"]), (0, &0.into()));
     assert_eq!(written.values().map(Vec::len).sum::<usize>(), 3);
-    assert!(super::blame::written(root, &dashes, false, &[]).is_empty());
+    assert!(super::blame::written(root, &dashes, false, &[], FILES)
+        .0
+        .is_empty());
+    let (written, left) = super::blame::written(root, &sweep, false, &[], 2);
+    assert_eq!(
+        (written.values().map(Vec::len).sum::<usize>(), left),
+        (2, 1)
+    );
+}
+
+// Would catch: the files of a sweep taken from its beginning alone, or one of them lost.
+// Asserts NEW_TASKS_COUNTED_BY_KIND.origins_backfilled.
+#[test]
+fn every_beginning_of_a_sweep_s_files_is_spread_over_it() {
+    assert_eq!(spread(0..7, 3), [0, 3, 6, 1, 4, 2, 5]);
+    assert_eq!(spread(0..3, 1), [0, 1, 2]);
 }
