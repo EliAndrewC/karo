@@ -184,3 +184,14 @@
   - `measurements/results/2026-12-31T03-22-00Z/` (`measurements.jsonl`'s last line, base `8e9ef3ffda`): 26 reviewers, none too harsh or too
     lenient, four under 20 runs; 13 marks, 11 untied; 3 of 167 capped-round rulings that say read `overturned`, all
     `spec-fidelity`'s; 35 accepts silent, 407 `ask` rulings unread.
+
+## A step that makes the plan review search for who else meets the change: tried, and put to the GM (2027-01-01, S3462, `too_lenient`)
+
+- **Weighed**: a further attempt after S3426, not enough because left by plan (a step of a job cut into steps): it found what the plan review lets by and proposed one
+  step of wording, untried. 25 changes were reviewed twice with the step and twice without it. **The cause**: the page has the reviewer test what a plan states, and a reader that the plan never names is in nothing it states.
+- **Taken**: the page left as it is, the result put to the GM, since the step changes the reviewer's job (RN-244). It caught no more known faults, 2 of 20 each way; it named a
+  reader left out in 20 reviews of 50 where the page alone did in 5, and five of those faults stand on `develop` (S3484, S3485, S3508, S3509, S3510).
+- **Rejected**: taking it up here: a third more dollars a review, some 1.9 points of the week, and 44 plans of 50 blocked where 35 were, are the GM's to weigh.
+- **Rejected**: calling it a gain in known faults: 3 runs of 40 to 2 is chance.
+- **Measurements**: `measurements/2026-12-31/s3462-search-step/results.md`.
+- **Reopens**: the GM's word on the step; if it is taken up, the MANIFEST that bars a plan with no code from reading the repository is mended with it.

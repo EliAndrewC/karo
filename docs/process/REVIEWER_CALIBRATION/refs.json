@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: REVIEWER_CALIBRATION.too_harsh -->"
     },
     {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "citation": "<!-- PROCESS: REVIEWER_CALIBRATION.too_lenient -->"
+    },
+    {
       "file": "rust/gate/crates/arbiter/src/arbiter.rs",
       "citation": "// PROCESS: REVIEWER_CALIBRATION.too_harsh"
     },
@@ -178,6 +182,34 @@
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S3426"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S3462"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S3484"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S3485"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S3508"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S3509"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S3510"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
       "name": "477 T96"
     },
     {
@@ -286,6 +318,10 @@
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
+      "name": "S3462"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
       "name": "490 T16"
     },
     {
@@ -303,6 +339,434 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-07/479-t39-reviewer-calibration/record.md",
       "name": "479 T29"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": ".claude/agents/plan-review.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S1091"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S1634"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S2914"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S2918"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S2942"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S2945"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3017"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3019"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3059"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3061"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3068"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3082"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3099"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3102"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3108"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3111"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3124"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3133"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3145"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3214"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3222"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3234"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3301"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3312"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3347"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3376"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3417"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3426"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "S3462"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "533 T01"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "533 T03"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "533 T13"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/known.md",
+      "name": "538 T14"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": ".claude/agents/plan-review.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S1091"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S1634"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S2888"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S2892"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S2904"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S2914"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S2918"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S2942"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3017"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3043"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3059"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3061"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3068"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3082"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3088"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3102"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3106"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3108"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3111"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3124"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3145"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3347"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3354"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3426"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3462"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3466"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3484"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3485"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3508"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3509"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3510"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3511"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3513"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "532 T48"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "533 T13"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S1091"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S1634"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S2914"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S2918"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S2942"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S2945"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S3017"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S3019"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S3059"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S3061"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S3099"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S3108"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S3111"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S3124"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S3145"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/cases.tsv",
+      "name": "S3347"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S1091"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S2837"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S2904"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S2914"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S2918"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S2942"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S2973"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S2984"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S3017"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S3059"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S3061"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S3068"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S3103"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S3108"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S3111"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S3214"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S3316"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S3347"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "S3426"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "532 T48"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/scripts/pick.py",
+      "name": "533 T13"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/CLAUDE.md",
