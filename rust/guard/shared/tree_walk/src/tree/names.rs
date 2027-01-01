@@ -40,7 +40,8 @@ pub(super) fn walk_by_git(mut walk: Walk) -> Walk {
             .for_each(by_git);
     }
     for g in &mut walk.gits {
-        g.at.iter_mut().chain(&mut g.named).for_each(by_git);
+        let places = g.at.iter_mut().chain(&mut g.named);
+        places.chain(&mut g.out).for_each(by_git);
     }
     walk.final_dir.iter_mut().for_each(by_git);
     walk

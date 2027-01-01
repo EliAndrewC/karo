@@ -104,12 +104,15 @@ fn quoted(disk: &str, start: usize) -> usize {
     end
 }
 
-// The text of `path` if it is a regular file: a shell's write may name `/dev/stdout` or a pipe, whose read never ends.
+// The text of `path` if it is a regular file: a shell's write may name `/dev/stdout` or a pipe, whose read never ends. None for a Rust
+// source, whose marker at a line's start stands in a test's string.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds
 fn text_of(path: &str) -> Option<String> {
     Path::new(path)
         .is_file()
-        .then(|| std::fs::read_to_string(path).ok())
-        .flatten()
+        .then_some(())
+        .filter(|()| !path.ends_with(".rs"))
+        .and_then(|()| std::fs::read_to_string(path).ok())
 }
 
 // How many times `text` holds `block` whole: a block left open ends at a line's end, so words added to its last line change it.

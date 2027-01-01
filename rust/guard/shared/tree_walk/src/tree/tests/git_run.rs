@@ -13,6 +13,7 @@ fn runs(cmd: &str) -> Vec<(Option<String>, Vec<String>, String)> {
                  named,
                  sub,
                  args,
+                 ..
              }| (at, named, [&[sub], &args[..]].concat().join(" ")),
         )
         .collect()

@@ -188,6 +188,17 @@ pub(super) fn heredoc_carried<'a>(text: &str, programs: &'a [Program]) -> Option
     programs.get(n.parse::<usize>().ok()?)
 }
 
+// The text of the heredoc that a `cat` with no file of its own copies, where the shell expands none of it.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
+pub(super) fn heredoc_copied(seg: &str, toks: &[&str], programs: &[Program]) -> Option<String> {
+    let (cat, rest) = toks.split_first()?;
+    let alone = karo_text::spelled::name_of(cat) == "cat"
+        && super::written::unredirected(rest.iter()).is_empty();
+    heredoc_carried(seg, programs)
+        .filter(|(quote, body)| alone && (*quote == '\'' || !body.contains(['$', '`', '\\'])))
+        .map(|(_, body)| body.clone())
+}
+
 fn heredoc_program(token: &str, programs: &[Program]) -> Option<Stdin> {
     heredoc_carried(token, programs).map(|(q, body)| Stdin::Program(*q, body.clone()))
 }

@@ -26,14 +26,16 @@ repository keeps what was committed; the one whose `.git` the other work trees s
 A git write that names a directory (`git checkout <old rev> -- <dir>`), a stash or a patch does not say which files it takes, so git
 is asked before it runs, and it is refused where one of them holds a block. To judge by the directory alone would refuse every
 `git stash pop` in this repository, which always holds blocks somewhere. A patch the command makes by `git diff` or `git show` is asked of git with the same words, and a loop's patches are
-each read. Where git cannot say, as with a patch a substitution names, one something else writes, or a revision fetched
-on the same line, every file the write can reach counts, since it may change any of them. Paths git reads from
+each read. So is a patch a quoted heredoc of the command holds. What moved another repository's revisions, or moved them after the diff, changes
+nothing the diff says. A commit's hash is no such proof: after a switch of branch on the line, the files it replaces are not those git is asked about. Where git cannot say, as with a patch a substitution names, one something else writes, or a revision moved
+earlier on the same line, every file the write can reach counts, since it may change any of them. Paths git reads from
 a file (`--pathspec-from-file`) are not seen. A bare `git stash pop` after a stash of the same command is judged
-by the stash that stood before: its own stash brings back what was there, but one that took nothing leaves the older to be popped.
+by the stash that stood before: its own stash brings back what was there, but one that took nothing leaves the older to be popped. One that a variable
+names after the command's own stash is that one or one standing, and each standing is read.
 
 `block_bounds`: rules and code name the marker in prose, in code spans and in strings, always further along a line, while each real
 block opens at a line's start. A block left open is its opening line and the quoted lines after it, since his quoted lines are what
-marks his words there.
+marks his words there. A Rust source holds no writing of his: a line of one that opens with the marker stands in a test's string.
 
 `own_text_outside`: words of a session's inside the markers would be read as his. The guard holds half of it: a closed block
 with words put into it no longer stands whole, so `blocks_kept` refuses the edit. A block a session writes new is not judged, and neither is a

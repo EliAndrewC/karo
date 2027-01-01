@@ -68,6 +68,34 @@ pub(super) fn unredirected<S: AsRef<str>>(words: impl Iterator<Item = S>) -> Vec
     args
 }
 
+// Whether a `checkout`'s flags have it make a branch or leave one, alone or in a cluster (`-qb`), so that no word of it is a file.
+fn branches(flags: &[&str]) -> bool {
+    flags.iter().any(|f| match f.strip_prefix("--") {
+        Some(long) => ["orphan", "detach"].contains(&long),
+        None => f.contains(['b', 'B', 'd']),
+    })
+}
+
+// `args` of a git command run at `at`, with the `--` a `checkout <files>` leaves out: git reads a first word that is a file there as one,
+// and refuses a word that is a revision too. None is put where the words make a branch or take a side of a conflict.
+fn dashed(sub: &str, args: Vec<String>, at: &str) -> Vec<String> {
+    let (ops, flags) = git_operands(&args, &[]);
+    let files = ops.first().is_some_and(|f| Path::new(at).join(f).exists());
+    if sub != "checkout"
+        || args.iter().any(|a| a == "--")
+        || branches(&flags)
+        || conflict_side(&args)
+        || !files
+    {
+        return args;
+    }
+    let (mut out, ops): (Vec<String>, Vec<String>) =
+        args.into_iter().partition(|a| a.starts_with('-'));
+    out.push("--".to_owned());
+    out.extend(ops);
+    out
+}
+
 // `args`' operands (all past a `--`) and its flags, `valued`'s taking the next word unless written `--name=value`.
 #[must_use]
 pub fn git_operands<'a>(args: &'a [String], valued: &[&str]) -> (Vec<&'a str>, Vec<&'a str>) {
@@ -377,7 +405,10 @@ fn in_order(command: &str, cwd: &str, home: &str) -> Vec<(super::Target, Vec<(St
             .filter(|d| !t.redirect && d.starts_with('/'));
         let own = at
             .zip(git_args(&t.head))
-            .map(|(dir, (sub, args))| (git_named(&sub, &args, dir, &writers), discard(&sub, &args)))
+            .map(|(dir, (sub, args))| {
+                let args = dashed(&sub, args, dir);
+                (git_named(&sub, &args, dir, &writers), discard(&sub, &args))
+            })
             .unwrap_or_default();
         if let Some(p) = t.path.as_deref().filter(|p| p.starts_with('/')) {
             writers.push((p.to_owned(), diffed(&t)));
@@ -480,7 +511,12 @@ mod tests {
             assert_eq!(changes(held, &d, ""), [f.clone()], "{held}");
             assert!(discards(held, &d, "").is_empty(), "{held}");
         }
-        assert_eq!(discards("git checkout -- a.md", &d, ""), [f]);
+        assert_eq!(discards("git checkout -- a.md", &d, ""), [f.clone()]);
+        // files named with no `--`, told from a revision by the disk; a branch made by such a name is none
+        std::fs::write(&f, "x").unwrap();
+        let both = [f, format!("{d}/b.md")];
+        assert_eq!(discards("git checkout -q a.md b.md", &d, ""), both);
+        assert!(discards("git checkout -qB a.md b.md", &d, "").is_empty());
         assert_eq!(changes("ls > b.md 2>> a.md", &d, "").len(), 2);
     }
 

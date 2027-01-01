@@ -3,9 +3,9 @@
 // The git writes of a command as git is given them, for a guard that asks git which files one takes: a write that names a directory, a
 // stash or a patch does not say it in its words.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use super::{git_args, git_operands, in_order, patched, Way};
+use super::{branches, dashed, git_args, git_operands, in_order, patched, Way};
 use crate::tree::{normpath, walk_judged, GitRun};
 
 // What the `git apply`s of a command that run at one place take, told from the words and the disk as they stand before it runs.
@@ -28,23 +28,25 @@ pub struct DiffRun {
 }
 
 // What the applies of `command` run at `at` take; None where it cannot be told: a patch named by what the walk cannot read, one something
-// but a diff writes, a root or a prefix moved, or a revision moved before it. A loop's patches are each read.
+// but a diff or a heredoc writes, a root or a prefix moved, or a diff whose revision an earlier git command of its repository may have
+// moved. A loop's patches are each read.
 #[must_use]
 pub fn applied(command: &str, cwd: &str, home: &str, at: &str) -> Option<Applied> {
     let walk = walk_judged(command, Some(cwd).filter(|c| !c.is_empty()), "", home);
     let diffing = |head: &str| matches!(git_args(head), Some((s, _)) if s == "diff" || s == "show");
-    // each file the command writes, with whether a diff's redirect writes it
-    let made: Vec<(&str, bool)> = walk
+    // each file the command writes, with whether a diff's redirect writes it and the text a heredoc puts there
+    let made: Vec<(&str, bool, Option<&str>)> = walk
         .targets
         .iter()
         .filter(|t| t.how != "read")
         // an appended diff leaves what the file held, which is not read
         .filter_map(|t| {
-            let diff = t.redirect && !t.head.contains(">>") && diffing(&t.head);
-            Some((t.path.as_deref()?, diff))
+            let whole = t.redirect && !t.head.contains(">>");
+            let text = t.text.as_deref().filter(|_| whole);
+            Some((t.path.as_deref()?, whole && diffing(&t.head), text))
         })
         .collect();
-    let (mut out, mut by_diff, mut seen) = (Applied::default(), false, false);
+    let (mut out, mut seen) = (Applied::default(), false);
     for run in walk.gits.iter().filter(|g| g.sub == "apply") {
         if run.at.as_deref() != Some(at) {
             continue;
@@ -66,34 +68,77 @@ pub fn applied(command: &str, cwd: &str, home: &str, at: &str) -> Option<Applied
             } else {
                 normpath(&format!("{at}/{op}"))
             };
-            let writers: Vec<bool> = made.iter().filter(|m| m.0 == p).map(|m| m.1).collect();
+            let writers: Vec<_> = made.iter().filter(|m| m.0 == p).collect();
             if writers.is_empty() {
                 out.names
                     .extend(patched(&std::fs::read_to_string(&p).ok()?, strip));
-            } else if strip == 1 && writers.iter().all(|diff| *diff) {
-                by_diff = true;
-            } else {
-                return None;
+            }
+            for (_, diff, text) in writers {
+                match text {
+                    Some(text) => out.names.extend(patched(text, strip)),
+                    None if *diff && strip == 1 => diffs_into(&p, command, &walk.gits, &mut out)?,
+                    None => return None,
+                }
             }
             seen = true;
-        }
-    }
-    if by_diff {
-        if moves_a_ref(command) || walk.gits.iter().any(moves_first) {
-            return None;
-        }
-        for run in &walk.gits {
-            out.adds |= run.sub == "add";
-            out.diffs.extend(asked(run).ok()?);
         }
     }
     seen.then_some(out)
 }
 
+// The diffs of `gits` that write the patch `p`, put into `out`; None where one cannot be asked, or where what it says may have been moved
+// by a git command before it in its own repository, or where the walk found none.
+fn diffs_into(p: &str, command: &str, gits: &[GitRun], out: &mut Applied) -> Option<()> {
+    let mut found = None;
+    for (n, run) in gits.iter().enumerate() {
+        if !run.out.iter().any(|f| f == p) {
+            continue;
+        }
+        found = Some(());
+        let diff = asked(run).ok()??;
+        let mut before = gits[..n].iter();
+        let moved = |g: &GitRun| moves_first(g) && one_repository(g, run);
+        if moves_a_ref(command) || before.any(moved) {
+            return None;
+        }
+        out.adds |= gits[..n].iter().any(|g| g.sub == "add");
+        if !out.diffs.contains(&diff) {
+            out.diffs.push(diff);
+        }
+    }
+    found
+}
+
+// Whether two git commands may run in one repository, whose work trees share its revisions: a place that tells none may be any.
+fn one_repository(a: &GitRun, b: &GitRun) -> bool {
+    let (a, b) = (common(a), common(b));
+    a.is_none() || b.is_none() || a == b
+}
+
+// The git directory the repository of `run` keeps its revisions in, a linked work tree's being the one it was made from.
+fn common(run: &GitRun) -> Option<PathBuf> {
+    let at = Path::new(run.at.as_deref()?);
+    let git = at
+        .ancestors()
+        .map(|a| a.join(".git"))
+        .find(|g| g.exists())?;
+    if git.is_dir() {
+        return Some(git);
+    }
+    let link = std::fs::read_to_string(&git).ok()?;
+    let own = Path::new(link.strip_prefix("gitdir: ")?.trim());
+    Some(own.parent()?.parent()?.to_owned()).filter(|d| d.is_absolute())
+}
+
 // Whether a git run may change what a diff of the command says, past the files the diff is asked for now. An apply's own files are
 // those of the patches judged here.
 fn moves_first(run: &GitRun) -> bool {
-    run.sub != "apply" && unsettles(&run.sub, &run.args, !run.args.iter().any(|a| a == "--"))
+    let at = run.at.as_deref().unwrap_or_default();
+    let args = dashed(&run.sub, run.args.clone(), at);
+    // `checkout <rev> <files>` moves none either
+    let (ops, flags) = git_operands(&args, &[]);
+    let files = args.iter().any(|a| a == "--") || (ops.len() > 1 && !branches(&flags));
+    run.sub != "apply" && unsettles(&run.sub, &args, !files)
 }
 
 // The names of a diff that cannot be asked.
@@ -180,6 +225,7 @@ pub fn git_writes(command: &str, cwd: &str, home: &str) -> Vec<GitWrite> {
         let Some((sub, args)) = git else {
             continue;
         };
+        let args = dashed(&sub, args, t.path.as_deref().unwrap_or_default());
         let moved = moves_stashes(&sub, &args);
         let unsettles = unsettles(&sub, &args, files.is_empty());
         let paths: Vec<String> = files
@@ -343,7 +389,21 @@ mod tests {
             (shown.diffs.len(), shown.diffs[0].sub.as_str()),
             (1, "show")
         );
+        for (heredoc, names) in [
+            ("cat > p <<'E'\n--- a/$x\n+++ b/$x\nE\ngit apply p", Some(2)),
+            ("cat > p <<E\n--- a/y\n+++ b/y\nE\ngit apply p", Some(2)),
+            ("cat > p <<E\n--- a/$x\n+++ b/$x\nE\ngit apply p", None),
+            ("cat p1 - > p <<'E'\n--- a/y\nE\ngit apply p", None),
+            ("cat >> p <<'E'\n--- a/y\nE\ngit apply p", None),
+            (
+                "cat > p <<'E'\n--- a/y\nE\nsed -i s/y/z/ p; git apply p",
+                None,
+            ),
+        ] {
+            assert_eq!(read(heredoc).map(|a| a.names.len()), names, "{heredoc}");
+        }
         for none in [
+            "git show HEAD:a > p; git apply p",
             "git apply gone",
             "git apply $(ls)",
             "git apply --directory=a p1",

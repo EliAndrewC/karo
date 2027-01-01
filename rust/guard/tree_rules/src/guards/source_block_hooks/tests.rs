@@ -355,6 +355,9 @@ fn a_scratch_file_in_tmp_passes_and_a_clones_is_held() {
     assert_eq!(bash(&format!("rm -rf {dir}/own/*")), None);
     assert_eq!(bash(&format!("sed -i d {dir}/own/gm.md")), None);
     assert!(bash(&format!("rm -f {dir}/clone/*.md")).is_some());
+    // a Rust test's string may open a line with the marker: Asserts GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds.
+    std::fs::write(format!("{dir}/clone/a.rs"), BLOCK).unwrap();
+    assert_eq!(bash(&format!("sed -i d {dir}/clone/a.rs")), None);
     std::os::unix::fs::symlink(format!("{dir}/clone/gm.md"), format!("{dir}/own/link.md")).unwrap();
     assert!(bash(&format!("sed -i d {dir}/own/link.md")).is_some());
     std::fs::remove_dir_all(&dir).unwrap();

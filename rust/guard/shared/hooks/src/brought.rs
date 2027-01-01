@@ -22,7 +22,7 @@ pub fn files(said: Said) -> Option<Vec<String>> {
 // The files a `stash pop` or `stash apply` brings, or may bring, from the repository's `top`, one it held untracked among them. A bare one after the command's own stash brings back what that stash took,
 // which changes nothing, or, where it took nothing, the stash that is newest now: only the second is judged, since what the first took is
 // not known before it runs. After any other move of the stashes a number no longer names the stash it does now, so each one standing is
-// read. None where a variable names the stash, or git knows none by that name.
+// read. None where a variable names the stash and the command made none, or git knows none by that name.
 #[must_use]
 pub fn stash(w: &GitWrite, top: &str) -> Option<Vec<String>> {
     let (ops, _) = git_operands(&w.args, &[]);
@@ -45,6 +45,8 @@ pub fn stash(w: &GitWrite, top: &str) -> Option<Vec<String>> {
     };
     let numbered = |n: &str| n.contains("@{") || n.bytes().all(|b| b.is_ascii_digit());
     let own = w.stashes[..] == ["push"];
+    // after the command's own stash a variable names that one, which brings back what stood, or one standing now
+    let unread = |n: &str| n.contains(['$', '`']) && w.stashes.iter().any(|v| v == "push");
     match named {
         None if own => Some(
             standing()
@@ -53,7 +55,7 @@ pub fn stash(w: &GitWrite, top: &str) -> Option<Vec<String>> {
                 .unwrap_or_default(),
         ),
         None if w.stashes.is_empty() => brought("stash@{0}"),
-        Some(name) if w.stashes.is_empty() || !numbered(name) => brought(name),
+        Some(name) if w.stashes.is_empty() || !(numbered(name) || unread(name)) => brought(name),
         _ => Some(
             standing()
                 .iter()

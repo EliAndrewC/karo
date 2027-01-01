@@ -207,6 +207,11 @@ fn a_patch_the_command_makes_is_judged_by_what_its_diff_names() {
     let d = dir.path();
     let gm = Some("docs/gm.md".to_owned());
     write(d, "ours/a.md", "three\n");
+    let hash_of = |rev: &str| {
+        let said = karo_os::tool::ask(d, "git", &["rev-parse", rev], "");
+        said.out.trim().to_owned()
+    };
+    let (hash, old) = (hash_of("HEAD"), hash_of("old"));
     let out = TempDir::new("source-under-patches");
     let o = out.path().to_string_lossy().into_owned();
     for name in ["s-a.patch", "s-b.patch"] {
@@ -228,10 +233,18 @@ fn a_patch_the_command_makes_is_judged_by_what_its_diff_names() {
         "git add -N ours; git diff HEAD -- ours > O/p; git apply O/p",
         "for c in a b; do git apply O/s-$c.patch; done",
         "B=T; git -C $B diff > O/p; git apply O/p",
+        // each of these was refused after S2430 with no block touched (S3025): what moves another repository, or comes after the
+        // diff, or names files with no `--`
+        "git diff > O/p; cd T && git reset -q --hard HEAD && git checkout -q . && git apply O/p && git commit -qam x",
+        "git diff > O/p && git checkout -q ours/a.md late && git apply O/p",
+        "git checkout -q .; git diff > O/p; git apply O/p",
+        "git diff > O/p; git checkout -- . && git merge --ff-only side; git apply -3 O/p",
+        "cat > O/p <<'E'\n--- a/ours/a.md\n+++ b/ours/a.md\nE\ngit apply O/p",
     ] {
         let t = other.path().to_string_lossy().into_owned();
         let cmd = cmd
             .replace("O/", &format!("{o}/"))
+            .replace("cd T ", &format!("cd {t} "))
             .replace("=T;", &format!("={t};"));
         assert_eq!(at(&dir, "", &cmd), None, "{cmd}");
     }
@@ -243,12 +256,26 @@ fn a_patch_the_command_makes_is_judged_by_what_its_diff_names() {
         "git diff > O/p; git apply -p2 O/p",
         "git diff > O/p; git apply --directory=ours O/p",
         "git commit -qam x; git diff > O/p; git apply O/p",
+        "git merge side; git diff HASH > O/p; git apply O/p",
+        // each switches to text this tree does not show, a commit's hash telling nothing of it
+        "git checkout -qb s old; git diff plain > O/p; git checkout -q main; git apply O/p",
+        "git checkout -qB ours old; git diff > O/p; git apply O/p",
+        "git switch side && git checkout HASH -- docs",
+        "git switch side; git show HASH > O/p; git apply O/p",
+        "git fetch; git show HEAD > O/p; git apply O/p",
+        "git checkout side; git diff > O/p; git apply O/p",
+        "git show HASH:docs/gm.md > O/p; git apply O/p",
+        "git diff OLD HASH > O/p; git apply O/p",
+        "cat > O/p <<'E'\n--- a/docs/gm.md\n+++ b/docs/gm.md\nE\ngit apply O/p",
         "cp O/gm.patch O/p; git apply O/p",
         "git diff > O/p; echo x >> O/p; git apply O/p",
         "for c in a gm; do git apply O/$c.patch; done",
         "for c in gm s-a; do git apply O/$c.patch; done",
     ] {
-        let cmd = cmd.replace("O/", &format!("{o}/"));
+        let cmd = cmd
+            .replace("O/", &format!("{o}/"))
+            .replace("HASH", &hash)
+            .replace("OLD", &old);
         assert_eq!(at(&dir, "", &cmd), gm, "{cmd}");
     }
     // one `git add` brings into the diff is not yet tracked when the hook asks
@@ -256,4 +283,19 @@ fn a_patch_the_command_makes_is_judged_by_what_its_diff_names() {
     let added = format!("git add -N ours; git diff > {o}/p; git apply -R {o}/p");
     assert_eq!(at(&dir, "", &added), Some("ours/new.md".to_owned()));
     assert_eq!(at(&dir, "docs", &added), Some("ours/new.md".to_owned()));
+}
+
+// Catches a linked work tree taken for a repository of its own, whose branches the other's commands move.
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
+#[test]
+fn a_linked_work_tree_shares_its_revisions() {
+    let dir = repo("source-under-linked");
+    let out = TempDir::new("source-under-linked-tree");
+    let tree = out.path().join("b1").to_string_lossy().into_owned();
+    git(dir.path(), &["worktree", "add", "-q", "--detach", &tree]);
+    let p = format!("{}/p", out.path().display());
+    let cmd = |first: &str| format!("git -C {tree} {first}; git diff plain > {p}; git apply {p}");
+    assert_eq!(at(&dir, "", &cmd("log")), None);
+    let gm = Some("docs/gm.md".to_owned());
+    assert_eq!(at(&dir, "", &cmd("branch -f plain old")), gm);
 }

@@ -4,6 +4,7 @@
 use super::git::git_tree;
 use super::python::{heredoc_carried, Program};
 use super::quoted::shown;
+use super::redirect::redirects;
 use super::written::unredirected;
 use super::{known_place, resolve, strip_quote_chars, substituted, walk, Env, Known};
 
@@ -19,6 +20,8 @@ pub struct GitRun {
     pub sub: String,
     // Its words past the subcommand, its redirects left out.
     pub args: Vec<String>,
+    // The files its redirects write or add to.
+    pub out: Vec<String>,
 }
 
 // The git commands passed so far, and the `GIT_DIR` the command has exported, as written.
@@ -130,7 +133,10 @@ impl Runs {
                     .filter_map(|t| t.strip_prefix(GIT_DIR))
                     .last();
                 let dir = own.map_or_else(|| self.git_dir.clone(), |d| Some(text(d, env, home)));
-                self.found.extend(run(&toks[1..], dir, env, home, eff));
+                let out = redirects(seg).into_iter();
+                let out = out.filter_map(|f| resolve(f, env, home, eff)).collect();
+                let ran = run(&toks[1..], dir, env, home, eff);
+                self.found.extend(ran.map(|r| GitRun { out, ..r }));
             }
             _ => {}
         }
@@ -173,5 +179,6 @@ fn run(
         named: names.filter_map(|n| at_place(&n)).collect(),
         sub,
         args,
+        out: Vec::new(),
     })
 }

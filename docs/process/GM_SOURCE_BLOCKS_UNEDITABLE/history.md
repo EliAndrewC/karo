@@ -108,3 +108,16 @@
 - **Rejected**: asking the writer to split the command, which the old message did and builders did not; leaving `/tmp` files held,
   where a session could not remove its own fixtures.
 - **Reopens**: a block changed by a patch or a `/tmp` command that passed, or more than 5 of 20 such refusals changing no block.
+
+## A git command is judged in its place in the line and in its own repository (2027-01-01, S3025, `shell_write_refused`)
+
+- **Weighed**: a further attempt after S2430, S1349, 523 T37 and S2089, not enough because a case was left: S2430 asked git of a command's own diff only where no git command
+  anywhere in the line might move a revision. Of the 19 refusals of a shell write from 2026-12-28T21:08:57Z to 2027-01-01T12:50:27Z, none changed a block.
+  **The cause**: a line's git commands were read as one heap, with no order and no repository, and a `checkout <files>` with no `--` as a switch of branch.
+- **Taken**: each diff is judged by the git commands before it in its own repository; a quoted heredoc's patch is
+  read; a stash a variable names after the command's own is one of those standing; a Rust source holds no block (`block_bounds`), since the one
+  such file, `numbered/tests.rs`, holds the marker in a test's string. Replayed on the 19, work trees and copies named by stand-ins: the old code refuses 17, the new 5.
+- **Rejected**: letting the command run and comparing the blocks after it: a block not yet committed would be lost by then, and a command in the background ends later.
+- **Rejected**: a commit named by its hash read as settled whatever moved before it: after a switch on the same line it can put old words over newer ones.
+- **Rejected**: leaving every clone in a scratch folder unheld: a commit made there can be fetched into the project.
+- **Reopens**: a block changed by a git command that passed, or more than 5 of 20 such refusals changing no block, the forms of S3597 left out.

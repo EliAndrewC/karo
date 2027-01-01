@@ -615,6 +615,8 @@ pub struct Target {
     pub begun: Option<String>,
     // Whether it is where an `mv` puts what it moves, not a file it takes away (`moves`).
     pub into: bool,
+    // The text a `cat > f <<EOF` puts there, None where the shell would expand some of it or `cat` reads another file too.
+    pub text: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -880,7 +882,13 @@ fn placed(
     let first_redirect = writes.len() - redirects(seg).len(); // `writes_in` puts them last
     let program = program.map(|b| with_argv(&b, toks, env, home, eff)); // a root it takes from argv
     let placing = (first_redirect, program, eff, moves::into(toks));
+    let first = targets.len() + first_redirect;
     place(targets, writes, placing, showing, hint, main);
+    if let Some(text) = python::heredoc_copied(seg, toks, programs) {
+        targets[first..]
+            .iter_mut()
+            .for_each(|t| t.text = Some(text.clone()));
+    }
     unsure::mark(targets, own, elsewhere, |at| {
         let found = writes_in(seg, programs, env, home, Some(at));
         let lands = |(p, _, known): Write| begins(p.as_deref(), &known).or(p);
@@ -1029,6 +1037,7 @@ fn place(
             at: at.map(str::to_owned),
             elsewhere: Vec::new(),
             into: into == Some(k),
+            text: None,
         });
     }
 }
