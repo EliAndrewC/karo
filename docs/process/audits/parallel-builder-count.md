@@ -7,7 +7,7 @@ measurement: builder-built tasks landed per wall hour 1.71 with one builder (8 i
 command: python3 docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-26/builder-count/m1-concurrency.py -v (reads the dispatching session's transcript under ~/.claude/projects/ and the tree's l7r-events; the 2026-11-26 figures are kept in m1-results.md beside it, since a transcript does not outlive its container)
 falsifier: two at once lands no more per wall hour than one, or a planned run at three lands more than two within the pace and memory margins
 threshold: down to one - over the next 20 code tasks at two in warm trees, landed per wall hour at or under 1.71, or a later closing-checks run over 1.5x its one-builder median; up to three - six or more compile tasks at three landing more per wall hour than at two, pace per 10k output tokens within 15% of two's, anonymous memory peak at or under 7 GiB; the 7 GiB margin is a GUESS knob
-cost: make task-time's builder and closing-checks rows by concurrency; a cold worktree's first build (13-14 GB and 142 s of closing checks)
+cost: make task-time's builder and builder-checks rows by concurrency; a cold worktree's first build (13-14 GB and 142 s of closing checks)
 last-audited: 2026-11-26
 cadence-days: 14
 covers: rule of docs/instructions/builder-brief.md: two code builders at once in reused trees, three or four only for batches that compile nothing

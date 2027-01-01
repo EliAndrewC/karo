@@ -14,7 +14,7 @@ cadence-days: 30
 covers: rule: a spec is reviewed by spec-fidelity against the GM's words before implementation, a plan's changed blocks before ticks and landings (CLAUDE.md, docs/process/feature-work.md, docs/process/guards/CLAUDE.md, docs/process/process-decisions.md)
 covers: rule: make decide before a plan review or a task's checks run (CLAUDE.md, docs/process/feature-work.md, docs/process/process-decisions.md)
 covers: rule: answer the approach checklist per task before the tick, and again after a trigger (docs/process/approach-checklist.md, docs/process/guards/CLAUDE.md)
-covers: rule: a task's closing step - closing-checks backgrounded, the plan section and decide written meanwhile, make quick again if the section moved (CLAUDE.md, docs/process/guards/CLAUDE.md)
+covers: rule: a task's closing step - its checks backgrounded, the plan section and decide written meanwhile, make quick again if the section moved (CLAUDE.md, docs/process/guards/CLAUDE.md)
 covers: rule: a trial is measured first and reviewed once when Done (CLAUDE.md, docs/process/feature-work.md)
 covers: rule: the regression baseline is taken in a detached worktree, never a stash, each failure checked against the session's own tree (CLAUDE.md, docs/process/feature-work.md)
 covers: rule: sync in at the start of every piece of work - sync-with-main.sh sync-in in the session's tree (CLAUDE.md, docs/process/worktrees.md)

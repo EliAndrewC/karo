@@ -41,6 +41,10 @@
     },
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
       "name": "specs/open/standalone-tasks/measurements/S3374-rules-read-together.md"
     },
     {
@@ -62,6 +66,10 @@
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
       "name": "S3544"
+    },
+    {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
+      "name": "S3548"
     },
     {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",

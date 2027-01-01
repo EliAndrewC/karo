@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: the make targets of the gate and landing chain
-for: every landing runs the same checks in the same order: make quick, make static and make hooks-test (together in make closing-checks), make done for engine code, and the landing targets
+for: every landing runs the same checks in the same order: make quick, make static and make hooks-test, make done for engine code, and the landing targets
 measured: 2026-12-01
 measurement: make audit's gate runs (the run-log store): 2,711 reference runs of make done; on 2026-12-01 the 5 green runs shown took 64 to 405 s and 16 of the 25 shown were red in static (the last also in hooks-test); in make task-time SINCE=24h, 2026-12-01T01:52Z to 2026-12-02T01:52Z, 196 tasks landed (the make-target rows of every task section summed): make hooks-test 56 runs, 133.8 min; make static 6 runs, 18.8 min; make quick 2 runs, 0.8 min; make land 4 runs, 3.9 min; make land-tooling 4 runs, 7.0 min; the lane's make done and make land lines 158.2 min; make closing-checks, make guard, make bypass-audit, _quick and _reference are steps of these, not booked apart
 command: make audit (Gate runs); make task-time SINCE=24h
@@ -15,7 +15,6 @@ covers: make quick
 covers: make _quick
 covers: make static
 covers: make hooks-test
-covers: make closing-checks
 covers: make land
 covers: make land-batch
 covers: make land-tooling
