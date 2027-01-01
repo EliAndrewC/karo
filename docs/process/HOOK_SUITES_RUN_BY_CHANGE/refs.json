@@ -219,6 +219,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "tests/hooks/hooks-pick.sh"
     },
     {
@@ -264,6 +268,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T26"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -772,6 +780,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T26"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -2900,6 +2912,22 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t24-other-suites/results.md",
       "name": "535 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t26-runner/programs.sh",
+      "name": "535 T26"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t26-runner/results.md",
+      "name": "S3535"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t26-runner/results.md",
+      "name": "535 T26"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t26-runner/results.md",
+      "name": "535 T32"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t30-unmapped-sections/cases.tsv",

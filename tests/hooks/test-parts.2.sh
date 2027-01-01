@@ -209,7 +209,7 @@ check "...and one under hookrun.sh of all that main-session.sh clears" '[ "$(cat
 F8="$D/tmpfs"; mkdir -p "$F8/w" "$F8/g" "$F8/tmp"
 cp "$(dirname "$P")/hookrun.sh" "$F8/"
 printf '#!/bin/sh\n{ stat -f -c %%T "$TMPDIR"; echo "$TMPDIR"; id -u; id -g; : > "$TMPDIR/ro"; chmod 444 "$TMPDIR/ro"; if (echo x > "$TMPDIR/ro") 2>/dev/null; then echo writable; else echo refused; fi; rm -f "$TMPDIR/ro"; [ "$(stat -c %%d "$TMPDIR")" = "$(stat -c %%d "$TMPDIR/..")" ] && echo shared || echo own; } > "%s/fs.out"\n' "$F8" > "$F8/fs.sh"
-printf '#!/bin/sh\nmkdir -p "$TMPDIR/karo-tmp/kept-inside" "$TMPDIR/karo-test-scratch"; : > "$TMPDIR/leaked-file"\n' > "$F8/leak.sh"
+printf '#!/bin/sh\nmkdir -p "$TMPDIR/karo-tmp/kept-inside" "$TMPDIR/karo-test-scratch";   : > "$TMPDIR/leaked-file"; : > "$TMPDIR/.hidden"\n' > "$F8/leak.sh"
 chmod +x "$F8/fs.sh" "$F8/leak.sh"
 f8run() { env -u HOOKS_SHIM -u KARO_TESTS_TMPFS TMPDIR="$F8/tmp" "$@" bash "$F8/hookrun.sh" --swept "$F8/w" "$F8/g" "${J:-fs}" "${J:-fs}.sh" sha; }
 if unshare -Urm sh -c 'mount -t tmpfs -o size=1m tmpfs "$1" && unshare --map-user="$2" --map-group="$3" -U true' sh "$F8/tmp" "$(id -u)" "$(id -g)" 2>/dev/null; then
@@ -220,7 +220,11 @@ if unshare -Urm sh -c 'mount -t tmpfs -o size=1m tmpfs "$1" && unshare --map-use
   check "the suite runs as the caller, a read-only file refusing its write" '[ "${u:-}" = "$(id -u)" ] && [ "${g:-}" = "$(id -g)" ] && [ "${wr:-}" = refused ]'
   check "nothing of it is left on the disk, nor a listing beside the work files" '[ -z "$(ls -A "$F8/tmp")" ] && [ -z "$(ls -A "$F8/w" | grep -v "^fs\.\(rc\|log\|s\|span\|cases\|took\)$")" ]'
   J=leak f8run
-  check "the leak pin sees inside the tmpfs: a leaked file and karo-tmp's entry named, the passed-over directory not" '[ "$(cat "$F8/w/leak.rc")" = FAIL ] && grep -q "^LEAK: the suite left leaked-file karo-tmp/kept-inside  *in its TMPDIR" "$F8/w/leak.log"'
+  check "the leak pin sees inside the tmpfs: a leaked file and karo-tmp's entry named, the passed-over directory not" '[ "$(cat "$F8/w/leak.rc")" = FAIL ] && grep -q "^LEAK: the suite left leaked-file .hidden karo-tmp/kept-inside  *in its TMPDIR" "$F8/w/leak.log"'
+  # 535 T26: no probe goes before the run, so a namespace whose tmpfs does not mount is found out by the run itself: catches a suite not run, or run twice
+  mkdir -p "$F8/nomount"; printf '#!/bin/sh\nexit 32\n' > "$F8/nomount/mount"; printf '#!/bin/sh\necho ran\nexit 3\n' > "$F8/three.sh"; chmod +x "$F8/nomount/mount" "$F8/three.sh"
+  J=three f8run PATH="$F8/nomount:$PATH"
+  check "where the tmpfs does not mount, the suite runs once on the disk, its exit kept" '[ "$(grep -cx ran "$F8/w/three.log")" = 1 ] && grep -q "TMPDIR stays on the disk" "$F8/w/three.log" && read -r _ _ c < "$F8/w/three.span" && [ "$c" = 3 ]'
   rm -f "$F8/fs.out"; f8run KARO_TESTS_TMPFS=0
   check "KARO_TESTS_TMPFS=0 keeps the suite's TMPDIR on the disk" '[ "$(tail -1 "$F8/fs.out")" = shared ] && [ "$(cat "$F8/w/fs.rc")" = ok ]'
 else
@@ -229,6 +233,13 @@ fi
 mkdir -p "$F8/nobin"; for b in bash sh env setsid stat id chmod rm mkdir ls grep sed tr awk cat cp mv date mktemp find ps pkill sleep tail timeout sha256sum cut head sort wc dirname basename seq tee; do p=$(command -v "$b") && ln -sf "$p" "$F8/nobin/$b"; done
 rm -f "$F8/fs.out"; f8run PATH="$F8/nobin"
 check "where no namespace can be made, the suite runs on the disk and its log says why" '[ "$(cat "$F8/w/fs.rc")" = ok ] && [ "$(tail -1 "$F8/fs.out")" = shared ] && grep -q "TMPDIR stays on the disk" "$F8/w/fs.log"'
+
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
+# 535 T26: THE RUNNER STARTS FEW PROGRAMS OF ITS OWN, counted by the trace of a run on a suite that does nothing: 54 before, 15 at most after. Catches an awk, a
+# cat or an rm put back where the shell does it itself, which every suite run would pay. 20 is a GUESS: room for a few a new need may bring.
+( exec 9> "$H/trace"; export PS4="+ "; BASH_XTRACEFD=9 env -u HOOKS_SHIM -u HOOKS_TIER TMPDIR="$H/tmp" bash -x "$H/hookrun.sh" --swept "$H/w" "$H/g" ok ok.sh sha )
+started=0; while read -r _ c _; do [ "$(type -t -- "$c")" != file ] || started=$((started + 1)); done < "$H/trace"
+check "an empty suite's run starts at most 20 programs ($started)" '[ "$started" -ge 5 ] && [ "$started" -le 20 ]'
 
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
 # THE SHARD FORM (feature 451 T20): two shards of a fixture suite `fx.sh`, the second red until its flag file exists; each run
@@ -342,7 +353,7 @@ check "never over the shared bound" '[ "$(own c)" = 1200 ]'
 check "a set HOOKS_SUITE_TIMEOUT_S is the bound as given" '[ "$(HOOKS_SUITE_TIMEOUT_S=900 bash "$O/hookrun.sh" --bound "$O/g" b)" = 900 ]'
 rm "$O/g/hooks-test/"*.green
 srun() { env -u HOOKS_SHIM -u HOOKS_SUITE_TIMEOUT_S HOOKS_SUITE_FLOOR_S=1 TMPDIR="$O/tmp" timeout -k 2 30 bash "$O/hookrun.sh" --swept "$O/w" "$O/g" s s.sh sha; }
-printf '#!/bin/sh\nexit 0\n' > "$O/s.sh"; chmod +x "$O/s.sh"
+printf '#!/bin/sh\nsleep 0.2\n' > "$O/s.sh"; chmod +x "$O/s.sh"
 for _ in $(seq 21); do echo 0.0; done > "$O/g/hooks-test/s.green"; srun
 check "a green run's time is kept, the last 20" '[ "$(wc -l < "$O/g/hooks-test/s.green")" = 20 ] && [ "$(tail -n 1 "$O/g/hooks-test/s.green")" != 0.0 ]'
 cp "$O/g/hooks-test/s.green" "$O/kept"

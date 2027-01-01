@@ -65,3 +65,12 @@
 - **Rejected**: the waits for a slot, a token, `ahead` and `critical-wait` as decisions: that a build goes on once one frees is only seen by waiting.
 - **Measurements**: `measurements/2027-01-01/535-t36-slot-decisions/results.md`.
 - **Reopens**: a fault of the slot or token decisions gets past `karo-gate.5`, or the places in the two suites that run a fake build or start the launcher pass 150 (a GUESS; 137 now, 183 before).
+
+## The runner of the suites does in its own shell what it started some 40 small programs for (2027-01-01, 535 T26, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T12, not enough because a case was left: it counted the runner's cost and named no cause. **The cause**: an `awk`, `cat`, `rm` or `id` and a fork at each small step, and a probe that made the namespaces which the run then made again. No launcher is started.
+- **Taken**: `tests/hooks/hookrun.sh` counts, trims and lists in bash, and asks for an `rm` or a `mkdir` only where there is something to do; the run itself finds out whether the tmpfs mounts. A run on an empty suite starts 15 programs, not 54, for 0.23 processor seconds against 0.82 by turns.
+- **Rejected**: the runner as a built program: the suites test the build, so a broken build would leave nothing to run them.
+- **Rejected**: fewer runs in `test-parts.2.sh`: each is a case of the runner, and the price of a run is what every suite pays.
+- **Measurements**: `measurements/2027-01-01/535-t26-runner/results.md`.
+- **Reopens**: a run on an empty suite starts more than 20 programs (a GUESS), or a suite runs on the disk where a tmpfs can be mounted.
