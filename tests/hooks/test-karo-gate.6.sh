@@ -36,6 +36,7 @@ printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "476",\n  
 # moved <branch> <parent> <version> [<file> <text>]: <branch> moved to one commit past <parent>, its VERSION <version>, and <file> (a tool source)
 # rewritten where named. One git process and no worktree: a worktree made and removed took six (S3276)
 moved() {
+  MOVED=$3
   { printf 'commit refs/heads/%s\ncommitter t <t@t> now\ndata <<END\n%s\nEND\n\nfrom %s\nM 100644 inline VERSION\ndata <<END\n%s\nEND\n' "$1" "$3" "$2" "$3"
     [ -z "${4:-}" ] || printf 'M 100644 inline %s\ndata <<END\n%s\nEND\n' "$4" "$5"; echo; } | git -C "$C" fast-import --quiet --force --date-format=now
 }
@@ -62,6 +63,21 @@ TOOLS="$TMP/tools"
 export KARO_TOOLS_DIR="$TOOLS" KARO_TOOLS_CARGO="$TMP/cargo-tools" OWN_CALLS="$TMP/own-calls" \
   KARO_GATE_TARGET="$TMP/own-target" KARO_GATE_CARGO="$TMP/cargo-own"
 refresh() { KARO_GATE_TOOLS=1 KARO_GATE_PRINT_FRESH=1 "$C/scripts/gates/karo-gate.sh" > /dev/null 2>&1; }  # the runners' query: waits
+# laid [<version>]: develop's tip given a kept build as a refresh leaves one - the fake cargo's three programs, the files `tools_build` writes, `good`
+# on it - by no refresh, which starts some hundred processes: for a case that asks what a tree does beside a kept build, not how one is made.
+# <version> is what the programs say, the last moved one's by default. Nothing is pruned. LAID, the commit
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+laid() {
+  local v=${1:-$MOVED} at b
+  LAID=$(git -C "$C" rev-parse develop); at=$TOOLS/good.$LAID
+  rm -rf "$at" "$TMP/lay"; mkdir "$TMP/lay"; echo "$v" > "$TMP/lay/VERSION"
+  ( cd "$TMP/lay" && CARGO_TARGET_DIR=$TMP/lay OWN_CALLS=$TMP/lay/calls "$TMP/cargo-tools" )
+  for b in karo-gate karo-rust; do printf '{"commit": "%s", "dirty": {}}' "$LAID" > "$TMP/lay/tool/$b.build.json"; done
+  echo "$LAID" > "$TMP/lay/tool/commit"; echo "$C" > "$TMP/lay/tool/clone"
+  mv -T "$TMP/lay/tool" "$at"; ln -sfn "good.$LAID" "$TOOLS/good"; rm -f "$TOOLS/failed"
+}
+# nap <seconds>: a wait that starts no program
+exec {NAP}<> <(:); nap() { read -r -t "$1" -u "$NAP" _; }
 # tree [<rev>]: the builder's tree afresh at <rev> (develop), its own target empty, as a handout leaves it
 tree() {
   local at=${1:-develop}
@@ -95,7 +111,13 @@ is "a docs edit: still shared" "develop v1 karo-gate x" "$(lgate x)"
 # 2. each way the sources of a tree differ: a builder's runs the kept one, whatever it edited (the GM, 2026-12-23: "Unless we are
 # modifying the code for a tool itself, we do not rebuild the tool in a builder"), and the lane's develop's, built by develop alone (the
 # GM, 2026-12-24: "We don't want everyone to compile their own version")
-for f in rust/gate/lib.rs rust/gate/crates/core/lib.rs rust/guard/lib.rs rust/guard/shared/lib.rs rust/gate/new.rs rust/Cargo.lock; do
+# (which files differ is asked of the compare itself, each; two of them go through the launcher)
+differs() { (. "$C/scripts/hooks/lib/tool-source.sh"; tools_at ""; tools_same "$L" karo-gate "$TMP/differs" "$L/rust/gate" "$L/rust/guard" "$L/rust/Cargo.toml" "$L/rust/Cargo.lock" && echo same || echo differs); }
+is "a tree of no edit: the good build's sources" same "$(differs)"
+for f in rust/gate/crates/core/lib.rs rust/guard/lib.rs rust/guard/shared/lib.rs rust/gate/new.rs; do
+  tree; echo b > "$L/$f"; is "a builder's edit of $f: none of the good build's sources" differs "$(differs)"
+done
+for f in rust/gate/lib.rs rust/Cargo.lock; do
   tree; echo b > "$L/$f"
   is "a builder's edit of $f: the kept build, none its own" "develop v1 karo-gate x 0" "$(lgate x) $(owns)"
   git -C "$L" add -A; git -C "$L" commit -qm own
@@ -126,7 +148,7 @@ tree "$dev1"
 is "a tree at the old tip, tools unchanged since: the same" "develop v1 karo-gate x" "$(lgate x)"
 dev2=$(git -C "$C" rev-parse develop)
 develop v3 rust/gate/lib.rs c
-refresh; tree "$dev2"
+laid; tree "$dev2"
 is "a tree behind a tools change: the build kept from before" "develop v1 karo-gate x" "$(lgate x)"
 roled land "$dev1"; echo z > "$L/rust/gate/lib.rs"
 is "a lane's tree matching no kept build: develop's" "develop v3 karo-gate x 0" "$(lgate x) $(owns)"
@@ -135,7 +157,7 @@ pooled
 # the kept builds (KARO_TOOLS_KEEP, a GUESS knob): a tree two tool changes behind still shares while its build is among them; past
 # them the oldest goes
 dev3=$(git -C "$C" rev-parse develop)
-develop v4 rust/gate/lib.rs d; refresh; dev4=$(git -C "$C" rev-parse develop); tree "$dev2"
+develop v4 rust/gate/lib.rs d; laid; dev4=$LAID; tree "$dev2"
 is "two tools changes behind, its build kept: shared" "develop v1 karo-gate x" "$(lgate x)"
 # (the builder's tree removed first: a tree standing at a build keeps it, 3b; the checkout's and the coordinator's HEADs, at dev1,
 # keep dev1's)
@@ -162,10 +184,9 @@ tree; echo b > "$L/docs/x.md"; git -C "$L" commit -qam docs   # HEAD names no bu
 is "a tree past develop by a docs commit: shared" "develop v5 karo-gate x" "$(LT="$TMP/targets/main.b1" lgate x)"
 is "its stamp names develop's build" "$dev5" "$(cat "$TMP/targets/main.b1/tool/.tools-same.karo-gate" 2>/dev/null)"
 git -C "$C" worktree add -q --detach "$M/.worktrees/b2" "$dev5" 2>/dev/null   # HEAD names dev5's build; no stamp
-KARO_TOOLS_KEEP=2 develop v6 rust/gate/lib.rs f; KARO_TOOLS_KEEP=2 refresh
-dev6=$(git -C "$C" rev-parse develop)
+develop v6 rust/gate/lib.rs f; laid; dev6=$LAID
 git -C "$C" worktree remove --force "$M/.worktrees/b2"; git -C "$C" worktree add -q --detach "$M/.worktrees/b2" "$dev6" 2>/dev/null
-KARO_TOOLS_KEEP=2 develop v7 rust/gate/lib.rs g; KARO_TOOLS_KEEP=2 refresh
+develop v7 rust/gate/lib.rs g; laid
 KARO_TOOLS_KEEP=2 develop v8 rust/gate/lib.rs h; KARO_TOOLS_KEEP=2 refresh
 is "a build a live tree's stamp names: kept past KARO_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$dev5" ] && echo yes)"
 is "a build a live tree's HEAD names: kept past KARO_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$dev6" ] && echo yes)"
@@ -178,7 +199,7 @@ is "a removed tree's stamped build: gone" no "$([ -d "$TOOLS/good.$dev5" ] && ec
 # 3c. A BUILD A PROCESS RUNS OUTLASTS THEM TOO: a runner whose program develop's moves leave alone stays on the build it started as
 dev9=$(git -C "$C" rev-parse develop); mv "$TOOLS/good.$dev9/karo-gate" "$TMP/gate.dev9"; cp "$(readlink -f "$(command -v bash)")" "$TOOLS/good.$dev9/karo-gate"
 mkfifo "$TMP/held9"; exec 7<> "$TMP/held9"; "$TOOLS/good.$dev9/karo-gate" -c 'read -r _ <&7' & ran=$!
-for v in v9a v9b v9c; do KARO_TOOLS_KEEP=2 develop $v rust/gate/lib.rs "// $v"; KARO_TOOLS_KEEP=2 refresh; done
+for v in v9a v9b; do develop $v rust/gate/lib.rs "// $v"; laid; done; develop v9c rust/gate/lib.rs "// v9c"; KARO_TOOLS_KEEP=2 refresh
 is "a build a process runs: kept past KARO_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$dev9" ] && echo yes || echo no)"
 echo go >&7; wait "$ran"; exec 7>&-
 KARO_TOOLS_KEEP=2 develop v9 rust/gate/lib.rs v9d; KARO_TOOLS_KEEP=2 refresh
@@ -187,7 +208,7 @@ is "...and gone once it ends" no "$([ -d "$TOOLS/good.$dev9" ] && echo yes || ec
 # that had looked found none at its exec (r785)
 devh=$(git -C "$C" rev-parse develop); mkfifo "$TMP/heldh"; exec 7<> "$TMP/heldh"
 KARO_GATE_FRESH="$TOOLS/good.$devh/karo-gate" bash -c 'read -r _ <&7' & ran=$!
-for v in vha vhb vhc; do KARO_TOOLS_KEEP=2 develop $v rust/gate/lib.rs "// $v"; KARO_TOOLS_KEEP=2 refresh; done
+for v in vha vhb; do develop $v rust/gate/lib.rs "// $v"; laid; done; develop vhc rust/gate/lib.rs "// vhc"; KARO_TOOLS_KEEP=2 refresh
 is "a build a run was handed: kept past KARO_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$devh" ] && echo yes || echo no)"
 echo go >&7; wait "$ran"; exec 7>&-
 KARO_TOOLS_KEEP=2 develop v9 rust/gate/lib.rs v9h; KARO_TOOLS_KEEP=2 refresh
@@ -201,7 +222,7 @@ is "each build's id its own commit" "$was $is9" "$(for s in "$was" "$is9"; do se
 develop v9x rust/gate/lib.rs v9f; refresh; now=$(git -C "$C" rev-parse develop)
 is "a program that changed: a file of its own" differs "$([ "$(prog "$is9" karo-gate)" = "$(prog "$now" karo-gate)" ] && echo same || echo differs)"
 is "...and the one before it as it was" "develop v9 karo-gate x" "$("$TOOLS/good.$is9/karo-gate" x)"
-develop v9 rust/gate/lib.rs v9g; refresh
+develop v9 rust/gate/lib.rs v9g; laid
 unset KARO_TOOLS_TARGETS
 
 # 4. HOOKS-TEST'S PRINT-FRESH (461 T215): a matching tree names the shared build, so its run builds no karo-gate of its own, and a call
@@ -283,7 +304,7 @@ is "a stale marker: answered" "own layout shape" "$(KARO_GATE_IN_LAYOUT=99999999
 # 6. THE COORDINATOR'S TREE RUNS DEVELOP'S COPY, whatever it has checked out or edited, and builds none (the GM, 2026-12-24); that develop's
 # may be older than the data there is a line's to say (test-karo-gate.10.sh)
 git -C "$C" update-ref refs/heads/develop "$d6"
-develop v10; refresh
+develop v10; laid v9
 git -C "$C" checkout -q --detach develop
 cgate() { KARO_GATE_TARGET="$TMP/c-target" "$C/scripts/gates/karo-gate.sh" "$@" 2>/dev/null; }
 is "switch home at develop: a check runs the tools" "develop v9 karo-gate check x" "$(cgate check x)"
@@ -303,13 +324,15 @@ staged_build() { cat "$OWN_CALLS.tools" 2>/dev/null | grep -cx "$1"; }
 # staging <version> [<file> <text>]: staging moved to one commit past develop, as `develop` moves it
 staging() { moved staging "$(git -C "$C" rev-parse "${BASE:-develop}")" "$@"; }
 look() { KARO_TOOLS_DIR="$TOOLS" HOME="$TMP" bash "$C/scripts/hooks/lib/tool-source.sh" check "$C"; }
-develop v11; refresh; staging s1 rust/gate/lib.rs s1
+develop v11; laid v9; staging s1 rust/gate/lib.rs s1
 pooled; tree staging; look
 is "a builder's tree at staging, ahead of develop in a tool: the nearest kept build" "develop v9 karo-gate x 0" "$(lgate x) $(owns)"
 roled land staging
 is "a tree at staging, karo-rust's own sources develop's: develop's build of it" "develop v9 karo-rust y 0" "$(lgate rust y) $(owns)"
 is "a tree at staging, ahead of develop in a tool: develop's, none built" "develop v9 karo-gate x 0" "$(lgate x) $(owns)"
-tree staging; sleep 1
+tree staging
+# (a build begun by either would run from this suite's own folder: waited for till nothing there does)
+for _ in {1..1000}; do pgrep -f "$TMP/main" > /dev/null || break; nap 0.02; done
 is "neither the look nor a tree's call built staging's tools" "0 no" "$(staged_build s1) $([ -e "$TOOLS/staging" ] && echo yes || echo no)"
 staging s2; tree staging
 is "staging moved, no tool changed: develop's kept build answers, nothing built" "develop v9 karo-gate x 0" "$(lgate x) $(owns)"
@@ -329,7 +352,7 @@ is "the check tree at develop, that build not made yet: the last kept, not waite
 exec 7>&-; hide
 is "...and with none kept: waited for and run" "develop v20 karo-gate x" "$(lgate x)"
 is "...built once, none its own" "1 0" "$(staged_build v20) $(owns)"
-unhide; refresh; echo b > "$L/rust/gate/lib.rs"
+unhide; laid; echo b > "$L/rust/gate/lib.rs"
 is "the check tree with a tool edited: the kept build, none its own" "develop v20 karo-gate x 0" "$(lgate x) $(owns)"
 
 pooled  # a builder's tree is the one that waits for its own commit's build
@@ -339,13 +362,14 @@ mkdir "$TMP/kept"; cp "$TOOLS/good/"karo-* "$TMP/kept/"; echo "$dev22" > "$TMP/k
 printf '#!/usr/bin/env bash\necho "kept $*"\n' > "$TMP/kept/karo-gate"
 exec 7> "$TOOLS/lock"; flock 7; hide
 lgate x > "$TMP/waited" 7>&- & waiter=$!
-for _ in $(seq 100); do [ -s "$TMP/waited" ] && break; sleep 0.02; done
+# (it asks the lock a second at a time: once it stands there it has looked at the kept builds)
+for _ in {1..1000}; do pgrep -f "flock .*$TOOLS/lock" > /dev/null && break; nap 0.02; done
 is "none kept while the refresh holds the lock: no build of its own" "0 0" "$(wc -c < "$TMP/waited" | tr -d ' ') $(owns)"
 mv -T "$TMP/kept" "$TOOLS/good.$dev22"; ln -s "good.$dev22" "$TOOLS/good"
-timeout 20 tail --pid="$waiter" -f /dev/null
+for _ in {1..1000}; do kill -0 "$waiter" 2>/dev/null || break; nap 0.02; done
 is "its commit's build kept, the lock still held: run at once" "kept x" "$(cat "$TMP/waited")"
 mv "$TOOLS/good.$dev22" "$TMP/hid/"; ln -sfn "good.$dev22" "$TMP/hid/good"; rm "$TOOLS/good"; unhide
-exec 7>&-; wait "$waiter"; refresh
+exec 7>&-; wait "$waiter"
 
 # develop's tools that do not build, with none kept: the check tree refused, develop's build tried once; beside a kept one, that one, a
 # hook's query too (489 T01)
@@ -357,7 +381,7 @@ is "develop's tools do not build: tried once" 1 "$(staged_build v24)"
 unhide; tree
 is "...beside a kept one: that one, the query of a hook the same" "kept x, kept x 0" "$(lgate x), $(KARO_GATE_HOOK=1 lgate x) $(owns)"
 git -C "$L" rm -q BREAK; echo v25 > "$L/VERSION"; git -C "$L" add -A; git -C "$L" commit -qm v25
-git -C "$L" update-ref refs/heads/develop HEAD; refresh
+git -C "$L" update-ref refs/heads/develop HEAD; laid v25
 
 pooled
 # 11. THE RUST CHECKS' PROGRAM BESIDE AN EDIT OF A CRATE IT ONLY BUILDS ON (489 T66): a builder's tree at a develop commit that edits
@@ -371,7 +395,7 @@ shared_edit() { echo "${1:-b}" > "$L/rust/guard/shared/lib.rs"; }
 # both <word>...: one call's answer in OUT and its line in LINE
 both() { OUT=$(KARO_GATE_TARGET="$TMP/b1-target" "$L/scripts/gates/karo-gate.sh" "$@" 2> "$TMP/line"); LINE=$(< "$TMP/line"); }
 said() { KARO_GATE_TARGET="$TMP/b1-target" "$L/scripts/gates/karo-gate.sh" "$@" 2>&1 >/dev/null; }
-develop v30 rust/gate/crates/core/lib.rs v30; refresh; dev30=$(git -C "$C" rev-parse develop)
+develop v30 rust/gate/crates/core/lib.rs v30; laid; dev30=$LAID
 btree; shared_edit
 is "a builder's shared-crate edit: develop's kept karo-rust" "develop v30 karo-rust y" "$(lgate rust y)"
 is "a builder's shared-crate edit: no build of its own" 0 "$(owns)"
@@ -423,7 +447,7 @@ is "an edit of the workspace's lockfile: the kept build" "develop v30 karo-rust 
 # A POOL TREE A HAND-IN DETACHED, or one handed out over a conflict, is a builder's still (b7 and b9, 2026-12-23)
 tree; shared_edit
 is "a pool tree on no branch: the kept karo-rust, none its own" "develop v30 karo-rust y 0" "$(lgate rust y) $(owns)"
-for k in land review; do
+for k in review; do  # the lane's is asked below and in section 2
   roled "$k"; shared_edit
   is "the $k tree: develop's, none its own" "develop v30 karo-rust y 0" "$(lgate rust y) $(owns)"
 done
@@ -463,7 +487,7 @@ btree; echo c > "$L/docs/x.md"; git -C "$L" commit -qam docs; shared_edit
 is "a HEAD outside develop and staging: the kept build" "develop v30 karo-rust y 0" "$(lgate rust y) $(owns)"
 btree; shared_edit; lgate rust y > /dev/null; git -C "$L" commit -qam shared
 is "the edit committed, after a kept answer: the kept build still" "develop v30 karo-rust y 0" "$(lgate rust y) $(owns)"
-develop v31 rust/gate/crates/core/lib.rs v31; refresh; btree "$dev30"; shared_edit
+develop v31 rust/gate/crates/core/lib.rs v31; laid; btree "$dev30"; shared_edit
 is "a tree behind develop: its own commit's kept build" "develop v30 karo-rust y" "$(lgate rust y)"
 btree "$dev30"; shared_edit; rm -rf "$TOOLS/good.$dev30"
 is "its commit's build not kept: the nearest its HEAD holds, not a newer develop's" "develop v25 karo-rust y 0" "$(lgate rust y) $(owns)"
@@ -504,7 +528,7 @@ printf '[package]\nname = "rustc"\n\n[dependencies]\nkaro_gate_core = { path = "
 mkdir -p "$w/rust/gate/src"; echo a > "$w/rust/gate/src/lib.rs"
 { printf '[package]\nname = "gate"\n\n[dependencies]\n'; for k in checks plan lane cohort claims measure; do printf '%s = { path = "crates/%s" }\n' "$k" "$k"; done; } > "$w/rust/gate/Cargo.toml"
 git -C "$w" add -A && git -C "$w" commit -qm manifests; git -C "$C" worktree remove --force "$w"
-develop v32; refresh; dev32=$(git -C "$C" rev-parse develop)
+develop v32; laid; dev32=$LAID
 edit() { echo "${2:-e}" > "$L/rust/gate/$1"; }   # edit <path under rust/gate> [<text>]
 # kept_said <version> <word>...: the kept karo-gate ran though it lacks an edit of the command's own code: none built, and the line says so
 kept_said() {
@@ -528,26 +552,25 @@ is "...beside a runner's setting: develop's" "develop v32 karo-gate plan decide"
 runs_lane() { (. "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_command_paths "$L" karo-gate "$1"; case " ${TOOLS_PATHS[*]} " in *"/rust/gate/crates/lane "*) echo yes ;; *) echo no ;; esac); }
 for v in lane task-add builder-next queue tick land; do is "$v runs lane code" yes "$(runs_lane "$v")"; done
 is "a check runs none" no "$(runs_lane check)"
-for v in task-add land; do
+for v in land; do
   btree; edit crates/lane/lib.rs
   label="a lane edit, $v, which runs lane code: the kept build, said" kept_said v32 "$v"
 done
-for k in checks plan; do
-  btree; edit crates/lane/lib.rs; lgate plan decide > /dev/null; edit "crates/$k/lib.rs"
-  label="an edit of the $k crate, after a silent kept answer: make decide says so" kept_said v32 plan decide
-done
-btree; edit crates/checks/lib.rs
-label="a checks edit, push-checks, which runs the checks: the kept build, said" kept_said v32 push-checks
-btree; edit src/lib.rs
-label="an edit of the dispatch: the kept build, said" kept_said v32 check x
-btree; edit Cargo.toml "$(cat "$L/rust/gate/Cargo.toml"; echo '# e')"
-label="an edit of the gate's manifest: the kept build, said" kept_said v32 check x
+btree; edit crates/lane/lib.rs; lgate plan decide > /dev/null; edit crates/plan/lib.rs
+label="an edit of the plan crate, after a silent kept answer: make decide says so" kept_said v32 plan decide
 btree; edit crates/core/new.rs
 label="a new untracked file in a crate it builds on: the kept build, said" kept_said v32 check x
-btree; echo b > "$L/rust/Cargo.lock"
-label="an edit of the lockfile: the kept build, said" kept_said v32 check x
-btree; edit crates/lane/lib.rs
-label="a command no crate is named for: the whole gate, the kept build, said" kept_said v32 x
+# which edits reach a command's code, by the same table: one of its paths holds the file
+reaches() { (. "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_command_paths "$L" karo-gate "$1"; for p in "${TOOLS_PATHS[@]}"; do case $L/rust/$2/ in "$p"/*) echo yes; exit ;; esac; done; echo no); }
+while read -r verb file wanted what; do is "$what" "$wanted" "$(reaches "$verb" "$file")"; done <<'EOP'
+plan gate/crates/checks/lib.rs yes an edit of the checks crate reaches make decide, whose lint it is
+push-checks gate/crates/checks/lib.rs yes a checks edit reaches push-checks, which runs the checks
+check gate/src/lib.rs yes an edit of the dispatch reaches a check
+check gate/Cargo.toml yes an edit of the gate's manifest reaches a check
+check Cargo.lock yes an edit of the lockfile reaches a check
+x gate/crates/lane/lib.rs yes a command no crate is named for is the whole gate's, a lane edit in it
+check guard/lib.rs no an edit of the guard, which no crate of a check builds on, reaches none
+EOP
 tree; edit crates/lane/lib.rs
 is "a pool tree on no branch, a lane edit, a check: the kept build" "develop v32 karo-gate check x 0" "$(lgate check x) $(owns)"
 roled land; edit crates/lane/lib.rs
@@ -556,7 +579,7 @@ pooled
 btree; edit crates/lane/lib.rs; git -C "$L" commit -qam lane
 is "the lane edit committed: a check runs the kept build still" "develop v32 karo-gate check x" "$(lgate check x)"
 btree; echo b > "$L/rust/guard/lib.rs"
-is "a guard edit outside what karo-rust builds on: the kept karo-rust, nothing said" "develop v32 karo-rust y|" "$(lgate rust y)|$(said rust y)"
+is "a guard edit outside what karo-rust builds on: the kept karo-rust, nothing said" "develop v32 karo-rust y|" "$(both rust y; echo "$OUT|$LINE")"
 btree; edit crates/lane/lib.rs
 is "a hook's query: the kept build, not skipped" "develop v32 karo-gate check x" "$(KARO_GATE_HOOK=1 lgate check x)"
 
@@ -565,7 +588,7 @@ is "a hook's query: the kept build, not skipped" "develop v32 karo-gate check x"
 # edit of the crate the command lives in the nearest kept build runs, its line the other one's
 line="karo-gate: this command runs develop's kept build, ${dev32:0:10}, without this tree's edits of the crates it builds on (489 T65)"
 # which commands, and the crates each lives in, is a table, `tools_paperwork`: each row is asked of it, and those marked `run` go through the
-# launcher too, one of each way the table reads a command's words (S3276: each such row is eight or more launches)
+# launcher too (S3276: each such row is eight or more launches)
 lives_in() { (. "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_paperwork "$@" || exit; printf '%s\n' "${TOOLS_OWN[@]##*/}" | paste -sd' '); }
 while IFS='|' read -r words homes run; do
   is "$words lives in" "$homes" "$(lives_in $words)"
@@ -584,14 +607,14 @@ plan record 1 f --as spec-fidelity|plan checks
 plan record-task 1 T1 f|plan checks
 plan record-blocks 1 f|plan checks
 plan arbiter-accept 1 t|plan checks
-check process-idents --refs I .|checks process_checks|run
+check process-idents --refs I .|checks process_checks|
 check process-idents I .|
 measure task-time --root .|measure measure_time measure_where
 task-withdraw 1 T1|task
-claims --root . triage|claims|run
+claims --root . triage|claims|
 claims --root . other|
 EOP
-for k in core cohort claims; do
+for k in cohort; do  # core is the shared edit's own case in 14, claims in none of the row above
   btree; edit "crates/$k/lib.rs"
   is "an edit of the $k crate, which make decide only builds on: the kept build" "develop v32 karo-gate plan decide 0" "$(lgate plan decide) $(owns)"
 done
@@ -608,7 +631,7 @@ btree; echo c > "$L/docs/x.md"; git -C "$L" commit -qam docs; shared_edit
 is "a paperwork command at a HEAD outside develop: the kept build" "develop v32 karo-gate plan decide 0" "$(lgate plan decide) $(owns)"
 btree; shared_edit; lgate plan decide > /dev/null; git -C "$L" commit -qam shared
 is "a paperwork command, the edit committed after a kept answer: the kept build" "develop v32 karo-gate plan decide 0" "$(lgate plan decide) $(owns)"
-develop v33 rust/gate/crates/core/lib.rs v33; refresh; btree "$dev32"; shared_edit
+develop v33 rust/gate/crates/core/lib.rs v33; laid; btree "$dev32"; shared_edit
 is "a paperwork command behind develop: its own commit's kept build" "develop v32 karo-gate plan decide" "$(lgate plan decide)"
 btree "$dev32"; shared_edit; rm -rf "$TOOLS/good.$dev32"
 is "a paperwork command, its commit's build not kept: the nearest its HEAD holds, not a newer develop's" "develop v31 karo-gate plan decide 0" "$(lgate plan decide) $(owns)"
@@ -616,16 +639,16 @@ is "a paperwork command, its commit's build not kept: the nearest its HEAD holds
 # 14. AN OLDER DEVELOP BUILD OF THE SAME OWN CODE (499 T78): a builder's tree on a develop commit the shared build skipped runs the newest
 # kept build of a commit it descends from whose own crates are HEAD's - 16 builds, 2,513 s, in the day to 2026-12-20T22:29Z - and the line
 # says it is an older commit's; one whose own crates differ, and a newer develop's (13, above), build the tree's own
-develop v34 rust/guard/shared/lib.rs v34; refresh; dev34=$(git -C "$C" rev-parse develop)
+develop v34 rust/guard/shared/lib.rs v34; laid; dev34=$LAID
 develop v35 rust/guard/shared/lib.rs v35; dev35=$(git -C "$C" rev-parse develop)
 git -C "$C" rev-parse develop > "$TOOLS/failed"   # develop's tip never built: the build develop moved past
 older="develop's kept build, ${dev34:0:10} (of an older commit than this tree's ${dev35:0:10}, its own crates the same), without this tree's edits of"
 btree; shared_edit
 is "a skipped commit, a shared-crate edit: the older kept karo-rust, none its own" "develop v34 karo-rust y 0" "$(lgate rust y) $(owns)"
 is "its line names the older build and the tree's commit" "karo-gate: karo-rust is $older the crates it builds on (the checks it runs compile them) (489 T66)" "$(said rust y)"
-is "kept again: the same build and line, none its own" "develop v34 karo-rust y 0 karo-gate: karo-rust is $older" "$(lgate rust y) $(owns) $(said rust y | sed 's/ the crates it builds on.*//')"
+is "kept again: the same build and line, none its own" "develop v34 karo-rust y 0 karo-gate: karo-rust is $older" "$(both rust y; echo "$OUT $(owns) ${LINE%% the crates it builds on*}")"
 btree; shared_edit
-is "a skipped commit, make decide: the older kept build, the line" "develop v34 karo-gate plan decide 0 karo-gate: this command runs $older the crates it builds on (489 T65)" "$(lgate plan decide) $(owns) $(said plan decide)"
+is "a skipped commit, make decide: the older kept build, the line" "develop v34 karo-gate plan decide 0 karo-gate: this command runs $older the crates it builds on (489 T65)" "$(both plan decide; echo "$OUT $(owns) $LINE")"
 develop v36 rust/gate/crates/core/lib.rs v36; git -C "$C" rev-parse develop > "$TOOLS/failed"; btree; shared_edit
 is "a skipped commit whose own crates moved since the older build (core, karo-rust's own): that build, none its own" "develop v34 karo-rust y 0" "$(lgate rust y) $(owns)"
 btree; shared_edit
@@ -652,7 +675,7 @@ pooled
 
 # 13. A BUILDER'S TREE AT STAGING, AND THE COMPARE'S PRICE (516 T26). Trees are handed out at staging's tip, which develop lacks: the kept
 # build of a commit HEAD holds answers there too - `make decide` stood in line for a compiler in a tree with no edit.
-develop v37 rust/gate/crates/core/lib.rs v37; refresh; staging s7 rust/guard/shared/lib.rs s7; st7=$(git -C "$C" rev-parse staging)
+develop v37 rust/gate/crates/core/lib.rs v37; laid; staging s7 rust/guard/shared/lib.rs s7; st7=$(git -C "$C" rev-parse staging)
 btree staging; shared_edit
 is "a builder's tree at staging, a shared-crate edit, make decide: develop's kept build, none its own" "develop v37 karo-gate plan decide 0" "$(lgate plan decide) $(owns)"
 btree staging; shared_edit; echo e > "$L/rust/gate/crates/plan/lib.rs"
@@ -668,7 +691,7 @@ cat > "$TMP/shim/git" <<EOF
 for w in "\$@"; do [ -e "$TOOLS/good.\$w" ] && [[ "\$*" == *"diff --quiet"* ]] && echo "\$w" >> "$TMP/diffs"; done
 exec $(command -v git) "\$@"
 EOF
-refresh; btree; echo own > "$L/rust/gate/crates/plan/lib.rs"; rm -f "$TMP/diffs"
+laid; btree; echo own > "$L/rust/gate/crates/plan/lib.rs"; rm -f "$TMP/diffs"
 is "a tree no kept build matches: the nearest" "develop v38 karo-gate plan decide" "$(PATH="$TMP/shim:$PATH" lgate plan decide)"
 # (but the one of the good build, or of HEAD's, for a tree that differs from it in comments alone, 516 T51: two builds, however many are kept)
 is "a tree no kept build matches: no git diff but the good build's and HEAD's" "several yes" \
@@ -677,7 +700,7 @@ btree; printf '%s\n// a word\n' "$(cat "$L/rust/gate/crates/plan/lib.rs")" > "$L
 is "a tree that edited comments alone: the kept build, none its own" "0" "$(lgate plan decide > /dev/null; owns)"
 # a tree that edited a tracked file no tool is compiled from, by the kept build's own list (526 T12); one on the list, and it builds or says so
 # Asserts TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change.
-develop v39 rust/gate/crates/plan/tests.rs v39; refresh; good39=$(readlink -f "$TOOLS/good")
+develop v39 rust/gate/crates/plan/tests.rs v39; laid; good39=$(readlink -f "$TOOLS/good")
 quiet39() { bash -c '. "$1"; tools_quiet "$2" "$3/compiled" "$(cat "$3/commit")" "" "$2/rust/gate" && echo same || echo moved' _ "$C/scripts/hooks/lib/tool-source.sh" "$L" "$good39"; }
 btree; echo edit > "$L/rust/gate/crates/plan/tests.rs"; rm -f "$good39/compiled"
 is "a test file edited, no list kept: the sources moved" "moved" "$(quiet39)"
@@ -691,7 +714,7 @@ is "a file on the list edited beside it: moved" "moved" "$(quiet39)"
 
 # 14. A START AFTER AN EDIT ASKS GIT EACH THING ONCE (S3235): `make rust-test`'s took 1 to 5 s. Would catch karo-rust's paths compared as the
 # program's and again as the command's, one kept build compared twice where the tree stands at develop, and a git process a word
-develop v40 rust/gate/crates/rustc/Cargo.toml '[package]'; refresh; dev40=$(git -C "$C" rev-parse develop); btree
+develop v40 rust/gate/crates/rustc/Cargo.toml '[package]'; laid; dev40=$LAID; btree
 is "a tree that edited nothing: develop's karo-rust, nothing said, named to what it runs" "fresh=$TOOLS/good.$dev40/karo-rust |" "$(lgate rust fresh) $(said rust y)|"
 echo own > "$L/rust/gate/crates/rustc/lib.rs"
 cat > "$TMP/shim/git" <<EOF
@@ -759,16 +782,16 @@ for k in checks lane; do
   [ -e "$w/rust/gate/crates/$k/Cargo.toml" ] || echo '[package]' > "$w/rust/gate/crates/$k/Cargo.toml"
 done
 mkdir -p "$w/rust/gate/crates/plan"; echo a > "$w/rust/gate/crates/plan/lib.rs"; echo '[package]' > "$w/rust/gate/crates/plan/Cargo.toml"
-echo v60 > "$w/VERSION"; git -C "$w" add -A; git -C "$w" commit -qm v60; git -C "$C" worktree remove --force "$w"; refresh
+echo v60 > "$w/VERSION"; git -C "$w" add -A; git -C "$w" commit -qm v60; git -C "$C" worktree remove --force "$w"; laid v60
 own60() { btree; echo edit >> "$L/rust/gate/$1"; echo "$(KARO_GATE_OWN_BUILD=1 lgate check y), $(KARO_GATE_OWN_BUILD=1 lgate lane y)"; }
 kept60="develop v60 karo-gate"
 is "the checks' crate edited, the setting: its program built, the lane's kept" "cheap check y, $kept60 lane y" "$(own60 crates/checks/lib.rs)"
-is "...a crate the checks' program alone is built from: the same" "cheap check y, $kept60 lane y" "$(own60 crates/only_checks/lib.rs)"
-is "...the lane's own program: the other way about" "$kept60 check y, cheap lane y" "$(own60 programs/lane/main.rs)"
-is "a crate both are built from: both kept" "$kept60 check y, $kept60 lane y" "$(own60 crates/plan/lib.rs)"
-own60 crates/checks/lib.rs > /dev/null
 is "...said by the program's name" 1 "$(KARO_GATE_OWN_BUILD=1 said lane y | grep -c 'has not changed the code of karo-gate-lane, so a kept build runs')"
-own60 crates/plan/lib.rs > /dev/null
+# (the launcher's question, asked of its function for the other crates: the checks' program, then the lane's)
+spare60() { ( . "$C/scripts/hooks/lib/tool-source.sh"; btree; echo edit >> "$L/rust/gate/$1"; for a in "checks check" "lane lane"; do tools_spare_build "$L" karo-gate $a y && echo kept || echo own; done | paste -sd' ' ); }
+is "...a crate the checks' program alone is built from: the same" "own kept" "$(spare60 crates/only_checks/lib.rs)"
+is "...the lane's own program: the other way about" "kept own" "$(spare60 programs/lane/main.rs)"
+is "a crate both are built from: both kept" "kept kept" "$(spare60 crates/plan/lib.rs)"
 is "...a changed crate it shares: built with a reason all the same" "cheap lane y" "$(OWN_BUILD_OK="to time the shared crate" KARO_GATE_OWN_BUILD=1 lgate lane y)"
 # the crate a command is named for is that command's, though every program holds it; the core crate is no program's
 area60() { ( . "$C/scripts/hooks/lib/tool-source.sh"; btree; echo edit >> "$L/rust/gate/crates/$1/lib.rs"; shift; if tools_spare_build "$L" karo-gate "$@"; then echo kept; else echo own; fi ); }

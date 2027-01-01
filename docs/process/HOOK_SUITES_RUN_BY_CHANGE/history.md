@@ -87,3 +87,12 @@
 - **Taken**: the words "A case taken out" in plan D7 of 535; the order of the work made again from 535 T21's sums. The 27 suites past their bars that no task takes, 1.3 h a day together, get no group of their own: S3458 names them to the GM.
 - **Rejected**: two more groups for the 27: they would pass the 9 points for the least time a point.
 - **Reopens**: a suite loses cases and keeps its count; or the feature ends with points to spare for a fourth group.
+
+## The launcher's three dearest suites build no kept copy, and ask no build, for a case that turns on one decision (2027-01-01, 535 T22, `long_suite_split`)
+
+- **Weighed**: a further attempt after S3276 and 535 T09, not enough because a case was left: S3276 cut launches of `.5` and `.6` and left the refreshes and the builds round one token decision, and T09 made a start cheaper, not fewer. **The cause**: a case of what a tree does beside a kept build first had one built, and a case of one token decision ran a whole build to ask it.
+- **Taken**: `laid` lays a kept build as a refresh leaves it, and 11 refreshes of 36 stay in `karo-gate.6`; `token_of` asks the pool's own functions in `.5` and `.25`; tables are asked of the functions that hold them. Nine planted faults turned the moved cases red.
+- **Rejected**: more shards: they move the work and take none out.
+- **Rejected**: holding the three to their bars: the cases left each start, build or refresh something real. F535.T34 takes the number of starts and builds, F535.T32 the price of a start, and `tests/hooks/slow-suites.txt` says so at each.
+- **Measurements**: `measurements/2027-01-01/535-t22-karo-gate/results.md`.
+- **Reopens**: a fault of a kept build's form, or of a token decision, gets past the three suites, or their middle green runs add up to more than 300 s (a GUESS; 394 in the seven hours before).

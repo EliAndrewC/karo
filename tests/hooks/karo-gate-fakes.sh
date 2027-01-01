@@ -20,6 +20,8 @@ fi
 # PROBE_LOG: cargo's log of why it compiles a crate among its own words on stderr, only where it is asked (S1750)
 [ -n "${PROBE_LOG:-}" ] && [ -n "${CARGO_LOG:-}" ] && { at="  0.1s  INFO x{target=\"p\"}: $CARGO_LOG"; at="${at%=info}: "
   printf '%s\n' 'warning: before' "${at}fingerprint error for p" "$at    err: no \`x\`" '' 'Caused by:' '    No such file' 'warning: after' '    kept' >&2; }
+# (a slot asked for alone, `slotted`, runs no tool after)
+[ -z "${SLOT_ALONE:-}" ] || exit 0
 mkdir -p "$CARGO_TARGET_DIR/tool"
 for b in karo-gate karo-rust karo-guard; do
   printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "tool-jobs=${CARGO_BUILD_JOBS-unset}" >> "$JOBSLOG"\necho "tool-flags=${CARGO_MAKEFLAGS-unset}" >> "$JOBSLOG"\ns=; for f in small-0 slot-0 slot-1; do flock -n "$SLOTS/$f" true 2>/dev/null && s+=" $f:free" || s+=" $f:held"; done\necho "ran$s"\n' > "$CARGO_TARGET_DIR/tool/$b"
@@ -35,8 +37,10 @@ export SLOTS TURNS="$TMP/turns" JOBSLOG="$TMP/jobs" CALLS="$TMP/calls" PHASES="$
   KARO_MEM_CGROUP="$TMP/cgroup" KARO_GATE_TARGET="$TMP/target" KARO_GATE_CARGO="$TMP/cargo" KARO_BUILD_SLOT_POLL=0.051 WAITS="$TMP/waits"
 # a build that looks again for its slot or token says so in $WAITS: its pause alone is 0.051 s. So a case waits for that, and no fixed seconds
 sleep() { [ "$1" != 0.051 ] || : > "$WAITS"; command sleep "$@"; }; export -f sleep
+# nap <seconds>: a wait that starts no program
+exec {NAP}<> <(:); nap() { read -r -t "$1" -u "$NAP" _; }
 # seen_waiting: returns once a build has paused twice from now on, so it looked at least once in between; 20 s at most
-seen_waiting() { local n; for n in 1 2; do rm -f "$WAITS"; for _ in $(seq 1000); do [ -e "$WAITS" ] && break; command sleep 0.02; done; done; }
+seen_waiting() { local n; for n in 1 2; do rm -f "$WAITS"; for _ in {1..1000}; do [ -e "$WAITS" ] && break; nap 0.02; done; done; }
 # every section but 18, 20 and 22 holds the two counted slots alone: no room slot past them
 export KARO_BUILD_SLOTS_ROOM=0
 # and every section but 21 the lane's own token off, so an ordinary build's first is token-2
@@ -48,20 +52,38 @@ gate() { "$C/scripts/gates/karo-gate.sh" "$@" 2> "$TMP/err"; }
 # Phase line), in this shell: a launch starts some 50 processes round them, and about 100 launches were two thirds of this suite's time
 # (S3276). Sections 1, 2, 6, 7, 16, 17, 20, 21 and 23 show that the launcher itself asks them. GROW_ONCE: the broker's one decision, `_build_slot_grown`
 # with the broker's own arguments, asked once and written as the fake cargo writes it, `none` for a no: no look waited for
+# (the library read once, here, and its cargo looked up once: both are the same at each ask)
+. "$C/scripts/hooks/lib/build-slot.sh"; build_slot_cargo "$TMP/cargo"
 slotted() { (
-  . "$C/scripts/hooks/lib/build-slot.sh"; build_slot_cargo "$TMP/cargo"
+  export SLOT_ALONE=1
   [ -z "${GROW_ONCE:-}" ] || _build_slot_broker() { _build_slot_grown "$1" "$3" "$4" "$6" "$7" "$8" && echo "grown=$_BUILD_SLOT_TOKEN_NAME:held" >> "$JOBSLOG" || echo grown=none >> "$JOBSLOG"; }
   BUILD_SLOT_TARGET=$TMP/target/tool build_slot_take "tree (pid $BASHPID): cargo build --profile tool" "" "${1:-$C}" karo-gate tool-build
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}"); CARGO_TARGET_DIR="$TMP/target" "$TMP/cargo"
   build_slot_drop; build_slot_phase "$TMP/phase-gate" "$C" "$t0" 0 karo-gate
 ) > /dev/null 2> "$TMP/err"; }
+# token_of first|grown|lent [gate]: one token decision alone, by the pool's own functions with the arguments `build_slot_take` and its broker give
+# them: the token's name, let go again as this ends, or none. For a case that turns on what the decision is, not on a build that asks it
+token_of() { (
+  dir=$SLOTS critical=${KARO_BUILD_CRITICAL:-} asked=${2:-} _BUILD_SLOT_STOOD= _BUILD_SLOT_TICKET=
+  _build_slot_counts
+  case $1 in
+    first) _build_slot_first "$dir" "$own" "$from" "$count" "$after" "$ninth" "$kind" ;;
+    grown) _build_slot_grown "$dir" "$from" "$count" "$reserved" "$common" "$gate" ;;
+    lent) [ -n "$spare" ] && _build_slot_borrowed "$dir" "$spare" "$kind" "$gate" ;;
+  esac && echo "$_BUILD_SLOT_TOKEN_NAME" || echo none
+); }
 last() { tail -n 1 "$1" 2>/dev/null; }
 # the last start mark of a holds.jsonl, its `Token` lines passed over (499 T30)
 lasthold() { grep '"ev":"Hold"' "$1" 2>/dev/null | tail -n 1; }
 fresh() { rm -rf "$TMP/target" "$CALLS" "$PHASES"; }
-# hold <file>...: each slot file locked by a holder in the background until `release`
-# (each holder execs into its sleep, so the pid killed is the one holding the lock; HELD_<file> names it)
-hold() { local f; for f in "$@"; do bash -c 'exec 9> "$1" && flock 9 && exec sleep 60' _ "$SLOTS/$f" & printf -v "HELD_${f//-/_}" %s $!; done
-  for f in "$@"; do for _ in $(seq 100); do flock -n "$SLOTS/$f" true 2>/dev/null || break; sleep 0.05; done; done; }
-release() { kill $(jobs -p) 2>/dev/null; wait 2>/dev/null; }
+# hold <file>...: each slot file locked by a holder in the background until `release`; share <file>: a mark held as a waiting call holds it, by a shared lock
+# (one program a holder: `flock` locks the file and becomes the sleep, so the pid killed is the one holding the lock; HELD_<file> names it, `wanting` the
+# mark's. Each was a shell, a flock and a sleep, and its wait two programs a look)
+hold() { local f pids=(); for f in "$@"; do flock -F "$SLOTS/$f" sleep 60 & pids+=($!); printf -v "HELD_${f//-/_}" %s $!; done; standing "${pids[@]}"; }
+share() { flock -s -F "$SLOTS/$1" sleep 60 & wanting=$!; standing "$wanting"; }
+# standing <pid>...: returns once each holder has its lock, told by its name, which is `sleep` from then on
+standing() { local p c; for p in "$@"; do for _ in {1..1000}; do { read -r c < "/proc/$p/comm"; } 2>/dev/null && [ "$c" != sleep ] || break; nap 0.005; done; done; }
+release() { kill $(jobs -p) 2>/dev/null; wait 2>/dev/null; unset ${!HELD_@}; }
+# release_held: the same, and the other background calls of the case left running
+release_held() { local v p; for p in $(jobs -rp); do for v in ${!HELD_@}; do [ "${!v}" != "$p" ] || kill "$p" 2>/dev/null; done; done; unset ${!HELD_@}; }
 jobs_of() { grep "^$1=" "$JOBSLOG" | tail -n 1; }
