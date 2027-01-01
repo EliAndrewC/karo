@@ -49,3 +49,7 @@ need new tasks named. The feature's price was told as 4 to 6 points: no new task
 > Sounds good, but consider yourself pre-authorized to go as high as 9 points of usage on the suite speedup.
 
 They replace the last sentence of the session's account above (no new task past 6 points before the GM is told).
+
+## The GM, 2026-12-31, about 9:35 PM ET (verbatim), on the bar of 5 s
+
+> TO BE CLEAR: I did not suggest a 5 second limit, I only suggested that 5 seconds was a lot more reasonable than 20 seconds.  That kind of target should come from a first-principles "what is being tested" estimate on a per-test basis.  Do our checklists not cover that?
