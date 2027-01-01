@@ -25,6 +25,7 @@ no escape passes it".
 | 1 | S3324 | 271 | 17 | Sonnet, the start and the hand-in on Opus | 27.6 M | 1.4 | 101 | 4 | S3400, S3408, S3409, S3410 |
 | 2 | T01 | 216 | 6 | Sonnet | 12.9 M | 1.6 | 78 | 5 | F538.T22, S1066, F538.T23, F538.T24, S3486 |
 | 3 | T02 | 211 | 4 | Sonnet, Opus at the finish | 15.9 M | 1.7 | 27 | 3 | F538.T26, F538.T27, F538.T28, F538.T29 |
+| 4 | T08 | 210 | 5 | Sonnet, Opus at the finish | 16.3 M | 1.9 (2.6 at 0.6 GHz) | 67 | 4 | F538.T33, F538.T34, F538.T35, F538.T36 |
 
 S3324's figures: `specs/open/standalone-tasks/measurements/2026-12-31/S3324-uncovered/results.md`, its tokens from the plan's price. Its expected minutes are those of a
 piece of 206 lines in 3 crates, below, since none were worked out for its own 271 lines in 17.
@@ -36,6 +37,17 @@ checks run again after the hand-in refused). The processor's median speed was 0.
 
 Trial 2 (9:56 to 11:14 PM ET) ran wholly without an ice pack under the laptop: they ran out at about 8 PM and a new one went in at about 11:30 PM (session Host, 2027-01-01). With one the
 laptop holds 25 W under load, without one it falls to 17 W. A trial may run at any power cap; its speed and cap are written beside its times.
+
+T08's figures: 16:53:58Z to 18:00:53Z on 2027-01-01, two builders (32 and 35 minutes); the first ended at its context cap (318 thousand). About 0.86 GHz at 20 W, beside 534 T25's
+practice run and seven builders. From the gate's phase records and the two transcripts: compiling took 708 processor seconds under coverage, 622 in `rust-test` and 57 in
+`builder-checks`, and the guard's build 337 s of clock, where the estimate had 45 s of all computing. At 1.28 GHz the 1,390 processor seconds would be about 930, so the
+machine is at most a third of that and the crates built over are the rest. Waits for a compiler place or a lock: 4.7 minutes. By step, beside the table below: coverage builds
+13 minutes of clock (10 s expected), `rust-test` builds about 16 (none expected), the guard's build 5.6 (none). The 13 `rust-test` calls were 6 builds, a cut call asked again.
+Causes: `rust-test` and coverage build separate units (T33); the lowest crate was not run first, and an edit of `project` (85 crates on it) at 17:17 made nearly every unit be
+built again (T34); the guard's suites built 12 crates from nothing (T35); the first coverage run of `measure` built 27 crates though the kept folder had built 113 the day
+before (T36). The estimate took no crate beyond the piece's own five to be built: `measure` is built on `records` and needs 30 others under coverage. Not mended: the 3
+compile errors cost 134 s of builds, less than a check of its own would. The size of a piece stays: the first builder's context was mostly code read for five crates, the second
+was at work a minute and a half after the first ended, and smaller pieces would each pay the checks, the guard's build and the hand-in again.
 
 **What the estimate missed.** It took a piece of 3 crates and 5 to 8 s for the coverage build. Crate `os` was edited, 33 crates depend on it, and they were built anew in four runs of
 the 13 (C1, T3 27 crates, C2, B2). Before the next trial's estimate, three checks of this kind: how many crates depend on the one edited, how many runs, and the processor's speed.
