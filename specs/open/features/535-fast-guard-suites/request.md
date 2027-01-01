@@ -32,3 +32,14 @@ changed" is a rule already (HOOK_SUITES_RUN_BY_CHANGE) that lets most of them ru
 
 Near it: S3299 (a suite bounded by its own last green times, so that a hang is told in a minute or two), S3316 (the names in each scratch repository). A suite tests a real guard on real make,
 git and shell on purpose (TESTS_DECIDE_ON_VALUES.shell_suite_real); what it decides could be tested on values in Rust, and one real run kept for the wiring.
+
+## The GM, 2026-12-31, about 8:30 PM ET (verbatim), on the bar of 20 s for a guard suite
+
+> Why is it a 20-second limit?!  That's soooo many seconds!
+
+## What the session made of it (no words of the GM's), 2026-12-31
+
+FR-007's bar becomes 5 s, for a suite run alone on a calm machine, still a GUESS. Its sum: a suite keeps a few real runs, say 20 starts of the gate program at 0.15 s (3 s) and 20 copies of a
+small scratch repository at 0.05 s (1 s), so 4 s. A suite past it stands in `tests/hooks/slow-suites.txt` with its own time and its reason, as now. Every open task that names 20 s names 5 s
+(T06, T09, T11, T13, T15, T18, and S3437 outside the feature). Of 96 suites 75 took over 5 s at their last run, 44 over 20 s, on a loaded machine: they are to be counted calm, and those that
+need new tasks named. The feature's price was told as 4 to 6 points: no new task that takes it past 6 starts before the GM is told the new price.

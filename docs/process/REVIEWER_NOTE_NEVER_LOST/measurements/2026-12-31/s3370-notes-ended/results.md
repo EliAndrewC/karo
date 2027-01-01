@@ -45,3 +45,11 @@ Four more notes are of no theme and wait on the GM: RN-056, RN-230, RN-234 and R
 
 The pick of the next task read `docs/process/reviewer-notes/` for the words "held for" and kept such a task back. It held one, 477 T31, which is closed. It is taken out.
 Three decisions waited for the reviewer to weigh a note. `CODE_COMMENT_SAYS_WHY` now rests on its figures alone; `FEATURE_TASK_CAP` and `FOLDER_GUIDE_IS_AN_INDEX` wait on the GM's answer.
+
+## The GM's answers, 2026-12-31, about 8:30 PM ET (verbatim)
+
+1. The cap of 100 tasks: "I see no particular reason to either keep or eliminate this.  Our large features are no longer growing as they were since we do standalone tasks now.  If ripping it out will save time and tokens then we can do that, but I presume it mostly does't come up.  What do you recommend?" Decided on that: it goes.
+2. A reusable script from review tasks (RN-056): "What do you think?  I'm not sure." Decided: no, turned down. A review is a judgment, and its repeatable part is already the make target that builds its bundle; a script demanded of each would be work for its own sake. A review task that did count something by hand is a measurement and owes one already.
+3. An account of our tooling against a ready-made tool (RN-230), declined: "No, I don't want this."
+4. A critical reader of the CLAUDE.md files (RN-234): "I'm not sure about "standing" but yes a periodic review to keep our "loaded into every orchestrator session" stuff under control seems like a good idea."
+5. Modes of work (RN-264): "I'm indifferent about that as an implementation detail, but I certainly do want you as the orchestrator to recognize "modes" of working, e.g. "we have plenty of usage, so please just plow through the backlog" vs "restricted scheduler only working designated tasks" vs "we're already over our usage soft cap, so schedule tasks individually", etc."
