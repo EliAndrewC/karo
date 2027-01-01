@@ -2475,6 +2475,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
+      "name": "tests/hooks/test-commit-msg.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
       "name": "tests/hooks/test-karo-gate.25.sh"
     },
     {
@@ -2507,6 +2511,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
+      "name": "S3446"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
       "name": "535 T01"
     },
     {
@@ -2536,6 +2544,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
       "name": "535 T09"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
+      "name": "535 T10"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
