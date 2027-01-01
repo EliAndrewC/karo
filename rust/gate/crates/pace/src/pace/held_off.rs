@@ -1,9 +1,9 @@
-// THE MINUTES A TASK WAS RIGHTLY PUT ASIDE (S2717), left out of [`super::minutes::BETWEEN`] and told beside it: what is left there is a wait
+// THE MINUTES A TASK WAS RIGHTLY PUT ASIDE (S2717, and the other waits of `waits.rs`), left out of [`super::minutes::BETWEEN`] and told beside it: what is left there is a wait
 // that nothing asked for. S1092, a trial that needs twenty finished tasks, lay three days so and hid S2465's 99.6 minutes in one mean.
 //
 // A hold begins where the lane's log says that a task's builder stopped too early or built it and waits (a `run-early` move, the queue
 // crate's `policy::early`), or where `make builder-done WAITS=` wrote a wait on `staging`. It ends with the first of: the task's next hold,
-// its next brief, a change of the task's own text where the move kept how it read, notes folded into it aside, and the hold's own reason
+// its next brief (a wait written on `staging` is not ended by a later `run-early` hold), a change of the task's own text where the move kept how it read, notes folded into it aside, and the hold's own reason
 // gone - the time it names has passed and `develop` holds every task and lane repair it names; or, where it names neither, [`UNNAMED_S`].
 // A wait for a word of the GM's ([`gm_word`]) ends with none of the reasons' ends, and with a change of the text only where it lets the task start.
 // These are the queue's own ends, but for a repair closed in a way that no log dates, whose hold counts for nothing. Of a task whose file was never closed no landing is found, and the brief ends it.
@@ -19,6 +19,7 @@ use karo_text::names::{is_key, lane_dir, LANE_LOG, POOL_LOG};
 use serde_json::Value;
 
 use super::finished::{self, branch, closings, Closings, Done};
+use super::waits::Waits;
 use super::{git, lines, minutes, promotion, utc};
 
 // How long a hold that names nothing stands: the queue crate's `EARLY_S`, which a test here holds equal. That crate is not built for one number.
@@ -37,10 +38,12 @@ struct Hold {
     why: Option<String>,
     // whether it waits for a word of the GM's ([`gm_waits`])
     gm: bool,
+    // written by a `waits:` commit on `staging`
+    written: bool,
 }
 
 // The files of the tasks that `said` names, `499 T56, T57` or `standalone S128, F499.T56`; `key` is the feature of a `T` with none before it.
-fn files(said: &str, key: &str) -> Vec<String> {
+pub(super) fn files(said: &str, key: &str) -> Vec<String> {
     let mut key = key;
     let mut out = Vec::new();
     for w in said.split([' ', ',']).filter(|w| !w.is_empty()) {
@@ -56,7 +59,7 @@ fn files(said: &str, key: &str) -> Vec<String> {
 }
 
 // The lines of the log `at` that hold `token`, each with its time.
-fn logged(at: &Path, token: &str) -> Vec<(f64, Value)> {
+pub(super) fn logged(at: &Path, token: &str) -> Vec<(f64, Value)> {
     let bytes = std::fs::read(at).unwrap_or_default();
     let text = String::from_utf8_lossy(&bytes);
     let of = text.lines().filter(|l| l.contains(token));
@@ -85,6 +88,7 @@ fn early(common: &Path) -> Vec<Hold> {
             reads: v["reads"].is_string(),
             why: v["why"].as_str().map(str::to_owned),
             gm: false,
+            written: false,
         })
     };
     all.into_iter().filter_map(one).collect()
@@ -110,6 +114,7 @@ fn written(common: &Path) -> Vec<Hold> {
             reads: false,
             why: None,
             gm: false,
+            written: true,
         });
         Some(holds)
     };
@@ -243,19 +248,19 @@ pub fn leave_out(common: &Path, done: &mut [Done], now: f64) {
     let mut holds = early(common);
     holds.extend(written(common));
     holds.retain(|h| own.contains(&h.task));
-    let Some(first) = holds.iter().map(|h| h.from).reduce(f64::min) else {
-        return;
-    };
+    let first = holds.iter().map(|h| h.from).fold(now, f64::min);
     let briefs = logged(&common.join(POOL_LOG), "\"brief\"");
     // a lane repair's brief names the tasks it repairs, and is none of theirs
     let briefs = briefs.iter().filter(|(_, v)| v["repair"].is_null());
-    let mut ends: Vec<(f64, String)> = briefs
+    // each with whether it is a `run-early` hold, which ends no written wait
+    let mut ends: Vec<(f64, String, bool)> = briefs
         .flat_map(|(at, v)| {
             let of = files(v["detail"].as_str().unwrap_or_default(), "");
-            of.into_iter().map(|t| (*at, t))
+            of.into_iter().map(|t| (*at, t, false))
         })
         .collect();
-    ends.extend(holds.iter().map(|h| (h.from, h.task.clone())));
+    let next_holds = holds.iter().map(|h| (h.from, h.task.clone(), !h.written));
+    ends.extend(next_holds);
     gm_waits(common, &mut holds);
     let since = utc(first - lines::BACK_S);
     let changes = changed(common, &holds, &since);
@@ -271,6 +276,7 @@ pub fn leave_out(common: &Path, done: &mut [Done], now: f64) {
         }
         landings.moot = moot;
     }
+    let waits = Waits::read(common, &own);
     for d in done {
         let (files, last) = (d.files(), parse(&d.utc).unwrap_or(now));
         let Some(clock) = &mut d.clock else { continue };
@@ -280,13 +286,17 @@ pub fn leave_out(common: &Path, done: &mut [Done], now: f64) {
             let reason = reason.fold(h.until, f64::max);
             let reason = if h.gm { f64::MAX } else { reason };
             let read = changes.iter().filter(|c| if h.gm { c.2 } else { h.reads });
-            let next = ends.iter().map(|(at, t)| (*at, t));
+            let next = ends.iter().filter(|e| !(h.written && e.2));
+            let next = next.map(|(at, t, _)| (*at, t));
             let next = next.chain(read.map(|(at, t, _)| (*at, t)));
             let next = next.filter(|(at, t)| *at > h.from && **t == h.task);
             let end = next.map(|(at, _)| at).fold(reason.min(last), f64::min);
             (h.from, end)
         };
-        let held = minutes::held(of_it.map(span).collect()) / 60.0;
+        let mut spans: Vec<(f64, f64)> = of_it.map(span).collect();
+        let ended: Vec<f64> = spans.iter().map(|(_, end)| *end).collect();
+        spans.extend(files.iter().flat_map(|f| waits.of(f, &ended)));
+        let held = minutes::held(spans) / 60.0;
         clock.put_aside(held);
     }
 }

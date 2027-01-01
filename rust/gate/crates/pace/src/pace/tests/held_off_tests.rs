@@ -213,3 +213,96 @@ fn the_bound_is_the_queue_s_own() {
     assert!(text.contains("pub const EARLY_S: f64 = 4.0 * 3600.0;"));
     assert!((UNNAMED_S - 14_400.0).abs() < 0.1);
 }
+
+fn pool(w: &World, clock: &str, event: &str, task: &str, commit: &str) {
+    let v = json!({"utc": at(clock), "event": event, "detail": task, "commit": commit});
+    keep_at(&w.place.common.join("builder-pool.log"), &v);
+}
+
+// Catches each wait that nothing was waiting for a builder in told as lost, a repair's own wait from its filing left out, a hand-in whose repair
+// no log files left out, the rest of a
+// task left open told as held, a wait with a place empty left out of a queue's turn, and a real wait told as held.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn the_other_waits_are_not_lost_between_two_builders() {
+    let all =
+        ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9"].map(|id| ("standalone", id, 300.0));
+    let w = world("pace-other-waits", &all);
+    let knob = |to: &str| json!({"knob": "run-dispatch", "to": to});
+    w.lane(&at("01:00"), "knob", &knob("session"));
+    w.lane(&at("02:00"), "knob", &knob("runner"));
+    let places = |empty: u32, why: &str| json!({"move": "run-places", "empty": empty, "why": why});
+    w.lane(
+        &at("03:00"),
+        "move",
+        &places(1, "held under the pool's pause (the cap)"),
+    );
+    w.lane(&at("03:15"), "move", &places(1, "the pool is paused"));
+    w.lane(&at("03:30"), "move", &places(1, ""));
+    // every place taken for 20 minutes of S5's wait and 30 of S7's
+    w.lane(&at("06:10"), "move", &places(0, ""));
+    w.lane(&at("06:30"), "move", &places(1, ""));
+    w.lane(&at("07:00"), "move", &places(0, ""));
+    w.lane(&at("07:30"), "move", &places(2, ""));
+    // S4's and S8's files go with their hand-ins; S9's stays
+    let file = |id: &str| format!("specs/open/standalone-tasks/{id}.md");
+    for id in ["S4", "S9"] {
+        w.lands(&file(id), "filed", &at("00:10"));
+    }
+    std::fs::remove_file(w.place.tree.join(file("S4"))).unwrap();
+    let closed = w.lands("S4-done.md", "S4 done", &at("00:20"));
+    let open = w.lands("S9-half.md", "S9 half done", &at("00:21"));
+    w.lane(&at("05:00"), "eject", &json!({"repair": "r7"}));
+    let none = Value::Null;
+    let gap = |task: &str, event: &str, from: &str, to: &str, repair: &Value| {
+        pool(&w, from, event, task, &closed);
+        brief(&w, to, task, repair);
+    };
+    gap("standalone S1", "release", "00:30", "02:30", &none);
+    gap("standalone S2", "release", "02:45", "03:45", &none);
+    gap("standalone S3", "done", "04:00", "06:00", &json!("r7"));
+    gap("standalone S4", "done", "04:00", "05:00", &none);
+    gap("standalone S5", "light-back", "06:00", "07:00", &none);
+    gap("standalone S6", "release", "07:30", "07:45", &none);
+    early(&w, "06:30", "standalone S7", &json!({"until": at("07:00")}));
+    gap("standalone S7", "release", "06:30", "07:40", &none);
+    gap("standalone S8", "done", "04:00", "05:00", &json!("r9"));
+    pool(&w, "04:00", "done", "standalone S9", &open);
+    brief(&w, "05:00", "standalone S9", &none);
+    let want = [
+        (240, 60),
+        (270, 30),
+        (240, 60),
+        (240, 60),
+        (280, 20),
+        (300, 0),
+        (240, 60),
+        (300, 0),
+        (300, 0),
+    ];
+    let want = want.map(|(lost, held)| (f64::from(lost), f64::from(held)));
+    assert_eq!(split(&w.look(T0)), want);
+}
+
+// Catches 532 T26: a wait written on `staging` ended seconds on by the `run-early` hold that the same stop logged, and that one by a change of text.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_written_wait_is_not_ended_by_the_early_hold_after_it() {
+    let w = world("pace-written-wait", &[("standalone", "S1", 300.0)]);
+    let own = "specs/open/standalone-tasks/S1.md";
+    w.lands(own, "S1 filed", &at("00:10"));
+    w.lands(
+        "a.md",
+        "waits: standalone S1 on S7, its tree freed",
+        &at("01:00"),
+    );
+    early(
+        &w,
+        "01:01",
+        "standalone S1",
+        &json!({"why": "", "reads": "a"}),
+    );
+    w.lands(own, "S1 retold", &at("01:05"));
+    brief(&w, "03:00", "standalone S1", &Value::Null);
+    assert_eq!(split(&w.look(T0)), [(180.0, 120.0)]);
+}

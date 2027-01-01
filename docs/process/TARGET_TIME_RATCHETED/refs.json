@@ -202,6 +202,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/waits.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/walk.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.steps_walked"
     },
@@ -459,6 +463,7 @@
     "rust/gate/crates/pace/src/pace/trials.rs",
     "rust/gate/crates/pace/src/pace/turns.rs",
     "rust/gate/crates/pace/src/pace/usual.rs",
+    "rust/gate/crates/pace/src/pace/waits.rs",
     "rust/gate/crates/pace/src/pace/walk.rs",
     "rust/gate/crates/process_checks/Cargo.toml",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks.rs",
@@ -556,6 +561,14 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2717"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2750"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S2787"
     },
     {
@@ -573,6 +586,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S2939"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2947"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -641,6 +658,14 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3568"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3573"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "532 T26"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -1233,6 +1258,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S3568"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3573"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2026-12-28/s2475-turns/results.md",
@@ -1990,6 +2019,10 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/usual.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/waits.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {

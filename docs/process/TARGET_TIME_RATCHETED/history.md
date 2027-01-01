@@ -178,3 +178,15 @@
 - **Rejected**: the run's build lines matched to the task by the look: they name no task, and the usage log already has their session.
 - **Rejected**: a higher limit for repairs: their own work would be held to it too.
 - **Reopens**: a look whose reader finds a repair's work on its change under `promotion-checks-min`, or promotion's checks in its minutes at work.
+
+## The minutes between two builders leave out six more waits that nothing was waiting in (2027-01-01, S3573, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S2717 and S2750, not enough because a case was left: `held_off.rs` knew only holds, and S2750 took the
+  GM-word hold alone and filed the rest as S3573. **The cause**: two builders' times were subtracted without asking whether anything wanted a
+  builder in between.
+- **Taken**: `pace/waits.rs` leaves out, within a task's own gaps, the runner switched off, the account's pause, a hand-in until its repair is
+  filed, a finished task briefed again, and a queue's wait after a hold or a light give-back while `run-places` says no place was empty. A
+  `waits:` hold is no longer ended by a later `run-early` hold (532 T26).
+- **Rejected**: a queue's wait left out up to the last brief of another task: it dropped hours with places empty (plan review, S2947).
+- **Rejected**: every second brief after a `done`: a task left open is briefed again for work that waited.
+- **Reopens**: a look whose reader finds one of these waits in `between-builders-min`, or a real wait under `held-off-min`.

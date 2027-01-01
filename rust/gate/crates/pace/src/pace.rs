@@ -56,6 +56,7 @@ pub mod stood;
 pub mod trials;
 pub mod turns;
 pub mod usual;
+pub mod waits;
 pub mod walk;
 
 use limits::Limit;
