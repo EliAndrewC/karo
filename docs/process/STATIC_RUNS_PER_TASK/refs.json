@@ -226,11 +226,11 @@
       "name": "rust/guard/shared/records/src/features/marks/tests.rs"
     },
     {
-      "file": "docs/process/STATIC_RUNS_PER_TASK/ident.json",
+      "file": "docs/process/STATIC_RUNS_PER_TASK/measurements/CLAUDE.md",
       "name": "S3375"
     },
     {
-      "file": "docs/process/STATIC_RUNS_PER_TASK/measurements/CLAUDE.md",
+      "file": "docs/process/STATIC_RUNS_PER_TASK/measurements/looks.jsonl",
       "name": "S3375"
     }
   ],

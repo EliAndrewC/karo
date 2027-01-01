@@ -373,10 +373,6 @@
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
-      "name": "S3426"
-    },
-    {
-      "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
       "name": "S3462"
     },
     {
@@ -3005,7 +3001,15 @@
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/looks.jsonl",
+      "name": "S3426"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/looks.jsonl",
       "name": "S3462"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/looks.jsonl",
+      "name": "S3528"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-16T11-22-06Z/calibration.txt",
