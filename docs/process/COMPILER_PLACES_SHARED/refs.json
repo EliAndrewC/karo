@@ -513,6 +513,10 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "specs/open/features/534-validation-back-on/measurements/2027-01-01/t25-practice-run/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S1781"
     },
     {
@@ -602,6 +606,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "534 T21"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "534 T25"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",

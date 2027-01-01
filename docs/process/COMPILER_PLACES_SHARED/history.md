@@ -157,3 +157,12 @@
 - **Measurements**: `measurements/2027-01-01/standalone-s3698-lint-fix-waiting/waiting.py`: 2 lint fixes red by another crate's library from
   2026-12-10, none in the lane's logs; one is real, and one a session's listing of several runs put together.
 - **Reopens**: a crate told waiting by a lint fix whose library compiles, or a lint fix in the lane's logs red by another crate's library.
+
+## 2027-01-01: the fixer's lint goes one crate after another, and is left for the GM (534 T25)
+
+- **Weighed**: the strict lint of `lint --fix`, one crate at a time since 534 T19. In validation's second practice run it took at most 48 minutes
+  over 66 crates, after a joined pass of 36 over the gate's 58. The guard's joined pass failed (exit 101, its cause not known), so 19 of its crates were each fixed and
+  linted alone, 37 minutes. The static lint, three at once (534 T21), did 89 crates in 33 minutes.
+- **Taken**: nothing yet. What is mended after the practice run is the GM's to choose (534 FR-013).
+- **Measurements**: `specs/open/features/534-validation-back-on/measurements/2027-01-01/t25-practice-run/results.md`, with `steps.tsv` beside it.
+- **Reopens**: the talk with the GM.
