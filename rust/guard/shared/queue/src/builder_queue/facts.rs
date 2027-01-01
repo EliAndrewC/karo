@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 use serde_json::Value;
 
+use super::lasting::Lasting;
 use super::Facts;
 use karo_records::features::lookup::At;
 use karo_records::features::task_view;
@@ -402,29 +403,42 @@ pub fn newest(clone: &Path) -> At<'_> {
 }
 
 // Every feature directory that keeps tasks, open or closed, in number order, as [`newest`] holds them: each a path in the clone, though the
-// tree there may lack it. Kept for a ranking.
+// tree there may lack it. Kept for a ranking, and in the lane's runner while the two folders the features stand in do: a hand-in that files,
+// edits or closes a standalone task moves neither.
 #[must_use]
 pub fn feature_dirs(clone: &Path) -> Vec<PathBuf> {
+    static DIRS: Lasting<Vec<PathBuf>> = Lasting::new();
     super::memo::kept("feature-dirs", clone, || {
         let At::Rev(_, rev) = newest(clone) else {
             let mut dirs = karo_records::features::spec_dir::all(clone);
             dirs.retain(|d| karo_records::features::spec_dir::has_tasks(d));
             return dirs;
         };
-        let all = karo_records::features::spec_dir::all_at(clone, rev);
-        // the two places a feature keeps its tasks in, asked of every feature in one git call
-        let places: Vec<String> = all
-            .iter()
-            .flat_map(|d| [format!("{d}/tasks"), format!("{d}/tasks.md")])
-            .collect();
-        let held = listed(clone, rev, &places);
-        let held: HashSet<&str> = held
-            .lines()
-            .filter_map(|p| Some(p.rsplit_once('/')?.0))
-            .collect();
-        let kept = all.iter().filter(|d| held.contains(d.as_str()));
-        kept.map(|d| clone.join(d)).collect()
+        let print = || {
+            let at = karo_os::ref_tips::pinned(clone, rev);
+            let id = |d| karo_os::ref_tips::id(clone, &format!("{at}:specs/{d}/features"));
+            Some(format!("{} {}", id("open")?, id("closed")?))
+        };
+        let held = super::lasting::held();
+        DIRS.get((clone, held), print, || feature_dirs_at(clone, rev))
     })
+}
+
+// [`feature_dirs`] as `rev` holds them, read now.
+fn feature_dirs_at(clone: &Path, rev: &str) -> Vec<PathBuf> {
+    let all = karo_records::features::spec_dir::all_at(clone, rev);
+    // the two places a feature keeps its tasks in, asked of every feature in one git call
+    let places: Vec<String> = all
+        .iter()
+        .flat_map(|d| [format!("{d}/tasks"), format!("{d}/tasks.md")])
+        .collect();
+    let held = listed(clone, rev, &places);
+    let held: HashSet<&str> = held
+        .lines()
+        .filter_map(|p| Some(p.rsplit_once('/')?.0))
+        .collect();
+    let kept = all.iter().filter(|d| held.contains(d.as_str()));
+    kept.map(|d| clone.join(d)).collect()
 }
 
 // Whether the directory `dir` of `clone` stands as [`newest`] holds it.
@@ -458,24 +472,28 @@ pub(super) fn open_staged(clone: &Path) -> Option<Rc<Boxes>> {
             clone,
             karo_text::names::STANDALONE,
         ));
-        Some(open_staged_of(dirs))
+        Some(open_staged_of(dirs, &|dirs| {
+            spec_texts(dirs, karo_records::features::tasks::OPEN)
+        }))
     })
 }
 
 // [`open_staged`] answered by the directories `dirs` alone for the length of the ranking under way, which asks of no other ([`super::policy`]'s
-// kept one): every feature's boxes are the larger part of its class walks.
-pub(super) fn staged_alone(clone: &Path, dirs: &[PathBuf]) {
+// kept one), from their lists as `reads` has them: every feature's boxes are the larger part of its class walks.
+pub(super) fn staged_alone(clone: &Path, dirs: &[PathBuf], reads: &Reads) {
+    let open = |d: &PathBuf| reads.spec(d, karo_records::features::tasks::OPEN);
     super::memo::kept("open boxes staged", clone, || {
-        karo_os::work_base::tiered(clone).then(|| open_staged_of(dirs.to_vec()))
+        let texts = |dirs: &[PathBuf]| dirs.iter().map(open).collect();
+        karo_os::work_base::tiered(clone).then(|| open_staged_of(dirs.to_vec(), &texts))
     });
 }
 
-// The open boxes of those of the directories `dirs` that no Status closes, by the directory's name.
-fn open_staged_of(mut dirs: Vec<PathBuf>) -> Rc<Boxes> {
+// The open boxes of those of the directories `dirs` that no Status closes, by the directory's name, `read` giving their lists.
+fn open_staged_of(mut dirs: Vec<PathBuf>, read: &dyn Fn(&[PathBuf]) -> Vec<String>) -> Rc<Boxes> {
     let facts = super::task_index::spec_facts(&dirs);
     let mut closed = facts.into_iter().map(|f| f.closed);
     dirs.retain(|_| closed.next() != Some(true));
-    let texts = spec_texts(&dirs, karo_records::features::tasks::OPEN);
+    let texts = read(&dirs);
     let boxes = texts.iter().map(|t| super::readings::open_boxes(t));
     let names = dirs
         .iter()

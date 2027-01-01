@@ -759,8 +759,13 @@ fn unlisted_of(p: &Policy, g: &Ground, passed: &mut Vec<Passed>) -> Vec<Work> {
         let Some(dir) = dir_of(g.clone, &key) else {
             continue;
         };
-        let (open, plan) = boxes(&dir, g.reads);
-        let marked = crate::builder_queue::perf::headings(&plan);
+        let asked_ids = g.only.and_then(|only| own_headings(&dir, &key, only));
+        let (open, marked) = if let Some(marked) = asked_ids {
+            (open_boxes(&dir, g.reads), marked)
+        } else {
+            let (open, plan) = boxes(&dir, g.reads);
+            (open, crate::builder_queue::perf::headings(&plan))
+        };
         // an unlisted task that cannot start is no pick: a feature a ruling holds names none, and a task a ruling holds by name, a
         // parked stage's, or one that waits (the set-down hook's own reading) is passed over
         let name = dir
@@ -818,6 +823,21 @@ fn unlisted_of(p: &Policy, g: &Ground, passed: &mut Vec<Passed>) -> Vec<Work> {
         }
     }
     out
+}
+
+// The checklist headings ([`crate::builder_queue::perf::headings`]) of the standalone tasks among `only`, each from its own file, where `dir` is their home,
+// of the key `key`: the plan of them all is every open one's text. None for a feature's, or where `staging` does not stand.
+fn own_headings(dir: &Path, key: &str, only: &BTreeSet<String>) -> Option<String> {
+    let clone = karo_records::features::spec_dir::tree_of(dir).0;
+    let home = karo_records::features::lookup::is_home_dir(dir);
+    (home && karo_os::work_base::tiered(&clone)).then(|| {
+        let ours = only.iter().filter_map(|n| n.split_once(' '));
+        let ours = ours.filter(|(k, _)| *k == key);
+        let own = ours.filter_map(|(_, id)| run::own_file(dir, id));
+        own.map(|f| karo_records::features::task_view::section(&f))
+            .map(|s| crate::builder_queue::perf::headings(&s))
+            .collect()
+    })
 }
 
 // The NOTE a tick-only task's `make tick` carries.
@@ -920,6 +940,16 @@ pub fn gather(p: &Policy, g: &Ground) -> Vec<Work> {
     gather_passed(p, g).0
 }
 
+// Whether no piece of `work`, the few tasks a kept ranking takes in ([`Ground::only`]), overlaps any held tree: which of the trees stand with
+// no builder, asked of every process, then changes nothing. A whole ranking's hundreds are not gone through twice for it.
+fn clear_of_all(work: &[Work], g: &Ground) -> bool {
+    g.only.is_some() && {
+        let mut said = Vec::new();
+        held::unclash(&mut work.to_vec(), g.clone, g.reads, g.held, &mut said);
+        said.is_empty()
+    }
+}
+
 // [`gather`], with the open tasks it dropped and why ([`passed`]).
 #[must_use]
 pub fn gather_passed(p: &Policy, g: &Ground) -> (Vec<Work>, Vec<Passed>) {
@@ -927,7 +957,7 @@ pub fn gather_passed(p: &Policy, g: &Ground) -> (Vec<Work>, Vec<Passed>) {
     let mut out = repairs_of(g);
     out.extend(unlisted_of(p, g, &mut passed));
     // no work whose paths are asked, as where a hand-in closed its task alone: the trees with no builder, every process read, are not either
-    if out.iter().any(held::asked) {
+    if out.iter().any(held::asked) && !clear_of_all(&out, g) {
         // a tree left by work outside the designated set holds back no member of it
         let vacant = crate::handout::idle::outside::vacant(g, designated::of(g).as_ref());
         let met: Vec<Tree> = g

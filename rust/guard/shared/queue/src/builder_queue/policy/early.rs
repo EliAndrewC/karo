@@ -13,7 +13,7 @@
 // minutes, and each builder stops for the same reason.
 
 use std::cell::{OnceCell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use karo_records::features::tasks::{all_ticked, TextsAt};
@@ -136,37 +136,41 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<Lapsing> {
     let landed = |t: &str| landings.holds(t);
     // the pool's briefs, read once and only where the log holds a move
     let briefs = OnceCell::new();
+    let moved = moves(lines);
+    let asked: HashSet<&str> = moved.iter().filter_map(|m| m["task"].as_str()).collect();
     let briefed = |m: &Value, name: &str| {
         let common = super::super::common_of(clone);
         let read = || {
             let log = common.join(karo_text::names::POOL_LOG);
-            last_briefs(&karo_lane::lane_log::kept::rows_kept(
-                &log,
-                &common,
-                &["\"brief\""],
-            ))
+            let rows = karo_lane::lane_log::kept::rows_kept(&log, &common, &["\"brief\""]);
+            last_briefs(&rows, &asked)
         };
         briefed_since(m, briefs.get_or_init(read), name)
     };
-    moves(lines)
-        .into_iter()
+    moved
+        .iter()
+        .copied()
         // asked first: a move of long ago is over so, and `develop` is not asked for what it named
         .filter(|m| !briefed(m, m["task"].as_str().unwrap_or_default()))
         .filter_map(|m| held(m, now, &landed).filter(|(e, _)| !changed(m, clone, &e.name)))
         .collect()
 }
 
-// When each task was last briefed (epoch seconds), by its name, in the pool log's lines `briefs`. A lane repair's brief names the tasks it
+// When each task of `asked` was last briefed (epoch seconds), by its name, in the pool log's lines `briefs`. A lane repair's brief names the tasks it
 // repairs, and is none of theirs. Gathered in one pass: asked move by move, each looked through every brief again (S2720).
-fn last_briefs(briefs: &[Value]) -> HashMap<String, f64> {
+fn last_briefs(briefs: &[Value], asked: &HashSet<&str>) -> HashMap<String, f64> {
     let mut last = HashMap::new();
     for l in briefs
         .iter()
         .filter(|l| l["event"] == "brief" && l["repair"].is_null())
     {
         let holder = l["detail"].as_str().and_then(|d| d.split_once(' '));
-        if let (Some((key, ids)), Some(at)) = (holder, at(l)) {
-            last.extend(ids.split(',').map(|id| (format!("{key} {id}"), at)));
+        let Some((key, ids)) = holder else { continue };
+        let names = ids.split(',').map(|id| format!("{key} {id}"));
+        let mut names = names.filter(|n| asked.contains(&**n)).peekable();
+        // the time read only of a brief of one asked
+        if let Some(at) = names.peek().and_then(|_| at(l)) {
+            last.extend(names.map(|n| (n, at)));
         }
     }
     last

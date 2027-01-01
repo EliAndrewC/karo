@@ -1,0 +1,6 @@
+# S3523: the tests of the kept ranking against a whole one, kept at 10 ms or more. Milliseconds: make builder-checks, 2027-01-01, load 3.
+test	crate	status	ms	why
+builder_queue::policy::sweep::tests::a_standalone_task_is_ranked_in_from_its_own_file_as_a_whole_ranking_ranks_it	rust/guard/shared/queue	kept	49	compares the kept ranking with a whole one after each move of a real staging branch, which is what is tested
+builder_queue::policy::sweep::tests::what_a_hand_in_files_or_edits_is_ranked_into_the_kept_ranking	rust/guard/shared/queue	kept	52	compares the kept ranking with a whole one after each move of a real staging branch, which is what is tested
+builder_queue::policy::early::tests::many_held_tasks_ask_git_no_more_than_a_few	rust/guard/shared/queue	kept	11	counts the real git programs a reading starts, which is what is tested
+builder_queue::policy::sweep::tests::a_draft_feature_never_started_is_not_offered_once_its_tasks_move	rust/guard/shared/queue	kept	11	compares the kept ranking with a whole one after a move of a real staging branch, which is what is tested

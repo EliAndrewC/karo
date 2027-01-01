@@ -320,6 +320,163 @@ fn a_change_of_the_specs_says_which_tasks_closed_and_which_to_rank_in() {
     }
 }
 
+// What `clone`'s specs hold, on `staging` as a commit of the message `message`.
+fn stage(clone: &Path, message: &str) -> String {
+    crate::testkit::git(clone, &["add", "-A", "specs"]);
+    let tree = git_ok(clone, &["write-tree"]).unwrap();
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    // on what `staging` held, as a hand-in's is
+    let was = git_ok(
+        clone,
+        &["rev-parse", "-q", "--verify", "refs/heads/staging"],
+    );
+    let was = was.unwrap_or_else(|| "HEAD".to_owned());
+    let made = ["commit-tree", "-p", was.trim(), "-m", message, tree.trim()];
+    let made = git_ok(clone, &[&who[..], &made].concat()).unwrap();
+    crate::testkit::git(clone, &["update-ref", "refs/heads/staging", made.trim()]);
+    made.trim().to_owned()
+}
+
+// The work of the sweep's next pick of `clone`, ranked into its kept ranking, which says all that a whole one says.
+fn same_as_whole(clone: &Path) -> Vec<String> {
+    let logs = || Reading::new(clone.join(".git"));
+    let mut got = ranked(clone, &logs(), || panic!("ranked whole"));
+    let mut want = super::super::ranked_in(clone, "", &logs());
+    for r in [&mut got, &mut want] {
+        r.passed.sort_by(|a, b| a.name.cmp(&b.name));
+    }
+    assert_eq!(got.work, want.work);
+    assert_eq!(got.passed, want.passed);
+    assert_eq!(got.priority, want.priority);
+    names(&got.work)
+}
+
+// Catches a standalone task that a hand-in files, edits or closes ranked in from its own file alone (S3523) otherwise than a whole ranking
+// ranks it: its type, its old performance heading, its box under `make prioritize`, its wait for `develop`, its overlap with a held tree,
+// and its home's set-down, each read by another way where a kept ranking takes it in.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_standalone_task_is_ranked_in_from_its_own_file_as_a_whole_ranking_ranks_it() {
+    use crate::builder_queue::lasting::RUNNER;
+    let (_dir, clone) = sweep_world();
+    let common = clone.join(".git");
+    let open = clone.join("specs/open/standalone-tasks");
+    let closed = clone.join("specs/closed/standalone-tasks");
+    for d in [&open, &closed] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    let put = |id: &str, kind: &str, touches: &str, text: &str| {
+        let head = format!("---\nid: {id}\ntitle: the task {id}\ndescription: d\ntype: {kind}\ntouches: {touches}\n---\n");
+        std::fs::write(open.join(format!("{id}.md")), head + text).unwrap();
+    };
+    let take = |id: &str| {
+        let at = clone.join("b0").to_string_lossy().into_owned();
+        karo_text::builder_pool::write(&common, &[tree(&at, "standalone", &[id])]).unwrap();
+    };
+    put("S1", "Lane", "docs/one.md", "");
+    put("S2", "Lane", "docs/two.md", "");
+    put("S3", "Lane", "docs/three.md", "");
+    let on = stage(&clone, "the tasks");
+    crate::testkit::git(&clone, &["update-ref", "refs/heads/develop", &on]);
+    take("S3");
+    RUNNER.set(true);
+    let _sweep = Sweep::begin();
+    let whole = || super::super::ranked_in(&clone, "", &Reading::new(common.clone()));
+    let first = ranked(&clone, &Reading::new(common.clone()), whole);
+    let last = first.priority.len();
+    assert!(names(&first.work).contains(&"standalone S2".to_owned()));
+    let has = |work: &[String], id: &str| work.contains(&format!("standalone {id}"));
+    // one moved to another type, one filed that `develop` lacks, and one whose performance heading is its only mark
+    put("S1", "Lane, Speed-up", "docs/one.md", "");
+    put("S4", "Lane", "docs/four.md", "");
+    put(
+        "S2",
+        "Lane",
+        "docs/two.md",
+        "### S2 Performance checklist\n\nold\n",
+    );
+    stage(&clone, "S4 filed");
+    let work = same_as_whole(&clone);
+    let held_2 = has(&work, "S1") && has(&work, "S2") && !has(&work, "S4");
+    assert!(held_2, "{work:?}");
+    // edited to name the held tree's file, and away from it again
+    put("S1", "Lane", "docs/three.md", "");
+    stage(&clone, "S1 overlaps");
+    assert!(!has(&same_as_whole(&clone), "S1"));
+    put("S1", "Lane", "docs/one.md", "");
+    stage(&clone, "S1 is clear");
+    assert!(has(&same_as_whole(&clone), "S1"));
+    // one put first is closed, the other stays
+    let first = ["standalone S1", "standalone S2"].map(str::to_owned);
+    karo_lane::pool_hold::run::write_priority(&common, &first, "x").unwrap();
+    assert_eq!(same_as_whole(&clone)[..2], first);
+    std::fs::rename(open.join("S1.md"), closed.join("S1.md")).unwrap();
+    put("S4", "Lane", "docs/four.md, docs/six.md", "");
+    stage(&clone, "S1 closed");
+    let work = same_as_whole(&clone);
+    let held_3 = last == 0 && work[0] == first[1] && !has(&work, "S1");
+    assert!(held_3, "{work:?}");
+    // the home set down, as the start log is asked
+    let down = r#"{"feature": "standalone-tasks", "utc": "2026-12-26T14:11:51Z"}"#;
+    std::fs::write(common.join("set-downs.jsonl"), format!("{down}\n")).unwrap();
+    SWEEP.with_borrow(|s| s.as_ref().unwrap().made.0.lock().unwrap().take());
+    ranked(&clone, &Reading::new(common.clone()), whole);
+    put("S2", "Lane", "docs/five.md", "");
+    stage(&clone, "S2 edited while its home is set down");
+    same_as_whole(&clone);
+    RUNNER.set(false);
+}
+
+// Catches a feature never started, its spec still a draft, whose tasks a hand-in edits offered by the kept ranking, where a whole one leaves
+// them out (S3523): the class walks ask the start log of it.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_draft_feature_never_started_is_not_offered_once_its_tasks_move() {
+    let (_dir, clone) = sweep_world();
+    let of = clone.join("specs/open/features/463-draft");
+    std::fs::create_dir_all(&of).unwrap();
+    std::fs::write(of.join("spec.md"), "# Draft\n\n**Status**: Draft\n").unwrap();
+    let put = |text: &str| karo_os::testkit::tasks::put(&of, text);
+    put("- [ ] T1 [perf] quicker `docs/a.md`\n");
+    // promoted at once, so that no task of it waits for `develop`
+    let promoted = |message: &str| {
+        let on = stage(&clone, message);
+        crate::testkit::git(&clone, &["update-ref", "refs/heads/develop", &on]);
+    };
+    promoted("a draft");
+    let _sweep = Sweep::begin();
+    let logs = Reading::new(clone.join(".git"));
+    let first = ranked(&clone, &logs, || super::super::ranked_in(&clone, "", &logs));
+    let drafted = |work: &[String]| work.iter().any(|w| w.starts_with("463 "));
+    assert!(!drafted(&names(&first.work)));
+    put("- [ ] T1 [perf] quicker yet `docs/a.md`\n- [ ] T2 [blocking] a stop `docs/b.md`\n");
+    promoted("the draft edited");
+    // the kept ranking says why it leaves them out, a whole one does not name them: the work alone is compared
+    let logs = Reading::new(clone.join(".git"));
+    let got = ranked(&clone, &logs, || panic!("ranked whole"));
+    let want = super::super::ranked_in(&clone, "", &logs);
+    assert!(got.work == want.work && !drafted(&names(&got.work)));
+}
+
+// Catches the features' folders, which the runner keeps while the two they stand in do (S3523), kept over a move that brings a feature.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_feature_a_move_brings_is_listed_though_the_runner_keeps_the_folders() {
+    use crate::builder_queue::{facts::feature_dirs, lasting::RUNNER};
+    let (_dir, clone) = sweep_world();
+    stage(&clone, "the features");
+    RUNNER.set(true);
+    let first = feature_dirs(&clone);
+    assert_eq!(feature_dirs(&clone), first);
+    let new = clone.join("specs/open/features/463-brought");
+    std::fs::create_dir_all(&new).unwrap();
+    std::fs::write(new.join("tasks.md"), "- [ ] T1 x\n").unwrap();
+    stage(&clone, "463 brought");
+    let now = feature_dirs(&clone);
+    RUNNER.set(false);
+    assert!(!first.contains(&new) && now.contains(&new), "{now:?}");
+}
+
 // Catches a hand-in that files or edits a task and has the freed place wait for a whole ranking (S3403); a task ranked in that is left out,
 // stands in another place or is passed over for another reason than in a whole ranking; one that waited for the closed task left
 // waiting; and a ranking with tasks ranked in that no whole one is made after.
@@ -329,35 +486,14 @@ fn what_a_hand_in_files_or_edits_is_ranked_into_the_kept_ranking() {
     let (_dir, clone) = sweep_world();
     let common = clone.join(".git");
     let of = clone.join("specs/open/features/462-efficiency-backlog");
-    let git = |args: &[&str]| crate::testkit::git(&clone, args);
-    let staged = |message: &str| {
-        git(&["add", "-A", "specs"]);
-        let tree = git_ok(&clone, &["write-tree"]).unwrap();
-        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
-        let made = ["commit-tree", "-p", "HEAD", "-m", message, tree.trim()];
-        let made = git_ok(&clone, &[&who[..], &made].concat()).unwrap();
-        git(&["update-ref", "refs/heads/staging", made.trim()]);
-    };
+    let staged = |message: &str| _ = stage(&clone, message);
     let take = |tasks: &[&str]| {
         let key = if tasks.is_empty() { "" } else { "462" };
         let at = clone.join("b0").to_string_lossy().into_owned();
         karo_text::builder_pool::write(&common, &[tree(&at, key, tasks)]).unwrap();
     };
     let whole = || super::super::ranked_in(&clone, "", &Reading::new(common.clone()));
-    let pick = || {
-        let logs = Reading::new(common.clone());
-        ranked(&clone, &logs, || panic!("ranked whole"))
-    };
-    let same = || {
-        let (mut got, mut want) = (pick(), whole());
-        for r in [&mut got, &mut want] {
-            r.passed.sort_by(|a, b| a.name.cmp(&b.name));
-        }
-        assert_eq!(got.work, want.work);
-        assert_eq!(got.passed, want.passed);
-        assert_eq!(got.priority, want.priority);
-        names(&got.work)
-    };
+    let same = || same_as_whole(&clone);
     staged("the tasks");
     take(&["T4"]);
     let _sweep = Sweep::begin();

@@ -2,6 +2,8 @@
 // THE ONE READER every handout path asks, so no two of them hand out by different orders, and its form over the pool-idle Stop's
 // one reading of the logs ([`ranked_in`]).
 
+use std::collections::HashMap;
+
 #[allow(
     clippy::wildcard_imports,
     reason = "the reader moved whole from its parent, whose names it reads"
@@ -155,6 +157,7 @@ fn finished(
     }
 }
 
+// PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
 // THE KEPT RANKING `r` WITH WHAT `moved` RANKED IN (S3403): each task filed or edited, or let start by one closed, and every task of a
 // feature whose own pages moved, with those a wait ties to them ([`tied`]), is gathered as a whole ranking gathers it, and takes the place of what `r` said of it. All are then
 // ordered again, which costs nothing beside the gathering. `r.held` is the pool as it stands, and the tasks closed are off `r` already.
@@ -179,7 +182,13 @@ pub(super) fn anew(
     let dirs: Vec<PathBuf> = keys.iter().filter_map(|k| dir_of(clone, k)).collect();
     // the pages of a feature in which nothing moved are those `r` was made from
     reads.given(std::mem::take(&mut r.specs), &dirs);
-    reads.preload(&dirs);
+    // the plan and the done tasks of the standalone ones are their thousands of files' texts, and the moved ones' own are read alone
+    let (home, of): (Vec<PathBuf>, Vec<PathBuf>) = dirs
+        .iter()
+        .cloned()
+        .partition(|d| karo_records::features::lookup::is_home_dir(d));
+    reads.preload(&of);
+    reads.preload_open(&home);
     let mut only = moved.anew.clone();
     for d in &dirs {
         let k = super::super::key_of(d);
@@ -208,7 +217,7 @@ pub(super) fn anew(
         only: Some(&only),
     };
     // the walks ask the features of what moved alone, and their reviews as `r` read them where no page of a feature moved
-    super::super::facts::staged_alone(clone, &dirs);
+    super::super::facts::staged_alone(clone, &dirs, &reads);
     if features.is_empty() {
         let passed = dirs
             .iter()
@@ -231,17 +240,18 @@ pub(super) fn anew(
     let (mut work, mut passed) = gather_passed(&r.read.policy, &ground);
     let mut old: Vec<Work> = r.work.into_iter().map(|w| w.work).collect();
     old.retain(|w| matches!(w.source, super::Source::Repair(_)) || stays(&w.name()));
+    // each one's place among the boxes of a feature that lost or gained some, those boxes read once
+    let places = dirs.iter().map(|d| {
+        let ids = open_boxes(d, &reads).into_iter().enumerate();
+        let of: HashMap<String, usize> = ids.map(|(n, (id, _))| (id, n)).collect();
+        (super::super::key_of(d), of)
+    });
+    let places: BTreeMap<String, HashMap<String, usize>> = places.collect();
     for w in &mut old {
-        // its place among the boxes of a feature that lost or gained some
-        let at = dirs
-            .iter()
-            .find(|d| super::super::key_of(d) == w.key)
-            .and_then(|d| {
-                let ids = open_boxes(d, &reads).into_iter().map(|(id, _)| id);
-                ids.enumerate().find(|(_, id)| w.tasks.contains(id))
-            });
-        if let (super::Source::Unlisted(k), Some((n, _))) = (&mut w.source, at) {
-            *k = n;
+        let of = places.get(&w.key);
+        let at = of.and_then(|of| w.tasks.iter().filter_map(|t| of.get(t)).min());
+        if let (super::Source::Unlisted(k), Some(n)) = (&mut w.source, at) {
+            *k = *n;
         }
     }
     work.extend(old);

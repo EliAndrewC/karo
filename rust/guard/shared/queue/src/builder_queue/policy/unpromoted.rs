@@ -242,11 +242,14 @@ impl Staged {
 #[must_use]
 pub fn wait(clone: &Path, key: &str, task: &str) -> String {
     const TAIL: &str = "it waits for the correctness tier to promote staging (468 T186)";
-    let on_staging = karo_records::features::tasks::all_text_at(clone, *STAGING, key);
-    if task_line(&on_staging, task).is_none() {
+    let d = super::dir_of(clone, key);
+    // a standalone task's own file says it is there, with no other task's line made
+    let alone = d.as_deref().and_then(|d| super::run::own_file(d, task));
+    let listed = || karo_records::features::tasks::all_text_at(clone, *STAGING, key);
+    if alone.is_none() && task_line(&listed(), task).is_none() {
         return "its line is not yet on develop, where its tree would start, nor on staging - it waits for its filing or hand-in to reach staging, then for the correctness tier to promote staging (468 T186)".to_owned();
     }
-    let dir = super::dir_of(clone, key)
+    let dir = d
         .and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()))
         .unwrap_or_default();
     let range = format!(
@@ -257,8 +260,12 @@ pub fn wait(clone: &Path, key: &str, task: &str) -> String {
     let added = format!("^- \\[.\\] {task} ");
     let mut args = vec!["log", "--format=%H%x09%s"];
     // a task that is a file of its own was added by the commit that added the file, wherever its feature stood then
-    let own = karo_records::features::task_view::of_named(clone, *STAGING, &dir);
-    let file = karo_records::features::task_view::holding(&own, task).map(|f| f.path.as_str());
+    let among = || {
+        let own = karo_records::features::task_view::of_named(clone, *STAGING, &dir);
+        karo_records::features::task_view::holding(&own, task).map(|f| f.path.clone())
+    };
+    let file = alone.map(|f| f.path.clone()).or_else(among);
+    let file = file.as_deref();
     let in_dir = format!("/{dir}/");
     let rel = file.and_then(|f| f.split_once(&in_dir));
     let rel = rel.map_or(karo_records::features::tasks::OPEN, |(_, rel)| rel);

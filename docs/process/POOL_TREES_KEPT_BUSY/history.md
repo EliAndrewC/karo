@@ -108,3 +108,15 @@
 - **Taken**: the count is read before the pick, as the trees are; a refusal that every handout meets is given as the reason.
 - **Rejected**: the builders at work counted before each pick too: it reads every process and both logs, and would hold back every start.
 - **Reopens**: `offered` above 0 on the line of a place that stays empty past five minutes (a GUESS): then the pick passes over a task that the ranking offers.
+
+## A task a move touched is ranked in from its own file, no other's read for it (2027-01-01, S3523, `runner_dispatches`)
+
+- **Weighed**: a further attempt after S3496, not enough because a case was left: it kept the parsed files over a move, and the ranking in of a moved task still asked its steps of every task.
+  **The cause**: those steps were the whole ranking's, where one reading serves hundreds of tasks; for one to three each made a list of all 2,800 to take a word of one.
+- **Taken**: a standalone task's type, box, performance heading and wait for `develop` read from its own file; the processes read only where a moved task overlaps a held tree.
+- **Taken**: the features' folders listed again only where one of the two they stand in moved, and the standalone files of a commit put in order once for the repairs, the holds and the pick.
+- **Rejected**: the same shortcut for the processes in a whole ranking: its hundreds may well hold an overlap, and would then be gone through twice.
+- **Rejected**: the start log unread where no set-down names a moved feature: it took each for a started one, and offered the tasks of a draft never started.
+- **Rejected**: the repairs and the holds here too: theirs are passes over the logs, another change, S3538.
+- **Measurements**: `measurements/2027-01-01/s3523-moved-alone/results.md`: a median of 0.59 processor seconds a pick after such a move, 1.05 before.
+- **Reopens**: a task briefed that a command's own ranking, over the same records, would have held back.

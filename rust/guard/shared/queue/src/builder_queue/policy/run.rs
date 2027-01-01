@@ -270,7 +270,7 @@ pub(super) fn said_of(clone: &Path, name: &str) -> Option<String> {
 
 // The file of the standalone task `id` as `staging` holds it, where `d` is the standalone tasks' home and `staging` stands: found among them
 // with no other's line made or text copied, since a move of `staging` has each hold's task asked again. None for any other task.
-fn own_file(
+pub(super) fn own_file(
     d: &Path,
     id: &str,
 ) -> Option<std::sync::Arc<karo_records::features::task_file::Listed>> {
@@ -315,7 +315,13 @@ fn own_types(d: &Path) -> std::rc::Rc<std::collections::HashMap<String, String>>
 // What the number of task `id` of the feature keyed `key` under `clone` is made of, `title` its line after the id ([`super::place`]).
 #[must_use]
 pub fn worth_of(clone: &Path, key: &str, id: &str, title: &str, perf: bool) -> super::place::Worth {
-    let types = feature_dir(clone, key).map(|d| own_types(&d));
+    let d = feature_dir(clone, key);
+    // a standalone task's from its own file, no other's copied for it
+    if let Some(own) = d.as_deref().and_then(|d| own_file(d, id)) {
+        let types = own.task.as_ref().ok().and_then(|t| t.work_type.as_deref());
+        return super::place::Worth::of(title, types.unwrap_or_default(), perf);
+    }
+    let types = d.map(|d| own_types(&d));
     let id = karo_records::features::tasks::id_key(id);
     let types = types.as_ref().and_then(|t| t.get(&id));
     super::place::Worth::of(title, types.map_or("", String::as_str), perf)
@@ -480,8 +486,16 @@ pub(super) fn unticked(
     let mut out = Vec::new();
     for (n, name) in first.iter().enumerate() {
         let (key, id) = name.split_once(' ').unwrap_or_default();
-        let f = features.entry(key).or_insert_with(|| Listed::read(g, key));
-        if f.mark(g, id) == Mark::Ticked {
+        // a standalone task's box is its own file's folder, as [`mark`] reads it: no other task's line is made for it
+        let own = feature_dir(g.clone, key).and_then(|d| own_file(&d, id));
+        let ticked = own.map_or_else(
+            || {
+                let f = features.entry(key).or_insert_with(|| Listed::read(g, key));
+                f.mark(g, id) == Mark::Ticked
+            },
+            |f| !f.open,
+        );
+        if ticked {
             continue;
         }
         if g.uncarried.contains(&format!("{key}-{id}")) {

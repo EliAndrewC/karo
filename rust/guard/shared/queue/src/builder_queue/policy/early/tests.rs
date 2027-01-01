@@ -107,6 +107,7 @@ fn many_held_tasks_ask_git_no_more_than_a_few() {
         assert_eq!(standing_in(lines, &clone, at(AT)).len(), lines.len());
         karo_os::spawn::SPAWNED.get() - before
     };
+    asked(&lines); // the first reading of a commit lists its tasks, which the process keeps
     assert_eq!(asked(&lines[..1]), asked(&lines));
 }
 

@@ -6,7 +6,7 @@
 // the repair, and offered as before once `develop` or main does, or where no branch holds it. A repair still to be built holds nothing
 // here: it is offered itself, ahead of the task.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use karo_lane::lane_log::{answers, mentions, HandIn, Mentions};
 use karo_text::names::{own, STAGING};
@@ -62,11 +62,17 @@ fn names(w: &super::Work) -> Vec<String> {
 
 // The tasks of `out` whose last hand-in the lane ejected, each with the repair that ejection names.
 fn ejected(out: &[super::Work], g: &super::Ground) -> BTreeMap<String, String> {
+    // the hand-ins of the tasks asked alone: the pool's log names thousands
+    let ours = |w: &&super::Work| !matches!(w.source, super::Source::Repair(_));
+    let ids = out.iter().filter(ours).flat_map(|w| &w.tasks);
+    let ids: BTreeSet<&str> = ids.map(String::as_str).collect();
     let mut last: BTreeMap<String, &HandIn> = BTreeMap::new();
     for h in g.reads.hand_ins() {
         for t in &h.tasks {
             let (key, id) = own(&h.feature, t);
-            last.insert(format!("{key} {id}"), h);
+            if ids.contains(id) {
+                last.insert(format!("{key} {id}"), h);
+            }
         }
     }
     let lane = g.reads.lane();
@@ -76,6 +82,9 @@ fn ejected(out: &[super::Work], g: &super::Ground) -> BTreeMap<String, String> {
         .flat_map(names)
         .filter_map(|n| last.get(&n).map(|h| h.commit.as_str()))
         .collect();
+    if mine.is_empty() {
+        return BTreeMap::new();
+    }
     let of_ours = |l: &Value| mine.iter().any(|c| mentions(l, c));
     if !lane.iter().any(|l| l["event"] == "eject" && of_ours(l)) {
         return BTreeMap::new();

@@ -12,13 +12,14 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use karo_os::plan_text::leading_tasks;
 
 use super::archive::plan_parts::PLAN;
 use super::lookup::{self, is_home_dir, place_of, task_file, At, Feature, Folder};
 use super::py_name;
+use super::recent::{is_id, Recent};
 use super::spec_dir::places;
 use super::task_file::{listed, listed_at, split, with_field, written, Listed, TaskFile, TYPE};
 use super::tasks::{id_key, joined, listed_in, OPEN};
@@ -192,16 +193,28 @@ struct Home {
     at: HashMap<String, usize>,
 }
 
-// Every standalone task's file as `rev` holds it, listed once a reading for a commit ([`karo_os::made`]).
-fn home_at(dir: &Path, rev: &str) -> Rc<Home> {
+// Every standalone task's file as `rev` holds it, listed once a reading for a commit ([`karo_os::made`]), and by a later reading in the process
+// not again while the commit is among the last few: a pick's repairs, holds and ranking are a reading each.
+fn home_at(dir: &Path, rev: &str) -> Rc<Arc<Home>> {
+    type Homes = Recent<(PathBuf, String), Arc<Home>>;
+    static HOMES: Mutex<Homes> = Mutex::new(Recent::new());
+    let homes = || HOMES.lock().unwrap_or_else(PoisonError::into_inner);
     let at = karo_os::ref_tips::pinned(dir, rev);
+    let key = (dir.to_path_buf(), at.clone());
     karo_os::made::of_commit("standalone task files", &at, || {
+        if let Some(home) = homes().get(&key) {
+            return (home, true);
+        }
         let (found, good) = super::tasks::listed::whole(|| super::task_file::standalone(dir, &at));
         let good = good && found.is_ok();
         let files = in_order(found.unwrap_or_default());
         let ids = files.iter().enumerate();
         let at = ids.map(|(n, f)| (f.id().to_owned(), n)).collect();
-        (Home { files, at }, good)
+        let home = Arc::new(Home { files, at });
+        if good && is_id(&key.1) {
+            homes().put(key, Arc::clone(&home));
+        }
+        (home, good)
     })
 }
 
