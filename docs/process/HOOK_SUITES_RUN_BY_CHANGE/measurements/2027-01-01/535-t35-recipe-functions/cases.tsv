@@ -1,0 +1,11 @@
+group	what it proves	asked of	the real run that stays
+a fresh tree	every suite of the same content is skipped	suite_way	its first run with one suite changed and one added runs those two and fills its store
+HOOKS_ONLY, GUARD	a variable not read is refused, another make's own is not	make itself, -n for the one let through	three refusals
+kept across a fix-up (526 T03)	kept only where told, run by the next gate; for whom the stamp is written	suite_way, stamp_for	one run at attempt lane-1-2; the green run of the main tree stamps for every reader
+make done (S9, F532.T67)	stamps by attempt, steps by the port's answer	make done, six runs where eight stood: one run has a case of each	all six
+two trees in turn (451 T304)	neither's green makes the other rerun	suite_way, on a green laid as hookrun.sh leaves it	the main tree skips on the linked tree's real stamp; that a key is added beside others: test-parts.2.sh
+a wording no review has read	no red, no review asked	karo-guard messages check, as the recipe asks it	the suite's runs by guard-messages SUITE=
+one suite's run stamped at its key	the full run skips it	suite_way	the run it follows, which is also the run that says what it waits for and the one beside another tree's rendering
+the tier (477 T84, 499 T04, 501 T60)	stands on its own green alone; a named suite runs; one not picked is left	tier_pick, suite_way	one tier run with HOOKS_NAMED
+owed on older tools (S2882, 535 T02, r805)	put off, owed, run again, cleared	tier_pick, and hookrun.sh --owed and --judged on verdicts written down	one run that puts off, one run again that is red
+edited while it runs (524 T92)	the edited suite runs again once put back	suite_way	both edits and the one-suite run; the stamp of a run that held still is read from the main tree's green run

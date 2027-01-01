@@ -47,35 +47,13 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	: "THE MARK IS THIS TREE'S AND THESE TOOLS' ALONE, never a suite's scratch copy of the launchers (535 T03)"; \
 	export KARO_SUITE_OTHER_OF="$$(bash -c '. "$$1/scripts/hooks/lib/tool-source.sh" && tools_other_of "$$1"' of "$(TOOLS_AT)")"; \
 	gfresh=$$(KARO_GUARD_RUN=$$$$ KARO_GUARD_BUILD_SECS=600 KARO_GUARD_PRINT_FRESH=1 "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" 2> "$$work/guard-fresh" </dev/null) || { echo "hooks-test: the guard does not build - $$(head -1 "$$work/guard-fresh")" >&2; exit 1; }; \
-	: "ONLY THE CHANGED HOOKS' SUITES WITH HOOKS_OWN (feature 461 T182): the freshness key holds a suite to the guard and gate binaries' whole sources, so a promotion re-ran 34 to 136 suites (2026-11-29, the Phase lines under make=check-tier); here a suite runs where its hook's own sources changed since the merge base, the rest held at their last renderings"; \
-	if [ -n "$(HOOKS_OWN)" ]; then mb=$$(git merge-base "$(HOOKS_OWN)" HEAD) || { echo "hooks-test: HOOKS_OWN=$(HOOKS_OWN) has no merge base with HEAD - name a commit or branch of this repository (the correctness tier's is develop)" >&2; exit 1; }; \
-	  git diff --name-only --no-renames "$$mb" > "$$work/changed" && picked=" $$(KARO_OWN_RUST="$$([ ! -e "$$work/other-build" ] || echo text)" "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" deps --own "$$work/changed" $$roster | tr '\n' ' ')" || { echo "hooks-test: karo-guard deps --own failed" >&2; exit 1; }; fi; \
-	: "A SUITE GREEN ON OLDER TOOLS IS RUN AGAIN ONCE THE TOOLS HOLD THE CHANGE (S2882): promotion compiles no tool, so the suite of a guard changed in Rust passes there on the guard of before the change; check-5029 (2026-12-30) let S3099's new wording by, red three and a half hours later in check-5045, in another's batch. hookrun.sh --judged writes such a green down and --owed names those whose change the guard that answers now holds; a run told which suites to run adds none"; \
-	: > "$$work/rust-picked"; : > "$$work/again"; [ ! -e "$$work/other-build" ] || : > "$$work/older"; \
-	if [ -n "$(HOOKS_OWN)" ]; then holds=HEAD; \
-	  if [ -e "$$work/older" ]; then holds=$$(cat "$${gfresh%/*}/commit" 2>/dev/null); \
-	    if grep '^rust/' "$$work/changed" > "$$work/changed-rust"; then "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" deps --own "$$work/changed-rust" $$roster > "$$work/rust-picked" || { echo "hooks-test: karo-guard deps --own failed" >&2; exit 1; }; fi; fi; \
-	  "$$root/tests/hooks/hookrun.sh" --owed "$$gitdir" "$$root" "$$holds" > "$$work/again"; \
-	  if [ -z "$(HOOKS_NAMED)" ] && [ -s "$$work/again" ]; then again=$$(cut -d' ' -f1 "$$work/again" | sort -u | tr '\n' ' '); picked="$$picked $$again"; echo "hooks-test: run again, the tools now holding the change these passed without: $$again"; fi; \
-	  : "A SUITE CHANGED WITH ITS GUARD IS PUT OFF TOO (r805): check-5120 (2026-12-31) ran finished-run-hooks and escalation-hooks, whose suites S3339 had changed with their guards, on the tools of before S3339, red though develop held both. What moved is counted from the tools' commit, for they may lag develop; only a guard in Rust, <name>-hooks.sh, for a shell script's suite judges the tree's own"; \
-	  if [ -e "$$work/older" ] && [ -n "$$holds" ] && git diff --name-only --no-renames "$$holds" > "$$work/since-tools" 2>/dev/null && grep '^rust/' "$$work/since-tools" > "$$work/since-rust"; then \
-	    for b in $$picked; do case $$b in *-hooks.sh) ! grep -qE "^tests/hooks/test-$${b%.sh}([.][0-9]+)?[.]sh$$" "$$work/since-tools" || echo "$$b" ;; esac; done | sort -u > "$$work/suite-moved"; \
-	    if [ -s "$$work/suite-moved" ]; then "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" deps --own "$$work/since-rust" $$(cat "$$work/suite-moved") > "$$work/ahead" || { echo "hooks-test: karo-guard deps --own failed" >&2; exit 1; }; \
-	      picked=" $$(printf '%s\n' $$picked | grep -vxF -f "$$work/ahead" | tr '\n' ' ')"; sort -u -o "$$work/rust-picked" "$$work/rust-picked" "$$work/ahead"; fi; fi; \
-	fi; \
-	: "A SUITE NAMED RUNS WHETHER OR NOT ITS HOOK CHANGED (499 T04): HOOKS_NAMED=<guard>[,<guard>...] adds each to the HOOKS_OWN pick - the correctness tier's prefix runs name the suites its snapshot was red in, since check-3378 (2026-12-20) ran sync-with-main.sh's suite only where 496 T20 changed that script, blind to the stale list an earlier close-out had written, and ejected T20"; \
-	[ -z "$(HOOKS_NAMED)" ] || picked="$$picked $$(printf '%s' "$(HOOKS_NAMED)" | tr ',' ' ') "; \
-	: "A GUARD'S CHANGE IN RUST IS PUT OFF WHILE THE TOOLS LACK IT (535 T02): a suite run for it now would judge the guard of before the change, and run again once the tools hold it (S2882), so it runs then alone; one picked for another reason runs now as well"; \
-	while read -r b; do case "$$picked " in *" $$b "*) ;; *) echo "$$b" ;; esac; done < "$$work/rust-picked" > "$$work/put-off"; \
-	[ ! -s "$$work/put-off" ] || echo "hooks-test: put off until the tools hold their guard's change in Rust: $$(tr '\n' ' ' < "$$work/put-off")"; \
+	: "WHAT THE RUN DECIDES IS IN tests/hooks/hooks-pick.sh (535 T35), whose functions test-parts.3.sh asks with no make: which suites a tier run picks (tier_pick), what becomes of each name (suite_way), for whom the hooks stamp is written (stamp_for)"; \
+	tools="$(TOOLS_AT)"; all="$(HOOKS_ALL)"; own="$(HOOKS_OWN)"; named="$(HOOKS_NAMED)"; . "$$root/tests/hooks/hooks-pick.sh"; \
+	tier_pick "$${gfresh%/*}" || exit 1; \
 	: "A REACH KEEP RUNS ONLY THE SUITES ITS FIX-UP'S PATHS SELECT (468 T203; the GM 2026-12-05: \"I feel like the rerun gate should be partial\"): the lane tells a fix-up's attempt hooks:reach, and the suites deps --own names over its commit's files - the hooks-changed reading - run, the rest stand on the red attempt's mark; a commit or a selection that does not read is '!', and every suite runs"; \
 	reached=; case "$${KARO_KEPT_ACROSS:-}" in *"hooks:reach"*) git diff-tree -r --root --no-commit-id --name-only --no-renames "$${KARO_KEPT_ACROSS%% *}" > "$$work/reached" 2>/dev/null && reached=" $$("$(TOOLS_AT)/scripts/hooks/karo-guard.sh" deps --own "$$work/reached" $$roster | tr '\n' ' ') " || reached='!' ;; esac; \
 	traced=$$(if [ -z "$(HOOKS_ALL)" ]; then "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" trace fresh "$$gitdir" "$$root" $$roster 2>/dev/null; fi); \
-	: "A HELD SUITE'S RENDERING TAKEN WHEN ITS SKIP IS DECIDED (repair r599, batch lane-567): read from the shared directory after the fan-out, minutes on, it was gone where another tree's green run of that suite had meanwhile removed the oldest past the bound (hookrun.sh, stamp_keep), and messages gather failed the run (shell-check-hooks, source-block-hooks, lane-567-2); each rendering at the key is copied into this run's own directory here, the suite held only where one copy landed, and gather reads those copies"; \
-	mkdir -p "$$work/rendered"; kept_at() { [ -n "$$1" ] || return 1; k=1; for f in "$$gitdir/hooks-test/rendered/$$b@$$1.jsonl" "$$gitdir/hooks-test/rendered/$$b".[0-9]*"@$$1.jsonl"; do [ -f "$$f" ] && cp "$$f" "$$work/rendered/" 2>/dev/null && k=0; done; return $$k; }; \
-	: "A TIER RUN SKIPS ONLY ON ITS OWN GREEN (477 T84): from check-1595 the tier held test-karo-guard.sh green on a key a pool tree had stamped, red at every tier run of it since check-1591 (477 T73); with HOOKS_OWN a suite the run picks (its hook changed) is skipped only at a key a HOOKS_OWN run stamped (hookrun.sh, <guard>.tier, written where HOOKS_TIER is 1); a suite it does not pick is never run here, so it is held on any stamp as before, or the tier would never write the hooks stamp (464 T65); every other run counts any stamp"; \
-	: "A SUITE NAMED STANDS ON NO STAMP (501 T60): a prefix run names the suites its snapshot was red in to ask whether they are red there now, and a stamp is keyed by the tree alone, never by the host state a suite may read (the stall watchdog's read of /proc, 2026-12-21)"; \
-	tier_at() { case ",$(HOOKS_NAMED), $${again:-} " in *",$$b,"*|*" $$b "*) return 1 ;; esac;[ -z "$(HOOKS_OWN)" ] || case "$$picked " in *" $$b "*) key_in "$$1" "$$stf.tier" ;; esac; }; export HOOKS_TIER="$(if $(HOOKS_OWN),1)"; \
+	mkdir -p "$$work/rendered"; export HOOKS_TIER="$(if $(HOOKS_OWN),1)"; \
 	export HOOKS_SHIM="$$("$(TOOLS_AT)/scripts/hooks/karo-guard.sh" trace shim "$$gitdir" 2>/dev/null)" HOOKS_ROOT="$$root"; \
 	: "THE LAUNCHERS' BINARIES BUILT AND CHECKED ONCE A RUN (feature 449 T205): each call of karo-gate.sh or karo-guard.sh walked its Rust sources to see whether to build, about 1,400 and 2,000 paths, and under the read recorder each path was a line of the suite's log - sync-with-main's run wrote 1,260,877 lines; with the fresh binaries named here a call skips the walk and hookrun.sh records the sources once a suite (an empty gate name, where its build failed, leaves every call to walk as before; the guard's is never empty here, the run having stopped above, 451 T449)"; \
 	: "ITS karo-gate ANSWERS EVERY VERB OF THE RUN (499 T38): KARO_GATE_FRESH_ALL tells the launcher the fresh karo-gate is the run's, so an area's verb runs it, never a program of its own"; \
@@ -89,9 +67,7 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	keys=$$("$(TOOLS_AT)/scripts/hooks/karo-guard.sh" deps --keys $$roster $$shards); \
 	$(HOOKS_OWNED); \
 	pairs=$$("$$root/tests/hooks/hookrun.sh" --jobs "$$root/tests/hooks" $$owned); \
-	: "A NAME'S ROW IS FOUND BY THE SHELL ITSELF (535 T23): awk, basename, tee and mkdir were started some ten times for each of the names. row: the words after the name in a table of a row a line, empty where it has none; key_in: whether a stamp file holds a key"; \
-	nl=$$(printf '\nx'); nl=$${nl%x}; row() { case "$$nl$$2" in *"$$nl$$1 "*) row="$$nl$$2"; row=$${row#*"$$nl$$1 "}; row=$${row%%"$$nl"*} ;; *) row= ;; esac; }; \
-	key_in() { [ -f "$$2" ] || return 1; while read -r kin _; do [ "$$kin" != "$$1" ] || return 0; done < "$$2"; return 1; }; mkdir -p "$$gitdir/hooks-test"; \
+	mkdir -p "$$gitdir/hooks-test"; \
 	for h in $(HOOKS_ROSTER_PATHS); do \
 	  : "A ROSTER PATH THE TREE LACKS IS NO GUARD (475 T03, repair r141): test-parts.3's fixture stubs no setup-dev-env or page-session, and each named roster addition turned it red as a guard without a test"; \
 	  : "... BUT A NAME WITH A SUITE RUNS IT, FILE OR NONE (496 T31): passed over here, verify-wait-layout last ran on 2026-12-02 and makefile-layout never"; \
@@ -106,18 +82,12 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	    printf 'fires - or whether it fires on correct work, which is the more expensive failure.\n\n'; \
 	    fail="$$fail $$b"; continue; \
 	  fi; \
-	  : "A SUITE IS SKIPPED ONLY WITH ITS MESSAGES KEPT (feature 451 T170): the budget check reads each suite's last green renderings, so a suite with none reruns"; \
-	  : "... AND KEPT AT THE KEY ITS STAMP HOLDS (feature 451 T281): the stamps are every worktree's, the store of renderings each tree's own (one store in the common git directory let a tree's run replace another's renderings, and judged a tree on a guard only another holds), so a skipped suite's renderings are the ones a green job left beside the stamp, named by its key (hookrun.sh), which messages gather copies into this tree's store after the fan-out"; \
-	  stf="$$gitdir/hooks-test/$$b"; row "$$b" "$$traced"; st=$${row%% *}; \
-	  if [ -n "$$st" ] && kept_at "$$st" && tier_at "$$st" && { [ "$$jobs" = "$$t" ] || [ "$$(awk -v k="$$st" '$$1 == k { $$1 = ""; print substr($$0, 2); exit }' "$$stf" 2>/dev/null)" = "$$jobs" ]; }; then skipped=$$((skipped+1)); printf '%s %s\n' "$$b" "$$st" >> "$$work/marks"; printf '%s %s\n' "$$b" "$$st" >> "$$work/held"; continue; fi; \
-	  row "$$b" "$$keys"; sha=$${row%% *}; \
-	  [ -n "$$sha" ] || sha=unkeyed-$$RANDOM; \
-	  if [ "$$jobs" != "$$t" ]; then sha=$$( { echo "$$sha"; for j in $$jobs; do row "$$j" "$$keys"; [ -z "$$row" ] || echo "$${row%% *}"; done; } | sha256sum | cut -c1-16); fi; \
-	  if [ -z "$(HOOKS_ALL)" ] && kept_at "$$sha" && tier_at "$$sha" && key_in "$$sha" "$$stf"; then skipped=$$((skipped+1)); printf '%s %s\n' "$$b" "$$sha" >> "$$work/marks"; printf '%s %s\n' "$$b" "$$sha" >> "$$work/held"; continue; fi; \
-	  : "A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP (468 T24; the GM 2026-12-01: \"if all of our unit tests have passed, but there were linting errors, and then we fix the linting errors, then I don't think it's necessary to rerun the unit tests\"): a fix-up's attempt the lane tells to keep hooks (KARO_KEPT_ACROSS, its class table KEEPS) holds a suite green at its red attempt (hookrun.sh --across) at the key it was marked at, its rendering read for the messages check; the suite's own key is not kept for the fixed code, so its next run runs it (the full run stamps the area for its own attempt alone, below; repair r259, 526 T03); HOOKS_ALL stands on nothing"; \
-	  if [ -z "$(HOOKS_ALL)" ] && [ -n "$${KARO_KEPT_ACROSS:-}" ] && ak=$$(HOOKS_REACHED="$$reached" "$$root/tests/hooks/hookrun.sh" --across "$$gitdir" "$$b") && kept_at "$${ak%% *}"; then across=$$((across+1)); set -- $$ak; printf 'hooks-test: %s kept across fix-up %s - green at attempt %s (key %s), not run again; no stamp kept for the fixed code, so the next landing gate runs it\n' "$$b" "$$2" "$$3" "$$1"; printf '%s %s\n' "$$b" "$$1" >> "$$work/held"; continue; fi; \
-	  : "A HELD SUITE ASKED AT ITS KEY FIRST (464 T65 part 2): with HOOKS_OWN a suite whose hook did not change is not run, but one unchanged at its own key is counted as the full run counts it, so the run can tell whether every suite is green or unchanged - the one case it writes the hooks stamp"; \
-	  if [ -n "$(HOOKS_OWN)" ]; then case "$$picked " in *" $$b "*) ;; *) unpicked=$$((unpicked+1)); printf '%s\n' "$$b" >> "$$work/held"; continue ;; esac; fi; \
+	  suite_way "$$b" "$$t" "$$jobs"; sha=$$at; \
+	  case $$way in \
+	    held) skipped=$$((skipped+1)); printf '%s %s\n' "$$b" "$$at" >> "$$work/marks"; printf '%s %s\n' "$$b" "$$at" >> "$$work/held"; continue ;; \
+	    across) across=$$((across+1)); set -- $$ak; printf 'hooks-test: %s kept across fix-up %s - green at attempt %s (key %s), not run again; no stamp kept for the fixed code, so the next landing gate runs it\n' "$$b" "$$2" "$$3" "$$1"; printf '%s %s\n' "$$b" "$$1" >> "$$work/held"; continue ;; \
+	    left) unpicked=$$((unpicked+1)); printf '%s\n' "$$b" >> "$$work/held"; continue ;; \
+	  esac; \
 	  printf '%s\n' "$$b" >> "$$work/held"; \
 	  n=$$((n+1)); for j in $$jobs; do printf '%s %s %s\n' "$$b" "$$j" "$$sha" >> "$$work/todo"; done; \
 	  [ "$$jobs" = "$$t" ] || printf '%s %s %s\n' "$$b" "$$sha" "$$jobs" >> "$$work/close"; \
@@ -181,24 +151,12 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	[ -z "$(HOOKS_OWN)" ] || "$$root/tests/hooks/hookrun.sh" --judged "$$work" "$$gitdir" "$$root" || fail="$$fail suites-owed-again"; \
 	"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure event-log phase --root "$$root" --src hooks "$$stage:$$since:$$(date +%s.%N):0" >/dev/null 2>&1 || true; \
 	if [ -n "$$fail" ]; then printf '\n\033[1mhooks-test FAILED:%s\033[0m\n\n' "$$fail"; exit 1; fi; \
-	: "THE CORRECTNESS TIER'S STAMP (464 T65 part 2; the session's ruling, the record silent: the algorithmically safe route): a HOOKS_OWN run writes the hooks stamp only where every suite ran green here or is unchanged at its own key, never with a changed suite unrun, and only where the guard-messages check is green too, asked without failing the run (462 T603 keeps that red to the full run); the stamp skips the full run at make done and the batch gate, the area's key naming each file by its path in the tree so the lane's tree reads the stamp the tier's tree wrote"; \
-	if [ -n "$(HOOKS_OWN)" ]; then why=""; \
-	  [ "$$unpicked" = 0 ] || why="$$unpicked suite(s) whose key moved but whose hook did not change since $(HOOKS_OWN) not run"; \
-	  [ "$$across" = 0 ] || why="$$across suite(s) kept across a fix-up, not run on the fixed code"; \
-	  if [ -z "$$why" ]; then { "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" messages gather "$$work/rendered" "$$HOOKS_MESSAGES" "$$work/held" && "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" messages check "$$HOOKS_MESSAGES" "$$root/$(LOGS)/guard-messages.tsv"; } > "$$work/messages.log" 2>&1 || why="the guard-messages check is red here - the full make hooks-test names it"; fi; \
-	  [ ! -e "$$work/other-build" ] || why="run on develop's kept tools, other code than this tree's"; \
-	  [ ! -e "$$work/moved" ] || why="$$moved"; \
-	  [ -n "$$why" ] || "$(TOOLS_AT)/scripts/gates/karo-gate.sh" stamp --write hooks "$$ranat" || why="$$moved"; \
-	  if [ -z "$$why" ]; then said="hooks area stamped: every suite green here or unchanged at its key, the guard-messages check green"; else said="no hooks stamp written: $$why"; fi; \
-	  printf 'hooks-test: %s guard suites green, %s unchanged since they last went green, %s not run (%s); a red guard-messages check fails only the full make hooks-test, at make done and the develop-to-main promotion\n' "$$n" "$$skipped" "$$unpicked" "$$said"; else \
-	: "BESIDE A SUITE KEPT ACROSS A FIX-UP THE FULL RUN STAMPS FOR ITS OWN ATTEMPT ALONE (repair r259, batch lane-216; 526 T03): the kept suite did not run on the fixed code, so the landing this run is part of reads the stamp and no later gate does, which runs hooks-test and that suite, its own key left unmarked; with no stamp at all, the landing's own make land refused the push it had just gated (35 suites kept across fix-up 5871c8ef87, 2026-12-05 20:38Z)"; \
-	if [ -e "$$work/other-build" ]; then said="no hooks stamp written: run on develop's kept tools, other code than this tree's"; \
-	elif [ -n "$$fail" ]; then :; \
-	elif [ "$$across" != 0 ] && [ -z "$${KARO_LANE_ATTEMPT:-}" ]; then said="no hooks stamp written: $$across kept across a fix-up and not run on the fixed code, and no lane attempt named to stamp for"; \
-	elif [ -e "$$work/moved" ] || ! "$(TOOLS_AT)/scripts/gates/karo-gate.sh" stamp --write hooks "$$ranat" $$([ "$$across" = 0 ] || echo --this-attempt); then said="no hooks stamp written: $$moved"; \
-	elif [ "$$across" = 0 ]; then said="hooks area stamped"; \
-	else said="hooks area stamped for attempt $$KARO_LANE_ATTEMPT alone, $$across kept across a fix-up and not run on the fixed code"; fi; \
-	printf 'hooks-test: %s guard suites green, %s unchanged since they last went green (%s)\n' "$$n" "$$skipped" "$$said"; fi; \
+	messages_green() { { "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" messages gather "$$work/rendered" "$$HOOKS_MESSAGES" "$$work/held" && "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" messages check "$$HOOKS_MESSAGES" "$$root/$(LOGS)/guard-messages.tsv"; } > "$$work/messages.log" 2>&1; }; \
+	stamp_for; \
+	[ "$$stamp" = none ] || "$(TOOLS_AT)/scripts/gates/karo-gate.sh" stamp --write hooks "$$ranat" $$([ "$$stamp" = all ] || echo --this-attempt) || { stamp=none; why="$$moved"; }; \
+	stamp_said; \
+	if [ -n "$(HOOKS_OWN)" ]; then printf 'hooks-test: %s guard suites green, %s unchanged since they last went green, %s not run (%s); a red guard-messages check fails only the full make hooks-test, at make done and the develop-to-main promotion\n' "$$n" "$$skipped" "$$unpicked" "$$said"; \
+	else printf 'hooks-test: %s guard suites green, %s unchanged since they last went green (%s)\n' "$$n" "$$skipped" "$$said"; fi; \
 	ran=$$(for s in "$$work"/*.s; do [ -f "$$s" ] && printf '%s %s\n' "$$(cat "$$s")" "$$(basename "$$s" .s)"; done | sort -rn | awk '{printf "%s%s %ss", (NR>1?", ":""), $$2, $$1}'); \
 	[ -z "$$ran" ] || printf 'hooks-test: ran %s\n' "$$ran"
 

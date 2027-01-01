@@ -7,7 +7,7 @@ The engine's data stands in `map-data/`: read `map-data/CLAUDE.md`, which says h
 |---|---|
 | `hooks/test-<name>.sh` | a guard's or a script's suite; a long one is in numbered shards, `test-<name>.<n>.sh` |
 | `hooks/<guard>-hooks.sh` | a link to `guard-shim.sh`, through which the suite runs the guard in `rust/guard/` |
-| `hooks/` other `.sh` | what the suites share: `hookrun.sh` runs one, `parts.sh` runs its cases in parallel, `layout-world.sh` builds a scratch repository to stand in, `seen.sh` searches a text, `guard-cases.sh` runs a guard's Rust case tests |
+| `hooks/` other `.sh` | what the suites share: `hookrun.sh` runs one, `hooks-pick.sh` decides which run and who reads their stamp, `parts.sh` runs its cases in parallel, `layout-world.sh` builds a scratch repository to stand in, `seen.sh` searches a text, `guard-cases.sh` runs a guard's Rust case tests |
 | `hooks/fixtures/` | recorded commands the guards are replayed against |
 | `fixtures/*-red.svg` | a building or compound sheet that a check must fail, listed in `rust/building_maps/src/audit/registry.rs`; one that no check names fails the pool sweep |
 | `fixtures/rust/fixture/` | the small crate `rust/gate/crates/rustc` is tested on |

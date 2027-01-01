@@ -471,8 +471,9 @@ check "a suite's own scope reach runs it where its fix-up's paths select it" '! 
 check "a bare hooks beside scoped checks stands though the paths select it" '[ "$(own "lint:reach,hooks" " ac.sh ")" = "k1b abc1234 lane-1-1" ]'
 MK="$(dirname "$P")/../../scripts/make/hooks-test.mk"
 check "make hooks-test reads the selection where hooks carries the scope reach" 'grep -qF "in *\"hooks:reach\"*)" "$MK"'
-check "make hooks-test reads the suites a reach keep's commit selects and hands them to --across" 'grep -q "HOOKS_REACHED=\"\$\$reached\" \"\$\$root/tests/hooks/hookrun.sh\" --across" "$MK" && grep -q "deps --own \"\$\$work/reached\"" "$MK"'
-check "make hooks-test asks --across for a suite that would run, outside HOOKS_ALL, and holds it at the kept key" 'grep -q "\[ -z \"\$(HOOKS_ALL)\" \] && \[ -n \"\$\${KARO_KEPT_ACROSS:-}\" \] && ak=\$\$(HOOKS_REACHED=\"\$\$reached\" \"\$\$root/tests/hooks/hookrun.sh\" --across \"\$\$gitdir\" \"\$\$b\") && kept_at \"\$\${ak%% \*}\"" "$MK"'
+check "make hooks-test reads the suites a reach keep's commit selects" 'grep -q "deps --own \"\$\$work/reached\"" "$MK"'
+# that a suite which would run is asked of --across, outside HOOKS_ALL, and held at the kept key: test-parts.3.sh asks suite_way
+check "... and hands them to --across" 'grep -qF "HOOKS_REACHED=\"\$reached\" \"\$root/tests/hooks/hookrun.sh\" --across" "${MK%/scripts/*}/tests/hooks/hooks-pick.sh"'
 check "make hooks-test marks its held suites at the attempt" 'grep -q "hookrun.sh\" --mark \"\$\$gitdir\" < \"\$\$work/marks\"" "$MK"'
 # repair r259 (batch lane-216, 2026-12-05 20:38Z): the landing's own run kept 35 suites across fix-up 5871c8ef87 and wrote no hooks
 # stamp, so `make land` refused its own push ("hooks: the last green gate ran against DIFFERENT code"). The run stamps the area

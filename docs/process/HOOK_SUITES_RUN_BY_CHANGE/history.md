@@ -127,3 +127,12 @@
 - **Rejected**: the slot builds of `karo-gate.5` in this work: no function names the slot a build takes. F535.T36 takes them.
 - **Measurements**: `measurements/2027-01-01/535-t34-karo-gate-starts/results.md`.
 - **Reopens**: a fault in the order in which the launcher asks these functions gets past `karo-gate.6`, or the suite's places that start it pass 125 (a GUESS; 117 now, 190 before).
+
+## What `make hooks-test` decides stands in functions that its suite asks with no make (2027-01-01, 535 T35, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T23, not enough because a case was left: it made each run of the recipe cheaper and left the sixty runs. **The cause**: the recipe's decisions stood in its text alone, so the only way to ask one was to run it.
+- **Taken**: `tests/hooks/hooks-pick.sh` holds them (`tier_pick`, `suite_way`, `stamp_for`), the recipe calls them, and `parts.3` asks them on stamps it lays itself: 41 runs of make where 72 stood, one of each kind. A suite with no key gets one of its run's own, where all shared one.
+- **Rejected**: the same functions in Rust: promotion compiles no tool, so the recipe would ask older tools a question they do not know.
+- **Rejected**: the runs of `make done` beside the others: it hides work and takes none away (535 T23).
+- **Measurements**: `measurements/2027-01-01/535-t35-recipe-functions/results.md`.
+- **Reopens**: a fault of a pick or a stamp gets past `parts.3`, or its middle green run is above 110 s (a GUESS; 187 before).

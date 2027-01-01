@@ -54,7 +54,7 @@ measure-hooks 10.8 standing
 no-branch-hooks 5.8 standing
 no-poll-hooks 3.8 real processes and their descriptors (writer-alive.sh, own-make) and a wait really run to its ceiling (535 T13)
 parts.2 22.0 the runner of every suite, in bash: about 100 real starts of hookrun.sh, and runs that wait out a bound, already side by side (535 T12, T13)
-parts.3 29.2 some sixty runs of the real recipe by make, which F535.T35 takes to values in Rust where a case needs none; a suite's run inside them is hookrun.sh's cost, F535.T26's (535 T23)
+parts.3 29.2 some forty runs of the real recipe by make, one for each kind of run and each thing make itself does; about half run a suite, which is hookrun.sh's cost, F535.T26's; since the cut the least of three green runs is 38.5 s, at a load of 33 (535 T35)
 plan-gate 2.7 standing
 pool-idle-hooks 5.1 standing
 project-suites 7.9 the launchers' starts inside a project's own runs, which are F535.T25's (535 T11)

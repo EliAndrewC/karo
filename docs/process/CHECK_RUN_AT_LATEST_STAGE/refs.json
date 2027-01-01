@@ -267,6 +267,7 @@
     "scripts/make/hooks-test.mk",
     "scripts/make/hooks.mk",
     "tests/hooks/hookrun.sh",
+    "tests/hooks/hooks-pick.sh",
     "tests/hooks/test-makefile-layout.sh",
     "tests/hooks/test-parts.3.sh"
   ],
@@ -1819,6 +1820,10 @@
     },
     {
       "file": "tests/hooks/hookrun.sh",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "tests/hooks/hooks-pick.sh",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     },
     {

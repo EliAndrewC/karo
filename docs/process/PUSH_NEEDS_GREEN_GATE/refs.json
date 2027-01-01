@@ -154,6 +154,7 @@
     "scripts/make/gate.mk",
     "scripts/make/hooks-test.mk",
     "scripts/sync-with-main.sh",
+    "tests/hooks/hooks-pick.sh",
     "tests/hooks/test-parts.3.sh"
   ],
   "names": [
@@ -598,6 +599,10 @@
     {
       "file": "scripts/sync-with-main.sh",
       "rule": "PUSH_NEEDS_GREEN_GATE.unstamped_refused"
+    },
+    {
+      "file": "tests/hooks/hooks-pick.sh",
+      "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
     },
     {
       "file": "tests/hooks/test-parts.3.sh",
