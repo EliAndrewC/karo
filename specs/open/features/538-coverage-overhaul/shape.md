@@ -35,10 +35,13 @@ laptop holds 25 W under load, without one it falls to 17 W. **The next trial sta
 **What the estimate missed.** It took a piece of 3 crates and 5 to 8 s for the coverage build. Crate `os` was edited, 33 crates depend on it, and they were built anew in four runs of
 the 13 (C1, T3 27 crates, C2, B2). Before the next trial's estimate, three checks of this kind: how many crates depend on the one edited, how many runs, and the processor's speed.
 
-T02's figures: 14:27:25Z to 14:54:39Z on 2027-01-01, two builders (22.5 and 4.6 minutes); the first ended at its context cap. About 12 coverage runs where one was expected, and
+T02's figures: 14:27:25Z to 14:54:39Z on 2027-01-01, two builders (22.5 and 4.6 minutes); the first ended at its context cap. 19 coverage runs, 11.5 minutes in them, where one was expected, and
 98 thousand tokens written where 7,400 were. The three faults, all to be put on the page by F538.T26: `make builder-checks` refused 22 tests that named no rule (two red runs);
 the old list's line numbers were far out of date, so a first coverage run was needed; a closure never called left its line listed, and the first builder looked for it elsewhere.
 How much of the extra runs and tokens each of these took was not split.
+
+**Trial 4's measure** is the count of coverage runs, 3 or fewer (the GM, 2027-01-01, `request.md`), which no power cap changes: it may run without an ice pack, and its minutes are
+then not judged. It starts once the tasks that bring the count down are in force, on one piece; the others of T03 to T13 stay held.
 
 ## What a piece should take
 
