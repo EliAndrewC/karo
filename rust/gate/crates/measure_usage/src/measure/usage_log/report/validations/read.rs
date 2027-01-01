@@ -1,5 +1,9 @@
 // The validations that the logs hold: the batches of the lane's log, and a practice run by the folder that its logs were kept in.
 //
+// WHAT A BATCH'S STEPS RAN ON is on the `run` line of the lane's log that they fall in: `ran_on`, the name of the whole tree as that run
+// began, or on a red one of before 534 T11 `content`, the same. A green one of before then names none, nor does one that a second runner
+// ended for a dead one.
+//
 // THE FOLDER OF A PRACTICE RUN, `<git common dir>/karo-practice-runs/<its name>/`, is what whoever makes the run keeps:
 // - `steps.jsonl`, a line for each scripted step: `leg` (one time through validation's steps), `step` (its name), `t0`, `t1` (UTC), `code`
 //   (its exit), `tree` (the folder it ran in, as the event log has it); `stage`, one of [`STAGES`], where all of it is of one; `make`, where the
@@ -33,6 +37,8 @@ pub struct Validation {
     pub reached: bool,
     // Whether it is over, on `main` or not.
     pub ended: bool,
+    // What each of its runs ran on, in their order, null where the log does not name it.
+    pub contents: Vec<Value>,
 }
 
 fn run(span: (f64, f64), code: i64) -> Run {
@@ -73,6 +79,7 @@ pub fn batches(lines: &str) -> Vec<Validation> {
                 own,
                 reached,
                 ended,
+                contents: Vec::new(),
             });
             continue;
         }
@@ -89,6 +96,9 @@ pub fn batches(lines: &str) -> Vec<Validation> {
                 one.red = texts(&r["red"]);
                 one.attempt = text(&r["attempt"]);
                 v.own.runs.push(one);
+                let named = ["ran_on", "content"].iter().map(|k| &r[*k]);
+                let named = named.into_iter().find(|c| c.is_string());
+                v.contents.push(named.cloned().unwrap_or_default());
             }
             "move" if r["move"] == "dispatch" => v.own.sent.push(Sent {
                 at,
@@ -142,6 +152,7 @@ pub fn steps_of(text: &str, all: &[Validation]) -> Vec<Step> {
             continue;
         };
         s.of = Some(v.own.id.clone());
+        s.row["content"] = v.contents[n].clone();
         // what a mended batch does once more is a stage of its own, but for its push
         let more = n > 0 && stages::stage(&s) != "push";
         lay(&mut s, more.then_some("again"));
@@ -251,6 +262,7 @@ pub fn practice_of(
             own,
             reached,
             ended,
+            contents: Vec::new(),
         });
     }
     out.steps = top.into_iter().chain(inner).collect();

@@ -67,9 +67,11 @@ fn an_attempt_s_end_is_read_pushed_first_then_killed_then_its_push_then_a_refuse
     assert_eq!(came(2, false, "red"), Came::Red);
 }
 
-// A red attempt's `run` line names its candidate's content; a green one's does not.
+// Every `run` line names what it ran on. Would catch one that names it as a red's too, which would count a green, a gate that the
+// lock refused or a killed make toward the batch's bar.
+// Asserts REPORT_TO_GM_READS_ALONE.nothing_reads_wrong.
 #[test]
-fn a_red_run_line_names_its_content() {
+fn every_run_line_names_what_it_ran_on_and_a_red_alone_counts_toward_the_bar() {
     let b = bare("lane-attempt-content");
     let set = changes(&["f/T01.txt", "f/T02.txt"]);
     let reds = || {
@@ -77,7 +79,7 @@ fn a_red_run_line_names_its_content() {
         (redden(&red, &set), attribute::refusal(&red, &set))
     };
     let (one, two) = (sha("a"), sha("b"));
-    for (code, pushed) in [(2, false), (0, true)] {
+    for (code, pushed) in [(2, false), (0, true), (-1, false)] {
         let e = Ended {
             n: 1,
             halving: false,
@@ -97,7 +99,9 @@ fn a_red_run_line_names_its_content() {
         .filter(|x| x["event"] == "run")
         .collect();
     assert_eq!(runs[0][repeat::CONTENT], "t9");
-    assert_eq!(runs[1].get(repeat::CONTENT), None);
+    assert_eq!(runs.len(), 3);
+    assert!(runs.iter().all(|r| r[repeat::RAN_ON] == "t9"));
+    assert!(runs[1..].iter().all(|r| r.get(repeat::CONTENT).is_none()));
 }
 
 // Attempt 1 of batch lane-1 over T01 and T02, ended at `code` and `pushed` or not, having printed `output`.

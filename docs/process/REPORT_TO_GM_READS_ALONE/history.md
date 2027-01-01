@@ -99,3 +99,17 @@
 - **Rejected**: one template for both reports with the words chosen inside it: each rewording of one would have to be read for the other.
 - **Rejected**: the length of each stage alone: they run side by side, so a page of lengths does not add up and does not say what was waited for.
 - **Reopens**: a third report that copies from either; or a change of the shared parts that made the other report read wrong.
+
+## The report on validation says of a real batch too which steps ran again on the same content (2026-12-31, 534 T11, `nothing_reads_wrong`)
+
+- **Weighed**: a first attempt at this trouble; 534 T09, which made the report, left it aside and said so. **The cause**: the lane's `run` line named its content on a red
+  run alone, and the report read that of no batch, so a step that ran twice was always told as not known.
+- **Taken**: each `run` line of a batch names what it ran on, in a field of its own, `ran_on`, and the report lays it on the steps of that run. A prefix gated
+  with reverts that are not committed names the tree of its index.
+- **Taken**: the report reads `content` of the red lines written before this.
+- **Taken**: a batch's step that ran before on another content is told as done again after an edit, as a practice run's is.
+- **Rejected**: the field `content` on every line: it is what counts toward a batch's bar, so a green run, a killed make or a gate that the lock refused would count too.
+- **Rejected**: a content named on each step of the event log: every tool that logs one would ask git for it, and the steps of one run share theirs.
+- **Rejected**: a content on the line of a run that a second runner ends for a dead one: the tree may have moved, and that line's length is 0, so no step falls in it.
+- **Measurements**: `measurements/2026-12-31/f534-t11-ran-on/results.md`.
+- **Reopens**: a batch's step told as done again on the same content though the run changed its tree before that step.

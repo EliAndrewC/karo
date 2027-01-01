@@ -46,8 +46,19 @@ pub const ANSWER: &str = "answer";
 pub const BAR: &str = "bar";
 // The field of a repeat's `owed` line: the red attempt it would repeat, which the supervisor reads ([`stopped_before`]).
 pub const REPEAT: &str = "repeat";
-// The field of a red `run` line that names its candidate's content.
+// The field of a red `run` line that names its candidate's content. It is what counts toward the bar, so no other line has it.
 pub const CONTENT: &str = "content";
+// The field of every `run` line, green, refused or killed too, that names what its checks ran on. `make validation-report` reads it
+// (`validations/read.rs`), to tell a step done again for nothing.
+// PROCESS: REPORT_TO_GM_READS_ALONE.nothing_reads_wrong
+pub const RAN_ON: &str = "ran_on";
+
+// Names `content` as what the run of `line` ran on; one that could not be read is left out.
+pub fn name_ran_on(line: &mut Value, content: &str) {
+    if !content.is_empty() {
+        line[RAN_ON] = json!(content);
+    }
+}
 
 // The candidate's content in the lane's `tree`: the name of HEAD's tree, empty where it cannot be read.
 #[must_use]
@@ -56,7 +67,15 @@ pub fn content(tree: &Path) -> String {
     content_of(code, &out)
 }
 
-// The content, from the exit `code` and the output `out` of `git rev-parse HEAD^{tree}`: empty where git failed or could not
+// What a gate in `tree` runs on where changes are staged and not committed: the tree that its index makes, which is [`content`]'s
+// where nothing is staged. Empty where it cannot be made.
+#[must_use]
+pub fn staged_content(tree: &Path) -> String {
+    let (code, out, _) = git(tree, &["write-tree"]);
+    content_of(code, &out)
+}
+
+// The content, from the exit `code` and the output `out` of the git call that names it: empty where git failed or could not
 // start. It takes values so that a test needs no repository.
 fn content_of(code: Option<i32>, out: &str) -> String {
     if code == Some(0) {

@@ -143,7 +143,7 @@ struct Ended<'a> {
     pushed: bool,
     output: &'a str,
     at: &'a str,
-    // the candidate's content, named on a red's `run` line ([`repeat`])
+    // the candidate's content, named on its `run` line, and on a red's as what counts toward the bar ([`repeat`])
     content: &'a str,
     reds: &'a dyn Fn() -> (Redden, Refusal),
 }
@@ -189,6 +189,7 @@ fn ended_as(
     let red = (came == Came::Red).then(|| (e.reds)());
     let units = red.as_ref().map_or(Vec::new(), |(r, _)| r.units.clone());
     let mut line = json!({"batch": id, "n": n, "set": set, "code": code, "minutes": e.minutes, "attempt": at, "red": units});
+    repeat::name_ran_on(&mut line, e.content);
     if came == Came::Red && !e.content.is_empty() {
         line[repeat::CONTENT] = json!(e.content);
     }

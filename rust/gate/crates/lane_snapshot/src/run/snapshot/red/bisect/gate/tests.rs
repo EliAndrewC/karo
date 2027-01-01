@@ -215,5 +215,7 @@ fn a_base_with_no_directory_of_the_feature_is_asked_under_the_candidate_s_name()
     let attempt = w.each("run", "attempt").pop().unwrap();
     let said = std::fs::read_to_string(attempt.as_str().unwrap()).unwrap();
     assert_eq!(said, "470-n");
+    let main = git(&w.tree, &["rev-parse", "origin/main^{tree}"]).1;
+    assert_eq!(w.each("run", repeat::RAN_ON), [json!(main.trim())]);
     assert!(asked("471").is_err());
 }

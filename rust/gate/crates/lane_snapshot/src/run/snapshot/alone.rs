@@ -30,6 +30,7 @@ use karo_text::layout::log_path_in;
 use serde_json::{json, Value};
 
 use super::super::attempt::stopped_by;
+use super::super::repeat;
 use super::super::{
     attempt_file, fixup, git, in_tree, landed_line, spec_of, stopped, Attempt, Lane,
 };
@@ -205,19 +206,20 @@ fn gate(l: &Lane, s: &super::red::Snap, n: usize) -> Result<Ran, String> {
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
         ("KARO_LANE_BATCH", id),
     ];
+    let content = repeat::content(tree);
     let t0 = now_stamp(SystemTime::now());
     let done = in_tree(tree, &["--no-print-directory", "done"], &env);
     let code = crate::ask::ended(done, (file, err));
-    read_gate(l, s, n, (code, &attempt), (began, &t0))
+    read_gate(l, s, n, (code, &attempt), (began, &t0, &content))
 }
 
-// The gate of attempt `n` that exited `code`, its output in `attempt`, begun at `began` (stamp `t0`): its reds read, its `run` line.
+// The gate of attempt `n` that exited `code`, its output in `attempt`, begun at `began` (stamp `t0`) on `content`: its reds read, its `run` line.
 fn read_gate(
     l: &Lane,
     s: &super::red::Snap,
     n: usize,
     (code, attempt): (i32, &Path),
-    (began, t0): (f64, &str),
+    (began, t0, content): (f64, &str, &str),
 ) -> Result<Ran, String> {
     let (id, tree) = (s.id, s.tree);
     let t1 = now_stamp(SystemTime::now());
@@ -231,10 +233,9 @@ fn read_gate(
         output,
     };
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
-    l.append(
-        "run",
-        &json!({"batch": id, "n": n, "set": [], "code": code, "minutes": minutes, "attempt": ran.at, "red": ran.red, "gate": "done"}),
-    )?;
+    let mut line = json!({"batch": id, "n": n, "set": [], "code": code, "minutes": minutes, "attempt": ran.at, "red": ran.red, "gate": "done"});
+    repeat::name_ran_on(&mut line, content);
+    l.append("run", &line)?;
     Ok(ran)
 }
 

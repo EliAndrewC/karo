@@ -86,10 +86,11 @@ fn a_red_gate_writes_its_run_line_and_files_one_integrate_repair_the_tip_held_un
     formed(&l);
     let (s, at) = (snap(dir.path()), common.join("lane-1-1.log"));
     std::fs::write(&at, "make: *** [done] Error 1\n").unwrap();
-    let red = read_gate(&l, &s, 1, (2, &at), (940.0, "")).unwrap();
+    let red = read_gate(&l, &s, 1, (2, &at), (940.0, "", "t9")).unwrap();
     assert_eq!(gated(&l, &s, 1, &red), Ok(true));
     let run = &of(&common, "run")[0];
     assert_eq!((&run["gate"], &run["n"]), (&json!("done"), &json!(1)));
+    assert_eq!(run[repeat::RAN_ON], "t9");
     assert_eq!((&run["code"], &run["minutes"]), (&json!(2), &json!(1.0)));
     let entry = ended_on(&common, "red");
     assert_eq!(entry["attempt"], run["attempt"]);

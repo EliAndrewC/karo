@@ -27,6 +27,7 @@ use super::{another, clean, judged_as};
 use crate::log;
 use crate::place::Place;
 use crate::run::attempt::{stopped_by, Stop};
+use crate::run::repeat;
 use crate::run::seam::{drive, Action};
 use crate::run::snapshot::red::spec_named;
 use crate::run::{attempt_file, in_tree, HandIn, Lane, Redden};
@@ -251,6 +252,8 @@ fn run(l: &Lane, p: &Prefix, began: f64, applied: &[String]) -> Result<Outcome, 
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
         ("KARO_LANE_BATCH", id),
     ];
+    // the reverts that it holds are staged and in no commit
+    let content = repeat::staged_content(tree);
     let t0 = now_stamp(std::time::SystemTime::now());
     let targets = targets(p.afresh, tree, p.red);
     let code = made(&targets, |target| make(tree, target, &env, (&file, &err)))?;
@@ -265,11 +268,10 @@ fn run(l: &Lane, p: &Prefix, began: f64, applied: &[String]) -> Result<Outcome, 
             .map(|r| r.unit)
             .collect();
     let attempt = attempt.to_string_lossy().into_owned();
-    l.append(
-        "run",
-        &json!({"batch": id, "n": p.n, "prefix": p.prefix, "k": p.k, "code": code, "minutes": minutes,
-                "attempt": attempt, "reverted": applied, "gate": "done", "targets": targets, "red": red}),
-    )?;
+    let mut line = json!({"batch": id, "n": p.n, "prefix": p.prefix, "k": p.k, "code": code, "minutes": minutes,
+                "attempt": attempt, "reverted": applied, "gate": "done", "targets": targets, "red": red});
+    repeat::name_ran_on(&mut line, &content);
+    l.append("run", &line)?;
     let ran = match as_ran(&step::judged(code, &output, &red, p.fixed)) {
         Ran::Green(green) => Ran::Green(green || another(p.red, &output, &red)),
         stopped => stopped,

@@ -107,8 +107,8 @@ pub fn waits(steps: &mut [Step]) {
 type Before = (f64, bool, Value, Option<String>);
 
 // Marks each step that had been done before in the same report: `known` where both ran on the same content, not so where the logs do not name
-// what one of them ran on, and never so of two batches (`apart`), which are taken from different work; with when the earlier one ended and whether it had failed. A step
-// that ran before on another content is marked `edited`: a content is named for the whole tree, so the edit may not have touched what the step
+// what one of them ran on, which is never asked of two batches (`apart`), taken from different work; with when the earlier one ended and whether it had failed. A step
+// that ran before, in the same batch where `apart`, on another content is marked `edited`: a content is named for the whole tree, so the edit may not have touched what the step
 // reads, and the logs cannot say. Tells how many of each and their time, by name the
 // costliest first.
 pub fn mark_again(steps: &mut [Step], apart: bool) -> Value {
@@ -129,7 +129,8 @@ pub fn mark_again(steps: &mut [Step], apart: bool) -> Value {
         let known = |b: &&Before| !content.is_null() && b.2 == content;
         let same = ended.clone().rfind(known);
         let open = |b: &&Before| content.is_null() || b.2.is_null();
-        let maybe = ended.clone().rfind(|b| open(b) && (!apart || b.3 == s.of));
+        let mut own = ended.clone().filter(|b| !apart || b.3 == s.of);
+        let maybe = own.clone().rfind(open);
         if let Some((end, failed, ..)) = same.or(maybe) {
             s.row["same"] = json!({"known": same.is_some(), "ended": end, "failed": failed});
             if !s.over() && same.is_none() {
@@ -141,7 +142,7 @@ pub fn mark_again(steps: &mut [Step], apart: bool) -> Value {
                     red = (red.0 + 1, red.1 + s.secs());
                 }
             }
-        } else if !s.over() && !apart && ended.count() > 0 {
+        } else if !s.over() && own.next().is_some() {
             s.row["edited"] = json!(true);
             edited = (edited.0 + 1, edited.1 + s.secs());
         }

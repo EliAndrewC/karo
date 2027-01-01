@@ -145,6 +145,7 @@ fn take(
         .filter_map(Value::as_str)
         .map(super::short)
         .collect();
+    // it names no content: the runner that knew it is dead, and its tree may have moved since
     l.append(
         "run",
         &json!({"batch": b.id, "n": n, "set": set, "code": code, "minutes": 0.0, "attempt": at, "red": units, "adopted": by}),

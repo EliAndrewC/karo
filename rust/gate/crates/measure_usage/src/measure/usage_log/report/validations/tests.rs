@@ -126,7 +126,7 @@ fn a_leg_tells_what_it_did_again_on_the_same_content() {
 // Would catch a step told as run before since another batch had run it, and the cases of two hook suites told as one's done twice.
 #[test]
 fn only_a_step_of_the_same_batch_may_have_run_before() {
-    // the logs name no content of a batch: whether its lint after the repair is the same work is not known, lane-1's is another's
+    // these lines name no content: whether its lint after the repair is the same work is not known, lane-1's is another's
     assert_eq!(SAMPLES[0]["redone"]["unknown"], 1);
     let line = |a: u32, b: u32| {
         format!("{{\"ev\":\"Phase\",\"step\":\"guard-cases\",\"src\":\"rust\",\"name\":\"karo_guard\",\"make\":\"land\",\"clone\":\"/k/land\",\"t0\":\"2026-12-31T01:0{a}:00Z\",\"t1\":\"2026-12-31T01:0{b}:00Z\"}}")
@@ -157,6 +157,33 @@ fn a_step_run_before_on_another_content_is_told_apart() {
     let refused = |_: &mut [Step], _: (f64, f64)| Err("no logs".to_owned());
     let run = read::practice_of(LEGS, &mut |see| see(LEG_STEPS)).unwrap();
     assert_eq!(practice(run, "x", &refused), Err("no logs".to_owned()));
+}
+
+// The made-up batches' report where lane-2's red run names `red` and its green one `green`: its steps done again on the same content, those
+// of which that is not known, and those after an edit.
+fn redone(red: &str, green: &str) -> [Value; 3] {
+    let lane = LANE.replace(
+        "\"n\":1,\"code\":2,\"minutes\":9,",
+        &format!("\"n\":1,\"code\":2,\"minutes\":9,{red}"),
+    );
+    let lane = lane.replace("\"n\":2,", &format!("\"n\":2,{green}"));
+    let all = read::batches(&lane);
+    let mut steps = read::steps_of(LANE_STEPS, &all);
+    let again = stages::mark_again(&mut steps, true);
+    ["count", "unknown", "edited"].map(|k| again[k].clone())
+}
+
+// Would catch a batch's step told as not known though the log names what both of its runs ran on, one after an edit left out of every
+// figure, and an older red line's content not read.
+// Asserts REPORT_TO_GM_READS_ALONE.nothing_reads_wrong.
+#[test]
+fn a_batch_tells_what_it_did_again_on_the_same_content() {
+    let (a, b) = ("\"ran_on\":\"A\",", "\"ran_on\":\"B\",");
+    let old = "\"content\":\"A\",";
+    assert_eq!(redone(a, a), [json!(1), json!(0), json!(0)]);
+    assert_eq!(redone(old, a), [json!(1), json!(0), json!(0)]);
+    assert_eq!(redone(a, b), [json!(0), json!(0), json!(1)]);
+    assert_eq!(redone(old, ""), [json!(0), json!(1), json!(0)]);
 }
 
 // Would catch a batch that ended with nothing on `main` left out of every figure, or counted among those that reached it.
