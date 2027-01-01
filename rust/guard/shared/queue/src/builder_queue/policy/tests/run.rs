@@ -201,6 +201,20 @@ fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_hol
     assert!(run_mod::open(&clone, "9002 T01"));
 }
 
+// Would catch: a showstopper asked for a place on the priority's list, which it ranks ahead of, or a plain task that is not.
+// Asserts BUILDER_SCHEDULING_POLICY.priority_asked.
+#[test]
+fn a_showstopper_s_line_puts_it_ahead_of_the_list() {
+    let (_dir, clone) = world("run-ahead", "");
+    karo_os::testkit::tasks::put(
+        &clone.join("specs/open/features/9003-ahead"),
+        "- [ ] T01 [blocking] one\n- [ ] T02 [detection] two\n- [ ] T03 three, [blocking] in its prose\n",
+    );
+    let ahead = |id: &str| run_mod::ahead_of_list(&clone, &format!("9003 {id}"));
+    let all = ["T01", "T02", "T03", "T04"];
+    assert_eq!(all.map(ahead), [true, true, false, false]);
+}
+
 // A listed name with no box read yet - a follow-up joined from its builder's tree, a task a builder holds - is left, so the run
 // never reads done while it waits; a ticked one is not.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.

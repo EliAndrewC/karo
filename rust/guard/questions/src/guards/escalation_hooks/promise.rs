@@ -508,10 +508,11 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
             session,
         );
     }
-    let rules: [(&'static str, Rule); 3] = [
+    let rules: [(&'static str, Rule); 4] = [
         ("owed", owed_rule),
         ("underway", underway::rule),
         ("unfiled", unfiled::rule),
+        ("first", first::rule),
     ];
     rules
         .iter()
@@ -524,6 +525,7 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
 }
 
 mod carried;
+mod first;
 mod underway;
 mod unfiled;
 

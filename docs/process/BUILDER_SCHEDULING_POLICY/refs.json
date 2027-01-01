@@ -126,6 +126,10 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/first.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
       "file": "rust/guard/shared/lane/src/class_tags.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order"
     },
@@ -236,6 +240,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.label_weighted"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
@@ -474,6 +482,8 @@
     "rust/gate/crates/task_brief/src/pool_hold/run/order/tests.rs",
     "rust/gate/crates/task_brief/src/pool_hold/tests.rs",
     "rust/gate/crates/task_tick/src/task_start.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/promise/first.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/promise/first/tests.rs",
     "rust/guard/shared/lane/src/class_tags.rs",
     "rust/guard/shared/lane/src/class_tags/labels.rs",
     "rust/guard/shared/lane/src/class_tags/labels/tests.rs",
@@ -513,6 +523,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/number.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
     "rust/guard/shared/queue/src/builder_queue/readings.rs",
     "rust/guard/shared/queue/src/builder_queue/readings/tests.rs",
@@ -554,6 +565,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S2287"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S2451"
     },
     {
@@ -571,6 +586,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S2852"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S3110"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -606,7 +625,15 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S3688"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "499 T41"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "511 T22"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -1463,6 +1490,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "S3189"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S3688"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -5317,6 +5348,46 @@
       "name": "S3201"
     },
     {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2027-01-01/s3688-named-first/named_first.py",
+      "name": "S3688"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2027-01-01/s3688-named-first/results.md",
+      "name": "S2117"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2027-01-01/s3688-named-first/results.md",
+      "name": "S2198"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2027-01-01/s3688-named-first/results.md",
+      "name": "S2225"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2027-01-01/s3688-named-first/results.md",
+      "name": "S2451"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2027-01-01/s3688-named-first/results.md",
+      "name": "S3179"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2027-01-01/s3688-named-first/results.md",
+      "name": "S3396"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2027-01-01/s3688-named-first/results.md",
+      "name": "S3688"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2027-01-01/s3688-named-first/results.md",
+      "name": "502 T44"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2027-01-01/s3688-named-first/results.md",
+      "name": "502 T64"
+    },
+    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/looks.jsonl",
       "name": "specs/closed"
     },
@@ -5919,6 +5990,14 @@
       "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/first.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/first/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
       "file": "rust/guard/shared/lane/src/class_tags.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
@@ -6044,6 +6123,10 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {
@@ -6129,6 +6212,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",

@@ -349,6 +349,17 @@ pub(in crate::builder_queue) fn line_of(clone: &Path, name: &str) -> Option<Stri
     said_of(clone, name)?.lines().next().map(str::to_owned)
 }
 
+// Whether the task `name` under `clone` ranks ahead of the priority's list by its own line, and so needs no place on it.
+// PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked
+#[must_use]
+pub fn ahead_of_list(clone: &Path, name: &str) -> bool {
+    let line = line_of(clone, name).unwrap_or_default();
+    let id = name.split_once(' ').map_or(name, |(_, id)| id);
+    // the tags open what stands after the id
+    let title = line.split_once(&format!("{id} ")).map_or("", |(_, t)| t);
+    super::ranks_blocking(title) || super::detection(title)
+}
+
 // The box lines of the feature directory `d` by their tasks' ids, a task's line in `tasks.md` before one in its archive. Kept a ranking: each
 // standalone task a wait names asked for all of them again, every task's file read each time. And a feature's in the lane's runner while its
 // pages on `staging` stand: each hold that waits for a feature's task asks for them after every move of `staging` (S3538).

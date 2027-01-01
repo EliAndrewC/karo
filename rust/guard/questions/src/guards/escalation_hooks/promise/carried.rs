@@ -65,11 +65,15 @@ pub(super) fn makes(proc: &Path, tree: &Path, targets: &[&str]) -> bool {
 
 // Whether the shell `command` runs a script whose text makes one of `targets`: a filing kept in a script names no target itself.
 pub(super) fn scripted(command: &str, targets: &[&str]) -> bool {
+    scripts(command).any(|text| runs(&text, targets))
+}
+
+// The texts of the scripts the shell `command` runs.
+pub(super) fn scripts(command: &str) -> impl Iterator<Item = String> + '_ {
     command
         .split(|c: char| c.is_whitespace() || ";&|()'\"".contains(c))
         .filter(|w| w.starts_with('/') && w.ends_with(".sh"))
         .filter_map(|w| std::fs::read_to_string(w).ok())
-        .any(|text| runs(&text, targets))
 }
 
 // Whether a line of the script `text` makes one of `targets`.

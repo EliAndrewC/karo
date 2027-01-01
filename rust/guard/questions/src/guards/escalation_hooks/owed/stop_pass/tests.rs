@@ -19,7 +19,7 @@ fn a_pass_is_one_hold_s() {
     no(
         "promise",
         "done this turn",
-        "RULE= is one of owed, unfiled, underway, pool-idle",
+        "RULE= is one of owed, unfiled, underway, first, pool-idle",
     );
     no("owed", "done", "two words or more");
     no(

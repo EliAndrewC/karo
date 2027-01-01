@@ -96,3 +96,18 @@
   the brief. A phase that does not read holds the piece.
 - **Rejected**: a new condition of `make pool-hold ON=`: `CLEAR=1` lifts it, and so does a tree taken for the task.
 - **Reopens**: a piece kept waiting after its rollout began, or let go before it.
+
+## A task said to go first must stand on the priority list (2027-01-01, S3688, `priority_asked`)
+
+- **Weighed**: a further attempt after 511 T22, S2287 and S3110, not enough because a case was left: the first speeds listed names alone, the others ask at a filing, and work already filed reached the list only where the session
+  remembered it. **The cause**: nothing compared what the session says, or the GM asks, with the list.
+- **Taken**: a Stop of the coordinating session is held where its final message says that a task goes first, or the GM asked for one by its id in the turn, and no list holds it
+  (`promise/first.rs`). Answers RN-239 with `priority_asked`.
+- **Taken**: a claim that names its task by words alone is held too, unless the list gained a name in the turn: no program can say which task is meant, and the session can. It is 7 of
+  the 17 past cases, and the 3 sound messages of 37 that the rule would have stopped are all of this kind.
+- **Taken**: the hold names the command and the session runs it: a program cannot tell a task the GM put off from one he asked for. One on hold is said with its hold's reason.
+- **Rejected**: a finding of the watchdog's: it wakes the session over words that the session still has before it at its Stop.
+- **Rejected**: the GM's words that name no task: of 17 such sentences in six days 4 meant a task to go first then, and each was listed at once.
+- **Rejected**: every sentence that says `goes first` with no id: 31 messages in six days, nearly all general. A word that puts off or denies counts in its own clause alone.
+- **Measurements**: `measurements/2027-01-01/s3688-named-first/results.md`.
+- **Reopens**: a task of the GM's called first and found off the list, or over 3 passes a week by `make stop-pass RULE=first`.

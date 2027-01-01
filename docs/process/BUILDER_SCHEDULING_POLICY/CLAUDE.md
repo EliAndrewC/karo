@@ -48,7 +48,8 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
 - `priority_asked`: `make task-add` refuses a filing that does not say whether the GM's words call it a priority: `PRIORITY=first` heads
   the list, `last: <reason>` puts it on by its number whatever it quotes, `no` gives no place and is refused where title, description or details quote him saying so, or hold any words or
   named message of his of the last 7 days (a GUESS). `make queue` names such a task behind other work. No escape: answer `first`, or
-  `last: <reason>` where he put it off or its kind is on hold.
+  `last: <reason>` where he put it off or its kind is on hold. Of a task already filed: a Stop is held where the final message says that it goes first, or the GM asked for it by its
+  id in the turn, and no list holds it; `make prioritize` answers, or `make stop-pass RULE=first WHY=`. A claim that names no task is held too, unless the list gained a name in the turn.
 - `ruled_priority_given_unasked`: work that meets what was already ruled high priority (a class of the record, `[blocking]`) is
   given its tag when that is found, without the GM naming it: at filing, or on a standing task by `make task-tag`, which writes
   `[blocking]` and `[bugfix]` alone. Nothing refuses an untagged one, so there is no escape.

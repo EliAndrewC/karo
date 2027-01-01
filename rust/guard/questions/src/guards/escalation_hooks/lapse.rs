@@ -167,7 +167,7 @@ pub(super) fn human(rec: &Value) -> Option<String> {
 // What the GM wrote in the turn that `said` ends, oldest first, each message with its time, and the message he was answering; None where he
 // wrote nothing in it. The turn is read back from the
 // transcript's end to the final message before `said`, so a message written again after a refused Stop is not read a second time.
-fn asked_by_gm(transcript: &str, said: &str) -> Option<(Vec<(String, String)>, String)> {
+pub(super) fn asked_by_gm(transcript: &str, said: &str) -> Option<(Vec<(String, String)>, String)> {
     let (mut words, mut before) = (Vec::new(), String::new());
     let _ = backward(transcript, &mut |rec| {
         let own = human(rec).filter(|w| !w.trim().is_empty());

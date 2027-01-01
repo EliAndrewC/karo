@@ -64,7 +64,7 @@ owed-done:      ## [project] close an owed item once it is done (461 T143); news
 gm-said:        ## [project] all that the GM wrote in the last 24 hours, each message under its time: a helper holds a question for them against it before writing it (S3339)
 	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" --escalation gm-said "$$root"
 # PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
-stop-pass:      ## [project] pass the Stop hold standing now, over the lines it named and no others, its reason recorded for the process reviewer and written in no message   RULE=owed|unfiled|underway|pool-idle WHY="<reason>"
+stop-pass:      ## [project] pass the Stop hold standing now, over the lines it named and no others, its reason recorded for the process reviewer and written in no message   RULE=owed|unfiled|underway|first|pool-idle WHY="<reason>"
 	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" --escalation stop-pass "$$root" "$(RULE)" "$$WHY"
 
 # PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question

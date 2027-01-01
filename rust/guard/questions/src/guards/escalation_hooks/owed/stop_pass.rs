@@ -1,4 +1,4 @@
-// A HOLD ANSWERED BY A COMMAND: `make stop-pass RULE=owed|unfiled|underway|pool-idle WHY="<reason>"` passes the hold standing now, and no other. The reason
+// A HOLD ANSWERED BY A COMMAND: `make stop-pass RULE=owed|unfiled|underway|first|pool-idle WHY="<reason>"` passes the hold standing now, and no other. The reason
 // is the log's and the process reviewer's, never the GM's, so it stands in no message to them; and it is given to one hold, whose
 // lines it is kept with, so it cannot be written ahead of every Stop as the lines `OWED_OK:` and `UNFILED_OK:` were.
 //
@@ -21,7 +21,7 @@ use crate::guards::escalation_hooks::{get, read_state};
 const LONGEST: usize = 100;
 
 // The rules a pass answers.
-pub(crate) const RULES: [&str; 4] = ["owed", "unfiled", "underway", stop_pass::LANE];
+pub(crate) const RULES: [&str; 5] = ["owed", "unfiled", "underway", "first", stop_pass::LANE];
 
 // The reason the hold of `rule` over the lines hashed `key` was passed with, none where it was not.
 pub(crate) fn given(clone: &Path, rule: &str, key: &str) -> Option<String> {
