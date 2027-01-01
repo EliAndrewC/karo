@@ -151,3 +151,15 @@
 - **Rejected**: a question of the daily review: it reads what a day's steps took, and these change by the month.
 - **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md`.
 - **Reopens**: a limit, a fixed number or a structural choice found by hand to be out of date after a look had passed it.
+
+## Three reports of times say near their top at what speed, temperature and power cap the processor ran (2027-01-01, S3608, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S3520, not enough because a case was left: the tools that judge a time had the speed and the cap, and the
+  reports that are read had GHz by the task in `make ttt` or nothing. **The cause**: a time depends on how fast the processor may run, and a report gave it without that.
+- **Taken**: one reading, `machine_load/processor.rs`, for `make ttt`, `make promotion-report` and the daily review's page: speed, temperature, cap, the hours at
+  20 W or less, and rows of like hours where the cap moved 1.1 times or the speed 1.21, the square of it.
+- **Taken**: every sampled hour counts, idle ones too: the line says what the machine was, and judges nothing. The rows show an hour that differs.
+- **Rejected**: only the hours in which steps ran, as S3210 has it for what judges by the load: the GM asked what the machine was over the report's hours.
+- **Rejected**: the temperature alone: it stood at 81 to 82 C under both caps of S3486.
+- **Rejected**: a row for every hour: on a day that moved little it is 24 lines that say one thing.
+- **Reopens**: a report whose slow hours a reader had to lay beside `make sampler-report` by hand.

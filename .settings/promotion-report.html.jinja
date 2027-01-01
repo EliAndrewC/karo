@@ -4,6 +4,8 @@
    Jinja: {{ "{{ value }}" }}, {{ "{% if %}, {% for %}, {% set %}, {% macro %}" }}. Filters of ours: `clock` (2 min 5 s), `band` (1 to 6, a time's color), `utc` (01:02:03),
    `date` (2026-12-31T01:02:03Z). Every time is in seconds. What there is:
      from, to, count, sum, bare_limit, long_times, long_secs
+     processor, over the whole stretch: speed, temperature, cap, each with its unit; low, the hours at a cap of low_w W or less, of the hours with a sample;
+       each, rows of like hours where it moved (from, to and the three); none where no sample is kept, and not there at all from an older build
      kinds: problem, count, told (rank, id: the promotions that are the table's columns), rows (kind, name, count, sum; told, the seconds of each of
        those promotions, none where it had no such part; p10, p50, p90, max, the row ranked by itself)
      idle: secs, count      open: id, from      together: runs, secs, longest, saved
@@ -39,6 +41,18 @@ the work was taken to the moment <code>develop</code> held it. All times of day 
 <p>{{ count }} promotions reached <code>develop</code>, {{ sum|clock }} added up. For {{ t(idle.secs) }}, in {{ idle.count }} stretches, a change was ready and no promotion was running; a change
 counts as ready from the time it was committed.
 {% if open %}<br>Begun and not on <code>develop</code> by the end of this report, so in no figure: {% for o in open %}<code>{{ o.id }}</code>{{ "." if loop.last else ", " }}{% endfor %}{% endif %}</p>
+{% if processor %}
+<p>The processor, at the mean of {{ processor.hours }} h: {{ processor.speed }}, {{ processor.temperature }}, power cap {{ processor.cap }}{% if processor.low %}; {{ processor.low }} h at a cap of {{ processor.low_w }} W or less{% endif %}.</p>
+{% if processor.each %}
+<ul>
+{% for h in processor.each %}
+<li>{{ h.from }} to {{ h.to }}: {{ h.speed }}, {{ h.temperature }}, power cap {{ h.cap }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% elif processor is defined %}
+<p>The processor: no sample of its speed, temperature and power cap was kept.</p>
+{% endif %}
 {% for k in kinds %}
 <h2>{{ k.count }} promotions {{ "with a problem: a check was red, or a repair was made" if k.problem else "without a problem" }}</h2>
 {% if k.count %}

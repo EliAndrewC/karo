@@ -12,6 +12,9 @@
      lost                      the tasks of which the usage log lacks work, each with the time
      columns, cells            the names of the table's columns; its cells by the row, no row where nothing happened
      machine                   how busy the machine was: cores, and each figure by its name, over all the time and by the builder; none where no sample is kept
+     processor                 over the whole stretch: speed, temperature, cap, each with its unit; low, the hours at a cap of low_w W or less, of the hours with
+                               a sample; each, rows of like hours where it moved (from, to and the three); none where no sample is kept, and
+                               not there at all from an older build, when nothing is said of it
      told                      the tasks told: rank, name, took, size (crates, code, tests, other), titles, measures, totals, lost (clocks, more), builders
      told[].totals             turns, own and others of them, tokens, points, built (compiles, failed, crates, unfinished, fetched, tests,
                               and of our own tool: tools, how often it was rebuilt, tools_s, tool_crates), machine
@@ -28,6 +31,9 @@
 {# The first three of `all` by name, each in 60 letters, the others by their number #}
 {% macro named(all) %}{% for one in all[:3] %}{{ one[:60] }}{{ "..." if one | length > 60 }}{{ "; " if not loop.last }}{% endfor %}{% if all | length > 3 %} and {{ all | length - 3 }} more{% endif %}{% endmacro %}
 {% macro title() %}# The time, turns and tokens of the {{ count(done, "task") }} finished {{ from }} to {{ to }}{% endmacro %}
+{# WHAT THE PROCESSOR WAS LET DO over the whole stretch, and the hours told apart where its speed or its cap moved #}
+{% macro three(p) %}{{ p.speed }}, {{ p.temperature }}, power cap {{ p.cap }}{% endmacro %}
+{% macro processor_line(p) %}{% if p %}The processor, at the mean of {{ p.hours }} h: {{ three(p) }}{% if p.low %}; {{ p.low }} h at a cap of {{ p.low_w }} W or less{% endif %}.{% else %}The processor: no sample of its speed, temperature and power cap was kept.{% endif %}{% endmacro %}
 {% macro no_step() %}Time that no step logged, known only by what came before and after it: {{ unnamed.share }}% of these tasks' time, {{ unnamed.clock }}, of which {{ unnamed.unknown }} is unaccounted for.{% endmacro %}
 {# HOW BUSY THE MACHINE WAS, and what a task took, a figure a bullet with the sign `mark`; of several builders each one's own stands in brackets #}
 {% macro own(of) %}{% if of.builders | length > 1 %} ({% for one in of.builders %}builder {{ loop.index }}: {{ one }}{{ ", " if not loop.last }}{% endfor %}){% endif %}{% endmacro %}
@@ -267,6 +273,9 @@ NOT ALL OF IT IS IN THE USAGE LOG: its builders' own clocks, told below, come to
 {# THE REPORT. `part` is what is asked: one of the lists on the screen, else the whole #}
 {% if part == "top" %}
 {{ title() }}
+
+{% if processor is defined %}{{ processor_line(processor) }}{% endif %}{% if processor and processor.each %} {% for h in processor.each %}{{ h.from }} to {{ h.to }}: {{ three(h) }}{{ "." if loop.last else "; " }}{% endfor %}{% endif %}
+
 {% set lacks %}{% if lacking %}Not in the usage log yet, so in no figure (`make usage-fill`): {{ named(lacking) }}.{% endif %}{% endset %}
 
 {% if all %}
@@ -318,6 +327,14 @@ What stood out: {% if times %}the slowest task took {{ times }} times the median
 {{ no_step() }}
 {% else %}
 {{ title() }}
+
+{% if processor is defined %}{{ processor_line(processor) }}{% endif %}
+
+{% if processor %}
+{% for h in processor.each %}
+* {{ h.from }} to {{ h.to }}: {{ three(h) }}
+{% endfor %}
+{% endif %}
 
 A line that opens with `the model` is Claude thinking and writing, with nothing else running but what a line says ran beside it.
 

@@ -439,3 +439,34 @@ fn a_report_ends_with_its_judges_figures() {
         .unwrap();
     assert_eq!(text, "the report\nits figures");
 }
+
+// Would catch a review of an evening under a low power cap that calls its steps slow and says nothing of the processor.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+#[test]
+fn the_page_says_near_its_top_how_fast_the_processor_was_let_run() {
+    let w = World::new("review-unsampled");
+    w.begin(NOW);
+    let none = "\nThe processor: no sample of its speed, temperature and power cap was kept.\n";
+    assert!(w.page().contains(none), "{}", w.page());
+    // a run that an older build opened says nothing of it
+    let set = super::Settings::read(w.dir.path()).unwrap();
+    let old = super::page::text(&set, &[json!({"run": NOW, "since": NOW})]);
+    assert!(!old.contains("The processor"), "{old}");
+    let hour = |n: u32| 10 + n / 60;
+    let line = |n: u32| {
+        let (ghz, cap) = [(1.4, 25.0), (0.6, 17.5)][usize::from(n >= 60)];
+        let at = format!("2026-12-31T{}:{:02}:00Z", hour(n), n % 60);
+        format!(
+            "{{\"utc\":\"{at}\",\"cpu_ghz\":{ghz},\"cpu_temp_c\":81.0,\"cpu_limit_w\":{cap}}}\n"
+        )
+    };
+    let lines: String = (0..120).map(line).collect();
+    let w = World::new("review-processor");
+    w.write("git/karo-events/samples/mem-samples.jsonl", &lines);
+    w.begin(NOW);
+    let page = w.page();
+    let (top, _) = page.split_once("\n## ").unwrap();
+    for one in ["at the mean of 2.0 h: 1.00 GHz, 81 C, power cap 21.2 W; 1.0 h at a cap of 20 W or less.\n- ", ": 1.40 GHz, 81 C, power cap 25.0 W\n", ": 0.60 GHz, 81 C, power cap 17.5 W\n"] {
+        assert!(top.contains(one), "{one}\n{page}");
+    }
+}

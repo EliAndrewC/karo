@@ -351,8 +351,10 @@ pub fn sample(part: &str) -> Value {
         "kept": {"took": "2 min", "each": [{"took": "2 min", "task": "S2", "on": "after", "what": "S9"}], "more": {"n": 2, "took": "1 min"}},
         "days": true, "rows": [{"at": "a", "whole": "9 min", "work": "5 min", "empty": "4 min", "why": "overlaps"},
             {"at": "b", "whole": "0 min", "work": "0 min", "empty": "0 min", "why": null}], "unknown": "0"});
+    let three = json!({"from": "a", "to": "b", "speed": "1.38 GHz", "temperature": "81 C", "cap": "25.0 W"});
+    let processor = json!({"speed": "1.38 GHz", "temperature": "81 C", "cap": "25.0 W", "low_w": "20", "low": "1.0", "hours": "2.0", "each": [three, three]});
     json!({"part": part, "heads": heads(), "done": 2, "from": "a", "to": "b", "lacking": ["S3"], "account": account, "ranked": true, "found": 1, "all": 2,
-        "lost": ["S1 (1 s)"], "columns": [], "cells": {"time": ["1 s", "2 s"]}, "machine": machine, "told": [task], "task": task,
+        "lost": ["S1 (1 s)"], "columns": [], "cells": {"time": ["1 s", "2 s"]}, "machine": machine, "processor": processor, "told": [task], "task": task,
         "tasks": [{"name": "S1", "what": "x", "took": "1 s"}],
         "gap": {"n": 2, "after": "3s", "full": true}, "times": "2.1", "longest": {"took": "1 s", "task": "S1", "step": "x"},
         "turns": {"all": 3, "free": [{"n": 2, "what": "x"}, {"n": 1, "what": "y"}]}, "steps": {"all": 2, "free": [{"took": "1s", "step": "x"}]},

@@ -37,7 +37,7 @@ use crate::Reply;
 use brief::Briefs;
 use calls::Kind;
 use karo_gate_core::record::args::{parse_with, Spec};
-use karo_lane_facts::machine_load::ran::merged;
+use karo_lane_facts::machine_load::{processor, ran::merged};
 use karo_lane_facts::transcripts::life;
 use karo_os::iso;
 use names::Waits;
@@ -612,7 +612,7 @@ fn run(
     });
     // what the report says of the whole time, on the screen and on the page
     let data = json!({"done": got.done, "from": iso_of(lo), "to": iso_of(hi), "lacking": lacking, "all": known.len(), "found": 0, "ranked": false,
-        "lost": [], "account": account.as_ref().map(|a| a.told(None))});
+        "lost": [], "account": account.as_ref().map(|a| a.told(None)), "processor": processor::told(&common, (lo, hi))});
     let Some((again, of_size)) = of_builds else {
         return Ok(no_tasks(root, &common, files, data, (lo, hi)));
     };

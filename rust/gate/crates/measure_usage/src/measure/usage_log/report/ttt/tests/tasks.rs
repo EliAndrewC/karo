@@ -365,3 +365,32 @@ fn a_compile_and_a_test_run_are_each_counted_once_where_they_began() {
     told.sort_by(|a, b| a.0.total_cmp(&b.0));
     assert_eq!(told, [(1.0, 1, 0), (2.0, 0, 1), (5.0, 0, 1), (6.0, 0, 1)]);
 }
+
+// Catches an evening's times told with nothing that says the processor was held to half its speed (2026-12-31, 8:00 to 11:20 PM), on the page, on the
+// screen or where no task was done.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+#[test]
+fn the_processor_s_speed_temperature_and_cap_stand_near_the_top() {
+    let w = known();
+    let at = (NOW / HOUR_S - 3) * HOUR_S;
+    let line = |n: u64| {
+        let (ghz, temp, cap) = [(1.4, 81.0, 25.0), (0.6, 82.0, 17.5)][usize::from(n >= 60)];
+        json!({"utc": utc(at + 60 * n), "load1": 9.0, "cpu_ghz": ghz, "cpu_temp_c": temp, "cpu_limit_w": cap}).to_string() + "\n"
+    };
+    let file = w.common().join(samples::DIR).join(samples::FILE);
+    put(&file, &(0..120).map(line).collect::<String>());
+    let whole = "The processor, at the mean of 2.0 h: 1.00 GHz, 82 C, power cap 21.2 W; 1.0 h at a cap of 20 W or less.";
+    let [one, two, three] = [0, 1, 2].map(|n| utc(at + n * HOUR_S));
+    let fast = format!("{one} to {two}: 1.40 GHz, 81 C, power cap 25.0 W");
+    let slow = format!("{two} to {three}: 0.60 GHz, 82 C, power cap 17.5 W");
+    let made = w.made(&no_sizes);
+    let (page, screen) = (made.full.unwrap(), made.short);
+    let listed = format!("Z\n\n{whole}\n\n* {fast}\n* {slow}\n\nA line");
+    assert!(page.contains(&listed), "{page}");
+    let inline = format!("Z\n\n{whole} {fast}; {slow}.\n\n");
+    assert!(screen.contains(&inline), "{screen}");
+    put(&file, "");
+    let none = "The processor: no sample of its speed, temperature and power cap was kept.";
+    let idle = World::new(&["T3"], &[]).made(&no_sizes).short;
+    assert!(w.full(&no_sizes).contains(none) && idle.contains(none));
+}

@@ -12,6 +12,7 @@
 // under the same load ran at 0.65 GHz under 17.5 W and at 1.38 under 25 W (measurements/2027-01-01/s3486-power-caps/ there).
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
 
+pub mod processor;
 pub mod ran;
 
 use std::collections::BTreeMap;
@@ -215,6 +216,35 @@ fn tenths(watts: f64) -> i64 {
     (watts * 10.0).round() as i64
 }
 
+// Hands `take` each line of the sampler's files written to since `from`, with its time. Its time alone is parsed: a week holds 60,000 lines of 2 kB.
+fn each_line(common: &Path, from: f64, take: &mut dyn FnMut(f64, &str)) {
+    let files = std::fs::read_dir(common.join(DIR)).into_iter().flatten();
+    for e in files.flatten() {
+        let written = e.metadata().ok().and_then(|m| m.modified().ok());
+        let written = written.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+        let mine = e.file_name().to_string_lossy().starts_with("mem-samples");
+        if !mine || written.is_none_or(|w| w.as_secs_f64() < from) {
+            continue;
+        }
+        let Ok(file) = std::fs::File::open(e.path()) else {
+            continue;
+        };
+        for line in BufReader::new(file).lines().map_while(Result::ok) {
+            let at = line.strip_prefix("{\"utc\":\"").and_then(|l| l.get(..20));
+            if let Some(at) = at.and_then(iso::parse) {
+                take(at, &line);
+            }
+        }
+    }
+}
+
+// The waits of this clone's own processes that a sample's line holds.
+fn own(line: &str) -> Option<Value> {
+    let (_, rest) = line.split_once("\"own\":")?;
+    let first = serde_json::Deserializer::from_str(rest).into_iter().next();
+    first?.ok()
+}
+
 // The load over `spans` together, each its two ends in UTC seconds, read only in the hours of them in which steps ran ([`ran`]), or in all of
 // them where no event log tells of a step; none where no sample falls in those.
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
@@ -224,35 +254,17 @@ pub fn over(common: &Path, spans: &[(f64, f64)]) -> Option<Load> {
     let mut load = Load::default();
     let mut caps = BTreeMap::new();
     let ran = ran::since(common, first);
-    for e in std::fs::read_dir(common.join(DIR)).ok()?.flatten() {
-        let written = e.metadata().ok().and_then(|m| m.modified().ok());
-        let written = written.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
-        let mine = e.file_name().to_string_lossy().starts_with("mem-samples");
-        if !mine || written.is_none_or(|w| w.as_secs_f64() < first) {
-            continue;
+    each_line(common, first, &mut |at, line| {
+        let asked = spans.iter().any(|(from, to)| *from <= at && at < *to);
+        if !asked || ran.as_ref().is_some_and(|r| !ran::within(r, at)) {
+            return;
         }
-        let Ok(file) = std::fs::File::open(e.path()) else {
-            continue;
-        };
-        for line in BufReader::new(file).lines().map_while(Result::ok) {
-            // the time and the one reading alone are parsed: a week holds 60,000 lines of 2 kB
-            let at = line.strip_prefix("{\"utc\":\"").and_then(|l| l.get(..20));
-            let Some(at) = at.and_then(iso::parse) else {
-                continue;
-            };
-            let asked = spans.iter().any(|(from, to)| *from <= at && at < *to);
-            if !asked || ran.as_ref().is_some_and(|r| !ran::within(r, at)) {
-                continue;
-            }
-            let own = line.split_once("\"own\":").map(|(_, rest)| rest);
-            let own = own.and_then(|o| serde_json::Deserializer::from_str(o).into_iter().next());
-            if let Some(Ok(own)) = own {
-                load.add(&own);
-                load.add_speed(&line);
-                load.add_cap(&line, &mut caps);
-            }
+        if let Some(own) = own(line) {
+            load.add(&own);
+            load.add_speed(line);
+            load.add_cap(line, &mut caps);
         }
-    }
+    });
     load.keep_most(&caps);
     (load.samples > 0).then_some(load)
 }
@@ -270,33 +282,15 @@ pub fn minute(at: f64) -> i64 {
 #[must_use]
 pub fn minutes(common: &Path, (from, to): (f64, f64)) -> BTreeMap<i64, Load> {
     let mut all: BTreeMap<i64, Load> = BTreeMap::new();
-    for e in std::fs::read_dir(common.join(DIR))
-        .into_iter()
-        .flatten()
-        .flatten()
-    {
-        let written = e.metadata().ok().and_then(|m| m.modified().ok());
-        let written = written.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
-        let old = written.is_none_or(|w| w.as_secs_f64() < from);
-        if old || !e.file_name().to_string_lossy().starts_with("mem-samples") {
-            continue;
+    each_line(common, from, &mut |at, line| {
+        let own = (from <= at && at < to).then(|| own(line)).flatten();
+        if let Some(own) = own {
+            let load = all.entry(minute(at)).or_default();
+            load.add(&own);
+            load.add_speed(line);
+            load.add_cap(line, &mut BTreeMap::new());
         }
-        let Ok(file) = std::fs::File::open(e.path()) else {
-            continue;
-        };
-        for line in BufReader::new(file).lines().map_while(Result::ok) {
-            let at = line.strip_prefix("{\"utc\":\"").and_then(|l| l.get(..20));
-            let at = at.and_then(iso::parse).filter(|at| from <= *at && *at < to);
-            let own = line.split_once("\"own\":").map(|(_, rest)| rest);
-            let own = own.and_then(|o| serde_json::Deserializer::from_str(o).into_iter().next());
-            if let (Some(at), Some(Ok(own))) = (at, own) {
-                let load = all.entry(minute(at)).or_default();
-                load.add(&own);
-                load.add_speed(&line);
-                load.add_cap(&line, &mut BTreeMap::new());
-            }
-        }
-    }
+    });
     all
 }
 

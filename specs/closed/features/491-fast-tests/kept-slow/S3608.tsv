@@ -1,0 +1,4 @@
+# S3608: this task's tests kept at 10 ms or more. Milliseconds: the checks' own, one pass each, 2027-01-01, at load 5 to 11
+test	crate	least ms before	median ms before	least ms after	median ms after	programs started before	after	why it is kept over 10 ms
+measure::usage_log::report::ttt::tests::tasks::the_processor_s_speed_temperature_and_cap_stand_near_the_top	rust/gate/crates/measure_usage	-	-	73	73	-	git	the line must stand on the page, on the screen and where no task is done, so the whole report is made three times over the two made-up repositories, whose commits are what it reads
+measure::usage_log::report::promotions::tests::the_processor_is_told_over_the_whole_stretch	rust/gate/crates/measure_usage	-	-	12	12	-	git	the command is asked whole, as what it catches is the samples of the stretch not handed to the templates; its git init is the time

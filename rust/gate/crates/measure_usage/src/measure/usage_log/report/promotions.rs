@@ -12,6 +12,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
+use karo_lane_facts::machine_load::processor;
 use serde_json::{json, Value};
 
 use super::super::super::shared::iso_of;
@@ -362,10 +363,18 @@ fn samples() -> Vec<Value> {
     let none = |_: &[String], _: f64| Vec::new();
     let first = |p: &Promotion| Some(p.from - 120.0);
     let span = (DAY, DAY + 86_400.0);
+    let row = json!({"from": "a", "to": "b", "speed": "1.38 GHz", "temperature": "81 C", "cap": "25.0 W"});
+    let mut moved = row.clone();
+    let more = json!({"low_w": "20", "low": "1.0", "hours": "2.0", "each": [row, row]});
+    join(&mut moved, more);
+    let with = |mut values: Value, processor: Value| {
+        values["processor"] = processor;
+        values
+    };
     vec![
-        report((SAMPLE.0, &steps), span, &first, &mend),
-        report((SAMPLE.0, &[]), span, &first, &none),
-        report(("", &[]), span, &first, &none),
+        with(report((SAMPLE.0, &steps), span, &first, &mend), moved),
+        with(report((SAMPLE.0, &[]), span, &first, &none), Value::Null),
+        with(report(("", &[]), span, &first, &none), Value::Null),
     ]
 }
 
@@ -409,7 +418,8 @@ fn run(
     let first = committed(root, &all);
     let first = |p: &Promotion| first.get(&p.id).copied();
     let mend = |ids: &[String], from: f64| repairs(root, &common, home, ids, (from, hi));
-    let values = report((&lines, &steps), (lo, hi), &first, &mend);
+    let mut values = report((&lines, &steps), (lo, hi), &first, &mend);
+    values["processor"] = processor::told(&common, (lo, hi));
     let of = page::name((&iso_of(lo), &iso_of(hi)));
     as_page::write(&FORM, root, &common, (&of, &values), None)
 }

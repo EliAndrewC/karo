@@ -16,6 +16,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::Reply;
+use karo_lane_facts::machine_load::processor;
 use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
@@ -211,7 +212,9 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
     }
     let (landed, untold) = landed::judged(place, set, &before, now);
     skipped.extend(untold);
-    json!({"run": now, "n": 0, "since": from, "reports": read, "items": items, "missing": missing, "total": total, "landed": landed, "skipped": skipped, "seconds": began.elapsed().as_secs()})
+    let at = |t: &str| karo_os::iso::parse(t).unwrap_or_default();
+    let processor = processor::told(&place.common, (at(from), at(now)));
+    json!({"run": now, "n": 0, "since": from, "processor": processor, "reports": read, "items": items, "missing": missing, "total": total, "landed": landed, "skipped": skipped, "seconds": began.elapsed().as_secs()})
 }
 
 // The items of the run `of` that a reader called wrong, and the landed tasks that lowered nothing: what the cause reader is asked of, the

@@ -585,6 +585,41 @@ fn the_command_writes_a_page_and_gives_its_text_by_name() {
         .contains("is not before its end"));
 }
 
+// Would catch a promotion timed under a low power cap with nothing that says so, and the samples of another stretch told.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+#[test]
+fn the_processor_is_told_over_the_whole_stretch() {
+    let tmp = karo_os::tempdir::TempDir::new("promotion-processor");
+    let root = tmp.path().display().to_string();
+    let git = ["-C", &root, "init", "-q"];
+    assert!(std::process::Command::new("git")
+        .args(git)
+        .status()
+        .unwrap()
+        .success());
+    let text = "{% if processor %}{{ processor.speed }} {{ processor.low }} of {{ processor.hours }}{% for h in processor.each %} {{ h.cap }}{% endfor %}{% else %}none{% endif %}\n\nrest";
+    write(tmp.path(), "page", text);
+    let lane = tmp.path().join(".git/karo-lane");
+    std::fs::create_dir_all(&lane).unwrap();
+    std::fs::write(lane.join("lane.jsonl"), SAMPLE.0).unwrap();
+    let words = |until| {
+        let since = "2026-12-31T00:00:00Z";
+        ["--root", &root, "--since", since, "--until", until]
+    };
+    let said = |until| ask(&words(until), tmp.path()).stdout;
+    assert!(said("2026-12-31T23:00:00Z").starts_with("none\n"));
+    let samples = tmp.path().join(".git/karo-events/samples");
+    std::fs::create_dir_all(&samples).unwrap();
+    let line = |n: u32| {
+        let (ghz, cap) = [(1.4, 25.0), (0.6, 17.5)][(n / 60) as usize];
+        format!("{{\"utc\":\"2026-12-31T{:02}:{:02}:00Z\",\"cpu_ghz\":{ghz},\"cpu_temp_c\":81.0,\"cpu_limit_w\":{cap}}}\n", 1 + n / 60, n % 60)
+    };
+    let lines: String = (0..120).map(line).collect();
+    std::fs::write(samples.join("mem-samples.jsonl"), lines).unwrap();
+    assert!(said("2026-12-31T23:00:00Z").starts_with("1.00 GHz 1.0 of 2.0 25.0 W 17.5 W\n"));
+    assert!(said("2026-12-31T02:00:00Z").starts_with("1.40 GHz 0.0 of 1.0\n"));
+}
+
 // Would catch a red with no repair told as a builder's work, and a repair whose run is not back yet left out.
 #[test]
 fn a_red_that_no_builder_mended_is_told_as_such() {

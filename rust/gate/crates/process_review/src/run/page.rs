@@ -4,6 +4,7 @@
 
 use std::fmt::Write as _;
 
+use karo_lane_facts::machine_load::processor;
 use serde_json::Value;
 
 use super::{tokens, words, Settings};
@@ -174,6 +175,11 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
         first["run"].as_str().unwrap_or_default(),
         first["since"].as_str().unwrap_or_default()
     );
+    // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+    // a run that an older build opened kept no reading, which is not to have had no sample
+    if let Some(of) = first.get("processor") {
+        let _ = write!(out, "\n{}\n", processor::words(of));
+    }
     for s in words(&first["skipped"]) {
         let _ = writeln!(out, "- skipped: {s}");
     }

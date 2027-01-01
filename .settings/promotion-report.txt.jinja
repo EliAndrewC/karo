@@ -3,6 +3,12 @@
    How the steps are told is in report-parts.txt.jinja, which the text on validations uses too. The page has every one. #}
 {% from "report-parts.txt.jinja" import least, most, name, bullets, compiled, longer %}
 Promotions {{ from|date }} to {{ to|date }}: {{ count }} reached develop, {{ sum|clock }} in all; {{ idle.secs|clock }} idle with a change ready ({{ idle.count }} stretches)
+{% if processor %}
+processor, at the mean of {{ processor.hours }} h: {{ processor.speed }}, {{ processor.temperature }}, power cap {{ processor.cap }}{% if processor.low %}; {{ processor.low }} h at a cap of {{ processor.low_w }} W or less{% endif %}{% for h in processor.each %}; {{ h.from }} to {{ h.to }}: {{ h.speed }}, {{ h.temperature }}, {{ h.cap }}{% endfor %}
+
+{% elif processor is defined %}
+processor: no sample of its speed, temperature and power cap was kept
+{% endif %}
 {% for k in kinds if k.count %}
 {{ "with a problem" if k.problem else "without a problem" }}, {{ k.count }}: 10th percentile {{ k.rows[0].p10|clock }}, middle {{ k.rows[0].p50|clock }}, 90th {{ k.rows[0].p90|clock }}, longest {{ k.rows[0].max|clock }}, sum {{ k.rows[0].sum|clock }}
 {% endfor %}
