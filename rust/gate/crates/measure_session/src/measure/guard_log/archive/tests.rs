@@ -148,7 +148,7 @@ fn an_unreadable_archive_lists_nothing_of_its_own() {
     let d = log(&[], &[]);
     std::fs::write(d.join("archive").join("2026-12-18.tar.gz"), "not gzip").unwrap();
     std::fs::write(d.join("archive").join("notes.txt"), "not an archive").unwrap();
-    assert_eq!(ask(&d, &[]), "(no matching firings)\n");
+    assert_eq!(ask(&d, &[]), "0 firing(s)\n");
 }
 
 // The log's other readers are handed each archived `.json` entry whole, by name, on the days they keep, a live one and any other file

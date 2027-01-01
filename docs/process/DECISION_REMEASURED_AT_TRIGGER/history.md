@@ -144,3 +144,11 @@
 - **Rejected**: a daily look at the builder count: a trial of it takes days, and the trial's own look comes after hours (`SETTING_CHANGED_WITHOUT_TASK.trial_looked_at`).
 - **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/standalone-s3656-every-limit/results.md`.
 - **Reopens**: a limit that the GM finds too tight, or a count they have to ask to be raised, after a look had passed it.
+
+## A listing of guard firings gives its count where nothing fired (2027-01-01, S3690, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S3241 and S3247, not enough because left by plan: S3247 gave three looks' commands a `COUNT=`, and left the tool's own words to this task. **The cause**: `guard-log` said none in
+  words of its own, which the pattern `([0-9]+) firing` does not match, so a wanted 0 went to an agent as no number.
+- **Taken**: every listing closes with `<n> firing(s)`, an empty one with `0 firing(s)`. All 4 live looks that list with no `COUNT=` are reached.
+- **Rejected**: the old words kept above the count: nothing reads them, and the count says the same.
+- **Reopens**: a look at a `guard-log` figure that is `unread` though the command ran.

@@ -285,15 +285,11 @@ pub fn cli(args: &[String], home: &Path) -> crate::Reply {
         let said = counted(&rows, count, flag(args, "--of"));
         return reply(said, String::new(), 0);
     }
-    if rows.is_empty() {
-        return reply("(no matching firings)\n".to_owned(), String::new(), 0);
-    }
-    let body = render(&dir, &rows, args.iter().any(|a| a == "--full")).join("\n");
-    reply(
-        format!("{body}\n{} firing(s)\n", rows.len()),
-        String::new(),
-        0,
-    )
+    // PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
+    // The count closes every listing, an empty one too: a look's figure reads it by pattern, and a wanted 0 in other words goes unread.
+    let mut lines = render(&dir, &rows, args.iter().any(|a| a == "--full"));
+    lines.push(format!("{} firing(s)\n", rows.len()));
+    reply(lines.join("\n"), String::new(), 0)
 }
 
 mod archive;

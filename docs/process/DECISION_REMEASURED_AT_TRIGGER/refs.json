@@ -94,6 +94,10 @@
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
     },
     {
+      "file": "rust/gate/crates/measure_session/src/measure/guard_log.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/validations.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
@@ -412,6 +416,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs",
     "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
+    "rust/gate/crates/measure_session/src/measure/guard_log.rs",
+    "rust/gate/crates/measure_session/src/measure/guard_log/tests.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/top_tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
@@ -520,6 +526,14 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3241"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3247"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3370"
     },
     {
@@ -593,6 +607,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S3679"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S3690"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
@@ -1305,6 +1323,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3679"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S3690"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -4819,6 +4841,14 @@
     {
       "file": "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/guard_log.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/guard_log/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/top_tests.rs",

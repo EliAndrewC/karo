@@ -71,10 +71,6 @@ fn filters_by_guard_since_and_event() {
         )),
         "1 firing(s)"
     );
-    assert_eq!(
-        ask(&d, &["--guard", "nothing"]).stdout.trim(),
-        "(no matching firings)"
-    );
     assert_eq!(ask(&d, &["--event", "nope"]).code, 2);
     // a pass is listed apart, never among the escapes
     let row = |event: &str| json!({"utc": "2026-09-09", "guard": "coordinator", "event": event, "detail": "x"});
@@ -104,6 +100,20 @@ fn a_rule_is_counted_alone_and_for_each_hundred_of_another() {
     assert_eq!(count(&["gone"]), "0 firing(s) of gone\n");
 }
 
+// Catches a listing of no firing that ends in words, where the figure of a look reads `([0-9]+) firing`.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+#[test]
+fn a_listing_of_no_firing_ends_with_the_count_like_any_other() {
+    let d = log(&rows());
+    for words in [
+        &["--guard", "nothing"][..],
+        &["--guard", "nothing", "--full"],
+    ] {
+        let got = ask(&d, words);
+        assert_eq!((got.stdout.as_str(), got.code), ("0 firing(s)\n", 0));
+    }
+}
+
 // Asserts GUARD_FIRINGS_LOGGED.census_rates.
 #[test]
 fn full_form_prints_the_whole_command_and_the_context() {
@@ -115,7 +125,7 @@ fn full_form_prints_the_whole_command_and_the_context() {
             && out.contains("tool: -")
     );
     let none = cli(&[], Path::new("/nonexistent"));
-    assert_eq!(none.stdout, "(no matching firings)\n");
+    assert_eq!(none.stdout, "0 firing(s)\n");
 }
 
 #[test]
