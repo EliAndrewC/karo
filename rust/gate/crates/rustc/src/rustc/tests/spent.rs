@@ -9,9 +9,10 @@ use crate::rustc::phase::{wrote_compiled, Compiled};
 use crate::rustc::run::run;
 use crate::rustc::spent::{of, since, thread};
 
-// A shell whose own child works until it has used some hundredths of a second, and one that only waits.
-const WORKS: &str = "sh -c 'i=0; while [ $i -lt 60000 ]; do i=$((i+1)); done'; exit 3";
-const WAITS: &str = "sleep 0.05";
+// A shell whose own child works until the two hundredths of a second that `/proc` counts of it are full, and one that only waits. A loop of so
+// many turns takes as long as the shell is slow: of 60,000 it was 0.4 s, twice.
+const WORKS: &str = "sh -c 'n=0; while [ $n -lt 2 ]; do read -r s < /proc/$$/stat; set -- ${s##*) }; n=$((${12}+${13})); done'; exit 3";
+const WAITS: &str = "sleep 0.03";
 
 fn sh(script: &str) -> i32 {
     run("sh", &own(&["-c", script]), &BTreeMap::new()).code
@@ -61,6 +62,6 @@ fn a_step_has_its_own_programs_seconds_alone() {
     let waited = line(began).unwrap();
     assert_eq!(sh(WORKS), 3);
     let worked = line(began).unwrap();
-    assert!(waited < 0.05 && worked > waited, "{waited} {worked}");
+    assert!(waited < 0.03 && worked > waited, "{waited} {worked}");
     assert_eq!(line(SystemTime::now()), None);
 }

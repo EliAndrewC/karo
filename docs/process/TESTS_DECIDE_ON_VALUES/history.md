@@ -129,3 +129,16 @@
 - **Rejected**: the git in memory answering every thread: tests side by side hold a repository each.
 - **Measurements**: `measurements/2027-01-01/S2500-hand-in-starts/results.md`.
 - **Reopens**: the crate's last run past 600 starts with no end-to-end test added, or a hand-in's fault that the given refusals hid.
+
+## A pattern is built only for a text that could match it, and the last listed slow tests are read with the load out (2027-01-01, S3350, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after S3322, not enough because it was left by plan: it rewrote 26 of the 122 listed and filed 67, with 12 read by processor time
+  alone. **The cause**: most of the 79 were slow by the load of 28 they were listed at. The rest built patterns for texts that could not hold a match, in the code and not
+  in the test, or ran a whole command for what one function decides.
+- **Taken**: `slow_test_rewritten`, unchanged. Eight patterns of a filing, eight of a plan's checks and two of `called_out.rs` are `karo_text::regex::Lazy`, each built
+  where the text holds what every match of it does, and each held by a test to the words that its condition goes by. A real filing is spared them too.
+- **Taken**: a test is read by `make test-times`, and by its instructions in a process of its own, which neither the load nor another test's patterns change.
+- **Rejected**: wall time at a quiet hour: the load stood at 27 to 38 all day, and the least of ten runs alone was still several times what `make test-times` read.
+- **Rejected**: a bar in instructions: 565 million took 55 ms in one test and 600 million 142 ms in another, which starts programs.
+- **Measurements**: `measurements/2027-01-01/s3350-slow-tests/results.md`.
+- **Reopens**: over 9 tests of `task_add` at 100 ms by `make test-times`, or a filing's question unasked because a condition kept its pattern from the title.

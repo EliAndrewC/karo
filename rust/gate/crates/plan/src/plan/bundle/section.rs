@@ -145,7 +145,7 @@ pub(super) fn section_ids_out(text: &str) -> String {
     let mut kept = spans(&SPEC_RUN);
     // A feature's number before a task's possessive, `451 T183's D10`, names that task's own decision, which the bundle reads from that
     // task's section.
-    kept.extend(spans(&QUALIFIED));
+    kept.extend(QUALIFIED.on(text).map_or(Vec::new(), spans));
     kept.extend(
         NAMED
             .captures_iter(text)

@@ -5,10 +5,10 @@
 // and `make queue` names each such task that stands behind other work ([`behind`]).
 
 use std::path::Path;
-use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use karo_os::iso;
+use karo_text::regex::Lazy;
 
 use super::policy::{run, Ranking, Source};
 
@@ -24,22 +24,37 @@ fn built(form: &str) -> Regex {
     karo_text::regex::build(form).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
+// What every match of the two below holds, so that neither is built for a title that could hold none: does `title` name a day, as
+// `2026-12-28`, and one of `whose`?
+fn names_a_day(title: &str, whose: &[&str]) -> bool {
+    let digit = |c: char| c.is_numeric();
+    let day =
+        |(at, _): (usize, &str)| title[..at].ends_with(digit) && title[at + 1..].starts_with(digit);
+    whose.iter().any(|w| title.contains(w)) && title.match_indices('-').any(day)
+}
+
 // His words as a title quotes them, with their date, up to a closing quote mark that no letter follows (an apostrophe closes nothing). What
 // stands between the date and the quote may hold a clock time.
-static QUOTED: LazyLock<Regex> = LazyLock::new(|| {
-    built(
-        r#"\b[Tt]he GM,? (?:on )?(\d{4}-\d\d-\d\d)(?:[^:'"]|(?<=\d):(?=\d)){0,40}: *(['"])(.*?)\2(?!\w)"#,
-    )
-});
+static QUOTED: Lazy = Lazy::new(
+    |title| names_a_day(title, &["he GM"]),
+    || {
+        built(
+            r#"\b[Tt]he GM,? (?:on )?(\d{4}-\d\d-\d\d)(?:[^:'"]|(?<=\d):(?=\d)){0,40}: *(['"])(.*?)\2(?!\w)"#,
+        )
+    },
+);
 
 // A message of his named by its date, before it or after.
-static MESSAGE: LazyLock<Regex> = LazyLock::new(|| {
-    built(
-        r"(?x)
+static MESSAGE: Lazy = Lazy::new(
+    |title| names_a_day(title, &["he GM", "message"]),
+    || {
+        built(
+            r"(?x)
         \b(?:[Tt]he\ GM's|[Hh]is|[Tt]heir)\ (?:[\w-]+\ ){0,2}messages?\b[^.;:'\x22]{0,30}?(\d{4}-\d\d-\d\d)
         | \b[Tt]he\ GM,?\ (?:on\ )?(\d{4}-\d\d-\d\d),?\ (?:at\ )?~?\d{1,2}:\d\d",
-    )
-});
+        )
+    },
+);
 
 // The GM's words that `title` quotes, each with its date.
 #[must_use]

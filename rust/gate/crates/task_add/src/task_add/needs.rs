@@ -13,7 +13,9 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use karo_records::features::lookup::{self, At};
+use karo_text::regex::Lazy;
 
+use super::could::holds_a_need;
 use super::speed_up::{by_program, by_watchdog};
 use crate::re;
 use crate::tick::Env;
@@ -29,7 +31,7 @@ static IDS: LazyLock<Regex> = LazyLock::new(|| re(ID));
 
 // The words of need and the tasks named right after them (group 1). `after` and `waits for` count where they open a clause, or before a
 // landing: elsewhere they mostly tell what happened.
-static NEEDS: LazyLock<Regex> = LazyLock::new(|| {
+pub(super) static NEEDS: Lazy = Lazy::new(holds_a_need, || {
     let opened = r"(?m:^|[.;:,(-]) ?\(?(?:after|waits? (?:for|on)) (?:the )?";
     let needed = r"\b(?:once|needs?|the way|depends? on|uses?) (?:the )?";
     let built = r"\b(?:built|builds?|made) (?:on|upon|from|after) (?:the (?:[\w -]{1,40} of )?)?";

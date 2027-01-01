@@ -84,18 +84,22 @@ pub fn median(values: &[f64]) -> Option<f64> {
     (n > 0).then(|| f64::midpoint(v[(n - 1) / 2], v[n / 2]))
 }
 
+// It is asked twice a draw, 8,000 times for a range, so only the median, which has to order them, copies the values.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
 fn middle_of<'a>(blocks: impl Iterator<Item = &'a Block>, middle: Middle) -> Option<f64> {
-    let (mut hours, mut values) = (0.0, Vec::new());
+    let (mut hours, mut count, mut sum, mut values) = (0.0, 0, 0.0, Vec::new());
     for b in blocks {
-        hours += b.hours;
-        values.extend_from_slice(&b.values);
+        count += b.values.len();
+        match middle {
+            Middle::Rate => hours += b.hours,
+            Middle::Median => values.extend_from_slice(&b.values),
+            Middle::Mean => sum = b.values.iter().fold(sum, |sum, v| sum + v),
+        }
     }
     match middle {
-        Middle::Rate => (hours > 0.0).then(|| num(values.len()) / hours),
+        Middle::Rate => (hours > 0.0).then(|| num(count) / hours),
         Middle::Median => median(&values),
-        Middle::Mean => {
-            (!values.is_empty()).then(|| values.iter().sum::<f64>() / num(values.len()))
-        }
+        Middle::Mean => (count > 0).then(|| sum / num(count)),
     }
 }
 

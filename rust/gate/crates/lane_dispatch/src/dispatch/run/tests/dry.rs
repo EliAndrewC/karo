@@ -177,16 +177,11 @@ fn designated_work_that_leaves_trees_empty_is_not_said_to_run_dry() {
     assert!(line_of(&said(&common, NOW, 0, false)).contains("set u is running dry"));
 }
 
-// Would catch: a pass whose notices each rank every open task again, holding the next pass back; a landing or a research start asked
-// ahead of the picks once more; and a place left empty for an overlap whose task and path the log does not name.
-// Asserts POOL_TREES_KEPT_BUSY.empty_place_logged.
-#[test]
-fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
-    use super::super::{handouts_until, tells, LISTED};
-    let (t, common) = world("s2641-pass", 0);
+// A tree of five tasks that all touch one file, b1 at work on T1, and a run list of T1 to T3.
+fn overlapping(name: &str) -> (Stand, PathBuf) {
+    let (t, common) = world(name, 0);
     set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
     set(t.path(), karo_lane::tiers::BUILDER_COUNT, "3", BY).unwrap();
-    // b1 is at T1, whose file T2 to T5 touch too
     let all = ["T1", "T2", "T3", "T4", "T5"];
     let all = all.map(|n| format!("- [ ] {n} [touches: docs/f1.md] one\n"));
     let home = t.path().join("specs/open/features/451-x");
@@ -200,6 +195,21 @@ fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
     trees[0].tasks = vec!["T1".to_owned()];
     builder_pool::write(&common, &trees).unwrap();
     run_list(&common, &["451 T1", "451 T2", "451 T3"], "u1");
+    (t, common)
+}
+
+// What a list's or a designation's tasks stand on, `overlaps` of them on an overlap.
+fn left(overlaps: usize) -> serde_json::Value {
+    serde_json::json!({"overlaps": overlaps, "waits": 0, "gm": 0, "held": 0, "refused": 0, "offered": 0})
+}
+
+// Would catch: a pass whose notices each rank every open task again, holding the next pass back; a landing or a research start asked
+// ahead of the picks once more; and a place left empty for an overlap whose task and path the log does not name.
+// Asserts POOL_TREES_KEPT_BUSY.empty_place_logged.
+#[test]
+fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
+    use super::super::{handouts_until, LISTED};
+    let (_t, common) = overlapping("s2641-pass");
     let ranked = karo_queue::builder_queue::policy::kept::made;
     let before = ranked();
     let pass = || handouts_until(&common, &|_| None, NOW, &|| false);
@@ -214,11 +224,17 @@ fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
         (Some(first), 4)
     );
     // and of the list's three what each stands on, the one at work in no count
-    let left = |overlaps: usize| serde_json::json!({"overlaps": overlaps, "waits": 0, "gm": 0, "held": 0, "refused": 0, "offered": 0});
     assert_eq!(places()[0]["left"], left(2));
-    // the same again is not said twice; under a designation its own tasks alone are named
+    // the same again is not said twice
     let _ = pass();
     assert_eq!(places().len(), 1);
+}
+
+// Would catch: a place left empty under a designation told with tasks that are not its own.
+// Asserts POOL_TREES_KEPT_BUSY.empty_place_logged.
+#[test]
+fn under_a_designation_its_own_tasks_alone_are_named_as_held_back() {
+    let (_t, common) = overlapping("s2641-designated");
     pool_hold::run::clear(&common).unwrap();
     karo_lane::pool_hold::designated::change(&common, |d| {
         *d = Some(karo_lane::pool_hold::designated::Designated {
@@ -227,13 +243,21 @@ fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
         });
     })
     .unwrap();
-    let _ = pass();
-    let last = places().pop().unwrap()["held"].clone();
+    let _ = super::super::handouts_until(&common, &|_| None, NOW, &|| false);
+    let last = moves_named(&common, super::super::empty::PLACES)
+        .pop()
+        .unwrap();
     let only = "451 T3 overlaps 451 T1's held tree at docs/f1.md";
-    assert_eq!(last, serde_json::json!([only]));
-    assert_eq!(places().pop().unwrap()["left"], left(1));
-    // the tells say the lists, where the runner starts the builders
-    karo_lane::pool_hold::designated::change(&common, |d| *d = None).unwrap();
+    assert_eq!(last["held"], serde_json::json!([only]));
+    assert_eq!(last["left"], left(1));
+}
+
+// Would catch: the lists never told where the runner starts the builders, or told where the session does.
+// Asserts POOL_TREES_KEPT_BUSY.empty_place_logged.
+#[test]
+fn the_tells_say_the_lists_where_the_runner_starts_the_builders() {
+    use super::super::{tells, LISTED};
+    let (t, common) = overlapping("s2641-tells");
     run_list(&common, &["451 T2"], "u2");
     let _ = tells(&common, &|_| None, NOW, &|| false);
     assert_eq!(moves_named(&common, LISTED).len(), 1);

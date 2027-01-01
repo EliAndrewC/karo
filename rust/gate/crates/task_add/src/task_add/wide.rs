@@ -4,10 +4,10 @@
 // and the filer, who knows the work, decides.
 
 use std::collections::BTreeSet;
-use std::sync::LazyLock;
 
-use fancy_regex::Regex;
+use karo_text::regex::Lazy;
 
+use super::could::holds;
 use crate::re;
 
 // The Rust files and modules a title names from which it is told.
@@ -15,8 +15,10 @@ use crate::re;
 // PROCESS: GUESS
 const MANY: usize = 4;
 
-static MODULE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"[\w/.-]+\.rs\b|\b[a-z_]\w*(?:::[a-z_]\w*)+|\brust/[\w/]+"));
+pub(super) static MODULE: Lazy = Lazy::new(
+    |title| holds(title, &[".rs", "::", "rust/"]),
+    || re(r"[\w/.-]+\.rs\b|\b[a-z_]\w*(?:::[a-z_]\w*)+|\brust/[\w/]+"),
+);
 
 // The note on a task titled `title`; "" where it names fewer than [`MANY`] files and modules.
 // PROCESS: BUILDER_CONTEXT_CAP.wide_task_told

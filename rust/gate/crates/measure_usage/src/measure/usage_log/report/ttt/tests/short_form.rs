@@ -240,56 +240,77 @@ fn the_page_holds_every_step_and_none_of_the_text_form_s_marks() {
 }
 
 // THE FAULT OF 2026-12-31T05:21Z: a builder's run of the same times wrote over the page that the GM was reading, which told other tasks then.
-// Catches a page that stands written over, the same report given a second page, a second page whose text form is the first's, and a builder's page
-// written where the GM's stand.
+// Catches a page that stands written over, the same report given a second page, a second page whose text form is the first's, and the page given
+// taken away as old.
 // Asserts TASK_USAGE_LOGGED.ttt_page_never_written_over, REPORT_TO_GM_READS_ALONE.text_form_for_models.
 #[test]
 fn a_page_that_stands_is_never_written_over() {
-    let w = known();
-    let asked = || {
-        let said = cli_of(&w, &[]).stdout;
-        let at = said.trim_end().rsplit("file://").next().unwrap().to_owned();
-        (at, page::both_forms(&said, "ttt"))
+    let tmp = TempDir::new("page-stands");
+    let dir = tmp.path().join("pages");
+    let given = |text: &str| {
+        let forms = page::Forms {
+            page: &format!("<p>{text}"),
+            text,
+        };
+        page::put(&dir, ("ttt", "x"), &forms).unwrap()
     };
-    let text = |at: &str| std::fs::read_to_string(at).unwrap();
-    let (at, name) = asked();
-    let stood = text(&at);
+    let (at, name) = given("one");
+    assert_eq!((&at, &name[..]), (&dir.join("ttt.x.html"), "ttt.x"));
     let long_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(30 * 86_400);
-    let page = std::fs::File::options().write(true).open(&at).unwrap();
-    page.set_modified(long_ago).unwrap();
-    assert_eq!(asked(), (at.clone(), name.clone()));
-    assert!(
-        Path::new(&at).exists(),
-        "the page given is taken away as old"
+    let file = std::fs::File::options().write(true).open(&at).unwrap();
+    file.set_modified(long_ago).unwrap();
+    assert_eq!(given("one"), (at.clone(), name.clone()));
+    assert!(at.exists(), "the page given is taken away as old");
+    file.set_modified(std::time::SystemTime::now()).unwrap();
+    let second = (dir.join("ttt.x-2.html"), "ttt.x-2".to_owned());
+    assert_eq!(given("two"), second);
+    assert_eq!(given("two"), second);
+    let text = |at| std::fs::read_to_string(at).unwrap();
+    assert_eq!(
+        (text(&at), text(&second.0)),
+        ("<p>one".into(), "<p>two".into())
     );
-    page.set_modified(std::time::SystemTime::now()).unwrap();
-    // the usage of one more task comes in
-    let usage = w.common().join(FILE);
-    let more = line_of(NOW - 700, "494", &["T3"], 20.0, 1_000_000);
-    let lines = text(&usage.display().to_string());
-    put(&usage, &format!("{lines}{more}\n"));
-    let (second, own) = asked();
-    assert_eq!(own, format!("{name}-2"));
-    assert!(second.ends_with(&format!("/{own}.html")) && text(&at) == stood);
-    assert_eq!(asked().0, second);
-    let form = |name: &str| cli_of(&w, &["--text", name]).stdout;
-    let told = |name: &str| form(name).contains("F494.T3 (");
-    assert!(!told(&name) && told(&own));
-    // the tree is a builder's from here on
+    let form = |name: &str| page::kept(std::slice::from_ref(&dir), name).1.unwrap();
+    assert_eq!((form(&name), form(&second.1)), ("one".into(), "two".into()));
+}
+
+// Catches a builder's page written where the GM's stand, one report given two pages by the command, and a page of the GM's that a builder's tree cannot
+// read.
+// Asserts TASK_USAGE_LOGGED.ttt_page_never_written_over, REPORT_TO_GM_READS_ALONE.text_form_for_models.
+#[test]
+fn a_builder_s_page_stands_in_its_scratch_and_the_gm_s_is_read_there_too() {
+    let w = known();
     let tree =
         json!({"tree": w.dir.join("root"), "feature": "standalone", "tasks": ["S9"], "since": ""});
     let pool = json!({"trees": [tree]});
     put(&w.common().join("builder-pool.json"), &pool.to_string());
-    let (tried, own) = asked();
-    let scratch = "/standalone-s9-ttt/karo-ttt-pages/";
-    assert!(tried.contains(scratch), "{tried}");
-    assert!(own == name && told(&own) && text(&at) == stood);
-    // a page of the GM's is read from a builder's tree too
-    std::fs::remove_file(&tried).unwrap();
-    std::fs::remove_file(tried.replace(".html", "-source.txt")).unwrap();
-    assert!(!told(&name) && !form(&name).is_empty());
-    let second = "ttt.2026-12-30T072000Z-to-2026-12-30T075000Z-2";
-    let gone = cli_of(&w, &["--text", second]).stderr;
+    let asked = || {
+        let said = cli_of(&w, &[]).stdout;
+        let at = said.trim_end().rsplit("file://").next().unwrap().to_owned();
+        (PathBuf::from(at), page::both_forms(&said, "ttt"))
+    };
+    let (at, name) = asked();
+    let scratch = "/standalone-s9-ttt/karo-ttt-pages";
+    assert!(
+        at.parent().unwrap().ends_with(&scratch[1..]),
+        "{}",
+        at.display()
+    );
+    assert_eq!(asked(), (at.clone(), name.clone()));
+    let gm_s = w.common().join("karo-ttt-pages");
+    assert!(!gm_s.exists());
+    std::fs::create_dir(&gm_s).unwrap();
+    for end in [".html", "-source.txt"] {
+        let file = format!("{name}{end}");
+        std::fs::rename(at.with_file_name(&file), gm_s.join(&file)).unwrap();
+    }
+    let form = cli_of(&w, &["--text", &name]).stdout;
+    assert!(form.contains("F494.T1 ("), "{form}");
+    let gone = cli_of(
+        &w,
+        &["--text", "ttt.2026-12-30T072000Z-to-2026-12-30T075000Z-2"],
+    )
+    .stderr;
     let want = "UNTIL=2026-12-30T07:50:00Z writes one";
     assert!(gone.contains(want), "{gone}");
 }

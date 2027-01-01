@@ -293,11 +293,13 @@ fn typed(home: &Home, (line, text): (&str, &str), env: Env) -> Result<(String, S
         .iter()
         .find(|(k, v)| *k == task_file::TYPE && !v.is_empty());
     let signs = work_type::of(line);
-    // the sorts are told with the type, and which types do not stand alone
-    let table = super::questions::table(&root, None);
-    let sorts = format!("{}{table}", super::subject::BESIDE);
+    // the sorts are told with the type, and which types do not stand alone; every list's page is read for them, so a refusal alone asks
+    let sorts = || {
+        let table = super::questions::table(&root, None);
+        format!("{}{table}", super::subject::BESIDE)
+    };
     let named = |types: &str| {
-        work_type::named(types).map_err(|why| refusal(&format!("TYPE=: {why}{sorts}")))
+        work_type::named(types).map_err(|why| refusal(&format!("TYPE=: {why}{}", sorts())))
     };
     if let Some((_, own)) = own.filter(|_| given.is_empty()) {
         return named(own).map(|types| (String::new(), types));
@@ -311,8 +313,9 @@ fn typed(home: &Home, (line, text): (&str, &str), env: Env) -> Result<(String, S
         format!("; its line shows TYPE=\"{}\"", with_subject(&signs))
     };
     Err(refusal(&format!(
-        "a task's file says what its work is on (498 FR-002): give TYPE=, {}{like}{sorts}",
-        work_type::all()
+        "a task's file says what its work is on (498 FR-002): give TYPE=, {}{like}{}",
+        work_type::all(),
+        sorts()
     )))
 }
 

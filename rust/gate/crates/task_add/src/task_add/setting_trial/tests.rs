@@ -33,7 +33,13 @@ fn a_title_that_tries_a_setting_apart_from_its_page_is_refused_writing_nothing()
     let page = |title: &str| refusal(&root, title).map(|r| r.stderr);
     let general = page("a trial of step-gap-s at 30").unwrap();
     assert!(general.contains(".settings/sheets/general.md"), "{general}");
-    assert!(page("`builders` compared at 6 and 12").is_some());
+    for title in [
+        "`builders` compared at 6 and 12",
+        "compiler-places reads its file once, and is TRIED",
+        "compiler-places=12 is no trial of compiler-places",
+    ] {
+        assert!(page(title).is_some(), "{title}");
+    }
     for title in [
         &format!("{REPLAY}, judged by .settings/sheets/compiler-places.md"),
         "the trial of compiler-places is read again by make settled",
@@ -42,6 +48,10 @@ fn a_title_that_tries_a_setting_apart_from_its_page_is_refused_writing_nothing()
         "land-tier-wait-s tried at 5",
         "rust/x/compiler-places.rs tried",
         "a replay of last week's builds",
+        "compiler-places=12 tried",
+        "my-compiler-places tried",
+        "compiler-places-old tried",
+        "compiler-places reads its file, says how many compilers run at once, and is tried",
     ] {
         assert_eq!(page(title), None, "{title}");
     }

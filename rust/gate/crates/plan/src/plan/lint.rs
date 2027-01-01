@@ -11,6 +11,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use karo_records::features::archive::plan_parts;
 use karo_records::features::task_view;
+use karo_text::regex::Lazy;
 
 use super::sections::{heading, in_lines, re};
 
@@ -83,6 +84,20 @@ const NUMBER_WORDS: &str = r"(?i:two|three|four|five|six|seven|eight|nine|ten|el
 static NUMBER_IN_WORDS: LazyLock<String> = LazyLock::new(|| {
     format!("(?:(?i:one)-)?{NUMBER_WORDS}(?:-(?i:and-)?(?:(?i:one)|{NUMBER_WORDS}))*")
 });
+// Does `text` hold a number, in digits or in words? A pattern of a figure's is among the dearest to build, and most sentences hold none; the
+// pattern then decides.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+fn holds_a_number(text: &str) -> bool {
+    let words = NUMBER_WORDS
+        .trim_start_matches("(?i:")
+        .trim_end_matches(')');
+    let low = text.to_lowercase();
+    text.contains(char::is_numeric) || words.split('|').any(|word| low.contains(word))
+}
+// Does it hold a multiple, as `704x`?
+fn holds_a_multiple(text: &str) -> bool {
+    text.contains(char::is_numeric) && text.contains(['x', 'X', '×'])
+}
 // Any number is a figure in item 4, joined to a letter or a hyphen too ("30s", "a 10-minute run", "70k"); an ordinal ("2nd") and a
 // commit's hash name, and measure nothing.
 static BARE_FIGURE: LazyLock<Regex> = LazyLock::new(|| {
@@ -91,19 +106,24 @@ static BARE_FIGURE: LazyLock<Regex> = LazyLock::new(|| {
 // A multiple is a figure with a unit, `x` ("704x its derived budget"); "100x-4,400x" is two. Written close (`704x`): a spaced `2 x 3`
 // is arithmetic or a size. A rule's multiple ("past 2x", "more than 2x", "the 2x rule") states a limit, not a measurement, and is
 // no figure here (see [`MULTIPLE_RULE`]); one after a bare "to" is what a thing came to, a figure ("rose to 704x").
-static MULTIPLE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w.])\d[\d,]*(?:\.\d+)?[x×](?!\w)"));
-static MULTIPLE_RULE: LazyLock<Regex> = LazyLock::new(|| {
+static MULTIPLE: Lazy = Lazy::new(holds_a_multiple, || {
+    re(r"(?<![\w.])\d[\d,]*(?:\.\d+)?[x×](?!\w)")
+});
+static MULTIPLE_RULE: Lazy = Lazy::new(holds_a_multiple, || {
     re(
         r"(?i)\b(?:over|under|at most|at least|past|beyond|exceeds?|up to|within|than)\s+\d[\d,]*(?:\.\d+)?[x×](?!\w)|\d[\d,]*(?:\.\d+)?[x×]\s+(?:rule|leeway|cap|ceiling|limit|raise)\b",
     )
 });
 // A rounded figure with a unit, "20-odd minutes", is a figure too, which the shared figure pattern does not see: it asks a numeral right
 // before its unit.
-static ODD: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?<![\w.-])\d[\d,]*-odd\s+(?:seconds?|minutes?|hours?|days?|s|ms|min|KB|MB|GB|KiB|MiB|GiB)\b",
-    )
-});
+static ODD: Lazy = Lazy::new(
+    |text| text.contains("-odd"),
+    || {
+        re(
+            r"(?<![\w.-])\d[\d,]*-odd\s+(?:seconds?|minutes?|hours?|days?|s|ms|min|KB|MB|GB|KiB|MiB|GiB)\b",
+        )
+    },
+);
 static FENCE: LazyLock<Regex> = LazyLock::new(|| re(r"(?ms)^```.*?^```"));
 static SPLIT_UNIT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?<=[.;])\s+|\n\s*\n|\n(?=\s*(?:[-*] |\d+\. |#|\|))"));
@@ -377,10 +397,8 @@ fn unlabeled_unit_figure(section: &str) -> Vec<((usize, usize), String)> {
             || [one_shot_pattern(), &*DECISION_LABEL]
                 .iter()
                 .any(|p| p.is_match(sentence).unwrap_or(false));
-        let multiple = MULTIPLE
-            .is_match(&MULTIPLE_RULE.replace_all(&bare, " "))
-            .unwrap_or(false);
-        let odd = ODD.is_match(&bare).unwrap_or(false);
+        let multiple = MULTIPLE.is_match(&MULTIPLE_RULE.replace_all(&bare, " "));
+        let odd = ODD.is_match(&bare);
         if (figure_pattern().is_match(&bare).unwrap_or(false) || multiple || odd) && !labeled {
             out.push((text.span(sentence), shown(sentence)));
         }
@@ -394,7 +412,7 @@ const DESCRIBING: &str = r"(?!(?i:a|about|across|after|an|and|are|as|at|before|b
 // A COUNT is a figure too: "(183, 98 and 57 lines)", "1,261 cases", "70k tokens", its numeral taking a `k`, `K` or `M`. The nouns are what
 // this project's plans count by measuring; the plan's own parts ("14 decisions", "two tasks", "11 recipes") name, not measure, and stay
 // out. Up to two words may describe the noun ("183 changed lines", "25 failing tests"), as `DESCRIBING` reads them.
-static COUNT: LazyLock<Regex> = LazyLock::new(|| {
+static COUNT: Lazy = Lazy::new(holds_a_number, || {
     let words = &*NUMBER_IN_WORDS;
     re(&format!(
         r"(?:(?<![\w.-])\d[\d,]*(?:\.\d+)?[kKM]?|(?<![\w-]){words})(?:\s*|(?<!,)(?:\s+{DESCRIBING}){{1,2}}\s+)(?:captions?|lines?|cases?|files?|pages?|calls?|callers?|crates?|suites?|tests?|rows?|keys?|entries|entry|findings?|differences?|mismatches?|runs?|sites?|commits?|bytes?|KB|KiB|tokens?|questions?|sources?|modules?|functions?|mutations?|outputs?|hits?|fragments?|footnotes?|URLs?|domains?|processes|process|invocations?)(?![\w-])"
@@ -406,7 +424,7 @@ static SPLIT_SENTENCE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?<=\.)\s+|\n\s*\n|\n(?=\s*(?:[-*] |\d+\. |#|\|))"));
 // A rule's threshold ("no file over 1,000 lines") states a limit, not a measurement. Its numeral reads what COUNT's does, the decimal
 // and the `k`/`M` suffix, or "past 300k tokens" would be a count and no threshold.
-static THRESHOLD: LazyLock<Regex> = LazyLock::new(|| {
+static THRESHOLD: Lazy = Lazy::new(holds_a_number, || {
     let words = &*NUMBER_IN_WORDS;
     re(&format!(
         r"(?i)\b(?:over|under|at most|at least|past|beyond|exceeds?|up to)\s+(?:\d[\d,]*(?:\.\d+)?[km]?|{words})\s+[a-z]+"
@@ -427,7 +445,7 @@ fn unlabeled_count(section: &str) -> Vec<((usize, usize), String)> {
             || [one_shot_pattern(), &*DECISION_LABEL]
                 .iter()
                 .any(|p| p.is_match(sentence).unwrap_or(false));
-        if COUNT.is_match(&bare).unwrap_or(false) && !labeled {
+        if COUNT.is_match(&bare) && !labeled {
             out.push((text.span(sentence), shown(sentence)));
         }
     }
@@ -440,8 +458,9 @@ fn unlabeled_count(section: &str) -> Vec<((usize, usize), String)> {
 // hand-written loop's results file, so a port whose comparison ran outside the runner cannot reach its review with that figure. The
 // citation is looked for in the raw sentence, since the path stands in a code span; the count with its code spans read as words and up to
 // three words before its noun ("1,261 `cmd` and `sources` cases").
-static CASE_COUNT: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)(?<![\w.-])\d[\d,]*\s+(?:\S+\s+){0,3}?cases?\b"));
+static CASE_COUNT: Lazy = Lazy::new(holds_a_number, || {
+    re(r"(?i)(?<![\w.-])\d[\d,]*\s+(?:\S+\s+){0,3}?cases?\b")
+});
 static DIFFERENTIAL: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\bdifferentials?\b|\bsame\s+outputs\b"));
 static VERIFY_REPORT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)diff-run-verify[^\s`)]*\.json"));
@@ -470,7 +489,7 @@ fn uncited_differential(section: &str) -> Vec<((usize, usize), String)> {
     for sentence in sentences_outside_spans(&SPLIT_SENTENCE, &text.text) {
         let words = SPAN.replace_all(sentence, "$1");
         let words = NOT_A_FIGURE.replace_all(&words, " ");
-        if CASE_COUNT.is_match(&words).unwrap_or(false)
+        if CASE_COUNT.is_match(&words)
             && DIFFERENTIAL.is_match(sentence).unwrap_or(false)
             && !VERIFY_REPORT.is_match(sentence).unwrap_or(false)
         {

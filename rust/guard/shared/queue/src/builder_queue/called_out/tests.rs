@@ -84,3 +84,21 @@ fn what_he_called_out_is_named_where_it_stands_behind_other_work() {
     pool_run::set(&clone.join(".git"), &list, ("a set", "u"), (false, 0, 0)).unwrap();
     assert!(said().is_empty());
 }
+
+// Would catch a title of his words kept from the pattern that reads them, and one that names him or a day alone having both patterns built.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn a_pattern_is_built_for_a_title_that_names_him_and_a_day() {
+    let quotes = "the GM, 2026-12-28: 'too slow'";
+    assert!(super::QUOTED.is_match(quotes));
+    for named in [
+        "his message of 2026-12-28",
+        "The GM, 2026-12-28, 2:30 PM ET",
+    ] {
+        assert!(super::MESSAGE.is_match(named), "{named}");
+    }
+    for plain in ["the GM asks it", "read on 2026-12-28", "a message - none"] {
+        let built = [&super::QUOTED, &super::MESSAGE].map(|p| p.on(plain).is_some());
+        assert_eq!(built, [false, false], "{plain}");
+    }
+}

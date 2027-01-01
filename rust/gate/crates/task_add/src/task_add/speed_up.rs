@@ -14,13 +14,12 @@
 // is told apart by having no `speed-up:asked` of its title. The no of promotion's runner or of the watchdog is
 // `speed-up:program`.
 
-use std::sync::LazyLock;
-
-use fancy_regex::Regex;
 use karo_base::escape::enough;
 use karo_gate_plan::plan::questions::{SPEED, TOKEN};
 use karo_records::features::work_type::PAGE;
+use karo_text::regex::Lazy;
 
+use super::could::{speaks_of_reading, speaks_of_time};
 use super::{one_line, record};
 use crate::re;
 use crate::tick::Env;
@@ -28,7 +27,7 @@ use crate::tick::Env;
 // One of the two: the words that ask it, the type they may show, the field that says no and its variable, how its rows of the log open, what
 // is asked, what a no says of the task, and the example of its page.
 pub(super) struct Ask {
-    words: &'static LazyLock<Regex>,
+    words: &'static Lazy,
     pub(super) of: &'static str,
     pub(super) field: &'static str,
     var: &'static str,
@@ -69,7 +68,7 @@ const SPOKEN: &str = "TASK_SPEEDUP";
 
 // The words that speak of time, processor time or memory. `second` alone is mostly "the second one", so it wants a word before it that
 // makes it a time; a figure's `s`, `ms` or `min` wants its space, or `the 1990s` would be one.
-static TIME: LazyLock<Regex> = LazyLock::new(|| {
+pub(super) static TIME: Lazy = Lazy::new(speaks_of_time, || {
     re(
         r"(?i)\bseconds\b|\b(?:\d+|under a|than a|within a|per|half a)[ -]second\b|\bminutes?\b|\bslow(?:er|est|ly|ness)?\b|\bfast(?:er|est)?\b|\bprocessors?\b|\bmemory\b|(?:\b|\d)[MG]B\b|\d (?:ms|s|min)\b",
     )
@@ -80,7 +79,7 @@ static TIME: LazyLock<Regex> = LazyLock::new(|| {
 //
 // Then a builder's step, the wait of one who works, and a turn, a wake or an agent spent for nothing. `wait` and `step` alone are mostly of
 // tests, locks and tasks: read on 2026-12-28 over 2,033 titles, the words below ask 52 that say nothing of tokens, where `wait` alone would ask 274.
-static READ: LazyLock<Regex> = LazyLock::new(|| {
+pub(super) static READ: Lazy = Lazy::new(speaks_of_reading, || {
     re(concat!(
         r"(?i)(?<!compiler )(?<!compiler-)(?<!escape )(?<!build )\btokens?\b|(?<![\w-])context\b(?!-)|\bprompt[ -]cach",
         r"|\bbuilders?['’]?s? steps?\b|\bsteps? of (?:make builder|a builder|the builders?)\b|\bsteps? off\b",
@@ -160,7 +159,7 @@ pub(super) fn asked(
     types: &str,
     env: Env,
 ) -> Result<Answer, String> {
-    let word = ask.words.find(line).ok().flatten();
+    let word = ask.words.find_iter(line).next().and_then(Result::ok);
     let Some(word) = word.filter(|_| !types.is_empty()) else {
         return Ok(Answer::NotAsked);
     };

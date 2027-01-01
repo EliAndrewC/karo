@@ -15,7 +15,9 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use karo_base::escape::enough;
+use karo_text::regex::Lazy;
 
+use super::could::{holds, TRIVIAL};
 use crate::re;
 use crate::tick::Env;
 use crate::{reply, Reply};
@@ -26,11 +28,14 @@ pub const HEAD: usize = 140;
 // The escape that files a title [`class`] reads as trivial.
 pub const ESCAPE: &str = "TRIVIAL_TASK_OK";
 
-static WORDS: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)^(?:an? |the )?(?:typos? (?:in|at)|wording (?:of|in))\b|\b(?:clippy|doc_markdown|must_use|rustfmt|lint red|warns? at every build|doc comments?|doc line|usage (?:line|text))\b|\(prose, ",
-    )
-});
+pub(super) static WORDS: Lazy = Lazy::new(
+    |head| holds(head, TRIVIAL),
+    || {
+        re(
+            r"(?i)^(?:an? |the )?(?:typos? (?:in|at)|wording (?:of|in))\b|\b(?:clippy|doc_markdown|must_use|rustfmt|lint red|warns? at every build|doc comments?|doc line|usage (?:line|text))\b|\(prose, ",
+        )
+    },
+);
 static TAGS: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\s*\[[^\]]*\])*\s*"));
 
 // The word that makes `title` read as a trivial finding, found in its first [`HEAD`] characters past its tags; None for any other
@@ -39,7 +44,7 @@ static TAGS: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\s*\[[^\]]*\])*\s*"));
 pub fn class(title: &str) -> Option<String> {
     let start = TAGS.find(title).ok().flatten().map_or(0, |m| m.end());
     let head: String = title[start..].chars().take(HEAD).collect();
-    let found = WORDS.find(&head).ok().flatten()?;
+    let found = WORDS.find_iter(&head).next()?.ok()?;
     Some(found.as_str().trim_matches(['(', ',', ' ']).to_owned())
 }
 

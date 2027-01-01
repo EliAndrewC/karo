@@ -15,15 +15,15 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
 
 use std::path::Path;
-use std::sync::LazyLock;
 
-use fancy_regex::Regex;
 use karo_gate_plan::plan::questions::{SPEED, TOKEN};
 use karo_queue::builder_queue::policy::benefit::UNKNOWN;
 use karo_text::py_text::strip;
+use karo_text::regex::Lazy;
 use serde_json::Value;
 
 use super::asks::Asks;
+use super::could::{holds, holds_a_time};
 use super::{own_file, record, speed_up};
 use crate::re;
 use crate::tick::Env;
@@ -35,7 +35,7 @@ const STEPS: &str = "rust/gate/crates/checks/builder-steps.json";
 
 // A figure in minutes or hours. One after `in`, `over`, `under` and the like is a stretch or a limit and no cost, and so is one that
 // `or more` follows. `16h` is an hour of the clock.
-static MINUTES: LazyLock<Regex> = LazyLock::new(|| {
+pub(super) static MINUTES: Lazy = Lazy::new(holds_a_time, || {
     re(concat!(
         r"(?i)(?<![\w.,:-])(?<!\b(?:in|at|by|of) )(?<!\b(?:for|the) )(?<!\b(?:over|last|past|than|each|to a) )",
         r"(?<!\b(?:after|every|under|first) )(?<!\bspanning )(?<!\bwithin )",
@@ -45,11 +45,14 @@ static MINUTES: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 // A count of tokens, or a part of a week's spend.
-static TOKENS: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\d[\d,.]* ?(?:[km]|thousand|million)?(?: \w+)? tokens?\b|\d[\d.]* ?(?:%|percent) of (?:a|the|one) week",
-    )
-});
+pub(super) static TOKENS: Lazy = Lazy::new(
+    |said| holds(said, &["token", "week"]),
+    || {
+        re(
+            r"(?i)\d[\d,.]* ?(?:[km]|thousand|million)?(?: \w+)? tokens?\b|\d[\d.]* ?(?:%|percent) of (?:a|the|one) week",
+        )
+    },
+);
 
 // The step of the builders that `said` names, as its row writes it or with a dash or nothing for its colon, which no title holds, which its reader refused, and the minutes a day that it takes; `steps` is
 // the text of the list. The dearest, where it names several.
@@ -83,7 +86,7 @@ fn owed(root: &Path, said: &str, types: &str, env: Env) -> Option<(String, Strin
     let cost = || {
         [&MINUTES, &TOKENS]
             .into_iter()
-            .find_map(|form| form.find(said).ok().flatten())
+            .find_map(|form| form.find_iter(said).next().and_then(Result::ok))
     };
     let why = if let Some((step, minutes)) = &step {
         format!("it names \"{step}\", a refused step that takes builders {minutes} min/day")

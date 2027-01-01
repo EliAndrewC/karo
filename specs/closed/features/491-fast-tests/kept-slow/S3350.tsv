@@ -1,0 +1,12 @@
+# S3350: the tests it added or changed that take 10 ms or more, each under the 100 ms at which a unit test is rewritten. Milliseconds: one reading by the SLOW NEW TESTS and SLOW CHANGED TESTS lines of make rust-test, 2027-01-01, each alone, the machine's load taken out
+test	status	ms	why
+task_add::tests::could::a_pattern_is_built_for_each_form_it_reads_and_for_no_plain_title	kept	25	builds all seven patterns once, which is the time: each is held to every form it reads
+plan::lint::tests::could::a_figure_s_pattern_is_built_for_each_form_it_reads_and_for_no_plain_sentence	kept	29	builds all six patterns of a figure once, which is the time: each is held to the forms it reads
+task_add::tests::saving::a_filing_that_names_a_cost_says_what_it_saves_or_that_it_saves_nothing	kept	51	seven whole filings: which question a filing is asked, and what its file then holds, is the filing's own
+measure::usage_log::report::ttt::tests::short_form::a_builder_s_page_stands_in_its_scratch_and_the_gm_s_is_read_there_too	kept	55	two whole reports: that the command gives one report one page is seen only by asking it twice
+plan::rule_first::alone::mended::tests::a_plan_review_told_by_its_blocks_is_settled_too	kept	16	a review kept, mended and settled in one plan, each step reading what the one before wrote
+plan::rule_first::alone::mended::tests::a_plan_review_told_of_the_section_is_settled_too	kept	13	the same with the review told of the whole section, which is recorded otherwise
+guards::no_poll_hooks::on_main::tests::a_loop_on_main_passes_on_its_reason_and_a_loop_on_another_branch_is_not_its_matter	kept	26	builds the judge's own patterns once: a reason for one rule is seen not to answer the next
+rustc::tests::spent::a_step_has_its_own_programs_seconds_alone	kept	16	two children that each work two ticks of the kernel's clock, 20 ms, and one that waits: no less is counted by /proc
+dispatch::run::tests::dry::a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back	kept	38	two passes of the runner over a tree of five tasks: that the same is not said twice is seen only by a second pass
+dispatch::run::tests::dry::under_a_designation_its_own_tasks_alone_are_named_as_held_back	kept	61	one pass of the runner over that tree: which tasks it names is worked out from the tree, the pool and the designation together

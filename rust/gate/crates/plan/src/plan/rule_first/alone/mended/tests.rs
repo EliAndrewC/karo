@@ -211,33 +211,41 @@ fn plan_judged(dir: &Path, by_blocks: bool, decisions: &Value) {
 // held against it; the clear row counted as a reviewer's; and a finding with a harm, or a later verdict, passed.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round, PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
-fn a_plan_review_is_settled_too() {
-    for by_blocks in [true, false] {
-        let (_root, dir) = world();
-        plan_files(&dir, whole("the wake goes"));
-        assert_eq!(settle_plan(&dir, "T01", &section(&dir)), Ok(None));
-        plan_judged(&dir, by_blocks, &json!([block("D1", "")]));
-        assert!(settle_plan(&dir, "T01", &section(&dir)).is_err());
-        plan_files(&dir, whole("the wake is said once"));
-        say(&dir, "**Mended.** D1: said once");
-        let done = settle_plan(&dir, "T01", &section(&dir)).unwrap();
-        assert!(done.unwrap().contains("T01 is CLEAR"));
-        let kept = review_record::value(&dir).unwrap();
-        for (key, body, _) in blocks(&section(&dir)) {
-            if key.starts_with('#') {
-                let of = &kept["blocks"][&key];
-                assert_eq!(of["verdict"], "CLEAR", "{key}");
-                assert_eq!(of["sha256"], json!(block_digest(&body)));
-            }
+fn a_plan_review_told_by_its_blocks_is_settled_too() {
+    plan_settled(true);
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round.
+#[test]
+fn a_plan_review_told_of_the_section_is_settled_too() {
+    plan_settled(false);
+}
+
+fn plan_settled(by_blocks: bool) {
+    let (_root, dir) = world();
+    plan_files(&dir, whole("the wake goes"));
+    assert_eq!(settle_plan(&dir, "T01", &section(&dir)), Ok(None));
+    plan_judged(&dir, by_blocks, &json!([block("D1", "")]));
+    assert!(settle_plan(&dir, "T01", &section(&dir)).is_err());
+    plan_files(&dir, whole("the wake is said once"));
+    say(&dir, "**Mended.** D1: said once");
+    let done = settle_plan(&dir, "T01", &section(&dir)).unwrap();
+    assert!(done.unwrap().contains("T01 is CLEAR"));
+    let kept = review_record::value(&dir).unwrap();
+    for (key, body, _) in blocks(&section(&dir)) {
+        if key.starts_with('#') {
+            let of = &kept["blocks"][&key];
+            assert_eq!(of["verdict"], "CLEAR", "{key}");
+            assert_eq!(of["sha256"], json!(block_digest(&body)));
         }
-        let rows = kept["block_reviews"].as_array().unwrap();
-        assert_eq!(rows.last().unwrap()["declared"], "make decide");
-        assert!(rows[0].get("declared").is_none());
-        assert_eq!(settle_plan(&dir, "T01", &section(&dir)), Ok(None));
-        plan_judged(&dir, true, &json!([block("Aim 1", "it hides the fault")]));
-        say(&dir, "**Mended.** Aim 1: no");
-        assert_eq!(settle_plan(&dir, "T01", &section(&dir)), Ok(None));
     }
+    let rows = kept["block_reviews"].as_array().unwrap();
+    assert_eq!(rows.last().unwrap()["declared"], "make decide");
+    assert!(rows[0].get("declared").is_none());
+    assert_eq!(settle_plan(&dir, "T01", &section(&dir)), Ok(None));
+    plan_judged(&dir, true, &json!([block("Aim 1", "it hides the fault")]));
+    say(&dir, "**Mended.** Aim 1: no");
+    assert_eq!(settle_plan(&dir, "T01", &section(&dir)), Ok(None));
 }
 
 // Would catch a plan review of several tasks at once settled for one of them.

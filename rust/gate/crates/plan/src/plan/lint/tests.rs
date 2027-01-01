@@ -10,6 +10,7 @@ use super::{
 };
 use crate::checks::scratch;
 
+mod could;
 mod section_line;
 mod text_held;
 

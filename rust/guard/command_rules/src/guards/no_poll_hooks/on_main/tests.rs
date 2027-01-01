@@ -1,6 +1,7 @@
 // A wait loop on main, through the whole no-poll judge.
 
 use super::super::waiter::tests::run;
+use super::LOOP_ON_MAIN;
 use karo_hooks::protocol::Answer;
 
 fn refusal(cmd: &str) -> String {
@@ -48,8 +49,12 @@ fn a_loop_on_main_passes_on_its_reason_and_a_loop_on_another_branch_is_not_its_m
     let both = format!("{reason}; POLL_OK: the remote is no file");
     assert_eq!(refusal(&both), "");
     assert!(refusal(&format!("{on} # MAIN_OK")).contains("MAIN_OK with no reason"));
+    let develop = "until git merge-base --is-ancestor abc1234 develop; do sleep 30; done";
+    assert!(!own(develop));
+    assert!(!own("for r in origin/main develop; do git log -1 $r; done"));
+    // each other form is asked of the pattern that the judge goes by, not of every rule of its page
     for cmd in [
-        "until git merge-base --is-ancestor abc1234 develop; do sleep 30; done",
+        develop,
         "until grep -q x /tmp/a.log; do sleep 30; done; git log -1 origin/main",
         "until grep -q x /tmp/origin/main-lane.log; do sleep 30; done",
         "until tail -1 main.log | grep -q x; do sleep 30; done",
@@ -59,8 +64,7 @@ fn a_loop_on_main_passes_on_its_reason_and_a_loop_on_another_branch_is_not_its_m
         "until git log main-x | grep -q x; do sleep 30; done",
         "until git -C /karo/main/x log develop | grep -q x; do sleep 30; done",
         "until git branch --contains abc1234 | grep -q develop || test -e main; do sleep 30; done",
-        "for r in origin/main develop; do git log -1 $r; done",
     ] {
-        assert!(!own(cmd), "{cmd}");
+        assert!(!LOOP_ON_MAIN.is_match(cmd), "{cmd}");
     }
 }

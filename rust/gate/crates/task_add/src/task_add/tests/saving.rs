@@ -28,15 +28,14 @@ fn a_filing_that_names_a_cost_says_what_it_saves_or_that_it_saves_nothing() {
     // the title's minutes are asked of speed too, which this answers
     let speed = ("TASK_SPEEDUP", "no: it ends a wait");
     let with = |more: &[(&'static str, &'static str)]| [&HOOK[..], &[SORT, speed], more].concat();
-    let why = "its words name a cost, \"531 minutes\": what will the task save";
-    refused(&root, &[], title, &with(&[]), why);
-    refused(
-        &root,
-        &[],
-        title,
-        &with(&[]),
+    let (said, _) = file(&root, &[], title, &with(&[]));
+    assert_eq!(said.code, 2);
+    for told in [
+        "its words name a cost, \"531 minutes\": what will the task save",
         "BENEFIT='<n min/day or n %/week, source; or no:why>'",
-    );
+    ] {
+        assert!(said.stderr.contains(told), "{told}: {}", said.stderr);
+    }
     for (given, why) in [("no", "after the figure"), ("no: a", "after the figure")] {
         refused(&root, &[], title, &with(&[("TASK_BENEFIT", given)]), why);
     }

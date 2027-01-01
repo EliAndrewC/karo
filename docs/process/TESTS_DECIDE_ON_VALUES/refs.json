@@ -22,6 +22,10 @@
       "citation": "checks. <!-- PROCESS: TESTS_DECIDE_ON_VALUES.heavy_test_one_off -->"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/ran.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/documents/own_program.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
     },
@@ -94,6 +98,14 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/bundle.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/git_starts.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
@@ -122,12 +134,24 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_new_test_named"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/could.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/setting_trial.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/told.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
     },
     {
       "file": "rust/gate/crates/task_tree/src/told.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/how_sure/sums.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
@@ -234,6 +258,7 @@
     "docs/process/process-decisions/part-10.md",
     "docs/process/question-lists/checks.md",
     "docs/process/rust-code.md",
+    "rust/gate/crates/checks/src/checks/builder_steps/ran.rs",
     "rust/gate/crates/checks/src/checks/documents/own_program.rs",
     "rust/gate/crates/checks/src/checks/md_size.rs",
     "rust/gate/crates/land_filing/src/file_staged.rs",
@@ -255,6 +280,10 @@
     "rust/gate/crates/measure_time/src/measure/task_time/memory_tests.rs",
     "rust/gate/crates/pace/src/pace/starts.rs",
     "rust/gate/crates/pace/src/pace/tests/starts_tests.rs",
+    "rust/gate/crates/plan/src/plan/bundle.rs",
+    "rust/gate/crates/plan/src/plan/bundle/tests.rs",
+    "rust/gate/crates/plan/src/plan/lint.rs",
+    "rust/gate/crates/plan/src/plan/lint/tests/could.rs",
     "rust/gate/crates/rustc/src/rustc/git_starts.rs",
     "rust/gate/crates/rustc/src/rustc/git_starts/tests.rs",
     "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt",
@@ -266,8 +295,12 @@
     "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
     "rust/gate/crates/rustc/src/rustc/tests/side.rs",
     "rust/gate/crates/rustc/src/rustc/tests/times.rs",
+    "rust/gate/crates/task_add/src/task_add/could.rs",
+    "rust/gate/crates/task_add/src/task_add/setting_trial.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/could.rs",
     "rust/gate/crates/task_tree/src/told.rs",
     "rust/gate/crates/task_tree/src/told/tests.rs",
+    "rust/gate/crates/trials/src/measure/how_sure/sums.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/shared/held_git/src/ids.rs",
@@ -300,6 +333,7 @@
     "rust/guard/shared/os/src/testkit/git.rs",
     "rust/guard/shared/os/src/testkit/git/tests.rs",
     "rust/guard/shared/os/src/tool/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/called_out/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/held.rs",
     "scripts/make/measure.mk"
   ],
@@ -754,6 +788,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/task_tree/src/told.rs"
     },
     {
@@ -827,6 +865,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S3322"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S3350"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -2897,6 +2939,230 @@
       "name": "538 T25"
     },
     {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/counts.py",
+      "name": "rust/gate/crates/plan/src"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/counts.py",
+      "name": "rust/gate/crates/task_add/src"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/counts.py",
+      "name": "rust/guard/shared/queue/src/builder_queue/called_out.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/counts.py",
+      "name": "S3350"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/instructions.py",
+      "name": "S3322"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.py",
+      "name": "S3350"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/land_filing"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/land_hand_in"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/measure_usage"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/process_checks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/task_brief"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/guard/shared/os"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/over.tsv",
+      "name": "rust/guard/upkeep"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/results.md",
+      "name": "S3322"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/results.md",
+      "name": "S3350"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/results.md",
+      "name": "S3577"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/rows.py",
+      "name": "S3322"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/land_filing"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/land_hand_in"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/land_run"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/lane_base"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/measure_usage"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/measure_where"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/process_checks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/task_brief"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/task_tree"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/guard/questions"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/guard/shared/hooks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/guard/shared/os"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/guard/shared/project"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3350-slow-tests/tests.tsv",
+      "name": "rust/guard/upkeep"
+    },
+    {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/s3450-repeated-answers/results.md",
       "name": "S3400"
     },
@@ -3575,6 +3841,10 @@
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/ran.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/documents/own_program.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
     },
@@ -3663,6 +3933,22 @@
       "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/bundle.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/bundle/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint/tests/could.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/git_starts.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
@@ -3711,6 +3997,18 @@
       "rule": "TESTS_DECIDE_ON_VALUES.slow_new_test_named"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/could.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/setting_trial.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/could.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/told.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
     },
@@ -3721,6 +4019,10 @@
     {
       "file": "rust/gate/crates/task_tree/src/told/tests.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/how_sure/sums.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
@@ -3881,6 +4183,10 @@
     {
       "file": "rust/guard/shared/os/src/tool/tests.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/called_out/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "scripts/make/measure.mk",

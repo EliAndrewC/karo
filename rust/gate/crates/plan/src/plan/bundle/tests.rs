@@ -8,8 +8,8 @@ use serde_json::{json, Value};
 use super::super::tests::{git, repo};
 use super::{
     build, delta_prompt, expand_ranges, measured, opens_id, paragraphs, request_sections,
-    requirements, spec_amendments, task_prompt, trimmed_request, AIMED, DECISION, IDS, QUALIFIED,
-    WHERE,
+    requirements, spec_amendments, task_prompt, trimmed_request, AIMED, DECISION, IDS, NAMED,
+    QUALIFIED, WHERE,
 };
 use crate::checks::scratch;
 
@@ -556,6 +556,35 @@ fn a_line_is_put_to_the_id_patterns_where_an_id_may_open_it() {
         "",
     ] {
         assert!(!opens_id(held), "{held}");
+    }
+}
+
+// Would catch an id kept from the two patterns that say whose it is, by which another feature's is read as this one's, and a text with no id
+// that has them built.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn the_patterns_of_an_id_s_owner_are_built_for_a_text_that_holds_an_id() {
+    for read in [
+        "feature 204's D5",
+        "444 T20's FR-043",
+        "D1 and D3 in 999's plan",
+        "134 SC-002a",
+    ] {
+        assert!(QUALIFIED.is_match(read), "{read}");
+    }
+    for read in [
+        "house style's D11",
+        "the spec's FR-002",
+        "the plan's SC-002",
+    ] {
+        assert!(NAMED.is_match(read), "{read}");
+    }
+    for plain in [
+        "DONE, as the page's own Details say",
+        "204 pages of FR and SC",
+    ] {
+        let built = [&QUALIFIED, &NAMED].map(|p| p.on(plain).is_some());
+        assert_eq!(built, [false, false], "{plain}");
     }
 }
 

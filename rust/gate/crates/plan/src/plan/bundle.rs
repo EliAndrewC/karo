@@ -13,6 +13,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 use karo_records::features::review_record::{ALONE_ASKED, PLAN_REVIEW, RULE_CHECK};
+use karo_text::regex::Lazy;
 use serde_json::{json, Map, Value};
 
 use super::history::History;
@@ -25,6 +26,14 @@ use super::rule_first::{
 use super::sections::{block_digest, blocks, digest, in_lines, re};
 use super::status::{reviewed_blocks, text_of, REMOVED};
 
+// What each text that the two dear patterns below read holds: an id of a requirement or of a decision ([`ID`]). They are built for no other.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+fn names_an_id(text: &str) -> bool {
+    let after = |at: usize| text[at..].starts_with(char::is_numeric);
+    text.contains("FR-")
+        || text.contains("SC-")
+        || text.match_indices('D').any(|(at, _)| after(at + 1))
+}
 static IDS: LazyLock<Regex> = LazyLock::new(|| re(r"\b((?:FR|SC)-\d{3}[a-z]?|D\d+[a-z]?)\b"));
 // A requirement or decision id, and a list of them run on with commas, "and" or "or", which one qualifier names whole ("feature 204's D5
 // and D6", "feature 204 spec D5, D6").
@@ -36,18 +45,21 @@ const RUN_ON: &str = r"(?:(?:\s*\((?:(?!(?:FR|SC)-\d|\bD\d)[^()])*\))?(?:,\s*|,?
 // number, "444 T20's FR-043", among them): the number group 1, its run group 2. Or, group 3, a run no number names, followed by a clause
 // naming a feature by its number ("FR-010 of feature 134", "D1 and D3 in 999's sections"), all of it that feature's: read bare, it would
 // carry the reviewed feature's same-named id.
-static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| {
+static QUALIFIED: Lazy = Lazy::new(names_an_id, || {
     re(&format!(
         r"(?<![-\w])(?:[Ff]eature\s+|F)?(\d{{3}})(?:(?:'s|,)?\s+|\.(?=[ST]\d))(?:amendment\s+\d+,?\s+)?(?:[ST]\d+[a-z]?'s\s+)?\(?(?:(?:plan|spec)\s+)?({ID}\b{RUN_ON})|(?<![-\w])({ID}\b{RUN_ON})(?=\s+(?:in|of|from)\s+(?:[Ff]eature\s+|F)?\d{{3}}\b)"
     ))
 });
 // An id named with a possessive that is no feature number ("house style's D11", "the spec's FR-002"): the name before `'s` says whose it
 // is, and only `OWN_NAMES` say this feature's.
-static NAMED: LazyLock<Regex> = LazyLock::new(|| {
-    re(&format!(
-        r"(?<![\w.-])(?:([A-Za-z][\w-]*)\s+)?([A-Za-z][\w.-]*)'s\s+({ID}\b{RUN_ON})"
-    ))
-});
+static NAMED: Lazy = Lazy::new(
+    |text| text.contains("'s") && names_an_id(text),
+    || {
+        re(&format!(
+            r"(?<![\w.-])(?:([A-Za-z][\w-]*)\s+)?([A-Za-z][\w.-]*)'s\s+({ID}\b{RUN_ON})"
+        ))
+    },
+);
 static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \*\*((?:FR|SC)-\d{3}[a-z]?)\b"));
 // A requirement in any form the specs write it: the list item `ITEM` reads, a bold paragraph with no list dash, `**FR-007** ...` or
 // `**FR-004 - title.** ...`, or an indented sub-item with its own id, `  - **FR-005a**`. `spec_amendments` keeps `ITEM`, since no spec

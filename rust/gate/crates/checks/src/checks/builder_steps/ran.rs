@@ -4,7 +4,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::{Mutex, PoisonError};
 
+use fancy_regex::Regex;
 use karo_gate_rustc_base::blanked;
 
 const HAND_IN: &str = "rust/gate/crates/land_hand_in/src";
@@ -54,9 +56,18 @@ pub(super) struct Ran {
     pub told: BTreeMap<String, Told>,
 }
 
-// Each first group `pattern` captures in `text`.
+// Each first group `pattern` captures in `text`. A pattern is built once a process: they are asked of each source and page in turn, and
+// building them anew for each was five sixths of a whole reading.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
 fn found(pattern: &str, text: &str) -> Vec<String> {
-    let of = karo_text::regex::build(pattern).expect("a pattern of this file");
+    static BUILT: Mutex<BTreeMap<String, Regex>> = Mutex::new(BTreeMap::new());
+    let build = || karo_text::regex::build(pattern).expect("a pattern of this file");
+    let mut built = BUILT.lock().unwrap_or_else(PoisonError::into_inner);
+    let of = built
+        .entry(pattern.to_owned())
+        .or_insert_with(build)
+        .clone();
+    drop(built);
     of.captures_iter(text)
         .map_while(Result::ok)
         .filter_map(|c| c.get(1).map(|m| m.as_str().to_owned()))
