@@ -576,8 +576,8 @@ fi
 BOUND=$(suite_bound "$GITDIR" "$ID")
 BOUND_WHY=$(bound_why "$GITDIR" "$ID" "$BOUND")
 if [ -n "${HOOKS_SHIM:-}" ] && [ -n "${HOOKS_ROOT:-}" ]; then
-  rm -f "$WORK/$ID.reads"
-  setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 KARO_TEST_DEP_LOG="$WORK/$ID.reads" KARO_TEST_DEP_ROOT="$HOOKS_ROOT" \
+  rm -rf "$WORK/$ID.reads" "$WORK/$ID.reads-said"; mkdir -p "$WORK/$ID.reads-said"   # the launchers' sources, which each says there once
+  setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 KARO_TEST_DEP_LOG="$WORK/$ID.reads" KARO_TEST_DEP_SAID="$WORK/$ID.reads-said" KARO_TEST_DEP_ROOT="$HOOKS_ROOT" \
     KARO_TEST_DEP_FILE="$GUARD" KARO_TEST_DEP_SKIP="cp" KARO_TEST_DEP_MAP=scripts "$HERE/$SUITE" < /dev/null >> "$WORK/$ID.log" 2>&1 &
 else
   setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" "$HERE/$SUITE" < /dev/null >> "$WORK/$ID.log" 2>&1 &

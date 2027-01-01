@@ -111,7 +111,7 @@ past_bound() {
 past=${KARO_GUARD_PAST_BOUND:-}; unset KARO_GUARD_PAST_BOUND
 if [ -n "$past" ]; then INPUT=$(cat); past_bound; fi
 # a call with a target or cargo of its own and no `KARO_TOOLS_DIR` is a test's fixture; the suites' shim names this tree's own and the real cargo
-SEAM= TOOLS_WHICH=own CRASHED=
+SEAM= TOOLS_WHICH=own CRASHED= TABLES_ONCE=1  # the settings' tables walked once a call (`table_rows`, lib/engines.sh)
 if [ -z "${KARO_TOOLS_DIR:-}" ]; then
   case ${KARO_GUARD_TARGET:-} in ''|*/.cache/l7r-cargo-target/"$BUILD_NAME") ;; *) SEAM=1 ;; esac
   case ${KARO_GUARD_CARGO:-} in ''|*/.cargo/bin/cargo) ;; *) SEAM=1 ;; esac
@@ -158,7 +158,9 @@ if [ -z "$SEAM${KARO_GUARD_DETACHED:-}" ] && [ -r "$HERE/lib/tool-source.sh" ] &
       # the run's own fresh guard (`make hooks-test`), as karo-gate.sh's
       case ${KARO_GUARD_FRESH:-} in "$TOOLS"/good*/karo-guard) [ ! -x "$KARO_GUARD_FRESH" ] || TOOLS_BIN=$KARO_GUARD_FRESH ;; esac
       tools_first "${TOOLS_BIN%/*}/commit"; sha=$TOOLS_LINE
-      [ -z "${KARO_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$sha" "${SOURCES[@]}" || tools_other "$TREE"
+      if tools_judging "$TREE" "$sha.karo-guard"; then
+        if tools_unedited "$TREE" "$sha" "${SOURCES[@]}"; then tools_same_said "$sha.karo-guard"; else tools_other "$TREE"; fi
+      fi
       [ -n "$ask${KARO_GUARD_PRINT_FRESH:-}" ] || ! tools_left "$TREE" karo-guard "$@" || exit 0  # promotion's check tree compiles nothing
       if [ -n "${KARO_GUARD_PRINT_FRESH:-}" ]; then
         [ ! -x "$TOOLS/good.$sha/karo-guard" ] || TOOLS_BIN=$TOOLS/good.$sha/karo-guard
@@ -524,7 +526,7 @@ elif stale || failed_builder; then
       [ -z "$spare" ] || why=$(tools_unchanged_why "$why")
       if [ -n "$kept" ] && [ -n "$spare" ]; then
         [ -z "$OWN" ] || echo "karo-guard: KARO_GUARD_OWN_BUILD is passed over: this task has not changed the guard's own code, so a kept build runs; make rust-test CRATE=<dir> tries a changed library" >&2
-        [ -z "$was" ] || [ -z "${KARO_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$(cat "$kept/commit")" "${SOURCES[@]}" || tools_other "$TREE"
+        [ -z "$was" ] || ! tools_judging "$TREE" || tools_unedited "$TREE" "$(cat "$kept/commit")" "${SOURCES[@]}" || tools_other "$TREE"
         [ -z "${KARO_GUARD_PRINT_FRESH:-}" ] || { printf '%s\n' "$GOOD"; exit 0; }
       fi
       [ -n "$kept" ] || cheap

@@ -74,6 +74,21 @@ is "a long file's tables are read, and at once" "y z,1,rust/till p till" "$(time
   project_list "$2" b; l=${PROJECT_LIST[*]}; project_list "$2" open; r=$?; engine_of till "$2"
   echo "$l,$r,$ENGINE_FOLDER $ENGINE_PKG $ENGINE_BIN"' _ "$ROOT" "$TMP/long")"
 
+# ...and the launcher's one walk of the file (`TABLES_ONCE`) answers as the reader of one table does, over every table of ours and an odd file.
+# Catches a walk that loses a table, its last row or the row after a list
+mkdir -p "$TMP/odd"; cp "$ROOT/.settings/project/names.toml" "$TMP/odd/ours"; printf '[a]\nx = ["1"]\n[b]\n[c] # no\ny = 1\n[a]\nz\n\n[d]\nq = ["r"]' > "$TMP/odd/odd"
+is "one walk of the settings gives each table as it stands" "" "$(bash -c '. "$1/scripts/hooks/lib/engines.sh"; for f in "$2/ours" "$2/odd" "$2/gone"; do
+  for t in $(grep -o "^\[[a-z-]*\]" "$f" 2>/dev/null | tr -d "[]") c none; do
+    TABLES_ONCE=; table_rows "$f" "$t"; a="$? $TABLE_TEXT"; TABLES_ONCE=1; table_rows "$f" "$t"; [ "$a" = "$? $TABLE_TEXT" ] || echo "$f $t"; done; done' _ "$ROOT" "$TMP/odd")"
+# a call made while a refresh runs reads no library and starts none: it ends at the lock. Catches the four `bash -n` a start back in each call
+is "a refresh that runs is found by its lock, its library unread" "0 " "$(move rust/gate/src/main.rs; exec 7> "$TOOLS/lock"; flock 7
+  . "$M/scripts/hooks/lib/tool-source.sh"; TOOLS_LIB=; tools_lib() { TOOLS_LIB=read; }; tools_check "$M"; echo "$? $TOOLS_LIB")"
+git -C "$M" reset -q --hard HEAD~1
+# the run's question whether its tools are its tree's code: asked once a build, by the judged tree alone, and by nobody once the mark stands
+is "the compare with git is asked once, and of the run's own tree alone" "0 1 1 1" "$(. "$M/scripts/hooks/lib/tool-source.sh"
+  export KARO_SUITE_OTHER="$TMP/mark" KARO_SUITE_OTHER_OF="$M:$TOOLS"; tools_judging "$M" x; a=$?; tools_judging "$B" x; a+=" $?"; tools_same_said x
+  tools_judging "$M" x; a+=" $?"; tools_other "$M"; tools_judging "$M" y; echo "$a $?")"
+
 # 2. every tree runs that build and compiles none: the coordinator's clone, a light one, promotion's check tree, a builder's
 for t in "$M" "$L" "$K" "$B"; do is "${t##*/} runs the kept ones" "l7r-embed tool1 find x,l7r-browser tool1 crop y" "$(gate "$t" embed find x),$(gate "$t" browser crop y)"; done
 is "print-fresh names the kept one" "$TOOLS/side/l7r-embed/l7r-embed" "$(KARO_GATE_PRINT_FRESH=1 gate "$B" embed)"
