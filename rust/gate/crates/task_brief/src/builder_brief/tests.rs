@@ -268,7 +268,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         // the block names the plan read, so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only.\n".to_owned(),
         "STOP POINT (fix): the approach known, the plan section, `make decide`, the plan review it dispatches (no `make plan-delta`); beside it, the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen. Small change: fix.md. No claims step.\n".to_owned(),
-        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end.\n".to_owned(),
+        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"`; static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end.\n".to_owned(),
         format!("{SHAPE}Make no advisor call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<what it is>\" DESCRIPTION=\"<to know a duplicate>\" DETAILS=\"<paths, figures>\"`.\n".to_owned(),
         // the full report to a file, the final message its three-line headline

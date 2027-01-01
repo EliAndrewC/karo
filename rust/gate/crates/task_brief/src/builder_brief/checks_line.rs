@@ -32,7 +32,7 @@ pub(super) fn first_tier(
     };
     // `common.md` says whole what the landing tier runs, so a repair's block, near its cap, leaves it out but beside that exception
     let landing = if covers {
-        "; closing-checks, static, hooks-test, coverage: the landing tier's"
+        "; static, hooks-test, coverage: the landing tier's"
     } else {
         ""
     };

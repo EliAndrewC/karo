@@ -1194,6 +1194,10 @@
       "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
+      "file": "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
       "file": "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
       "rule": "GATE_TIME_ATTRIBUTED.clock_read"
     },

@@ -29,13 +29,13 @@ use std::process::Command;
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.chain_target
 // The gate and landing chain's roots: what every landing runs (`make land` -> `make done` -> `make quick`, `make static`,
-// `make hooks-test`; a builder's `make closing-checks`; `make land-tooling`, `make land-batch`).
-pub(super) const CHAIN: [&str; 8] = [
+// `make hooks-test`; `make land-tooling`, `make land-batch`).
+// PROCESS: DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected
+pub(super) const CHAIN: [&str; 7] = [
     "done",
     "quick",
     "static",
     "hooks-test",
-    "closing-checks",
     "land",
     "land-batch",
     "land-tooling",

@@ -246,6 +246,7 @@
     "rust/gate/crates/rustc_base/src/tests/reads.rs",
     "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",
     "rust/gate/crates/tree/src/stamp.rs",
     "rust/gate/crates/tree/src/stamp/tests.rs",
     "rust/guard/Cargo.toml",
@@ -1285,6 +1286,10 @@
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
+      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",
       "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
     },
     {

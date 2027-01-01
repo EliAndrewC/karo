@@ -66,7 +66,7 @@ fn the_closing_half_s_block_reads_its_handoff_first() {
     assert!(closing.stdout.contains(hand_in), "{}", closing.stdout);
     // TWO TIERS: the closing half runs the first tier like every kind, and no coverage, the second tier's alone; the exception, a
     // batch gate's coverage repair, is a fix's alone
-    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"`; closing-checks, static, hooks-test, coverage: the landing tier's. Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end.\n"), "{}", closing.stdout);
+    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"`; static, hooks-test, coverage: the landing tier's. Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end.\n"), "{}", closing.stdout);
     let was = ["real coverage", "(tests, lint, format, coverage)"];
     assert!(!was.iter().any(|w| closing.stdout.contains(w)));
     // no kind but a measurement is told of the earlier scripts for its question

@@ -38,3 +38,15 @@
 - **Rejected**: a tool that compares two cards: whether two sentences contradict each other is a reading, and this one took one reader once.
 - **Rejected**: striking `bare_closing_refused` of STATIC_RUNS_PER_TASK with its target: its guard still enforces it, until S3375.
 - **Reopens**: another read of all the rules finding as many again.
+
+## The messages, lists and comments that still named the removed `make closing-checks` were brought to what make has (2027-01-01, S3544, `wrong_one_corrected`)
+
+- **Weighed**: a further attempt after S3375, not enough because left by plan (a step of a job cut into steps): S3375 took the name out of the
+  static-runs guard and filed the rest as S3544. **The cause**: a removed command's name is repeated in places the removing change does not touch.
+- **Taken**: the name struck from the builder brief's CHECKS line, the audit register's `CHAIN` (a target make does not define is dropped there,
+  so nothing is judged otherwise), `docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md` and the comments; the rows of
+  `tests/hooks/expected-suites.tsv` estimated again by `make expected-suites SUITE=static-runs-hooks`.
+- **Rejected**: editing the rows of `expected-suites.tsv` by hand: its header lets only a count be raised by hand.
+- **Rejected**: taking it out of the cases that assert the command is judged no longer (`tests/hooks/test-static-runs-hooks.sh`,
+  `static_runs_hooks/tests/closing.rs`): they need the name to say what they assert.
+- **Reopens**: a message, brief or list found naming `make closing-checks` as a command to run.

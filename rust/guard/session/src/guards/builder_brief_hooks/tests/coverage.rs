@@ -11,7 +11,7 @@ use karo_os::session::Session;
 // line (empty for none), and `notes` is what the session wrote under it.
 fn block(kind: &str, repair: &str, notes: &str) -> String {
     format!(
-        "{}\nBlocks: none\nTree (held for T334): {T271} - work ONLY there.\n{repair}STOP POINT ({kind}): red-first.\nCHECKS, first tier only: `make builder-checks CRATE=\"x\"`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`).\nHAND IN last, the checks clean.\nREPORT to <git common dir>/karo-reports/451-T334.md as the format says.\n{notes}",
+        "{}\nBlocks: none\nTree (held for T334): {T271} - work ONLY there.\n{repair}STOP POINT ({kind}): red-first.\nCHECKS, first tier only: `make builder-checks CRATE=\"x\"`; static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`).\nHAND IN last, the checks clean.\nREPORT to <git common dir>/karo-reports/451-T334.md as the format says.\n{notes}",
         marker(kind, 1, "T334", T271).line()
     )
 }

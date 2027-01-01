@@ -145,8 +145,9 @@ fn a_span_it_cannot_read_writes_nothing() {
     assert_eq!(got.len(), 1);
 }
 
-// `--task` names the task the lines are filed under, so that `closing-checks.sh`'s launch line stands under the same task as the call
+// `--task` names the task the lines are filed under, so that a launcher's line stands under the same task as the call
 // that made it, and the count of static runs reads the two together.
+// Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
 #[test]
 fn a_named_task_is_the_lines_task() {
     let d = crate::checks::scratch("measure-phase-door-task");
@@ -157,9 +158,9 @@ fn a_named_task_is_the_lines_task() {
         "--root",
         &root,
         "--src",
-        "closing-checks",
+        "static",
         "--make",
-        "closing-checks",
+        "static",
         "--task",
         "T7",
         "static-started:1:1:0",

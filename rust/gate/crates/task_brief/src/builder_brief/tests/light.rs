@@ -3,6 +3,7 @@
 use super::{checked, common_of, env, put, real_length, words, world, HINT};
 use karo_gate_core::ci::fixtures::task_files;
 
+// Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     let (dir, root) = world("brief-light");
@@ -20,7 +21,7 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     // ends are light.md's to tell, and it tells both
     assert!(super::super::LIGHT_LINE.ends_with("where code is needed: light.md.\n"));
     // its CHECKS line is a Rust tree's, with no run of a changed guard's suite, which is promotion's
-    assert!(light.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"`; closing-checks, static, hooks-test, coverage: the landing tier's"), "{}", light.stdout);
+    assert!(light.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"`; static, hooks-test, coverage: the landing tier's"), "{}", light.stdout);
     // its SHAPE line leaves out the code half, so the longest light block, the sweep hint's, is under the cap too
     let shape = "\nSHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run.\n";
     let swept = super::super::hinted(&words(&["T02", "9001", "fix"]), &root, &e, "", true);

@@ -1,5 +1,5 @@
-// A Bash call's write targets on its `PostToolUse` line (`writes`), from the tree walk's reading of the command, so the closing checks
-// set another task's shell-written files aside as they do its Edit and Write lines (`scripts/gates/closing-checks.sh`).
+// A Bash call's write targets on its `PostToolUse` line (`writes`), from the tree walk's reading of the command, so a task's files
+// count those a shell wrote as they do those of its Edit and Write lines (`features/touch.rs`).
 
 use std::path::Path;
 

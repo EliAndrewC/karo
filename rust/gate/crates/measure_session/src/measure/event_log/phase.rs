@@ -12,7 +12,7 @@
 // - `t0` and `t1` are UTC seconds since the epoch (`date +%s.%N`, bash's `$EPOCHREALTIME`).
 // - `--make` defaults to the outermost make above this process (`karo_base::make::outermost_goal`), as the landing's lines read theirs.
 // - `--task` files the lines under that task. Without it the writer names the task the builder pool says holds the tree, else the last
-//   one started there, which need not be the caller's; `closing-checks.sh` passes its caller's `T=`.
+//   one started there, which need not be the caller's; `build-slot.sh` passes its owner's task.
 // - `--nested` marks each line `"nested": true`: a step whose span lies inside another recorded step, such as a launcher's tool build
 //   under a holder's slot mark (`build-slot.sh`). A reader ties it inside that step and does not count its time a second time
 //   (`where_time::columns::ran::tie`).

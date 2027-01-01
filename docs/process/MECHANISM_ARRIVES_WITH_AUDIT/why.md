@@ -20,7 +20,7 @@ a miss is taken as cheaper than a false refusal.
   `THRESHOLD_WORDS` in `rust/gate/crates/checks/src/checks/audit_register/detect.rs`); a unit's name alone, such as `GB`, is a
   conversion and passes.
   A new threshold is missed where its name already stands elsewhere in those crates, the price of `delta_alone`'s reading by name.
-- `chain_target`: the chain is what every landing or builder's close runs: `done`, `quick`, `static`, `hooks-test`, `closing-checks`,
+- `chain_target`: the chain is what every landing or builder's close runs: `done`, `quick`, `static`, `hooks-test`,
   `land`, `land-batch` and `land-tooling`, and whatever they reach through prerequisites and `$(MAKE)` calls, to any depth. An old
   target newly wired in counts, since it is from then on that landings pay for it.
 - `landing_step`: a landing refusal has no name, so refusals are counted, and one more is one to cover. A script counts where a
