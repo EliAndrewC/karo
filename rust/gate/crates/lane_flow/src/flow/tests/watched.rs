@@ -9,13 +9,12 @@ use karo_gate_lane_watch::watchdog::{filing, Finding};
 use karo_lane_facts::watch_filing::{waiting, Filing};
 use serde_json::json;
 
-use super::again::{another, file, TASK};
+use super::again::{another, door, file, TASK};
 use super::{handed, World, DEVELOP, STAGING};
 
 // The filing program: `again.rs`'s stand-in.
 fn filing_program(w: &World) {
-    let gate = w.root.parent().unwrap().join("gate.sh");
-    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    let gate = door(w);
     karo_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
         karo_os::testkit::says(said.code, &said.stdout)

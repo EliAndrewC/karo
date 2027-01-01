@@ -4,7 +4,7 @@
 
 use karo_gate_core::ci::fixtures::{git, put};
 
-use super::again::{file, TASK};
+use super::again::{door, file, TASK};
 use super::{World, DEVELOP, STAGING, WORK};
 
 const KEPT: &str = "docs/process/TASK_IS_ITS_OWN_FILE/measurements.jsonl";
@@ -25,8 +25,7 @@ fn on_staging(w: &World, path: &str, text: &str) {
 #[test]
 fn a_look_that_is_due_is_filed_onto_staging_once() {
     let w = World::handed("flow-look");
-    let gate = w.root.parent().unwrap().join("gate.sh");
-    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    let gate = door(&w);
     karo_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
         karo_os::testkit::says(said.code, &said.stdout)
