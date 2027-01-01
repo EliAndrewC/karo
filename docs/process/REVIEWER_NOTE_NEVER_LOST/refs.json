@@ -10,6 +10,10 @@
       "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
     },
     {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3537-remarked-notes/results.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
+    },
+    {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->"
     },
@@ -231,18 +235,6 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "tests/hooks/test-makefile-layout.sh"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "S88"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "S1197"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "S2171"
     },
     {
@@ -263,15 +255,11 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "477 T415"
+      "name": "S3537"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "477 T443"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "479 T01"
+      "name": "S3539"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
@@ -280,34 +268,6 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "479 T03"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "479 T04"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "479 T18"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "484 T18"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "501 T26"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "501 T32"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "528 T78"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "530 T09"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
@@ -331,23 +291,87 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "530 T22"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "530 T23"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
-      "name": "530 T24"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "530 T26"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "537 T05"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "S88"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "S1197"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "477 T415"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "477 T443"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "479 T01"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "479 T02"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "479 T03"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "479 T04"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "479 T18"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "484 T18"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "501 T26"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "501 T32"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "528 T78"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "530 T09"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "530 T14"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "530 T22"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "530 T23"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history/01.md",
+      "name": "530 T24"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
@@ -376,6 +400,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "S3370"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "S3537"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
@@ -524,6 +552,46 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s2661-missing-halves/results.md",
       "name": "S3537"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3537-remarked-notes/read-by-another.md",
+      "name": "S2170"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3537-remarked-notes/read-by-another.md",
+      "name": "S2181"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3537-remarked-notes/read-by-another.md",
+      "name": "S2661"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3537-remarked-notes/read-by-another.md",
+      "name": "S2681"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3537-remarked-notes/read-by-another.md",
+      "name": "S3370"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3537-remarked-notes/read-by-another.md",
+      "name": "S3539"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3537-remarked-notes/results.md",
+      "name": "S2661"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3537-remarked-notes/results.md",
+      "name": "S3429"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3537-remarked-notes/results.md",
+      "name": "S3537"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3537-remarked-notes/results.md",
+      "name": "S3539"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",

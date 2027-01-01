@@ -86,7 +86,7 @@
 - **Weighed**: a further attempt after 530 T17, not enough because a question was missing: a dated look was asked of a new way of working and of a speed-up, not of a
   measurement. 477 T664 ranked the crates by memory and gave a number of splits, and nobody asked how others split a crate (RN-207).
 - **Taken**: question 2 of `docs/process/question-lists/measurements.md` asks for it, its source and its date, serving `outside_practice_dated`,
-  where the result is to choose a design, a size or a limit.
+  where the result is to choose a design, a size or a limit. Answers RN-207 with `outside_practice_dated`.
 - **Rejected**: the same of every measurement: most count something of our own, on which nobody else has a word. A quick count is not asked
   question 2 at all.
 - **Rejected**: a new question for a structural task: question 6 of `docs/process/question-lists/moves.md` asks who uses each part, the
