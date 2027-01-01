@@ -3,13 +3,22 @@ use std::os::unix::ffi::OsStrExt as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use super::{keep, kept, of_objects, question, told, LONGEST, MOST};
+use super::{of_objects, question, told, Question, LONGEST, MOST};
 use crate::tempdir::TempDir;
 
 mod e2e;
 
 const ONE: &str = "1111111111111111111111111111111111111111";
 const TWO: &str = "2222222222222222222222222222222222222222";
+
+// An answer asked for and kept in the same words each time.
+fn kept(asked: &Question) -> Option<std::process::Output> {
+    super::kept(asked, "")
+}
+
+fn keep(asked: Question, answer: &std::process::Output) {
+    super::keep(asked, "", answer);
+}
 
 fn git(dir: &Path, words: &str) -> Command {
     let mut cmd = Command::new("git");
@@ -78,7 +87,8 @@ fn what_the_files_do_not_settle_is_left_to_git() {
         "rev-parse main..HEAD",
         "rev-parse refs/heads//main",
         "rev-parse --short HEAD",
-        "rev-parse HEAD main",
+        "rev-parse HEAD none",
+        "rev-parse --verify HEAD main",
         "rev-parse",
         "rev-parse --git-common-dir",
         "-c a.b=c rev-parse HEAD",
@@ -156,11 +166,21 @@ fn a_question_of_a_ref_is_kept_as_of_its_commit() {
         at("rev-parse TWO^{tree}")
     );
     assert_eq!(of(&main, "ls-tree refs/heads/none specs/"), None);
+    assert_eq!(
+        of(&main, "diff --name-only refs/heads/main...HEAD"),
+        at("diff --name-only ONE...ONE")
+    );
+    assert_eq!(of(&main, "show main:./a"), at("show ONE:./a"));
+    assert_eq!(
+        read(&main, "rev-parse HEAD main"),
+        Some((0, format!("{ONE}\n{ONE}\n")))
+    );
     let batch = git(&main, "cat-file --batch");
     let named = |names: &str| of_objects(&batch, names).map(|(_, words)| words.join(" "));
     let want = at("cat-file --batch\nONE:a\nTWO");
     assert_eq!(named(&format!("refs/heads/main:a\n{TWO}\n")), want);
-    assert_eq!(named("main:a\n"), None);
+    assert_eq!(named("main:a\n"), at("cat-file --batch\nONE:a"));
+    assert_eq!(named("none:a\n"), None);
     write(&main.join(".git/refs/heads/main"), TWO);
     assert_eq!(of(&main, tree), at("ls-tree TWO specs/"));
 }
@@ -186,6 +206,14 @@ fn only_what_whole_ids_hold_is_a_question_to_keep() {
         "rev-parse ONE^{tree}",
         "rev-parse --verify ONE^{commit}",
         "rev-parse -q --verify ONE:specs",
+        "rev-parse ONE:a TWO:a",
+        "diff --name-only ONE...TWO",
+        "log --no-walk --ignore-missing --format=%H%x09%at%x09%s ONE TWO",
+        "log -1 --format=%s ONE",
+        "log -n21 --format=%ct ONE..TWO -- specs/",
+        "show -s --format=%an%x00%ae ONE",
+        "cat-file -e ONE",
+        "cat-file blob ONE:a.md",
     ] {
         assert!(held(words), "{words}");
     }
@@ -202,7 +230,17 @@ fn only_what_whole_ids_hold_is_a_question_to_keep() {
         "show --stat ONE:a.md",
         "rev-parse ONE",
         "rev-parse ONE TWO",
-        "cat-file -e ONE",
+        "cat-file --batch-check ONE",
+        "log ONE",
+        "log --format=%h ONE",
+        "log --format=%ar ONE",
+        "log --format=%s%d ONE",
+        "log --format=oneline ONE",
+        "log --format=%s",
+        "log --format=%s main",
+        "log --all --format=%s ONE",
+        "log - --format=%s ONE",
+        "show --format=%s ONE",
         "status",
     ] {
         assert!(!held(words), "{words}");
@@ -252,4 +290,100 @@ fn output_gives_the_kept_answer_and_a_tests_own_before_it() {
     let before = crate::spawn::answering(Some(std::rc::Rc::new(own)));
     assert_eq!(text(&mut cmd), b"own");
     crate::spawn::answering(before);
+}
+
+// Would catch: what the index holds told again once it, or the commit it is held against, has moved; another index's answer given; and a
+// question that reads the work tree taken for one of the index.
+// Asserts TESTS_DECIDE_ON_VALUES.cheaper_form_sought.
+#[test]
+fn a_question_of_the_index_is_kept_as_of_its_sum() {
+    let (t, main, _) = laid("known-index");
+    let of = |words: &str| question(&git(&main, words));
+    let asked = [
+        "write-tree",
+        "ls-files -z --cached -- specs/",
+        "diff --cached --name-only",
+        "diff --cached --name-only HEAD -- specs/",
+    ];
+    assert!(asked.iter().all(|w| of(w).is_none()));
+    let index = main.join(".git/index");
+    write(&index, "too short");
+    assert!(asked.iter().all(|w| of(w).is_none()));
+    write(&index, &format!("DIRC{}", "a".repeat(20)));
+    let first = asked.map(|w| of(w).unwrap());
+    assert_eq!(asked.map(|w| of(w).unwrap()), first);
+    write(&index, &format!("DIRC{}", "b".repeat(20)));
+    assert!((0..4).all(|n| of(asked[n]).unwrap() != first[n]));
+    let other = t.path().canonicalize().unwrap().join("other");
+    write(&other, &format!("DIRC{}", "a".repeat(20)));
+    let mut cmd = git(&main, "write-tree");
+    assert_eq!(
+        question(cmd.env("GIT_INDEX_FILE", &other)).unwrap(),
+        first[0]
+    );
+    assert_eq!(question(cmd.env("GIT_INDEX_FILE", "other")), None);
+    assert_ne!(
+        question(cmd.env_remove("GIT_INDEX_FILE")).unwrap(),
+        first[0]
+    );
+    write(&index, &format!("DIRC{}", "a".repeat(20)));
+    write(&main.join(".git/refs/heads/main"), TWO);
+    assert_eq!(of(asked[0]).unwrap(), first[0]);
+    assert!((2..4).all(|n| of(asked[n]).unwrap() != first[n]));
+    for words in [
+        "write-tree --prefix=a/",
+        "ls-files --others",
+        "ls-files specs",
+        "diff --cached",
+        "diff --cached --stat",
+        "diff --cached --name-only specs",
+        "diff --name-only",
+        "status",
+    ] {
+        assert_eq!(of(words), None, "{words}");
+    }
+    write(&index, &format!("DIRC{}", "\0".repeat(20)));
+    assert_eq!(of("write-tree"), None);
+}
+
+// Would catch: a path missing told in another asker's words, and a missing commit told as missing once it has come.
+// Asserts TESTS_DECIDE_ON_VALUES.cheaper_form_sought.
+#[test]
+fn a_path_a_commit_lacks_is_kept_for_the_same_words_alone() {
+    let refusal = |err: &str| std::process::Output {
+        stderr: err.into(),
+        ..super::said(128, String::new())
+    };
+    let show = question(&git(Path::new("/r"), &format!("show {ONE}:a"))).unwrap();
+    super::keep(show.clone(), "other", &refusal("fatal: bad object\n"));
+    assert_eq!(super::kept(&show, "other"), None);
+    let lacks = refusal("fatal: path 'a' does not exist in 'main'\n");
+    super::keep(show.clone(), "show main:a", &lacks);
+    assert_eq!(super::kept(&show, "show main:a"), Some(lacks));
+    assert_eq!(super::kept(&show, "show HEAD:a"), None);
+    let (_t, main, _) = laid("known-lacks");
+    let batch = |name: &str, n: &str| {
+        let asked = of_objects(&git(&main, "cat-file --batch"), name).unwrap();
+        super::keep(
+            asked.clone(),
+            name,
+            &super::said(0, format!("{name} missing\n")),
+        );
+        (
+            super::kept(&asked, name).is_some(),
+            super::kept(&asked, n).is_some(),
+        )
+    };
+    assert_eq!(batch("main:a", "HEAD:a"), (true, false));
+    assert_eq!(batch(TWO, TWO), (false, false));
+    let words = format!("log --no-walk --ignore-missing --format=%H {ONE} {TWO}");
+    let log = question(&git(Path::new("/r"), &words)).unwrap();
+    keep(
+        log.clone(),
+        &super::said(0, format!("{ONE} reverts {TWO}\n")),
+    );
+    assert_eq!(kept(&log), None);
+    let both = super::said(0, format!("{ONE}\n{TWO}\n"));
+    keep(log.clone(), &both);
+    assert_eq!(kept(&log), Some(both));
 }
