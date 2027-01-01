@@ -439,7 +439,7 @@ fn owed_together(
     (inputs, wide): (Option<&Kept>, usize),
 ) -> BTreeMap<PathBuf, Ran> {
     match cmd {
-        "lint" if wide > 0 => lint::wide::linted_side_by_side(world, &owed_of(asked), wide),
+        "lint" if wide > 0 => lint::wide::linted_side_by_side(world, asked, (wide, inputs)),
         "lint" if world.critical.count > 0 => once::lints(world, asked, inputs),
         "cover" => owed_coverage(world, asked, inputs)
             .into_iter()

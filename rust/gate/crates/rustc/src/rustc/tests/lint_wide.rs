@@ -196,6 +196,36 @@ fn a_crate_s_red_passes_are_its_answer_beside_the_rest_green() {
     assert_eq!((on("rust/a/"), on("rust/b/")), (2, 0), "{clippy:?}");
 }
 
+// Catches a wide lint killed partway losing the green of a crate whose passes had all ended (S3552).
+#[test]
+fn a_wide_lint_killed_partway_keeps_the_green_of_each_crate_that_ended() {
+    let (root, _) = fixture();
+    let dir = scratch("lint-wide-killed");
+    // one place, so `a`'s two passes have ended when `b`'s second starts
+    let dies = |c: &Call| {
+        let second = c.words.iter().any(|w| w == "--all-features");
+        assert!(!(second && c.line().contains("/rust/b/")), "killed");
+        says(0, "")
+    };
+    let first = wide(lane_of(&root, dies, &dir), &root, "1");
+    let lint = words(&["lint", "--wide"]);
+    let killed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| routed(&first, &lint)));
+    assert!(killed.is_err());
+    let next = wide(lane_of(&root, passes, &dir), &root, "1");
+    let got = routed(&next, &lint);
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    assert!(
+        got.stdout.contains("lint unchanged on rust/a"),
+        "{}",
+        got.stdout
+    );
+    assert!(
+        !got.stdout.contains("unchanged on rust/b"),
+        "{}",
+        got.stdout
+    );
+}
+
 #[test]
 fn a_width_of_none_and_a_lint_with_no_flag_keep_the_lane() {
     let (root, _) = fixture();

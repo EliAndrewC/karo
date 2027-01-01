@@ -18,7 +18,7 @@
 // which these passes never build.
 //
 // A crate's answer is the lint's own (`super::joined`): every red pass's words in order, its count summed. A crate's `lint`
-// line is written as its last pass ends, its span from its first pass's start.
+// line is written as its last pass ends, its span from its first pass's start, and its green is kept then (`said::early`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -26,7 +26,8 @@ use std::sync::Mutex;
 use std::time::SystemTime;
 
 use super::super::cover::next;
-use super::super::{cargo_call, phase, run_in, slot, Ran, World};
+use super::super::kept::{Kept, Verdict};
+use super::super::{cargo_call, phase, run_in, said, slot, Ran, World};
 use super::{joined, named, passes, ASKED, STRICT};
 
 // The flag that asks for it, the lint's alone.
@@ -69,12 +70,19 @@ fn pass(
 type Crate = (Option<SystemTime>, Vec<Option<(Ran, phase::Compiled)>>);
 
 // The lint of every crate of `owed` side by side, `width` passes at once under one wide slot: each crate's answer, its `lint` line
-// written. Every crate's first pass is queued before any crate's second.
+// written and its green kept. Every crate's first pass is queued before any crate's second.
 pub(in crate::rustc) fn linted_side_by_side(
     world: &World,
-    owed: &[&PathBuf],
-    width: usize,
+    asked: &[(&PathBuf, Option<(Verdict, bool)>)],
+    (width, inputs): (usize, Option<&Kept>),
 ) -> BTreeMap<PathBuf, Ran> {
+    let (owed, verdicts): (Vec<&PathBuf>, Vec<&Verdict>) = asked
+        .iter()
+        .filter_map(|(m, ask)| match ask {
+            Some((verdict, false)) => Some((*m, verdict)),
+            _ => None,
+        })
+        .unzip();
     // nothing owed takes no slot and writes no mark, as the lint a crate at a time then makes no cargo call
     if owed.is_empty() {
         return BTreeMap::new();
@@ -99,7 +107,7 @@ pub(in crate::rustc) fn linted_side_by_side(
     }
     let words = vec!["clippy".to_owned(), "--quiet".to_owned()];
     // held to the scope's end, the passes under it
-    let _held = slot::around_as(world, "lint", owed, &words, &mut env);
+    let _held = slot::around_as(world, "lint", &owed, &words, &mut env);
     let crates: Mutex<Vec<Crate>> = Mutex::new(
         owed.iter()
             .map(|m| (None, (0..passes(m).len()).map(|_| None).collect()))
@@ -112,6 +120,7 @@ pub(in crate::rustc) fn linted_side_by_side(
     std::thread::scope(|s| {
         for place in &places {
             let (crates, answers, queue, each) = (&crates, &answers, &queue, &each);
+            let (owed, verdicts) = (&owed, &verdicts);
             s.spawn(move || {
                 while let Some((c, p, words)) = next(queue) {
                     let began = karo_event_log::guards::event_log_hooks::began();
@@ -131,6 +140,8 @@ pub(in crate::rustc) fn linted_side_by_side(
                     let lints = (ran.code != 0).then(|| named(&ran.stderr));
                     let span = (start.unwrap_or(began), ran.code);
                     phase::wrote_lint(world, owed[c], span, &count, lints.as_ref());
+                    // kept now, not when the last crate ends: a run killed before then loses no crate that had passed (S3552)
+                    said::early(world, ("lint", owed[c]), verdicts[c].clone(), inputs, &ran);
                     lock(answers).insert(owed[c].clone(), ran);
                 }
             });
