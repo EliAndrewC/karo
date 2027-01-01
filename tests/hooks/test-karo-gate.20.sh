@@ -197,9 +197,10 @@ KARO_GATE_HOOK=1 gate "$C" project rust/shop/two_words x > /dev/null; sleep 0.3;
 bash "$M/scripts/hooks/lib/tool-source.sh" side "$C" > /dev/null 2>&1; is "...and a build asked for it" "$M $(tip)" "$(laid)"
 is "a hook here is served all the while" "karo-shop-two-words tool2 x" "$(KARO_GATE_HOOK=1 gate "$L" project rust/shop/two_words x)"
 settle; built > /dev/null
-# 8. it ends by having what later builds replaced removed from its own target, as the refresh does (S1826)
+# 8. it ends by having what later builds replaced removed from its own target, as the refresh does (S1826). Read in the detached
+# build's log: it holds the lock as the refresh returns (535 T44), so it is the one that builds, and `side` after it finds nothing owed
 # Asserts DISK_SWEPT_BY_AGE.tools_replaced
-is "its own target is swept last" 1 "$(tail -n 1 "$TMP/side" | grep -c -- "^karo-guard .* --scratch-sweep replaced $TOOLS/side/target$")"
+is "its own target is swept last" 1 "$(tail -n 1 "$TOOLS/side/build.log" | grep -c -- "^karo-guard .* --scratch-sweep replaced $TOOLS/side/target$")"
 # 9. a builder's edit of a kept program's own folder is work of its own, its folder read from `[kept-programs]`
 # Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
 echo 'fn mine() {}' >> "$B/rust/embed/src/main.rs"
