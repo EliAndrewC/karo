@@ -4,7 +4,9 @@
 // would compile an `karo-gate` of its own, most of a minute. The next handout brings the tree to its start either way.
 //
 // The tree goes to the clone's HEAD all the same where the tools are off for this clone (their `on` names another, or none),
-// where they have no good build, where its commit is not in the clone, or where the tree holds work that commit lacks.
+// where they have no good build, where its commit is not in the clone, where the clone's HEAD holds a revert of it or of one of
+// its ancestors made since (S3733: a build of a commit develop has undone may not run), or where the tree holds work that
+// commit lacks.
 
 use std::path::{Path, PathBuf};
 
@@ -12,7 +14,21 @@ use karo_text::builder_pool::cache;
 
 use super::{bring, git, held, text, Env, Pool};
 
-// The tools' good build's commit where the tools are on for `p`'s clone and the clone holds that commit; `None` otherwise.
+// True where `sha..head` holds a revert (git's own "This reverts commit" line) of `sha` or of an ancestor of it; and where git
+// cannot say, since parking at HEAD costs one build and a stub build stops the tree's every make.
+fn undone(p: &Pool, sha: &str) -> bool {
+    let range = format!("{sha}..{}", p.head);
+    let (code, out) = git(&p.clone, &["log", "--format=%b", &range]);
+    code != Some(0)
+        || text(&out)
+            .lines()
+            .filter_map(|l| l.strip_prefix("This reverts commit "))
+            .filter_map(|l| l.split(|c: char| !c.is_ascii_hexdigit()).next())
+            .any(|old| git(&p.clone, &["merge-base", "--is-ancestor", old, sha]).0 == Some(0))
+}
+
+// The tools' good build's commit where the tools are on for `p`'s clone, the clone holds that commit and has not since
+// undone it; `None` otherwise.
 fn good(p: &Pool, env: &Env) -> Option<String> {
     let first = |f: &str| {
         std::fs::read_to_string(env.tools.join(f))
@@ -29,7 +45,9 @@ fn good(p: &Pool, env: &Env) -> Option<String> {
         &p.clone,
         &["rev-parse", "-q", "--verify", &format!("{sha}^{{commit}}")],
     );
-    (code == Some(0)).then(|| text(&out))
+    (code == Some(0))
+        .then(|| text(&out))
+        .filter(|sha| !undone(p, sha))
 }
 
 // `tree` parked for its next holder: at the tools' good build's commit where it can be, its line's words for that; else brought to
