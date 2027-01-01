@@ -153,6 +153,7 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-108.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/instructions/gm-standing.md",
     "docs/process/BUILDER_STEP_WEIGHED/ident.json",
     "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
@@ -248,6 +249,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
+      "name": "S3611"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
       "name": "535 T08"
     },
     {
@@ -297,6 +302,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3530"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3611"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -2629,6 +2638,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/results.md",
       "name": "535 T08"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/step.py",
+      "name": "tests/hooks/slow-suites.txt"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t07-bar/step.py",
