@@ -87,3 +87,13 @@
 - **Rejected**: the bytes read at the line's end, as the other steps do: side by side a thread ends the passes of several crates, and a crate would be given the others'.
 - **Measurements**: `measurements/2027-01-01/s3708-lint-wrote/results.md`.
 - **Reopens**: a lint line that says its processor seconds and no bytes.
+
+## The script of S2882's look gives its number within the time a look has (2027-01-01, S3721, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S3247, not enough because a case was left: it named S2882's script as one that takes minutes and left it. **The cause**: a
+  counting script was never timed on the span its later looks read; this one asked karo-guard for all 69 suites at every promotion.
+- **Taken**: it asks only about suites found red, six at once, and halves the promotions before each to find the one it had passed in.
+- **Rejected**: one query for each distinct change, as the task proposed: every change was a different one (105 of 105).
+- **Rejected**: a longer limit for a look's command: it would hold the round of looks for a script that need not take so long.
+- **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-31/s2882-older-tools/results.md`.
+- **Reopens**: a look's command stopped at its 600 s.

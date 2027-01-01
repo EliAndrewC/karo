@@ -13,3 +13,17 @@ Again: `make look-script SCRIPT=docs/process/CHECK_RUN_AT_LATEST_STAGE/measureme
 - **Not this cause**: r777, r779 and part of r782 are left from the days the suites did not run. `sync-with-main`, `karo-gate`,
   `guard-log` and `karo-hook` were red for changes outside their own sources.
 - **Sound promotions stopped: 0 of 29**, inferred and not run: of the suites the replay runs again, none but the 12 above was red when it next ran.
+
+## The script made quicker (S3721, 2027-01-01)
+
+Look 2 stopped the script at 600 s with no number. Timed on a machine of 22 threads at a load of 44 to 73:
+
+| start | promotions | before | after |
+|---|---|---|---|
+| 2026-12-31T16:56:13Z | 115 | over 600 s (look 2, 99 promotions) | 27 s, 52 processor seconds |
+| 2026-12-30T06:27:00Z | 214 | not timed whole | 73 s, 154 processor seconds |
+
+- **The same answer**: the old logic, its queries asked side by side beforehand, printed the same suites for both starts, 8 and 36 (for the second,
+  asked of the 29 suites that were ever red).
+- **The 12 above are 24 when counted today**, up to check-5113, by the old logic as by the new: karo-guard as it is now picks more suites for a change
+  (S3317 is the likely reason, not traced). A later count is laid beside 24, not 12.
