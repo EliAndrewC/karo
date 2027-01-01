@@ -671,10 +671,6 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "tests/hooks/test-project-suites.sh"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S2948"
     },
     {
@@ -688,10 +684,6 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S3095"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S3181"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",

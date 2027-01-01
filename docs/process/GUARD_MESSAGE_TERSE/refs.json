@@ -499,10 +499,6 @@
       "name": "499 T64"
     },
     {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "534 T03"
-    },
-    {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements.jsonl",
       "name": "S1282"
     },
