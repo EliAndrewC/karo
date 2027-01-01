@@ -111,3 +111,17 @@
 - **Rejected**: the git in memory under the trials' world: it knows neither `commit -a` nor `show --ignore-missing`.
 - **Measurements**: `measurements/2027-01-01/s3628-last-slow-tests/results.md`.
 - **Reopens**: over 1 test of `trials` at 100 ms by `make test-times`, or a fault that one of these would have caught in its old form.
+
+## A slow new test turns its builder's run red, unless its reason stands above it (2027-01-01, 536 T02, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after F536.T01 and S1638, not enough because the rule was too loose: a new test under 500 ms was only named, and a row in a list passed
+  one at any time. Of 92 tests named at 100 ms in two days, 21 were left slow. 491 T24 had set the bars in writing, and nothing enforced the rule. **The cause**: a slow test costs whoever writes it
+  nothing, and everyone after them a little at each run.
+- **Taken**: a new test is refused at the GM's two bars, 10 and 100 ms, by the timing of F536.T01 and F536.T07. S1638 turned this down because a time held the machine's load; the load is now
+  divided out, and read against the new bars T01's 21 runs at a load of 42 to 64 refuse both slow tests in each and none of 40 fast ones.
+- **Taken**: what lets one by is a comment directly above it: a reason, under 100 ms, or the six answered lines of `checklist.txt`, at any time. `slow_new_test_named` is folded into
+  `slow_test_rewritten`, its looks and triggers with it. Answers RN-195 with `slow_test_rewritten`. Answers RN-223 with `slow_test_rewritten`.
+- **Rejected**: a row in the lists of `F491/kept-slow/`: whoever changes the test does not see it, and 12 commits had touched those lists in the day before S3430 was filed.
+- **Rejected**: a changed test refused too: until F536.T04 has a list of today's times, nothing tells whether the change made it slow.
+- **Measurements**: `measurements/2027-01-01/f536-t02-refused/results.md`.
+- **Reopens**: over 20 tests signed (`refused.py`); or two sound tests refused in a week; or over 5 in 100 of the tests named at 100 ms left slow (`acted-on.py`).

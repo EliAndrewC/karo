@@ -60,12 +60,13 @@ pub(super) struct Long {
     pub(super) of: Option<String>,
 }
 
-// One function of a file: its name, its first and last lines (from 0), its counted lines, its body's text, and whether a comment
-// directly above it states why it is one step.
+// One function of a file: its name, its first and last lines (from 0), the lines of comments and attributes directly above it (from 0, the nearest first), its counted
+// lines, its body's text, and whether a comment among those above states why it is one step.
 #[derive(Debug)]
 pub(super) struct Fun {
     pub(super) name: String,
     pub(super) span: (usize, usize),
+    pub(super) above: Vec<usize>,
     pub(super) lines: usize,
     pub(super) body: String,
     pub(super) one_step: bool,
@@ -206,8 +207,10 @@ pub(super) fn every(text: &str) -> Vec<(Fun, bool)> {
             lines: counted(&body),
             body,
             one_step: one_step(&raw_lines, &above),
+            above,
         };
-        out.push((f, allowed(&lines, &above)));
+        let allowed = allowed(&lines, &f.above);
+        out.push((f, allowed));
     }
     out
 }

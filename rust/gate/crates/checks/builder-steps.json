@@ -415,6 +415,45 @@
       }
     },
     {
+      "step": "builder-checks: slow new tests timed alone",
+      "until": "for good",
+      "does": "where a test that the change writes or alters took 10 ms or more in the run made anyway, runs it again alone, up to three times, with the machine's load taken out, and refuses a new one still past 10 ms with no reason above it, or past 100 ms with no checklist signed there; anywhere else nothing, or one git diff",
+      "catches": "a new unit test of 10 or of 100 ms or more that its builder leaves slow with no reason, paid for by every later run of its crate",
+      "seen": "122 of the 1,323 unit tests added in three days to 2026-12-31 took 100 ms or more, 81% of the time of them all (docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-31/new-slow-tests/results.md), each read once at a load of 28, which overstates the count; 64 of the 122 stood among the three slowest of their crate in 297 of builders' runs in 15.2 hours of 2027-01-01, 500 seconds of tests (docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t02-refused/results.md)",
+      "minutes_day": 49,
+      "gb_min_day": 0,
+      "runs_day": 173,
+      "waited": "blocking",
+      "measured": "GUESS from measured parts (docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t02-refused/results.md): 690 tests told of in 17.4 hours of 2027-01-01, counted in builders' transcripts, 952 a day, 47% of them under make builder-checks by the event log, which is the part this row states (make rust-test has the rest in its own row); each timed three times at most, at 0.6 s a timing for the loops and the program's start beside the 1.6 s that such a test read under load; tests that one timing passed are not in it, nor is the memory. Most of it was paid since 536 T01 already, which only named most of them. The log's line slow-alone shows it from the landing on",
+      "later": "Promotion cannot mend it: nobody is writing the test there, and the fault turns nothing red, so it would be filed and every run until then would pay for it. The one who has just written the test can make it fast in the same minutes.",
+      "approved": "the plan of feature 536, D4, on the GM's words of 2026-12-31: \"we should probably just treat that as if the test is failing\"; the verdict below is its first",
+      "logged": [
+        "builder-checks:slow-alone"
+      ],
+      "logged_only": true,
+      "should": 0.59,
+      "should_sum": {
+        "1 git diff of the changed Rust files": 0.05,
+        "2.5 tests a run, 3 timings each, of 0.05 s": 0.38,
+        "2.5 tests a run, 4 sets of 3 loops each, of 0.0054 s": 0.16
+      },
+      "takes": 1.5,
+      "faults": {
+        "what": "a new unit test of 100 ms or more that its author left slow with no reason given, in the time it adds to builders' later runs",
+        "count": 122,
+        "days": 3,
+        "when": "without",
+        "min_each": 3.2,
+        "from": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t02-refused/results.md"
+      },
+      "judged": {
+        "verdict": "adopt",
+        "by": "a98a1169e79601f0e",
+        "on": "2027-01-01",
+        "key": "ad2ef357fab36b80"
+      }
+    },
+    {
       "step": "builder-checks: rust check --dependents",
       "does": "compiles the crates built on a changed one",
       "catches": "a crate that no longer compiles",

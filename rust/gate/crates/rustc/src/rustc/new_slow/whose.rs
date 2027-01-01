@@ -4,7 +4,7 @@
 // A test copied, with the first left where it stood, is a new one: both are run from then on.
 //
 // NOT SEEN: a test that a macro writes, which has no lines of its own, and one made slower by a change outside its own lines.
-// PROCESS: TESTS_DECIDE_ON_VALUES.slow_new_test_named
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -16,6 +16,19 @@ use crate::rustc::{fn_length, start, unwired};
 pub(in crate::rustc) enum Whose {
     New,
     Changed,
+}
+
+// A slow test that is the change's: whether it wrote or altered it, and the lines of comments and attributes directly above it, in the file's order.
+pub(super) struct Ours {
+    pub(super) whose: Whose,
+    pub(super) above: Vec<String>,
+}
+
+// A function: its name, its lines, and those directly above it.
+struct Own {
+    name: String,
+    lines: String,
+    above: Vec<String>,
 }
 
 // A changed file's text before the change and after.
@@ -63,8 +76,8 @@ fn changed(root: &Path) -> Sides {
     all
 }
 
-// The functions of `text` that `names` holds, each with its lines.
-fn own(text: &str, names: &BTreeSet<&str>) -> Vec<(String, String)> {
+// The functions of `text` that `names` holds.
+fn own(text: &str, names: &BTreeSet<&str>) -> Vec<Own> {
     // reading a file's functions costs far more than looking for a name in it
     if !names.iter().any(|n| text.contains(n)) {
         return Vec::new();
@@ -76,8 +89,11 @@ fn own(text: &str, names: &BTreeSet<&str>) -> Vec<(String, String)> {
         of.filter(|l| !l.is_empty()).copied().collect::<Vec<_>>()
     };
     all.filter(|f| names.contains(f.name.as_str()))
-        .map(|f| (written(&f).join("\n"), f.name))
-        .map(|(lines, name)| (name, lines))
+        .map(|f| Own {
+            lines: written(&f).join("\n"),
+            above: f.above.iter().rev().map(|i| lines[*i].to_owned()).collect(),
+            name: f.name,
+        })
         .collect()
 }
 
@@ -91,7 +107,7 @@ fn found(
     sources: &[(String, String)],
     name: &str,
     text: &dyn Fn(&str) -> String,
-) -> Option<(String, String)> {
+) -> Option<(String, Own)> {
     let of = |module: &str| {
         name.strip_prefix(module)
             .is_some_and(|r| r.starts_with("::"))
@@ -102,14 +118,12 @@ fn found(
         .collect();
     near.sort_by_key(|(_, module)| std::cmp::Reverse(module.len()));
     let wanted = BTreeSet::from([last(name)]);
-    near.iter().find_map(|(file, _)| {
-        let (_, lines) = own(&text(file), &wanted).into_iter().next()?;
-        Some((file.clone(), lines))
-    })
+    near.iter()
+        .find_map(|(file, _)| Some((file.clone(), own(&text(file), &wanted).into_iter().next()?)))
 }
 
 // Whose each of the tests `slow` of the crate at `krate` is, none where it is not the change's.
-pub(super) fn whose(root: &Path, krate: &str, slow: &[&str]) -> Vec<Option<Whose>> {
+pub(super) fn whose(root: &Path, krate: &str, slow: &[&str]) -> Vec<Option<Ours>> {
     let sides = changed(root);
     let names: BTreeSet<&str> = slow.iter().map(|n| last(n)).collect();
     let mut was = Vec::new();
@@ -132,20 +146,19 @@ pub(super) fn whose(root: &Path, krate: &str, slow: &[&str]) -> Vec<Option<Whose
     sources.extend(beside.map(|f| (f.clone(), String::new())));
     let text = |file: &str| std::fs::read_to_string(top.join(file)).unwrap_or_default();
     let one = |name: &&str| {
-        let (file, lines) = found(&sources, name, &text)?;
-        let same = |all: &[(&String, (String, String))]| {
-            all.iter().filter(|(_, (_, l))| *l == lines).count()
-        };
-        let stood = |(f, (_, l)): &(&String, (String, String))| **f == file && *l == lines;
+        let (file, Own { lines, above, .. }) = found(&sources, name, &text)?;
+        let same = |all: &[(&String, Own)]| all.iter().filter(|(_, o)| o.lines == lines).count();
+        let stood = |(f, o): &(&String, Own)| **f == file && o.lines == lines;
         if !sides.contains_key(&file) || was.iter().any(stood) || same(&was) >= same(&now) {
             return None;
         }
         // a function of its name that the crate had and has no more is what it was before
-        let gone = was.iter().any(|(f, (n, l))| {
-            let kept = now.iter().any(|(_, (_, m))| m == l);
-            n == last(name) && f.starts_with(&format!("{krate}/")) && !kept
+        let gone = was.iter().any(|(f, o)| {
+            let kept = now.iter().any(|(_, n)| n.lines == o.lines);
+            o.name == last(name) && f.starts_with(&format!("{krate}/")) && !kept
         });
-        Some(if gone { Whose::Changed } else { Whose::New })
+        let whose = if gone { Whose::Changed } else { Whose::New };
+        Some(Ours { whose, above })
     };
     slow.iter().map(one).collect()
 }

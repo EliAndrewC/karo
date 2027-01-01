@@ -127,23 +127,27 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/lone.rs",
-      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_new_test_named"
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/new_slow.rs",
-      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_new_test_named"
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/new_slow.rs",
-      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten, TESTS_DECIDE_ON_VALUES.slow_new_test_named"
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/new_slow.rs",
-      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten, TESTS_DECIDE_ON_VALUES.slow_new_test_named"
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/new_slow/excuse.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/new_slow/whose.rs",
-      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_new_test_named"
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/could.rs",
@@ -278,6 +282,7 @@
     "docs/process/process-decisions/part-10.md",
     "docs/process/question-lists/checks.md",
     "docs/process/rust-code.md",
+    "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/checks/src/checks/builder_steps/ran.rs",
     "rust/gate/crates/checks/src/checks/documents/own_program.rs",
     "rust/gate/crates/checks/src/checks/md_size.rs",
@@ -313,6 +318,7 @@
     "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt",
     "rust/gate/crates/rustc/src/rustc/lone.rs",
     "rust/gate/crates/rustc/src/rustc/new_slow.rs",
+    "rust/gate/crates/rustc/src/rustc/new_slow/excuse.rs",
     "rust/gate/crates/rustc/src/rustc/new_slow/whose.rs",
     "rust/gate/crates/rustc/src/rustc/tests/lone.rs",
     "rust/gate/crates/rustc/src/rustc/tests/new_slow.rs",
@@ -366,6 +372,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/CLAUDE.md",
       "name": "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/CLAUDE.md",
+      "name": "rust/gate/crates/rustc/src/rustc/new_slow/checklist.txt"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/CLAUDE.md",
@@ -433,6 +443,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S3430"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S3450"
     },
     {
@@ -461,7 +475,19 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "491 T24"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "536 T01"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "536 T02"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "536 T04"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -1030,6 +1056,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "536 T01"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "536 T02"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -3072,6 +3102,30 @@
       "name": "S2927"
     },
     {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t02-refused/forms.txt",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t02-refused/refused.py",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t02-refused/results.md",
+      "name": "536 T01"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t02-refused/results.md",
+      "name": "536 T02"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t02-refused/trial.sh",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t02-refused/trial.sh",
+      "name": "rust/gate/crates/author/src/lib.rs"
+    },
+    {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t07-spread-batches/learned.py",
       "name": "rust/gate/crates/rustc/src/rustc/lone.rs"
     },
@@ -4275,27 +4329,27 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/lone.rs",
-      "rule": "TESTS_DECIDE_ON_VALUES.slow_new_test_named"
-    },
-    {
-      "file": "rust/gate/crates/rustc/src/rustc/new_slow.rs",
-      "rule": "TESTS_DECIDE_ON_VALUES.slow_new_test_named"
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/new_slow.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/new_slow/excuse.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/new_slow/whose.rs",
-      "rule": "TESTS_DECIDE_ON_VALUES.slow_new_test_named"
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/lone.rs",
-      "rule": "TESTS_DECIDE_ON_VALUES.slow_new_test_named"
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/new_slow.rs",
-      "rule": "TESTS_DECIDE_ON_VALUES.slow_new_test_named"
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
@@ -4307,7 +4361,7 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/times.rs",
-      "rule": "TESTS_DECIDE_ON_VALUES.slow_new_test_named"
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/could.rs",

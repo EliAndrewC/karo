@@ -4,6 +4,7 @@ use std::time::Duration;
 use super::side::built;
 use super::*;
 use crate::rustc::lone::Beat;
+use crate::rustc::new_slow::excuse::{self, Excuse};
 use crate::rustc::new_slow::{named, Slow, KEPT};
 use crate::rustc::side::{run_told, Job};
 use crate::rustc::spent::noted;
@@ -32,20 +33,36 @@ type Told = (String, Vec<String>, Slow);
 // `beat` says: the first times are `ran`, and a test's times alone those that `alone` holds of it, in turn.
 fn told(
     (was, now): (&[(&str, &str)], &[(&str, &str)]),
+    goal: (&str, Beat),
+    ran: &[(&str, &str)],
+    alone: &[(&str, &str)],
+) -> Told {
+    let (_root, mut world) = changed(was, now);
+    told_in(&mut world, goal, ran, alone)
+}
+
+// A world whose tree the change takes from the files `was` to `now`.
+fn changed(was: &[(&str, &str)], now: &[(&str, &str)]) -> (TempDir, Held<World>) {
+    let (root, world) = built("one");
+    put(&root, was);
+    fakes::commit(&root, "as it stands");
+    put(&root, now);
+    (root, world)
+}
+
+// `told` in a world that stands, which several questions share: making one is most of what each would take.
+fn told_in(
+    world: &mut World,
     (make, beat): (&str, Beat),
     ran: &[(&str, &str)],
     alone: &[(&str, &str)],
 ) -> Told {
-    let (root, mut world) = built("one");
-    put(&root, was);
-    fakes::commit(&root, "as it stands");
-    put(&root, now);
     make.clone_into(&mut world.make);
     world.beat = beat;
     let asked = RefCell::new(Vec::new());
     let program = |words: &[String], most: Option<Duration>| {
         assert_eq!(words[4..], ["--exact", "--test-threads=1"]);
-        assert!(most >= Some(Duration::from_secs(5)));
+        assert!(most >= Some(Duration::from_secs(1)));
         let before = asked.borrow().iter().filter(|n| **n == words[3]).count();
         asked.borrow_mut().push(words[3].clone());
         let plain = |n: &str| n.trim_end_matches(" - should panic") == words[3];
@@ -62,7 +79,7 @@ fn told(
     };
     let manifest = world.root.join("rust/a/Cargo.toml");
     let mut slow = Slow::default();
-    let said = named(&world, &manifest, &lines(ran), &program, &mut slow);
+    let said = named(world, &manifest, &lines(ran), &program, &mut slow);
     (said, asked.into_inner(), slow)
 }
 
@@ -73,11 +90,11 @@ fn busy(ratio: Option<f64>) -> Beat {
 
 const LIB: &str = "rust/a/src/lib.rs";
 
-// Catches a slow new test not named, an `e2e` module's among them, one named that is old, fast alone or listed, a time that is not the least,
+// Catches a slow new test let by, an `e2e` module's or one that only a row in the old lists excuses among them, one refused that is old or fast alone, a time that is not the least,
 // one taken again for nothing, and two tests timed in one run.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
-fn a_new_test_slow_alone_too_is_named_by_its_bar_and_no_other_is() {
+fn a_new_test_slow_alone_too_is_refused_by_its_bar_and_no_other_is() {
     let now =
         "fn fast() {}\nfn mid() {}\nfn listed() {}\nfn high() {}\nmod e2e {\n    fn real() {}\n}\n";
     let ran = [
@@ -85,7 +102,7 @@ fn a_new_test_slow_alone_too_is_named_by_its_bar_and_no_other_is() {
         ("e2e::real", "8.000"),
         ("high - should panic", "0.700"),
         ("mid", "0.200"),
-        ("listed", "4.000"),
+        ("listed", "0.040"),
         ("fast", "0.060"),
         ("under", "0.009"),
     ];
@@ -99,6 +116,9 @@ fn a_new_test_slow_alone_too_is_named_by_its_bar_and_no_other_is() {
         ("mid", "0.120"),
         ("mid", "0.099"),
         ("mid", "0.130"),
+        ("listed", "0.030"),
+        ("listed", "0.030"),
+        ("listed", "0.010"),
         ("fast", "0.009"),
     ];
     let row = format!("{KEPT}/T1.tsv");
@@ -106,94 +126,135 @@ fn a_new_test_slow_alone_too_is_named_by_its_bar_and_no_other_is() {
     let goal = ("builder-checks", busy(Some(1.0)));
     let (said, asked, slow) = told((&[], &now), goal, &ran, &alone);
     let head = "rust-checks: SLOW NEW TESTS of rust/a, ";
-    let said: Vec<&str> = said
-        .lines()
-        .map(|l| l.strip_prefix(head).unwrap())
-        .collect();
-    let named = [
-        "REFUSED: e2e::real 0.500 s (load 1.0) - rewrite",
-        "100 ms or more: high 0.100 s (load 1.0) - rewrite",
-        "10 ms or more: mid 0.099 s (load 1.0) - rewrite",
+    let named: Vec<&str> = said.lines().filter_map(|l| l.strip_prefix(head)).collect();
+    let want = [
+        "REFUSED at 100 ms or more: e2e::real 0.500 s (load 1.0), high 0.100 s (load 1.0) - rewrite",
+        "REFUSED at 10 ms or more: mid 0.099 s (load 1.0), listed 0.010 s (load 1.0) - rewrite",
     ];
-    assert_eq!(said.len(), 3, "{said:?}");
+    assert_eq!(named.len(), 2, "{said}");
     assert!(
-        said.iter().zip(named).all(|(s, n)| s.starts_with(n)),
-        "{said:?}"
+        named.iter().zip(want).all(|(s, n)| s.starts_with(n)),
+        "{said}"
     );
-    assert!(said.iter().all(|s| s.ends_with("/<task>.tsv")));
-    assert_eq!(asked.len(), 10);
+    // the forms of both, once
+    assert_eq!(
+        said.matches("    // SLOW: <why it is slow>\n").count(),
+        1,
+        "{said}"
+    );
+    assert!(
+        said.ends_with(
+            "    // 6. <a few words>      <- Why will no smaller or simpler form of the test do?\n"
+        ),
+        "{said}"
+    );
+    assert!(
+        said.contains("    // SLOW, SIGNED:\n    // 1. no, <a few words>      <- Does it sleep"),
+        "{said}"
+    );
+    assert_eq!(asked.len(), 13);
     assert_eq!(slow.high, ["e2e::real", "high"]);
     assert!(slow.refused && slow.spared.is_empty());
 }
 
-// What is told of one new test under a goal and a load, by its first time and its three alone.
-fn one(make: &str, ratio: Option<f64>, first: &str, alone: [&str; 3]) -> Told {
-    let now = [(LIB, "fn sure() {}\n")];
-    let alone = alone.map(|t| ("sure", t));
-    told((&[], &now), (make, busy(ratio)), &[("sure", first)], &alone)
+// A world with one new test, `sure`.
+fn with_one() -> (TempDir, Held<World>) {
+    changed(&[], &[(LIB, "fn sure() {}\n")])
 }
 
-// Catches a time under the limit refused, one at it let by, a goal of a builder's that refuses nothing, and a test refused on its first time.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// What is told of that test under a goal and a load, by its first time and its three alone.
+fn one(
+    world: &mut World,
+    (make, ratio): (&str, Option<f64>),
+    first: &str,
+    alone: [&str; 3],
+) -> Told {
+    let alone = alone.map(|t| ("sure", t));
+    told_in(world, (make, busy(ratio)), &[("sure", first)], &alone)
+}
+
+// Catches a time under the lower bar refused, one at it let by, a goal of a builder's that refuses nothing, a test refused on its first time, and the checklist shown for one that a tag passes.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
-fn both_goals_of_a_builder_refuse_and_only_from_the_limit() {
-    let refused = |make: &str, took: &str| one(make, Some(1.0), "9.000", [took; 3]).2.refused;
-    assert!(refused("rust-test", "0.500"));
-    assert!(!refused("builder-checks", "0.499"));
+fn both_goals_of_a_builder_refuse_and_only_from_the_lower_bar() {
+    let (_root, mut world) = with_one();
+    let mut told = |make: &str, took: &str| {
+        let (said, _, slow) = one(&mut world, (make, Some(1.0)), "9.000", [took; 3]);
+        (
+            slow.refused,
+            said.contains("// SLOW: "),
+            said.contains("SIGNED"),
+        )
+    };
+    assert_eq!(told("rust-test", "0.010"), (true, true, false));
+    assert_eq!(told("builder-checks", "0.100"), (true, true, true));
+    assert_eq!(told("builder-checks", "0.009"), (false, false, false));
 }
 
 // Catches a fast test refused for the machine's load, a far slower one let by for it, and one let by that nothing says or counts.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn a_loaded_machine_raises_the_bars_and_a_doubtful_test_is_said_and_written() {
-    let read = |ratio, took: &str| {
-        let (said, asked, slow) = one("rust-test", ratio, "9.000", [took; 3]);
+    let (_root, mut world) = with_one();
+    let mut read = |ratio, took: &str| {
+        let (said, asked, slow) = one(&mut world, ("rust-test", ratio), "9.000", [took; 3]);
         (said, asked.len(), slow)
     };
-    // a time of 0.6 s where the loop took three times its least is one of 0.2
-    let (said, _, slow) = read(Some(3.0), "0.600");
-    assert!(said.contains(", 100 ms or more: sure 0.200 s (load 3.0) - "));
-    assert!(!slow.refused && slow.spared.len() == 1);
-    // past that ratio a test is over at twice its bar
-    let busy = "SLOW TESTS of rust/a, on a machine too busy to be sure: sure ";
-    let (said, _, slow) = read(Some(4.0), "2.400");
-    assert!(said.contains(&format!("{busy}0.600 s (load 4.0) - ")));
+    // a time of 0.29 s where the loop took three times its least is one of 0.097, and refused at the lower bar alone
+    let (said, _, slow) = read(Some(3.0), "0.290");
+    assert!(
+        said.contains(", REFUSED at 10 ms or more: sure 0.097 s (load 3.0) - "),
+        "{said}"
+    );
+    assert!(slow.refused && slow.spared.is_empty() && slow.high.is_empty());
+    // past that ratio a test is over at twice its bar: one past the upper bar in doubt is past the lower for sure
+    let (said, _, _) = read(Some(4.0), "0.600");
+    assert!(
+        said.contains(", REFUSED at 10 ms or more: sure 0.150 s (load 4.0) - "),
+        "{said}"
+    );
+    let (said, runs, slow) = read(Some(4.0), "0.060");
+    let busy = "SLOW TESTS of rust/a, on a machine too busy to be sure: sure 0.015 s (load 4.0) - ";
+    assert!(
+        said.contains(busy) && said.ends_with("(// SLOW: <why>)\n"),
+        "{said}"
+    );
     let row =
-        serde_json::json!([{"test": "sure", "s": 0.6, "read": 2.4, "load": 4.0, "new": true}]);
+        serde_json::json!([{"test": "sure", "s": 0.015, "read": 0.06, "load": 4.0, "new": true}]);
     assert_eq!((slow.refused, serde_json::json!(slow.spared)), (false, row));
     // a run that is not surely past the lowest bar is the last
-    let (said, runs, _) = read(Some(4.0), "0.060");
-    assert!(said.contains(busy) && runs == 1);
+    assert_eq!(runs, 1);
+    // with no ratio, ten times
+    assert!(read(None, "0.100").2.refused && !read(None, "0.099").2.refused);
 }
 
 // Catches a slow test let by because its calm time reads too little, though its processor time shows it slow, and one that only the load taken out brought
 // under the refusal and that nothing writes.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn a_test_is_refused_by_its_processor_time_and_one_brought_under_is_written() {
     let now = [(LIB, "fn works() {}\nfn under() {}\nfn less() {}\n")];
     let times = [
-        ("works", "2.000+0.520"),
-        ("under", "2.000+0.510"),
-        ("less", "0.499+0.500"),
+        ("works", "0.900+0.130"),
+        ("under", "0.500+0.022"),
+        ("less", "0.090+0.022"),
     ];
     let ran = times.map(|(name, _)| (name, "9.000"));
     let alone: Vec<_> = times.iter().flat_map(|t| [*t; 3]).collect();
-    let goal = ("builder-checks", busy(Some(10.0)));
+    let goal = ("builder-checks", busy(Some(60.0)));
     let (said, _, slow) = told((&[], &now), goal, &ran, &alone);
     assert!(
-        said.contains(", REFUSED: works 0.500 s (load 10.0) - "),
+        said.contains(", REFUSED at 100 ms or more: works 0.110 s (load 60.0) - "),
         "{said}"
     );
-    let named = ", 100 ms or more: under 0.490 s (load 10.0), less 0.480 s (load 10.0) - ";
-    assert!(slow.refused && said.contains(named), "{said}");
-    // under the refusal by the clock too, a test is only named
+    // one let by is written where the clock read half a second, though nothing names it
+    assert!(slow.refused && !said.contains("less"), "{said}");
     let written: Vec<_> = slow.spared.iter().map(|t| &t["test"]).collect();
     assert_eq!(written, ["under"]);
 }
 
 // Catches a run ended for its length made again, or let by because the machine grew busy while it ran.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn a_test_ended_for_its_length_is_refused_and_not_run_again() {
     let (root, mut world) = built("one");
@@ -214,7 +275,7 @@ fn a_test_ended_for_its_length_is_refused_and_not_run_again() {
     let (ran, mut slow) = (lines(&[("endless", "80.000")]), Slow::default());
     let said = named(&world, &manifest, &ran, &program, &mut slow);
     assert!(
-        said.contains("REFUSED: endless 0.100 s (load 50.0)"),
+        said.contains("REFUSED at 100 ms or more: endless 0.020 s (load 50.0)"),
         "{said}"
     );
     assert!(slow.refused && runs.get() == 1);
@@ -222,7 +283,7 @@ fn a_test_ended_for_its_length_is_refused_and_not_run_again() {
 
 // Catches a moved test taken for a new one, out of another crate too, a changed one refused, a new one missed that is a copy or bears the name of a test
 // that stands, and one told by the wrong file of two that hold its name.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn a_test_is_the_change_s_by_its_own_lines_and_only_a_new_one_is_refused() {
     let m = "rust/a/src/m.rs";
@@ -264,27 +325,28 @@ fn a_test_is_the_change_s_by_its_own_lines_and_only_a_new_one_is_refused() {
     );
     assert!(slow.refused);
     let (new, changed) = said.split_once('\n').unwrap();
-    assert!(new.contains("NEW TESTS of rust/a, REFUSED: n::tests::stays"));
+    assert!(new.contains("NEW TESTS of rust/a, REFUSED at 100 ms or more: n::tests::stays"));
     let named = "SLOW CHANGED TESTS of rust/a, 100 ms or more: m::edited 0.700 s (load 1.0) - ";
-    assert!(changed.contains(named) && changed.lines().count() == 1);
+    assert!(changed.contains(named) && changed.matches("rust-checks: SLOW").count() == 1);
 }
 
 // Catches promotion, which can mend nothing, told of a test or made to run one again.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn a_run_that_is_no_builder_s_is_told_nothing_and_neither_is_one_with_no_slow_test() {
+    let (_root, mut world) = with_one();
     for (make, first) in [("check-tier", "0.700"), ("rust-test", "0.009")] {
-        let (said, asked, slow) = one(make, Some(1.0), first, ["0.700"; 3]);
+        let (said, asked, slow) = one(&mut world, (make, Some(1.0)), first, ["0.700"; 3]);
         assert!(said.is_empty() && asked.is_empty() && !slow.refused);
     }
 }
 
 // Catches a line not among those that a green run shows (`alive::slow_lines`), a refusal that leaves the run green or its later programs not
 // run, the starts of git counted twice for a test timed again, and a `test` line that does not hold the test.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn a_builder_s_run_says_the_line_and_ends_red_only_where_it_refuses() {
-    for (took, code, bar) in [("0.300", 0, "100 ms or more"), ("0.600", 1, "REFUSED")] {
+    for (took, code, bar) in [("0.009", 0, ""), ("0.300", 1, "REFUSED at 100 ms or more")] {
         let (root, world) = slow_one(took);
         let manifest = world.root.join("rust/a/Cargo.toml");
         let exes = ["a-lib", "a-it"].map(|e| world.target.join(e).display().to_string());
@@ -293,10 +355,14 @@ fn a_builder_s_run_says_the_line_and_ends_red_only_where_it_refuses() {
         assert!(done.stdout.contains("7 passed"));
         let line =
             format!("rust-checks: SLOW NEW TESTS of rust/a, {bar}: high {took} s (load 1.0) - ");
-        assert!(done.stderr.starts_with(&line), "{}", done.stderr);
+        assert_eq!(done.stderr.starts_with(&line), code == 1, "{}", done.stderr);
         let rows = super::phases::phases(&root);
         let test = rows.iter().find(|l| l["step"] == "test").unwrap();
-        assert_eq!(test["slow_new"], serde_json::json!(["high"]));
+        let named = (code == 1).then(|| serde_json::json!(["high"]));
+        assert_eq!(test.get("slow_new"), named.as_ref());
+        // what the timing took has its line, where there was one
+        let alone = rows.iter().filter(|l| l["step"] == "slow-alone").count();
+        assert_eq!(alone, usize::from(code == 1));
     }
 }
 
@@ -339,11 +405,12 @@ fn slow_one(took: &str) -> (TempDir, Held<World>) {
         fakes::says(0, "test result: ok. 7 passed\n")
     });
     world.make = "rust-test".to_owned();
+    world.unsaid = Duration::ZERO;
     (root, world)
 }
 
 // Catches a slow new test let by through a green that `make rust-test` kept, which `make builder-checks` would take with no test run.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn no_green_is_kept_of_a_crate_with_a_test_refused() {
     let (_root, mut world) = slow_one("0.600");
@@ -351,5 +418,126 @@ fn no_green_is_kept_of_a_crate_with_a_test_refused() {
     assert_eq!(first.code, 1, "{}", first.stdout);
     world.make = "builder-checks".to_owned();
     let then = answer(&world, "test", &[], false);
-    assert!(then.code == 1 && then.stderr.contains("REFUSED: high"));
+    assert!(then.code == 1 && then.stderr.contains("REFUSED at 100 ms or more: high"));
+}
+
+const ANSWERS: [&str; 6] = [
+    "no, it waits for nothing",
+    "no, it starts none",
+    "no, it has no timeout",
+    "No, twelve rows are the least that show it",
+    "the sum itself is the question",
+    "every smaller table passes the fault",
+];
+
+// The checklist, with line `n` answered `as_said`.
+fn signed(n: usize, as_said: &str) -> String {
+    let each = ANSWERS.iter().enumerate();
+    let each =
+        each.map(|(i, a)| format!("// {}. {}\n", i + 1, if i + 1 == n { as_said } else { a }));
+    format!("// SLOW, SIGNED:\n{}", each.collect::<String>())
+}
+
+// What is told of one new test with `above` over it, whose every time is `took`: whether it is refused, how often it was run, and the words.
+fn excused(above: &str, took: &str) -> (bool, usize, String) {
+    let text = format!("fn before() {{}}\n{above}#[test]\nfn sure() {{}}\n");
+    let goal = ("builder-checks", busy(Some(1.0)));
+    let (said, asked, slow) = told(
+        (&[], &[(LIB, &text)]),
+        goal,
+        &[("sure", took)],
+        &[("sure", took); 3],
+    );
+    (slow.refused, asked.len(), said)
+}
+
+// Catches a tag that passes a test at the upper bar, or none under it, one with no reason taken for one, one of another test's read, and a test timed that its
+// tag passes already.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn a_reason_above_a_test_passes_it_only_under_the_upper_bar() {
+    let tag = "// SLOW: it reads the whole table\n// Catches a row lost.\n";
+    assert_eq!(excused(tag, "0.099"), (false, 0, String::new()));
+    let (refused, runs, said) = excused(tag, "0.100");
+    assert!(refused && runs == 3);
+    assert!(
+        said.contains("sure 0.100 s (load 1.0) [its reason passes it only under 100 ms] - "),
+        "{said}"
+    );
+    for blank in ["", " <why it is slow>"] {
+        let bad = Excuse::Bad("its tag gives no reason".to_owned());
+        assert_eq!(excuse::read(&[format!("// SLOW:{blank}")]), bad);
+    }
+    // one that stands over the item before is not this test's
+    assert!(
+        excused(
+            "// SLOW: it reads the whole table\nfn other() {}\n",
+            "0.030"
+        )
+        .0
+    );
+}
+
+// Catches the checklist passing a test with a line left out, blank, unexplained or answered yes, a comment under a blank answer taken for it, one that
+// does not say every line at fault, and a test signed for that is refused or timed.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn the_checklist_passes_a_test_at_any_time_once_every_line_is_answered() {
+    assert_eq!(excused(&signed(0, ""), "9.000"), (false, 0, String::new()));
+    // what stands above it is read from its lines alone
+    let read = |above: &str| excuse::read(&above.lines().map(str::to_owned).collect::<Vec<_>>());
+    let bad = |n: usize, said: &str, why: &str| {
+        let whole = format!("its checklist passes nothing: line {n} {why}");
+        assert_eq!(read(&signed(n, said)), Excuse::Bad(whole));
+    };
+    bad(
+        1,
+        "yes, it sleeps a second",
+        "says yes, which is a cause to mend",
+    );
+    bad(4, "yes it does", "says yes, which is a cause to mend");
+    bad(2, "", "is not answered `no, <a few words>`");
+    bad(3, "no", "is not answered `no, <a few words>`");
+    // the refusal's own form, pasted
+    bad(
+        3,
+        "no, <a few words>      <- Does it wait",
+        "is not answered `no, <a few words>`",
+    );
+    bad(5, "<a few words>", "is not answered in a few words");
+    bad(2, "nothing, really", "is not answered `no, <a few words>`");
+    bad(
+        6,
+        "\n// Catches a row lost in the sum.",
+        "is not answered in a few words",
+    );
+    let (refused, _, told) = excused(
+        "// SLOW, SIGNED:\n// 1. no, it waits for nothing\n",
+        "0.150",
+    );
+    assert!(
+        refused
+            && told.contains("[its checklist passes nothing: line 2")
+            && told.contains("line 2 is not")
+            && told.contains("; line 6 is not"),
+        "{told}"
+    );
+}
+
+// Catches a changed test refused, and one named though a row of the old lists or a reason above it stands for it.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn a_changed_test_is_named_unless_something_gives_its_reason() {
+    let was = [(LIB, "fn listed() {}\nfn plain() {}\n\nfn tagged() {}\n")];
+    let now = "fn listed() { 1; }\nfn plain() { 1; }\n\n// SLOW: it reads the whole table\nfn tagged() { 1; }\n";
+    let row = format!("{KEPT}/T1.tsv");
+    let now = [(LIB, now), (&*row, "listed\t30\twhy\n")];
+    let ran = ["listed", "plain", "tagged"].map(|n| (n, "0.050"));
+    let goal = ("rust-test", busy(Some(1.0)));
+    let (said, asked, slow) = told((&was, &now), goal, &ran, &[("plain", "0.050"); 3]);
+    assert!(
+        said.contains("SLOW CHANGED TESTS of rust/a, 10 ms or more: plain 0.050 s (load 1.0) - "),
+        "{said}"
+    );
+    assert!(said.lines().count() == 1 && asked.len() == 3 && !slow.refused);
 }

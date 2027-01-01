@@ -26,7 +26,7 @@
 // over the time read, which a test of several threads could otherwise be.
 //
 // NOT SEEN: a slow disk, which the loop does not wait for, and under load a test that mostly waits, which has no such floor.
-// PROCESS: TESTS_DECIDE_ON_VALUES.slow_new_test_named
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
 
 use std::hint::black_box;
 use std::path::Path;

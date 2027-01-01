@@ -25,15 +25,15 @@ decisions they checked take microseconds once what `git` said is a value.
 - `slow_test_rewritten`: tests of 100 ms or more were 42% of the tests and 97% of their time (measured 2026-12-21). The two bars are the
   GM's ruling.
   - A time is read with one test running at once. A loaded machine doubles it, so a time near a bar is taken again before it is judged.
-  - The named lists are `F491/kept-slow/`, one file a task, each row a test, its time and its reason.
+  - The named lists of older tests are `F491/kept-slow/`, one file a task, each row a test, its time and its reason.
   - Whether slow tests should run at a later stage is held for the GM's ruling.
-- `slow_new_test_named`: with the rule in writing alone, 122 of the 1,323 unit tests that three days added took 100 ms or more, 81% of the time of them
-  all (measured 2026-12-31). The one who writes a test can still rewrite it, and each run of its crate pays for it afterward.
-  - The GM asked for the smart thing by default and "in an enforced way" (2026-12-16). It is not refused at the bars themselves, because a time moves with the
-    load: at a load of 60 to 80, 142 of 507 sound tests passed 100 ms, and 3 passed 500 ms. The new tests from there up held 65% of the time.
-  - A row with its reason lets a test by at any time: he allows for "extremely special circumstances" (2026-12-21).
+  - A new one is refused, and not only named, on the GM's words of 2026-12-31: "we should probably just treat that as if the test is failing". With the rule in writing alone,
+    122 of the 1,323 unit tests that three days added took 100 ms or more, 81% of the time of them all (measured 2026-12-31). The one who writes a test can still rewrite it, and each run of its crate pays for it afterward.
+  - It could not be refused at the bars while a time held the load: at a load of 60 to 80, 142 of 507 sound tests passed 100 ms. The load is now divided out, and no fast test was named for sure in 34 runs.
+  - The reason stands by the test, so that whoever changes it sees it. A reason alone passes nothing from 100 ms, where the GM holds that "something is broken or wrong".
   - Promotion says nothing: nobody is writing a test there.
-  - Where it falls short: a test that a macro writes, one run through `cargo test`, and one that bears the name of a test the change removes.
+  - Where it falls short: a changed test is only named, since nothing tells whether the change made it slow; a test that a macro writes and one run through `cargo test` are not seen; and whether an answer of the checklist is
+    true, no tool asks.
 - **`shell_suite_real`: a mock hides the fault that only the real program shows**, and its price is fair where it is paid only when called for.
 - **`heavy_test_one_off`: memory is shared by every tree**, so one heavy test can end another builder's work, which a slow one cannot. Nothing
   refuses such a test; `BUILDER_MEMORY_WARNED.warned_at_next_call` tells a builder of its own only as it runs.

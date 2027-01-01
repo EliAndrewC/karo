@@ -1,0 +1,10 @@
+run plain 1 load 61.12 code 2 took 70.7
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, REFUSED at 10 ms or more: fast_new::slow_lower 0.021 s (load 19.9) - rewrite
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, REFUSED at 100 ms or more: fast_new::slow_upper 0.120 s (load 21.9) - rewrite
+run tagged 1 load 50.65 code 2 took 75.5
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, REFUSED at 100 ms or more: fast_new::slow_upper 0.114 s (load 3.4) [its reason passes it only under 100 ms] - rewrite
+run signed 1 load 46.04 code 0 took 46.2
+run yes 1 load 43.58 code 2 took 51.4
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, REFUSED at 100 ms or more: fast_new::slow_upper 0.136 s (load 20.7) [its checklist passes nothing: line 1 says yes, which is a cause to mend] - rewrite
+run endless 1 load 39.63 code 2 took 81.0
+rust-checks: SLOW NEW TESTS of rust/gate/crates/author, REFUSED at 100 ms or more: fast_new::slow_endless 1.000 s (load 5.8) - rewrite

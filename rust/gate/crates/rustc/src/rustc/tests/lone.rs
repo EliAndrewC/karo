@@ -12,7 +12,7 @@ use crate::rustc::spent::noted;
 const DAY: f64 = 86_400.0;
 
 // Catches a ratio told before enough loops are in, a least that is not the least, one never lowered or learned anew, and loops added by every timing.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn the_least_loop_is_learned_over_runs_lowered_and_learned_anew() {
     let dir = scratch("calm-loop");
@@ -55,7 +55,7 @@ fn the_least_loop_is_learned_over_runs_lowered_and_learned_anew() {
 
 // Catches a least learned wholly in one stretch of load: batches that follow each other at once, one taken just before its time, a time of the last batch lost when a
 // loop lowers the least between two, and a row kept before batches had a time, which stays known with its 200 loops and else learns on.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn the_batches_of_loops_are_taken_far_apart() {
     let dir = scratch("calm-apart");
@@ -88,7 +88,7 @@ fn the_batches_of_loops_are_taken_far_apart() {
 }
 
 // Catches a machine whose name is not read, and a beat that keeps nothing or answers from one run.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn a_repository_keeps_the_least_by_the_processor_s_name() {
     assert_eq!(
@@ -115,7 +115,7 @@ fn took(seconds: f64, ratio: Option<f64>) -> Took {
 }
 
 // Catches a bar not raised by the ratio, or not held further off where the ratio is large or not known.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn a_reading_is_past_a_bar_by_its_calm_time_and_further_the_busier_the_machine() {
     let least = [
@@ -131,7 +131,7 @@ fn a_reading_is_past_a_bar_by_its_calm_time_and_further_the_busier_the_machine()
 }
 
 // Catches a floor that is not told, one that a busy machine still holds in doubt, and one that no run reached.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn what_the_processor_time_shows_is_sure_at_any_load() {
     let at = |floor| Took {
@@ -144,7 +144,7 @@ fn what_the_processor_time_shows_is_sure_at_any_load() {
 
 // Catches a floor with the program's own start in it, one not divided by how slow the processor went, one of the slower of the two loops, one over the time read, one
 // under 0, and one told where no load is known.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn the_floor_is_the_run_s_own_processor_time_at_the_processor_s_speed() {
     let floor = |used: f64, slower: Option<[f64; 2]>| {
@@ -173,7 +173,7 @@ fn the_floor_is_the_run_s_own_processor_time_at_the_processor_s_speed() {
 
 // Catches loops far shorter than the test, a run held to the quieter of the two loops beside it, a loop timed twice between two runs, a limit not raised by the load, and a run ended
 // or without a time read as a fast one.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn each_run_stands_between_two_loops_and_is_ended_at_its_limit() {
     let loops = RefCell::new(vec![Some(1.0), None, Some(1.0), Some(2.0), Some(1.5)]);
@@ -214,7 +214,7 @@ fn each_run_stands_between_two_loops_and_is_ended_at_its_limit() {
 }
 
 // Catches a run past its limit left going, or its end not said.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn a_run_past_its_limit_is_ended_and_no_record_is_made() {
     let bound = Bound::end(Duration::from_millis(1));

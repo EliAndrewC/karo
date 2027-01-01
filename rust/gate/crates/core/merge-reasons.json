@@ -101,6 +101,7 @@
     "rust/gate/crates/measure_session/src/measure/standard_change/task.txt",
     "rust/gate/crates/research/src/pyre/casefold.tsv",
     "rust/gate/crates/research/src/verbatim/codecs.tsv",
+    "rust/gate/crates/rustc/src/rustc/new_slow/checklist.txt",
     "rust/gate/crates/tree/ratchets.json",
     "rust/gate/crates/trials/work-budget.json",
     "rust/guard/session/src/guards/agent_model_rule.txt",

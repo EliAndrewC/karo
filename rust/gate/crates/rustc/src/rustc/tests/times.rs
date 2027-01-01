@@ -191,7 +191,7 @@ fn a_build_that_fails_times_nothing_and_no_crate_is_a_usage_error() {
 }
 
 // Catches a time told with the machine's load still in it, and a run that gave no time taken for the least.
-// Asserts TESTS_DECIDE_ON_VALUES.slow_new_test_named.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn the_time_told_is_the_least_calm_one_with_its_load() {
     let (_root, world) = timed_world();

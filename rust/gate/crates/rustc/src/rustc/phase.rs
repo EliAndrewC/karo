@@ -14,6 +14,9 @@
 // - `slot-small`: a build that took the small lane (`slot.rs`), its span its wait for the lane, its code 2 where the lane was held and
 //   it took a free wide slot instead. Booked to no category.
 //
+// - `slow-alone`: a builder's new and changed tests timed alone (`new_slow.rs`), from [`UNSAID`] on, with its `cpu`. It lies inside its `test` line's span and is booked to no
+//   category, as `link-heal` is.
+//
 // - `reach-pick` (`reaching.rs`: which tests a change reaches), `lock-wait` (`runlock.rs`: another run's hold of the target directory)
 //   `kept-read` (`kept.rs`: every source hashed for the kept keys, which a run that picked its tests did at its pick) and `unwired`
 //   (`unwired.rs`: the crates searched for a file that no `mod` line names) and, under `--own` alone, `own-pick` (`changed.rs`): what a run

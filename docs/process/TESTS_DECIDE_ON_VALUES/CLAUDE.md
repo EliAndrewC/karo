@@ -11,12 +11,13 @@ A test costs no more than its proof needs: a unit test of the Rust tooling hands
   that start the real git, in an `e2e` or not, and refuse a crate that the change touches where one holds more. Promotion is not red for
   it: it files the crate as one task. The modules past the cap on 2026-12-28 keep their own number, which only goes down
   (`rust/gate/crates/rustc/src/rustc/git_starts_standing.txt`, its rows from `make test-times CRATE="<dir> ..." GIT=1`).
-- `slow_test_rewritten`: a unit test of 100 ms or more is rewritten. One of 10 ms or more is too, unless a named list gives its reason. A
-  slow test is not moved to a later stage instead, and one taken out is mapped to the test that now checks its decision.
-- `slow_new_test_named`: a builder's own green test run names each test that their change adds or alters, by its own lines, and that is past 10 or 100 ms. One slow in
-  that run is timed again alone, at most three times, each between two runs of a fixed loop that shows the load, which is divided out, but never below the test's own processor time; it is past a bar where every run was. A
-  NEW test past 500 ms so turns the run red, `make rust-test` as `make builder-checks`, and no green of the crate is kept. Past three times the calm load a test must
-  be twice past its bar, or past it by its processor time, and with the load not known ten times past: one between is named as unsure. Not named: a test only moved, and one with a row in the lists that gives its reason.
+- `slow_test_rewritten`: a unit test of 100 ms or more is rewritten. One of 10 ms or more is too, unless a reason stands with it. A
+  slow test is not moved to a later stage instead, and one taken out is mapped to the test that now checks its decision. A NEW test past either bar turns its
+  builder's own run red, as a failing one does, `make rust-test` as `make builder-checks`, and no green of the crate is kept. A comment directly above it lets it by: `// SLOW: <why>` under
+  100 ms, and at any time the checklist `// SLOW, SIGNED:`, the six lines of `rust/gate/crates/rustc/src/rustc/new_slow/checklist.txt`, which the refusal prints. A line left out, or a yes to one of the
+  first four, passes nothing. A test that a change alters is only named; one only moved is neither. The rows of `F491/kept-slow/` pass no new test and take no new row.
+  - A test slow in that run is timed again alone, at most three times, each between two runs of a fixed loop that shows the load, which is divided out, but never below the test's own
+    processor time; it is past a bar where every run was. Past three times the calm load it must be twice past its bar, or past it by its processor time, and with the load not known ten times past: one between is named as unsure.
 - `cheaper_form_sought`: of any slow test it is asked what takes its time, and whether a cheaper form gives nearly all its value: one case
   and not a sweep, two directions and not four, one axis of a table and not the product.
 - `property_still_proved`: the smaller form drops size and repetition, never what the test asserts.
@@ -25,4 +26,4 @@ A test costs no more than its proof needs: a unit test of the Rust tooling hands
 - `shell_suite_real`: a guard's shell suite, unlike a unit test, runs the real `make`, git and shell in a scratch directory, not a mock of
   them, and only when what it tests changed (`HOOK_SUITES_RUN_BY_CHANGE`).
 
-A test is never given the running program to start again (`karo_os::own_program`; `check tree-scans` refuses a bare read of its path), and one run of tests has at most 512 processes and threads (a GUESS). No other check holds the first rule outside a described world, `slow_test_rewritten` for a test that already stood, or those from `cheaper_form_sought` on; whoever writes or reviews the test does. No escape for any rule.
+A test is never given the running program to start again (`karo_os::own_program`; `check tree-scans` refuses a bare read of its path), and one run of tests has at most 512 processes and threads (a GUESS). No other check holds the first rule outside a described world, `slow_test_rewritten` for a test that stood before or is changed, or those from `cheaper_form_sought` on; whoever writes or reviews the test does. No escape for any rule but the two comments.
