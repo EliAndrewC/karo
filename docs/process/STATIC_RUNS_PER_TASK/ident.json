@@ -11,7 +11,6 @@
     }
   ],
   "triggers": [
-    {"kind": "looks", "task": "S3375", "rule": "closing_order_told", "past_cases": "caught 12 of 12, stopped 0 of 12", "minor": "message: the guard's messages name make static where they named a command that is gone, and the rule kept for that command alone is struck, so there is no figure to look at"},
     {
       "kind": "event",
       "case": "the count's refusals and escapes, or the foreground rule's escapes, each row taken as a task of its own, pass 2% of the last 500 landed tasks (a GUESS; the count has fired on none since 2026-12-01)"
