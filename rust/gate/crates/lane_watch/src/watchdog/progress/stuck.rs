@@ -6,6 +6,9 @@
 // - Still standing [`STUCK_S`] later, it wakes the session ([`STUCK`], which skips the desk), and again each hour. The first such wake
 //   puts the news for the GM on the owed list ([`GM`]), once a standstill.
 //
+// Neither is said while the work is in test ([`in_test`]): a check that began before [`DEVELOP_S`] was out and has no red since. A check
+// that hangs there is [`super::SLOW`]'s to say.
+//
 // Both name the batches gone red since and the mends recorded (`make promotion-mend`), none of which a batch has yet proved.
 //
 // PROCESS: COORDINATOR_KEPT_AWAKE.standstill_owned
@@ -18,6 +21,10 @@ use serde_json::{json, Value};
 use super::super::stall::{period, said};
 use super::super::{stamp, Finding};
 use super::{Bounds, Branch, CHECK, DEVELOP};
+
+// GUESS: how long after a green end of the check in test its move of `develop` is waited for; 25 s on 2027-01-01.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.standstill_owned`
+pub const MOVE_S: f64 = 5.0 * 60.0;
 
 // GUESS knob (`LANE_WATCHDOG_DEVELOP_S`): how long `develop` may take none of the work that waits before a helper is given it. It is about
 // twice promotion's usual check of 9 to 14 minutes, and a red batch with its search takes longer.
@@ -52,6 +59,9 @@ pub fn found(
     let Some(since) = br.moved.filter(|_| br.behind > 0) else {
         return Vec::new();
     };
+    if in_test(lines, since, now, b.develop_s) {
+        return Vec::new();
+    }
     let at = stamp(since);
     let head = format!(
         "watchdog: develop has taken no waiting work for {:.0} minutes (since {at}) while {} stands {} commit(s) ahead of it; {}; {}",
@@ -118,6 +128,34 @@ fn news(since: f64) -> String {
     let here = stamp(since + karo_os::iso::gm_utc_offset_hours() as f64 * 3600.0);
     let clock = here.get(11..16).unwrap_or_default();
     format!("Finished work has not been getting through our automatic checks since {clock} your time, and waits. Nothing is lost, and I am looking into what stops it.")
+}
+
+// Whether the work that waits is in test at `now`: no check has ended red since `since`, and the last one begun since then, within
+// `bound` of it, still runs or has just ended green and `develop` has yet to move. One begun later found the standstill already there.
+fn in_test(lines: &[Value], since: f64, now: f64, bound: f64) -> bool {
+    let utc = |l: &Value| l["utc"].as_str().and_then(karo_os::iso::parse);
+    let ours: Vec<&Value> = lines
+        .iter()
+        .filter(|l| CHECK.holds(l) && utc(l).is_some_and(|t| t >= since))
+        .collect();
+    if ours
+        .iter()
+        .any(|l| l["event"] == CHECK.end && !super::green(l))
+    {
+        return false;
+    }
+    let Some(i) = ours.iter().rposition(|l| l["event"] == CHECK.start) else {
+        return false;
+    };
+    let id = &ours[i][CHECK.id];
+    let mut ends = ours[i..]
+        .iter()
+        .filter(|l| l["event"] == CHECK.end && &l[CHECK.id] == id);
+    utc(ours[i]).is_some_and(|t| t - since < bound)
+        && ends
+            .next()
+            .and_then(|l| utc(l))
+            .is_none_or(|t| now - t < MOVE_S)
 }
 
 // The batches of promotion that ended red since `since`, each once, by `lines`.

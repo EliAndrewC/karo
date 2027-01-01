@@ -65,7 +65,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   `main` taking none of the work queued for it for an hour (GUESS); and live builds that would use different counts of compiler places, one that
   sets none using the default. No escape.
 - `standstill_owned`: `develop` that takes none of the work waiting for it for 30 minutes (GUESS), a filing put straight onto it not
-  counted, is given to one helper. From then on a red found standing starts no other; a line that asks an act
+  counted, is given to one helper. Not while a check that began within those 30 minutes runs with no
+  red since: a hung one is `progress_judged`'s. From then on a red found standing starts no other; a line that asks an act
   of its own still does. Still so 30 minutes (GUESS) later, it wakes the session, at work or not, then hourly, and the GM is told once. A
   cause found or a mend waiting ends neither, only `develop` taking the work. No escape.
 - `mend_owed_till_passed`: a mend of a red promotion, whoever makes it, answers four questions in writing (`make promotion-mend`,

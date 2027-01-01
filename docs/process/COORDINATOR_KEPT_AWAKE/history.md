@@ -114,3 +114,14 @@
 - **Rejected**: the runner filing the written task itself: `make file-staged` with a message also commits what the session has under way in that tree.
 - **Measurements**: `measurements/2027-01-01/s2479-moved-head/results.md`.
 - **Reopens**: a filing refused because HEAD moved under each of its tries, or two tasks of one finding.
+
+## The standstill alarm is not said while a check begun within its bound is in test with no red (2027-01-01, S3696, `standstill_owned`)
+
+- **Weighed**: a first attempt at this trouble; S2497 and S2555 settled what ends a standstill and how soon a helper is started, not a check in test.
+  **The cause**: `found` in `stuck.rs` reads only the time since `develop` last moved, so one long green check is a standstill.
+- **Taken**: `in_test` holds the alarm and the wake while the last check begun within 30 minutes of that move runs with no red since, and 5
+  minutes (GUESS) after its green end for the move. A hung check is `progress_judged`'s `slow-run`.
+- **Rejected**: a longer `DEVELOP_S`: a red standstill would be told later, and a longer check would still raise it.
+- **Rejected**: holding over any running check: one begun past the bound would hide a standstill already there.
+- **Measurements**: `measurements/2027-01-01/s3696-alarm-in-test/results.md`.
+- **Reopens**: a standstill of an hour that a check in test kept from being said.

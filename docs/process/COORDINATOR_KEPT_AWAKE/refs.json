@@ -510,6 +510,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.standstill_owned`"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/progress/stuck.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.standstill_owned`"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/restart.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`"
     },
@@ -1444,6 +1448,14 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2497"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2555"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2616"
     },
     {
@@ -1505,6 +1517,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S3686"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3696"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2779,6 +2795,10 @@
       "name": "S3686"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S3696"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-03/468-t129-wake-bytes/results.md",
       "name": "468 T129"
     },
@@ -3025,6 +3045,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3686-cycles-sent-up/results.md",
       "name": "S3686"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3696-alarm-in-test/results.md",
+      "name": "S3696"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/CLAUDE.md",

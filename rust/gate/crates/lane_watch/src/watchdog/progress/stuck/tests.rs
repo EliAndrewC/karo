@@ -85,3 +85,33 @@ fn both_are_said_where_neither_was_and_none_where_nothing_waits() {
     };
     assert!(found(&none, &[], &[], now, &bounds(), &[]).is_empty());
 }
+
+// check-5137 of 2027-01-01, begun 31 s after `develop` took the batch before it and green 49.6 minutes on.
+// Fails where a check in test with no red is called a standstill, or one that is red, was begun late or moved nothing is not.
+// Asserts COORDINATOR_KEPT_AWAKE.standstill_owned.
+#[test]
+fn nothing_is_said_while_the_work_is_in_test_with_no_red() {
+    let br = Branch {
+        moved: Some(at("2027-01-01T01:31:56Z")),
+        ..develop()
+    };
+    let begun =
+        |utc: &str, id: &str| json!({"utc": utc, "event": "snapshot", "tier": "check", "id": id});
+    let said = |lines: &[Value], t: &str| found(&br, lines, &[], at(t), &bounds(), &[]).len();
+    let mut lines = vec![begun("2027-01-01T01:32:47Z", "check-5137")];
+    assert_eq!(said(&lines, "2027-01-01T02:07:00Z"), 0);
+    assert_eq!(said(&lines, "2027-01-01T02:21:00Z"), 0);
+    lines.push(run("2027-01-01T02:22:17Z", "check-5137", 0, &[]));
+    assert_eq!(said(&lines, "2027-01-01T02:22:30Z"), 0);
+    // Green, and `develop` has not taken it.
+    assert_eq!(said(&lines, "2027-01-01T02:28:00Z"), 1);
+    // The next one, begun past the bound, hides nothing.
+    lines.push(begun("2027-01-01T02:29:00Z", "check-5138"));
+    assert_eq!(said(&lines, "2027-01-01T02:30:00Z"), 1);
+    let red = [
+        begun("2027-01-01T01:32:47Z", "check-5137"),
+        run("2027-01-01T01:50:00Z", "check-5137", 2, &["rust-changed"]),
+        begun("2027-01-01T01:51:00Z", "check-5138"),
+    ];
+    assert_eq!(said(&red, "2027-01-01T02:02:00Z"), 1);
+}
