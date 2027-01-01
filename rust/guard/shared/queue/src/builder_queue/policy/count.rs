@@ -15,7 +15,8 @@ use karo_lane::lane_wake::Reading;
 use karo_lane::pool_hold;
 
 // The kept count under the git common directory: `<seconds since the epoch> <count> <the time of the run list or of the
-// designated work with what its files read, or ->`.
+// designated work with what its files read, or ->`, and under it the names of the tasks counted, commas between, which
+// [`names`] gives to what keeps a log of the line (S3098).
 pub const FILE: &str = "karo-cache/queued-count";
 
 // How old a kept count the status line still shows, in seconds. A GUESS, a knob: the count feeds one number of the line, and
@@ -58,7 +59,7 @@ fn moved(common: &Path) -> String {
 // The count kept under `common`, where it is of the list `of` ([`list`]) and no older than its kind is kept at `now`.
 pub(super) fn read(common: &Path, of: &str, now: f64) -> Option<usize> {
     let text = std::fs::read_to_string(common.join(FILE)).ok()?;
-    let mut parts = text.trim_end_matches('\n').splitn(3, ' ');
+    let mut parts = text.lines().next()?.splitn(3, ' ');
     let at: f64 = parts.next()?.parse().ok()?;
     let count = parts.next()?.parse().ok()?;
     let kept = if of == NO_LIST {
@@ -70,11 +71,16 @@ pub(super) fn read(common: &Path, of: &str, now: f64) -> Option<usize> {
     (young && parts.next()? == of).then_some(count)
 }
 
-// `count` kept under `common` as made at `now` of the list `of`, read before the count was made, in one step; a write that fails keeps nothing. The time is cut to
+// The count of `tasks` kept under `common` as made at `now` of the list `of`, read before the count was made, in one step; a write that fails keeps nothing. The time is cut to
 // its whole second, never rounded up: a count of a second still to come reads as no count.
-pub(super) fn write(common: &Path, of: &str, count: usize, now: f64) {
+pub(super) fn write(common: &Path, of: &str, tasks: &[String], now: f64) {
     let file = common.join(FILE);
-    let row = format!("{} {count} {of}\n", now.floor());
+    let row = format!(
+        "{} {} {of}\n{}\n",
+        now.floor(),
+        tasks.len(),
+        tasks.join(",")
+    );
     let _ = std::fs::create_dir_all(common.join(karo_base::kept_file::CACHE))
         .and_then(|()| karo_os::file_swap::put(&file, row.as_bytes()));
 }
@@ -83,12 +89,7 @@ pub(super) fn write(common: &Path, of: &str, count: usize, now: f64) {
 // counts by its own rule.
 pub fn ranked(common: &Path, r: &Ranking) {
     if pool_hold::run::read(common).is_none() {
-        write(
-            common,
-            NO_LIST,
-            super::queued::of(r).len(),
-            karo_os::iso::now(),
-        );
+        write(common, NO_LIST, &super::queued::of(r), karo_os::iso::now());
     }
 }
 
@@ -102,7 +103,16 @@ pub fn queued(clone: &Path, logs: &Reading) -> usize {
     if let Some(n) = read(common, &of, karo_os::iso::now()) {
         return n;
     }
-    let n = super::queued::queued(clone, logs).len();
-    write(common, &of, n, karo_os::iso::now());
-    n
+    let tasks = super::queued::queued(clone, logs);
+    write(common, &of, &tasks, karo_os::iso::now());
+    tasks.len()
+}
+
+// The tasks of the count kept under `common`, however old it is: those the line shows.
+#[must_use]
+pub fn names(common: &Path) -> Vec<String> {
+    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
+    let named = text.lines().nth(1).unwrap_or_default();
+    let named = named.split(',').filter(|n| !n.is_empty());
+    named.map(str::to_owned).collect()
 }

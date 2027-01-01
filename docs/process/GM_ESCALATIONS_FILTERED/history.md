@@ -14,6 +14,16 @@
 - **Measurements**: `measurements/2026-12-31/s3412-slips/results.md`.
 - **Reopens**: over a third of these holds found wrong by one who did not write them, or a slip the GM meets in such a turn in words the pattern does not hold.
 
+## The complaint of tasks queued that cannot start has a number, its minutes an hour (2027-01-01, S3098, `complaint_proved`)
+
+- **Weighed**: the count made again at each look, or what the line showed, kept as it changes.
+- **Taken**: `complaint_proved` served: `make queued-unstartable` reads a log of what the line showed, and judges each counted task by the records and not by the count's own code.
+- **Taken**: a task missing that should show, a count gone from the line and the minutes no record tells of are printed beside it, since each would lower it.
+- **Rejected**: the count made again: a fault in it would call itself good, and a line gone out of date would not be seen.
+- **Rejected**: the pool's pause left out of the number: the task asks for it as a cause of its own, and the minutes without it are printed.
+- **Measurements**: `measurements/2027-01-01/s3098-queued/results.md`.
+- **Reopens**: a way found to lower the figure with such tasks still on the line, or the GM raising it again while it stands within its bar.
+
 ## The daily helper gave new words to question 7 of `task-handling.md`, question 3 of `measurements.md`, question 2 of `lane.md`, question 3 of `aim.md`, question 4 of `aim.md` (2027-01-01, S3201, `correction_names_question`)
 
 - **Weighed**: a light edit of question 7 of `task-handling.md`, after rows #19, #28, #50 of `make question-misses`. **The cause**: It was not asked: the session told the GM in a message, with no task, that the processor was what ran out and 9 compile places should stay. That rested on a load figure, which also counts waiting for the disk, and on a trial of 12 places from 2026-12-21, before the crates were split. Read again, not

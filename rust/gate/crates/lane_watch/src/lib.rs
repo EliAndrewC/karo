@@ -1,7 +1,8 @@
 // What wakes the coordinating session: `make lane-wait` ([`wake`]) and the coordinator's watchdog ([`watchdog`]); beside them the counts
-// that the GM's complaints are judged by ([`turns`], [`passed_over`]).
+// that the GM's complaints are judged by ([`turns`], [`passed_over`], [`queued_shown`]).
 
 pub mod passed_over;
+pub mod queued_shown;
 mod real;
 pub mod turns;
 pub mod wake;

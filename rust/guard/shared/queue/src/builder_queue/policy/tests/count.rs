@@ -2,7 +2,9 @@
 
 use super::left_rest::handed_in;
 use super::*;
-use crate::builder_queue::policy::count::{queued, read, write, COUNT_KEPT_S, FILE, LISTED_KEPT_S};
+use crate::builder_queue::policy::count::{
+    names, queued, read, write, COUNT_KEPT_S, FILE, LISTED_KEPT_S,
+};
 use karo_lane::lane_wake::Reading;
 
 fn now(clone: &Path) -> usize {
@@ -62,7 +64,9 @@ fn a_ranking_keeps_the_count_but_not_over_a_run_list() {
 #[test]
 fn a_count_is_read_from_the_moment_it_is_made_to_its_last_second() {
     let dir = karo_os::tempdir::TempDir::new("count-moment");
-    write(dir.path(), "-", 7, 1_000.9);
+    let seven: Vec<String> = (1..8).map(|n| format!("standalone S{n}")).collect();
+    write(dir.path(), "-", &seven, 1_000.9);
+    assert_eq!(names(dir.path()), seven);
     assert_eq!(read(dir.path(), "-", 1_000.9), Some(7));
     assert_eq!(read(dir.path(), "-", 1_000.0 + COUNT_KEPT_S), Some(7));
     assert_eq!(read(dir.path(), "-", 1_001.0 + COUNT_KEPT_S), None);

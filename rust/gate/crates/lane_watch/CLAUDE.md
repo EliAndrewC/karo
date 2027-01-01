@@ -37,4 +37,5 @@
 |  | `turns/drawn.rs`: everything drawn that the GM did not ask for, `make screen-drawn` |  |
 |  | `turns/objected.rs`: the hooks that fired at a message to the GM, `make messages-held` |  |
 |  | `turns/asked.rs`: the GM's asks for the breakdown of the tasks' time, met or not, `make ttt-shown`; `asked/told.rs` how a message or a page tells a task |  |
+|  | `queued_shown.rs`: the minutes in which the line counted as queued a task that could not start, `make queued-unstartable`; `kept.rs` the log of what the line said, `records.rs` what the logs say of each task at a moment |  |
 |  | `passed_over.rs`: the tasks started before a weightier one, `make passed-over`; `worth.rs` a task's worth, `past.rs` the queue as it stood, `starts.rs` the pool's log, `free.rs` what kept a task |  |

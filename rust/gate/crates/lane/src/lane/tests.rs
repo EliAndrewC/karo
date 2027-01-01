@@ -169,6 +169,7 @@ fn the_watchdog_s_verbs_are_asked(at: &std::path::Path, common: &std::path::Path
     assert_eq!(ask(&["watchdog", "messages-held"], at).code, 2);
     assert_eq!(ask(&["watchdog", "ttt-shown"], at).code, 2);
     assert_eq!(ask(&["watchdog", "passed-over"], at).code, 2);
+    assert_eq!(ask(&["watchdog", "queued-unstartable"], at).code, 2);
     // the reads the watchdog asks of a child
     assert_eq!(ask(&["watchdog", "ask", "waiting"], at).stdout, "[]\n");
     assert_eq!(ask(&["watchdog", "ask", "x"], at).code, 2);

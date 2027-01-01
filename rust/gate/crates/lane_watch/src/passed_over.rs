@@ -28,20 +28,23 @@ use starts::Starts;
 use worth::{Known, Weight};
 
 mod free;
-mod past;
-mod starts;
+pub(crate) mod past;
+pub(crate) mod starts;
 mod worth;
 
 // A stretch of time, as asked and in epoch seconds.
-struct Stretch<'a> {
-    since: &'a str,
-    until: &'a str,
-    from: f64,
-    to: f64,
+pub(crate) struct Stretch<'a> {
+    pub since: &'a str,
+    pub until: &'a str,
+    pub from: f64,
+    pub to: f64,
 }
 
 // The stretch from `since` to `until`, `now` where that is empty; why not where they are none.
-fn stretch<'a>((since, until): (&'a str, &'a str), now: &'a str) -> Result<Stretch<'a>, String> {
+pub(crate) fn stretch<'a>(
+    (since, until): (&'a str, &'a str),
+    now: &'a str,
+) -> Result<Stretch<'a>, String> {
     let until = if until.is_empty() { now } else { until };
     match (iso::parse(since), iso::parse(until)) {
         (Some(from), Some(to)) if from < to => Ok(Stretch {
@@ -247,7 +250,7 @@ fn filed(asks: &dyn Asks, past: &Past, names: &[&String]) -> BTreeMap<String, f6
     clippy::cast_sign_loss,
     reason = "whole epoch seconds"
 )]
-fn utc(at: f64) -> String {
+pub(crate) fn utc(at: f64) -> String {
     iso::utc(at as u64)
 }
 
@@ -339,7 +342,7 @@ fn report(
 }
 
 // The clone at a common directory.
-struct Clone<'a>(&'a Path);
+pub(crate) struct Clone<'a>(pub &'a Path);
 
 impl Asks for Clone<'_> {
     fn git(&self, args: &[&str]) -> Option<String> {

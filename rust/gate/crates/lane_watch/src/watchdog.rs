@@ -865,6 +865,18 @@ pub fn passed_over_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now:
     crate::passed_over::cli(common, (&of("SINCE"), &of("UNTIL")), now)
 }
 
+// `karo-gate lane watchdog queued-unstartable` (`make queued-unstartable SINCE= [UNTIL=]`): the minutes in which the status line counted
+// as queued a task that could not start ([`crate::queued_shown`]).
+#[must_use]
+pub fn queued_unstartable_cli(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: &str,
+) -> Reply {
+    let of = |k: &str| env(k).unwrap_or_default().trim().to_owned();
+    crate::queued_shown::cli(common, (&of("SINCE"), &of("UNTIL")), now)
+}
+
 // `karo-gate lane watchdog screen-drawn` (`make screen-drawn SINCE= [UNTIL=]`): everything drawn that the GM did not ask for
 // ([`turns::drawn`]).
 #[must_use]

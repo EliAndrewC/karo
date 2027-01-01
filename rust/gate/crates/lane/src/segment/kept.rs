@@ -237,8 +237,9 @@ pub(super) fn made(common: &Path, cwd: &Path, asks: &dyn Asks) -> Made {
         .duration_since(SystemTime::UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs();
-    let line = format!("{line}\n{at}\n");
-    if std::fs::write(&draft, line).is_ok() && std::fs::rename(&draft, &kept).is_ok() {
+    let text = format!("{line}\n{at}\n");
+    if std::fs::write(&draft, text).is_ok() && std::fs::rename(&draft, &kept).is_ok() {
+        karo_gate_lane_watch::queued_shown::keep(common, &line, karo_os::iso::now());
         Made::Kept
     } else {
         let _ = std::fs::remove_file(&draft);

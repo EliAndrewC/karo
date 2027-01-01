@@ -275,6 +275,10 @@ ttt-shown:     ## [project] the GM's asks for the breakdown of the tasks' time a
 passed-over:   ## [project] the tasks started while a weightier one stood free in the queue: a line for each task passed over, its worth and where that was read, its filing, its hours of waiting and the starts before it, then those that could not start and `NUMBER <percent of the starts> WORK <tasks started>` (S2455)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog passed-over
 
+# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+queued-unstartable: ## [project] the minutes in which the status line's queued count took in a task that could not start, for a date, data, a number of runs or a hold, or that had started already: a line for each stretch (from, to, the count, each such task and what it waited for), the minutes of each cause, those in which a task that waits only on one under way was missing from the count, and those not known, then `NUMBER <minutes an hour> WORK <builders started>` (S3098)   SINCE=<utc> [UNTIL=<utc>, now]
+	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog queued-unstartable
+
 phase-read:     ## [project] let ONE of a started phase task's held old-code files be read for ten minutes (to replace the stage's thin Python function, say), the reason logged - the phase-source guard's escape for the Read tool (feature 444)   FILE=<path> WHY="<reason>"
 	@if [ -z "$(FILE)" ] || [ -z "$$WHY" ]; then printf 'make phase-read: FILE=<path> and WHY="<reason>" are required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" phase-read allow "$(FILE)" "$$WHY"

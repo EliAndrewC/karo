@@ -24,6 +24,7 @@
     "lane watchdog messages-held",
     "lane watchdog ttt-shown",
     "lane watchdog passed-over",
+    "lane watchdog queued-unstartable",
     "lane watchdog overload",
     "lane watchdog report",
     "lane watchdog screen-drawn",

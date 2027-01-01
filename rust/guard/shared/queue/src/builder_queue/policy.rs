@@ -122,6 +122,7 @@ pub mod designated;
 pub mod forms;
 pub mod goal;
 pub mod kept;
+pub mod other_hold;
 pub mod queued;
 pub mod run;
 pub mod sweep;

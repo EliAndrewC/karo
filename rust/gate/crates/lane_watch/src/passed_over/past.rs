@@ -245,6 +245,12 @@ impl Past {
         }
     }
 
+    // When the files change after where this stands, each in its order.
+    pub fn times(&self) -> Vec<f64> {
+        let later = self.changes.as_slice().iter().chain(&self.next);
+        later.map(|c| c.at).collect()
+    }
+
     // The tasks open now.
     pub fn open(&self) -> BTreeSet<&str> {
         self.files.values().flatten().map(String::as_str).collect()

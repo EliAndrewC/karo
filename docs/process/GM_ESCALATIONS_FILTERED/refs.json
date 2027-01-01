@@ -162,6 +162,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/queued_shown.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/turns/asked.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved, TASK_USAGE_LOGGED.ttt_told_one_way"
     },
@@ -606,6 +610,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/other_hold.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/guard/shared/records/src/ledger.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes"
     },
@@ -640,6 +648,10 @@
     {
       "file": "scripts/make/gm.mk",
       "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
       "file": "scripts/make/measure.mk",
@@ -788,6 +800,9 @@
     "rust/gate/crates/lane_watch/src/passed_over/tests.rs",
     "rust/gate/crates/lane_watch/src/passed_over/worth.rs",
     "rust/gate/crates/lane_watch/src/passed_over/worth/tests.rs",
+    "rust/gate/crates/lane_watch/src/queued_shown.rs",
+    "rust/gate/crates/lane_watch/src/queued_shown/kept/tests.rs",
+    "rust/gate/crates/lane_watch/src/queued_shown/tests.rs",
     "rust/gate/crates/lane_watch/src/turns/asked.rs",
     "rust/gate/crates/lane_watch/src/turns/asked/tests.rs",
     "rust/gate/crates/lane_watch/src/turns/asked/told.rs",
@@ -876,6 +891,8 @@
     "rust/guard/shared/lane_facts/src/shown.rs",
     "rust/guard/shared/lane_facts/src/shown/tests.rs",
     "rust/guard/shared/lane_facts/src/transcripts.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/other_hold.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/other_hold.rs",
     "rust/guard/shared/records/src/ledger.rs",
     "rust/guard/shared/records/src/ledger/tests.rs",
     "scripts/make/gm.mk",
@@ -926,6 +943,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3082"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3098"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1981,6 +2002,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3098"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S3100"
     },
     {
@@ -2070,6 +2095,26 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3079-wakes/results.md",
       "name": "S3079"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3098-queued/results.md",
+      "name": "S2462"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3098-queued/results.md",
+      "name": "S2630"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3098-queued/results.md",
+      "name": "S3083"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3098-queued/results.md",
+      "name": "S3088"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3098-queued/results.md",
+      "name": "S3098"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s3565-review-returned/look.py",
@@ -2978,6 +3023,18 @@
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/queued_shown.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/queued_shown/kept/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/queued_shown/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/turns/asked.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -3447,6 +3504,14 @@
     },
     {
       "file": "rust/guard/shared/lane_facts/src/transcripts.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/other_hold.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/other_hold.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
