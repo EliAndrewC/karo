@@ -1376,10 +1376,6 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
-      "name": "S2882"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3199"
     },
     {
@@ -1433,10 +1429,6 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S3708"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
-      "name": "S3721"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -4548,6 +4540,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S2882"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "S2888"
     },
     {
@@ -4725,6 +4721,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "S3708"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S3721"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
