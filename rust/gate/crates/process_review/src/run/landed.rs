@@ -1,4 +1,4 @@
-// WHETHER A TASK THAT A RUN FILED HELPED: once it has stood on `develop` for `look-after-hours`, its step's figure is read again by the command it was
+// WHETHER A TASK THAT A RUN FILED HELPED: once it has stood on `develop` for `look-after-hours` (`look-tail-after-hours` where its slow runs were the matter), its step's figure is read again by the command it was
 // filed with. One whose figure fell by no more than it varies from day to day did not help, and goes to the cause reader, whose `OUT`
 // files its removal.
 // PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks
@@ -31,7 +31,13 @@ pub fn judged(
         let Some((task, at)) = closed(place, f["mark"].as_str().unwrap_or_default()) else {
             continue;
         };
-        if now - at < set.number("look-after-hours") * 3600.0 {
+        // the loss of a tail is taken over some days, all of which must come after the landing
+        let wait = if f["tail"] == true {
+            "look-tail-after-hours"
+        } else {
+            "look-after-hours"
+        };
+        if now - at < set.number(wait) * 3600.0 {
             continue;
         }
         let asks = asks(&f["step"], f["tail"] == true);

@@ -296,6 +296,34 @@ pub fn table(steps: &Steps, place: &Place<'_>) -> String {
     out
 }
 
+// The days that a slow tail's loss is taken over.
+fn stretch(steps: &Steps) -> usize {
+    usize::try_from(steps.set.tail.days).unwrap_or(1)
+}
+
+// The seconds a day that the slow runs of `rows` lost, at the end of each of the last days: the loss that their flag tells, over the same days, so that
+// a task is judged by the figure it was filed with. A day's own loss would not do: slow runs are rare, and a day with none is no mend.
+// None where the last days hold too few runs to show that the slow ones are gone, as the flag then stands too.
+// PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks
+fn lost(steps: &Steps, rows: &[Row]) -> Vec<f64> {
+    let days = steps.set.tail.days;
+    let at = |day: i64| {
+        let until = rows.partition_point(|r| day::named(&r.day).is_some_and(|d| d <= day));
+        last(&rows[..until], day, days)
+    };
+    let now = at(steps.day);
+    if now.iter().all(|r| r.slow == 0)
+        && now.iter().map(|r| r.judged).sum::<usize>() < steps.set.runs
+    {
+        return Vec::new();
+    }
+    let first = rows.first().and_then(|r| day::named(&r.day));
+    let first = first.unwrap_or(steps.day);
+    (first..=steps.day)
+        .map(|day| round(at(day).iter().fold(0.0, |all, r| all + r.slow_s) / count(stretch(steps))))
+        .collect()
+}
+
 // One step's last days and its figure, `NUMBER <s> VARIES <s>`: its usual time, or by `tail` the seconds a day that its slow runs took over it.
 //
 // # Errors
@@ -330,17 +358,21 @@ pub fn one(steps: &Steps, step: &str, tail: bool) -> Result<String, String> {
             dash(r.load)
         );
     }
-    let figures: Vec<f64> = judged(steps, rows)
-        .filter_map(|r| if tail { Some(r.slow_s) } else { r.median })
-        .collect();
+    let figures: Vec<f64> = if tail {
+        lost(steps, rows)
+    } else {
+        judged(steps, rows).filter_map(|r| r.median).collect()
+    };
+    // two stretches of a tail are compared only where they share no day
+    let apart = if tail { stretch(steps) } else { 1 };
     let figures = &figures[figures.len().saturating_sub(SHOWN)..];
     let Some(now) = figures.last() else {
         return Err(format!("{out}step-times: no day of `{step}` could be judged: too few runs, or too heavy a load\n"));
     };
-    let moved = figures.windows(2).map(|w| (w[1] - w[0]).abs());
+    let moved = figures.windows(apart + 1).map(|w| (w[apart] - w[0]).abs());
     // from 0: an empty `sum` is -0
     let moved = moved.fold(0.0, |all, by| all + by);
-    let varies = fine(moved / count(figures.len() - 1).max(1.0));
+    let varies = fine(moved / count(figures.len().saturating_sub(apart)).max(1.0));
     let _ = writeln!(out, "NUMBER {now} VARIES {varies}");
     Ok(out)
 }

@@ -1,7 +1,9 @@
 // Each flag by value, on days made up for it; the sizes of the cases are guesses.
 
 use super::super::flags::{last, told, Kind, Told};
+use super::super::page::one;
 use super::super::settings::Estimate;
+use super::super::Steps;
 use super::{name, set, Row, DAY};
 
 fn row(day: i64, runs: usize, median: f64) -> Row {
@@ -261,4 +263,46 @@ fn the_last_days_are_the_calendar_s() {
     );
     rows[0].day = "never".to_owned();
     assert!(read(&rows, None, &[]).moves.is_empty());
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.run_after_a_days_tasks.
+// Would catch a task on a slow tail filed with one figure and judged by another: a last day with no slow run called a mend.
+#[test]
+fn a_slow_tail_s_figure_is_the_loss_its_flag_tells() {
+    // the runs, the slow ones and what these lost, a day each
+    let asked = |of: &[(usize, usize, f64)], today: i64| {
+        let rows = (0..).zip(of).map(|(d, (runs, slow, slow_s))| Row {
+            slow: *slow,
+            slow_s: *slow_s,
+            ..row(d, *runs, 1.0)
+        });
+        let rows: Vec<Row> = rows.collect();
+        let flag = read(&rows, None, &[]);
+        let loss = flag.flags.iter().find(|f| f.kind == Kind::Tail);
+        let loss = loss.map(|f| f.loss);
+        let steps = Steps {
+            set: set(),
+            estimates: Default::default(),
+            rows: [("a".to_owned(), rows)].into(),
+            told: Default::default(),
+            day: DAY + today,
+            left: Vec::new(),
+        };
+        let said = one(&steps, "a", true);
+        let said = said.map(|s| s.lines().last().unwrap_or_default().to_owned());
+        (loss, said)
+    };
+    let burst = [(20, 3, 30.0), (20, 6, 60.0), (20, 3, 30.0), (20, 0, 0.0)];
+    let (loss, said) = asked(&burst, 3);
+    assert_eq!(loss, Some(30.0));
+    // three days before, the first day alone stood at 10 s
+    assert_eq!(said, Ok("NUMBER 30 VARIES 20".to_owned()));
+    // gone once all three days hold none, the step not having run on the last of them
+    let gone = [(20, 3, 30.0), (20, 0, 0.0), (20, 0, 0.0)];
+    assert_eq!(asked(&gone, 3).1, Ok("NUMBER 0 VARIES 10".to_owned()));
+    // too few runs to show that it is gone
+    let few = [(20, 3, 30.0), (1, 0, 0.0), (1, 0, 0.0), (1, 0, 0.0)];
+    let (loss, said) = asked(&few, 3);
+    assert_eq!(loss, Some(0.0));
+    assert!(said.unwrap_err().contains("no day of `a` could be judged"));
 }

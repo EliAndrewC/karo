@@ -110,3 +110,12 @@
 - **Rejected**: waiting for a file's lock. A hook that finds it held counts in the next of eight files.
 - **Measurements**: `measurements/2026-12-31/f537-t14-guard-times/results.md`.
 - **Reopens**: a flag on one of these steps that came from another mix of tools and not from a slower guard; or `guard-times/` writes seen among a hook's slow parts.
+
+## A slow tail is judged by the figure it was filed with (2026-12-31, F537.T15, `run_after_a_days_tasks`)
+
+- **Weighed**: a further attempt after F537.T01, not enough because a case was left: it asks `make step-times STEP=<step> OF=tail` for a tail, which told the last day's loss, where the flag and the task hold the mean of three days. **The cause**: one figure was reckoned in two places.
+- **Taken**: `OF=tail` tells the flag's loss, over the flag's days. `VARIES` compares stretches that share no day, as those that overlap differ too little.
+- **Taken**: a tail is read 96 hours after its landing, not 48, so that none of its three days comes from before (`look-tail-after-hours`). A longer `tail.days` in `.settings/step-times.json` needs more.
+- **Rejected**: to file the last day's loss in place of the mean: slow runs are rare, and a day without one would be called a mend.
+- **Measurements**: `measurements/2026-12-31/f537-t15-tail-figure/results.md`.
+- **Reopens**: a task on a slow tail is called a help or no help on its page, and its reader finds the opposite.

@@ -3,3 +3,4 @@
 - How much of the last seven days' step time has a blind estimate, whether two askings agree, and which logged times cannot be set beside one: `2026-12-31/f537-t03-first-estimates/results.md`.
 - Whether the flags that lose most are right, read by hand against the logs, and which slow steps no flag names: `2026-12-31/f537-t05-flags-read/results.md`.
 - Whether the cheap reader answers the checklist on the changes that fell short, and sees a task that compiled too often for its lines: `results/2027-01-01T00-40-00Z/answers.md`. One run of each.
+- Whether a slow tail's own command prints the figure its task is filed with: `2026-12-31/f537-t15-tail-figure/results.md`.

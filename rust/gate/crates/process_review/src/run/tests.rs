@@ -55,7 +55,7 @@ impl World {
 
     // The settings, with `more` over them.
     fn set(&self, more: &Value) {
-        let mut set = json!({"on": true, "least-hours": 12, "days": 14, "tokens": 1000, "shares": {"process-review": 300}, "tokens-a-point": 100, "findings": 8, "tasks": 3, "judged": 2, "look-after-hours": 48, "steps": "steps", "sizes": "lists/sizes.md", "estimates": ".settings/estimates.json", "reports": [
+        let mut set = json!({"on": true, "least-hours": 12, "days": 14, "tokens": 1000, "shares": {"process-review": 300}, "tokens-a-point": 100, "findings": 8, "tasks": 3, "judged": 2, "look-after-hours": 48, "look-tail-after-hours": 96, "steps": "steps", "sizes": "lists/sizes.md", "estimates": ".settings/estimates.json", "reports": [
             {"name": "tasks", "holds": "", "checklist": "lists/tasks.md", "commands": ["tasks {since}", "tasks TEXT={TEXT}"], "nothing": ""},
             {"name": "moves", "holds": "move:", "checklist": "lists/tasks.md", "commands": ["moves"], "nothing": "no moves"}]});
         for (k, v) in more.as_object().into_iter().flatten() {

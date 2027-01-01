@@ -88,6 +88,10 @@ fn a_slow_tail_is_judged_by_what_its_slow_runs_lose() {
         .contains("; what is to fall is the number of `make step-times STEP=a OF=tail`\n"));
     w.prints("step-times STEP=a", "NUMBER 5.8 VARIES 0.1");
     w.prints("step-times STEP=a OF=tail", "NUMBER 2 VARIES 4");
+    // three days on, the loss still holds a day from before the landing
+    w.begin("2027-01-04T12:00:00Z");
+    assert!(!w.page().contains("S7"));
+    w.prints("tasks 2027-01-04T12:00:00Z", "TEXT=a-page");
     w.begin(LATER);
     assert!(w
         .page()

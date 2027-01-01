@@ -1,0 +1,22 @@
+check-tier:run filed 6322.349 asked 6322.349 varies 0.0 
+check-tier:suite filed 3583.206 asked 3583.206 varies 580.33073 
+check-tier:build filed 3581.571 asked 3581.571 varies 1270.21 
+builder-checks:build filed 3521.085 asked 3521.085 varies 4608.51818 
+rust:tool-build filed 3475.192 asked 3475.192 varies 1144.58727 
+make:builder-checks filed 3248.853 asked 3248.853 varies 3301.77133 
+make:quiet-job filed 2663.17 asked 2663.17 varies 1930.2755 
+promotion:run filed 1612.319 asked 1612.319 varies 467.58445 
+promotion:hooks-changed filed 1097.168 asked 1097.168 varies 0.0 
+promotion:rust-changed filed 1063.173 asked 1063.173 varies 650.27814 
+rust-test:build filed 1055.111 asked 1055.111 varies 3078.70827 
+hooks-test:run filed 992.261 asked 992.261 varies 0.0 
+wait-reply:run filed 919.736 asked 919.736 varies 0.0 
+make:lane filed 906.088 asked 906.088 varies 134.00655 
+make:rust-test filed 822.639 asked 822.639 varies 1557.12217 
+process-looks:run filed 745.869 asked 745.869 varies 0.0 
+check-tier:test filed 695.958 asked 695.958 varies 227.48027 
+promotion-fix:run filed 648.198 asked 648.198 varies 0.0 
+promotion-fix:suite filed 593.36 asked 593.36 varies 0.0 
+builder-checks:slot-wait filed 573.853 asked 573.853 varies 558.57355 
+tails asked: 20
+tails with another figure: 0

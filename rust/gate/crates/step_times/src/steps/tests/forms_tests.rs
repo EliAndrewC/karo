@@ -196,7 +196,7 @@ fn one_step_s_figure_is_a_number_with_how_far_it_varies() {
         .ends_with("NUMBER 1 VARIES 0\n"));
     assert!(w
         .says(&["STEP=dough:knead", "OF=tail"])
-        .ends_with("NUMBER 20 VARIES 15\n"));
+        .ends_with("NUMBER 20 VARIES 0\n"));
     let reply = w.asked(&["STEP=knead"], &no_git);
     assert_eq!(
         (reply.code, reply.stderr.as_str()),

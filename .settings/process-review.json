@@ -10,6 +10,7 @@
   "tasks": 3,
   "judged": 10,
   "look-after-hours": 48,
+  "look-tail-after-hours": 96,
   "steps": "step-times TEXT=1",
   "sizes": "docs/process/question-lists/expected-times.md",
   "estimates": ".settings/step-estimates.json",
