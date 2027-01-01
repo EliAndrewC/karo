@@ -17,6 +17,7 @@ use serde_json::{json, Value};
 use super::super::super::super::events::fixed;
 use super::super::super::read::Call;
 use super::calls::{self, each_made, short, Kind, Scripts};
+use super::covers;
 use super::names::Helps;
 use super::parts::{Part, Teller};
 use super::script::{self, brief as titled};
@@ -312,7 +313,8 @@ fn together(w: &Whole, answers: &Answers, files: &mut Files) -> String {
     let own = steps.iter();
     let own = own.map(|(step, (took, _))| json!({"took": least(*took), "step": step}));
     let data = json!({"turns": {"all": turns.len(), "free": free.collect::<Value>()},
-        "steps": {"all": steps.len() + bound.len(), "free": own.collect::<Value>()}});
+        "steps": {"all": steps.len() + bound.len(), "free": own.collect::<Value>()},
+        "covers": w.covers, "owed": covers::OWED});
     format!("\n{}", files.report("together", data))
 }
 

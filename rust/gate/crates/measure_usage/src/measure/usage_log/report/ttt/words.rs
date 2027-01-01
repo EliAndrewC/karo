@@ -355,7 +355,8 @@ pub fn sample(part: &str) -> Value {
     let processor = json!({"speed": "1.38 GHz", "temperature": "81 C", "cap": "25.0 W", "low_w": "20", "low": "1.0", "hours": "2.0", "each": [three, three]});
     json!({"part": part, "heads": heads(), "done": 2, "from": "a", "to": "b", "lacking": ["S3"], "account": account, "ranked": true, "found": 1, "all": 2,
         "lost": ["S1 (1 s)"], "columns": [], "cells": {"time": ["1 s", "2 s"]}, "machine": machine, "processor": processor, "told": [task], "task": task,
-        "tasks": [{"name": "S1", "what": "x", "took": "1 s"}],
+        "tasks": [{"name": "S1", "what": "x", "took": "1 s", "covers": 4}],
+        "covers": [{"name": "S1", "runs": 4}], "owed": 3,
         "gap": {"n": 2, "after": "3s", "full": true}, "times": "2.1", "longest": {"took": "1 s", "task": "S1", "step": "x"},
         "turns": {"all": 3, "free": [{"n": 2, "what": "x"}, {"n": 1, "what": "y"}]}, "steps": {"all": 2, "free": [{"took": "1s", "step": "x"}]},
         "unnamed": {"share": "1.0", "clock": "1 s", "unknown": "0.5 s"}})

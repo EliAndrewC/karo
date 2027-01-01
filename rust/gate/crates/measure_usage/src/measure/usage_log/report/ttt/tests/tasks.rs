@@ -394,3 +394,41 @@ fn the_processor_s_speed_temperature_and_cap_stand_near_the_top() {
     let idle = World::new(&["T3"], &[]).made(&no_sizes).short;
     assert!(w.full(&no_sizes).contains(none) && idle.contains(none));
 }
+
+// Catches a task's many coverage runs passing unseen: not named on the screen, on the page or in its checklist; a refused run or a run
+// of another task counted; a task within what it owes named.
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+#[test]
+fn a_task_with_more_coverage_runs_than_it_owes_is_named() {
+    let w = known();
+    let run =
+        |task: &str, refused: bool| format!("{}\n", json!({"task": task, "refused": refused}));
+    let log = [
+        run("494 T1", false).repeat(19),
+        run("494 T1", true),
+        run("494 T2", false).repeat(3),
+        run("", false).repeat(5),
+    ]
+    .concat();
+    put(&w.common().join("karo-events/cover-runs.jsonl"), &log);
+    let got = w.made(&some_sizes);
+    let page = whole::shown(&got.full.unwrap());
+    let named = "F494.T1, 19.";
+    assert!(
+        page.contains(named) && !page.contains("F494.T2, "),
+        "{page}"
+    );
+    assert_eq!(
+        got.lines.matches("coverage runs, more than the 3").count(),
+        1,
+        "{}",
+        got.lines
+    );
+    assert!(got.lines.contains("; 19 coverage runs"), "{}", got.lines);
+    assert!(
+        got.short
+            .contains("- coverage runs: 19, more than the 3 it owes"),
+        "{}",
+        got.short
+    );
+}

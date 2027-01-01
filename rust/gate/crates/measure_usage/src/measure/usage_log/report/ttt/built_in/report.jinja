@@ -292,7 +292,7 @@ No task to tell.
 {% endif %}
 {% elif part == "lines" %}
 {% for t in tasks %}
-* {{ t.name }}{% if t.what %} ({{ t.what }}){% endif %}: {{ t.took }}
+* {{ t.name }}{% if t.what %} ({{ t.what }}){% endif %}: {{ t.took }}{% if t.covers %}; {{ t.covers }} coverage runs, more than the {{ owed }} it owes{% endif %}
 {% endfor %}
 {% elif part == "table" %}
 {{ table() }}
@@ -319,6 +319,9 @@ What could have gone together:
   - {{ s.took }}: {{ s.step }}
 {% endfor %}
 - what each of the others had to wait for is on the page
+{% if covers %}
+- coverage runs: {{ covers }}, more than the {{ owed }} it owes (with all tests, after the mends, to confirm)
+{% endif %}
 {% elif part == "end" %}
 {% if times or longest %}
 What stood out: {% if times %}the slowest task took {{ times }} times the median{% if longest %}; {% endif %}{% endif %}{% if longest %}the longest step told is {{ longest.took }} of {{ longest.task }}: {{ longest.step }}{% endif %}.
@@ -355,6 +358,10 @@ The usage log lacks work of these, so their tokens and points are too low by it:
 {% if account %}
 
 {{ account_of(account) }}
+{% endif %}
+{% if covers %}
+
+More coverage runs than the {{ owed }} a task owes (with all tests, after the mends, to confirm): {% for c in covers %}{{ c.name }}, {{ c.runs }}{{ "." if loop.last else "; " }}{% endfor %}
 {% endif %}
 
 {{ table() }}

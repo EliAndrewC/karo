@@ -153,3 +153,13 @@
 - **Rejected**: the lines in the brief's block: it is held near 2,000 characters.
 - **Measurements**: `measurements/2027-01-01/538-t28-list/results.md`.
 - **Reopens**: a coverage piece whose first coverage run only renews its numbers, or a listed line whose code is not what was unreached.
+
+## `make ttt` names a task that took more than 3 coverage runs (2027-01-01, 538 T29, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after F538.T27, not enough because left by plan (a step of a job cut into steps): it logs each run with
+  its task in `cover-runs.jsonl` for a count that nothing made. **The cause**: nothing counted a task's runs, so the 19 of F538.T02 passed
+  unseen until its transcript was read.
+- **Taken**: the report counts the log's runs of each task, a refused one left out since it builds nothing, and names one over 3 (all tests,
+  after the mends, to confirm) on its screen line, at the head of its page and in its checklist. Every task, not only the four told whole.
+- **Rejected**: refusing a fourth run: a run with lines still open has to go, and F538.T27 already says the order from the third.
+- **Reopens**: a task over 3 in the log that a report of its stretch does not name.

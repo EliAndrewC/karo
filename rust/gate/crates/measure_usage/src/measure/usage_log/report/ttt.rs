@@ -52,6 +52,7 @@ use words::{pair, put, said, several, Files};
 
 mod brief;
 mod calls;
+mod covers;
 mod given;
 mod look;
 mod machine;
@@ -122,6 +123,8 @@ struct Whole<'a> {
     measures: bool,
     // The turns of the agents under its builders: its reviewers', mostly.
     others: usize,
+    // Its coverage runs, where more than it owes (`covers`).
+    covers: Option<usize>,
     points: Option<f64>,
     size: Option<[usize; 4]>,
     builders: Vec<Builder>,
@@ -547,6 +550,7 @@ fn whole<'a>(
         titles: Vec::new(),
         measures: false,
         others: others.iter().map(|a| a.turns.len()).sum(),
+        covers: None,
         points: None,
         size: None,
         built,
@@ -703,12 +707,14 @@ fn wholes_of<'a>(
     let own = karo_gate_core::record::repo::git(root, &own);
     let own: Vec<String> = own.lines().map(str::to_owned).collect();
     let words = words::spoken();
+    let covers = covers::Covers::read(common);
     let mut all: Vec<Whole> = each(known, |t| {
         words::speak(words);
         whole(t, index, logs, (again, helps), (root, &own))
     });
     for (w, size) in all.iter_mut().zip(of_size) {
         w.size = size;
+        w.covers = covers.over(&w.task.key);
         let weights = w
             .task
             .sum
@@ -754,6 +760,8 @@ fn reported(
         ("ranked", json!(!few)),
         ("lost", json!(lost)),
         ("account", json!(account)),
+        ("covers", covers::told(&all)),
+        ("owed", json!(covers::OWED)),
     ] {
         data[field] = value;
     }
@@ -765,11 +773,11 @@ fn reported(
     let machine = titled(root, common, (lo, hi), &mut all);
     let line = |w: &Whole| {
         let (name, what) = short::numbered(w);
-        json!({"name": name, "what": what, "took": clock(w.secs())})
+        json!({"name": name, "what": what, "took": clock(w.secs()), "covers": w.covers})
     };
     let each = files.report(
         "lines",
-        json!({"tasks": all.iter().map(line).collect::<Value>()}),
+        json!({"tasks": all.iter().map(line).collect::<Value>(), "owed": covers::OWED}),
     );
     let told = chosen(&all, few);
     let (tasks, each_told, in_no_step, answers) = tasks_told(&told, &machine, &mut files);
