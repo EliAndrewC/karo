@@ -176,6 +176,7 @@ fn a_tree_waits_where_all_it_is_held_for_is_on_hold() {
 #[test]
 fn a_tree_held_off_until_what_it_names_waits_too() {
     let off = |name: &str, named: bool| karo_queue::builder_queue::policy::early::Early {
+        gm: false,
         name: name.to_owned(),
         why: "held off until 477 T439 lands".to_owned(),
         named,

@@ -27,7 +27,8 @@
 //
 // A task may be put on the list as it is filed ([`filed`], `make task-add PRIORITY=`), before any branch read here holds its box.
 //
-// Either way the priority is the go on its block ([`lift`]): each name `make pool-hold` holds is lifted, said. One held off because its
+// Where the GM named the task, the priority is the go on its block ([`lift`]): each name `make pool-hold` holds is lifted, said. A task that
+// waits for the GM ([`gm_wait`]) is not put first at all, by this command or a filing. One held off because its
 // builder stopped before building is passed over still, its reason standing whatever its place, and that is said ([`super::super::held_off`]).
 
 use std::collections::BTreeSet;
@@ -42,6 +43,7 @@ use karo_lane::tiers;
 use karo_queue::builder_queue::called_out;
 use karo_queue::builder_queue::memo::Scope;
 use karo_queue::builder_queue::policy::ahead::{names, Lines, Load};
+use karo_queue::builder_queue::policy::early;
 use karo_queue::builder_queue::policy::run::{feature, mark, Mark};
 use karo_records::features::tasks::id_key;
 
@@ -165,7 +167,13 @@ pub fn run(cwd: &Path, (task, feature_word, clear): (&str, &str, bool), utc: &st
         }
         Mark::Open | Mark::Absent => {}
     }
-    first(&p, (&key, task), &|k| feature(&p.clone, k), None, utc)
+    first(
+        &p,
+        (&key, task),
+        &|k| feature(&p.clone, k),
+        (None, false),
+        utc,
+    )
 }
 
 // The task `task` of the feature keyed `key`, just filed from the tree at `cwd` with the box `line` (or folded into, `line` then empty), put on the
@@ -174,6 +182,21 @@ pub fn run(cwd: &Path, (task, feature_word, clear): (&str, &str, bool), utc: &st
 // Its box may stand in the filing tree alone, so `line` is read in its place where no box is.
 #[must_use]
 pub fn filed(cwd: &Path, (key, task, line): (&str, &str, &str), last: bool, utc: &str) -> Reply {
+    filing(cwd, (key, task, line), (last, false), utc)
+}
+
+// [`filed`] put first by a program's filing (the lane's, the look's): it takes the place, and is no naming of the GM's, so no hold is lifted.
+#[must_use]
+pub fn found(cwd: &Path, by: (&str, &str, &str), utc: &str) -> Reply {
+    filing(cwd, by, (false, true), utc)
+}
+
+fn filing(
+    cwd: &Path,
+    (key, task, line): (&str, &str, &str),
+    (last, program): (bool, bool),
+    utc: &str,
+) -> Reply {
     let p = match pool(cwd) {
         Ok(p) => p,
         Err(no) => return refused(format!("prioritize: {no}\n")),
@@ -192,7 +215,7 @@ pub fn filed(cwd: &Path, (key, task, line): (&str, &str, &str), last: bool, utc:
     if last {
         return at_end(&p, format!("{key} {task}"), (&load, cwd, line), utc);
     }
-    first(&p, (key, task), &load, Some(cwd), utc)
+    first(&p, (key, task), &load, (Some(cwd), program), utc)
 }
 
 // Whether `name` stands on the priority of the clone of `cwd`, for a filing that asks for no place and may have joined it as a follow-up.
@@ -212,6 +235,9 @@ fn names_of(p: &Pool) -> Vec<String> {
 // `name` put on the list of `p`'s clone, its line read through `load`; where it was just
 // filed, from the tree at `cwd` with the box `line`, as none of the GM's own.
 fn at_end(p: &Pool, name: String, (load, cwd, line): (Load<'_>, &Path, &str), utc: &str) -> Reply {
+    if let Some(why) = gm_wait(p, &name) {
+        return not_first(&name, &why, true);
+    }
     let mut names: BTreeSet<String> = names_of(p).into_iter().collect();
     let put = if names.contains(&name) && line.is_empty() {
         let at = names_of(p).iter().take_while(|n| **n != name).count() + 1;
@@ -233,7 +259,7 @@ fn at_end(p: &Pool, name: String, (load, cwd, line): (Load<'_>, &Path, &str), ut
         Ok((at, why)) => {
             let mut out =
                 format!("prioritize: {name} stands at place {at} of the priority's list ({why})\n");
-            lift(p, &[name], &mut out);
+            lift(p, &name, std::slice::from_ref(&name), &mut out);
             reply(out, String::new(), 0)
         }
         Err(e) => reply(String::new(), format!("prioritize: not written - {e}\n"), 1),
@@ -246,14 +272,25 @@ fn first(
     p: &Pool,
     (key, task): (&str, &str),
     load: Load<'_>,
-    from: Option<&Path>,
+    (from, program): (Option<&Path>, bool),
     utc: &str,
 ) -> Reply {
     let name = format!("{key} {task}");
+    // before the mark: a task that is not put first is not written down as put first either
+    if let Some(why) = gm_wait(p, &name) {
+        return not_first(&name, &why, from.is_some());
+    }
     // `PRIORITY=first` says that the GM's words call it a priority; and a filing that said they do not is answered anew by who puts it first now
     let his = named::read(&p.common).iter().any(|n| n.name == name);
-    let said = if from.is_some() && !his {
-        named::set(&p.common, &name, named::FILED_FIRST, utc)
+    // a program's filing takes no mark of theirs off the task
+    let theirs = program && named::filed(&p.common, named::FILED_FIRST).contains(&name);
+    let mark_as = if program {
+        named::BY_PROGRAM
+    } else {
+        named::FILED_FIRST
+    };
+    let said = if from.is_some() && !his && !theirs {
+        named::set(&p.common, &name, mark_as, utc)
     } else if named::filed(&p.common, named::PUT_OFF).contains(&name) {
         named::clear(&p.common, &name).map(|_| ())
     } else {
@@ -275,7 +312,14 @@ fn first(
     keys.insert(key.to_owned());
     let mut reader = Reader::new(load);
     let mut out = String::new();
-    let ids = reader.block(key, task, &keys, &mut out);
+    let mut ids = reader.block(key, task, &keys, &mut out);
+    ids.retain(|n| {
+        let why = gm_wait(p, n);
+        if let Some(why) = &why {
+            let _ = writeln!(out, "prioritize: {n} not pulled - it waits for the GM ({why}): no program puts it first or lifts its hold");
+        }
+        why.is_none()
+    });
     let knob = |n: &str| tiers::whole(&p.common, n);
     let (depth, cap) = match (knob(tiers::RUN_FOLLOW_DEPTH), knob(tiers::RUN_FOLLOW_CAP)) {
         (Ok(d), Ok(c)) => (d, c),
@@ -303,7 +347,7 @@ fn first(
             Err(e) => return reply(String::new(), format!("prioritize: not written - {e}\n"), 1),
         };
         let head = format!("prioritize: {name} stands at place {} of the priority's list ({}), {pulled} pulled with it - {all}; no run list stands, so nothing is passed over: an owed repair first, then the priority ({}), then the policy's order (make builder-next names the pick); make prioritize CLEAR=1 ends it\n", at(&list), order.said(&name), list.join(", "));
-        lift(p, &ids, &mut out);
+        lift(p, &name, &ids, &mut out);
         return reply(format!("{head}{out}"), String::new(), 0);
     }
     let (given, kinds) = super::kinded(&p.clone, &names, (depth, cap));
@@ -320,16 +364,48 @@ fn first(
         at(&names_of(p)),
         order.said(&name)
     );
-    lift(p, &ids, &mut out);
+    lift(p, &name, &ids, &mut out);
     reply(format!("{head}{out}"), String::new(), 0)
 }
 
-// The priority is the go: each of `ids` that `make pool-hold`'s hold in `p`'s clone holds, whether held as it was filed under a run
-// list or a pause or held by hand, is lifted, and said on `out` with the reason it was held for. A task put first but still held would
-// be passed over as waiting for the GM's go, and sit first and unbuilt.
-fn lift(p: &Pool, ids: &[String], out: &mut String) {
+// Why the task `name` waits for the GM in `p`'s clone, by its hold or by its builder's stop; none where it does not.
+fn gm_wait(p: &Pool, name: &str) -> Option<String> {
     let held = pool_hold::read(&p.common);
-    let lifted = pool_hold::clear(&p.common, ids, "make prioritize").unwrap_or_else(|e| {
+    if let Some(h) = pool_hold::waits_for_gm(&held, name) {
+        return Some(h.reason.clone());
+    }
+    let off = early::standing(&p.common, &p.clone, karo_os::iso::now());
+    off.into_iter()
+        .find(|e| e.gm && e.name == name)
+        .map(|e| e.why)
+}
+
+// `name`, which waits for the GM for `why`, left where it is: a refusal of the command, and of a filing (`filing`) only a line, its task filed.
+fn not_first(name: &str, why: &str, filing: bool) -> Reply {
+    let said = format!("prioritize: {name} not put first - it waits for the GM ({why}): no program puts it first or lifts its hold; once the GM has answered, make pool-hold CLEAR=1 TASKS=\"{name}\", then make prioritize\n");
+    if filing {
+        reply(said, String::new(), 0)
+    } else {
+        refused(said)
+    }
+}
+
+// A PRIORITY THE GM NAMED IS THE GO: where they named `head` (`NAMED=`, `PRIORITY=first`, `pool-start`), each of `ids` that `make
+// pool-hold`'s hold in `p`'s clone holds is lifted, and said on `out` with the reason it was held for. Put first by anything else, as a
+// program does for a figure past its limit, a held task stays held and that is said. None of `ids` waits for the GM ([`gm_wait`]).
+fn lift(p: &Pool, head: &str, ids: &[String], out: &mut String) {
+    let his = named::filed(&p.common, named::FILED_FIRST)
+        .iter()
+        .any(|n| n == head)
+        || named::read(&p.common).iter().any(|n| n.name == head);
+    let held = pool_hold::read(&p.common);
+    let take: &[String] = if his { ids } else { &[] };
+    for name in ids.iter().filter(|_| !his) {
+        if let Some(h) = pool_hold::holding(&held, name) {
+            let _ = writeln!(out, "prioritize: {name} stays held ({}) - the GM did not name {head}: make prioritize NAMED=\"<their words>\" marks it, or make pool-hold CLEAR=1 TASKS=\"{name}\"", h.reason);
+        }
+    }
+    let lifted = pool_hold::clear(&p.common, take, "make prioritize").unwrap_or_else(|e| {
         let _ = writeln!(out, "prioritize: no hold lifted - {e}");
         Vec::new()
     });

@@ -17,6 +17,8 @@ pub fn go(common: &Path, tasks: &[String], feature: &str) -> String {
         .into_iter()
         // its own hold alone: a whole feature's stands though one task is taken
         .filter(|n| held.iter().any(|h| h.name == *n))
+        // a wait for the GM is not ended by a tree being taken
+        .filter(|n| pool_hold::waits_for_gm(&held, n).is_none())
         .collect();
     if ours.is_empty() {
         return String::new();

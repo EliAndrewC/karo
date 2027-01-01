@@ -132,10 +132,18 @@ fn put_first(
     for n in names {
         pool_hold::named::set(&p.common, n, gm, utc)?;
     }
+    // their go, a hold that waited for it ending here: `make prioritize` puts no task first while one stands
+    let lifted = pool_hold::clear(&p.common, names, "make pool-start")?;
     if designated::read(&p.common).is_some() {
         taken_in(p, names, utc)?;
     }
     let mut out = String::new();
+    if !lifted.is_empty() {
+        out = format!(
+            "pool-start: {} lifted from make pool-hold's hold\n",
+            lifted.join(", ")
+        );
+    }
     for (key, task) in names.iter().rev().filter_map(|n| n.split_once(' ')) {
         let put = super::prioritize::run(cwd, (task, key, false), utc);
         if put.code != 0 {

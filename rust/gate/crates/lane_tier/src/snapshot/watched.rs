@@ -114,7 +114,10 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
 pub(super) fn listed(common: &Path, id: &str, title: Option<&str>) -> Result<(), String> {
     let name = format!("{STANDALONE} {id}");
     designated::filed(common, &name, &[], Some(LISTED))?;
-    if let Some(title) = title {
+    // a task that waits for the GM is neither designated nor said to go first
+    let held = karo_lane::pool_hold::read(common);
+    let waits = karo_lane::pool_hold::waits_for_gm(&held, &name).is_some();
+    if let Some(title) = title.filter(|_| !waits) {
         shown::to_tell(
             common,
             &format!("- {id} goes first and is on their list: {title}"),

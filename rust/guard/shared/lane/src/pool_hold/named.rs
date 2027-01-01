@@ -20,12 +20,23 @@ pub const FILE: &str = "pool-named.json";
 // In place of the words, where the filing said that his words call it a priority.
 pub const FILED_FIRST: &str = "PRIORITY=first";
 
+// Where a program's filing put the task first: ranked as their own, and no naming of theirs, so it lifts no hold (S3728).
+pub const BY_PROGRAM: &str = "PRIORITY=first, by a program";
+
 // And where it said that they do not.
 pub const PUT_OFF: &str = "";
 
 // Whether `n` holds what a filing said, and no words of his.
 fn of_filing(n: &Named) -> bool {
-    n.words == PUT_OFF || n.words == FILED_FIRST
+    n.words == PUT_OFF || n.words == FILED_FIRST || n.words == BY_PROGRAM
+}
+
+// The names under `common` that a filing put first, theirs and a program's: both rank among their own.
+#[must_use]
+pub fn ranked_first(common: &Path) -> Vec<String> {
+    let mut out = filed(common, FILED_FIRST);
+    out.extend(filed(common, BY_PROGRAM));
+    out
 }
 
 // A marked task.

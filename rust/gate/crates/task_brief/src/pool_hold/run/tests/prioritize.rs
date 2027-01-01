@@ -304,6 +304,11 @@ fn a_prioritized_task_s_hold_is_lifted_and_said() {
         "u",
     )
     .unwrap();
+    // put first by a program, unnamed by the GM: held still
+    let got = prioritize(&root, "T06", "9001");
+    assert!(got.stdout.contains("9001 T06 stays held"), "{}", got.stdout);
+    assert_eq!(pool_hold::read(&common).len(), 2);
+    pool_hold::named::set(&common, "9001 T06", "first", "u").unwrap();
     let got = prioritize(&root, "T06", "9001");
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
     assert_eq!(
@@ -322,6 +327,7 @@ fn a_prioritized_task_s_hold_is_lifted_and_said() {
     let (_dir, root) = world("prioritize-held-alone");
     let common = common_of(&root);
     pool_hold::set(&common, &["9001 T08".to_owned()], "the GM's", "u").unwrap();
+    pool_hold::named::set(&common, "9001 T06", "first", "u").unwrap();
     let got = prioritize(&root, "T06", "9001");
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
     assert!(pool_hold::read(&common).is_empty());
@@ -472,4 +478,59 @@ fn a_standalone_task_goes_first_with_what_its_file_waits_on() {
         r.tasks,
         ["9001 T01", "standalone S3", "standalone S2", "9001 T02"]
     );
+}
+
+// Catches the fault of 2027-01-01 (S3728): a task held for the GM's answer, put first by a program for a figure past its limit, lifted and
+// started. Neither the command nor a filing puts it first, a name pulled with another stays held, and a mark of theirs changes nothing.
+// SLOW: four puts over one repository, each read back from the files the program writes
+#[test]
+fn a_task_that_waits_for_the_gm_stays_held_and_off_the_list() {
+    let (_dir, root) = world("prioritize-gm");
+    let common = common_of(&root);
+    let on = ["GM".to_owned()];
+    let name = ["9001 T08".to_owned()];
+    pool_hold::set_as(&common, &name, ("their answer", "u"), (None, &on)).unwrap();
+    // a hold set over it keeps the wait
+    pool_hold::set(&common, &name, "a program's own", "u").unwrap();
+    pool_hold::named::set(&common, "9001 T08", "do it first", "u").unwrap();
+    let got = prioritize(&root, "T08", "9001");
+    assert!(
+        got.code == 2 && got.stderr.contains("waits for the GM"),
+        "{}",
+        got.stderr
+    );
+    let got = super::super::prioritize::filed(&root, ("9001", "T08", ""), false, "u");
+    assert!(
+        got.code == 0 && got.stdout.contains("not put first"),
+        "{}",
+        got.stdout
+    );
+    let got = super::super::prioritize::filed(&root, ("9001", "T08", ""), true, "u");
+    assert!(
+        got.code == 0 && got.stdout.contains("not put first"),
+        "{}",
+        got.stdout
+    );
+    assert!(pool_hold::run::standing_priority(&common).is_empty());
+    let got = prioritize(&root, "T06", "9001");
+    assert!(got.stdout.contains("9001 T08 not pulled"), "{}", got.stdout);
+    assert!(!pool_hold::run::standing_priority(&common).contains(&name[0]));
+    assert_eq!(pool_hold::read(&common)[0].on, on);
+    // a program's filing is no naming of theirs: it places a task and lifts no hold, then or later
+    pool_hold::set(
+        &common,
+        &["9001 T07".to_owned()],
+        "research is on hold",
+        "u",
+    )
+    .unwrap();
+    let got = super::super::prioritize::found(&root, ("9001", "T07", ""), "u");
+    assert!(
+        got.stdout.contains("9001 T07 stays held"),
+        "{}{}",
+        got.stdout,
+        got.stderr
+    );
+    let got = prioritize(&root, "T07", "9001");
+    assert!(got.stdout.contains("9001 T07 stays held"), "{}", got.stdout);
 }

@@ -97,3 +97,16 @@
 - **Rejected**: lifting a wait by itself: which of the two is wrong is a judgment.
 - **Measurements**: `measurements/2027-01-01/s3706-standing-rounds/results.md`.
 - **Reopens**: a round that stood with no `run-round` line naming it, or one told twice while it stood.
+
+## No program lifts a hold that waits for the GM, or puts its task first (2027-01-01, S3728, `decision_clears`)
+
+- **Weighed**: a further attempt after S2750, not enough because a case was left: it held a stopped builder's wait for the GM, and a
+  `make pool-hold` entry recorded no such wait. **The cause**: `make prioritize` lifted every hold of what it put first, whoever called,
+  and on 2027-01-01 at 22:31Z, run for a figure past its limit, lifted S3694's; a builder started at 22:34Z.
+- **Taken**: `ON=GM` or `GM:Q<n>` records the wait, and no program lifts such a hold or puts its task first. `make pool-hold` refuses a
+  reason that tells of the wait without one. A hold the GM did not name the task over is lifted by no priority. A hold set again over
+  such a one keeps the word. A filing of the runner or of an agent it started is no naming of the GM's and lifts none; `make run-stop`
+  asks for the word as `make pool-hold` does.
+- **Rejected**: reading the reason when a lift is asked: a wait worded another way would be lifted.
+- **Measurements**: `measurements/2027-01-01/s3728-gm-holds/count.py`.
+- **Reopens**: a task that waits for the GM briefed or put first by a program.

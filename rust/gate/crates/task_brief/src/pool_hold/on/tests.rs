@@ -6,6 +6,7 @@ use super::super::cli_with;
 use crate::told::layout_world;
 use crate::world::common_of;
 
+// SLOW: many holds asked over one repository
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_hold_on_a_condition_is_set_added_to_listed_and_refused_where_it_would_hold_nothing() {
@@ -48,7 +49,14 @@ fn a_hold_on_a_condition_is_set_added_to_listed_and_refused_where_it_would_hold_
     assert!(listed.contains(on), "{listed}");
     pool_hold::set(&common, &["9001 T02".to_owned()], "the GM's go", "u").unwrap();
     for (tasks, on, reason, until, said) in [
-        ("9001 T03", "GM", why, "", "ON=GM is no condition"),
+        ("9001 T03", "XY", why, "", "ON=XY is no condition"),
+        (
+            "9001 T03",
+            "session",
+            "it waits for the GM",
+            "",
+            "record that on the hold",
+        ),
         ("9001 T03", "F8888", why, "", "would hold nothing"),
         (
             "9001 T02",

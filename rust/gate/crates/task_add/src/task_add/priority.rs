@@ -14,6 +14,7 @@
 
 use karo_gate_core::record::repo::utc_now;
 use karo_gate_task_brief::pool_hold::run::prioritize;
+use karo_lane_facts::agent;
 use karo_queue::builder_queue::called_out;
 use karo_text::py_text::strip;
 use std::fmt::Write as _;
@@ -36,6 +37,8 @@ const WORDS: [&str; 7] = [
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum Place {
     First,
+    // First, as a program's filing (`TASK_PROGRAM`): no naming of the GM's.
+    Found,
     // At the end, with the reason.
     Last(String),
     // None, as the filing says.
@@ -74,7 +77,10 @@ pub(super) fn asked(title: &str, env: Env) -> Result<Place, Reply> {
     let given = |name: &str| strip(&env(name).unwrap_or_default()).to_owned();
     let said = given("TASK_PRIORITY");
     let (word, reason) = said.split_once(':').unwrap_or((&said, ""));
+    // the runner's own filings, and any agent it started (the look's reader files by itself), speak for no one
+    let program = given("TASK_PROGRAM") == "1" || agent::started_by(env(agent::ENV).as_deref());
     match (word.trim(), reason.trim()) {
+        ("first", "") if program => Ok(Place::Found),
         ("first", "") => Ok(Place::First),
         ("last", "") => Err(refusal("PRIORITY=last gives its reason, that the word is said of something else than this task: PRIORITY=\"last: <reason>\"; else PRIORITY=first")),
         ("last", why) => Ok(Place::Last(why.to_owned())),
@@ -98,7 +104,7 @@ pub(super) fn put(
     let dir = d.file_name().unwrap_or_default().to_string_lossy();
     let number = karo_text::names::key_of(&dir);
     let (last, why) = match place {
-        Place::First => (false, String::new()),
+        Place::First | Place::Found => (false, String::new()),
         Place::Last(why) => (true, format!(" (last: {why})")),
         // a prioritized task's follow-up joined the list beside it as it was filed
         Place::No if !title.is_empty() && prioritize::stands(root, &format!("{number} {tid}")) => {
@@ -111,7 +117,12 @@ pub(super) fn put(
         }
         Place::Unasked => return said,
     };
-    let put = prioritize::filed(root, (&number, tid, title), last, &utc_now());
+    let by = (&*number, tid, title);
+    let put = if *place == Place::Found {
+        prioritize::found(root, by, &utc_now())
+    } else {
+        prioritize::filed(root, by, last, &utc_now())
+    };
     if put.code == 0 {
         let _ = write!(said.stdout, "task-add: its place{why} - {}", put.stdout);
     } else {

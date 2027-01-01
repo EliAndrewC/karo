@@ -28,6 +28,7 @@ task-add: export TASK_FACTORY = $(FACTORY)
 task-add: export TASK_KIND = $(KIND)
 # PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked
 task-add: export TASK_PRIORITY = $(PRIORITY)
+task-add: export TASK_PROGRAM = $(PROGRAM)
 # PROCESS: TASK_IS_ITS_OWN_FILE.mark_yes_or_no
 task-add: export TASK_BLOCKING = $(BLOCKING)
 task-add: export TASK_PERF = $(PERF)

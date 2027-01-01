@@ -128,7 +128,18 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         }
         Ok(None) => {}
     }
-    let plain: Vec<String> = names.iter().map(|(n, _)| n.clone()).collect();
+    let held = pool_hold::read(&p.common);
+    let (waiting, plain): (Vec<String>, Vec<String>) = names
+        .iter()
+        .map(|(n, _)| n.clone())
+        .partition(|n| pool_hold::waits_for_gm(&held, n).is_some());
+    if !waiting.is_empty() {
+        let _ = writeln!(
+            out,
+            "pool-run: {} listed and still held - it waits for the GM; make pool-hold CLEAR=1 TASKS= lifts it once they answer",
+            waiting.join(", ")
+        );
+    }
     let lifted = match pool_hold::clear(&p.common, &plain, "make pool-run TASKS=") {
         Ok(l) => l,
         Err(e) => return reply(out, format!("pool-run: not written - {e}\n"), 1),

@@ -193,6 +193,17 @@ pub fn holding<'a>(held: &'a [Held], name: &str) -> Option<&'a Held> {
         })
 }
 
+// The hold that says the task `name` waits for the GM, its own or its whole feature's or category's. No program lifts such a hold or puts
+// its task first: on 2027-01-01 `make prioritize`, run for a figure past its limit, lifted one and a builder was started (S3728).
+#[must_use]
+pub fn waits_for_gm<'a>(held: &'a [Held], name: &str) -> Option<&'a Held> {
+    let whole = name.split_once(' ').map_or(name, |(f, _)| f);
+    [holding(held, name), holding(held, whole)]
+        .into_iter()
+        .flatten()
+        .find(|h| on::for_gm(&h.on))
+}
+
 // `TASKS="468 T108 T109 451 T3"` as names, `468 T108`: a feature's number (or its directory's name) and the tasks after it,
 // or a pair joined by a colon, `468:T108`, a form sessions try first; a feature with no task after it whole, `384`; or a lane repair by its id, `r224`.
 //
@@ -424,17 +435,23 @@ pub fn set_as(
         .into_iter()
         .partition(|h| names.contains(&h.name));
     held.extend(names.iter().map(|n| {
+        let before = again.iter().find(|h| h.name == *n);
+        // a wait for the GM outlives a hold set over it, which a program may do: its lift alone ends it, and no time does
+        let kept = before.filter(|h| on::for_gm(&h.on) && !on::for_gm(on));
+        let mut on = on.to_vec();
+        on.extend(kept.into_iter().flat_map(|h| {
+            h.on.iter()
+                .filter(|w| on::for_gm(std::slice::from_ref(*w)))
+                .cloned()
+        }));
         Held {
             name: n.clone(),
             reason: reason.to_owned(),
             utc: utc.to_owned(),
-            until,
-            on: on.to_vec(),
+            until: until.filter(|_| !on::for_gm(&on)),
+            on,
             covers: None,
-            was: again
-                .iter()
-                .find(|h| h.name == *n)
-                .map_or_else(Vec::new, |h| h.was.clone()),
+            was: before.map_or_else(Vec::new, |h| h.was.clone()),
         }
     }));
     write(common, &held)

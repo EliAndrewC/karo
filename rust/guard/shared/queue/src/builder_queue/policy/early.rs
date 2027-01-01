@@ -66,6 +66,9 @@ pub struct Early {
     pub why: String,
     // Whether it names what it waits for, a time or a landing, and is not held for the bound alone.
     pub named: bool,
+    // Whether it waits for a word of the GM's, which no program's priority lifts.
+    #[serde(default)]
+    pub gm: bool,
 }
 
 // The [`EARLY`] moves among the lane log's `lines`, the last of each task.
@@ -189,6 +192,7 @@ fn gm_held(m: &Value, read: &dyn Fn(&str) -> Option<(String, String)>) -> Option
             gm_word::MAY_START
         ),
         named: true,
+        gm: true,
     })
 }
 
@@ -361,6 +365,7 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
             lifts.join(" and ")
         ),
         named,
+        gm: false,
     };
     stands.then_some((early, lapses))
 }

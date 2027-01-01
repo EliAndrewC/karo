@@ -297,6 +297,9 @@ fn note(dir: &Path, id: &str) -> Result<(), String> {
 // PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
 const NO_DAY: (&str, &str) = ("TASK_NOT_BEFORE", "no");
 
+// Every filing made here is a program's, so its `PRIORITY=first` is no naming of the GM's (`task_add::priority`).
+const BY_PROGRAM: (&str, &str) = ("TASK_PROGRAM", "1");
+
 // One filing: the program's words and its variables, and the task it goes into where that is open already.
 pub(super) struct Filing {
     pub(super) args: Vec<String>,
@@ -443,6 +446,7 @@ impl Filing {
         words.extend(kept.map(str::to_owned));
         words.extend(self.env.iter().map(|(k, v)| format!("{k}={v}")));
         words.push(format!("{}={}", NO_DAY.0, NO_DAY.1));
+        words.push(format!("{}={}", BY_PROGRAM.0, BY_PROGRAM.1));
         words.push(gate.display().to_string());
         words.extend(self.args.iter().cloned());
         let words: Vec<&str> = words.iter().map(String::as_str).collect();
@@ -517,7 +521,7 @@ impl Filing {
         let quoted = |v: &str| v.replace('`', "\\`").replace('"', "\\\"");
         let mut words = vec!["make task-add".to_owned()];
         let env = self.env.iter().map(|(k, v)| (*k, v.as_str()));
-        for (k, v) in env.chain([NO_DAY]) {
+        for (k, v) in env.chain([NO_DAY, BY_PROGRAM]) {
             words.push(format!(
                 "{}=\"{}\"",
                 k.trim_start_matches("TASK_"),

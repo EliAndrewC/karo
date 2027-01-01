@@ -18,7 +18,7 @@ fn each_condition_is_read_by_its_form_and_any_other_word_is_none() {
     assert_eq!(read("pause"), Some(Cond::Pause));
     assert_eq!(read("filings"), Some(Cond::Filings));
     for w in [
-        "GM",
+        "gm",
         "GM:449",
         "GM:Q",
         "GM:12",
@@ -42,8 +42,12 @@ fn each_condition_is_read_by_its_form_and_any_other_word_is_none() {
 #[test]
 fn the_words_are_split_and_a_wrong_one_is_named_with_the_forms() {
     assert_eq!(parse("lane:r1, F417 lane:r1").unwrap(), ["lane:r1", "F417"]);
-    let no = parse("F417 GM").unwrap_err();
-    assert!(no.starts_with("ON=GM is no condition"), "{no}");
+    assert!(
+        parse("GM").is_ok_and(|w| crate::pool_hold::on::for_gm(&w))
+            && !crate::pool_hold::on::for_gm(&["session".to_owned()])
+    );
+    let no = parse("F417 XY").unwrap_err();
+    assert!(no.starts_with("ON=XY is no condition"), "{no}");
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.

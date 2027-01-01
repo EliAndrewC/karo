@@ -11,6 +11,7 @@ use std::path::Path;
 use karo_gate_core::Reply;
 use karo_lane::pool_hold;
 use karo_queue::builder_queue::policy::early;
+use karo_records::features::gm_word;
 
 use crate::builder_tree::{pool, refused, Pool};
 use crate::reply;
@@ -52,9 +53,14 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
         return refused("pool-hold: TASKS= is given and names no task, so nothing is lifted - make pool-hold CLEAR=1 with no TASKS= lifts every hold\n".to_owned());
     }
     let (word, on) = (var("UNTIL"), var("ON"));
+    // A reason that tells of a wait for the GM is recorded as one, or a program lifts it as it would any hold.
+    let marked = pool_hold::on::parse(&on).is_ok_and(|w| pool_hold::on::for_gm(&w));
+    if !clear && !tasks.trim().is_empty() && !marked && gm_word::said(&reason) {
+        return refused("pool-hold: the reason says it waits for the GM, so record that on the hold - ON=GM:Q<n> where their list asks it, else ON=GM; no program lifts such a hold\n".to_owned());
+    }
     if !on.trim().is_empty() {
         if clear || tasks.trim().is_empty() || !word.trim().is_empty() {
-            return refused("pool-hold: ON= goes with the tasks it holds, and with no UNTIL= - make pool-hold TASKS=\"<F> [T<n> ...]\" ON=\"<GM:<f>#<row> tools:<commit> F<n> session>\" REASON=\"<why>\"\n".to_owned());
+            return refused("pool-hold: ON= goes with the tasks it holds, and with no UNTIL= - make pool-hold TASKS=\"<F> [T<n> ...]\" ON=\"<GM:<f>#<row> GM tools:<commit> F<n> session>\" REASON=\"<why>\"\n".to_owned());
         }
         // ESCAPE RECORDED ELSEWHERE: MAIN_OK as hold
         return on::cli(cwd, (&tasks, &on), (&reason, &var("MAIN_OK")), &utc);
@@ -76,7 +82,7 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
 }
 
 // The words that end a hold, as the refusals of a hold with neither give them.
-const ENDS: &str = "ON=\"<GM:<f>#<row> tools:<commit> F<n> run pause filings>\" lifts it once each is over (tools: the shared tools built with it; F<n>: that feature closed), UNTIL=2026-12-25T00:00Z at that time, ON=session by make pool-hold CLEAR=1 alone";
+const ENDS: &str = "ON=\"<GM:<f>#<row> GM tools:<commit> F<n> run pause filings>\" lifts it once each is over (tools: the shared tools built with it; F<n>: that feature closed), UNTIL=2026-12-25T00:00Z at that time, ON=session by make pool-hold CLEAR=1 alone; a wait for the GM is ON=GM:Q<n> or ON=GM, which no program lifts";
 
 // What ends a hold a command is given: the time of `until` or the conditions of `on`, one of the two, in the clone at `clone` with the
 // git common directory `common`, at `utc`.

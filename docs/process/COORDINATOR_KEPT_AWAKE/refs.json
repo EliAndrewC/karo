@@ -1302,6 +1302,7 @@
     "rust/gate/crates/plan/src/plan/hand_fix/tests.rs",
     "rust/gate/crates/task_add/src/task_add.rs",
     "rust/gate/crates/task_add/src/task_add/speed_up.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/priority.rs",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/gate/crates/trials/src/measure/model_trial/price.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks.rs",
@@ -4652,6 +4653,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/speed_up.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/priority.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
     },
     {

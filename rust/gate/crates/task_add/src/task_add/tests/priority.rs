@@ -199,3 +199,21 @@ fn a_file_of_its_own_takes_its_place_too() {
     ok(&w.add(form, "two", &more("first")));
     assert_eq!(w.list(), ["9001 T03"]);
 }
+
+// Catches the gap the plan review found in S3728: a figure's reader, an agent the runner started, files `PRIORITY=first` itself, and
+// that is read as the GM's naming, which lifts holds. The task still takes its place.
+// SLOW: a real filing in a scratch repository
+// Asserts BUILDER_SCHEDULING_POLICY.priority_asked.
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+#[test]
+fn a_filing_from_a_session_the_runner_started_is_no_naming_of_the_gm_s() {
+    let w = World::new("priority-program");
+    let from = [("TASK_PRIORITY", "first"), ("KARO_LANE_AGENT", "pace-look")];
+    ok(&w.add(&["9001"], "the cause of one figure", &from));
+    assert_eq!(w.list(), ["9001 T02"]);
+    let common = common_of(&w.root);
+    let filed = karo_lane::pool_hold::named::filed;
+    let by_program = filed(&common, karo_lane::pool_hold::named::BY_PROGRAM);
+    assert_eq!(by_program, ["9001 T02"]);
+    assert!(filed(&common, karo_lane::pool_hold::named::FILED_FIRST).is_empty());
+}

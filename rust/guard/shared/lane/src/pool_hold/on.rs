@@ -10,6 +10,7 @@
 // pause          until the pool's pause is over (make pool-pause), one a standing run list lifted counting as not over yet
 // filings        until make pool-hold FILINGS=off
 // price          until a feature is within its price again: the lane's runner alone sets it, and takes it off
+// GM             until the GM's word where no question of their list asks it: no event ends it, make pool-hold CLEAR=1 does
 // session        the session's own work: no event ends it, make pool-hold CLEAR=1 does
 // ```
 
@@ -25,6 +26,9 @@ pub const FILINGS: &str = "filings";
 // The session's own work, held from every builder.
 pub const SESSION: &str = "session";
 
+// A wait for the GM's word. With `GM:Q<n>` it marks a hold no program lifts ([`for_gm`]).
+pub const GM_WORD: &str = "GM";
+
 // The stop of a feature past its price (`lane_dispatch`'s `priced.rs`).
 // PROCESS: WORK_PRICED_BEFORE_START.stop_past_price
 pub const PRICE: &str = "price";
@@ -34,6 +38,8 @@ pub const PRICE: &str = "price";
 pub enum Cond {
     // The GM's open question, by its id.
     Gm(String),
+    // The GM's word, asked under no question id.
+    GmWord,
     // A lane batch or repair.
     Lane(String),
     // The shared tools built with a commit, by its hash.
@@ -62,6 +68,7 @@ pub fn question(id: &str) -> bool {
 pub fn read(word: &str) -> Option<Cond> {
     match word {
         SESSION => return Some(Cond::Session),
+        GM_WORD => return Some(Cond::GmWord),
         RUN => return Some(Cond::Run),
         PAUSE => return Some(Cond::Pause),
         FILINGS => return Some(Cond::Filings),
@@ -82,6 +89,13 @@ pub fn read(word: &str) -> Option<Cond> {
     feature(word.strip_prefix('F')?).map(Cond::Feature)
 }
 
+// Whether the conditions `on` say that the hold waits for the GM: what is recorded on it, never how its reason is worded.
+#[must_use]
+pub fn for_gm(on: &[String]) -> bool {
+    on.iter()
+        .any(|w| matches!(read(w), Some(Cond::Gm(_) | Cond::GmWord)))
+}
+
 // `ON=`'s words, split on spaces and commas, none twice.
 //
 // # Errors
@@ -90,7 +104,7 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
     let mut out: Vec<String> = Vec::new();
     for w in words.split([' ', ',']).filter(|w| !w.is_empty()) {
         if read(w).is_none() {
-            return Err(format!("ON={w} is no condition - give GM:Q<n>, tools:<commit> (until the shared tools are built with it), F<n> (until that feature closes), run, pause or filings (until the run list, the pause or FILINGS=on ends) or session"));
+            return Err(format!("ON={w} is no condition - give GM:Q<n>, GM (until the GM's word), tools:<commit> (until the shared tools are built with it), F<n> (until that feature closes), run, pause or filings (until the run list, the pause or FILINGS=on ends) or session"));
         }
         if !out.iter().any(|o| o == w) {
             out.push(w.to_owned());

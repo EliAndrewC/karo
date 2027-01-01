@@ -90,7 +90,7 @@ impl Order {
     ) -> Self {
         let policy = policy::read(&p.clone).policy;
         let points = policy.points.unwrap_or_default();
-        let mut marked = named::filed(&p.common, named::FILED_FIRST);
+        let mut marked = named::ranked_first(&p.common);
         marked.extend(named::read(&p.common).into_iter().map(|n| n.name));
         let off = named::filed(&p.common, named::PUT_OFF);
         let steps = git_show(&p.clone, *karo_text::names::STAGING, STEPS).unwrap_or_default();

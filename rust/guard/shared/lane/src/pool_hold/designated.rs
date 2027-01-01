@@ -164,7 +164,7 @@ pub fn ended(common: &Path) -> Result<Option<Designated>, String> {
 }
 
 // The task `name` filed under a standing designation: its `parents` written down, and the mark `why` that puts it in by itself, if
-// any. Whether a designation stands.
+// any, none where its hold waits for the GM ([`super::waits_for_gm`]). Whether a designation stands.
 //
 // # Errors
 // [`change`]'s.
@@ -177,6 +177,7 @@ pub fn filed(
     if read(common).is_none() {
         return Ok(false);
     }
+    let why = why.filter(|_| super::waits_for_gm(&super::read(common), name).is_none());
     change(common, |d| {
         let Some(d) = d else { return false };
         if !parents.is_empty() {

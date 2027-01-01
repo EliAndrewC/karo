@@ -184,7 +184,7 @@ fn of_hold(h: &Held) -> Option<Wait> {
     let long = |w: &String| {
         matches!(
             on::read(w),
-            Some(Cond::Session | Cond::Gm(_) | Cond::Feature(_))
+            Some(Cond::Session | Cond::Gm(_) | Cond::GmWord | Cond::Feature(_))
         )
     };
     let on = h.on.iter().find(|w| long(w))?;

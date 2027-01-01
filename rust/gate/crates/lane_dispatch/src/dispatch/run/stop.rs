@@ -27,6 +27,7 @@ use karo_gate_task_tree::builder_tree::occupied;
 use karo_lane::lane_wake::INFO;
 use karo_lane::pool_hold::on;
 use karo_lane_facts::agent;
+use karo_records::features::gm_word;
 use serde_json::{json, Value};
 
 use super::{launch, open, repair_of, resume, ENDED, WHY};
@@ -134,6 +135,10 @@ fn stopped(
 ) -> Result<String, String> {
     if agent::started_by(env(agent::ENV).as_deref()) {
         return Err("the coordinating session alone stops a run-list builder".to_owned());
+    }
+    // as `make pool-hold` asks: a wait for the GM is recorded on the hold, or a program lifts it
+    if gm_word::said(reason) && !on::for_gm(&on) {
+        return Err("the reason says it waits for the GM, so record that on the hold - ON=GM:Q<n> where their list asks it, else ON=GM".to_owned());
     }
     let none = || {
         "no run-list builder of it is at work (make pool-hold holds a task no builder has)"
