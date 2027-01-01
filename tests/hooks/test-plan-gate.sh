@@ -81,6 +81,7 @@ grep -lq '"rule": "plan-review-ok"' "$GUARD_LOG_DIR"/*.json 2>/dev/null; ok $? 0
 # Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
 mkdir -p "$FIX/lost/scripts/gates" "$FIX/lost/scripts/hooks/lib" && cp "$GATE" "$FIX/lost/scripts/gates/"
 printf '. "%s/guardlog.sh"\n' "$(cd "$HERE/../../scripts/hooks/lib" && pwd)" > "$FIX/lost/scripts/hooks/lib/guardlog.sh"
+cp "$HERE/../../scripts/hooks/lib/gate-ask.sh" "$FIX/lost/scripts/hooks/lib/"
 printf '#!/usr/bin/env bash\n[ "$1" != plan ] || exit 127\nexec "%s" "$@"\n' "$(cd "$HERE/../../scripts/gates" && pwd)/karo-gate.sh" > "$FIX/lost/scripts/gates/karo-gate.sh"; chmod +x "$FIX/lost/scripts/gates/karo-gate.sh"
 GATE="$FIX/lost/scripts/gates/plan-gate.sh"
 said="$(cd "$FIX/repo" && env -u PLAN_REVIEW_OK "$GATE" "$BASE..HEAD" 2>&1)"; ok $? 1 "a gate that could not run refuses"

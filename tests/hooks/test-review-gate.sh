@@ -84,6 +84,8 @@ cat > "$T/project/scripts/gates/karo-gate.sh" <<SH
 esac
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 # each word's first ask starts the real launcher; then the launcher is asked once which program answers that word, and it is asked itself (535 T10)
+# (it answers some asks itself, so the real launcher's program is not named for the gate's later asks: 535 T18)
+unset KARO_GATE_NAME_TO
 at="$T/programs/\$1"
 if [ ! -s "\$at" ]; then
   mkdir "\$at.first" 2>/dev/null && exec "$LAUNCHER" "\$@"
@@ -294,7 +296,7 @@ answer owed "$(owed $UNIT hamlet NEEDS-WORK stale c3)"
 check "...and once the sheet changes after the ruling, it is refused" r1 blocked
 # S1819 - the owed units are asked once, whatever their number, and no program is started for each: asked again for each unit, 39 asks
 # took 65 s of a 169 s run
-asks() { ( cd "$(tree "$1")" && env -u BASH_XTRACEFD PS4='+ ' bash -x "$GATE" main..HEAD 2>&1 ) | grep -cE "^\++ [^ ]*karo-gate\.sh ($2)"; }
+asks() { ( cd "$(tree "$1")" && env -u BASH_XTRACEFD PS4='+ ' bash -x "$GATE" main..HEAD 2>&1 ) | grep -cE "^\++ gate ($2)"; }
 mkrepo r6; mapped; answer owed "$(owed $UNIT; owed glyph-check--pond--m)"
 has "two units owed with no record: each refused, the list asked once for both" r6 '[ "$(grep -c "has no verdict record" <<<"$(said r6)")" = 2 ] && [ "$(asks r6 "reviews owed .*--verdicts")" = 1 ]'
 answer owed "$(owed $UNIT hamlet PASS k; owed glyph-check--pond--m hamlet PASS k)"
@@ -422,8 +424,32 @@ check "...and ships once the reason is gone" d5 ok
 has "...its review recorded, committed" d5 'grep -q "deferred reviewed .*$UNIT" "$LOG" && [ -z "$(git status --porcelain -- "$LOG")" ]'
 }
 
+case_6() {
+echo "6. ONE LAUNCH FOR MANY ASKS (535 T18): the program the first ask's launcher names answers the rest, and where it names none each ask is a launch"
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
+# Would catch an ask that loses its input, its exit or what the launcher tells a program, and one that runs a program that is gone or answers one area alone.
+local A="$T/asks dir" L out; mkdir -p "$A/kept" "$A/area"; L="$A/launcher.sh"
+printf '#!/bin/sh\necho "$KARO_GATE_TREE|$KARO_RECORD_PLACES_DIR|${KARO_GATE_KEPT:-}|$KARO_GATE_BUILD|$(cat)|$*"; exit 3\n' > "$A/kept/karo-gate"; chmod +x "$A/kept/karo-gate"
+cp "$A/kept/karo-gate" "$A/area/karo-gate-land"; echo '{"commit": "c"}' > "$A/kept/karo-gate.build.json"
+printf '#!/bin/sh\necho start >> "%s/starts"\n[ ! -s "%s/names" ] || printf "%%s\\n" "$(cat "%s/names")" "a tree" places "as kept" > "$KARO_GATE_NAME_TO"\n' "$A" "$A" "$A" > "$L"; chmod +x "$L"
+starts() { [ ! -e "$A/starts" ] || grep -c . "$A/starts"; }
+is() { if [ "$2" = "$3" ]; then echo "  ok      $1"; PASS=$((PASS+1)); else echo "  FAIL    $1 (wanted [$2], got [$3])"; FAIL=$((FAIL+1)); fi; }
+( . "$HERE/../../scripts/hooks/lib/gate-ask.sh"; gate_asks_open; trap gate_asks_close EXIT
+  gate_ask "$L" a; gate_ask "$L" a; starts > "$A/none"
+  echo "$A/area/karo-gate-land" > "$A/names"; gate_ask "$L" a; gate_ask "$L" a; starts > "$A/one-area"
+  echo "$A/kept/karo-gate" > "$A/names"; gate_ask "$L" a; starts > "$A/named"
+  cd "$A" && gate_ask ./launcher.sh b "c d" <<< in > "$A/said"; echo "$?" > "$A/rc"; starts > "$A/after"
+  rm "$A/kept/karo-gate"; gate_ask "$L" a; starts > "$A/gone" ) < /dev/null
+is "no program named: each ask is a launch" 2 "$(cat "$A/none")"
+is "a program of one area: each ask is a launch" 4 "$(cat "$A/one-area")"
+is "the whole program named, and the next ask starts no launcher" "5 5" "$(cat "$A/named" "$A/after" | paste -sd' ')"
+is "...told what the launcher tells it, with its input and its words" 'a tree|places|as kept|{"commit": "c"}|in|b c d' "$(cat "$A/said")"
+is "...and its exit is the ask's" 3 "$(cat "$A/rc")"
+is "a program gone since: a launch again" 6 "$(cat "$A/gone")"
+}
+
 # GUARD_EDIT_OK: feature 383 amendment 4 (plan D28) - the sections as cases, run in parallel parts (tests/hooks/parts.sh)
-CASES=(case_1 case_1b case_2 case_3 case_4 case_5)
+CASES=(case_1 case_1b case_2 case_3 case_4 case_5 case_6)
 declare -A WEIGHT=()
 # shellcheck source=/dev/null
 source "$HERE/parts.sh"

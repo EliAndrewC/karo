@@ -6,9 +6,16 @@ echo "4. DIRECT route: a docs-only delta pushes straight to GitHub main, no buil
 D=$(topology d)
 ( cd "$D/main/.worktrees/c" && feature_140 '- [ ] T01 open\n' && echo docs > note.md && git add -A && git commit -qm docs )
 # GUARD_EDIT_OK: S2936 - the landing mark is the map project's program's to end: a clean push asks the project's own, once, after it has landed
-sed -i "2i [ \"\$1 \$2\" != 'reviews owed' ] || echo \"\$*\" >> $D/owed" "$D/main/.worktrees/c/scripts/gates/karo-gate.sh"; ( cd "$D/main/.worktrees/c" && git commit -qam "asks logged" ); stamp_hooks "$D"
+# the fixture's launcher logs each start and names a program that logs each ask (535 T18)
+mkdir "$D/named"; real=$(sed -n 's,^exec "\(.*\)" "$@"$,\1,p' "$D/main/.worktrees/c/scripts/gates/karo-gate.sh")
+printf '#!/bin/sh\necho "$*" >> "%s/owed"; exec "%s" "$@"\n' "$D" "$real" > "$D/named/karo-gate"; chmod +x "$D/named/karo-gate"
+printf '#!/bin/sh\necho "$*" >> "%s/starts"\n[ -z "${KARO_GATE_NAME_TO:-}" ] || printf "%%s\\n" "%s/named/karo-gate" "%s" "" "" > "$KARO_GATE_NAME_TO"; unset KARO_GATE_NAME_TO\nexec "%s/named/karo-gate" "$@"\n' "$D" "$D" "$D/main/.worktrees/c" "$D" > "$D/main/.worktrees/c/scripts/gates/karo-gate.sh"
+( cd "$D/main/.worktrees/c" && git commit -qam "asks logged" ); stamp_hooks "$D"; rm -f "$D/starts" "$D/owed"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "direct push" 0 $?
 case "$(tail -1 "$D/owed" 2>/dev/null)" in *"--landing-mark off") yes_ ;; *) no_ "a clean push did not end the landing's mark: $(cat "$D/owed" 2>/dev/null)" ;; esac
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
+# Would catch a question of the push that starts the launcher again.
+[ "$(grep -vc '^push-checks' "$D/starts")" = 1 ] && yes_ || no_ "the push's own asks started its launcher more than once: $(cat "$D/starts")"
 [ "$(rref "$D" main)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && yes_ || no_ "GitHub main did not receive the direct push"
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$(rref "$D" main)" ] && yes_ || no_ "mirror did not follow"
 # the tree is a worktree, its .git a file: the stamp once failed the step after the push there

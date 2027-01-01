@@ -33,8 +33,11 @@ cd "$ROOT" || exit 0
 PG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
 . "$PG_HERE/../hooks/lib/guardlog.sh"
+# GUARD_EDIT_OK: 535 T18 - one launch for all a push asks, no refusal changed
+. "$PG_HERE/../hooks/lib/gate-ask.sh"; gate_asks_open; trap gate_asks_close EXIT
+gate() { gate_ask "$PG_HERE/karo-gate.sh" "$@"; }
 
-OWED="$("$PG_HERE/karo-gate.sh" plan push "$RANGE")"; rc=$?
+OWED="$(gate plan push "$RANGE")"; rc=$?
 # A GATE THAT COULD NOT ANSWER OWES, IT IS NOT CLEAN (repair r785): `plan push` prints a row for each feature it holds, so a failure with none is a
 # tool that did not run. Its kept build removed under it (check-5068), it printed nothing and a push owing its plan review went through
 if [ "$rc" -ne 0 ] && [ -z "$OWED" ]; then
@@ -49,14 +52,14 @@ if [ -z "$OWED" ]; then
 fi
 
 if [ -n "${PLAN_REVIEW_OK:-}" ]; then
-  if ! "$PG_HERE/karo-gate.sh" escape reason-ok <<<"$PLAN_REVIEW_OK" >/dev/null; then
+  if ! gate escape reason-ok <<<"$PLAN_REVIEW_OK" >/dev/null; then
     guard_log plan-gate blocked "$PLAN_REVIEW_OK" PLAN_REVIEW_OK-no-reason
     printf 'plan-gate: PLAN_REVIEW_OK needs a REASON, not just a value - two words and eight characters.\n' >&2
     printf 'It ships with the push and is what a later audit reads: say why these plans need no review.\n' >&2
     exit 1
   fi
   guard_log plan-gate escaped "$PLAN_REVIEW_OK" plan-review-ok
-  "$PG_HERE/karo-gate.sh" plan door bypass-record "$ROOT" push "$PLAN_REVIEW_OK" "$RANGE" >/dev/null || true
+  gate plan door bypass-record "$ROOT" push "$PLAN_REVIEW_OK" "$RANGE" >/dev/null || true
   printf 'plan-gate: BYPASSED - %s\n' "$PLAN_REVIEW_OK"
   printf '  recorded in the bypass records (<common .git>/karo-records) - `make audit` lists it\n'
   exit 0

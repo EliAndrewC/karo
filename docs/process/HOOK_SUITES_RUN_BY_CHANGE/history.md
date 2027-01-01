@@ -116,3 +116,14 @@
   9.7 processor seconds for 32.4, with 85 starts of the guard for 357. A fault planted for each of the 57 groups turned a test of its row red.
 - **Rejected**: fewer real starts before `guard_named` than the map keeps: they are what proves the launcher.
 - **Reopens**: a fault that a moved case would have caught gets past the Rust tests, or the six suites' middle green runs add up to more than 40 s (a GUESS; 22.3 by `make expected-suites` at this work, 2027-01-01).
+
+## A push starts the gate's launcher for its first ask, and the program it names answers the rest (2027-01-01, 535 T18, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T32, not enough because left by plan (a step of a job cut into steps): it made a start of the launcher cheaper and left a push its fifteen. **The cause**: each question of the push's three scripts was
+  a launch of its own, and each launch found anew which build answers the tree, which is the same for them all. every case: 28 found by `git grep -n 'karo-gate.sh' scripts/sync-with-main.sh scripts/gates/review-gate.sh scripts/gates/plan-gate.sh`, counting the asks a push makes, all but `push-checks`, 28 mended, 0 filed.
+- **Taken**: `gate_ask` in `scripts/hooks/lib/gate-ask.sh`: the first ask has the launcher write down the program it ran (`named` in `scripts/gates/karo-gate.sh`), and each later one starts that program. 15 launches of a push are 3, and 5.6 processor seconds 1.6. Each question, its refusal and its words stand.
+  A builder's tree names none, for there the build is chosen by the command's area; nor does the kept copy that serves another project, whose start is short. Each ask is a launch there, as before.
+- **Rejected**: one verb that answers the review gate's questions together: the later ones turn on a redraw made between them, a project's own programs answer some, and it would leave the push's other asks as they were.
+- **Rejected**: `push-checks` by the named program too: its launch is where a kept build older than the data it reads is told of.
+- **Measurements**: `measurements/2027-01-01/535-t18-push-asks/results.md`.
+- **Reopens**: a push is refused or let by on an answer that a launch would have given otherwise, or a command new to the gate turns promotion's suites red because the named program does not know it (`tools_left` passes such a launch over).

@@ -37,13 +37,17 @@ cd "$ROOT" || exit 0
 RG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
 . "$RG_HERE/../hooks/lib/guardlog.sh"
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# GUARD_EDIT_OK: 535 T18 - one launch for all this gate asks, no refusal changed
+. "$RG_HERE/../hooks/lib/gate-ask.sh"; gate_asks_open; trap gate_asks_close EXIT
+gate() { gate_ask "$RG_HERE/karo-gate.sh" "$@"; }
 # GUARD_EDIT_OK: feature 170 - this escape already RECORDED; now it must also say something. An
 # environment variable's VALUE is its reason, and `REVIEW_GATE_OK=1` explains nothing to the person
 # auditing later, which is the whole point (GM 2026-08-30).
 # PROCESS: REVIEW_OWED_ON_OCCASION.escape_skips_refusal
 # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded
 if [ -n "${REVIEW_GATE_OK:-}" ]; then
-  if ! "$RG_HERE/karo-gate.sh" escape reason-ok <<<"$REVIEW_GATE_OK" >/dev/null; then
+  if ! gate escape reason-ok <<<"$REVIEW_GATE_OK" >/dev/null; then
     guard_log review-gate blocked "$REVIEW_GATE_OK" REVIEW_GATE_OK-no-reason
     printf 'review-gate: REVIEW_GATE_OK needs a REASON, not just a value - two words and eight characters.\n' >&2
     printf 'It ships with the push and is what a later audit reads, so say what makes this case exempt.\n' >&2
@@ -86,7 +90,7 @@ claim_only=""
 spec_dirs=""
 if grep -q '^specs/' <<< "$changed"; then
   # PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused
-  named=$("$RG_HERE/karo-gate.sh" find --paths <<< "$changed") || { [ -n "$escaped" ] && bypassed; printf 'review-gate: karo-gate find --paths failed (above), so the features this push changes are unknown\n' >&2; exit 1; }
+  named=$(gate find --paths <<< "$changed") || { [ -n "$escaped" ] && bypassed; printf 'review-gate: karo-gate find --paths failed (above), so the features this push changes are unknown\n' >&2; exit 1; }
   spec_dirs=$(awk -F'\t' '$3 != "" {print $2}' <<< "$named" | sort -u)
 fi
 if [ -n "$spec_dirs" ] && [ "$(printf '%s\n' "$spec_dirs" | wc -l)" -eq 1 ] \
@@ -119,7 +123,7 @@ touched_specs=$(sed -n 's|.$|&/spec.md|p' <<< "$spec_dirs")
 answered() {
   local rc err
   err="$(mktemp)"
-  "$RG_HERE/karo-gate.sh" "$@" 2>"$err"; rc=$?
+  gate "$@" 2>"$err"; rc=$?
   SAID="$(tail -n 8 "$err")"; rm -f "$err"
   return "$rc"
 }
@@ -193,7 +197,7 @@ done
 asked() {
   local rc err
   err="$(mktemp)"
-  ANSWER="$("$RG_HERE/karo-gate.sh" reviews owed --root "$ROOT" "$@" 2>"$err")"; rc=$?
+  ANSWER="$(gate reviews owed --root "$ROOT" "$@" 2>"$err")"; rc=$?
   if [ "$rc" -gt 1 ] || { [ "$rc" -eq 1 ] && [ -z "$ANSWER" ]; }; then
     printf '\n\033[1mREVIEW GATE: `karo-gate reviews owed %s` failed, so the reviews this push owes are unknown.\033[0m\n' "$*"
     tail -n 8 "$err"
@@ -238,14 +242,14 @@ port=""
 undrawn=""
 mapfile -t delta_paths <<<"$changed"
 # (S1819: an ask that fails is taken for a yes, and the next one says what is stale)
-if ! drawn_from="$("$RG_HERE/karo-gate.sh" pool drawn-from "${delta_paths[@]}" 2>/dev/null)" || [ -n "$drawn_from" ]; then
+if ! drawn_from="$(gate pool drawn-from "${delta_paths[@]}" 2>/dev/null)" || [ -n "$drawn_from" ]; then
   # PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first
   asked --undrawn; undrawn="$ANSWER"
 fi
 # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded
 unknown=()   # GUARD_EDIT_OK: feature 449 T232 - the hamlets whose units are not known at rust-only, recorded with the set-aside units
 if [ -n "$undrawn" ]; then
-  port="$(cd "$ROOT" && "$RG_HERE/karo-gate.sh" cohort port 2>/dev/null || echo integrated)"
+  port="$(cd "$ROOT" && gate cohort port 2>/dev/null || echo integrated)"
   redrawn=""
   while IFS=$'\t' read -r kind at; do
     [ -n "$at" ] || continue
@@ -308,7 +312,7 @@ asked --landing --verdicts; owed_rows="$ANSWER"
 # GUARD_EDIT_OK: feature 449 T221 - `make map` runs the Rust hamlet driver now (a tenth of a second, no Python); T232 - a hamlet not
 # current is redrawn above at either state of the switch, and at rust-only its units are set aside here
 # GUARD_EDIT_OK: feature 449 T232 - the port asked once wherever a unit or an unknown hamlet may be set aside or a deferred one cleared
-[ -n "$port" ] || port="$(cd "$ROOT" && "$RG_HERE/karo-gate.sh" cohort port 2>/dev/null || echo integrated)"
+[ -n "$port" ] || port="$(cd "$ROOT" && gate cohort port 2>/dev/null || echo integrated)"
 # GUARD_EDIT_OK: feature 449 T232 - WHAT IS SET ASIDE IS RECORDED, AND THE RECORD SHIPS WITH THE PUSH: the gate runs before the push,
 # and the push lands HEAD, so the record is committed here (as `make land` commits its escape records, feature 408)
 # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded
@@ -338,7 +342,7 @@ if [ "$port" = "rust-only" ]; then
   owed_rows="$kept"
   # GUARD_EDIT_OK: feature 449 T232 - the units set aside and the hamlets not known, recorded until the throw back owes them
   # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded
-  if ! "$RG_HERE/karo-gate.sh" reviews deferred set-aside --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --moved "${unknown[@]}" "${aside[@]}"; then
+  if ! gate reviews deferred set-aside --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --moved "${unknown[@]}" "${aside[@]}"; then
     printf '\n\033[1mREVIEW GATE: the reviews set aside at rust-only could not be recorded.\033[0m\n'
     printf 'Without the record they are owed by nothing once this push lands (449 T232): fix what the line above names and push again.\n'
     fail="$fail deferred-record"; rules="$rules deferred-not-recorded"
@@ -394,7 +398,7 @@ done 3<<<"$owed_rows"
 # Only on a push that ships: a review cleared on a refused one would stand for a hamlet edited again before it lands
 # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed
 if [ -z "$fail" ] && [ "$port" != "rust-only" ] && [ "${#passed[@]}" -gt 0 ] && [ -f "$ROOT/$waits_log" ]; then
-  "$RG_HERE/karo-gate.sh" reviews deferred reviewed --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${passed[@]}" || true
+  gate reviews deferred reviewed --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${passed[@]}" || true
   record_commit "the review gate's reviewed set-aside $waits_kind reviews (444 FR-023, 449 T232)" || true
 fi
 
@@ -405,7 +409,7 @@ fi
 # glyph unit with no answer marks the work LANDING, so the dispatch this refusal asks for is due and passes the pair guard
 # without GLYPH_DUE_OK - a clean push clears the mark (sync-with-main.sh)
 # PROCESS: GLYPH_CHECK_HOURLY.landing_due
-case " $fail " in *" glyph-check--"*) "$RG_HERE/karo-gate.sh" reviews owed --root "$ROOT" --landing-mark on >/dev/null 2>&1 ;; esac
+case " $fail " in *" glyph-check--"*) gate reviews owed --root "$ROOT" --landing-mark on >/dev/null 2>&1 ;; esac
 if [ -n "$fail" ]; then
   printf '\n\033[1mreview-gate FAILED:%s\033[0m\n' "$fail"
   printf 'If a case is genuinely exempt - a superseded spec, a drawing change another task declared -\n'

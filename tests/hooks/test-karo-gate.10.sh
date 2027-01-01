@@ -70,6 +70,13 @@ for c in "check x" "land --file-staged" "land --hand-in T1" "builder-done T1" "l
   # shellcheck disable=SC2086 # (each command's words, split on purpose)
   is "$c: develop's copy" "kept v1 $c" "$(gate $c)"
 done
+# 1a. MANY ASKS FOR ONE LAUNCH (535 T18, `gate_ask`): the first names the kept program, and the next runs it with the launcher out of reach
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
+# Would catch a launcher that names no program, and an ask that starts the launcher again.
+. "$ROOT/scripts/hooks/lib/gate-ask.sh"; gate_asks_open; asks=$KARO_GATE_ASKS L="$C/scripts/gates/karo-gate.sh"
+is "the first ask is answered" "kept v1 find x" "$(KARO_GATE_TARGET="$TMP/target" gate_ask "$L" find x 2>/dev/null)"
+chmod -x "$L"; is "the next needs no launcher" "kept v1 check x" "$(gate_ask "$L" check x 2>&1)"; chmod +x "$L"
+gate_asks_close; is "the folder of names goes with its maker" gone "$([ -e "$asks" ] || echo gone)"
 echo e > "$C/rust/gate/crates/core/lib.rs"; echo e > "$C/rust/gate/crates/core/new.rs"
 is "an uncommitted edit and a new file: develop's copy" "kept v1 check x" "$(gate check x)"
 past; commit mine rust/gate/crates/core/lib.rs mine

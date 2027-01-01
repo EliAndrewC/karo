@@ -86,6 +86,10 @@
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "scripts/gates/karo-gate.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/gates/project-suites.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
@@ -94,11 +98,19 @@
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
+      "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
     },
     {
       "file": "scripts/hooks/lib/engines.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/hooks/lib/gate-ask.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
@@ -160,6 +172,10 @@
     {
       "file": "scripts/make/hooks.mk",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier, CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     }
   ],
   "named_by": [
@@ -228,13 +244,16 @@
     "rust/guard/src/suite_tools/trace/tests.rs",
     "scripts/gates/karo-gate.sh",
     "scripts/gates/project-suites.sh",
+    "scripts/gates/review-gate.sh",
     "scripts/gates/static-run.sh",
     "scripts/hooks/lib/engines.sh",
+    "scripts/hooks/lib/gate-ask.sh",
     "scripts/hooks/lib/tool-source.sh",
     "scripts/land-tooling.sh",
     "scripts/make/builder-checks.mk",
     "scripts/make/hooks-test.mk",
     "scripts/make/hooks.mk",
+    "scripts/sync-with-main.sh",
     "tests/hooks/expected-rates.tsv",
     "tests/hooks/expected-suites.sh",
     "tests/hooks/guard-shim.sh",
@@ -243,9 +262,11 @@
     "tests/hooks/karo-gate-fakes.sh",
     "tests/hooks/seen.sh",
     "tests/hooks/slow-suites.txt",
+    "tests/hooks/sync-with-main-cases.land.sh",
     "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-guard-file-hooks.sh",
     "tests/hooks/test-idle-tests-hooks.sh",
+    "tests/hooks/test-karo-gate.10.sh",
     "tests/hooks/test-karo-gate.13.sh",
     "tests/hooks/test-karo-gate.17.sh",
     "tests/hooks/test-karo-gate.18.sh",
@@ -275,6 +296,26 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": ".tooling/affects.json"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "scripts/gates/plan-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "scripts/hooks/lib/gate-ask.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "scripts/sync-with-main.sh"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -367,6 +408,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T15"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T18"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -1003,6 +1048,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T17"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T18"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -3337,6 +3386,38 @@
       "name": "535 T15"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t18-push-asks/count.sh",
+      "name": ".tooling/logs/review-ledger"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t18-push-asks/count.sh",
+      "name": "scripts/gates"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t18-push-asks/count.sh",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t18-push-asks/look.py",
+      "name": "scripts/gates/plan-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t18-push-asks/look.py",
+      "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t18-push-asks/look.py",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t18-push-asks/look.py",
+      "name": "535 T18"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t18-push-asks/results.md",
+      "name": "535 T18"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t22-karo-gate/look.py",
       "name": "535 T22"
     },
@@ -4079,11 +4160,19 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
+      "file": "scripts/gates/review-gate.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "scripts/gates/static-run.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
     },
     {
       "file": "scripts/hooks/lib/engines.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "scripts/hooks/lib/gate-ask.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
@@ -4129,6 +4218,10 @@
     {
       "file": "scripts/make/hooks.mk",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "tests/hooks/expected-rates.tsv",
@@ -4199,6 +4292,10 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "tests/hooks/test-builder-confine-hooks.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
@@ -4208,6 +4305,10 @@
     },
     {
       "file": "tests/hooks/test-idle-tests-hooks.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/test-karo-gate.10.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {

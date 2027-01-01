@@ -22,6 +22,8 @@ case "$HERE" in */..*|[!/]*) HERE="$(cd "$HERE" && pwd)" ;; esac  # a hook reach
 # a hook's query (489 T01, `KARO_GATE_HOOK`, set by the guards' `tool.rs`): read here and passed no further, so a command the binary
 # runs in turn builds as it would
 HOOK=${KARO_GATE_HOOK:-}; unset KARO_GATE_HOOK
+# the file a caller with more to ask wants the program named in (`named`, below), which is told of no file
+NAME_TO=${KARO_GATE_NAME_TO:-}; unset KARO_GATE_NAME_TO
 TREE=${HERE%/scripts/gates}
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 # ANOTHER PROJECT'S ENGINE (S2843): the kept copy, asked for one, starts itself again as the launcher of that project's tree, which has none of ours
@@ -232,6 +234,14 @@ started() {
   fi
   unset KARO_STEP_SPANS
 }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# named <program>: the program run for this tree, and what it is told, written for the caller's later asks (`gate_ask`, ../hooks/lib/gate-ask.sh:
+# 535 T18). Called only where the choice holds for every command: a builder's tree, or one that matches a kept build to its sources,
+# chooses by the command's area, and names none
+named() {
+  [ -z "$NAME_TO" ] || [ "$SHARED" != karo-gate ] \
+    || printf '%s\n' "$1" "$TREE" "${KARO_RECORD_PLACES_DIR:-$real/.cache/karo-record-places}" "${KARO_GATE_KEPT:-}" 2>/dev/null > "$NAME_TO"
+}
 # THE BUILD THERE IS, HANDED ON (S2225): `KARO_GATE_AS_BUILT=<path>` names what an earlier print-fresh call answered for this tree, and this
 # call runs it unasked. Which build answers is told by a walk of the tree's sources, most of a start's time, and one make builder-checks
 # asked it nine times for one answer. The program of the verb's area is the verb's too, as a builder's own build is; a hand-in names that
@@ -297,6 +307,7 @@ run_shared() {
   [ -n "${KARO_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN" ${TOOLS_OWED:+owed}; exit 0; }
   KARO_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && KARO_GATE_BUILD=$(< "$TOOLS_BIN.build.json")
   export KARO_GATE_BUILD KARO_GATE_TREE="$TREE" KARO_GATE_STARTED="$TOOLS_BIN"
+  [ -n "${match:-}" ] || named "$TOOLS_BIN"
   started; exec "$TOOLS_BIN" "$@"
 }
 # A SCRATCH TREE OF THE TOOLS NEVER COMPILES (494 T70): a tree named `karo-*` under a git directory (a filing's
@@ -541,6 +552,7 @@ run_it() {
   if [ -n "${KARO_GATE_PRINT_FRESH:-}" ]; then [ "$RUN" = "$BIN" ] && stale && exit 1; printf '%s\n' "$RUN"; exit 0; fi
   export KARO_GATE_TREE="$TREE"  # the gate's own tree (closing list, review state), which a fixture repository it runs in lacks
   export KARO_GATE_STARTED="$RUN"
+  named "$RUN"
   started; exec "$RUN" "$@"
 }
 case ${KARO_GATE_FRESH:-} in
