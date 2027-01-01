@@ -6,7 +6,8 @@ work cannot do honestly about its own draft.
 filter pass, the accepted price. The three agents are a stated roster, so that a new reviewer is added on purpose; `source-reader`
 and `quote-check` arm nothing, their output not being relayed. It is asked of the coordinating session alone: a builder's review is
 the builder's to dispose of, and a session the lane's runner started shares the state but never talks to the GM. A Stop while the
-review is out passes, since its return wakes the session. The refusal comes once, never a loop. Its escape is for a review whose
+review is out passes, since its return wakes the session. Every tree shares one state, so it names the session the
+review is of and when it came back: one that says neither was armed by no dispatch, and is no ground for a refusal. The refusal comes once, never a loop. Its escape is for a review whose
 findings will not be relayed, a confirmation run say. The code falls short of the card here twice: it takes the bare token with no reason,
 and so a prompt that only mentions it; and it holds one armed review at a time, so a second dispatch replaces the first, which is
 then never held for.

@@ -98,7 +98,7 @@ escalation-hooks	6	decision 1.5	-	Whether questions kept for the GM, a task held
 escalation-hooks	3	decision 1	-	Whether a final message that only asks, offers, promises a standing change or speaks of a defect, an estimate or a landing passes the Stop.
 escalation-hooks	18	decision 1.5	-	What follows when, by a stand-in model's reading, a message admits a lapse or gives a view on an unread setting, or the GM corrects or complains: whether the session is woken or a Stop held, and what is kept on record, refused, named at a later prompt or dropped.
 escalation-hooks	1	decision 1	-	What the prompt hook says on a turn the GM did not start, including what a hook's wake shows them, and that their own prompt gets none of it.
-escalation-hooks	3	decision 0.5, shell 0.5	-	Whether the suite starts clear of a lane runner's marker, the arm and disarm commands refuse real trees, and the Stop hook is silent outside a git tree.
+escalation-hooks	3	decision 0.5, shell 0.5	-	Whether the suite starts clear of a lane runner's marker, and the Stop hook is silent outside a git tree.
 event-log-hooks	12	decision 1	launcher 1, copy 1	Whether each tool call is logged silently with its time, session and the right category, make target and task.
 event-log-hooks	4	decision 2	-	Whether an edit's line keeps digests that show a reversal, and a ruling is owed, naming its author, only on a file that checks have rounds on.
 event-log-hooks	6	decision 1	-	Whether agent dispatches, launches, returns and prompts are logged with their type, ids and category.

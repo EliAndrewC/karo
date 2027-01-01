@@ -16,8 +16,10 @@
 //
 // Only the session's own reviews count, once each, after they return. A sub-agent's dispatch (its payload's `agent_id`) neither
 // arms nor disarms: a builder's own building-review is the builder's to dispose, and the session never relays its findings. A
-// review the session dispatched is `out` until its `SubagentStop` (an agent the session dispatched, `spawnDepth` 1, of the armed
-// type), and a Stop while it is out passes, since its return wakes the session; then the turn is refused once for it.
+// review the session dispatched is out until its `SubagentStop` (an agent the session dispatched, `spawnDepth` 1, of the armed
+// type), and a Stop while it is out passes, since its return wakes the session; then the turn is refused once for it. The state is the
+// clone's, so it names the session the review is of: the one that dispatched it, or the one it came back to. No other session's turn
+// is refused for it, nor one the GM has written in since it came back.
 
 use std::io;
 use std::path::{Path, PathBuf};
@@ -648,13 +650,19 @@ fn all_disposed(clone: &Path, agent: &str, rows: &str) -> bool {
     ledger_text(clone).is_some_and(|t| ledger::disposed_since(&t, agent, rows))
 }
 
-fn arm(clone: &Path, agent: &str) {
+// The state's field that names the session a review is of, and the one that says when it came back: empty while it is out.
+const OWNER: &str = "armed_session";
+const BACK_AT: &str = "returned_at";
+
+fn arm(clone: &Path, agent: &str, session: &str) {
     write_fields(
         clone,
         &[
             ("ledger_rows", ledger_count(clone)),
             ("armed_by", agent.to_owned()),
             ("armed_at", now_stamp()),
+            (OWNER, session.to_owned()),
+            (BACK_AT, String::new()),
             ("told", String::new()),
         ],
     );
@@ -677,13 +685,14 @@ fn message_key(input: &Value) -> String {
     sha1::hex(field(input, SAID).as_bytes())
 }
 
-// A review the session dispatched has returned: no longer `out`.
+// A review the session dispatched has returned. One that comes back to another session than the one that dispatched it, its transcript
+// still in that one's folder, was handed to it and is its own from then on.
 // PROCESS: GM_ESCALATIONS_FILTERED.review_filtered
-fn returned(event: &Event, clone: &Path) {
+fn returned(event: &Event, session: &Session, clone: &Path) {
     let input = &event.input;
     let state = read_state(clone);
     let (armed, id) = (get(&state, "armed_by"), field(input, "agent_id"));
-    if armed.is_empty() || field(input, "agent_type") != armed || get(&state, "out").is_empty() {
+    if armed.is_empty() || field(input, "agent_type") != armed || !get(&state, BACK_AT).is_empty() {
         return;
     }
     let dir = match field(input, "agent_transcript_path") {
@@ -695,8 +704,13 @@ fn returned(event: &Event, clone: &Path) {
             .map(Path::to_path_buf)
             .unwrap_or_default(),
     };
-    if karo_event_log::agents::session_dispatched(&dir, id) {
-        write_fields(clone, &[("out", String::new())]);
+    let owner = get(&state, OWNER);
+    let its = session.id == owner || dir.iter().any(|part| part == owner.as_str());
+    if its && karo_event_log::agents::session_dispatched(&dir, id) {
+        write_fields(
+            clone,
+            &[(BACK_AT, now_stamp()), (OWNER, session.id.clone())],
+        );
     }
 }
 
@@ -735,9 +749,7 @@ fn pretool(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
         disarm(clone);
         return Vec::new();
     }
-    arm(clone, kind);
-    let at = get(&read_state(clone), "armed_at");
-    write_fields(clone, &[("out", at)]);
+    arm(clone, kind, &session.id);
     fire("armed", "review-dispatched");
     vec![Answer::Notice(TOLD_AT_DISPATCH.to_owned())]
 }
@@ -759,8 +771,9 @@ fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
 // PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes
 fn unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let state = read_state(clone);
-    let armed = get(&state, "armed_by");
-    if armed.is_empty() {
+    let (armed, owner) = (get(&state, "armed_by"), get(&state, OWNER));
+    // a state that names no session, or another's review, says nothing of this turn
+    if armed.is_empty() || owner.is_empty() || owner != session.id {
         return Vec::new();
     }
     if all_disposed(clone, &armed, &get(&state, "ledger_rows")) {
@@ -775,9 +788,10 @@ fn unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
         );
         return Vec::new();
     }
-    let key = get(&state, "armed_at");
-    // still out: its return wakes the session, and the turn that relays it is the one refused
-    if get(&state, "told") == key || get(&state, "out") == key {
+    let (key, back) = (get(&state, "armed_at"), get(&state, BACK_AT));
+    // still out: its return wakes the session, and the turn that relays it is the one refused; back before the GM last wrote: the turn
+    // answers him
+    if get(&state, "told") == key || back.is_empty() || back < get(&state, gm_questions::GM_AT) {
         return Vec::new();
     }
     write_fields(clone, &[("told", key)]);
@@ -817,7 +831,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         if field(&event.input, "agent_type") == FILTER {
             promise::filter_out(&clone, false);
         }
-        returned(event, &clone);
+        returned(event, session, &clone);
         Vec::new()
     } else if event.name == "UserPromptSubmit" {
         // the due owed items, the owed arbiter triggers, and the line on a turn the GM did not start; a subagent's
@@ -870,7 +884,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(event, session, &here)
 }
 
-// The guard's entries that are no hook event: `state`, and the fixture-only `arm` and `disarm` seams.
+// The guard's entries that are no hook event: `state` and the lists' commands. None writes what is armed: only a dispatch does.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let here = std::env::current_dir().unwrap_or_default();
@@ -910,30 +924,6 @@ fn run_cli(args: &[String], here: &Path) -> Reply {
                 String::new(),
                 0,
             )
-        }
-        "arm" | "disarm" => {
-            let path = arg(1);
-            if !(path.contains("/test-") || path.contains("/tmp.") || path.starts_with("/tmp/")) {
-                return say(
-                    String::new(),
-                    format!(
-                        "escalation-hooks: {} is a test seam and takes a fixture path",
-                        arg(0)
-                    ),
-                    2,
-                );
-            }
-            if arg(0) == "arm" {
-                let agent = if arg(2).is_empty() {
-                    karo_project::text("{checks.large-drawing}")
-                } else {
-                    arg(2)
-                };
-                arm(Path::new(path), agent);
-            } else {
-                disarm(Path::new(path));
-            }
-            say(String::new(), String::new(), 0)
         }
         _ => say(String::new(), String::new(), 0),
     }

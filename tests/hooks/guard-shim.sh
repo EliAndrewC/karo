@@ -63,7 +63,7 @@ case "$guard:$event" in
   # asked at the tree itself: the project that lists the command is its, and a fixture lists none (532 T77)
   pair-hooks:dropped) shift; cd "$tree" && exec "$tree/scripts/gates/karo-gate.sh" dispatch-dropped "$@" ;;
   review-round-hooks:state|review-round-hooks:verdict-of) start --review-round "$@" ;;
-  escalation-hooks:state|escalation-hooks:arm|escalation-hooks:disarm|escalation-hooks:owe|escalation-hooks:owed|escalation-hooks:owed-done|escalation-hooks:gm-said|escalation-hooks:question-miss|escalation-hooks:question-misses|escalation-hooks:question-day|escalation-hooks:complaint*|escalation-hooks:stop-pass) start --escalation "$@" ;;
+  escalation-hooks:state|escalation-hooks:owe|escalation-hooks:owed|escalation-hooks:owed-done|escalation-hooks:gm-said|escalation-hooks:question-miss|escalation-hooks:question-misses|escalation-hooks:question-day|escalation-hooks:complaint*|escalation-hooks:stop-pass) start --escalation "$@" ;;
   agent-stall-hooks:check|agent-stall-hooks:watch|agent-stall-hooks:pending|agent-stall-hooks:ack) start --agent-stall "$@" ;;
   stall-watchdog-hooks:run|stall-watchdog-hooks:once) start --stall-watchdog "$@" ;;
   finished-run-hooks:check|finished-run-hooks:seen|finished-run-hooks:live|finished-run-hooks:judge|finished-run-hooks:stale) start --finished-run "$@" ;;

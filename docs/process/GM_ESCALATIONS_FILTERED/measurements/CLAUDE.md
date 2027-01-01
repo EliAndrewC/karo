@@ -25,3 +25,4 @@
 - `results/2026-12-30T17-00-00Z/` - the same reading asked too whether a lapse can happen again, against the prompt before, on 33 new messages, the same 159 and 60 at random.
 - `2026-12-31/s3412-slips/` - the messages of eight days' turns the GM did not start that own a slip in set words: how many there are, and which the reader
   held by the prompt before and by the one that asks of a thing told as done that was not.
+- `2027-01-01/s3565-review-returned/` - the refusals over a review's findings, and whether a review had been dispatched before each.

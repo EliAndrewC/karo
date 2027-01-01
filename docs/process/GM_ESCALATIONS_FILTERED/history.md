@@ -131,3 +131,16 @@
   or neither, and whether the GM's words call it a priority. So a promise that mends something costly is ranked for that. Answers RN-158 with `standing_change_ruled`.
 - **Rejected**: `[bugfix]` for each again: that a promise was made says nothing of what its delay costs, and it would pass work that costs more.
 - **Reopens**: a promise broken while the task that holds it waited in the queue.
+
+## A review's findings are asked of the session that has the review, once it is back (2027-01-01, S3565, `review_filtered`)
+
+- **Weighed**: a further attempt after 451 T183, not enough because a plain bug: the state kept what was armed but not for whom, and read "never
+  sent out" as "back". And after 468 T81, not enough because a case was left: it passed headless sessions alone. **The cause**: the guard had a command that armed the state, for its tests alone. A test named the real tree and relied on the
+  command refusing it; 535 T11 ran it with that refusal broken on purpose, and the live state was armed. The coordinator was refused at 10:30Z.
+- **Taken**: the state names its session and the time the review came back. A Stop is refused only for that session, and only where the review came
+  back since the GM last wrote. A review that comes back to another session, its transcript in the first one's folder, is that session's from then on.
+- **Taken**: the commands that armed and disarmed are gone; the tests arm by a dispatch, as live.
+- **Rejected**: the commands kept, with the test on a path where nothing can be written: nothing but that test used the arming one, and the next
+  test of it could name a real tree again.
+- **Measurements**: `measurements/2027-01-01/s3565-review-returned/results.md`.
+- **Reopens**: a refusal over a review that was not dispatched, or findings told to the GM unfiltered because they wrote after the review came back.

@@ -2,7 +2,7 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
 
 - `review_filtered`: a `settlement-review`, `building-review` or `size-audit`, agents of the map project's, that the session dispatches owes the filter, an
   `escalation-check` dispatched on the draft. Once the review is back, the turn's end is refused, once a review, until the filter
-  is dispatched. Relaying nothing: dispatch the review with `ESCALATION_OK="<why>"` in its prompt.
+  is dispatched: only for the session that dispatched the review or that it came back to, and only where it came back since the GM last wrote. Relaying nothing: dispatch the review with `ESCALATION_OK="<why>"` in its prompt.
 - `disposed_review_passes`: a returned review whose own ledger rows dispose of every finding owes no filter. A row from
   2026-10-11 on says how each was disposed: fixed, verified, accepted with a reason, filed, or nothing found (the row
   names no finding, or its verdict is clean). One left for the GM still owes the filter.

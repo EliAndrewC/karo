@@ -55,7 +55,8 @@ seen out -q "escalation-check" && ok "...naming the filter to dispatch" || no "t
 
 echo "1b. a builder's own review dispatch arms nothing (451 T183: 2026-11-23's FINDINGS UNFILTERED for a builder's building-review)"
 # Asserts GM_ESCALATIONS_FILTERED.review_filtered.
-( cd "$FIX" && "$HOOK" disarm "$FIX" >/dev/null 2>&1 )
+# GUARD_EDIT_OK: S3565 - the disarm command is gone; the filter's own dispatch disarms, as it does live
+agent escalation-check "draft" >/dev/null; returned escalation-check f1
 jq -nc '{"session_id":"t1","agent_id":"b1","tool_name":"Agent","tool_input":{"subagent_type":"building-review","prompt":"go"}}' | ( cd "$FIX" && "$HOOK" pretool >/dev/null 2>&1 )
 [ -z "$(armed_by)" ] && ok "a sub-agent's building-review dispatch: not armed" || no "a builder's review armed the session"
 agent settlement-review "DELTA review of Inashiro" >/dev/null

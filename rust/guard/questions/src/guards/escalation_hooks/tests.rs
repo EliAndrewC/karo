@@ -39,7 +39,7 @@ fn ledger(d: &Path, more: &str) {
 fn agent(kind: &str, prompt: &str, d: &Path) -> Vec<Answer> {
     let e = Event {
         name: "PreToolUse".to_owned(),
-        input: json!({"tool_name": "Agent", "tool_input": {"subagent_type": kind, "prompt": prompt}}),
+        input: json!({"session_id": "t", "tool_name": "Agent", "tool_input": {"subagent_type": kind, "prompt": prompt}}),
     };
     judge(&e, &Session::from_input(&e.input), d)
 }
@@ -55,7 +55,7 @@ fn back(kind: &str, id: &str, depth: u64, d: &Path) -> Vec<Answer> {
     .unwrap();
     let e = Event {
         name: "SubagentStop".to_owned(),
-        input: json!({"agent_id": id, "agent_type": kind, "transcript_path": d.join("tr.jsonl")}),
+        input: json!({"session_id": "t", "agent_id": id, "agent_type": kind, "transcript_path": d.join("tr.jsonl")}),
     };
     judge(&e, &Session::from_input(&e.input), d)
 }
@@ -86,7 +86,7 @@ fn only_the_session_s_own_review_arms_and_only_once_it_has_returned() {
     assert!(back("settlement-review", "s1", 1, &d).is_empty());
     let e = Event {
         name: "SubagentStop".to_owned(),
-        input: json!({"agent_id": "n1", "agent_type": "building-review", "agent_transcript_path": d.join("none/agent-n1.jsonl")}),
+        input: json!({"session_id": "t", "agent_id": "n1", "agent_type": "building-review", "agent_transcript_path": d.join("none/agent-n1.jsonl")}),
     };
     assert!(judge(&e, &Session::from_input(&e.input), &d).is_empty());
     assert!(stop(&d).is_empty(), "still out");
@@ -95,7 +95,7 @@ fn only_the_session_s_own_review_arms_and_only_once_it_has_returned() {
     std::fs::write(dir.join("agent-r2.meta.json"), r#"{"spawnDepth": 1}"#).unwrap();
     let e = Event {
         name: "SubagentStop".to_owned(),
-        input: json!({"agent_id": "r2", "agent_type": "building-review", "agent_transcript_path": dir.join("agent-r2.jsonl")}),
+        input: json!({"session_id": "t", "agent_id": "r2", "agent_type": "building-review", "agent_transcript_path": dir.join("agent-r2.jsonl")}),
     };
     assert!(judge(&e, &Session::from_input(&e.input), &d).is_empty());
     assert!(refused(&stop(&d), "FINDINGS UNFILTERED: building-review"));
@@ -561,29 +561,107 @@ fn a_gm_message_is_told_from_a_hook_echo() {
     assert_eq!(super::gm_last_at(&single.to_string_lossy()), "only");
 }
 
+// Catches a command that arms or disarms the filter: a test of one named the real tree, and a run with its path check broken armed the live
+// state, whose Stop then spoke of a review never run.
 #[test]
-fn the_seams_take_only_a_fixture_path() {
+fn no_command_arms_or_disarms_the_filter() {
     let d = world("cli");
     let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let at = d.to_string_lossy().into_owned();
     assert_eq!(run_cli(&args(&["arm", &at, "size-audit"]), &d).code, 0);
-    assert_eq!(armed(&d), "size-audit");
+    assert_eq!(armed(&d), "");
+    agent("size-audit", "go", &d);
+    assert_eq!(run_cli(&args(&["disarm", &at]), &d).code, 0);
     assert!(run_cli(&args(&["state"]), &d)
         .stdout
         .contains("armed by  size-audit"));
     assert!(run_cli(&args(&["state", &at]), &d)
         .stdout
         .contains("armed by  size-audit"));
-    assert_eq!(run_cli(&args(&["disarm", &at]), &d).code, 0);
-    assert_eq!(armed(&d), "");
-    assert_eq!(run_cli(&args(&["arm", &at]), &d).code, 0);
-    assert_eq!(armed(&d), "settlement-review");
-    assert_eq!(run_cli(&args(&["arm", "/karo"]), &d).code, 2);
-    assert_eq!(run_cli(&args(&["other"]), &d).code, 0);
     assert!(run_cli(&args(&["state", "/"]), &d)
         .stdout
         .contains("<none>"));
     assert_eq!(cli(&args(&["other"])).code, 0);
+}
+
+// The state's `fields` set beside what it holds.
+fn put(d: &Path, fields: &[(&str, &str)]) {
+    let owned: Vec<(&str, String)> = fields.iter().map(|(k, v)| (*k, (*v).to_owned())).collect();
+    super::write_fields(d, &owned);
+}
+
+// Catches the refusal of 2027-01-01 10:30Z: a Stop refused over a state armed with no dispatch, no session and no return.
+// Asserts GM_ESCALATIONS_FILTERED.review_filtered.
+#[test]
+fn a_state_of_no_session_or_no_return_refuses_nothing() {
+    let d = world("unsaid");
+    ledger(&d, "");
+    let live = [
+        ("armed_by", "settlement-review"),
+        ("armed_at", "2027-01-01T07:56:49Z"),
+        ("ledger_rows", "7"),
+        ("told", ""),
+    ];
+    put(&d, &live);
+    assert!(stop(&d).is_empty());
+    // back, and of no session: a Stop that names none is not its session's either
+    put(&d, &[("returned_at", "2027-01-01T08:00:00Z")]);
+    assert!(stop(&d).is_empty());
+    assert!(stop_with(&json!({}), &d).is_empty());
+    // of this session, and never back
+    put(&d, &[("armed_session", "t"), ("returned_at", "")]);
+    assert!(stop(&d).is_empty());
+    put(&d, &[("returned_at", "2027-01-01T08:00:00Z")]);
+    assert!(refused(&stop(&d), "FINDINGS UNFILTERED: settlement-review"));
+}
+
+// Catches a session refused over another's review, its one refusal spent there, and a review handed on that nobody answers for.
+// Asserts GM_ESCALATIONS_FILTERED.review_filtered.
+#[test]
+fn a_review_is_answered_for_by_the_session_that_has_it() {
+    let d = world("owner");
+    ledger(&d, "");
+    let words = "FINDINGS UNFILTERED: building-review";
+    let other = json!({"session_id": "u"});
+    agent("building-review", "go", &d);
+    assert!(back("building-review", "r1", 1, &d).is_empty());
+    assert!(stop_with(&other, &d).is_empty());
+    assert!(refused(&stop(&d), words));
+    // back to session `u`, from the folder of `folder`
+    let back_to_u = |folder: &str| {
+        let dir = d.join(folder).join("subagents");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("agent-h1.meta.json"), r#"{"spawnDepth": 1}"#).unwrap();
+        let e = Event {
+            name: "SubagentStop".to_owned(),
+            input: json!({"session_id": "u", "agent_id": "h1", "agent_type": "building-review", "agent_transcript_path": dir.join("agent-h1.jsonl")}),
+        };
+        assert!(judge(&e, &Session::from_input(&e.input), &d).is_empty());
+    };
+    agent("building-review", "go", &d);
+    // a review of `u`'s own is not the armed one
+    back_to_u("u");
+    assert!(stop(&d).is_empty() && stop_with(&other, &d).is_empty());
+    // the armed one, which `t` dispatched: `u` has it now
+    back_to_u("t");
+    assert!(stop(&d).is_empty());
+    assert!(refused(&stop_with(&other, &d), words));
+}
+
+// Catches a turn that answers the GM refused over a review that came back before they wrote.
+// Asserts GM_ESCALATIONS_FILTERED.review_filtered.
+#[test]
+fn a_review_back_before_the_gm_wrote_is_not_this_turn_s() {
+    let d = world("before");
+    ledger(&d, "");
+    agent("size-audit", "go", &d);
+    back("size-audit", "r1", 1, &d);
+    let at = super::get(&read_state(&d), "returned_at");
+    put(&d, &[("gm_prompt_at", "9999-01-01T00:00:00Z")]);
+    assert!(stop(&d).is_empty());
+    // in the same second it may have come after
+    put(&d, &[("gm_prompt_at", &at)]);
+    assert!(refused(&stop(&d), "FINDINGS UNFILTERED: size-audit"));
 }
 
 #[test]
@@ -636,7 +714,7 @@ fn in_the_develop_branch_layout_the_state_is_the_checkout_s() {
     assert!(checkout.join(".git/escalation-state.json").is_file());
     let nowhere = karo_os::tempdir::TempDir::new("guard-esc-norepo");
     assert!(karo_text::layout::common_dir(&nowhere).is_none());
-    super::arm(&nowhere, "building-review");
+    super::arm(&nowhere, "building-review", "t");
     assert_eq!(armed(&nowhere), "");
 }
 
