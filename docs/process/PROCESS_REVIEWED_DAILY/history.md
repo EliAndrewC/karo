@@ -119,3 +119,22 @@
 - **Rejected**: to file the last day's loss in place of the mean: slow runs are rare, and a day without one would be called a mend.
 - **Measurements**: `measurements/2026-12-31/f537-t15-tail-figure/results.md`.
 - **Reopens**: a task on a slow tail is called a help or no help on its page, and its reader finds the opposite.
+
+## What loads into each main session, read once a month (2026-12-31, S3442, `start_load_read_monthly`)
+
+- **Weighed**: a first attempt at this trouble: `make rule-history` names none. S3238 set what one start leaves out, by hand and once. **The cause**: each line was put in for a good reason of its own, and nobody weighs the whole again.
+- **Weighed**: the look at standing things every 30 days (`DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at`). It asks question 3 of `aim.md` of settings and rules, by date alone, and does not see a text grow.
+- **Taken**: one more report of this review, with a checklist of its own. The run, its limits, its two readers and its filing stand already; only the report and the question whether it is due are new.
+- **Taken**: the lists and the hooks' text come from the session's own transcript, at its last start, since settings leave out some of what the files hold.
+- **Taken**: a finding on the GM's own file is told to them in the next answer and never filed, and the program sees to that by the line it names, whatever the reader wrote.
+- **Taken**: a reading counts once its run has closed, with each question answered and each finding looked into. The plan review saw that a reader that died would else have put the next off by a month.
+- **Taken**: its questions lead (`first` in the settings), four at most and once a month. The one run on record called 191 findings wrong and looked into 8, the last at 0.95 in 100, where these stand near 0.1: they would never have been asked of, and
+  the whole read again each day.
+- **Taken**: a finding on a line of ours and one of the GM's, two that disagree say, is told to them and filed for our page alone.
+- **Taken**: the cheap reader calls a part by one of four words and only the questions are wrong, so that 58 parts do not take the eight places the stronger reader has.
+- **Taken**: the stronger reader's answer may name any numbered line of the run. Before, one that named a line nobody had called wrong was thrown away whole, though its instructions ask for such names.
+- **Rejected**: an agent and a schedule of its own, which would be one more thing to keep.
+- **Rejected**: a limit on the bytes, as `check md-size` has for a page: it stops the one who adds last, whether or not that line is the one to go.
+- **Reopens**: the whole stands over a tenth above 31,926 bytes with a reading behind it; or a cut is put back because a session went wrong without it.
+- **Measurements**:
+  - `2027-01-01T02-30-00Z`, whether the cheap reader answers the new checklist (`measurements/results/2027-01-01T02-30-00Z/answers.md`): all 58 lines and four questions in one reading of 37 s.

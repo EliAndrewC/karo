@@ -47,9 +47,13 @@ pub fn questions(checklist: &str) -> Vec<String> {
 // How a report's own numbered line ends: the share, in 100, of its days' tokens that went on what it names.
 pub const OF_DAYS: &str = " in 100 of these days' tokens";
 
-// The lines that a report numbers itself, in the form of a checklist's questions: the name of each, and the share of tokens it ends with.
+// How such a line says that what it names is a file of the GM's own: a finding on it is told to them, and no task is filed.
+pub const THEIRS: &str = "the GM's own file";
+
+// The lines that a report numbers itself, in the form of a checklist's questions: the name of each, the share of tokens it ends with, and whether it
+// names a file of the GM's own.
 #[must_use]
-pub fn lines(report: &str) -> Vec<(String, f64)> {
+pub fn lines(report: &str) -> Vec<(String, f64, bool)> {
     let share = |l: &str| {
         let words = l.trim_end().strip_suffix(OF_DAYS)?;
         words.rsplit(' ').next()?.parse::<f64>().ok()
@@ -57,8 +61,14 @@ pub fn lines(report: &str) -> Vec<(String, f64)> {
     let each = report
         .lines()
         .filter_map(|l| Some((questions(l).pop()?, l)));
-    each.map(|(name, l)| (name, share(l).unwrap_or_default() / 100.0))
-        .collect()
+    each.map(|(name, l)| {
+        (
+            name,
+            share(l).unwrap_or_default() / 100.0,
+            l.contains(THEIRS),
+        )
+    })
+    .collect()
 }
 
 // The names and the answer of a line `<name>, <name>: <answer>`, where every name is one of `names`.

@@ -12,6 +12,7 @@ use super::{begin, cli, rows, said, take, Place};
 
 mod changes;
 mod judged;
+mod start;
 mod words;
 
 const NOW: &str = "2026-12-31T12:00:00Z";

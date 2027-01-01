@@ -4052,6 +4052,10 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
     },
     {

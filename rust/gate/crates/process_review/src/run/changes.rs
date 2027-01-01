@@ -414,7 +414,7 @@ fn percent(part: usize, of: usize) -> f64 {
 
 // What each task took, in tokens and minutes, by the usage log; and the tokens of all those whose lines are after `from`. A later line of a task may
 // hold a part of an earlier again, so its largest counts.
-fn spent(place: &Place<'_>, from: f64) -> (BTreeMap<String, (u64, f64)>, u64) {
+pub(super) fn spent(place: &Place<'_>, from: f64) -> (BTreeMap<String, (u64, f64)>, u64) {
     let log = std::fs::read(place.common.join(super::landed::USAGE)).unwrap_or_default();
     let log = String::from_utf8_lossy(&log);
     let (mut each, mut late) = (BTreeMap::new(), BTreeMap::new());

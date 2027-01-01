@@ -1,6 +1,10 @@
-// WHAT A RUN FILES, chosen by the program: the removals first, then the tasks whose steps lose the largest share of a day, at most `tasks` of them, the
+// WHAT A RUN FILES, chosen by the program: the removals first, then the tasks of a report that leads ([`leads`]), then those whose steps lose the largest share of a day, at most `tasks` of them, the
 // ones left by the run before among them. Past the week's soft cap, or once over half of the last ten did not help, it files none. What is left over
 // stands on the page.
+//
+// A finding on a file of the GM's own is no task: it is told to them, whatever the cap, and the page has it. One that names a line of ours as well is
+// filed too, for our part alone.
+// PROCESS: PROCESS_REVIEWED_DAILY.start_load_read_monthly
 //
 // Each is left for promotion's runner to file (`karo_lane_facts::watch_filing`), as a note where a task of the same step stands open.
 // PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks
@@ -15,6 +19,16 @@ use super::{landed, rows, words, Place, Settings, CAUSE};
 #[must_use]
 pub fn item<'a>(of: &'a [Value], id: &str) -> Option<&'a Value> {
     of[0]["items"].as_array()?.iter().find(|i| i["id"] == id)
+}
+
+// Whether `id` is a question of a report that leads (`first` in the settings): one read once a month would else stand behind each day's findings, past
+// the number that a run has looked into or files, and be read again and again with nothing made of it.
+// PROCESS: PROCESS_REVIEWED_DAILY.start_load_read_monthly
+#[must_use]
+pub fn leads(of: &[Value], id: &str) -> bool {
+    let mut reports = of[0]["reports"].as_array().into_iter().flatten();
+    item(of, id).is_none()
+        && reports.any(|r| r["first"] == true && words(&r["ids"]).iter().any(|i| i == id))
 }
 
 // The larger of the shares of a day's step time and of its tokens that `item` loses.
@@ -83,6 +97,10 @@ fn wanted(of: &[Value], all: &[Value]) -> Vec<Value> {
             items.sort_by(|a, b| share(b, of).total_cmp(&share(a, of)));
             let mut t = json!({"title": c["title"], "now": c["now"], "should": c["should"], "by": c["by"], "why": c["why"]});
             t["share"] = json!(items.iter().map(|i| share(i, of)).sum::<f64>());
+            let theirs = items.iter().filter(|i| i["theirs"] == true).count();
+            t["theirs"] = json!(theirs > 0);
+            t["first"] = json!(ids.iter().any(|i| leads(of, i)));
+            t["ours"] = json!(theirs < items.len().max(1));
             let mut of_what = c["title"].as_str().unwrap_or_default();
             if let Some(first) = items.iter().find(|i| i["step"].is_string()) {
                 let tail = first["flag"] == "tail";
@@ -95,7 +113,7 @@ fn wanted(of: &[Value], all: &[Value]) -> Vec<Value> {
             tasks.push(t);
         }
     }
-    // what the run before had left, once more: a step's only while the step still stands out
+    // what the run before had left, once more: a step's only while the step still stands out, a leading report's till it is filed
     let last = all
         .iter()
         .rev()
@@ -113,7 +131,7 @@ fn wanted(of: &[Value], all: &[Value]) -> Vec<Value> {
         let stands = if left["step"].is_string() {
             flagged(&left["step"])
         } else {
-            left["again"] != true
+            left["again"] != true || left["first"] == true
         };
         let known = tasks
             .iter()
@@ -122,11 +140,13 @@ fn wanted(of: &[Value], all: &[Value]) -> Vec<Value> {
         if stands && !known {
             let mut left = left.clone();
             left["again"] = json!(true);
+            left["theirs"] = json!(false); // told by its own run
             tasks.push(left);
         }
     }
     let of_day = |t: &Value| t["share"].as_f64().unwrap_or_default();
     tasks.sort_by(|a, b| of_day(b).total_cmp(&of_day(a)));
+    tasks.sort_by_key(|t| t["first"] != true);
     out.extend(tasks);
     out
 }
@@ -164,6 +184,16 @@ pub fn close(
     );
     let stopped = landed::stopped(set, &all);
     let mut filed = wanted(of, &all);
+    let told: Vec<Value> = filed
+        .iter()
+        .filter(|t| t["theirs"] == true)
+        .cloned()
+        .collect();
+    filed.retain(|t| t["ours"] != false);
+    for t in filed.iter_mut().filter(|t| t["theirs"] == true) {
+        let why = t["why"].as_str().unwrap_or_default();
+        t["why"] = json!(format!("{why}. Only our pages are to change: the GM's own file is theirs, and they have been told"));
+    }
     let most = if capped || stopped {
         0
     } else {
@@ -176,6 +206,11 @@ pub fn close(
         let kept = filing(t, (utc, n), &page.display().to_string()).keep(&place.common);
         kept.map_err(|e| format!("a filing could not be written: {e}"))?;
     }
+    for t in &told {
+        let text = |k: &str| t[k].as_str().unwrap_or_default();
+        shown::to_tell(&place.common, &format!("- a proposal for your own file, which nobody else changes: {}. Now {}, it could be {}. {} ({})", text("title"), text("now"), text("should"), text("why"), page.display()));
+    }
+    row["told"] = json!(told);
     row["closed"] = json!(true);
     if !left.is_empty() {
         let why = if stopped {

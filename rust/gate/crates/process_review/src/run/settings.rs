@@ -9,7 +9,8 @@ pub const FILE: &str = ".settings/process-review.json";
 pub struct Settings(Value);
 
 // One report: its name, how the names of the steps it holds begin ("" for all that no other holds), its checklist, the make commands that
-// print it, the words by which it says that nothing ran, and whether its text numbers lines of its own to be answered.
+// print it, the words by which it says that nothing ran, whether its text numbers lines of its own to be answered, and whether what its questions find goes
+// before all else, as a report does that comes round only once in a long while.
 pub struct Report {
     pub name: String,
     pub holds: String,
@@ -17,6 +18,7 @@ pub struct Report {
     pub commands: Vec<String>,
     pub nothing: String,
     pub lines: bool,
+    pub first: bool,
 }
 
 impl Settings {
@@ -85,6 +87,7 @@ impl Settings {
                     .collect(),
                 nothing: text("nothing"),
                 lines: r["lines"] == true,
+                first: r["first"] == true,
             }
         })
         .collect()

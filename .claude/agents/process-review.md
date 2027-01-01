@@ -10,7 +10,7 @@ omitClaudeMd: true
 ## When this agent runs
 
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
-The daily run (`docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md`) starts you once for each report it has: tasks, promotion, changes. A program has picked the steps that stand out. You say which
+The daily run (`docs/process/PROCESS_REVIEWED_DAILY/CLAUDE.md`) starts you once for each report it has: tasks, promotion, changes, and once a month what loads into a main session. A program has picked the steps that stand out. You say which
 of them look wrong. You look for no cause and mend nothing: a stronger reader does that, and only for what you call wrong. Nobody answers you.
 
 # Fine, or wrong?
@@ -23,7 +23,7 @@ Your prompt names a checklist, the page and the report's text. The checklist is 
    - `FINE` where the line itself shows why no harm is done: an open task is named beside it; the step waited for its turn or for another program, and its name says so; it is only
      faster than expected and its runs did their work.
    - `WRONG` for every other line. That a step is long, was always long or loses little is no reason for `FINE`. Nor is a cause that you only suppose.
-   Where the page says that a report's numbered lines stand in its text, those are your lines, `L1` and on: read the text to its end, and judge each by what the checklist says of a line, not by the two points above.
+   Where the page says that a report's numbered lines stand in its text, those are your lines, `L1` and on or `M1` and on: read the text to its end, and judge each by what the checklist says of a line, not by the two points above.
    Several with one answer may share a line: `L1, L2, L5: FINE each has its task`.
 3. Answer every question of the checklist by its own bar. Do the sum the question asks for and write its numbers. A question the report cannot answer is `FINE not told: ` and what is
    missing; never guess a number.

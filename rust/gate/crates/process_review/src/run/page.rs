@@ -183,7 +183,11 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
         if !silent.is_empty() {
             let _ = writeln!(out, "- not answered: {}", silent.join(", "));
         }
-        for (title, field) in [("Filed", "filed"), ("Left for the next run", "left")] {
+        for (title, field) in [
+            ("Filed", "filed"),
+            ("Told to the GM, whose file it is", "told"),
+            ("Left for the next run", "left"),
+        ] {
             if list(&last[field]).next().is_some() {
                 let why = last["why_left"].as_str().filter(|_| field == "left");
                 let why = why.map_or_else(String::new, |w| format!("{w}\n\n"));

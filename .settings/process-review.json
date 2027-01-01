@@ -36,8 +36,26 @@
       "checklist": "docs/process/question-lists/review-changes.md",
       "commands": ["changes-short"],
       "nothing": "no change was judged"
+    },
+    {
+      "name": "start-load",
+      "holds": "start-load:",
+      "first": true,
+      "lines": true,
+      "checklist": "docs/process/question-lists/review-start-load.md",
+      "commands": ["start-load DUE=1"],
+      "nothing": "not due"
     }
   ],
+  "start-load": {
+    "days": 30,
+    "grown": 10,
+    "tail-mb": 32,
+    "files": [
+      ["CLAUDE.md", "ours"],
+      ["~/.claude/CLAUDE.md", "theirs"]
+    ]
+  },
   "changes": {
     "looks": "docs/process/*/measurements/looks.jsonl",
     "trials": ".tooling/logs/setting-trials.jsonl",

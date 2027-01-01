@@ -26,6 +26,7 @@ pub mod landed;
 pub mod page;
 pub mod said;
 pub mod settings;
+pub mod start;
 
 use settings::Settings;
 
@@ -184,12 +185,12 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
             ids.push(item["id"].clone());
             items.push(item);
         }
-        for (id, share) in r.lines.then(|| said::lines(&text)).into_iter().flatten() {
+        for (id, share, theirs) in r.lines.then(|| said::lines(&text)).into_iter().flatten() {
             ids.push(json!(id));
-            items.push(json!({"id": id, "report": r.name, "line": true, "tokens_share": share}));
+            items.push(json!({"id": id, "report": r.name, "line": true, "tokens_share": share, "theirs": theirs}));
         }
         ids.extend(said::questions(&checklist).into_iter().map(Value::from));
-        read.push(json!({"name": r.name, "file": file, "checklist": r.checklist, "ids": ids}));
+        read.push(json!({"name": r.name, "file": file, "checklist": r.checklist, "ids": ids, "first": r.first, "number": said::number(&text).map(|(n, _)| n)}));
     }
     if !place.agent(READER) || !place.agent(CAUSE) {
         skipped.push("every checklist: its agents are not there yet".to_owned());
@@ -199,8 +200,8 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
     json!({"run": now, "n": 0, "since": from, "reports": read, "items": items, "missing": missing, "total": total, "landed": landed, "skipped": skipped, "seconds": began.elapsed().as_secs()})
 }
 
-// The items of the run `of` that a reader called wrong, and the landed tasks that lowered nothing: what the cause reader is asked of, those
-// that lose most first.
+// The items of the run `of` that a reader called wrong, and the landed tasks that lowered nothing: what the cause reader is asked of, the
+// questions of a report that leads first, then those that lose most.
 #[must_use]
 pub fn wrong(of: &[Value]) -> Vec<String> {
     let mut steps: Vec<(f64, String)> = Vec::new();
@@ -222,10 +223,10 @@ pub fn wrong(of: &[Value]) -> Vec<String> {
         .filter(|l| l["helped"] == false)
         .filter_map(|l| l["task"].as_str());
     let failed = failed.map(str::to_owned);
-    failed
-        .chain(steps.into_iter().map(|(_, id)| id))
-        .chain(others)
-        .collect()
+    let all = failed.chain(steps.into_iter().map(|(_, id)| id));
+    let mut all: Vec<String> = all.chain(others).collect();
+    all.sort_by_key(|id| !filed::leads(of, id));
+    all
 }
 
 // The tokens that the agents of the run `of` used.
@@ -381,7 +382,11 @@ pub fn take(
     match agent {
         READER => row["answers"] = said::read(&text, &names),
         CAUSE => {
-            row["causes"] = json!(said::causes(&text, &names));
+            // it may name a line that its finding is about, though no reader called that line wrong by itself
+            let items = of[0]["items"].as_array().into_iter().flatten();
+            let lines = items.filter_map(|i| i["id"].as_str().map(str::to_owned));
+            let known: Vec<String> = names.iter().cloned().chain(lines).collect();
+            row["causes"] = json!(said::causes(&text, &known));
             row["nothing"] = json!(filed::nothing(&of, &row));
         }
         estimates::SENTENCE => {
@@ -476,7 +481,7 @@ fn shown(place: &Place<'_>, now: &str) -> Result<String, String> {
     Ok(off + &page::text(&set, &[row]))
 }
 
-// `karo-gate measure process-review show|keep|report|changes <since>|answered <run> <n> <log> <tokens> <1 at the soft cap>`.
+// `karo-gate measure process-review show|keep|report|changes <since>|start-load <1: only where it is due>|answered <run> <n> <log> <tokens> <1 at the soft cap>`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place<'_>) -> Reply {
     let given: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -486,11 +491,12 @@ pub fn cli(args: &[String], place: &Place<'_>) -> Reply {
         ["keep"] => begin(place, &now),
         ["report"] => report(place, karo_os::iso::now()),
         ["changes", since] => changes::report(place, karo_os::iso::now(), since),
+        ["start-load", due] => start::report(place, karo_os::iso::now(), !due.is_empty()),
         ["answered", utc, n, log, used, capped] => match (n.parse(), used.parse()) {
             (Ok(n), Ok(used)) => take(place, (utc, n), Path::new(log), (used, capped == "1")),
             _ => Err(format!("{n:?} is no row's number, or {used:?} no count of tokens")),
         },
-        _ => Err("usage: karo-gate measure process-review show|keep|report|changes <since>|answered <run> <n> <log> <tokens> <1 at the soft cap> (make process-review, process-review-report, changes-short, process-review-answered)".to_owned()),
+        _ => Err("usage: karo-gate measure process-review show|keep|report|changes <since>|start-load <1: only where it is due>|answered <run> <n> <log> <tokens> <1 at the soft cap> (make process-review, process-review-report, changes-short, start-load, process-review-answered)".to_owned()),
     };
     let (stdout, stderr, code) = match done {
         Ok(said) => (said, String::new(), 0),
