@@ -176,3 +176,17 @@
 - **Taken**: `section_blocks` leaves that key out, read by `section_blocked`, `section_clear`, `delta_told`, `settled_in` and `mended.rs`.
 - **Rejected**: the empty block skipped in `section_blocked` alone: `make decide` would still call an owed plan preamble nobody's to dispatch.
 - **Reopens**: a task refused, or a block left unsaid, over a preamble that its section holds text in.
+
+## The plan review still sent after the work: the page's two orders, and the note at the checks (2026-12-31, S2572, `reviewed_beside_work`)
+
+- **Weighed**: a further attempt after S2278, not enough because other: it put the brief and `common.md` right and left `fix.md` with two orders.
+  The review first, says one paragraph; the next says to make a change under 100 lines first and learn its size from the checks. A builder who
+  does that learns that a review is owed once the work is done: of 200 first reviews waited on from 2026-12-29 to 31, 197 were sent after
+  a check had run (`measurements/2026-12-28/s2278-review-waits/results.md`).
+- **Weighed**: S2278's figure `plan-review-min`. Its first look, an hour after the landing, read 2.2, mostly of builders briefed before it; the
+  looks since 2026-12-29T22:24Z read 0.2 to 1.9. It falls too where more tasks are small, so the count of reviews sent after a check takes its place.
+- **Rejected**: every fix sent to review first: the GM's bars let a change under 100 lines go without one (S1972).
+- **Rejected**: the checks refused until the review is sent: a wait is 70 s at the median, and a refusal would hold work that is right.
+- **Taken**: the builder judges the size by its approach and sends the review first where it looks larger; and `make builder-checks` and `make decide`
+  tell one whose work has passed the bound to send it now.
+- **Reopens**: over half of first reviews still sent after a check.

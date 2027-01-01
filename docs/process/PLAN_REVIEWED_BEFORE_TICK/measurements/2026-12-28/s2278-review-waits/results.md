@@ -23,6 +23,12 @@ waits (65%) were followed by the hand-in with no edit or check between; the othe
 `python3 -I waits.py 2026-12-26 2026-12-27` over the harness's transcripts, its output in `waits-2026-12-26-27.txt`;
 `waits-2026-12-28.txt` is the same for that day up to about 14:30Z.
 
+## Again over 2026-12-29 to 31 (S2572)
+
+`waits.py 2026-12-29 2026-12-30 2026-12-31`, run 2027-01-01T01:42Z, once it knew the agent `plan-review` beside `spec-fidelity`, before which it
+counted none: 364 reviews dispatched, 255 waited on, 384 minutes. Of the first reviews of the 200 builders that waited, 197 were sent only after the builder
+had run a check, 79, 41 and 77 on the three days; 181 of the 197 had edited by then. Those 200 waited 314 minutes, 70 s at the median.
+
 ## Limits
 
 - An edit made by a shell command is known by its form (`sed -i`, a here-document), so some are missed or wrongly counted.

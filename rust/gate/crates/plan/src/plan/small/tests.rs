@@ -381,6 +381,21 @@ fn work_under_the_bound_is_given_the_form_of_its_section() {
     assert!(!size_note(&root, false).contains(form));
 }
 
+// Would catch: a builder whose work has passed the bound told its size alone, so that its plan review is sent only once all the work is done;
+// and one told to send a review for work under the bound, or whose section says small change, which `make decide` refuses by its size.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work.
+#[test]
+fn work_past_the_bound_is_told_to_send_its_review_now() {
+    let (root, _) = held("## T05 the well\n");
+    limit(&root, "50");
+    let now = "write the section and send it now, and go on beside it";
+    put(&root, "rust/a.rs", &code(20 + 49));
+    assert!(!size_note(&root, false).contains(now));
+    put(&root, "rust/a.rs", &code(20 + 50));
+    assert!(size_note(&root, false).ends_with(now));
+    assert!(!size_note(&root, true).contains(now));
+}
+
 // Would catch: two tasks held for one tree judged by one section's word, so that a task whose own section claims nothing is asked nothing.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled.

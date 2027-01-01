@@ -15,9 +15,10 @@ decision the work changes is changed in the section, and that block reviewed aga
 
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed -->
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->
-A CHANGE UNDER 100 CODE LINES (the setting `small-change-lines`; tests, comments and blank lines not counted) OWES NO PLAN REVIEW, so make
-it FIRST: your checks then print its lines and the two-line form of its section, and `make decide` what else is owed. A section once ruled
-BLOCKED still needs its CLEAR.
+A CHANGE UNDER 100 CODE LINES (the setting `small-change-lines`; tests, comments and blank lines not counted) OWES NO PLAN REVIEW.
+Where your approach looks that small, make it FIRST: your checks then print its lines and the two-line form of its section, and `make decide`
+what else is owed. Where it looks larger, send the review first, as above; where it grows past 100 on the way, send it then. A section once
+ruled BLOCKED still needs its CLEAR.
 
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended -->

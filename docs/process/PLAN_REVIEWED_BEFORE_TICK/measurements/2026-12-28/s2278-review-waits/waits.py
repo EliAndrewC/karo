@@ -8,7 +8,7 @@ since = at(min(days) + 'T00:00:00Z')
 def kind(name, i):
     c = str(i.get('command', ''))
     if name in ('Agent', 'Task'):
-        return 'review' if i.get('subagent_type') == 'spec-fidelity' else 'agent'
+        return 'review' if i.get('subagent_type') in ('spec-fidelity', 'plan-review') else 'agent'
     if re.search(r'\bmake\b[^|;&]*\bwait-reply\b', c): return 'wait'
     if re.search(r'\bmake\b[^|;&]*\bbuilder-done\b', c): return 'hand-in'
     if name in ('Edit', 'Write', 'NotebookEdit'):
@@ -19,7 +19,7 @@ def kind(name, i):
     if re.search(r'sed -i|<<|write_text|open\([^)]*[\'"]w', c) and not re.search(r'(l7r|karo)-reports|cat > /tmp', c):
         return 'section' if 'specs/' in c and 'rust/' not in c and 'docs/' not in c else 'edit'
     return 'read'
-seen, rows, fg = set(), [], []
+seen, rows, fg, sent = set(), [], [], []
 for f in glob.glob('/home/agent/.claude/projects/**/*.jsonl', recursive=True):
     if os.path.getmtime(f) < since: continue
     calls, res, role = [], {}, None
@@ -41,6 +41,7 @@ for f in glob.glob('/home/agent/.claude/projects/**/*.jsonl', recursive=True):
     ks = [kind(n, i) for _, _, n, i in calls]
     for n, k in enumerate(ks):
         if k != 'review' or calls[n][1][:10] not in days: continue
+        if 'review' not in ks[:n]: sent.append('check' in ks[:n])
         r = res.get(calls[n][0])
         if r and at(r[0]) - at(calls[n][1]) > 30: fg.append(at(r[0]) - at(calls[n][1]))
         j, before = n + 1, []
@@ -63,6 +64,7 @@ for f in glob.glob('/home/agent/.claude/projects/**/*.jsonl', recursive=True):
 W = [r for r in rows if r[0] == 'waited']
 work = lambda ks: any(k in ('edit', 'check') for k in ks)
 print('reviews dispatched', len(rows), '; waited on', len(W), '; minutes of wait', round(sum(r[2] for r in W) / 60))
+print('first reviews of a builder', len(sent), '; sent only after it had run a check', sum(sent))
 print('dispatches that held the call over 30 s:', len(fg), 'minutes', round(sum(fg) / 60))
 t = C.defaultdict(lambda: [0, 0.0])
 for _, v, w, b, a in W:

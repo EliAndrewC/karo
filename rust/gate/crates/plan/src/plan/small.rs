@@ -305,7 +305,8 @@ fn why_not(lines: Option<usize>, most: usize) -> String {
 }
 
 // What is said of the size of the work in the tree `root` before its section is written, "" where nothing outside `specs/` is changed; with
-// the form of a small change's section where the size allows one and `said`, that a section says so already, does not hold.
+// the form of a small change's section where the size allows one, or that its plan review is to be sent now where it does not; neither where
+// `said`, that a section says so already, holds.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
 #[must_use]
 pub fn size_note(root: &Path, said: bool) -> String {
@@ -313,8 +314,11 @@ pub fn size_note(root: &Path, said: bool) -> String {
         return String::new();
     };
     let (n, most) = (work.lines, reviewed_from(root).max(UNDER));
-    let form = if said || n >= most {
+    // PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work
+    let form = if said {
         String::new()
+    } else if n >= most {
+        "; this one owes its plan review: if it is not sent, write the section and send it now, and go on beside it".to_owned()
     } else {
         format!("; {}", form())
     };

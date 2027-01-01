@@ -202,6 +202,10 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/small.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
@@ -549,6 +553,8 @@
     "rust/gate/crates/plan/src/plan/second/tests.rs",
     "rust/gate/crates/plan/src/plan/sections.rs",
     "rust/gate/crates/plan/src/plan/sections/tests.rs",
+    "rust/gate/crates/plan/src/plan/small.rs",
+    "rust/gate/crates/plan/src/plan/small/tests.rs",
     "rust/gate/crates/plan/src/plan/status.rs",
     "rust/gate/crates/plan/src/plan/status/held.rs",
     "rust/gate/crates/plan/src/plan/status/kept.rs",
@@ -670,6 +676,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1972"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1978"
     },
     {
@@ -727,6 +737,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2513"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2572"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1438,7 +1452,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "S2278"
+      "name": "S2572"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -3139,6 +3153,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2278-review-waits/results.md",
       "name": "S2278"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2278-review-waits/results.md",
+      "name": "S2572"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2583-reviews-by-type/draw.py",
@@ -4905,6 +4923,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/sections/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
