@@ -400,10 +400,6 @@
       "name": "S2985"
     },
     {
-      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
-      "name": "S3623"
-    },
-    {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
       "name": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2027-01-01/s2985-refusals-a-builder/refusals.py"
     },
@@ -462,6 +458,10 @@
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
       "name": "S2985"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
+      "name": "S3623"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/why.md",
