@@ -280,21 +280,22 @@ tools_kept_any() {
 # `tools_unchanged_why`: develop's tip lacks the command too (a tree handed out at staging), so no kept build could have spared this one.
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
 tools_kept_later() {
-  local tree=$1 name=$2 clone=$3 word=$TOOLS_WORD d sha i
+  local tree=$1 name=$2 clone=$3 word=$TOOLS_WORD d sha i want
   shift 3
   TOOLS_BIN= TOOLS_BESIDE_WHY="the kept build has no $word"
   ! tools_code_edited "$tree" "$name" "${GATE_AREA:-}" "$@" || return 1
   # PROCESS: GUESS - two waits: a build cut for a newer tip is followed by one that is not cut (`tools_refresh`)
   for i in 1 2 3; do
-    tools_run
-    for d in "$TOOLS_RUN" "$TOOLS/good"; do
+    tools_develop "$clone"; want=$TOOLS_WANT; tools_run
+    # (the tip's by its own folder too: a wait ends as soon as that is kept, a moment before `good` is moved to it (r834))
+    for d in "$TOOLS_RUN" "$TOOLS/good" "$TOOLS/good.$want"; do
       tools_first "$d/commit"; sha=$TOOLS_LINE
       [ -n "$sha" ] && tools_kept "$sha" && [ -x "$TOOLS/good.$sha/$name" ] && ! tools_unknown "$tree" "$sha" "$name" "$@" || continue
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
     done
-    tools_develop "$clone"
-    [ -n "$TOOLS_WANT" ] || return 1
+    [ -n "$want" ] || return 1
     if tools_unknown "$tree" "$TOOLS_WANT" "$name" "$@"; then TOOLS_NOT_YET="develop has no $word yet"; return 1; fi
+    ! tools_kept "$want" || continue  # kept since the look above
     [ "$i" != 3 ] && [ -z "${HOOK:-}" ] && tools_develop_owed || return 1
     tools_develop_built "$clone" "$tree"
   done
