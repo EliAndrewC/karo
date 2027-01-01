@@ -1,0 +1,5 @@
+# S3508: the tests of whose page and whose ask the breakdown's are, kept at 10 ms or more. Milliseconds: make rust-test, 2027-01-01, load 5 to 8.
+test	crate	status	ms	why
+turns::asked::tests::another_reports_page_and_an_ask_for_it_are_not_the_breakdowns	rust/gate/crates/lane_watch	kept	32	nothing started and no sleep: the whole command over ten small transcripts and folders of pages, as the page's name in the folder is what is tested
+turns::asked::tests::a_list_is_held_to_no_other_reports_page	rust/gate/crates/lane_watch	kept	31	nothing started and no sleep: one transcript and one page on disk; the time is the patterns compiled once a run
+turns::asked::tests::since_the_gm_wants_the_page_its_link_meets_an_ask	rust/gate/crates/lane_watch	kept	34	not changed but for its page's name: the whole command over ten small transcripts and a page

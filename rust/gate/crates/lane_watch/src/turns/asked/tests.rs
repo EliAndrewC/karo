@@ -8,7 +8,7 @@ use crate::turns::screen::tests::{copied, from, sent, world, wrote};
 
 const ASK: &str = "Thanks. Can you give me a TTT report on the tasks worked after those performance changes went in?";
 const FOUR: &str = "can you show me TTT breakdowns for the 10th percentile, median, 90th percentile, and largest task in the after category?";
-const PAGE: &str = "file:///home/x/.git/karo-ttt-pages/p.html";
+const PAGE: &str = "file:///home/x/.git/karo-ttt-pages/ttt.p.html";
 
 // `r` at `time` of 2026-12-30, before the GM wanted the link where that is before 19:10.
 fn at(time: &str, mut r: Value) -> Value {
@@ -48,7 +48,7 @@ fn paged(d: &TempDir, heads: &[&str]) {
     };
     std::fs::create_dir_all(d.join("karo-ttt-pages")).unwrap();
     let html: String = heads.iter().map(one).collect();
-    std::fs::write(d.join("karo-ttt-pages/p.html"), html).unwrap();
+    std::fs::write(d.join("karo-ttt-pages/ttt.p.html"), html).unwrap();
 }
 
 fn told(d: &TempDir) -> (String, String) {
@@ -270,7 +270,8 @@ fn since_the_gm_wants_the_page_its_link_meets_an_ask() {
         &[at("20:00", gm(ASK)), at("20:01", wrote(&link))],
     );
     let (all, last) = told(&d);
-    let held = all.contains("NOT KNOWN, the page linked at 2026-12-30T20:01:00 is gone: p.html");
+    let held =
+        all.contains("NOT KNOWN, the page linked at 2026-12-30T20:01:00 is gone: ttt.p.html");
     assert!(held, "{all}");
     assert_eq!(last, "NUMBER 0 WORK 0");
     let d = world(
@@ -318,4 +319,68 @@ fn a_list_is_held_to_the_page_that_has_its_task() {
     let refused = cli(&d, ("x", ""), "2026-12-30T23:00:00Z");
     assert_eq!(refused.code, 2);
     assert!(refused.stderr.starts_with("ttt-shown: SINCE="));
+}
+
+// Would catch another report's page, which stands in the same folder, taken for the breakdown shown, and an ask for that report for an ask for it.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn another_reports_page_and_an_ask_for_it_are_not_the_breakdowns() {
+    let other = PAGE.replace("ttt.p", "promotion-report.p");
+    let old = PAGE.replace("ttt.p", "promotions-2026-12-30T210553Z");
+    let dated = PAGE.replace("ttt.p", "2026-12-30T180000Z");
+    let end = |tag: &str, time: &str, ask: &str, answer: &str| {
+        let later = format!("{}:01", &time[..2]);
+        let d = world(tag, &[at(time, gm(ask)), at(&later, wrote(answer))]);
+        paged(&d, &["S1", "S2"]);
+        let dir = d.join("karo-ttt-pages");
+        std::fs::copy(dir.join("ttt.p.html"), dir.join("2026-12-30T180000Z.html")).unwrap();
+        for page in ["promotion-report.p", "promotions-2026-12-30T210553Z"] {
+            std::fs::write(dir.join(page).with_extension("html"), "<h2>S1</h2>").unwrap();
+        }
+        told(&d)
+    };
+    for (n, link) in [&other, &old].into_iter().enumerate() {
+        for time in ["20:00", "04:00"] {
+            let (all, last) = end(&format!("other-{n}-{}", &time[..2]), time, ASK, link);
+            assert!(all.contains("NOT MET, no answer"), "{all}");
+            assert_eq!(last, "NUMBER 1 WORK 1");
+        }
+    }
+    let both = format!("{other} and {PAGE}");
+    for (n, link) in [&both, &dated].into_iter().enumerate() {
+        let (all, last) = end(&format!("own-{n}"), "20:00", ASK, link);
+        assert_eq!(last, "NUMBER 0 WORK 1", "{all}");
+    }
+    let asks = [
+        ("Can you show me the HTML report for the promotion report?", 0, false),
+        ("Now, as far as validation generally and promotion generally, then can you give me some breakdowns, like essentially TTT breakdowns?", 0, true),
+        ("Can you show me the promotion report and the TTT report?", 1, false),
+        ("Can you show me a TTT breakdown of the tasks since the last promotion?", 1, false),
+    ];
+    for (n, (ask, count, doubtful)) in asks.into_iter().enumerate() {
+        let records = [
+            at("20:00", wrote("The TTT is being mended.")),
+            at("20:10", gm(ask)),
+            at("20:11", wrote(PAGE)),
+        ];
+        let d = world(&format!("ask-other-{n}"), &records);
+        paged(&d, &["S1", "S2"]);
+        let (all, last) = told(&d);
+        assert_eq!(last, format!("NUMBER 0 WORK {count}"), "{all}");
+        assert_eq!(all.contains("DOUBTFUL"), doubtful, "{all}");
+    }
+}
+
+// Would catch a list on the screen held to another report's page that names its task.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_list_is_held_to_no_other_reports_page() {
+    let records = [at("04:15", gm(ASK)), at("04:16", wrote(&list("S1")))];
+    let d = world("other-record", &records);
+    paged(&d, &["S1"]);
+    let dir = d.join("karo-ttt-pages");
+    std::fs::rename(dir.join("ttt.p.html"), dir.join("usage-report.p.html")).unwrap();
+    let (all, last) = told(&d);
+    assert_eq!(last, "NUMBER 0 WORK 1", "{all}");
 }

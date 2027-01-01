@@ -158,6 +158,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/turns/asked.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved, TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/turns/asked/told.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -692,6 +696,7 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
+    "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s2527-ident-lists/idents.tsv",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
@@ -730,6 +735,7 @@
     "rust/gate/crates/lane_watch/src/passed_over/tests.rs",
     "rust/gate/crates/lane_watch/src/passed_over/worth.rs",
     "rust/gate/crates/lane_watch/src/passed_over/worth/tests.rs",
+    "rust/gate/crates/lane_watch/src/turns/asked.rs",
     "rust/gate/crates/lane_watch/src/turns/asked/tests.rs",
     "rust/gate/crates/lane_watch/src/turns/asked/told.rs",
     "rust/gate/crates/lane_watch/src/turns/asked/told/tests.rs",
@@ -2482,6 +2488,10 @@
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
+      "file": "docs/process/TASK_USAGE_LOGGED/refs.json",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
@@ -2623,6 +2633,10 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/passed_over/worth/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns/asked.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

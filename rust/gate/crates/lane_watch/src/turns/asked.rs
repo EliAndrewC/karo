@@ -31,8 +31,14 @@ use told::{built, found, message, names, page, Task, RANKS};
 // Since when the GM wants the page's link in place of lists: "I probably want to always look at the HTML version".
 const LINKED: &str = "2026-12-30T19:10:00";
 
-// Where `make ttt` writes its pages, under the repository's common directory (`measure_usage`'s `ttt/page.rs`).
+// Where every report's pages stand, under the repository's common directory (`measure_usage`'s `ttt/page.rs`).
 const PAGES: &str = "karo-ttt-pages";
+
+// Whether the page `name` is one of `make ttt`: it is named for its make up to the first dot, and before 2026-12-31 its name opened with the date.
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved, TASK_USAGE_LOGGED.ttt_told_one_way
+fn of_ttt(name: &str) -> bool {
+    name.starts_with("ttt.") || name.starts_with(|c: char| c.is_ascii_digit())
+}
 
 // How long after the breakdown was last spoken of `the report` still means it.
 // PROCESS: GUESS
@@ -98,8 +104,18 @@ fn classed(said: &str, talk: bool) -> Said {
         built(r"(?i)\b(?:on (?:the|my) screen|in (?:the|my|this) (?:terminal|session|window))\b")
     });
     static BARE: LazyLock<Regex> = LazyLock::new(|| built(r"(?<![\w-])\d{4}(?![\w-])"));
+    // the reports that have a page beside the breakdown's, which the GM asks for by these names
+    static ANOTHER: LazyLock<Regex> =
+        LazyLock::new(|| built(r"(?i)\b(?:promotion|validation|usage) reports?\b"));
+    static OF_ANOTHER: LazyLock<Regex> =
+        LazyLock::new(|| built(r"(?i)^(?!.*\btasks?\b).*\b(?:promotions?|validations?)\b"));
     let mut maybe = false;
     for s in sentences(said) {
+        let own = ANOTHER.replace_all(s, "other");
+        if own != s && found(&BY_NAME, &own).is_none() {
+            continue;
+        }
+        let s = own.as_ref();
         let asks = found(&ASK, s).or_else(|| found(&THAT, s)).is_some();
         if !asks || !(talk || found(&BY_NAME, s).is_some()) {
             maybe |= asks || found(&MAYBE, s).is_some();
@@ -109,6 +125,11 @@ fn classed(said: &str, talk: bool) -> Said {
         let mut names = names(s);
         let bare = BARE.find_iter(s).map_while(Result::ok);
         names.extend(bare.map(|m| format!("S{}", m.as_str())));
+        // a breakdown, but of a promotion's time and no task's
+        if names.is_empty() && found(&OF_ANOTHER, s).is_some() {
+            maybe = true;
+            continue;
+        }
         return Said::Ask(Ask {
             later: found(&LATER, s).is_some(),
             names,
@@ -157,6 +178,7 @@ impl Pages {
         let mut files: Vec<_> = files
             .map(|f| f.path())
             .filter(|p| p.extension().is_some_and(|e| e == "html"))
+            .filter(|p| p.file_name().is_some_and(|n| of_ttt(&n.to_string_lossy())))
             .collect();
         files.sort_by_key(|p| p.metadata().and_then(|m| m.modified()).ok());
         let read = |p: &PathBuf| std::fs::read_to_string(p).ok().map(|t| page(&t));
@@ -164,18 +186,19 @@ impl Pages {
         Self { dir, all }
     }
 
-    // The page that `said` links to: its name, and its tasks where it still stands.
+    // The page of `make ttt` that `said` links to: its name, and its tasks where it still stands.
     fn linked(&self, said: &str) -> Option<(String, Option<Vec<Task>>)> {
         static LINK: LazyLock<Regex> =
             LazyLock::new(|| built(&format!(r"(?<={PAGES}/)[\w.-]+\.html")));
-        let name = found(&LINK, said)?;
+        let mut names = LINK.find_iter(said).map_while(Result::ok);
+        let name = names.find(|m| of_ttt(m.as_str()))?.as_str();
         let text = std::fs::read_to_string(self.dir.join(name));
         Some((name.to_owned(), text.ok().map(|t| page(&t))))
     }
 
     // Whether `said` shows the report, on the screen or by its link.
     fn shown(&self, said: &str) -> bool {
-        said.contains(PAGES) && self.linked(said).is_some() || !message(said).is_empty()
+        self.linked(said).is_some() || !message(said).is_empty()
     }
 
     // The task of `told` as a page has it, a rank alone being another task on each: of several pages the one it leaves out least of. `make ttt` cuts
@@ -264,12 +287,12 @@ fn instead(said: &str, time: &Regex) -> Option<Answer> {
     if row.is_some() && !names(said).is_empty() {
         return Some(Answer::Instead("tables in its place"));
     }
-    let alone = if said.contains(PAGES) {
-        "a link alone"
-    } else {
-        "a path alone"
-    };
-    found(&FILE, said).map(|_| Answer::Instead(alone))
+    let paths = FILE.find_iter(said).map_while(Result::ok);
+    let mut alone = paths.filter_map(|m| match m.as_str().split_once(&format!("{PAGES}/")) {
+        Some((_, name)) => of_ttt(name).then_some("a link alone"),
+        None => Some("a path alone"),
+    });
+    alone.next().map(Answer::Instead)
 }
 
 // One message, by whom and when.
