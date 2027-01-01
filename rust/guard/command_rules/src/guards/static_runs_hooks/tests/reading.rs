@@ -1,6 +1,5 @@
 // How little of the logs a count reads and holds.
 
-use super::closing::reached;
 use super::*;
 
 // The places in `lines` of the rows the reader `rows` holds of a log of them.
@@ -21,14 +20,13 @@ fn a_run_count_holds_only_the_tasks_runs_and_landings() {
     lines[1]["task"] = json!("T09");
     lines.extend(ran("b", t, "T07"));
     lines.push(end(t, &["T06"], true, 0));
-    lines.push(reached(t, "T06"));
     lines.push(json!({"ev": "Phase", "step": "build", "task": "T06"}));
     lines.push(json!({"ev": "PreToolUse", "id": "c", "makes": ["fmt", "static"], "task": "T06"}));
     lines.push(json!({"ev": "PostToolUseFailure", "id": "c"}));
     lines.push(json!({"ev": "PreToolUse", "id": "d", "make": "fmt", "task": "T06"}));
     lines.push(json!({"ev": "Stop", "task": "T06"}));
     let kept = held("held-runs", &lines, &|log| rows(log, "T06"));
-    assert_eq!(kept, [0, 1, 4, 5, 7, 8]);
+    assert_eq!(kept, [0, 1, 4, 6, 7]);
     assert!(rows(Path::new("/nowhere/x.jsonl"), "T06").is_empty());
 }
 

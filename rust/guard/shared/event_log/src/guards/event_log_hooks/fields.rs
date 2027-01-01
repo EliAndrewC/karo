@@ -28,10 +28,8 @@ gated!(
     r#"\bKARO_BLOCKS=(?:"([^"]*)"|'([^']*)'|(\S+))"#
 );
 
-// The task that a command's own `T=` names. A heredoc's body is left out, since it is text written to a file. The line's `own_t`
-// and the static-runs guard's refusal of a bare `make closing-checks` share this one reading.
-#[must_use]
-pub fn own_task(command: &str) -> Option<String> {
+// The task that a command's own `T=` names. A heredoc's body is left out, since it is text written to a file.
+fn own_task(command: &str) -> Option<String> {
     first_of(&TASK, &karo_text::shape::strip_heredocs(command))
 }
 
@@ -192,12 +190,6 @@ pub(super) fn tool_fields(
         }
         let target = all.first().cloned().unwrap_or_default();
         out.extend(blocks_env(&command).map(|b| ("blocks".to_owned(), Value::from(b))));
-        // PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted
-        // whether a closing run names its own task. The static-runs guard counts such a run by the line that the run's script
-        // writes under that task, and one that names none by this call's own line
-        if all.iter().any(|t| t == "closing-checks") && own_task(&command).is_some() {
-            out.insert("own_t".into(), Value::Bool(true));
-        }
         if all.len() > 1 {
             out.insert("makes".into(), Value::from(all));
         }

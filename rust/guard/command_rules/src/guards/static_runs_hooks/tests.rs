@@ -512,7 +512,7 @@ fn the_crates_are_those_of_the_tree_the_make_runs_in() {
         format!("make -C {} static", w.display()),
         format!("cd {} && make -C rust/a static", w.display()),
         format!(
-            "cd {}/rust/a && A=1 timeout 900 /usr/bin/make closing-checks T=T06",
+            "cd {}/rust/a && A=1 timeout 900 /usr/bin/make static T=T06",
             w.display()
         ),
     ] {
@@ -560,7 +560,7 @@ fn an_unstart_and_a_new_start_restart_no_count() {
 
 // The lane runner's headless builder - no `agent_id`, the lane's marker on its process, the `BUILDER-BRIEF` marker in its session
 // transcript's first prompt - is a builder here as a dispatched one is: its foreground check is
-// refused, and its `make decide` is told the first tier's run, not the main session's closing run. Without the lane's marker the same
+// refused, and its `make decide` is told the first tier's run, not the main session's `make static`. Without the lane's marker the same
 // session is the main session's.
 // Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
 // Asserts STATIC_RUNS_PER_TASK.closing_order_told.
@@ -600,7 +600,7 @@ fn through_the_guard_the_lane_runners_headless_builder_is_a_builder() {
         let held = got.iter().any(|a| matches!(a, Answer::Refuse(_)));
         assert!(held, "{got:?}");
     }
-    // its decide is told the first tier's run in the foreground, the main session the closing run
+    // its decide is told the first tier's run in the foreground, the main session `make static`
     let got = at(input(&d, "make decide F=451 T=T06"), &lane);
     let first =
         matches!(got.as_slice(), [Answer::Notice(n)] if n.contains("make builder-checks CRATE="));

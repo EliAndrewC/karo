@@ -36,5 +36,5 @@
 - **Taken**: each text brought to what the code does, read first, since the code is what a reader meets. The list is kept at
   `specs/open/standalone-tasks/measurements/S3374-rules-read-together.md`. No rule asks anything new.
 - **Rejected**: a tool that compares two cards: whether two sentences contradict each other is a reading, and this one took one reader once.
-- **Rejected**: striking `STATIC_RUNS_PER_TASK.bare_closing_refused` with its target: its guard still enforces it, until S3375.
+- **Rejected**: striking `bare_closing_refused` of STATIC_RUNS_PER_TASK with its target: its guard still enforces it, until S3375.
 - **Reopens**: another read of all the rules finding as many again.

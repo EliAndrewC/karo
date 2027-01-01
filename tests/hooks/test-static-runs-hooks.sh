@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Tests for static-runs-hooks (feature 451 T14, FR-007, plan D11): a task's third `make static` since its last landing that went out,
-# or since its first start, is refused naming the crate-scoped checks; STATIC_OK="<reason>" escapes, recorded. `make closing-checks`
-# is one run of it; a decide before the closing checks is told the closing step's order, and a foreground closing check is refused,
-# FOREGROUND_OK="<reason>" escaping it, recorded (feature 451 T55); a closing run with no `T=` of its own is refused (451 T451).
+# or since its first start, is refused naming the crate-scoped checks; STATIC_OK="<reason>" escapes, recorded. A
+# decide before the closing checks is told the closing step's order, and a foreground closing check is refused,
+# FOREGROUND_OK="<reason>" escaping it, recorded (feature 451 T55).
 # Run: tests/hooks/test-static-runs-hooks.sh   (exit 0 = all green)
 #
 # Every case drives the REAL guard (through the shim, `karo-guard --only static-runs-hooks PreToolUse`) with a REAL payload against a
@@ -112,30 +112,22 @@ rm -f "$C/.git/task-starts.jsonl"
 run "make static"
 [ "$RC" -eq 0 ] && ok "a call whose line carries no task passes" || no "a call with no task refused" "(rc=$RC)"
 
-echo "7. make closing-checks is one run of make static (feature 451 T55)"
+echo "7. a command that is gone is no run (S3375)"
 # Asserts STATIC_RUNS_PER_TASK.reached_runs_counted.
 starts T06@2026-11-20T10:00:00Z; fresh
-ran a 2026-11-20T10:01:00.000Z
-printf '{"t":"2026-11-20T10:02:00.000Z","ev":"PreToolUse","tool":"Bash","id":"c","make":"closing-checks","task":"T06","own_t":true}\n{"t":"2026-11-20T10:02:00.000Z","ev":"PostToolUse","tool":"Bash","id":"c","make":"closing-checks","task":"T06","bg":"b1"}\n' >> "$LOG"
-# a start with its own T= (`own_t`) that died before make static (451 T286: at the disk floor) wrote no launch line: no run
-run "make static"
-[ "$RC" -eq 0 ] && ok "a closing-checks start that never reached make static: no run" || no "a dead closing-checks start was counted" "(rc=$RC)"
-# the line closing-checks.sh writes as it launches make static, as `karo-gate measure event-log phase` writes it
-printf '{"ev":"Phase","src":"closing-checks","step":"static-started","t0":"2026-11-20T10:02:01.000Z","t1":"2026-11-20T10:02:01.000Z","t":"2026-11-20T10:02:01.000Z","code":0,"make":"closing-checks","clone":"/c","task":"T06"}\n' >> "$LOG"
-run "make static"
-[ "$RC" -eq 2 ] && ok "a static run and a closing-checks run, then a third: refused" || no "a closing-checks run was not counted" "(rc=$RC)"
-run "make closing-checks T=T06"
-[ "$RC" -eq 2 ] && seen OUT -q 'make closing-checks' && ok "a third run as closing-checks: refused, naming it" || no "a closing-checks call past the knob passed" "(rc=$RC)"
+ran a 2026-11-20T10:01:00.000Z; ran b 2026-11-20T10:02:00.000Z
+run "make closing-checks"
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && ok "make closing-checks past the knob: nothing said" || no "a command that is gone was judged" "(rc=$RC: $OUT)"
 
 echo "8. the closing step's order at make decide: a notice, never a refusal"
 # Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 fresh
 printf '{"t":"2026-11-20T10:01:00.000Z","ev":"PostToolUse","tool":"Edit","id":"e","sid":"t","path":"%s/rust/guard/src/x.rs"}\n' "$C" >> "$LOG"
 run "make decide F=451 T=T06"
-[ "$RC" -eq 0 ] && seen OUT -q 'additionalContext' && seen OUT -q 'make closing-checks' && ok "a decide after a code edit, no closing-checks since: told the order" || no "no order notice" "(rc=$RC: $OUT)"
-printf '{"t":"2026-11-20T10:02:00.000Z","ev":"PreToolUse","tool":"Bash","id":"c2","sid":"t","make":"closing-checks"}\n{"t":"2026-11-20T10:02:00.000Z","ev":"PostToolUse","tool":"Bash","id":"c2","sid":"t","make":"closing-checks","bg":"b2"}\n' >> "$LOG"
+[ "$RC" -eq 0 ] && seen OUT -q 'additionalContext' && seen OUT -q 'start `make static` now' && ok "a decide after a code edit, no make static since: told the order" || no "no order notice" "(rc=$RC: $OUT)"
+printf '{"t":"2026-11-20T10:02:00.000Z","ev":"PreToolUse","tool":"Bash","id":"c2","sid":"t","make":"static"}\n{"t":"2026-11-20T10:02:00.000Z","ev":"PostToolUse","tool":"Bash","id":"c2","sid":"t","make":"static","bg":"b2"}\n' >> "$LOG"
 run "make decide F=451 T=T06"
-[ "$RC" -eq 0 ] && [ -z "$OUT" ] && ok "...silent once closing-checks has started since" || no "a notice after closing-checks started" "(rc=$RC: $OUT)"
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && ok "...silent once make static has started since" || no "a notice after make static started" "(rc=$RC: $OUT)"
 fresh  # feature 451 T308: a builder (a caller with an agent_id) is told the first tier's run, and its start silences the notice
 runby() {  # runby <command>: the same backgrounded call made by the builder a1
   OUT=$(jq -nc '{"hook_event_name":"PreToolUse","session_id":"t","agent_id":"a1","transcript_path":($ARGS.positional[1] + "/s.jsonl"),"tool_name":"Bash","tool_use_id":"toolu_now","cwd":$ARGS.positional[1],"tool_input":{"command":$ARGS.positional[0],"run_in_background":true}}' --args -- "$1" "$C" \
@@ -151,7 +143,7 @@ fresh  # feature 451 T308: the main session with work carried for a batch landin
 printf '{"t":"2026-11-27T01:00:00.000Z","ev":"PreToolUse","tool":"Bash","id":"k1","sid":"t","make":"carry"}\n{"t":"2026-11-27T01:00:05.000Z","ev":"PostToolUse","tool":"Bash","id":"k1","sid":"t","make":"carry"}\n' >> "$LOG"
 printf '{"t":"2026-11-27T01:10:00.000Z","ev":"PostToolUse","tool":"Edit","id":"e","sid":"t","path":"%s/rust/guard/src/x.rs"}\n' "$C" >> "$LOG"
 run "make decide F=451 T=T06"
-[ "$RC" -eq 0 ] && seen OUT -q 'additionalContext' && seen OUT -q 'the batch gate is its check' && seen OUT -q 'make lane-start' && ! seen OUT -q 'make land F=' && ! seen OUT -q 'closing-checks' && ok "the main session's decide with a batch staged: told the landing, not the closing checks" || no "no batch-landing order notice" "(rc=$RC: $OUT)"
+[ "$RC" -eq 0 ] && seen OUT -q 'additionalContext' && seen OUT -q 'the batch gate is its check' && seen OUT -q 'make lane-start' && ! seen OUT -q 'make land F=' && ! seen OUT -q 'make static' && ok "the main session's decide with a batch staged: told the landing, not the closing checks" || no "no batch-landing order notice" "(rc=$RC: $OUT)"
 printf '{"t":"2026-11-27T01:11:00.000Z","ev":"PreToolUse","tool":"Bash","id":"k2","sid":"t","make":"land"}\n{"t":"2026-11-27T01:11:01.000Z","ev":"PostToolUse","tool":"Bash","id":"k2","sid":"t","make":"land","bg":"b4"}\n' >> "$LOG"
 run "make decide F=451 T=T06"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && ok "...silent while a landing started since runs" || no "a notice while the landing runs" "(rc=$RC: $OUT)"
@@ -167,7 +159,7 @@ run "make decide F=451 T=T06"
 echo "9. a foreground closing check is refused, naming the background; FOREGROUND_OK escapes it (feature 451 T55)"
 # Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
 starts T06@2026-11-20T10:00:00Z; fresh
-for cmd in "make static" "make hooks-test" "make closing-checks T=T06"; do
+for cmd in "make static" "make hooks-test"; do
   before=$(grep -l 'closing-check-foreground' "$GUARD_LOG_DIR"/* 2>/dev/null | wc -l)
   runfg "$cmd"
   [ "$RC" -eq 2 ] && seen OUT -q 'run_in_background: true' && seen OUT -q 'FOREGROUND_OK="<reason: 2+ words, 8+ characters>"' \
@@ -181,31 +173,17 @@ runfg 'FOREGROUND_OK="the next edit needs it" make static'
 [ "$RC" -eq 0 ] && grep -lq 'the next edit needs it' "$GUARD_LOG_DIR"/* && ok "FOREGROUND_OK with a reason passes, recorded" || no "the escape was refused or unrecorded" "(rc=$RC: $OUT)"
 runfg "make hooks-test FOREGROUND_OK"
 [ "$RC" -eq 2 ] && seen OUT -q 'FOREGROUND_OK with no reason' && ok "a bare FOREGROUND_OK is refused" || no "a bare escape passed" "(rc=$RC)"
-for cmd in "make closing-checks && make decide F=451 T=T06" "make decide F=451 T=T06 && make static"; do
+for cmd in "make hooks-test && make decide F=451 T=T06" "make decide F=451 T=T06 && make static"; do
   runfg "$cmd"
   [ "$RC" -eq 2 ] && seen OUT -q 'run_in_background: true' && ok "a foreground '$cmd': refused, the decide in the chain no cover" \
     || no "a foreground closing check chained with a decide passed" "(rc=$RC: $OUT)"
 done
-runfg 'STATIC_OK="the closing run of the task" make closing-checks'
+runfg 'STATIC_OK="the closing run of the task" make static'
 [ "$RC" -eq 2 ] && seen OUT -q 'run_in_background: true' && ok "STATIC_OK does not stand the foreground rule aside" || no "STATIC_OK escaped the foreground rule" "(rc=$RC)"
 for cmd in "echo 'make static'" "make quick"; do
   runfg "$cmd"; [ "$RC" -eq 0 ] || no "a foreground '$cmd' refused" "(rc=$RC)"
 done
 ok "a mention or another target passes in the foreground"
-
-echo "10. a bare make closing-checks is refused, naming the caller's own closing run (feature 451 T451)"
-# Asserts STATIC_RUNS_PER_TASK.bare_closing_refused.
-starts T06@2026-11-20T10:00:00Z; fresh
-run "make closing-checks"
-[ "$RC" -eq 2 ] && seen OUT -q 'no `T=` of its own' && seen OUT -q 'make closing-checks T=T06 F=451' && ok "a bare closing run: refused, naming its T= form" || no "a bare closing run passed" "(rc=$RC: $OUT)"
-grep -l 'closing-checks-bare' "$GUARD_LOG_DIR"/* 2>/dev/null | xargs -r grep -lq '"blocked"' && ok "...and recorded blocked" || no "the bare refusal left no blocked record"
-run 'CLOSING_BARE_OK="its task is misread here" make closing-checks'
-[ "$RC" -eq 0 ] && grep -lq 'its task is misread here' "$GUARD_LOG_DIR"/* && ok "CLOSING_BARE_OK with a reason passes, recorded" || no "the bare escape was refused or unrecorded" "(rc=$RC: $OUT)"
-run "make closing-checks CLOSING_BARE_OK"
-[ "$RC" -eq 2 ] && seen OUT -q 'CLOSING_BARE_OK' && ok "a bare CLOSING_BARE_OK is refused" || no "an escape with no reason passed" "(rc=$RC)"
-for cmd in "make closing-checks T=T06" 'make closing-checks T="T06,T07" F=451'; do
-  run "$cmd"; [ "$RC" -eq 0 ] && [ -z "$OUT" ] && ok "'$cmd' passes" || no "'$cmd' was stopped" "(rc=$RC: $OUT)"
-done
 
 echo
 echo "static-runs-hooks: $PASS passed, $FAIL failed"

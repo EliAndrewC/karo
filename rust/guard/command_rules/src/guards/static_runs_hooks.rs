@@ -8,10 +8,6 @@
 //   whose call ran: a `PostToolUse` or `PostToolUseFailure` line carries its `id`. A call that another guard refused leaves a
 //   `PreToolUse` line and no other, and ran nothing. The call being judged is never counted: `event_log_hooks` has written its
 //   `PreToolUse` line before this guard reads the log, so its `id` is set aside.
-// - A `make closing-checks` whose call names its own `T=` (its line's `own_t`) is a run only where its script reached `make static`,
-//   which the script says with a [`REACHED`] `Phase` line filed under that task. Its call cannot say so: it is backgrounded, so its
-//   end line comes back at the launch, whether or not the run then dies at the disk floor. A call with no `T=` writes no such line and
-//   is counted by its call; it is refused before it runs unless its escape is given ([`bare_answer`]).
 // - The count starts at the task's last landing that succeeded: a landing's `end` line whose `landed` is true and whose `tasks` names
 //   the task, whatever its exit code. With no landing it starts at the task's first `task-starts.jsonl` entry for the feature, and
 //   with no entry it takes the whole log. Neither a later `make task-start` nor a `make task-unstart` resets it.
@@ -28,8 +24,8 @@ use karo_base::escape::{escape_or_refuse, Escape};
 use karo_base::make::invoked_for_real;
 use karo_base::state::field;
 use karo_check_rounds::checks::git_stdout;
+use karo_event_log::guards::event_log_hooks::filed_at;
 use karo_event_log::guards::event_log_hooks::read::pick_jsonl;
-use karo_event_log::guards::event_log_hooks::{filed_at, own_task};
 use karo_hooks::protocol::{Answer, Event, Guard};
 use karo_os::log::fire;
 use karo_os::session::Session;
@@ -53,13 +49,6 @@ pub const GUARD: Guard = Guard {
 pub const STATIC_RUNS_A_TASK: usize = 2;
 
 const TOKEN: &str = "STATIC_OK";
-
-// The escape of [`bare_answer`]'s refusal: a token of its own, so that escaping the run count does not escape this too.
-const BARE_TOKEN: &str = "CLOSING_BARE_OK";
-
-// The `src` and `step` of the `Phase` line `scripts/gates/closing-checks.sh` writes as it launches `make static`: a `make
-// closing-checks T=` is counted by this line, never by its call.
-pub(crate) const REACHED: (&str, &str) = ("closing-checks", "static-started");
 
 // What the guard says of a `make static` call it does not simply pass.
 #[derive(Debug, PartialEq, Eq)]
@@ -98,63 +87,8 @@ fn answer(
     };
     // every rule's answers together: a call that breaks several hears them all at once
     let mut out = refusals(said, &log);
-    out.extend(bare_answer(&event.input, here, env, &log));
     out.extend(order_answer(&event.input, here, env, &log));
     out
-}
-
-// A `make closing-checks` with no `T=` of its own ([`own_task`], the reading that marks a line's `own_t`) is refused. It writes no
-// launch line, so the count has to read its call, and a start that died at the disk floor, before `make static`, would cost the task a
-// run. Refused before it runs, it leaves no end line and is no run; the refusal names the caller's own closing run. It is refused, not
-// tied to a launch line of its own, because callers give `T=`, so the refusal costs next to nothing. [`BARE_TOKEN`] with a reason
-// escapes, recorded, for a call whose task the pattern misreads or a caller filed under no task; such a call is counted by its call.
-// PROCESS: STATIC_RUNS_PER_TASK.bare_closing_refused
-fn bare_answer(
-    input: &Value,
-    here: &Path,
-    env: &dyn Fn(&str) -> Option<String>,
-    log: &dyn Fn(&str, &str, &str),
-) -> Option<Answer> {
-    let cmd = input.get("tool_input").map_or("", |t| field(t, "command"));
-    if !cmd.contains("closing-checks")
-        || !invoked_for_real(cmd).iter().any(|t| t == "closing-checks")
-        || own_task(cmd).is_some()
-    {
-        return None;
-    }
-    match escape_or_refuse(cmd, BARE_TOKEN) {
-        Escape::Escaped(why) => {
-            log("escaped", &why, "closing-bare-ok");
-            return None;
-        }
-        Escape::Refused(text) => {
-            let rule = format!("{BARE_TOKEN}-no-reason");
-            log("blocked", &format!("{BARE_TOKEN} with no reason"), &rule);
-            return Some(Answer::Refuse(text));
-        }
-        Escape::None => {}
-    }
-    let (feature, task) = filed_at(input, here, env)
-        .map(|(_, feature, _, task)| (feature, task))
-        .unwrap_or_default();
-    log(
-        "blocked",
-        "make closing-checks with no T=",
-        "closing-checks-bare",
-    );
-    Some(Answer::Refuse(bare(&order::closing_run(
-        &feature,
-        task.as_deref(),
-    ))))
-}
-
-fn bare(run: &str) -> String {
-    format!(
-        "\nBLOCKED (static-runs): `make closing-checks` with no `T=` of its own.\n\n\
-Without `T=` its start counts as a `make static` run even if it dies before static (disk floor).\n\
-Start `{run}` with run_in_background: true (`T=a,b` for a bundle).\n\n\
-Escape: {BARE_TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
-    )
 }
 
 // The closing step's order (`order.rs`): a `make decide` told it, a foreground closing check refused, each firing recorded.
@@ -174,23 +108,14 @@ fn order_answer(
         at().map(|(root, ..)| root.to_string_lossy().into_owned())
             .unwrap_or_default()
     };
-    // the feature and task the call's own line is filed under: the notice and the refusal name the closing run for them
-    let caller = || {
-        at().map(|(_, feature, _, task)| (feature, task))
-            .unwrap_or_default()
-    };
     // a builder, dispatched or the lane runner's headless one; a headless session's transcript is read only when this is asked
     let builder = || {
         let lane = karo_lane_facts::agent::headless_by(env);
         karo_lane_facts::context::builder_transcript(input, lane).is_some()
     };
-    match order::told(input, &root, &read, &caller, &builder)? {
+    match order::told(input, &root, &read, &builder)? {
         order::Told::Decide(text) => {
-            log(
-                "noticed",
-                "decide-before-closing-checks",
-                "decide-before-closing-checks",
-            );
+            log("noticed", "decide-before-check", "decide-before-check");
             Some(Answer::Notice(text))
         }
         order::Told::Foreground(text) => {
@@ -252,7 +177,7 @@ fn refusals(said: Option<Said>, log: &dyn Fn(&str, &str, &str)) -> Vec<Answer> {
 
 // The tree a call's `make static` runs in: the work tree of the directory its first such `make` stands in, as the walk reads the
 // command's `cd`s; None where it stands in no work tree, or the walk finds no such `make`. It is asked because a call is filed, and
-// its runs counted, in the session's clone, while a builder's `cd <worktree> && make closing-checks` runs in its worktree: the clone's
+// its runs counted, in the session's clone, while a builder's `cd <worktree> && make static` runs in its worktree: the clone's
 // delta would show none of the crates the builder edited. The walk also places a `make -C <dir>` in its directory, so the `-C` is not
 // read here as well: it would be joined twice.
 // PROCESS: STATIC_RUNS_PER_TASK.third_run_refused
@@ -275,10 +200,8 @@ fn judge(
     crates: &dyn Fn(&Path) -> Vec<String>,
 ) -> Option<Said> {
     let cmd = input.get("tool_input").map_or("", |t| field(t, "command"));
-    // most Bash calls end here, before any log is read: neither `static` nor `closing-checks`, which runs it, is named
-    if !(cmd.contains("static") || cmd.contains("closing-checks"))
-        || !invoked_for_real(cmd).iter().any(|t| is_run(t))
-    {
+    // most Bash calls end here, before any log is read: `static` is not named
+    if !cmd.contains("static") || !invoked_for_real(cmd).iter().any(|t| is_run(t)) {
         return None;
     }
     let (root, feature, log, task) = filed_at(input, here, env)?;
@@ -324,11 +247,9 @@ fn judge(
     })
 }
 
-// A target that is a run of `make static`: itself, or `make closing-checks`, which runs it beside `make hooks-test` and `make quick`.
-// That is one run, counted once: by its launch line where it names its own `T=`, else by its call.
-// PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted
+// A target that is a run of `make static`.
 fn is_run(target: &str) -> bool {
-    target == "static" || target == "closing-checks"
+    target == "static"
 }
 
 fn text<'a>(line: &'a Value, k: &str) -> &'a str {
@@ -344,7 +265,7 @@ fn stamp(t: &str) -> String {
     }
 }
 
-// The rows of the event log `log` that [`runs`] asks of `task`, the others never held (S1870): its landings, its launch lines, and its
+// The rows of the event log `log` that [`runs`] asks of `task`, the others never held (S1870): its landings, and its
 // runs with the lines that say they ran.
 fn rows(log: &Path, task: &str) -> Vec<Value> {
     let mut ran: HashSet<String> = HashSet::new();
@@ -355,7 +276,7 @@ fn rows(log: &Path, task: &str) -> Vec<Value> {
         let row: Value = serde_json::from_str(line).ok()?;
         let id = text(&row, "id");
         let asked = match text(&row, "ev") {
-            "Phase" => ["end", REACHED.1].contains(&text(&row, "step")),
+            "Phase" => text(&row, "step") == "end",
             "PreToolUse" if text(&row, "task") == task => {
                 let makes = row.get("makes").and_then(Value::as_array);
                 let mut makes = makes.into_iter().flatten().filter_map(Value::as_str);
@@ -406,32 +327,22 @@ fn runs(lines: &[Value], starts: &str, feature: &str, task: &str, own: &str) -> 
             .as_ref()
             .is_none_or(|(s, from)| t > *s || (*from && t == *s))
     };
-    // a `make closing-checks` naming its own `T=` (`own_t`) is counted by the line its script writes as it launches `make static`,
-    // never by its call, whose end line comes back at once even where the run dies before static
-    let reached = |l: &Value| {
-        text(l, "ev") == "Phase"
-            && (text(l, "src"), text(l, "step")) == REACHED
-            && text(l, "task") == task
-    };
-    let own_t = |l: &Value| l.get("own_t") == Some(&Value::Bool(true));
-    let counts = |m: &str| m == "static" || m == "closing-checks";
     let names_run = |l: &Value| {
-        let named = |m: &str| counts(m) && !(m == "closing-checks" && own_t(l));
-        named(text(l, "make"))
+        is_run(text(l, "make"))
             || l.get("makes")
                 .and_then(Value::as_array)
-                .is_some_and(|ms| ms.iter().any(|m| m.as_str().is_some_and(named)))
+                .is_some_and(|ms| ms.iter().any(|m| m.as_str().is_some_and(is_run)))
     };
     lines
         .iter()
         .filter(|l| {
             let id = text(l, "id");
-            let call = text(l, "ev") == "PreToolUse"
+            text(l, "ev") == "PreToolUse"
                 && text(l, "task") == task
                 && names_run(l)
                 && id != own
-                && ran.contains(id);
-            (call || reached(l)) && after(l)
+                && ran.contains(id)
+                && after(l)
         })
         .count()
 }
@@ -479,11 +390,10 @@ pub fn refusal(feature: &str, task: &str, runs: usize, crates: &[String]) -> Str
     } else {
         format!("  make crate-checks CRATE=\"{}\"\n", crates.join(" "))
     };
-    let run = order::closing_run(feature, Some(task));
     format!(
         "\nBLOCKED: {task} of {feature} has run `make static` {runs} times since its last landing.\n\n\
 While iterating, run:\n\n{checks}\n\
-then `make static` once before your hand-in, or `{run}` in the background.\n\n\
+then `make static` once, in the background, before your hand-in.\n\n\
 Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
     )
 }

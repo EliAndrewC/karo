@@ -140,3 +140,16 @@
 - **Measurements**:
   - 2026-12-26T04:13:02Z: the guard log from 2026-12-25T03:48Z. Of 10 foreground refusals 7 were of one suite, 2 of a dry
     run and 1 of the whole `make closing-checks`; all 5 `FOREGROUND_OK` escapes ran one suite.
+
+## `bare_closing_refused` is struck, and the guard no longer knows the command that is gone (2027-01-01, S3375, `closing_order_told`)
+
+- **Weighed**: a further attempt after S3374, not enough because left by plan (a step of a job cut into steps): it brought the card to the
+  code and left the guard to this task, so `static_runs_hooks.rs` still counted `make closing-checks` and three messages told their reader
+  to run it. **The cause**: the command was removed without the guard that named it.
+- **Taken**: the count, the refusal, `CLOSING_BARE_OK`, the launch line and the event log's `own_t` mark go. The refusals and the notice
+  of `closing_order_told` name `make static`, whose start now silences the notice as the closing run's did; a builder is told `make
+  builder-checks` alone, since its brief leaves `make static` to the landing tier.
+- **Taken**: this overturns what the close-out kept for 527 T40 and 527 T41, whose bare and chained closing runs can no longer happen.
+- **Rejected**: a refusal that says the command is gone: make says so itself, at once.
+- **Rejected**: telling the main session of `make hooks-test` too: the landing's gate runs it, and the notice asks for one check.
+- **Reopens**: one command that runs the closing step's checks together is made again.

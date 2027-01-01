@@ -2,12 +2,10 @@
 // decide` are written while they run. None of that writing needs a check's result, so a builder that waits for its checks in the
 // foreground first loses time in which it could have been done.
 //
-// Two rules. Both name the closing run as the caller starts it ([`closing_run`]), except where the lane runs the check: for the task
-// and feature the call's own event-log line is filed under (`event_log_hooks::filed_at`), which are asked for only when something is
-// said.
+// Two rules.
 //
-// First, a foreground `make static`, `make hooks-test` or `make closing-checks` (no `run_in_background`) is refused, naming
-// `run_in_background` and `make closing-checks`; [`TOKEN`] with a reason escapes. It reads no log.
+// First, a foreground `make static` or `make hooks-test` (no `run_in_background`) is refused, naming `run_in_background`; [`TOKEN`]
+// with a reason escapes. It reads no log.
 // - One suite (`make hooks-test SUITE=<guard>`) is no closing check: it is the edit loop of the hook or script being changed, and its
 //   result decides the next edit. A dry run (`make -n static`) checks nothing. Both pass ([`closing`]).
 // - It is a refusal, not a notice, because the caller has already chosen to run the check, so refusing changes only how it is
@@ -18,23 +16,23 @@
 // - `STATIC_OK` does not stand it aside: that escape is the run count's, and a builder past its count would get a foreground run with
 //   it.
 //
-// Second, a `make decide` whose caller's last code edit has no `make closing-checks` started after it is told the order, in a notice.
+// Second, a `make decide` whose caller's last code edit has no `make static` started after it is told the order, in a notice.
 // - It is a notice, not a refusal, because in about two firings of five the caller edits code again afterward: a decide in mid-build,
 //   where a refusal would force a check run on unfinished code, or an escape. A Bash write (`sed -i`, a heredoc) leaves no Edit line
 //   and so is no code edit here: the notice can miss one.
 // - The caller is the builder by its `agent_id` (the log's `by`), else the main session by its `session_id` with no `by`. A builder
 //   sharing the clone is another caller, so a neighbor's edits never fire it.
-// - A start is a `PreToolUse` line naming `closing-checks` that ran: a `PostToolUse` carries its `id`, which for a backgrounded call
+// - A start is a `PreToolUse` line naming `static` that ran: a `PostToolUse` carries its `id`, which for a backgrounded call
 //   comes at once.
 // - A landed edit is no code edit here: one after which a landing of its own task went out ([`landings`]), so the notice reads back
 //   past it to the caller's last edit not landed. The landing is matched on the edit's task, not the decide's: the main session's
 //   decides are filed under the task it is deciding, not yet landed, so keyed on that it would be told of an edit landed long before.
 //   A landing line is the main session's, so it lands a builder's edits of its tasks too; an edit with no `task` is landed by none.
 // - A builder (`karo_lane_facts::context::builder_transcript`: a subagent's `agent_id`, or the lane runner's headless `--agent builder`, its
-//   log lines its session's with no `by`) is told both tiers' runs, the first tier's `make builder-checks` first and in the
+//   log lines its session's with no `by`) is told the first tier's `make builder-checks`, the one check its brief names, in the
 //   foreground, since `builder_confine_hooks/background.rs` makes a backgrounded one so. A `builder-checks` it started since its last
-//   code edit is a start as `closing-checks` is.
-// - The main session is told the closing run, unless work is carried in its clone for a batch landing ([`staged`]): the batch gate is
+//   code edit is a start as `static` is.
+// - The main session is told `make static`, unless work is carried in its clone for a batch landing ([`staged`]): the batch gate is
 //   that work's check, and `make land` is refused outside the lane, so it is told that the lane runs it (`make lane-start`). It is
 //   told nothing while a landing it started since the edit runs ([`landing_runs`]). Otherwise, after each small repair of a red batch
 //   gate, it would be sent to run the full checks a second time on a tree whose gate is about to run or is running.
@@ -70,10 +68,10 @@ pub(super) enum Told {
     NoReason(String),
 }
 
-// The checks a closing run runs together, and the target that runs them.
-const CLOSING: [&str; 3] = ["static", "hooks-test", "closing-checks"];
+// The checks of the closing step.
+const CLOSING: [&str; 2] = ["static", "hooks-test"];
 // The first tier's check run, a builder's in its own tree: the checks of the crates it changed, the full gate being run once at the
-// landing. It counts as the start because a first-tier builder's brief forbids `make closing-checks`: otherwise the notice would tell
+// landing. It counts as the start because a builder's brief leaves `make static` to the landing tier: otherwise the notice would tell
 // it at every `make decide` to start a run it may not start.
 const FIRST_TIER: &str = "builder-checks";
 
@@ -142,7 +140,7 @@ pub(super) fn rows_by(input: &Value, log: &Path, step: u64) -> Vec<Value> {
         let asked = match text(&row, "ev") {
             "Phase" => text(&row, "step") == "end",
             "PreToolUse" => {
-                let asked = ["closing-checks", FIRST_TIER, "land", "carry"];
+                let asked = ["static", FIRST_TIER, "land", "carry"];
                 asked.iter().any(|t| names(&row, t)) && ran.insert(id.to_owned())
             }
             "PostToolUse" => EDITS.contains(&text(&row, "tool")) || ran.contains(id),
@@ -187,13 +185,11 @@ fn closing(cmd: &str, targets: &[String]) -> Option<String> {
     targets.iter().find(checks).cloned()
 }
 
-// What the guard says of one call, if anything; `root` (the clone) and `lines` (the event log) are asked only for a `make decide`,
-// `caller` (the feature and task the call's own line is filed under) only for what is said.
+// What the guard says of one call, if anything; `root` (the clone) and `lines` (the event log) are asked only for a `make decide`.
 pub(super) fn told(
     input: &Value,
     root: &dyn Fn() -> String,
     lines: &dyn Fn() -> Vec<Value>,
-    caller: &dyn Fn() -> (String, Option<String>),
     builder: &dyn Fn() -> bool,
 ) -> Option<Told> {
     let tool = input.get("tool_input")?;
@@ -209,23 +205,17 @@ pub(super) fn told(
         return Some(match escape_or_refuse(cmd, TOKEN) {
             Escape::Escaped(why) => Told::Escaped(why),
             Escape::Refused(text) => Told::NoReason(text),
-            Escape::None => Told::Foreground(foreground(&ran, &run_of(caller))),
+            Escape::None => Told::Foreground(foreground(&ran)),
         });
     }
     if targets.iter().any(|t| t == "decide") {
-        return decide(input, builder(), &root(), &lines(), &|| run_of(caller));
+        return decide(input, builder(), &root(), &lines());
     }
     None
 }
 
 // PROCESS: STATIC_RUNS_PER_TASK.closing_order_told
-fn decide(
-    input: &Value,
-    builder: bool,
-    root: &str,
-    lines: &[Value],
-    run: &dyn Fn() -> String,
-) -> Option<Told> {
+fn decide(input: &Value, builder: bool, root: &str, lines: &[Value]) -> Option<Told> {
     let by = field(input, "agent_id");
     let sid = field(input, "session_id");
     let mine = |l: &Value| {
@@ -248,7 +238,7 @@ fn decide(
     let started = after.iter().any(|l| {
         text(l, "ev") == "PreToolUse"
             && mine(l)
-            && (names(l, "closing-checks") || (builder && names(l, FIRST_TIER)))
+            && (names(l, "static") || (builder && names(l, FIRST_TIER)))
             && after
                 .iter()
                 .any(|p| text(p, "ev") == "PostToolUse" && text(p, "id") == text(l, "id"))
@@ -263,7 +253,7 @@ fn decide(
             .strip_prefix(root)
             .unwrap_or(path)
             .trim_start_matches('/');
-        let (at, run) = (text(edit, "t"), run());
+        let at = text(edit, "t");
         Told::Decide(if staged {
             format!(
                 "T55 order: your last code edit not landed ({rel}, {at}) has no check started after it, and work is carried here for a \
@@ -273,16 +263,14 @@ fn decide(
         } else if builder {
             format!(
                 "T55 order: your last code edit not landed ({rel}, {at}) has no check run started after it. Neither needs the other's \
-                 result: start one now - under FIRST TIER (your brief says so) `make {FIRST_TIER} CRATE=\"<the crates you changed>\"` \
-                 in the foreground (the harness backgrounds it at 180 s, or at its timeout if you are headless), otherwise `{run}` with \
-                 run_in_background: true - and write the plan section and run `make decide` while it runs."
+                 result: start `make {FIRST_TIER} CRATE=\"<the crates you changed>\"` \
+                 in the foreground now (the harness backgrounds it at 180 s, or at its timeout if you are headless), and write the plan section and run `make decide` while it runs."
             )
         } else {
             format!(
-                "T55 order (feature 451): your last code edit not landed ({rel}, {at}) has no `make closing-checks` started after it. \
-                 Neither needs the other's result: start `{run}` now with run_in_background: true (it runs make static, make hooks-test \
-                 and make quick at once), and write the plan section and run `make decide` while it runs. When it ends, if you edited \
-                 the section after it started, `make quick` (seconds) covers the section."
+                "T55 order (feature 451): your last code edit not landed ({rel}, {at}) has no `make static` started after it. \
+                 Neither needs the other's result: start `make static` now with run_in_background: true, and write the plan section and run \
+                 `make decide` while it runs."
             )
         })
     })
@@ -338,36 +326,11 @@ fn landings(lines: &[Value]) -> HashMap<&str, usize> {
     last
 }
 
-// The closing run a caller is told to start: `make closing-checks` for the task and feature its own call is filed under.
-fn run_of(caller: &dyn Fn() -> (String, Option<String>)) -> String {
-    let (feature, task) = caller();
-    closing_run(&feature, task.as_deref())
-}
-
-// `make closing-checks` as the caller starts it: `T=` its task and `F=` its feature's number, so the run judges the files and crates
-// that task changed. With no `T=` it would judge the whole clone, another builder's half-done crate counted. A call filed under no
-// task, or outside any clone, gets the placeholders.
-pub(super) fn closing_run(feature: &str, task: Option<&str>) -> String {
-    let number = feature.split('-').next().unwrap_or(feature);
-    let feature = if !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit()) {
-        number
-    } else if feature.is_empty() {
-        "<feature>"
-    } else {
-        feature
-    };
-    format!(
-        "make closing-checks T={} F={feature}",
-        task.unwrap_or("<your task>")
-    )
-}
-
-fn foreground(target: &str, run: &str) -> String {
+fn foreground(target: &str) -> String {
     format!(
         "\nBLOCKED (static-runs): `make {target}` in the foreground holds you while the work beside it waits.\n\n\
-Do this instead: the same call with run_in_background: true; its completion notice wakes you. Once the code is done,\n\
-`{run}` runs make static, make hooks-test and make quick at once with one combined result: start it with\n\
-run_in_background: true, then write the plan section and run `make decide` while it runs.\n\n\
+Do this instead: the same call with run_in_background: true; its completion notice wakes you. Write the plan\n\
+section and run `make decide` while it runs.\n\n\
 Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command, for a run whose result your very next step needs, with\n\
 nothing to do beside it. (STATIC_OK is the run count's escape, not this one's.)\n"
     )

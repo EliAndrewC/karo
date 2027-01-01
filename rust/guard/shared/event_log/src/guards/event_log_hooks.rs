@@ -895,7 +895,7 @@ mod summary;
 
 pub use asleep::began;
 pub use buckets::{bucket_of, BUCKETS};
-pub use fields::{blocks_line, own_task, session_names};
+pub use fields::{blocks_line, session_names};
 pub use filed::{brief_feature, every_start, in_force, started, starts, Start};
 
 #[cfg(test)]

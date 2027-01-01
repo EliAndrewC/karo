@@ -11,6 +11,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S3375", "rule": "closing_order_told", "past_cases": "none: the rule is taken out with the command it was for, and no case is newly caught", "minor": "message: the guard's messages name make static where they named a command that is gone, and the rule kept for that command alone is struck, so there is no figure to look at"},
     {
       "kind": "event",
       "case": "the count's refusals and escapes, or the foreground rule's escapes, each row taken as a task of its own, pass 2% of the last 500 landed tasks (a GUESS; the count has fired on none since 2026-12-01)"
@@ -19,7 +20,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/command_rules/src/guards/static_runs_hooks.rs refuses a task's third make static, a bare closing run and a foreground one, each with an escape and its reason, and tells a make decide the closing order"
+      "what": "rust/guard/command_rules/src/guards/static_runs_hooks.rs refuses a task's third make static and a foreground make static or make hooks-test, each with an escape and its reason, and tells a make decide the closing order"
     }
   ],
   "self_assessment": [
@@ -52,10 +53,6 @@
     {
       "tests": "rust/guard/shared/records/src/features/marks/tests.rs",
       "why": "the active-task marks and their undone starts, which the count sets aside and reads the raw log for"
-    },
-    {
-      "tests": "tests/hooks/test-event-log-hooks.sh",
-      "why": "what a line of the event log holds, HOOK_EVENTS_LOGGED's; the closing run's own mark is asserted in the writer's Rust tests"
     }
   ]
 }

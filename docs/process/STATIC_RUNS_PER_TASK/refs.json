@@ -19,15 +19,7 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
-      "citation": "// PROCESS: STATIC_RUNS_PER_TASK.bare_closing_refused"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
       "citation": "// PROCESS: STATIC_RUNS_PER_TASK.count_from_landing"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
-      "citation": "// PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted"
     },
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
@@ -60,10 +52,6 @@
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks/order.rs",
       "citation": "// PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused"
-    },
-    {
-      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
-      "citation": "// PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted"
     },
     {
       "file": "rust/guard/shared/records/src/features/marks.rs",
@@ -104,8 +92,6 @@
     "rust/guard/command_rules/src/guards/static_runs_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/static_runs_hooks/tests/closing.rs",
     "rust/guard/command_rules/src/guards/static_runs_hooks/tests/reading.rs",
-    "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
-    "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
     "rust/guard/shared/records/src/features/marks.rs",
     "scripts/make/rust.mk",
     "tests/hooks/test-static-runs-hooks.sh"
@@ -118,6 +104,14 @@
     {
       "file": "docs/process/STATIC_RUNS_PER_TASK/history.md",
       "name": "S1876"
+    },
+    {
+      "file": "docs/process/STATIC_RUNS_PER_TASK/history.md",
+      "name": "S3374"
+    },
+    {
+      "file": "docs/process/STATIC_RUNS_PER_TASK/history.md",
+      "name": "S3375"
     },
     {
       "file": "docs/process/STATIC_RUNS_PER_TASK/history.md",
@@ -225,17 +219,17 @@
     },
     {
       "file": "docs/process/STATIC_RUNS_PER_TASK/ident.json",
-      "name": "tests/hooks/test-event-log-hooks.sh"
+      "name": "S3375"
+    },
+    {
+      "file": "docs/process/STATIC_RUNS_PER_TASK/measurements/CLAUDE.md",
+      "name": "S3375"
     }
   ],
   "rules": [
     {
       "file": "docs/instructions/builder/common.md",
       "rule": "STATIC_RUNS_PER_TASK.foreground_closing_refused"
-    },
-    {
-      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
-      "rule": "STATIC_RUNS_PER_TASK.bare_closing_refused"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
@@ -287,10 +281,6 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
-      "rule": "STATIC_RUNS_PER_TASK.bare_closing_refused"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
       "rule": "STATIC_RUNS_PER_TASK.count_from_landing"
     },
     {
@@ -315,19 +305,11 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks/order/tests.rs",
-      "rule": "STATIC_RUNS_PER_TASK.bare_closing_refused"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/order/tests.rs",
       "rule": "STATIC_RUNS_PER_TASK.closing_order_told"
     },
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks/order/tests.rs",
       "rule": "STATIC_RUNS_PER_TASK.foreground_closing_refused"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/order/tests.rs",
-      "rule": "STATIC_RUNS_PER_TASK.third_run_refused"
     },
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests.rs",
@@ -355,10 +337,6 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/closing.rs",
-      "rule": "STATIC_RUNS_PER_TASK.bare_closing_refused"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/closing.rs",
       "rule": "STATIC_RUNS_PER_TASK.closing_order_told"
     },
     {
@@ -370,20 +348,16 @@
       "rule": "STATIC_RUNS_PER_TASK.reached_runs_counted"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/closing.rs",
+      "rule": "STATIC_RUNS_PER_TASK.third_run_refused"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/reading.rs",
       "rule": "STATIC_RUNS_PER_TASK.closing_order_told"
     },
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks/tests/reading.rs",
       "rule": "STATIC_RUNS_PER_TASK.count_from_landing"
-    },
-    {
-      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
-      "rule": "STATIC_RUNS_PER_TASK.reached_runs_counted"
-    },
-    {
-      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
-      "rule": "STATIC_RUNS_PER_TASK.reached_runs_counted"
     },
     {
       "file": "rust/guard/shared/records/src/features/marks.rs",
@@ -392,10 +366,6 @@
     {
       "file": "scripts/make/rust.mk",
       "rule": "STATIC_RUNS_PER_TASK.third_run_refused"
-    },
-    {
-      "file": "tests/hooks/test-static-runs-hooks.sh",
-      "rule": "STATIC_RUNS_PER_TASK.bare_closing_refused"
     },
     {
       "file": "tests/hooks/test-static-runs-hooks.sh",

@@ -2,19 +2,12 @@
 
 use serde_json::{json, Value};
 
-use super::{closing_run, code_path, Told, TOKEN};
+use super::{code_path, Told, TOKEN};
 
 // [`super::told`] with a builder read as a caller with an `agent_id` (a dispatched builder); the headless one is read through the
 // guard, in `static_runs_hooks`' tests.
-fn told(
-    input: &Value,
-    root: &dyn Fn() -> String,
-    lines: &dyn Fn() -> Vec<Value>,
-    caller: &dyn Fn() -> (String, Option<String>),
-) -> Option<Told> {
-    super::told(input, root, lines, caller, &|| {
-        input.get("agent_id").is_some()
-    })
+fn told(input: &Value, root: &dyn Fn() -> String, lines: &dyn Fn() -> Vec<Value>) -> Option<Told> {
+    super::told(input, root, lines, &|| input.get("agent_id").is_some())
 }
 
 const ROOT: &str = "/c";
@@ -54,26 +47,17 @@ fn said_text(n: Option<Told>) -> String {
     }
 }
 
-// The caller's filing: the feature and task its own call's line goes under.
-fn t55() -> (String, Option<String>) {
-    (
-        "451-time-retro-and-efficiency".to_owned(),
-        Some("T55".to_owned()),
-    )
-}
-
 fn decide_said(lines: &[Value], by: &str) -> Option<Told> {
     told(
         &call(by, "make decide F=451 T=T55", false),
         &|| ROOT.to_owned(),
         &|| lines.to_vec(),
-        &t55,
     )
 }
 
 // Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
-fn a_decide_after_a_code_edit_with_no_closing_checks_started_since_is_told_the_order() {
+fn a_decide_after_a_code_edit_with_no_check_started_since_is_told_the_order() {
     let lines = vec![edit(
         "2026-11-21T10:00:00.000Z",
         "a1",
@@ -81,7 +65,7 @@ fn a_decide_after_a_code_edit_with_no_closing_checks_started_since_is_told_the_o
     )];
     assert!(matches!(decide_said(&lines, "a1"), Some(Told::Decide(_))));
     let text = said_text(decide_said(&lines, "a1"));
-    for want in ["run_in_background", "rust/guard/src/x.rs", "make decide"] {
+    for want in ["rust/guard/src/x.rs", "make decide"] {
         assert!(text.contains(want), "{want} in {text}");
     }
     // a builder is told the first tier's run beside it: its tree runs `make builder-checks`, the full gate once at the landing
@@ -89,11 +73,12 @@ fn a_decide_after_a_code_edit_with_no_closing_checks_started_since_is_told_the_o
         "has no check run started after it",
         "T55 order: your last code edit not landed",
         // in the foreground, because `builder_confine_hooks` rewrites a backgrounded one so
-        "under FIRST TIER (your brief says so) `make builder-checks CRATE=\"<the crates you changed>\"` in the foreground",
-        "otherwise `make closing-checks T=T55 F=451` with run_in_background: true",
+        "start `make builder-checks CRATE=\"<the crates you changed>\"` in the foreground now",
     ] {
         assert!(text.contains(want), "{want} in {text}");
     }
+    // its brief leaves the whole static check to the landing tier
+    assert!(!text.contains("make static"), "{text}");
     // the main session's own edits are its own, a builder's not
     assert!(decide_said(&lines, "").is_none());
     let main = vec![
@@ -101,17 +86,15 @@ fn a_decide_after_a_code_edit_with_no_closing_checks_started_since_is_told_the_o
     ];
     assert!(matches!(decide_said(&main, ""), Some(Told::Decide(_))));
     assert!(decide_said(&main, "a1").is_none());
-    // the main session builds under no tier: it is told the closing run alone
+    // the main session builds under no tier: it is told `make static` alone
     let text = said_text(decide_said(&main, ""));
-    assert!(text.contains("has no `make closing-checks` started after it"));
-    // the caller's own closing run: a bare `make closing-checks` judges the whole clone, another task's red counted
-    assert!(text.contains("start `make closing-checks T=T55 F=451` now"));
-    assert!(text.contains("make quick"), "{text}");
+    assert!(text.contains("has no `make static` started after it"));
+    assert!(text.contains("start `make static` now with run_in_background: true"));
     assert!(!text.contains("builder-checks"), "{text}");
 }
 
 // A builder's `make builder-checks` started since its last code edit is the first tier's check run, so the notice is silent: otherwise
-// it would tell a first-tier builder at every `make decide` to start the closing checks its brief forbids. The main session's silences
+// it would tell a first-tier builder at every `make decide` to start the whole check its brief leaves to the landing tier. The main session's silences
 // nothing.
 // Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
@@ -146,19 +129,13 @@ fn a_builder_checks_run_started_since_a_builders_last_code_edit_silences_it() {
 
 // Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
-fn a_closing_checks_run_started_since_the_last_code_edit_silences_it() {
+fn a_static_run_started_since_the_last_code_edit_silences_it() {
     let mut lines = vec![edit(
         "2026-11-21T10:00:00.000Z",
         "a1",
         "/c/rust/guard/src/x.rs",
     )];
-    lines.extend(bash(
-        "2026-11-21T10:01:00.000Z",
-        "a1",
-        "k1",
-        "closing-checks",
-        true,
-    ));
+    lines.extend(bash("2026-11-21T10:01:00.000Z", "a1", "k1", "static", true));
     assert!(decide_said(&lines, "a1").is_none());
     // an edit after it owes another start
     lines.push(edit(
@@ -168,22 +145,16 @@ fn a_closing_checks_run_started_since_the_last_code_edit_silences_it() {
     ));
     assert!(decide_said(&lines, "a1").is_some());
     // another builder's start is not this one's
-    lines.extend(bash(
-        "2026-11-21T10:03:00.000Z",
-        "b2",
-        "k2",
-        "closing-checks",
-        true,
-    ));
+    lines.extend(bash("2026-11-21T10:03:00.000Z", "b2", "k2", "static", true));
     assert!(decide_said(&lines, "a1").is_some());
     // a call another guard refused, its PreToolUse alone, started nothing
-    lines.push(json!({"t": "2026-11-21T10:04:00.000Z", "ev": "PreToolUse", "tool": "Bash", "id": "k3", "by": "a1", "sid": "s", "make": "closing-checks"}));
+    lines.push(json!({"t": "2026-11-21T10:04:00.000Z", "ev": "PreToolUse", "tool": "Bash", "id": "k3", "by": "a1", "sid": "s", "make": "static"}));
     assert!(decide_said(&lines, "a1").is_some());
     lines.extend(bash(
         "2026-11-21T10:05:00.000Z",
         "a1",
         "k4",
-        "closing-checks",
+        "static",
         false,
     ));
     assert!(decide_said(&lines, "a1").is_none());
@@ -191,7 +162,7 @@ fn a_closing_checks_run_started_since_the_last_code_edit_silences_it() {
     lines.push(edit("2026-11-21T10:06:00.000Z", "a1", "/c/Makefile"));
     let mut chained = bash("2026-11-21T10:07:00.000Z", "a1", "k5", "format", true);
     for l in &mut chained {
-        l["makes"] = json!(["format", "closing-checks"]);
+        l["makes"] = json!(["format", "static"]);
     }
     lines.extend(chained);
     assert!(decide_said(&lines, "a1").is_none());
@@ -226,7 +197,7 @@ fn main_ran(t: &str, id: &str, target: &str, done: bool) -> Vec<Value> {
 }
 
 // In a clone with work carried for a batch landing, the batch gate is the check: the main session is told that the lane runs it, never
-// `make closing-checks`, and nothing while a landing runs.
+// `make static`, and nothing while a landing runs.
 // Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn the_main_session_with_a_batch_staged_is_told_the_landing_and_nothing_while_one_runs() {
@@ -247,12 +218,11 @@ fn the_main_session_with_a_batch_staged_is_told_the_landing_and_nothing_while_on
     ] {
         assert!(text.contains(want), "{want} in {text}");
     }
-    assert!(!text.contains("closing-checks"), "{text}");
+    assert!(!text.contains("make static"), "{text}");
     // a carry that never ran (refused by a hook: no result line) stages nothing, and a builder is never told the landing
     let mut refused = main_ran("2026-11-27T01:00:00.000Z", "k1", "carry", false);
     refused.push(repair.clone());
-    assert!(said_text(decide_said(&refused, ""))
-        .contains("start `make closing-checks T=T55 F=451` now"));
+    assert!(said_text(decide_said(&refused, "")).contains("start `make static` now"));
     let mut builders = main_ran("2026-11-27T01:00:00.000Z", "k1", "carry", true);
     builders.push(edit(
         "2026-11-27T01:10:00.000Z",
@@ -260,11 +230,11 @@ fn the_main_session_with_a_batch_staged_is_told_the_landing_and_nothing_while_on
         "/c/rust/guard/src/x.rs",
     ));
     assert!(said_text(decide_said(&builders, "a1")).contains("make builder-checks"));
-    // a landing that went out since the carry took the batch with it: the edit after it is told the closing run as before
+    // a landing that went out since the carry took the batch with it: the edit after it is told `make static` as before
     let mut out = main_ran("2026-11-27T01:00:00.000Z", "k1", "carry", true);
     out.push(landing("2026-11-27T01:05:00.000Z", true, &["T300"]));
     out.push(repair.clone());
-    assert!(said_text(decide_said(&out, "")).contains("make closing-checks"));
+    assert!(said_text(decide_said(&out, "")).contains("make static"));
     // a landing REFUSED since the carry leaves the batch staged
     let mut red = main_ran("2026-11-27T01:00:00.000Z", "k1", "carry", true);
     red.push(landing("2026-11-27T01:05:00.000Z", false, &["T300"]));
@@ -387,16 +357,10 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         read.set(read.get() + 1);
         String::new()
     };
-    // the caller's filing is asked only for what is said
-    let unasked = || -> (String, Option<String>) {
-        read.set(read.get() + 1);
-        t55()
-    };
     for (by, cmd) in [
         ("a1", "make static"),
         ("a1", "make hooks-test"),
         ("a1", "timeout 900 make hooks-test"),
-        ("a1", "make closing-checks"),
         ("a1", "make rust-test CRATE=rust/guard && make static"),
         ("a1", "make static 2>&1 | tail -30"),
         // the main session's too
@@ -409,32 +373,26 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         ("a1", "make -n static; make static"),
         ("a1", "make -n hooks-test SUITE=parts.3; make hooks-test"),
         // the run count's escape is not this rule's
-        (
-            "a1",
-            "STATIC_OK=\"the landing gate needs it\" make closing-checks",
-        ),
+        ("a1", "STATIC_OK=\"the landing gate needs it\" make static"),
     ] {
-        let got = told(&call(by, cmd, false), &root, &never, &t55);
+        let got = told(&call(by, cmd, false), &root, &never);
         assert!(matches!(got, Some(Told::Foreground(_))), "{cmd}");
         let text = said_text(got);
         for want in [
             "BLOCKED",
             "run_in_background: true",
-            "`make closing-checks T=T55 F=451` runs make static",
+            "section and run `make decide` while it runs",
             "FOREGROUND_OK=\"<reason: 2+ words, 8+ characters>\"",
         ] {
             assert!(text.contains(want), "{want} in {text}");
         }
-        let quiet = told(&call(by, cmd, true), &root, &never, &unasked);
+        let quiet = told(&call(by, cmd, true), &root, &never);
         assert!(quiet.is_none(), "{cmd}");
     }
-    assert!(said_text(told(
-        &call("a1", "make hooks-test", false),
-        &root,
-        &never,
-        &t55,
-    ))
-    .contains("`make hooks-test` in the foreground"));
+    assert!(
+        said_text(told(&call("a1", "make hooks-test", false), &root, &never,))
+            .contains("`make hooks-test` in the foreground")
+    );
     for cmd in [
         "make quick",
         "grep decide Makefile",
@@ -446,28 +404,21 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         "make hooks-test SUITE=\"parts.3\"; make hooks-test SUITE=guard-log",
         "SUITE=parts.3 make hooks-test",
         "make -n static 2>/dev/null | grep -o \"check tree-scans\" | head -1",
-        "make -C $T -n closing-checks 2>&1 | head",
+        "make -C $T -n hooks-test 2>&1 | head",
     ] {
-        assert!(told(&call("a1", cmd, false), &root, &never, &unasked,).is_none());
+        assert!(told(&call("a1", cmd, false), &root, &never).is_none());
     }
     assert_eq!(read.get(), 0);
     // the counters count: each read once by hand
-    assert!(never().is_empty() && root().is_empty() && unasked().1.is_some());
-    assert_eq!(read.get(), 3);
+    assert!(never().is_empty() && root().is_empty());
+    assert_eq!(read.get(), 2);
     assert_eq!(said_text(None), "");
 }
 
 // Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
 #[test]
 fn the_foreground_refusal_is_escaped_by_a_reason_and_refused_without_one() {
-    let say = |cmd: &str| {
-        told(
-            &call("a1", cmd, false),
-            &String::new,
-            &Vec::<Value>::new,
-            &t55,
-        )
-    };
+    let say = |cmd: &str| told(&call("a1", cmd, false), &String::new, &Vec::<Value>::new);
     assert_eq!(
         say("FOREGROUND_OK=\"the next edit needs it\" make static"),
         Some(Told::Escaped("the next edit needs it".to_owned()))
@@ -483,7 +434,7 @@ fn the_foreground_refusal_is_escaped_by_a_reason_and_refused_without_one() {
         "echo \"FOREGROUND_OK=two words here\" && make static",
         "grep FOREGROUND_OK docs/guards.md; make static",
         // a closing check chained with a decide, either order: the refusal is judged first, for every command in the chain
-        "make closing-checks && make decide F=451 T=T55",
+        "make static && make decide F=451 T=T55",
         "make decide F=451 T=T55 && make static",
         "make hooks-test; make decide F=451 T=T55",
     ] {
@@ -492,36 +443,5 @@ fn the_foreground_refusal_is_escaped_by_a_reason_and_refused_without_one() {
     assert_eq!(
         say("FOREGROUND_OK=\"the next edit needs it\" make static && make decide F=451 T=T55"),
         Some(Told::Escaped("the next edit needs it".to_owned()))
-    );
-}
-
-// Asserts STATIC_RUNS_PER_TASK.third_run_refused.
-// Asserts STATIC_RUNS_PER_TASK.bare_closing_refused.
-// Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
-// Asserts STATIC_RUNS_PER_TASK.closing_order_told.
-#[test]
-fn the_closing_run_named_is_the_callers_task_and_feature_number() {
-    // `F=` takes the feature's number, not its whole name
-    assert_eq!(
-        closing_run("451-time-retro-and-efficiency", Some("T86")),
-        "make closing-checks T=T86 F=451"
-    );
-    assert_eq!(
-        closing_run("449", Some("T12")),
-        "make closing-checks T=T12 F=449"
-    );
-    // a call filed under no task, or outside any clone: the placeholders, never a bare whole-clone run
-    assert_eq!(
-        closing_run("451-time-retro-and-efficiency", None),
-        "make closing-checks T=<your task> F=451"
-    );
-    assert_eq!(
-        closing_run("", None),
-        "make closing-checks T=<your task> F=<feature>"
-    );
-    // a feature with no number before its first dash is named whole
-    assert_eq!(
-        closing_run("unassigned", Some("T1")),
-        "make closing-checks T=T1 F=unassigned"
     );
 }
