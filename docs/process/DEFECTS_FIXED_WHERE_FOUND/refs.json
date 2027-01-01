@@ -170,27 +170,7 @@
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
-      "name": "specs/closed/standalone-tasks"
-    },
-    {
-      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
-      "name": "specs/open"
-    },
-    {
-      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
-      "name": "specs/open/features"
-    },
-    {
-      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
-      "name": "specs/open/standalone-tasks"
-    },
-    {
-      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
       "name": "S3428"
-    },
-    {
-      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
-      "name": "532 T34"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/measurements/looks.jsonl",

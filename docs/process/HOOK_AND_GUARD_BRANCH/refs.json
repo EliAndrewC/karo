@@ -651,15 +651,7 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "scripts/hooks/lib"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "scripts/hooks/lib/tool-running.sh"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "tests/hooks"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -668,10 +660,6 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S3095"
-    },
-    {
-      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "S3212"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
