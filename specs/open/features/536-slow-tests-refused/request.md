@@ -20,6 +20,10 @@ The GM's words this feature comes from. Both messages are of 2026-12-31 and ask 
 >
 > And then I am curious about when you say that we could drop the linting rules that do not prevent bugs. Then can you explain to me what rules those are? Because I agree that I don't care about linting failures which don't prevent bugs, but I want to make sure that the checks that you're talking about dropping really don't prevent bugs. And so, can you elaborate on why those expensive linting checks even exist for us to disable if they are not catching bugs?
 
+## The GM, 2026-12-31 evening ET (2027-01-01T02:21:39Z, verbatim)
+
+> TO BE CLEAR: I did not suggest a 5 second limit, I only suggested that 5 seconds was a lot more reasonable than 20 seconds.  That kind of target should come from a first-principles "what is being tested" estimate on a per-test basis.  Do our checklists not cover that?
+
 ## What the session had found (no words of the GM's)
 
 Told to the GM on 2026-12-31: the rule stands (a unit test of 100 ms or more is rewritten, one of 10 ms or more needs a stated reason: TESTS_DECIDE_ON_VALUES.slow_test_rewritten)
