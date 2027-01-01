@@ -1641,10 +1641,6 @@
     },
     {
       "file": "tests/hooks/test-guard-file-hooks.sh",
-      "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
-    },
-    {
-      "file": "tests/hooks/test-guard-file-hooks.sh",
       "rule": "GUARD_EDIT_STATES_REASON.files_held"
     },
     {
@@ -1658,10 +1654,6 @@
     {
       "file": "tests/hooks/test-guard-file-hooks.sh",
       "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
-    },
-    {
-      "file": "tests/hooks/test-guard-file-hooks.sh",
-      "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
     },
     {
       "file": "tests/hooks/test-guard-file-hooks.sh",

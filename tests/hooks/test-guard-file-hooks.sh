@@ -43,64 +43,19 @@ check blocked "$ROOT/scripts/hooks/gate-hooks.sh"
 check blocked "$ROOT/scripts/hooks/make-only-hooks.sh"
 check blocked "$ROOT/scripts/hooks/guard-file-hooks.sh"
 guard_named
-check blocked "$ROOT/.claude/settings.json"
-check blocked "$ROOT/.claude/settings.json" "x" "Write"
 check blocked "$ROOT/.settings/switches.toml"
-check blocked "$ROOT/.settings/switches.toml" "x" "Write"
-# the work budgets, by the name every project's are held by (S2975); a table that a project's names place elsewhere: guard_files/tests.rs
-check blocked "$ROOT/.settings/work-budget.json"
-check blocked "$ROOT/.settings/work-budget.json" "x" "Write"
-# a tree that is no builder's, since a builder's own sources are asked their reason at its hand-in alone (S2220)
-HELD=/karo/.worktrees/coordinator
-# Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
-check ok "/karo/.worktrees/b6/rust/guard/src/main.rs"
-check ok "/w/.worktrees/b6/scripts/make/a.mk"
-check blocked "/karo/.worktrees/b6/scripts/hooks/karo-guard.sh"
-# feature 449 T229 - the guards' own sources (the port moved what a guard refuses into rust/guard/src/ and the dispatcher script)
-check blocked "$HELD/rust/guard/command_rules/src/guards/make_only_hooks.rs"
-check blocked "$HELD/rust/guard/command_rules/src/guards/make_only_hooks.rs" "x" "Write"
-check blocked "$HELD/rust/guard/shared/tree_walk/src/tree.rs"
-check blocked "$HELD/rust/guard/src/main.rs"
-check blocked "$HELD/rust/guard/Cargo.toml"
-check blocked "$HELD/rust/guard/src/agent_model_rule.txt"  # the data files a guard reads are guard sources too
-check blocked "$HELD/rust/guard/src/guards/house_style_words.tsv"
-check blocked "$ROOT/scripts/hooks/karo-guard.sh"
-check blocked "$ROOT/scripts/hooks/karo-guard.sh" "x" "Write"
-check blocked "$ROOT/scripts/hooks/karo-hook"  # feature 451 T169: the hook entries' launcher, which chooses the dispatcher
-check blocked "$ROOT/scripts/hooks/karo-hook" "x" "Write"
 
 echo
 echo "2. IT STAYS QUIET on everything else (FR-016)"
 # Asserts GUARD_EDIT_STATES_REASON.files_held.
-check ok "$ROOT/.claude/agents/frontend-review.md"
-check ok "$ROOT/.claude/agents/spec-fidelity.md"
-check ok "$ROOT/tests/hooks/test-gate-hooks.sh"
-check ok "$ROOT/tests/hooks/test-make-only-hooks.sh"
-check ok "$ROOT/rust/guard/command_rules/src/guards/make_only_hooks/tests.rs"  # T229: the guards' test files stay ordinary
-check ok "$ROOT/rust/guard/shared/tree_walk/src/tests/tree.rs"
-check ok "$ROOT/rust/guard/src/guards/tests.rs"
-check ok "$ROOT/map-data/hamletgen/ways.py"
-check ok "$ROOT/tests/test_invocation.py"
 check ok "$ROOT/CLAUDE.md"
-check ok "$ROOT/specs/open/features/127-gated-make-commands/spec.md"
 
 echo
 echo "3. THE ESCAPE WORKS, and puts the intent in the diff"
 # Asserts GUARD_EDIT_STATES_REASON.reason_stated.
 check ok "$ROOT/scripts/hooks/make-only-hooks.sh" "GUARD_EDIT_OK - adding a verdict for a new operation"
-check ok "$ROOT/scripts/hooks/gate-hooks.sh" "GUARD_EDIT_OK - it was firing on correct work"
-rc=$(run "$ROOT/scripts/hooks/gate-hooks.sh" "GUARD_EDIT_OK: why")
-if [ "$rc" -ne 0 ] && grep -q "GUARD_EDIT_OK with no reason given" "$HOOK_ERR"; then
-  echo "  ok      a marker with no reason is refused, and told so"; PASS=$((PASS+1))
-else echo "  FAIL    a marker with no reason: rc=$rc, $(cat "$HOOK_ERR")"; FAIL=$((FAIL+1)); fi
 
 echo
-echo "4. THE REFUSAL TELLS YOU WHAT TO DO"
-# Asserts GUARD_EDIT_STATES_REASON.reason_stated.
-rc=$(run "$ROOT/scripts/hooks/make-only-hooks.sh")
-if [ "$rc" -ne 0 ] && grep -q "GUARD_EDIT_OK" "$HOOK_ERR" && grep -q "not one stopped from blocking" "$HOOK_ERR"; then
-  echo "  ok      names the escape and distinguishes legitimate edits"; PASS=$((PASS+1))
-else echo "  FAIL    refusal did not carry the escape or the categories"; FAIL=$((FAIL+1)); fi
 
 # GUARD_EDIT_OK: feature 212 - a recipe comment that would RUN is refused on any Makefile, by any
 # route, marker or no marker (the GM's relayed ruling after feature 207's 914-level recursion).
@@ -131,25 +86,10 @@ echo "6. THE ROSTER OF ROLLED HAMLETS IS A GUARD (feature 217), with its own Rea
 # Asserts GUARD_EDIT_STATES_REASON.files_held.
 # Asserts GUARD_EDIT_STATES_REASON.told_on_read.
 ROSTER="$ROOT/tests/rolls.py"
-check blocked "$ROSTER"
-check blocked "$ROSTER" "x" "Write"
-check ok "$ROSTER" "GUARD_EDIT_OK: adding a roll row to the roster"
-check ok "$ROOT/tests/test_rolls.py"   # the roster's TEST is ordinary source
 ctx=$(ev "$ROSTER" "" "Read" | "$HOOK" pretool 2>/dev/null)
 if ! seen ctx -q "roll-audit" && seen ctx -q "docs/process/TEST_COST_EARNED/" && seen ctx -q "tests/soak/"; then
   echo "  ok      the Read of the roster names the doctrine and the exits, and no deleted command (feature 449 T225)"; PASS=$((PASS+1))
 else echo "  FAIL    the roster's Read-time context is missing the doctrine or the command: $ctx"; FAIL=$((FAIL+1)); fi
-# 451 T174: a guard file that is neither the Makefile nor the roster, since the Makefile takes its own context and so this case never
-# rendered the generic one, which sessions read most (153 times over the coordinator's builders, observed 2026-11-23)
-ctx=$(ev "$ROOT/scripts/hooks/make-only-hooks.sh" "" "Read" | "$HOOK" pretool 2>/dev/null)
-if seen ctx -q "GUARD_EDIT_OK" && seen ctx -q 'make guard-edit FILE=' \
-   && ! seen ctx -qi "scripts/make/\|roll-audit\|ROSTER"; then
-  echo "  ok      another guard's Read keeps the generic context"; PASS=$((PASS+1))
-else echo "  FAIL    the generic Read context changed: $ctx"; FAIL=$((FAIL+1)); fi
-# GUARD_EDIT_OK: feature 329 - the project Makefile is the one at the repository root; a Makefile below it is not the guard
-ctx=$(ev "$ROOT/specs/open/features/001-x/Makefile" "" "Read" | "$HOOK" pretool 2>/dev/null)
-if [ -z "$ctx" ]; then echo "  ok      a Makefile below the root is not the guard file"; PASS=$((PASS+1))
-else echo "  FAIL    a Makefile below the root was treated as the guard file: $ctx"; FAIL=$((FAIL+1)); fi
 
 echo
 # GUARD_EDIT_OK: 2026-09-26 - the Read reminder was RECORDED on every Read, guard file or not (4,662 of 4,681 entries
@@ -179,60 +119,15 @@ case8() { # label, expected, file, old_string, new_string [, clock]
   if { [ "$2" = ok ] && [ "$rc" -eq 0 ]; } || { [ "$2" = blocked ] && [ "$rc" -ne 0 ]; }; then echo "  ok      $1"; PASS=$((PASS+1))
   else echo "  FAIL    $1 (expected $2, rc=$rc)"; sed 's/^/          /' "$HOOK_ERR" | head -3; FAIL=$((FAIL+1)); fi; }
 T0=1000000000
-mkdir -p "$FIX/rust/guard/src/guards"; : >"$FIX/rust/guard/src/guards/a_hooks.rs"
-case8 "T229: no permit, a guard source is refused" blocked "$FIX/rust/guard/src/guards/a_hooks.rs" "a" "b" "$T0"
-KARO_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/rust/guard/src/guards/a_hooks.rs" "T229 test of a guard source" >/dev/null 2>&1 \
-  && { echo "  ok      make guard-edit grants a guard source"; PASS=$((PASS+1)); } || { echo "  FAIL    make guard-edit refused a guard source"; FAIL=$((FAIL+1)); }
-case8 "T229: a live permit: the guard source edit is accepted" ok "$FIX/rust/guard/src/guards/a_hooks.rs" "a" "b" "$((T0 + 60))"
-case8 "no permit: the root Makefile is refused" blocked "$FIX/Makefile" "a" "b" "$T0"
-grep -q 'make guard-edit FILE=' "$HOOK_ERR" && { echo "  ok      the refusal names make guard-edit"; PASS=$((PASS+1)); } || { echo "  FAIL    the refusal does not name make guard-edit"; FAIL=$((FAIL+1)); }
-KARO_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/Makefile" "x" >/dev/null 2>&1 && { echo "  FAIL    a one-word reason was granted"; FAIL=$((FAIL+1)); } || { echo "  ok      a short reason is not granted"; PASS=$((PASS+1)); }
-"$HOOK" permit grant "$FIX/README.md" "documenting the fixture" >/dev/null 2>&1 && { echo "  FAIL    a non-guard file was granted"; FAIL=$((FAIL+1)); } || { echo "  ok      a non-guard file is not granted"; PASS=$((PASS+1)); }
 KARO_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/Makefile" "adding a target for a new operation" >/dev/null
 rm -rf "$GUARD_LOG_ROOT"/*
 case8 "a live permit: the same edit is accepted" ok "$FIX/Makefile" "a" "b" "$((T0 + 60))"
 [ -n "$(grep -rl guard-permit "$GUARD_LOG_ROOT" 2>/dev/null | xargs -r grep -l "adding a target for a new operation")" ] \
   && { echo "  ok      it is recorded as a guard-permit escape with the permit's reason"; PASS=$((PASS+1)); } || { echo "  FAIL    the permit's escape was not recorded with its reason"; FAIL=$((FAIL+1)); }
-case8 "a permit for another file does not stand in" blocked "$FIX/scripts/hooks/x-hooks.sh" "a" "b" "$((T0 + 60))"
-case8 "an expired permit is refused" blocked "$FIX/Makefile" "a" "b" "$((T0 + 3601))"
-case8 "a marker added to the root Makefile is refused, permit or not" blocked "$FIX/Makefile" "a" "# GUARD_EDIT_OK: a reason given in the file" "$((T0 + 60))"
-grep -q 'take none' "$HOOK_ERR" && { echo "  ok      that refusal says why and names the command"; PASS=$((PASS+1)); } || { echo "  FAIL    the marker refusal is unhelpful"; FAIL=$((FAIL+1)); }
-# S1813: a file the Makefile includes is held as the Makefile is
-mkdir -p "$FIX/scripts/make"; : >"$FIX/scripts/make/x.mk"
-case8 "no permit: a piece of the Makefile is refused" blocked "$FIX/scripts/make/x.mk" "a" "b" "$T0"
-# a grant is asked of develop's guard, which may not know the rule this tree changes: the tree's own is asked by name
-KARO_GUARD_OWN_BUILD=1 KARO_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/scripts/make/x.mk" "adding a target to a piece" >/dev/null 2>&1
-case8 "a live permit: the piece's edit is accepted" ok "$FIX/scripts/make/x.mk" "a" "b" "$((T0 + 60))"
-case8 "a marker added to a piece is refused, permit or not" blocked "$FIX/scripts/make/x.mk" "a" "# GUARD_EDIT_OK: a reason given in the file" "$((T0 + 60))"
-case8 "an edit keeping a marker it replaces is not refused for it" ok "$FIX/Makefile" "# GUARD_EDIT_OK: old reason here" "# GUARD_EDIT_OK: old reason here, reworded" "$((T0 + 60))"
-case8 "another guard file still takes the in-file marker" ok "$FIX/scripts/hooks/x-hooks.sh" "a" "# GUARD_EDIT_OK: a reason given in the file" "$T0"
-# Asserts GUARD_EDIT_STATES_REASON.reason_stated.
-case8 "a marker the replaced text already held is no reason for this edit" blocked "$FIX/scripts/hooks/x-hooks.sh" "# GUARD_EDIT_OK: an earlier reason" "# GUARD_EDIT_OK: an earlier reason
-b" "$T0"
-ctx=$(ev "$FIX/Makefile" "" "Read" | "$HOOK" pretool 2>/dev/null)
-seen ctx -q "make guard-edit FILE=<this file>" && { echo "  ok      the root Makefile's Read names make guard-edit"; PASS=$((PASS+1)); } || { echo "  FAIL    the root Makefile's Read context: $ctx"; FAIL=$((FAIL+1)); }
-
-echo
-echo "9. A GUARD FILE'S NAME IN SCRATCH IS NO GUARD FILE (451 T87): under /tmp or \$TMPDIR, outside every project tree"
-# Asserts GUARD_EDIT_STATES_REASON.scratch_free.
-SCR=$(mktemp -d); mkdir -p "$SCR/.settings" "$SCR/rust/guard/src/guards"; ln -s "$FIX" "$SCR/link"
-check ok "$SCR/Makefile"
-check ok "$SCR/.settings/work-budget.json" "x" "Write"
-check ok "$SCR/rust/guard/src/guards/a_hooks.rs"
-check blocked "$SCR/link/Makefile"
-check blocked "/Makefile"
-# ...but a git worktree there of a project repository is a project tree, its commits reaching the repository (review round 2)
-git -C "$FIX" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
-git -C "$FIX" worktree add -q --detach "$SCR/wt" 2>/dev/null
-check blocked "$SCR/wt/Makefile"
-check blocked "$SCR/wt/scripts/hooks/x-hooks.sh"
-git -C "$SCR" init -q; git -C "$SCR" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
-git -C "$SCR" worktree add -q --detach "$SCR/own" 2>/dev/null
-check ok "$SCR/own/Makefile"
-
 echo
 echo "10. A GUARD FILE A SCRIPT CHANGED IS TOLD AFTER THE COMMAND (S1399): its path is built where no reading of the command follows it"
 # Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
+SCR=$(mktemp -d)
 bash_ev() { jq -nc '{"session_id":"g","tool_name":"Bash","tool_use_id":$ARGS.positional[0],"cwd":$ARGS.positional[1],"tool_input":{"command":$ARGS.positional[2]}}' --args -- "$1" "$FIX" "$2"; }
 # scripted <expected> <id> <command>: the call judged, run and judged again
 scripted() { local rc; bash_ev "$2" "$3" | "$HOOK" PreToolUse >/dev/null 2>&1; sleep 0.05; (cd "$FIX" && bash -c "$3")

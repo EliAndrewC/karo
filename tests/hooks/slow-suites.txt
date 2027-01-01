@@ -1,4 +1,5 @@
 # The guard suites past their own bar, each with its least time: `<suite> <seconds> <why>`. The bar is over 3 times (a GUESS) what the suite should
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 # take by `make expected-suites`, and at least 1 s (a GUESS) more; no number of seconds holds for all.
 #   standing       it was past its bar when the lines were made from the expected times (2026-12-31, 535 T21), at its fastest green run in the
 #                  event log since 2026-12-28. The machine was loaded all that while, so a time may be more than the suite takes alone. It only goes down.
@@ -16,7 +17,7 @@ builder-pool-hooks 3.4 standing
 checks-hooks 2.3 standing
 conflict-marker-hooks 3.9 standing
 context-cap-hooks 11.7 standing
-coordinator-hooks 11.6 standing
+coordinator-hooks 2.0 real starts of the launcher and of the whole chain of guards, which only a run proves, and cases that write the rows the log on disk is asked for (535 T13)
 discard-hooks 5.6 standing
 escalation-hooks 11.2 standing
 event-log-hooks 2.0 standing
@@ -26,15 +27,14 @@ foreground-hooks 1.3 standing
 gate-hooks 2.2 standing
 gate-write-hooks 6.1 standing
 gm-tree-hooks 2.6 standing
-guard-file-hooks 10.5 standing
-guard-log 9.2 standing
+guard-log 9.2 one start of the guard for each guard, since each case asks that the log on disk gets the entry of that guard (535 T12, T13)
 idle-tests-hooks 16.2 standing
 karo-gate.13 24.6 standing
 karo-gate.14 5.0 standing
 karo-gate.15 2.3 standing
-karo-gate.16 11.2 standing
-karo-gate.17 9.7 standing
-karo-gate.18 23.3 standing
+karo-gate.16 11.2 some twenty real background refreshes, each the question of a case, and four sleeps that each show nothing happens (535 T12, T13)
+karo-gate.17 9.7 the bash launchers under 16 fake suites, each start the question of a case (535 T12, T13)
+karo-gate.18 23.3 real processes waiting in one line for a build slot, which is what it tests (535 T12, T13)
 karo-gate.20 15.1 standing
 karo-gate.21 10.5 standing
 karo-gate.23 7.5 standing
@@ -49,12 +49,11 @@ land-tooling 33.6 standing
 last-run-hooks 3.3 standing
 layout-world 1.9 standing
 ledger-hooks 2.5 standing
-main-tree-hooks 7.6 standing
 make-only-hooks 22.1 standing
 measure-hooks 10.8 standing
 no-branch-hooks 5.8 standing
-no-poll-hooks 12.3 standing
-parts.2 22.0 standing
+no-poll-hooks 3.8 real processes and their descriptors (writer-alive.sh, own-make) and a wait really run to its ceiling (535 T13)
+parts.2 22.0 the runner of every suite, in bash: about 100 real starts of hookrun.sh, and runs that wait out a bound, already side by side (535 T12, T13)
 parts.3 29.2 standing
 plan-gate 2.7 standing
 pool-idle-hooks 5.1 standing

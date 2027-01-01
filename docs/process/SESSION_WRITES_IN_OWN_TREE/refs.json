@@ -545,6 +545,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.git_forms_read"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
       "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
     },
     {
@@ -558,6 +562,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
       "rule": "SESSION_WRITES_IN_OWN_TREE.records_outside"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",

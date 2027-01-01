@@ -199,6 +199,9 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
     )
     .is_empty());
     assert!(bash(&clone, "echo note >> docs/process/reviewer-notes.md").is_empty());
+    let tasks =
+        "python3 - <<'PY'\np='specs/open/features/461-lane/tasks.md'\nopen(p,'w').write('y')\nPY";
+    assert!(bash(&clone, tasks).is_empty());
     assert!(bash(
         &clone,
         "sed -i 's/T1/T1 [perf]/' specs/open/features/461-lane/tasks.md"
@@ -709,6 +712,7 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
         "specs/open/features/461-lane/plan-done.md",
         "specs/open/features/461-lane/archive/INDEX.md",
         "specs/open/features/461-lane/gm-review.jsonl",
+        "specs/open/features/449-rust-codebase/queue.txt",
     ] {
         let (got, words) = (edit(&clone, other), format!("BLOCKED: {other} - "));
         assert!(refused(&got, &words), "{other}");

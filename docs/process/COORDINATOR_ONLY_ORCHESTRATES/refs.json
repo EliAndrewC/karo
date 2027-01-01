@@ -2150,10 +2150,6 @@
     },
     {
       "file": "tests/hooks/test-coordinator-hooks.sh",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
-    },
-    {
-      "file": "tests/hooks/test-coordinator-hooks.sh",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
     },
     {
@@ -2179,10 +2175,6 @@
     {
       "file": "tests/hooks/test-coordinator-hooks.sh",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
-    },
-    {
-      "file": "tests/hooks/test-coordinator-hooks.sh",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.pool_required"
     },
     {
       "file": "tests/hooks/test-coordinator-hooks.sh",

@@ -305,7 +305,6 @@
     "rust/guard/shared/text/src/measurements.rs",
     "scripts/make/gm.mk",
     "tests/hooks/test-builder-confine-hooks.sh",
-    "tests/hooks/test-coordinator-hooks.sh",
     "tests/hooks/test-no-poll-hooks.sh"
   ],
   "names": [
@@ -822,18 +821,6 @@
     {
       "file": "tests/hooks/test-no-poll-hooks.sh",
       "rule": "NO_POLLING.disguised_sleeps"
-    },
-    {
-      "file": "tests/hooks/test-no-poll-hooks.sh",
-      "rule": "NO_POLLING.escape_still_corrects"
-    },
-    {
-      "file": "tests/hooks/test-no-poll-hooks.sh",
-      "rule": "NO_POLLING.every_session"
-    },
-    {
-      "file": "tests/hooks/test-no-poll-hooks.sh",
-      "rule": "NO_POLLING.file_waits"
     },
     {
       "file": "tests/hooks/test-no-poll-hooks.sh",

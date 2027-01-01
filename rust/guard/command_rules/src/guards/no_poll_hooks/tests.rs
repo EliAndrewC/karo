@@ -68,6 +68,9 @@ fn rewritten(a: &[Answer]) -> (Value, String) {
 fn a_busy_wait_and_a_disguised_sleep_are_refused() {
     assert!(refused(&run("while true; do echo; sleep 5; done")).contains("busy-wait loop"));
     assert!(refused(&run("command sleep 5")).contains("evades the harness"));
+    // in the background too
+    let bg = run_with("command sleep 30", true);
+    assert!(refused(&bg).contains("evades the harness"), "{bg:?}");
     assert!(run("git status").is_empty());
     assert!(run("sleep 1; for p in x; do echo; done").is_empty());
     assert!(rewritten(&[]).1.is_empty() && refused(&[]).is_empty());

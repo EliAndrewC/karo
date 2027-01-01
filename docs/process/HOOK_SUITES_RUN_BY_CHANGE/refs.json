@@ -179,6 +179,7 @@
     "tests/hooks/hookrun.sh",
     "tests/hooks/karo-gate-fakes.sh",
     "tests/hooks/seen.sh",
+    "tests/hooks/slow-suites.txt",
     "tests/hooks/test-karo-gate.13.sh",
     "tests/hooks/test-karo-gate.17.sh",
     "tests/hooks/test-karo-gate.18.sh",
@@ -193,6 +194,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "docs/process/GUARD_MESSAGE_TERSE/history.md"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "tests/hooks/slow-suites.txt"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -569,6 +574,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "535 T12"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "535 T13"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -2563,6 +2572,22 @@
       "name": "535 T20"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t13-second-group-cut/look.py",
+      "name": "535 T12"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t13-second-group-cut/look.py",
+      "name": "535 T13"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t13-second-group-cut/results.md",
+      "name": "535 T12"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/535-t13-second-group-cut/results.md",
+      "name": "535 T13"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
       "name": "rust/guard/src/suite_tools/deps.rs"
     },
@@ -2882,6 +2907,10 @@
     },
     {
       "file": "tests/hooks/seen.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/slow-suites.txt",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {

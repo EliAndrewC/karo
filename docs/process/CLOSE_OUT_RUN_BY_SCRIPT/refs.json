@@ -375,8 +375,7 @@
     "rust/guard/shared/records/src/procedure/close_out.rs",
     "rust/guard/shared/records/src/procedure/found_by.rs",
     "rust/guard/shared/records/src/procedure/found_by/tests.rs",
-    "scripts/make/tasks.mk",
-    "tests/hooks/test-coordinator-hooks.sh"
+    "scripts/make/tasks.mk"
   ],
   "names": [
     {

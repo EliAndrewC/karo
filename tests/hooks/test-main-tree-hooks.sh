@@ -68,44 +68,6 @@ run "$WORKER" "cd $MAIN; echo x > specs/163/request.md"
 check "the 163 incident: cd into the mirror, then a redirect into a file -> rewritten" 0 "$RC"
 rewritten "  ...the cd now names the tree, the rest untouched" "cd $WORKER; echo x > specs/163/request.md"
 guard_named
-run "$WORKER" "cd $MAIN && sed -i 's/a/b/' f";       check "cd into the mirror, then sed -i -> rewritten" 0 "$RC"
-run "$WORKER" "cd $MAIN && make done";               check "cd into the mirror, then make -> rewritten" 0 "$RC"
-rewritten "  ...to make in the tree" "cd $WORKER && make done"
-run "$WORKER" "( cd $MAIN && echo x > f )";          check "the subshell form into the mirror -> rewritten" 0 "$RC"
-rewritten "  ...inside the subshell" "( cd $WORKER && echo x > f )"
-# GUARD_EDIT_OK: 2026-10-17 - a write target a variable builds, standing in the mirror: refused with its segment, never a traceback
-run "$WORKER" "cd $MAIN && for n in a; do echo x > /tmp/mt-\$n.json; done"
-case "$OUT" in *Traceback*) printf 'FAIL  %s\n      out: %s\n' "an unresolvable target in the mirror crashed the refusal" "$OUT"; FAIL=$((FAIL+1));; *) printf 'ok    %s\n' "an unresolvable target in the mirror is answered without a traceback"; PASS=$((PASS+1));; esac
-run "$WORKER" "cd $MAIN/specs && echo x > f";        check "cd DEEPER into the mirror -> rewritten" 0 "$RC"
-rewritten "  ...to the same subdirectory of the tree" "cd $WORKER/specs && echo x > f"
-
-# THE SHAPE THAT ACTUALLY HAPPENED 146 TIMES: the shell already standing in the mirror, no cd at all.
-run "$MAIN" "git add -A && git commit -m work"
-check "STANDING in the mirror, a commit -> rewritten" 0 "$RC"
-rewritten "  ...with cd <tree> prepended" "cd $WORKER && git add -A && git commit -m work"
-says "  ...and the context names the real cause: the shell was standing in the mirror" "shell was standing in $MAIN"
-says "  ...and gives the read route" "git -C $MAIN <read>"
-run "$MAIN" "echo x > notes.md";                     check "standing in the mirror, a relative redirect -> rewritten" 0 "$RC"
-run "$MAIN/specs" "echo x > f";                      check "standing in a SUBDIRECTORY of the mirror -> rewritten" 0 "$RC"
-rewritten "  ...to the same subdirectory of the tree" "cd $WORKER/specs && echo x > f"
-run "$MAIN" "python3 -c \"open('o.txt','w').write('x')\""; check "standing in the mirror, a python3 -c that writes (spec D5) -> rewritten, free" 0 "$RC"
-rewritten "  ...into the tree" "cd $WORKER && python3 -c"
-# 451 T31: D5 restated - a python3 -c shown to only read is no write, so with no tree to move it to it is not refused
-SID=
-run "$MAIN" "SP=/tmp/sp; python3 -c \"data = open('\$SP/x.html','rb').read(); print(len(data))\""
-check "standing in the mirror, no tree resolvable (no session id), a python3 -c that only READS -> allowed (451 T31)" 0 "$RC"; untouched "  ...untouched"
-run "$MAIN" "python3 -c \"open('o.txt','w').write('x')\""; check "  ...and the same with one that WRITES -> refused" 2 "$RC"
-run "$MAIN" "python3 -c 'print(1)' | tee out.txt";  check "  ...and a read piped into tee -> refused" 2 "$RC"
-SID=t
-run "$MAIN" "cd \$UNSET && git commit -am x";        check "standing in the mirror, cd through an UNSET variable (D6: unknown resolves toward main) -> rewritten" 0 "$RC"
-run "$MAIN" "grep -rn MAIN_TREE_OK scripts/ && git commit -am x"
-check "the escape token merely GREPPED for -> not an escape; rewritten like any other" 0 "$RC"
-rewritten "  ...into the coordinator's tree" "cd $WORKER && grep -rn MAIN_TREE_OK"
-
-# THE REWRITE IS CLEAN: fed back through the guard from the same cwd, it is allowed untouched.
-run "$MAIN" "git add -A && git commit -m work"; rewritten "  (rewrite to re-judge)" "cd $WORKER"
-run "$MAIN" "$REWRITTEN";                            check "the rewritten command, re-judged from the mirror -> allowed" 0 "$RC"
-untouched "  ...and not rewritten again"
 
 echo "--- 2. what is still refused, and the refusal names the ACTUAL cause ---"
 # --- section 2
@@ -115,31 +77,12 @@ echo "--- 2. what is still refused, and the refusal names the ACTUAL cause ---"
 # Asserts SESSION_WRITES_IN_OWN_TREE.git_forms_read.
 run "$WORKER" "git -C $MAIN commit -am x";           check "a write that NAMES the mirror (git -C) -> refused" 2 "$RC"
 says "  ...as 'names a path inside the mirror'" "names a path inside the mirror"
-run "$WORKER" "git -C $MAIN branch -r --contains abc123"; check "git branch LISTING (-r --contains) names the mirror -> allowed (a read; 447 was refused one)" 0 "$RC"
-run "$WORKER" "git -C $MAIN branch -D old";          check "git branch -D names the mirror -> refused" 2 "$RC"
-run "$WORKER" "git -C $MAIN branch newname";         check "git branch <name> (creates one) names the mirror -> refused" 2 "$RC"
-run "$WORKER" "echo x > $MAIN/notes.md";             check "a redirect that names the mirror -> refused" 2 "$RC"
-run "$MAIN" "sed -i 's/a/b/' $MAIN/f";               check "sed -i on a path inside the mirror -> refused" 2 "$RC"
 run "$WORKER" "cd $MAIN && git commit -am x  # MAIN_TREE_OK"
 check "an escape with NO reason -> refused (feature 170)" 2 "$RC"
-# an Edit or Write call names its file: refused by that path from any directory, and a tree's file or a page session's record passes
-edit() { OUT=$(cd "$1" && jq -nc --arg s "$SID" --arg f "$2" '{session_id: $s, tool_name: "Edit", tool_input: {file_path: $f, old_string: "a", new_string: "b"}}' | "$HOOK" pretool 2>&1); RC=$?; }
-edit "$WORKER" "$MAIN/f";                            check "an Edit that names a file of the mirror -> refused" 2 "$RC"
-says "  ...naming the same file in the tree" "Edit it in your tree: $WORKER/f"
-edit "$WORKER" "$WORKER/f";                          check "an Edit of the tree's own file -> allowed" 0 "$RC"
-edit "$WORKER" "$MAIN/.git/page-sessions/s/continue.md"; check "an Edit of a page session's record -> allowed" 0 "$RC"
 SID=
 run "$MAIN" "git commit -am x";                      check "standing in the mirror, a session whose tree cannot be resolved (no id) -> refused" 2 "$RC"
 says "  ...saying so" "cannot be resolved"
-# 451 T79's plan review: five writes of the mirror its first round let through - a variable no one assigns, a loop's literal
-# values, a substitution the walk cannot run (spec 204 D6's bypass moved to a write word) - refused standing in it with no
-# tree, and moved to the coordinator's tree with one
-for probe in 'echo x > $n.txt' 'for i in 1 2; do echo x > $i.txt; done' 'for f in a.txt b.txt; do echo x > $f; done' \
-  'F=$(ls | head -1); sed -i s/a/b/ $F' 'R=$(git rev-parse --show-toplevel); echo x > $R/f'; do
-  SID=; run "$MAIN" "$probe"; check "T79's probe standing in the mirror, no tree: $probe -> refused" 2 "$RC"
-  SID=t; run "$MAIN" "$probe"; rewritten "  ...and with a tree, moved to it" "$WORKER"
-done
-# the registry naming a coordinator's tree that does not stand (removed under it): refused, naming the tree
+SID=t
 registry "$MAIN/.worktrees/gone"
 run "$MAIN" "git commit -am x";                      check "a registered tree that does not exist -> refused" 2 "$RC"
 says "  ...naming the tree" "$MAIN/.worktrees/gone"
@@ -153,55 +96,14 @@ echo "--- 3. correct work is untouched (the half that decides whether this guard
 # --- section 3
 # Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
 # Asserts SESSION_WRITES_IN_OWN_TREE.reads_unheld.
-run "$WORKER" "cd $MAIN && git log --oneline -5";    check "a READ in the mirror after a cd -> allowed" 0 "$RC"; untouched "  ...untouched"
-run "$WORKER" "cd $MAIN && git status --short";      check "git status in the mirror -> allowed" 0 "$RC"
-run "$WORKER" "git -C $MAIN log --oneline -1";       check "git -C read, no cd at all -> allowed" 0 "$RC"
-run "$WORKER" "cd $WORKER && git commit -am work";   check "a commit in the coordinator's TREE under the mirror -> allowed" 0 "$RC"; untouched "  ...untouched"
-run "$WORKER" "( cd $WORKER && make quick )";        check "the documented subshell form in the tree -> allowed" 0 "$RC"
-run "$WORKER" "git commit -am work";                 check "an ordinary commit with no cd -> allowed" 0 "$RC"
-run "$WORKER" "cd \$UNSET && git commit -am x";      check "cd through an unset variable FROM THE TREE -> allowed (D6 only pulls toward main)" 0 "$RC"
-run "$MAIN" "( cd $WORKER && git commit -am work )"; check "STANDING IN MAIN, the subshell form into the tree -> allowed" 0 "$RC"
-run "$MAIN" "( cd $WORKER && echo x > f )";          check "standing in main, subshell into the tree, then a redirect -> allowed" 0 "$RC"
-run "$MAIN" "cd $WORKER && git commit -am work";     check "standing in main, but cd INTO THE TREE first -> allowed" 0 "$RC"
-run "$MAIN" "cd /tmp && echo x > f";                 check "standing in main, cd right out of the tree -> allowed" 0 "$RC"
-run "$MAIN" "git log --oneline -5";                  check "a READ while standing in the mirror -> allowed" 0 "$RC"
-run "$MAIN" "git status --short";                    check "git status while standing in the mirror -> allowed" 0 "$RC"
-run "$MAIN" "grep -h X /tmp/f 2>/dev/null";          check "a read with 2>/dev/null while standing in main -> allowed" 0 "$RC"
-run "$MAIN" "git log --oneline 2>&1 | head -3";      check "a read with 2>&1 -> allowed" 0 "$RC"
-# THE 146: the shell in the mirror, the write somewhere else. Every one of these was refused by 170.
 run "$MAIN" "git log > /tmp/out";                    check "standing in main, a redirect to /tmp -> allowed (the write lands in /tmp)" 0 "$RC"; untouched "  ...untouched"
-run "$MAIN" "$(printf "cat > /tmp/x.py <<'PY'\nprint(1)\nPY")"
-check "standing in main, a heredoc into /tmp -> allowed" 0 "$RC"
-run "$MAIN" "C=$WORKER; git -C \$C rm -q f";        check "standing in main, git -C through a variable assigned in the command -> allowed" 0 "$RC"
-run "$MAIN" "R=$WORKER; cd \$R && git add -A && git commit -q -m x"
-check "standing in main, cd through a variable naming the tree -> allowed" 0 "$RC"; untouched "  ...untouched"
-run "$MAIN" "S=/tmp; ( cd \$S && cat > m.py <<'PY'
-import x
-PY
-)";                                                  check "standing in main, subshell through a variable into /tmp with a heredoc -> allowed" 0 "$RC"
-run "$MAIN" "SP=/tmp/claude-1000/-karo/abc/scratchpad; cat > \$SP/phases.py <<'PY'
-import boto3
-PY";                                                 check "the commonest corpus shape (a scratchpad path that CONTAINS '-karo') -> allowed" 0 "$RC"
-run "$MAIN" "cp $MAIN/f /tmp/";                      check "copying FROM the mirror is a read -> allowed" 0 "$RC"
-run "$MAIN" "mkdir -p /tmp/x/y && touch /tmp/x/y/z"; check "mkdir and touch under /tmp -> allowed" 0 "$RC"
-run "$MAIN" "$(printf "python3 - <<'PY'\nprint(1)\nPY")"
-check "a python heredoc that only reads, standing in main -> allowed (451 T42: its body judged a read)" 0 "$RC"
-run "$MAIN" "$(printf "python3 - <<'PY'\nimport pathlib\npathlib.Path('o.txt').write_text('x')\nPY")"
-check "  ...and one whose body WRITES -> rewritten, free (451 T42)" 0 "$RC"; rewritten "  ...into the tree" "cd $WORKER && python3 -"
-run "$MAIN" "curl -s https://example.org -o /tmp/page.html"; check "curl -o into /tmp -> allowed" 0 "$RC"
 
 echo "--- 4. a MENTION is not an invocation; the escape is ---"
 # --- section 4
 # Asserts SESSION_WRITES_IN_OWN_TREE.escape_reasoned.
 # Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
-run "$WORKER" "git commit -m 'never cd $MAIN && git commit - name the tree instead'"
-check "the pattern quoted inside a commit message -> allowed" 0 "$RC"; untouched "  ...untouched"
-run "$WORKER" "$(printf 'python3 - <<PY\ntext = "cd %s && git commit"\nPY' "$MAIN")"
-check "the pattern inside a heredoc body -> allowed" 0 "$RC"
 run "$WORKER" "cd $MAIN && git commit -am x  # MAIN_TREE_OK: render-sync, by hand, GM asked"
 check "a real escape -> allowed, and NOT rewritten (the session said what it meant)" 0 "$RC"; untouched "  ...untouched"
-run "$MAIN" "git commit -am x  # MAIN_TREE_OK: render-sync by hand"
-check "standing in the mirror, escaped WITH a reason -> allowed" 0 "$RC"; untouched "  ...untouched"
 
 echo "--- 5. it records, with a rule slug and the fields an audit needs (features 168 and 204) ---"
 # --- section 5

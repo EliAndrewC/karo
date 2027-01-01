@@ -129,3 +129,11 @@
 - **Rejected**: fewer refreshes in `karo-gate.16`, traced whole: each is what a case asks.
 - **Measurements**: `measurements/2027-01-01/535-t12-second-group/results.md`.
 - **Reopens**: a fault of the launcher, or of a guard under it, gets past the first cases of these suites; or the nine suites' middle green runs add up to more than 350 s (a GUESS).
+
+## The second group's mapped cases are Rust tests, and its suites keep what only a run proves (2027-01-01, 535 T13, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T12, not enough because left by plan (a step of a job cut into steps): it mapped the cases in `cases.tsv` and moved none. **The cause**: each case of a decision started a shell, the guard and `jq`.
+- **Taken**: every row marked `move` is out of `coordinator-hooks`, `guard-file-hooks`, `main-tree-hooks` and `no-poll-hooks`; the Rust rows they lacked are added; the suites still past their bar, and the five others, have their reason in `tests/hooks/slow-suites.txt`.
+- **Rejected**: taking out the full-chain cases of `coordinator-hooks`: 535 T12's map marks them `stays`.
+- **Measurements**: `measurements/2027-01-01/535-t13-second-group-cut/results.md`.
+- **Reopens**: a fault that a moved case would have caught gets past the Rust tests, or the four suites' middle green runs add up to more than 12 s (a GUESS).

@@ -83,6 +83,81 @@ fn main_tree_ok_stands_aside_with_a_reason_and_refuses_without() {
     );
 }
 
+// The command a rewrite carries, empty where nothing was rewritten.
+fn moved(got: &[Answer]) -> String {
+    let rewrite = got.iter().find_map(|a| match a {
+        Answer::Rewrite(v) => v["command"].as_str(),
+        _ => None,
+    });
+    rewrite.unwrap_or_default().to_owned()
+}
+
+// Catches a move that loses the subdirectory or the subshell, follows an unset name out of the mirror, or is moved twice.
+// Asserts SESSION_WRITES_IN_OWN_TREE.write_moved.
+#[test]
+fn a_moved_write_keeps_its_place_and_shape_and_is_not_moved_again() {
+    let (m, c) = tree("shapes");
+    std::fs::create_dir_all(m.join("specs")).unwrap();
+    std::fs::create_dir_all(c.join("specs")).unwrap();
+    let (main, own) = (m.display(), c.display());
+    let deeper = run(&format!("cd {main}/specs && echo x > f"), &c, &m, "sid");
+    assert_eq!(moved(&deeper), format!("cd {own}/specs && echo x > f"));
+    let sub = run(&format!("( cd {main} && echo x > f )"), &c, &m, "sid");
+    assert_eq!(moved(&sub), format!("( cd {own} && echo x > f )"));
+    // an unset name is empty, so its `cd` goes home, out of the mirror, as in bash
+    assert!(run("cd $UNSET && git commit -am x", &m, &m, "sid").is_empty());
+    let once = moved(&run("git add -A && git commit -m work", &m, &m, "sid"));
+    assert!(once.contains(&own.to_string()), "{once}");
+    assert!(run(&once, &m, &m, "sid").is_empty());
+    for mention in [
+        format!("git commit -m 'never cd {main} && git commit - name the tree instead'"),
+        format!("python3 - <<PY\ntext = \"cd {main} && git commit\"\nPY"),
+    ] {
+        assert!(run(&mention, &c, &m, "sid").is_empty(), "{mention}");
+    }
+}
+
+// Catches a `git branch` that writes read as a listing, a write a variable or substitution names let through, a registered tree
+// that is gone taken as one, and a rewrite that would not parse offered.
+// Asserts SESSION_WRITES_IN_OWN_TREE.git_forms_read.
+// Asserts SESSION_WRITES_IN_OWN_TREE.unmovable_refused.
+// Asserts SESSION_WRITES_IN_OWN_TREE.unknown_last_known.
+#[test]
+fn branch_writes_unreadable_targets_a_gone_tree_and_a_function_opening_are_held() {
+    let (m, c) = tree("held");
+    let main = m.display();
+    let refused =
+        |got: &[Answer], words: &str| matches!(got, [Answer::Refuse(w)] if w.contains(words));
+    let list = format!("git -C {main} branch -r --contains abc123");
+    assert!(run(&list, &c, &m, "sid").is_empty());
+    for write in ["branch -D old", "branch newname"] {
+        let got = run(&format!("git -C {main} {write}"), &c, &m, "sid");
+        assert!(refused(&got, "names a path inside the mirror"), "{write}");
+    }
+    for probe in [
+        "echo x > $n.txt",
+        "for i in 1 2; do echo x > $i.txt; done",
+        "for f in a.txt b.txt; do echo x > $f; done",
+        "F=$(ls | head -1); sed -i s/a/b/ $F",
+        "R=$(git rev-parse --show-toplevel); echo x > $R/f",
+    ] {
+        let none = run(probe, &m, &m, "");
+        let held_2 = matches!(&none[..], [Answer::Refuse(_)]);
+        assert!(held_2, "{probe}: {none:?}");
+        let with = moved(&run(probe, &m, &m, "sid"));
+        assert!(with.contains(&c.display().to_string()), "{probe}: {with}");
+    }
+    let opening = run("f() { echo hi; }; git commit -am x", &m, &m, "sid");
+    assert!(refused(&opening, "could not be rewritten"));
+    assert!(refused(&opening, &format!("git -C {main}")));
+    let gone = m.join(".worktrees/gone");
+    let row = json!({"tree": gone, "feature": "", "tasks": ["coordinator"], "since": ""});
+    let registry = json!({ "trees": [row] }).to_string();
+    std::fs::write(m.join(".git/builder-pool.json"), registry).unwrap();
+    let got = run("git commit -am x", &m, &m, "sid");
+    assert!(refused(&got, &gone.display().to_string()), "{got:?}");
+}
+
 // Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
 #[test]
 fn the_mirror_is_the_main_checkout_from_any_tree() {

@@ -648,10 +648,6 @@
     },
     {
       "file": "tests/hooks/test-no-poll-hooks.sh",
-      "rule": "WAIT_BOUNDED_BY_PRODUCER.proof_of_life"
-    },
-    {
-      "file": "tests/hooks/test-no-poll-hooks.sh",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
     },
     {
