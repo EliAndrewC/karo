@@ -1,4 +1,4 @@
 shared = "/shared"
 [projects.bare]
-path = "/shared/bare"
-folder = "other"
+path = "/bare"
+folder = "bare"
