@@ -94,6 +94,7 @@
     "docs/generated/make-targets.html",
     "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-30/s2451-number/notes.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/BUILDER_SCHEDULING_POLICY.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/REVIEWER_CALIBRATION.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
@@ -140,6 +141,10 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
       "name": "docs/process/audits/reviewer-calibration.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "docs/process/question-lists/reviews.md"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
@@ -208,6 +213,10 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
       "name": "S3510"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S3528"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
@@ -608,6 +617,10 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
       "name": "S3513"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",
+      "name": "S3528"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3462-search-step/results.md",

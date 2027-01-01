@@ -427,6 +427,8 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/history.md",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
@@ -2648,6 +2650,10 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
       "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "rule": "BUILDER_STEP_WEIGHED.worth_weighed"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
