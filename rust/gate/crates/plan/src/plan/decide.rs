@@ -294,6 +294,13 @@ fn settled_in(dir: &Path, text: &str, keys: &[String]) -> Result<String, String>
             out += &done.unwrap_or_default();
         }
     }
+    // a review of the plan's own blocks alone is no task's
+    let plans = rule_first::alone::mended::of_the_plan(text);
+    if keys.iter().any(|k| plans.contains_key(k)) {
+        let plan = rule_first::alone::mended::PLAN;
+        let done = rule_first::alone::mended::settle_plan(dir, plan, "")?;
+        out += &done.unwrap_or_default();
+    }
     Ok(out)
 }
 
