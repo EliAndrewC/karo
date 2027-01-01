@@ -24,6 +24,10 @@ rust-changed: rust-test
 lint-changed:    ## [tests] the correctness tier's lint (464 T101: lane-26, -27, -29 and -30 each reached develop with a lint red the tier never ran, and turned their batch red at the landing; since 464 T153 its red is REPORTED on the run and moved lines, never ejected, the develop-to-main batch's one fix-up mending it): karo-gate rust lint --own develop, clippy over only the crates whose own files changed since develop - 462 T609's own-crate lint, the landing tier's LINT_OWN - the crates built on them not linted, each crate once; the rest of make static stays at the landing tier
 	"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust lint --own "$(BRANCH_DEVELOP)"
 
+# WHAT WILL STOP make builder-checks FOR A MISSING CITATION, said after a builder's run of the tests, red or green (S2765): by the build there
+# is, none made or waited for, and one older than the question says nothing. The run's exit is the tests' alone.
+# PROCESS: DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another
+CITED_AHEAD = KARO_GATE_AS_BUILT=1 KARO_GATE_NO_BUILD=1 "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check process-idents --ahead "$$(git rev-parse --show-toplevel)" 2>/dev/null
 rust-test:       ## [project] cargo test over the Rust phases' crates (or CRATE=<dir>), in the shared target directory - a bare cargo is refused like a bare pytest (feature 444 T17); only the crates whose sources, test binary or declared reads moved since their last green run, the rest's result reused (449 T93); ONLY= hands its words to the test binaries as name filters, a builder's run of the tests its change reaches, kept as no crate's green (451 T435) but as its own, the same words on the same code not run again (489 T61); RUST_OWN=<rev> tests only the crates whose own files changed since its merge base with HEAD, not the crates built on them (461 T188); AGAIN= runs the tests of CRATE= it names, by their whole names, one at a time and once, and says of each whether it passed, failed or is not there (525 T05); a run over a fault you planted to show that a test catches it says PLANTED="<the fault>", so that make pace tells it apart, not as a red run or a build without an edit (S3568)   [PLANTED="<the fault>"] [CRATE=tests/fixtures/rust/fixture] [ONLY="<module::path> ..."] [AGAIN="<test>,<test>"] [RUST_OWN=<rev>] [FRESH=1 REASON="..."]
 	$(FRESH_ESCAPE)
 	@"$(TOOLS_AT)/scripts/gates/meets-staging.sh" compile; [ $$? -ne 3 ]
@@ -32,7 +36,7 @@ rust-test:       ## [project] cargo test over the Rust phases' crates (or CRATE=
 ifdef LISTED_RUN
 	@run="$$LISTED_RUN"; unset LISTED_RUN; printf '%s\n' "$$run"; eval "$$run"
 else
-	"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust test $(if $(CRATE),--crate "$(CRATE)",) $(if $(ONLY),--only "$$ONLY",) $(if $(AGAIN),--again "$$AGAIN",) $(if $(PLANTED),--planted "$$PLANTED",) $(if $(RUST_OWN),--own "$(RUST_OWN)",)
+	"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust test $(if $(CRATE),--crate "$(CRATE)",) $(if $(ONLY),--only "$$ONLY",) $(if $(AGAIN),--again "$$AGAIN",) $(if $(PLANTED),--planted "$$PLANTED",) $(if $(RUST_OWN),--own "$(RUST_OWN)",); rc=$$?; $(if $(RUST_OWN)$(AGAIN)$(PLANTED),,$(CITED_AHEAD);) exit $$rc
 endif
 
 # A FAILURE REPRODUCED UNDER LOAD, BOUNDED (462 T321): builders held the machine at a load of 240 to 400 for over an hour by hand

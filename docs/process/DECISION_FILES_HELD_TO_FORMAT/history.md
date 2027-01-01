@@ -162,3 +162,14 @@
   is. `two_fix_rounds` loses the one run of a close-out's later text, and the format its `closing_run`.
 - **Rejected**: a brief that still asks for a passed review first: nothing marks such a task now, and none is open.
 - **Reopens**: a citation task whose review reports faults of an earlier rewrite.
+
+## A missing citation is told at the end of make rust-test (2027-01-01, S2765, `reviewed_by_another`)
+
+- **Weighed**: a further attempt after S2221, S2309, S2312 and S2736 at the runs of `make builder-checks` refused for a test naming no rule,
+  not enough because nothing told a builder of the case at hand before the refusal: 64 of 2,038 runs in the 37 hours to 2027-01-01T13:00Z, 11.6 sessions in 100. **The cause**: the first thing to read the tests for a rule was the run it stops.
+- **Taken**: `make rust-test`, which builders run while they write the tests, ends by naming the tests of the change that state no rule
+  and its settings that cite no decision, by the same judgment, its exit unchanged. At least 27 of the 64 had such a run after the tests were written.
+- **Rejected**: a guard on the edit that adds a test: which decision its code cites is told from the whole tree, 1.4 s an edit.
+- **Rejected**: the line asked of no test: 40 new tests came to name a rule when asked (S2736).
+- **Measurements**: `measurements/2027-01-01/s2765-told-ahead/results.md`.
+- **Reopens**: over 8 sessions in 100 still refused (a GUESS). The 37 runs not reached are S3592's.

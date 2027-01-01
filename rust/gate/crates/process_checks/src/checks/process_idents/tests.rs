@@ -549,6 +549,7 @@ fn a_bad_argument_is_a_usage_error() {
     );
 }
 
+mod ahead;
 mod capture;
 mod criteria;
 mod delta;

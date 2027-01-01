@@ -6,3 +6,4 @@
 - `2026-12-27/s2221-check-reds/` - what refused each run of `make builder-checks` that stopped before compiling, and the script that counts it.
 - `2026-12-28/s2312-stops/` - what made a refused test owe a rule, which of them a builder had written, and what a full `history.md` stopped.
 - `2027-01-01/s2629-retired-names/` - what still names the retired close-out, and the script the looks of S2629 run.
+- `2027-01-01/s2765-told-ahead/` - which runs stopped for a test naming no rule `make rust-test` could have told of, and the script the looks of S2765 run.

@@ -1,4 +1,4 @@
-// `karo-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT |
+// `karo-gate check process-idents [--owed | --delta | --ahead | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT |
 // --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule "IDENT[.rule] ..."] [ROOT]`: the process decisions'
 // idents, their directories and every citation of them.
 //
@@ -24,7 +24,7 @@
 //
 // Under `--delta`, or where a base is named, a change under `specs/` alone is judged without reading the tree's citations and
 // settings (`specs_alone.rs`). The delta form also refuses a changed exit's bare citation of its decision, and the hand-in asks
-// which rule it changes (`exits.rs`).
+// which rule it changes (`exits.rs`). `--ahead` says early which missing citations the delta form would stop on (`ahead.rs`).
 //
 // The other modes print or write, and judge nothing. `--view` (`make guards`) prints what is enforced, each citing file with its
 // idents and what each `ident.json` gives (`view.rs`). `--refs <IDENT>` (`make process-refs`) writes one ident's generated
@@ -39,6 +39,7 @@ use std::sync::LazyLock;
 
 use super::Outcome;
 
+mod ahead;
 mod capture;
 mod checklist;
 mod cite;
@@ -514,13 +515,15 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 //
 // The change is asked of git once, one status and one diff, and handed to every reader below, its base named for those that ask.
 fn delta(root: &Path) -> Outcome {
-    if let Some(none) = undecided(root) {
-        return none;
-    }
+    undecided(root).unwrap_or_else(|| of_change(root, delta_of))
+}
+
+// What `judge` says of the tree's change: its base, the files changed and those of them added or deleted, asked of git once.
+fn of_change(root: &Path, judge: fn(&Path, &str, &[String], &[String]) -> Outcome) -> Outcome {
     let base = super::delta_base(root);
     match changed_since(root, &base) {
         Ok((changed, placed)) => {
-            karo_gate_core::delta_base::with(&base, || delta_of(root, &base, &changed, &placed))
+            karo_gate_core::delta_base::with(&base, || judge(root, &base, &changed, &placed))
         }
         Err(e) => Outcome::refuse(format!("check-process-idents: {e}\n")),
     }
@@ -530,6 +533,17 @@ fn delta(root: &Path) -> Outcome {
 fn above(rel: &str) -> Vec<String> {
     let ends = rel.match_indices('/');
     ends.map(|(at, _)| rel[..=at].to_owned()).collect()
+}
+
+// The test files of the change `changed` and of its code, and each directory above one, which an entry of `untested_by_design` may name.
+fn tests_near(root: &Path, changed: &[String]) -> Vec<String> {
+    let mut tests = karo_gate_comments::test_files::of(root, changed);
+    let gone = changed
+        .iter()
+        .filter(|f| karo_gate_comments::test_files::may_be(f));
+    let above: BTreeSet<String> = tests.iter().chain(gone).flat_map(|f| above(f)).collect();
+    tests.extend(above);
+    tests
 }
 
 // [`delta`], of the files `changed` against `base`, `placed` those of them added or deleted.
@@ -547,13 +561,7 @@ fn delta_of(root: &Path, base: &str, changed: &[String], placed: &[String]) -> O
     });
     let exits = exits::changed(root, base, changed);
     let bare = exits::bare(root, &exits);
-    // the test files of the change and of its code, and each directory above one, which an entry of `untested_by_design` may name
-    let mut tests = karo_gate_comments::test_files::of(root, changed);
-    let gone = changed
-        .iter()
-        .filter(|f| karo_gate_comments::test_files::may_be(f));
-    let above: BTreeSet<String> = tests.iter().chain(gone).flat_map(|f| above(f)).collect();
-    tests.extend(above);
+    let tests = tests_near(root, changed);
     let stated = format::rule("tested_behaviors_stated");
     let own = match verdict.unwritten.as_slice() {
         [] => Vec::new(),
@@ -620,6 +628,7 @@ const MODES: &[&str] = &[
     "--cite",
     "--cite-all",
     "--delta",
+    "--ahead",
     "--refs",
     "--refresh-work",
     "--history-gaps",
@@ -690,7 +699,7 @@ fn parsed(args: &[String]) -> Result<(Option<&str>, Option<&str>, PathBuf), Outc
         || (named && cited.is_none())
     {
         return Err(Outcome::usage(
-            "usage: karo-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule \"IDENT[.rule] ...\"] [ROOT]\n",
+            "usage: karo-gate check process-idents [--owed | --delta | --ahead | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule \"IDENT[.rule] ...\"] [ROOT]\n",
         ));
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
@@ -720,6 +729,7 @@ fn bare_mode(mode: Option<&str>, root: &Path) -> Option<Outcome> {
         "--view" => Outcome::out(view::print(root)),
         // it writes nothing, so all its asks for the untracked files can share one scan
         "--delta" => karo_base::untracked::held(|| delta(root)),
+        "--ahead" => karo_base::untracked::held(|| ahead::said(root)),
         _ => return None,
     })
 }

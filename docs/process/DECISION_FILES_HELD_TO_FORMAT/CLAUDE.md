@@ -7,6 +7,7 @@ The format is `docs/process/process-format.md`, each standard named once there a
   the session or builder that wrote it. Instead of a refused text: mend it as the refusal or the finding says. Two breaches
   `make builder-checks` mends itself, in the files a change holds: a decision's rule written with the decision's name in that
   decision's own files, which it writes bare, and parentheses in a `why.md` that hold task ids alone, which it cuts.
+  `make rust-test` ends by naming what it will refuse of two more, a test that names no rule and a setting that cites no decision.
 - `two_fix_rounds`: a decision's review is run and fixed at most twice, and its third run is the last, its findings settled by
   the format's stopping rule. Past it stands only a run the round arbiter rules.
 - `later_run_reads_change`: the first run judges the files whole. A later one is given the last verdict and what changed since, and
