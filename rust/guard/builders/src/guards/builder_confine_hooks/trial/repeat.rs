@@ -189,7 +189,7 @@ pub(crate) fn bound(cmd: &str) -> f64 {
 
 // Whether an escape's reason states a count and its minutes, two figures at the least.
 pub(crate) fn figured(why: &str) -> bool {
-    FIGURE.find_iter(why).take(2).count() == 2
+    FIGURE.find_iter(why).map_while(Result::ok).take(2).count() == 2
 }
 
 // The refusal of a `make under-load` of `who` whose bound, `ahead` minutes, would pass what is left after `spent`.

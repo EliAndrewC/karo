@@ -38,6 +38,10 @@
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
     },
     {
+      "file": "rust/guard/src/suite_tools/deps/check.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
+    },
+    {
       "file": "rust/guard/src/suite_tools/deps/own.rs",
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
@@ -261,6 +265,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": ".tooling/affects.json"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "tests/hooks/expected-suites.sh"
     },
     {
@@ -289,6 +297,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S1368"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3368"
     },
     {
@@ -306,6 +318,14 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3530"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "534 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T04"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -906,6 +926,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "S3530"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "534 T24"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",

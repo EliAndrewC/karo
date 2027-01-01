@@ -367,7 +367,7 @@ impl Tree {
     }
 
     // The files of the real tree outside the index that the suites among `names` read by `$HERE/../../<path>`
-    // (test-sync-with-main.sh copies .tooling/affects.json into a fixture), each named by its repository path; a directory, a path that
+    // (test-feature-approval-hooks.sh copies .tooling/affects.json into a fixture), each named by its repository path; a directory, a path that
     // climbs out, and one the index names already (its own entry holds it) are left out.
     fn real_reads(&self, names: &BTreeSet<String>) -> BTreeSet<String> {
         let indexed: HashSet<&PathBuf> = self.index.iter().map(|(_, p)| p).collect();

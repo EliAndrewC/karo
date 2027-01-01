@@ -462,7 +462,7 @@ mod tests {
             "## a\r\nx ## no\n# one\n##### five\n##none\n### b  \n##\n\n## c\n#### \nlast\n## ";
         let pattern: Vec<(usize, usize, &str)> = HEAD
             .captures_iter(plan)
-            .map(|c| c.unwrap())
+            .map_while(Result::ok)
             .map(|c| {
                 (
                     c.get(0).unwrap().start(),

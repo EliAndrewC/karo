@@ -12,10 +12,10 @@ const SMALL: &str = "plan-gate.sh";
 
 // What the suite held to the whole of `scripts/` must hold: the gate's launcher and the guards' log library, and what it copies from
 // outside the index.
-const HELD_READS: [&str; 5] = [
+// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested
+const HELD_READS: [&str; 4] = [
     "karo-gate.sh",
     "guardlog.sh",
-    ".tooling/affects.json",
     "rust/gate/crates/checks/tool-registry.json",
     "Makefile",
 ];

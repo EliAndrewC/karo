@@ -810,6 +810,7 @@ e9605cb27fb66f7a	BASELINE	390	coordinator-hooks	refuse	unreviewed - coordinator,
 e9810070116d2696	FAIL	598	no-poll-hooks	refuse	a4ed291362791fe3a		BLOCKED (no-poll): this wait sleeps up to N s between its checks,
 ea33fda924b402d0	PASS	494	builder-confine-hooks	refuse	a4a7ada2fec86acf2		BLOCKED (builder-confine): `cargo` compiles, and <path> is a light tree, where nothing
 ea77cad127a936ea	PASS	602	agent-prefix-hooks	refuse	a6418ff26764dc897		BLOCKED: N characters of this prompt repeat an earlier `quote-check` dispatch's, from
+eace5540ae4b8a3c	PASS	2567	static-runs-hooks	refuse	534 T24	the excess is the crate list, the fix command's own argument, at every crate of the workspace	BLOCKED: TN of N-rust-codebase has run `make static` N times since its
 eb8dbc9f738d4fce	BASELINE	467	gm-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write into gm-assistant's main working tree (<path>). A dirty main
 ebb74cc3bb3416c9	PASS	244	escalation-hooks	refuse	message-check a68e7ef1a11fc40cc		QUESTIONS WAIT ON THE GM and your final message does not put
 ebc04c6560fd5603	PASS	199	set-down-hooks	refuse	name alone, from 61da3047a0df6dc1, 199 characters: the task's title as its file lists it, T259 -> T259 [touches: none]		BLOCKED: feature N-x has N open task(s) and nothing is running -

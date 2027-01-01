@@ -297,7 +297,7 @@ fn a_guards_pick_paths_are_its_shell_sources_and_its_shards() {
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.derived_from_code.
 #[test]
 fn a_file_of_the_real_tree_a_suite_reads_by_here_is_in_its_key() {
-    // test-sync-with-main.sh copies `$HERE/../../.tooling/affects.json` into a fixture: outside the index, it must still move the key, or
+    // test-feature-approval-hooks.sh copies `$HERE/../../.tooling/affects.json` into a fixture: outside the index, it must still move the key, or
     // an edit of it leaves the suite unrun (the suite reads git, so no trace holds it either)
     let root = tree("real-reads");
     put(
@@ -376,7 +376,7 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
     let said = check(&bare);
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     for part in [
-        "sync-with-main.sh: its dependencies do not hold .tooling/affects.json",
+        "sync-with-main.sh: its dependencies do not hold rust/gate/crates/checks/tool-registry.json",
         "sync-with-main.sh: it is held to 2 files",
         "plan-gate.sh: its dependencies do not hold guardlog.sh",
         "plan-gate.sh: it is held to 2 of the 0 files indexed",
@@ -394,11 +394,7 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
     for (file, text) in [
         ("scripts/gates/karo-gate.sh", "echo\n"),
         ("rust/gate/crates/checks/tool-registry.json", "{}\n"),
-        (".tooling/affects.json", "{}\n"),
-        (
-            "tests/hooks/test-sync-with-main.sh",
-            "cp \"$HERE/../../.tooling/affects.json\" x/\n",
-        ),
+        ("tests/hooks/test-sync-with-main.sh", "echo\n"),
         ("scripts/gates/plan-gate.sh", ". \"$X/lib/guardlog.sh\"\n"),
         ("scripts/hooks/gate-write-hooks.sh", ". lib/guardlog.sh\n"),
         ("tests/hooks/test-gate-write-hooks.sh", "echo\n"),

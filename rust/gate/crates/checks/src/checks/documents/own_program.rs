@@ -67,6 +67,11 @@ const READS: &[(&str, &str, &str)] = &[
         "the file's metadata",
     ),
     (
+        "rust/gate/programs/rest/src/layout/kept.rs",
+        "program: ",
+        "printed, for `make where`",
+    ),
+    (
         "rust/guard/shared/base/src/kept_tree.rs",
         "",
         "the kept build it stands in",

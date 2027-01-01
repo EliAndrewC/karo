@@ -22,6 +22,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 use karo_project::builds::{or_tools, TOOLS};
+use karo_text::regex::build;
 use karo_text::shape::shlex;
 use karo_text::spelled;
 use karo_tree_walk::disk::{is_root, walks, Given, SHALLOW};
@@ -111,10 +112,10 @@ const DEEP: usize = 4;
 // written so plainly (a `-maxdepth` of its own gives way: at 6 to 8 such searches took 9 to 33 s where others took 2), or where the same words also stand in a text, which would be changed with them.
 pub(super) fn over_known(cmd: &str, base: &Path) -> Option<(String, String)> {
     static ROOT: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"\b(find|bfs) / +([-(!\\][^|;&\n]*)").expect("a pattern"));
+        LazyLock::new(|| build(r"\b(find|bfs) / +([-(!\\][^|;&\n]*)").expect("a pattern"));
     static DEPTH: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"-maxdepth +\d+ *").expect("a pattern"));
-    if ROOT.find_iter(cmd).count() != refusals(cmd, base).len() {
+        LazyLock::new(|| build(r"-maxdepth +\d+ *").expect("a pattern"));
+    if ROOT.find_iter(cmd).map_while(Result::ok).count() != refusals(cmd, base).len() {
         return None;
     }
     let git = crate::guards::guard_file_hooks::main_checkout();

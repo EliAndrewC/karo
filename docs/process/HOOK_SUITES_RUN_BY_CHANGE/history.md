@@ -82,3 +82,11 @@
 - **Rejected**: more trials, to show a gain in `karo-gate.4` and `karo-hook`: the task had used its minutes, and nothing turned on it.
 - **Measurements**: `measurements/2027-01-01/535-t14-third-group/results.md`.
 - **Reopens**: a put-back that only the guard's launcher misses gets past `karo-gate.21`, or the ten suites' middle green runs add up to more than 280 s (a GUESS; 293 before).
+
+## `deps --check` no longer wants `affects.json` of the sync suite, which reads it no more (2027-01-01, F534.T24, `derivation_tested`)
+
+- **Weighed**: a first attempt at this trouble, a file the check names after its suite stopped reading it; S1368 changed the floors, another trouble. **The cause**:
+  535 T04 took out the one case of `test-sync-with-main.sh` that copied `.tooling/affects.json`, and the check runs at validation alone, which is off, so nobody was told.
+- **Taken**: the name leaves `HELD_READS` in `deps/check.rs`; the derivation was right. That a copied file outside the index moves a key stays held by a test on a small tree.
+- **Rejected**: another file in its place: the suite copies none from outside `scripts/` by that form now.
+- **Reopens**: the sync suite copies a file of the real tree outside `scripts/` again.

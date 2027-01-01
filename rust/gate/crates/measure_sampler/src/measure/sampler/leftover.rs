@@ -109,6 +109,7 @@ fn searches_disk(proc: &Path, all: &Processes, pid: u32, p: &Process) -> bool {
 
 // Whether the call `p` runs in was given the guard's escape: read in the nearest call's shell alone, since an agent's prompt may name
 // it too, and an outer call's escape is not for what an agent it started types.
+// ESCAPE RECORDED ELSEWHERE: SHELL_CHECK_OK
 fn allowed(all: &Processes, p: &Process) -> bool {
     std::iter::successors(all.get(&p.parent), |up| all.get(&up.parent))
         .take(50)
