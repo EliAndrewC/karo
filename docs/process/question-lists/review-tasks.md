@@ -36,7 +36,7 @@ the page has under `tasks`. Then answer these ten, each with the number it rests
   say so, and name the longest row of the table of all tasks that is a wait or a compile.
   - `WRONG` where one cause left places empty for over a tenth of the minutes in all: name it, both figures and the hours it fell in, also where the report says that the log gives no reason. It was 3450 of
     8640 min on 2026-12-31, and 36 of 5939 the day after. `FINE` where the report says that the GM or the week's limit had stopped the work.
-- **T10. Has something ordinarily cheap come to use many tokens?** Tokens over turns, for each told task, and in the table of all tasks the middle of `tokens, millions` over the middle of `turns`. A turn reads again all
+- **T10. Has something ordinarily cheap come to use many tokens?** Tokens over turns, for each told task, and in the table of all tasks the middle of `tokens, millions` over the middle of its row of turns. A turn reads again all
   that was read before it, so a large record or a long answer shows here, however few the turns. Each row of that table is ranked by itself, so its share is a rough one.
   - `WRONG` where a told task is over 200,000 tokens a turn, or the middle of all over 160,000: give both numbers, and the steps that read the most by their words. The told tasks had 79,000 to 213,000 in the two
     reports kept from 2026-12-31 and 2027-01-01, and the middle 126,000 and 129,000.
