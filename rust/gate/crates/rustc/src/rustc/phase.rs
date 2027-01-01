@@ -114,8 +114,10 @@ pub(super) fn compiled(stdout: &str) -> Option<usize> {
 pub(super) struct Compiled {
     pub(super) count: Option<usize>,
     pub(super) units: Vec<Value>,
-    // of a lint's passes: the processor seconds of their programs, none where none ran, and the clock seconds of the passes
+    // of a lint's passes: the processor seconds of their programs and the bytes those wrote, none where none ran, and the clock seconds of
+    // the passes
     pub(super) cpu: Option<f64>,
+    pub(super) wrote: Option<u64>,
     pub(super) worked: Option<f64>,
 }
 
@@ -134,6 +136,11 @@ impl Compiled {
         self.units.extend(more.units);
         let sum = |a: Option<f64>, b| a.into_iter().chain(b).reduce(|a, b| a + b);
         self.cpu = sum(self.cpu, more.cpu);
+        self.wrote = self
+            .wrote
+            .into_iter()
+            .chain(more.wrote)
+            .reduce(|a, b| a + b);
         self.worked = sum(self.worked, more.worked);
         self
     }
@@ -167,6 +174,7 @@ pub(super) fn pass(go: impl FnOnce() -> Ran) -> (Ran, Compiled) {
     let (began, clock) = (SystemTime::now(), Instant::now());
     let (ran, mut count) = counted(go());
     count.cpu = spent::since(began);
+    count.wrote = spent::wrote(began);
     count.worked = Some(clock.elapsed().as_secs_f64());
     (ran, count)
 }
@@ -374,6 +382,7 @@ pub(super) fn wrote_lint(
     for (name, secs) in [("cpu", compiled.cpu), ("worked", compiled.worked)] {
         fields.extend(secs.map(|s| (name.to_owned(), json!(spent::rounded(s)))));
     }
+    fields.extend(compiled.wrote.map(|b| ("wrote".to_owned(), json!(b))));
     fields.insert("drive".into(), json!(drive(world)));
     if let Some(lints) = lints {
         fields.insert("lints".into(), json!(lints));

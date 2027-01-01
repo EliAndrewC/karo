@@ -165,3 +165,12 @@
 - **Rejected**: the process's own count: three passes at once would each be given the others'.
 - **Measurements**: `measurements/2027-01-01/s3670-lint-and-cover-read/results.md`.
 - **Reopens**: a line that says more seconds than the machine's cores have, or a lint told as waiting that computes.
+
+## A crate's lint line says the bytes its passes wrote (2027-01-01, S3708, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S3670, not enough because a plain bug: it moved the lint line to a writer of its own while S3684 put the bytes into the one it left. **The cause**: two tasks landed beside
+  each other, and no test asked a lint line for its bytes.
+- **Taken**: each pass's bytes are read where its processor seconds are (`phase.rs`'s `pass`), added up and said as `wrote`; the lint line's test asks for both.
+- **Rejected**: the bytes read at the line's end, as the other steps do: side by side a thread ends the passes of several crates, and a crate would be given the others'.
+- **Measurements**: `measurements/2027-01-01/s3708-lint-wrote/results.md`.
+- **Reopens**: a lint line that says its processor seconds and no bytes.

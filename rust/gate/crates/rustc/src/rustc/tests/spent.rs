@@ -112,14 +112,17 @@ fn a_stretch_beside_other_threads_has_its_own_thread_s_seconds_alone() {
 }
 
 // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
-// Catches a lint line with one pass's seconds alone, one given those of another crate's pass on the same thread, and a figure where no program ran.
+// Catches a lint line with one pass's seconds or bytes written alone or with no bytes, one given those of another crate's pass on the same
+// thread, and a figure where no program ran.
 #[test]
-fn a_lint_s_line_has_the_seconds_of_all_its_passes() {
+fn a_lint_s_line_has_the_seconds_and_bytes_of_all_its_passes() {
     let (root, _, _) = kept_crates();
     let world = world_with(&root, "exit 0");
-    let ran = |cpu: Option<f64>| {
+    let ran = |spent: Option<(f64, u64)>| {
         pass(|| {
-            cpu.into_iter().for_each(|used| noted(used, 0));
+            spent
+                .into_iter()
+                .for_each(|(used, wrote)| noted(used, wrote));
             Ran {
                 code: 0,
                 stdout: String::new(),
@@ -128,9 +131,9 @@ fn a_lint_s_line_has_the_seconds_of_all_its_passes() {
         })
     };
     let (first, second) = std::thread::scope(|s| {
-        let other = s.spawn(|| ran(Some(3.0)).1);
-        let first = ran(Some(2.0)).1;
-        ran(Some(40.0));
+        let other = s.spawn(|| ran(Some((3.0, 300))).1);
+        let first = ran(Some((2.0, 200))).1;
+        ran(Some((40.0, 4000)));
         (first, other.join().unwrap())
     });
     let worked = first.worked.unwrap() + second.worked.unwrap();
@@ -147,6 +150,8 @@ fn a_lint_s_line_has_the_seconds_of_all_its_passes() {
         (5.0..40.0).contains(&cpu) && said["worked"].is_f64(),
         "{said}"
     );
+    assert_eq!(said["wrote"], 500);
     let none = line(&Compiled::default());
+    assert!(none["wrote"].is_null());
     assert!(none["cpu"].is_null() && none["worked"].is_null(), "{none}");
 }
