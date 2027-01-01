@@ -84,7 +84,7 @@ pub(super) fn wrote(began: SystemTime) -> Option<u64> {
 
 // The processor seconds so far of this thread and of the programs that ended on it: a stretch beside other threads is told by this, before and after.
 pub(super) fn here() -> f64 {
-    thread() + ENDED.with_borrow(|all| all.iter().map(|(_, s)| s).sum::<f64>())
+    thread() + ENDED.with_borrow(|all| all.iter().map(|(_, s, _)| s).sum::<f64>())
 }
 
 // To the hundredth, which is as fine as the ticks are.

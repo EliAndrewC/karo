@@ -104,11 +104,11 @@ fn a_stretch_beside_other_threads_has_its_own_thread_s_seconds_alone() {
     };
     let beside = line(&|| {
         std::thread::scope(|s| {
-            s.spawn(|| noted(50.0));
+            s.spawn(|| noted(50.0, 0));
         });
     });
     assert!(beside < 50.0, "{beside}");
-    assert!(line(&|| noted(50.0)) >= 50.0);
+    assert!(line(&|| noted(50.0, 0)) >= 50.0);
 }
 
 // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
@@ -119,7 +119,7 @@ fn a_lint_s_line_has_the_seconds_of_all_its_passes() {
     let world = world_with(&root, "exit 0");
     let ran = |cpu: Option<f64>| {
         pass(|| {
-            cpu.into_iter().for_each(noted);
+            cpu.into_iter().for_each(|s| noted(s, 0));
             Ran {
                 code: 0,
                 stdout: String::new(),
