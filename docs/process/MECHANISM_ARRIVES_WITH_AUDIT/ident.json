@@ -3,7 +3,6 @@
   "summary": "A mechanism that costs time or tokens lands with an audit entry: why it exists, its measurement and its falsifier",
   "values": [],
   "triggers": [
-    {"kind": "looks", "task": "S3272", "rule": "landing_step", "past_cases": "none on record: no row of .settings/project/push.toml had been written another way (plan review of S3267)", "figures": {"works": {"by_hand": "the session: rows of .settings/project/push.toml added since the landing, by git log -p of that file, whose name the audit register asked no entry for; 0 on 2026-12-31, above 0 is a miss", "no_command": "no command lists the rows the register passed over", "clock": false}, "unbroken": {"by_hand": "the session: audit-register refusals naming a `push check` that stood at the base, by make guard-log GUARD=audit-register FULL=1 since the landing; 0 on 2026-12-31, above 0 is a miss", "no_command": "the log does not say which names stood at the base", "clock": false}, "used": {"by_hand": "the session: rows of .settings/project/push.toml added since the landing, by git log -p of that file; 0 on 2026-12-31, below 1 is a miss, minor", "no_command": "no make target counts the rows added", "clock": false}}},
     {
       "kind": "event",
       "case": "over the last 50 landed tasks, more than 1 in 20 is refused falsely, or the escapes in their span, each taken as a task of its own (a bound from above, since the guard log names no task), pass 1 in 20 (both a GUESS)"
