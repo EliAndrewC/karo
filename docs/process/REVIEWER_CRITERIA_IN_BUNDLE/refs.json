@@ -61,23 +61,7 @@
     },
     {
       "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
-      "name": "rust/gate"
-    },
-    {
-      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs"
-    },
-    {
-      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
-      "name": "rust/gate/crates/task_add/src"
-    },
-    {
-      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
-      "name": "specs/open"
-    },
-    {
-      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
-      "name": "534 T06"
     },
     {
       "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/looks.jsonl",
