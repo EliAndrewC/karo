@@ -35,6 +35,8 @@
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/REVIEWER_CALIBRATION/why.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
@@ -211,6 +213,10 @@
     {
       "file": ".settings/sheets/model-and-effort.md",
       "rule": "NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+      "rule": "NO_SINGLE_MEASURE_IS_THE_AIM.second_thing_named"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",

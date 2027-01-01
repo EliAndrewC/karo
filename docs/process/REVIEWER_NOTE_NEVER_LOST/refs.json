@@ -22,6 +22,10 @@
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
     },
     {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
+    },
+    {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->"
     },
@@ -36,6 +40,10 @@
     {
       "file": "docs/process/question-lists/moves.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->"
+    },
+    {
+      "file": "docs/process/question-lists/review-tasks.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
     },
     {
       "file": "docs/process/question-lists/task-handling.md",
@@ -171,6 +179,7 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "docs/process/DISK_SWEPT_BY_AGE/refs.json",
     "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
@@ -189,16 +198,21 @@
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/PROCESS_REVIEWED_DAILY/history.md",
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
+    "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
@@ -212,6 +226,7 @@
     "docs/process/question-lists/CLAUDE.md",
     "docs/process/question-lists/lane.md",
     "docs/process/question-lists/moves.md",
+    "docs/process/question-lists/review-tasks.md",
     "docs/process/question-lists/task-handling.md",
     "docs/process/reviewer-notes.md",
     "docs/process/work-habits.md",
@@ -448,6 +463,14 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "S3370"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "S3452"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "S3621"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
@@ -698,6 +721,18 @@
       "name": "S3539"
     },
     {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+      "name": ".settings/pace.json"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+      "name": "S1651"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+      "name": "S3621"
+    },
+    {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
       "name": "docs/process"
     },
@@ -862,6 +897,10 @@
     {
       "file": "docs/process/question-lists/moves.md",
       "rule": "REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
+    },
+    {
+      "file": "docs/process/question-lists/review-tasks.md",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
     {
       "file": "docs/process/question-lists/task-handling.md",

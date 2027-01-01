@@ -277,6 +277,8 @@
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
@@ -4317,6 +4319,14 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history/02.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
     },
     {

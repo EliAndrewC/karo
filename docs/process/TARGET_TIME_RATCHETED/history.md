@@ -29,6 +29,7 @@
   wrote anew for each run, and S3439's timing probe at 12 red runs. **The cause**: every build or test line was taken as work on the change.
 - **Taken**: a run by name is a trial where cargo built it for a file that neither the branch nor the task's change holds and `ONLY=` asks for that
   file's tests, as is each further run of the same words. `trial-runs` and `trial-min` are in every look, and its page names the tasks.
+  Answers RN-021 with `finished_tasks_looked_at`. Answers RN-042 with `finished_tasks_looked_at`. Answers RN-044 with `finished_tasks_looked_at`. Answers RN-192 with `finished_tasks_looked_at`.
 - **Rejected**: a word that the builder gives its trial: whoever forgets it is told as waste, and no log written so far has it.
 - **Rejected**: every run of a crate that the task did not change: a needless build of one is what the figure is for.
 - **Measurements**: `measurements/2027-01-01/s3457-trials/results.md`.

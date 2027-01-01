@@ -254,6 +254,7 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
@@ -669,6 +670,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
       "rule": "TASK_APPROACH_ANSWERED.mechanical_first"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+      "rule": "TASK_APPROACH_ANSWERED.line_remedy_weighed"
     },
     {
       "file": "docs/process/claims-index.json",

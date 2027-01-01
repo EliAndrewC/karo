@@ -131,3 +131,14 @@
 - **Rejected**: every rest sent to S3445, the one open task at hand: it asks of standing duties alone.
 - **Rejected**: a close refused until its notes are marked: a note is a record, and no work should wait for it (S2661).
 - **Reopens**: S3636 finds more than half of the 16 met only in part (a GUESS): then a note is marked as addressed by another than its marker from the start.
+
+## Of what ten notes still asked of the daily review, one part was missing (2027-01-01, S3621, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3429, not enough because left by plan: it judged the marks and left what was unanswered to this task and three more. **The cause**: a mark names the rule for a note's main ask, and the agent
+  sees nothing else.
+- **Taken**: 22 parts held against every card and list: 19 answered by a rule the mark did not name or settled since, 1 adopted (RN-023, question T9 of `review-tasks.md`), 2 declined. Each mark names the rules now.
+- **Taken**: declined, none of them asked for by the GM as a standing thing: the breakdown of 21 tasks, asked once on 2026-11-26 (RN-002); repairs' share of the tokens (RN-021); and, of parts else answered, prose lines against code
+  (RN-044) and the count of all open tasks (RN-192), which the GM holds no fault (RN-246).
+- **Rejected**: the agent shown every card: some 100 pages a bundle. Whoever takes up a `PARTIAL` looks for the other rule.
+- **Measurements**: `measurements/2027-01-01/s3621-ten-notes/results.md`.
+- **Reopens**: `note-mark-check` ruling more than 2 of the ten `PARTIAL` or `MISSED` on the marks as they stand now (a GUESS).

@@ -7,6 +7,7 @@
   waited for them. Leaving them out: they would have gone on growing.
 - **Taken**: `bar_refused`, `baseline_shrinks` and `appender_rolls`. The check was armed on 2026-12-08 with 619 rows (484 T08).
   Answers RN-011 with `bar_refused`. Answers RN-190 with `appender_rolls`.
+  Answers RN-020 with `bar_refused`.
 - **Reopens**: the GM's word on the figure.
 
 ## A merge's overflow (2026-12-08, 484 T40; 2026-12-22, 500 T45)

@@ -3,6 +3,7 @@
 - **Weighed**: a further attempt after F537.T28, not enough because a case was left: F537.T27 found that the slow runs of `check-tier:run` name no crate and filed this. **The cause**: that command runs the crates' tests or the hooks' suites, one a time, and
   both write the same line `run`, so the suites were held to the estimate and the usual time of the crates' tests, most of which are over at once; and only crates could be counted.
 - **Taken**: the setting `mixed` names such a command and the steps whose lines tell its second kind; a run with one is the step `check-tier:run-of-suites`. A run that only picked suites is one too, or it would stay among those of crates.
+  Answers RN-196 with `wide_gap_flagged`.
 - **Taken**: the setting `named` counts a command's different `suite` lines, for estimates by `a suite` and `a changed hook's suite`. A suite told in parts counts once.
 - **Taken**: the new step has no estimate yet. The blind reader gives it one; who built this had seen its times.
 - **Rejected**: the estimate of `check-tier:run` raised or put by the suite. It would be wrong for the crates' tests, and an estimate is never raised because a step is slow.
@@ -87,3 +88,15 @@
 - **Rejected**: the moved figures asked in both places for a while: it is the double asking this takes away.
 - **Measurements**: `docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/537-t06-one-judge/results.md`.
 - **Reopens**: a daily report skipped because `make pace JUDGE=` failed, or a slow-down of the moved figures that stood over 48 hours unseen.
+
+## The daily checklist asks what held all the work up most (2027-01-01, S3621, `checklist_read_cheaply`)
+
+- **Weighed**: a further attempt after F537.T04, not enough because a question was missing: its questions are of steps and of single tasks. RN-023 asks for "whatever the current bottleneck in the system is" and whether it
+  "is unavoidable". **The cause**: a step that takes what it should, or a place for a builder that stands empty, is slow by no estimate.
+- **Taken**: question T9 of `review-tasks.md`, by the part of `make ttt` that says where the builders' time went, and a few words to the reader of causes on whether it could have been avoided. Over a tenth of the minutes is a GUESS.
+  Answers RN-023 with `checklist_read_cheaply`. Answers RN-005 with `checklist_read_cheaply`. Answers RN-042 with `checklist_read_cheaply`. Answers RN-192 with `checklist_read_cheaply`.
+- **Taken**: `FINE` where the GM or the week's limit stopped the work, or it would be wrong on each such day.
+- **Rejected**: a report of its own: `make ttt` has the figures, and the review reads it already.
+- **Rejected**: that T9 leads the findings: S3633 puts right which findings the reader of causes is asked of.
+- **Measurements**: `../REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md`: `WRONG` on the report of 2026-12-31 (40 in 100 of the minutes, and no question named it), `FINE` on the next.
+- **Reopens**: T9 called wrong three runs running with nothing owed; or the GM finds a bottleneck that a run's T9 passed.

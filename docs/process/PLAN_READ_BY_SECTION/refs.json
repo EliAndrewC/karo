@@ -65,6 +65,7 @@
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
     "docs/process/SPEC_WORKING_FILES_WHOLE/refs.json",
@@ -970,6 +971,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
       "rule": "PLAN_READ_BY_SECTION.records_cut"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+      "rule": "PLAN_READ_BY_SECTION.direct_read_refused"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",

@@ -84,6 +84,7 @@
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
     "docs/process/TASK_ID_FROM_ONE_WRITER/refs.json",
@@ -320,6 +321,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+      "rule": "FEATURE_TASK_CAP.task_cap"
+    },
     {
       "file": "docs/process/audits/feature-task-cap.md",
       "rule": "FEATURE_TASK_CAP.task_cap"

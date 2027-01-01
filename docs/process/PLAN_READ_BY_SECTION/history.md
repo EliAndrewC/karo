@@ -76,6 +76,7 @@
 - **Weighed**: this ident, `BUILDER_CONTEXT_CAP` or `WHO_MAY_WRITE_WHERE` for `builder_confine_hooks/plan.rs`'s refusal (472 T23), which no
   card stated.
 - **Taken**: this ident, `direct_read_refused`: it holds a builder to the route `part_by_index` names. No behavior changed.
+  Answers RN-020 with `direct_read_refused`.
 - **Rejected**: `BUILDER_CONTEXT_CAP`: its bar is on the bytes of a call's reads, whatever the file.
 - **Rejected**: `WHO_MAY_WRITE_WHERE`: it shares the guard and says where a builder writes, not what it reads.
 - **Reopens**: a builder refused a plan read that `make plan-section` could not answer.

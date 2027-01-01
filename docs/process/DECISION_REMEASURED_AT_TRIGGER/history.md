@@ -6,6 +6,7 @@
   **The cause**: nothing asked the change that mends a miss what is left for the old trigger to read.
 - **Taken**: S2609's trigger is taken out of `CHECK_AGENT_PINS_ITS_TIER`. S2645's asks its three questions of every section judged since the mend:
   faults let by, blocks, verdicts given. The card and question 4 of `tooling-checklist.md` ask the same of the next such mend.
+  Answers RN-020 with `process_change_looked_at`. Answers RN-042 with `process_change_looked_at`. Answers RN-044 with `process_change_looked_at`.
 - **Rejected**: the trigger kept for its third look: no pair can be added, so it can say nothing of the mended page.
 - **Rejected**: a check that refuses such a trigger: that a sample is full stands in the code that draws it. Of the 869 triggers standing on
   2026-12-30, searched for figures over pairs, a first so many or a fixed time, no other had its miss mended by a later change.
@@ -62,6 +63,7 @@
 - **Taken**: no rule changes. Answers RN-025 with `standing_things_looked_at`. Answers RN-027 with `standing_things_looked_at`. Answers RN-054 with `standing_things_looked_at`.
   Answers RN-136 with `standing_things_looked_at`. Answers RN-160 with `standing_things_looked_at`. Answers RN-222 with `standing_things_looked_at`. Answers RN-241 with `standing_things_looked_at`.
   Answers RN-242 with `standing_things_looked_at`. S3427 adds the hooks, reviews and duties.
+  Answers RN-001 with `standing_things_looked_at`. Answers RN-002 with `standing_things_looked_at`.
 - **Reopens**: the look due 2027-01-27 is not made.
 
 ## The look at what stands takes in the hooks, the reviews and the duties (2026-12-31, S3427, `standing_things_looked_at`)

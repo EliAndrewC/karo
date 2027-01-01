@@ -11,6 +11,8 @@
 - **Taken**: `second_thing_named`, `tokens_above_time` and `evidence_never_aim`, on his words of 2026-11-27 (RN-005) and 2026-12-28 (S2622).
   `trade_stated` is the session's reading of the same words, written in S2451 that day. One sentence in each of three lists and in the form
   of a trial, at 134 to 137 bytes for the line that names the rule; the Measurement list's "one figure" is gone.
+  Answers RN-001 with `second_thing_named`. Answers RN-002 with `second_thing_named`.
+  Answers RN-005 with `evidence_never_aim`.
 - **Taken**: tokens above time replaces the order of 2026-12-19 in `measurement/part-1.md` and `questions-2.md`; the dated notes stay as they are.
 - **Taken**: the open trials and rankings read once, by their titles and entries. With one side missing: the trials of effort (S2560), of small
   changes on Sonnet (S2606) and of plain measurements on Sonnet (`builder-model`) held no time, which their entries now name;

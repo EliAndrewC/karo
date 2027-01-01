@@ -53,6 +53,7 @@ wrong reason looks just like one that works.
   A check on formatting looked just as idle: formatting alone had sent back no batch in a week. It still went red once, and was kept.
 - **It would have caught**: the early run, had anyone counted sooner.
 - **From**: RN-001, RN-009, RN-032, RN-128, RN-179, RN-181, RN-215; declined: format-check-kept. Answers RN-032. Answers RN-128.
+  Answers RN-001.
 
 ## 2. Have we tried this before, or has the GM ruled on it?
 

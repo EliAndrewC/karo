@@ -111,6 +111,7 @@
   which each task must answer, or a habit of part C, which holds for tooling too.
 - **Taken**: `mechanical_first` and `line_remedy_weighed`, in part C. Answers RN-203 with `mechanical_first`. Answers RN-186 with
   `line_remedy_weighed`.
+  Answers RN-020 with `line_remedy_weighed`.
 - **Rejected**: part A: each item there is refused when left empty, a cost for every task, before either is known to go wrong often.
 - **Reopens**: a remedy from a task's line found poor after it was built, or a task that read at length what a count would have told.
 

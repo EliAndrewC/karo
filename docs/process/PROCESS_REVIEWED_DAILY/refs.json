@@ -303,6 +303,7 @@
     "docs/process/DOCUMENT_LINKS_RESOLVE/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3429-marked-as-met/read-by-another.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/CLAUDE.md",
@@ -408,7 +409,15 @@
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "S3621"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
       "name": "S3630"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
+      "name": "S3633"
     },
     {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
@@ -3666,6 +3675,10 @@
     },
     {
       "file": ".settings/CLAUDE.md",
+      "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
       "rule": "PROCESS_REVIEWED_DAILY.wide_gap_flagged"
     },
     {

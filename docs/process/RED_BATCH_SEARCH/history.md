@@ -95,6 +95,7 @@
 - **Rejected**: the search deleted in the same change. The setting `red-promotion` puts it back with no build, until 533 T06 takes both out.
 - **Taken**: `red_promotion_given_whole`. Answers RN-078 with `red_promotion_given_whole`. Answers RN-079 with `red_promotion_given_whole`.
   Answers RN-114 with `red_promotion_given_whole`.
+  Answers RN-021 with `red_promotion_given_whole`.
 - **Measurements**: `specs/open/features/533-red-promotion-fixed-whole/measurements/2026-12-30/t05-before/results.md` - 258 reds, a median of 40.4
   minutes to the whole batch on `develop`, 196.8 at the 90th percentile.
 - **Reopens**: the first 20 reds under it take no less than those 40.4 minutes in the middle.

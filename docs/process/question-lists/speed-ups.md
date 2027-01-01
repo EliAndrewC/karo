@@ -51,6 +51,7 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
 - **What happened**: its case stands in [speed-ups-tried.md](speed-ups-tried.md).
 - **From**: RN-021, RN-023, RN-042, RN-044, RN-046, RN-121, RN-140, RN-212, RN-217; the performance checklist's first question.
   Answers RN-121. Answers RN-217.
+  Answers RN-023. Answers RN-044.
 
 <!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->
 
@@ -167,6 +168,7 @@ another step, at another time, or under another name.
 - **What happened**: its cases stand in [speed-ups-tried.md](speed-ups-tried.md).
 - **From**: RN-005, RN-009, RN-090, RN-108, RN-147, RN-150, RN-153, RN-165, RN-206; declined: rust-compile-levers, build-levers; the
   performance checklist's fifth question. Answers RN-008. Answers RN-009. Answers RN-206.
+  Answers RN-002.
 
 <!-- PROCESS: DECISION_RECORDED_WHERE_MADE.declined_recorded, DECISION_RECORDED_WHERE_MADE.same_landing -->
 

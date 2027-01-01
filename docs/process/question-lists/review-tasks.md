@@ -7,7 +7,7 @@ Written on 2026-12-31 (F537.T04) from the GM's words of that day; he has not gon
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
 
 The report is the text of `make ttt` with `FULL=1`, then THE FIGURES WITH A LIMIT, by `make pace JUDGE=review-tasks`. How an answer is written: `.claude/agents/process-review.md`. First answer each numbered line that
-the page has under `tasks`. Then answer these eight, each with the number it rests on, or the step.
+the page has under `tasks`. Then answer these nine, each with the number it rests on, or the step.
 
 - **T1. Do several of the numbered lines, or of the steps that the page only names, have one thing in common?** The same step under several make goals, the same tool, the same day it began.
   - `WRONG` where three or more do and no open task is named beside them: name what they share. The one cause is worth more than the lines.
@@ -31,6 +31,11 @@ the page has under `tasks`. Then answer these eight, each with the number it res
     It is not raised because many tasks pass it. Of the 49 told tasks in the reports kept from 2026-12-28 to 12-31, one did.
 - **T8. Is a figure with a limit past it?** The report's last part, over all finished tasks: `work-min-to-10`, `work-min-to-40`, `work-min-to-150` and `work-min-over-150`, the minutes at work by the lines changed, and `checks-other-min`.
   - `WRONG` where a figure's mean is past its limit. Give the figure, its limit, and the largest part of where the minutes went. Past it in a few tasks alone is `FINE`.
+<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->
+- **T9. What held all the work up most?** Under `Where the builders' time went`: the largest cause of an empty place, in minutes, beside the minutes in all. Where hardly a place stood empty, the builders' own work did:
+  say so, and name the longest row of the table of all tasks that is a wait or a compile.
+  - `WRONG` where one cause left places empty for over a tenth of the minutes in all: name it, both figures and the hours it fell in, also where the report says that the log gives no reason. It was 3450 of
+    8640 min on 2026-12-31, and 36 of 5939 the day after. `FINE` where the report says that the GM or the week's limit had stopped the work.
 
 **Not asked here**, since the four-hourly look judges it (`.claude/agents/pace-look.md`): crates compiled again for nothing, compiles that answered no edit, checks that came back red, turns of the model, waits
 for a command of the builder's own. Seen in passing, they are no finding.

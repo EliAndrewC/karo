@@ -39,6 +39,9 @@ Your prompt names the page, the reports' texts and the findings, each by its num
 You run no build, test or check, edit nothing and file nothing. Send the reads and searches you already know you need in one message. Where you cannot tell a cause in some ten calls,
 say what you found and let the task be to find it.
 
+`T9`, what held all the work up, is about no step: leave the first three questions. Ask whether it could have been avoided: work that stood ready and was not started, tasks that waited for one another, a stop that nobody meant. Where it
+could not, `NOTHING` and why. Where it could, it comes before a slow step that nobody waits for.
+
 ## A finding about the changes that did not work out
 
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.short_changes_asked -->

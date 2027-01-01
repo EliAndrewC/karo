@@ -144,6 +144,8 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/08.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/claims-blocks.json",
     "rust/gate/crates/checks/src/checks/md_size.rs",
     "rust/gate/crates/checks/src/checks/md_size/tests.rs",
@@ -415,6 +417,10 @@
   "rules": [
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/why.md",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3621-ten-notes/results.md",
       "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
     },
     {
