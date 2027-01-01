@@ -387,6 +387,10 @@
       "name": "538 T24"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T26"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
       "name": "449 T72"
     },
@@ -1011,6 +1015,10 @@
       "name": "538 T24"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T26"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
       "name": "rust/guard"
     },
@@ -1053,6 +1061,18 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t24-page/results.md",
       "name": "538 T24"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t26-page/results.md",
+      "name": "specs/open/features/538-coverage-overhaul/measurements/2026-12-31/still-owed/owed.txt"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t26-page/results.md",
+      "name": "538 T02"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t26-page/results.md",
+      "name": "538 T26"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/s1066-uncounted/results.md",

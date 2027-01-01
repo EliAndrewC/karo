@@ -9,10 +9,17 @@ a wait it met, or a mistake it made. A new one your run shows is filed (`make ta
 the page is not edited with your tests: an edit of it turns a piece of coverage work into a change to our process, which the hand-in asks much
 more of (538 T24).
 
+**Before you write any test: each says which rule it asserts**, by a comment line `// Asserts <IDENT>.<rule>.`, where the file it tests, or a file of that
+file's module, cites a decision (a `PROCESS:` line). Any decision's rule will do, if it is the one the test holds. A test that holds none (a parser's corner,
+a seam) is listed with why in `untested_by_design` of the `ident.json` of each decision cited; one entry may name a whole test file.
+`make builder-checks` refuses every other: 22 tests and two red runs in F538.T02.
+
 ## The order of the work
 
-1. **Start from the list, with no coverage run.** Your task, or the red's log, names the lines: `<file> - lines no test reaches: <numbers>`. Where the
-   code has moved since, find a line by its file and by what stands there.
+1. **Start from the list, with no coverage run.** Your task, or the red's log, names the lines: `<file> - lines no test reaches: <numbers>`. The
+   numbers are those of the commit the list was read at, which its `results.md` or the red names, and code moves: of 2,924 numbers, 1,096 no longer held after a
+   day. So read each line there, `git show <that commit>:<file> | sed -n '<number>p'`, and look for its text in the file of today. A
+   line gone since is dropped. What the list lacks, step 4 tells.
 2. **Read everything first**: the functions that hold the lines, and the tests beside them, for all your crates, in one or two rounds of calls.
 3. **Write the tests for all the lines of all the crates.** No run for each line or each file.
 4. **Run coverage, and no ordinary test run before it**: `timeout 170 make rust-recheck STEP=cover CRATE="<crates>"`. It compiles and runs every test of
@@ -47,6 +54,9 @@ stops at the first red (468 T230), and takes the greens you have; asked before t
   and test that.
 - **A listed line that a test plainly runs, in a generic function** (`impl Into<..>`, `impl FnOnce`): each type or closure a caller hands in makes a copy,
   and a copy only other crates use is never run. Move the body into a plain function the generic one calls.
+- **A listed line that a test plainly runs, with a closure on it** (`unwrap_or_else(|| ..)`, `&|_| None`): the closure is a function of its own, and it was
+  never called. Look for the fault in no other branch. Give a case in which it is called: for `unwrap_or_else`, one where the value is missing. In a
+  test's own helper, hand in a closure that the case does call.
 - **An integration test (`tests/`) counts for nothing here**, and a crate that holds one is refused before it compiles. A line that sets a flag of the whole process: a library test that runs itself again as a
   child (`karo_os::testkit::passes_in_time`).
 - **Nothing is marked out of the count.**

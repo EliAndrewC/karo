@@ -106,3 +106,13 @@
   crate's four lines no test reached are tested or, for a closure that could not run, written without one.
 - **Rejected**: a longer `COUNT_WAIT_S`: it changes what a dispatch waits for, and load has no bound.
 - **Reopens**: `a_wave_s_cascade_question_runs_one_diff_and_none_under_the_state_s_lock` failing again.
+
+## The coverage page tells of a test's rule, of a closure never called, and of numbers that have moved (2027-01-01, 538 T26, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T22, not enough because a case was left: F538.T02 followed the page and still lost two red `make builder-checks`
+  (22 tests that named no rule), a probe test in the wrong branch (`make_only_hooks/interp.rs` 429) and a first coverage run. **The cause**: the
+  page is written from what each piece met, and the earlier pieces met none of these three.
+- **Taken**: each on the page where the work meets it. An old list is read at its own commit by `git show`, which needs no run.
+- **Rejected**: a first coverage run to renew the list: step 4's run tells what the list lacks, once the tests are written.
+- **Measurements**: `measurements/2027-01-01/538-t26-page/results.md`.
+- **Reopens**: a later piece's report names one of the three again.
