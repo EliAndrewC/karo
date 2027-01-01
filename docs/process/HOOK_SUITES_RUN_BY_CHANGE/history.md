@@ -97,3 +97,13 @@
 - **Rejected**: the shell's comments or its reading of the launcher cut: without its comments it is read in 22 ms for 24.
 - **Measurements**: `measurements/2027-01-01/535-t42-start-that-builds/results.md`.
 - **Reopens**: a stored build is served that another toolchain or table of programs made, or a file put back is run unbuilt; or the middle green runs of `karo-gate.8`, `karo-gate.13`, `project-tools` and `review-gate` add up to more than 250 s (a GUESS; 269 before).
+
+## A launcher's start that builds has two rates of its own in the expected times (2027-01-01, 535 T45, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T42, not enough because left by plan (a step of a job cut into steps): it measured a building start and left `expected-rates.tsv` with one `launcher` rate. **The cause**: the kinds were named
+  for what is started, not for whether the start builds.
+- **Taken**: `build` 0.17 and `stored-build` 0.50 processor seconds beside `launcher` 0.059, which is now said to run a kept build. Storing takes about three times building alone, so one rate would not serve both.
+- **Rejected**: one rate for both: `karo-gate.8` builds and stores none, `karo-gate.13` stores.
+- **Rejected**: lines of `expected-suites.tsv` mended by hand: whoever has seen a suite's time writes none of it (`expected-times.md`).
+- **Measurements**: `measurements/2027-01-01/535-t45-build-rates/results.md`.
+- **Reopens**: asked again, `karo-gate.8`, `karo-gate.13` and `project-tools` name neither new kind, or all three stay past their bars.

@@ -80,8 +80,8 @@ A rate of processor work holds at one speed and power cap. Seconds for the disk 
 | rates | cap and speed they hold at |
 |---|---|
 | the upper ends of the six sizes (GUESSES), each row of `.settings/step-estimates.json` and the rates inside its `reason` | 25 W, about 1.35 GHz. No row was timed: an agent reasoned each, and this is the speed it is held to |
-| `shell`, `git`, `copy`, `program`, `make` of `tests/hooks/expected-rates.tsv`, so the part of a suite's sum made of them | 25 W, about 1.35 GHz: timed at 1.40 GHz, load 35 on 22 cores, 2027-01-01T14:57Z |
-| `decision`, `launcher` of that table (GUESSES) | 25 W, about 1.35 GHz |
+| `shell`, `git`, `copy`, `program`, `make`, `build`, `stored-build` of `tests/hooks/expected-rates.tsv`, so the part of a suite's sum made of them | 25 W, about 1.35 GHz: timed at 1.40 GHz, load 35 on 22 cores, 2027-01-01T14:57Z |
+| `decision` (a GUESS) and `launcher` of that table | 25 W, about 1.35 GHz |
 | `wait` of that table (a GUESS) | any: it does not move |
 
 `bar-times` and `bar-over` are no rates.
