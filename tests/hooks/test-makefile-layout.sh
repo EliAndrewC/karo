@@ -13,6 +13,7 @@
 # And the arbiter's and the record's recipes (511 T76): each asked of develop's shared tools, but the judges case 10 names.
 # And the own build a caller asks for (S1921): handed on by those recipes, which name no kept build then.
 # Run: tests/hooks/test-makefile-layout.sh   (exit 0 = all green)
+# Reads every file of: Makefile scripts/make/builder-checks.mk scripts/make/builders.mk
 #
 # The world is the new shape: a main checkout $M (holding a .clones/ directory, as /karo does while its live entries wait for
 # their units) and its coordinator's tree $M/.worktrees/coordinator, each with this tree's Makefile and a stub gate launcher

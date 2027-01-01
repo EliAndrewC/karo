@@ -187,7 +187,7 @@ pub fn run(asks: &[Ask], kept: &str, machine: &dyn Machine) -> Outcome {
             .map(|a| format!("test-{}.sh", a.owed.job))
             .collect();
         // said ahead of the runs, which can outlast the call that reads this
-        eprintln!("builder-checks: this change is to the own files of {} guard suite(s), so they run here: {}", jobs.len(), jobs.join(" "));
+        eprintln!("builder-checks: this change is to files that {} guard suite(s) test, so they run here: {}", jobs.len(), jobs.join(" "));
     }
     let red = |ask: &Ask, ran: &Ran, older: bool, out: &mut Outcome| {
         // the suite may ask for what this change adds in code that no build here holds: its builder could mend nothing

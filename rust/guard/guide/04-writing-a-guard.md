@@ -88,7 +88,8 @@ a command run by hand prints every item; a repeat unchanged is one line
 (a spelling it corrected) goes in a code span, since the record keeps the text and the push's house-style delta check reads it.
 
 <!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->
-**`make builder-checks` runs a changed guard's own suite, and refuses one that is red or past its bar** (535 T08); promotion runs every suite the
+**`make builder-checks` runs a changed guard's own suite, and refuses one that is red or past its bar** (535 T08), and one whose
+opening comment names a changed file of `scripts/` by its path, so name there what a suite tests (S3704); promotion runs every suite the
 change reaches. By hand, only the repair of a red one: `make guard-messages SUITE=<guard>`. A message added or
 changed gets a suite case that renders it, or nothing holds it. A wording no review has read is no red
 anywhere.

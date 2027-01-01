@@ -23,6 +23,7 @@ readers = [
   "suite_tools::deps::own::tests::the_case_tables_wake_with_what_their_guards_are_made_of",
   "suite_tools::suites::tests::every_suite_of_the_list_is_there",
   "suite_tools::suites::tests::the_runner_says_an_older_build_and_a_compiler_wait_in_these_words",
+  "suite_tools::suites::tests::the_suites_of_the_tree_are_owed_by_the_changes_of_check_5222",
   "tests::every_guard_has_its_link_and_its_suite",
   "tests::every_guard_has_its_row_in_the_firing_log_suite",
   "tests::the_wakeup_guard_and_its_marker_stand_together",

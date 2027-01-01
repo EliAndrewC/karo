@@ -5,6 +5,7 @@
 # reads the repository for a line that compiles one of them, calls the launchers' build functions or asks for a tree's own build, and
 # is red on one in a file not on the list below. A new place is no row for its author to add: it runs develop's copy - by the launcher,
 # or `$TOOLS/good/<name>` - unless the GM agrees an exception, whose reason is then its row.
+# Reads every file of: scripts/ Makefile
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -217,6 +217,27 @@ fn every_suite_of_the_list_is_there() {
     assert!(gone.is_empty(), "{gone:?}");
 }
 
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
+// The suites as the tree holds them: would catch one whose opening comment no longer says what it tests, by both files of check-5222.
+#[test]
+fn the_suites_of_the_tree_are_owed_by_the_changes_of_check_5222() {
+    let hooks = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/hooks");
+    let suites = ["karo-gate.20", "makefile-layout", "one-build"].map(|job| {
+        let text = std::fs::read_to_string(hooks.join(format!("test-{job}.sh"))).unwrap();
+        (job.to_owned(), text)
+    });
+    let suites = suites.into_iter().collect();
+    let owed = |path: &str| -> Vec<String> {
+        let owed = pick::owed(&suites, &[path.to_owned()]);
+        owed.into_iter().map(|o| o.job).collect()
+    };
+    let refresh = owed("scripts/hooks/lib/tool-refresh.sh");
+    assert_eq!(refresh, ["karo-gate.20", "one-build"]);
+    assert_eq!(owed("scripts/gates/optimized-build.sh"), ["one-build"]);
+    let make = owed("scripts/make/builder-checks.mk");
+    assert_eq!(make, ["makefile-layout", "one-build"]);
+}
+
 // The command over a real repository, with a runner that answers at once: nothing else shows that git's own words for a tree's content and
 // for a file edited meanwhile are the ones read here, and that the recipe's variables do not reach a suite.
 mod e2e {

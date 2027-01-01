@@ -73,3 +73,17 @@
 - **Rejected**: the program named in a builder's own tree, or by a hook's ask that takes a build as it stands: the next ask may be owed another build. In the suites one is named there already.
 - **Measurements**: `measurements/2027-01-01/s3709-one-launch/results.md`.
 - **Reopens**: a merge keeps one side of a file that its driver was to merge, or a sync-in starts the launcher more than once in a tree whose launcher names its program.
+
+## A builder runs the suites that say they test a file it changed (2027-01-01, S3704, `long_suite_refused`)
+
+- **Weighed**: a further attempt after 535 T07, not enough because a case was left: it found a suite's own files by the suite's name, and a shard `karo-gate.<k>` or `one-build` carries no name of what it tests. **The cause**: what a suite
+  tests stood in its opening comment, which no tool read. every case: 12 found by `look.py` of the measurement, promotions red since 2026-12-29 by a suite that names a changed file, 12 mended, 0 filed.
+- **Taken**: a file of `scripts/` named by its path in a suite's opening comment owes that suite, and a line `# Reads every file of:` names whole folders, for `one-build` and `makefile-layout`. It is the GM's "testing it on our stuff"; the
+  suites that only run over a shared file stay promotion's, as he ruled the same day.
+- **Rejected**: every suite that sources or starts a shared file: completeness, by that ruling.
+- **Rejected**: the shards that name a shared file's changed functions: a case seldom names the function it reaches. `karo-gate.20` names `tools_side_build`, and T44 changed what calls it.
+- **Rejected**: `makefile-layout` owed by every makefile: 222 works for 43 in 4 days, and all it would have met more were four promotions red in twenty places each.
+- **Rejected**: `one-build` owed by Rust too: 1,902 works a week for 571, and no such line has reached a promotion from Rust.
+- **Rejected**: `karo-gate.sh` owing the suites that name it, for what 535 T07 measured.
+- **Measurements**: `measurements/2027-01-01/s3704-named-files/results.md`.
+- **Reopens**: a promotion red by a suite whose subject a change touched and whose opening comment does not name it.

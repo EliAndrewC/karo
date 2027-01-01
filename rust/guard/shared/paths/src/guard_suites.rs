@@ -1,5 +1,6 @@
-// Which suites a change owes in its builder's own tree: those of a guard whose own files it touches, and no other. A helper that several
-// suites share, a shared module or the harness owes none here, since promotion runs every suite those reach (`deps --own`).
+// Which suites a change owes in its builder's own tree: those of a guard whose own files it touches and those that say they test a file it
+// touches, and no other. A suite that only runs over a helper, a shared module or the harness is owed by none of them here, since promotion
+// runs every suite those reach (`deps --own`).
 // `karo-guard suites` runs them by this, and a resumed hand-in asks a green for them by it (`hand_in/confirmed.rs` of the gate).
 //
 // A guard's own files are
@@ -9,6 +10,11 @@
 // - its script or its link, a file of `scripts/` or `tests/hooks/` called `<name>.sh`: the whole suite, each shard. The gate's
 //   launcher is shared by most suites, so an edit of it owes none;
 // - its own Rust module, `guards/<name>.rs` or the directory beside it, tests and pages left out: the same.
+//
+// A suite says what it tests in its opening comment, and is owed by
+//
+// - a file named there by its path from `scripts/` (S3704): a shard tests a part of a script whose name is not the shard's;
+// - each file under a path of its line `# Reads every file of: <path> ...`, a folder's ending in `/`: a suite that looks over the repository.
 // PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -26,6 +32,9 @@ pub struct Owed {
 // The gate's launcher, `karo-gate.sh`, which 28 other suites name. An edit of it would owe 24 suites, over half of all that builders would wait
 // here (measurements/2026-12-31/535-t07-bar/results.md of the decision).
 const LAUNCHER: &str = "karo-gate";
+const LAUNCHER_AT: &str = "scripts/gates/karo-gate.sh";
+// What opens the line of a suite that looks over whole folders.
+const READS: &str = "# Reads every file of: ";
 
 // The guard whose suite `job` is, or is a shard of.
 fn guard(job: &str) -> &str {
@@ -41,6 +50,22 @@ fn sources(text: &str, name: &str) -> bool {
         let file = l.strip_prefix(". ").or_else(|| l.strip_prefix("source "));
         let file = file.and_then(|f| f.split_whitespace().next());
         file.is_some_and(|f| f.trim_matches(['"', '\'']).rsplit('/').next() == Some(name))
+    })
+}
+
+// Whether the opening comment of the suite `text` says that it tests the file `path`.
+fn says(text: &str, path: &str) -> bool {
+    let opening = text.lines().skip(1).take_while(|l| l.starts_with('#'));
+    let part = |c: char| !(c.is_ascii_alphanumeric() || "_./-".contains(c));
+    opening.into_iter().any(|l| match l.strip_prefix(READS) {
+        Some(read) => read
+            .split_whitespace()
+            .any(|r| r == path || r.ends_with('/') && path.starts_with(r)),
+        None => {
+            path.starts_with("scripts/")
+                && path != LAUNCHER_AT
+                && l.split(part).any(|w| w.trim_end_matches('.') == path)
+        }
     })
 }
 
@@ -84,7 +109,7 @@ pub fn owed(suites: &BTreeMap<String, String>, changed: &[String]) -> Vec<Owed> 
         let hooks = path.strip_prefix("tests/hooks/") == Some(base);
         let shell = hooks || path.starts_with("scripts/");
         let mut jobs: Vec<&str> = Vec::new();
-        for job in suites.keys() {
+        for (job, text) in suites {
             let own = hooks
                 && base
                     .strip_prefix("test-")
@@ -92,7 +117,7 @@ pub fn owed(suites: &BTreeMap<String, String>, changed: &[String]) -> Vec<Owed> 
                     == Some(job);
             let script =
                 shell && base.strip_suffix(".sh") == Some(guard(job)) && guard(job) != LAUNCHER;
-            if own || script || module(path, guard(job)) {
+            if own || script || module(path, guard(job)) || says(text, path) {
                 jobs.push(job);
             }
         }
@@ -199,6 +224,44 @@ mod tests {
             "idle_tests_hooks.rs",
         ] {
             assert!(ask(&[&format!("{dir}{other}")]).is_empty(), "{other}");
+        }
+    }
+
+    // Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
+    // Would catch check-5222's two reds let by again: a shard not owed by the library it says it tests, and a suite that looks over the
+    // scripts not owed by a new one; and a suite owed by a longer path, by the launcher, or by a file named past its opening comment.
+    #[test]
+    fn a_suite_is_owed_by_what_its_opening_comment_says_it_tests() {
+        let suites = [
+            ("karo-gate.20", "#!/bin/sh\n# the side build (`side` in\n# scripts/hooks/lib/refresh.sh): off its lock\nset -u\n# scripts/late.sh\n"),
+            ("one-build", "#!/bin/sh\n# One place.\n# Reads every file of: scripts/ Makefile\nset -u\n"),
+            ("static-run", "#!/bin/sh\n# See scripts/gates/karo-gate.sh, and scripts/gates/placed/cargo.\n"),
+        ];
+        let suites = suites.map(|(job, text)| (job.to_owned(), text.to_owned()));
+        let suites = suites.into_iter().collect();
+        let jobs = |path: &str| -> Vec<String> {
+            let owed = owed(&suites, &[path.to_owned()]);
+            owed.into_iter().map(|o| o.job).collect()
+        };
+        assert_eq!(
+            jobs("scripts/hooks/lib/refresh.sh"),
+            ["karo-gate.20", "one-build"]
+        );
+        assert_eq!(
+            jobs("scripts/gates/placed/cargo"),
+            ["one-build", "static-run"]
+        );
+        for one in [
+            "scripts/gates/new.sh",
+            "Makefile",
+            "scripts/late.sh",
+            "scripts/gates/karo-gate.sh",
+            "scripts/gates/placed/cargo.sh",
+        ] {
+            assert_eq!(jobs(one), ["one-build"], "{one}");
+        }
+        for none in ["Makefile.old", "docs/a.md", "rust/scripts/a.sh"] {
+            assert!(jobs(none).is_empty(), "{none}");
         }
     }
 

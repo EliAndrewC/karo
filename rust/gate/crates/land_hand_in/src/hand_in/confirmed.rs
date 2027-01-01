@@ -185,7 +185,7 @@ fn unsuited(tree: &Path, changed: &[String], now: &str, greens: &[Green]) -> Vec
 
 fn suites_untested(jobs: &[String]) -> String {
     let named: Vec<String> = jobs.iter().map(|j| format!("test-{j}.sh")).collect();
-    format!("hand-in: refused - nothing done: this work's edits since the stop are to the own files of a guard's suite, and no green make builder-checks has run it as they stand: {} - run `make builder-checks` with no CRATE=, which runs it and holds it to its bar, then this again\n", shown(&named))
+    format!("hand-in: refused - nothing done: this work's edits since the stop are to files that a guard's suite tests, and no green make builder-checks has run it as they stand: {} - run `make builder-checks` with no CRATE=, which runs it and holds it to its bar, then this again\n", shown(&named))
 }
 
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused
