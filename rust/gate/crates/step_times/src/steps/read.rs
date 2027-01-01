@@ -13,6 +13,7 @@ use std::rc::Rc;
 use std::time::UNIX_EPOCH;
 
 use karo_lane_facts::machine_load::ran::start;
+use karo_os::guard_times::{self, Counted};
 use karo_os::iso::{parse, utc};
 use karo_text::names::{lane_dir, LANE_LOG, STOP_TIMING};
 use serde_json::Value;
@@ -85,6 +86,7 @@ enum About {
 // What was read, and what of it could not be judged, in words.
 pub struct Read {
     pub runs: Vec<Run>,
+    pub counted: Vec<Counted>,
     pub left: Vec<String>,
 }
 
@@ -120,9 +122,10 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
         }
     }
     r.lane(&lane_dir(common).join(LANE_LOG));
-    let slow_alone = r.hooks(hooks, from);
+    let counted = guard_times::read(hooks, (from, until));
+    let slow_alone = r.hooks(hooks, (from, until), &counted);
     if slow_alone > 0 {
-        left.push(format!("{slow_alone} times of hooks whose quick runs keep none, so that their usual time is not known"));
+        left.push(format!("{slow_alone} times of hooks from before their quick runs were counted, so that their usual time is not known"));
     }
     if r.cut > 0 {
         left.push(format!(
@@ -146,7 +149,11 @@ pub fn runs(common: &Path, hooks: &Path, set: &Settings, (from, until): (f64, f6
             .map(|(_, run)| run),
     );
     runs.retain(|r| r.to >= from && r.to < until);
-    Read { runs, left }
+    Read {
+        runs,
+        counted,
+        left,
+    }
 }
 
 // When `file` was last written, in UTC seconds.
@@ -398,8 +405,10 @@ impl Reader<'_> {
         }
     }
 
-    // The hooks' own times, and how many of them tell of slow runs alone, which would make a hook's usual time that of its worst ones.
-    fn hooks(&mut self, dir: &Path, since: f64) -> usize {
+    // The hooks' own times, and how many of them tell of slow runs alone, which would make a hook's usual time that of its worst ones: those of
+    // the days before the first that was `counted`.
+    fn hooks(&mut self, dir: &Path, (since, until): (f64, f64), counted: &[Counted]) -> usize {
+        let begun = counted.iter().map(|c| c.from).fold(until, f64::min);
         let mut slow_alone = 0;
         // the file before this one, by the name its writer moves it to
         for name in [
@@ -426,7 +435,7 @@ impl Reader<'_> {
                     &self.set.hooks.guards
                 };
                 if !kept.iter().any(|e| e == event) {
-                    slow_alone += 1;
+                    slow_alone += usize::from(to < begun);
                     continue;
                 }
                 let step = format!("hook:{}", if all { event } else { guard });

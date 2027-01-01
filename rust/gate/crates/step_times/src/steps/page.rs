@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 
 use serde_json::{json, Value};
 
-use super::day::{self, count, round, Row};
+use super::day::{self, count, fine, round, Row};
 use super::flags::{last, of_one, Flag, Kind};
 use super::settings::fits;
 use super::{Place, Steps};
@@ -340,7 +340,7 @@ pub fn one(steps: &Steps, step: &str, tail: bool) -> Result<String, String> {
     let moved = figures.windows(2).map(|w| (w[1] - w[0]).abs());
     // from 0: an empty `sum` is -0
     let moved = moved.fold(0.0, |all, by| all + by);
-    let varies = round(moved / count(figures.len() - 1).max(1.0));
+    let varies = fine(moved / count(figures.len() - 1).max(1.0));
     let _ = writeln!(out, "NUMBER {now} VARIES {varies}");
     Ok(out)
 }

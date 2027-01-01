@@ -1,0 +1,168 @@
+// HOW OFTEN EACH GUARD TOOK HOW LONG on the events of which `stop-timing.tsv` keeps the slow guards alone: counted in `guard-times/` beside it, a
+// file for every ten minutes, so that a guard's usual time on a tool call is known with no row a call. The guards' run counts ([`add`]) and
+// `make step-times` reads ([`read`]).
+//
+// A file is a record for each event and guard: its name, then a count for each size of time, every count at its fixed place. So a hook parses
+// nothing: it reads some tens of kilobytes, adds to some counts and writes them back. It never waits either: where another holds a file's
+// lock it counts in the next of a few beside it, and the reader takes them all.
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+
+use std::io::{Read as _, Seek as _, Write as _};
+use std::path::Path;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+// PROCESS: NONE - the folder's name, in the guard log's directory
+const DIR: &str = "guard-times";
+
+// The seconds of a slot, whose load is taken out as a whole. Of hours none could be judged on 2026-12-26, where ten minutes left 199 minutes
+// (docs/process/PROCESS_REVIEWED_DAILY/history.md, F537.T14).
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+pub const SLOT_S: u32 = 600;
+
+// The files of one slot. A run that finds all of them held is not counted.
+// PROCESS: GUESS
+const BESIDE: usize = 8;
+
+// How long a file is kept: the 14 days that a first `make step-times` reads back, and one more.
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+const KEEP: Duration = Duration::from_secs(15 * 86_400);
+
+// The sizes of time: twenty from each power of ten to the next, so each an eighth over the one before, where a flag is raised by half as much
+// again; from ten microseconds to ten seconds, what lies outside counted in the first or last.
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+const A_DECADE: f64 = 20.0;
+// PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged
+const LEAST_S: f64 = 1e-5;
+// PROCESS: NONE - the sizes from `LEAST_S` up: six powers of ten
+const SIZES: usize = 120;
+
+// PROCESS: NONE - the bytes of a record's name, `<event> <guard>`
+const NAME: usize = 64;
+// PROCESS: NONE - the bytes of a whole record
+const RECORD: usize = NAME + 4 * SIZES;
+
+// Runs of a guard on an event that took the same time within the slot that began at `from`, in UTC seconds.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Counted {
+    pub event: String,
+    pub guard: String,
+    pub from: f64,
+    pub secs: f64,
+    pub runs: u32,
+}
+
+// The slot that `at` falls in, as its files' names begin.
+fn slot(at: SystemTime) -> String {
+    let secs = at.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    crate::iso::utc(secs - secs % u64::from(SLOT_S))
+}
+
+// The place of the size that `secs` is of. A cast to a whole number stops at 0.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a place in a list"
+)]
+fn size(secs: f64) -> usize {
+    (((secs / LEAST_S).log10() * A_DECADE) as usize).min(SIZES - 1)
+}
+
+// The middle of the size at `place`, in seconds.
+fn middle(place: u32) -> f64 {
+    LEAST_S * 10_f64.powf((f64::from(place) + 0.5) / A_DECADE)
+}
+
+// Counts each guard of `timings` in the log's directory `log`. One that cannot be counted is dropped, as a row is.
+pub fn add(log: &Path, event: &str, timings: &[(&str, f64)], now: SystemTime) {
+    let dir = log.join(DIR);
+    let _ = std::fs::create_dir_all(&dir);
+    for n in 0..BESIDE {
+        let file = std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(dir.join(format!("{}.{n}", slot(now))));
+        let Ok(mut file) = file else {
+            return;
+        };
+        if !crate::tool::flock(&file, "-n") {
+            continue;
+        }
+        let mut all = Vec::new();
+        let _ = file.read_to_end(&mut all);
+        let new = all.is_empty();
+        count(&mut all, event, timings);
+        let _ = file.rewind().and_then(|()| file.write_all(&all));
+        if new {
+            swept(&dir, &slot(now - KEEP));
+        }
+        return;
+    }
+}
+
+// Adds `timings` to the records `all`, one that is cut short being dropped.
+fn count(all: &mut Vec<u8>, event: &str, timings: &[(&str, f64)]) {
+    all.truncate(all.len() / RECORD * RECORD);
+    for (guard, secs) in timings {
+        let mut name = format!("{event} {guard}").into_bytes();
+        name.resize(NAME, 0);
+        let had = all.chunks_exact(RECORD).position(|r| r[..NAME] == name);
+        let at = had.map_or(all.len(), |n| n * RECORD);
+        if had.is_none() {
+            all.extend(&name);
+            all.resize(at + RECORD, 0);
+        }
+        let place = at + NAME + 4 * size(*secs);
+        let runs = number(&all[place..place + 4]) + 1;
+        all[place..place + 4].copy_from_slice(&runs.to_le_bytes());
+    }
+}
+
+// The count that stands in four bytes.
+fn number(bytes: &[u8]) -> u32 {
+    let last_first = bytes.iter().rev();
+    last_first.fold(0, |all, b| all << 8 | u32::from(*b))
+}
+
+// Removes the files of `dir` from before the slot `first`; asked as a file is begun.
+fn swept(dir: &Path, first: &str) {
+    for f in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        if *f.file_name() < *std::ffi::OsStr::new(first) {
+            let _ = std::fs::remove_file(f.path());
+        }
+    }
+}
+
+// What was counted in the log's directory `log` in the slots that began from `from` to `until`, in UTC seconds.
+#[must_use]
+pub fn read(log: &Path, (from, until): (f64, f64)) -> Vec<Counted> {
+    let mut out = Vec::new();
+    let files = std::fs::read_dir(log.join(DIR));
+    for f in files.into_iter().flatten().flatten() {
+        let name = f.file_name();
+        let at = name.to_str().and_then(|n| n.split_once('.'));
+        let at = at.and_then(|(at, _)| crate::iso::parse(at));
+        let Some(at) = at.filter(|at| from <= *at && *at < until) else {
+            continue;
+        };
+        let all = std::fs::read(f.path()).unwrap_or_default();
+        for r in all.chunks_exact(RECORD) {
+            let name = String::from_utf8_lossy(&r[..NAME]);
+            let name = name.trim_end_matches('\0').split_once(' ');
+            let (event, guard) = name.unwrap_or_default();
+            let runs = (0..).zip(r[NAME..].chunks_exact(4).map(number));
+            out.extend(runs.filter(|(_, n)| *n > 0).map(|(place, runs)| Counted {
+                event: event.to_owned(),
+                guard: guard.to_owned(),
+                from: at,
+                secs: middle(place),
+                runs,
+            }));
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests;

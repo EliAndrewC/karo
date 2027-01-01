@@ -7,6 +7,7 @@ pub mod bounded;
 pub mod change_kind;
 pub mod cpu;
 pub mod file_swap;
+pub mod guard_times;
 pub mod held;
 pub mod html_text;
 pub mod iso;

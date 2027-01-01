@@ -122,7 +122,7 @@ pub struct Each {
     pub unless: String,
 }
 
-// The events whose every run keeps its whole time, and those whose every guard keeps its own; of any other the slow ones alone are kept.
+// The events whose every run keeps its whole time, and those whose every guard keeps its own; of any other the guards count their times.
 #[derive(Debug, Deserialize)]
 pub struct Hooks {
     pub whole: Vec<String>,

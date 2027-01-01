@@ -5,7 +5,8 @@ About once a day a program and cheap agents read what our work took against what
   step was found to accomplish that was left out, written beside it with the date; never because the step is slow.
 - `wide_gap_flagged`: a step is flagged for a wide gap from its expected size, from its own past, or between its usual run and its slowest ones, over several runs. One run
   on the wrong side of a line flags nothing, and a flag once raised ends only well inside the line. The machine's load is taken out first; where that cannot be done, the step is
-  not judged that day and the page says so. `make step-times` lists them by the seconds a day loses; every limit is in `.settings/step-times.json`.
+  not judged that day and the page says so. `make step-times` lists them by the seconds a day loses; every limit is in `.settings/step-times.json`. A guard's runs on
+  tool calls are counted by time in ten-minute slots, a step for each event, whose slow runs count where they lose 10 s that day.
 - `run_after_a_days_tasks`: the lane's runner starts the review after about a day's worth of finished tasks, never twice within 12 hours, and after 48 at the latest if any task
   landed (GUESSES). Nobody asks for it and nothing waits for it. Past 5 million tokens it starts no further agent, and it files at most three tasks (GUESSES), those that lose most first; past the week's soft cap
   it files none, and its findings stand on its page. Each task names its figure, what that should become and the command that prints it. Once it has landed the figure is read again:

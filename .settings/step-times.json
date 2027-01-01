@@ -23,5 +23,5 @@
   },
   "hooks": {"whole": ["Stop", "SubagentStop", "UserPromptSubmit"], "guards": ["Stop", "SubagentStop"]},
   "stages": {"check": "promotion"},
-  "in-another": ["make:*", "test:*"]
+  "in-another": ["make:*", "test:*", "hook:*-hooks", "hook:*:UserPromptSubmit"]
 }

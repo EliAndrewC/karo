@@ -1,7 +1,7 @@
 // The seconds each guard takes, a row each in `stop-timing.tsv` in the guard log's directory (`log::dir`), so that a guard grown
 // slow shows without anyone timing it by hand. A row holds the UTC second, the event, the guard, its seconds, the session id,
 // its directory and the tool of a tool's event, tab-separated. An event and its tool fix which guards run, so the watchdog can count a
-// guard's runs from the event logs, quick ones too, which leave no row here.
+// guard's runs from the event logs, quick ones too, which leave no row here. Their times are counted beside it (`karo_os::guard_times`).
 //
 // Every guard that decides a `Stop` or `SubagentStop` leaves its row. A guard of any other event leaves one only at or past
 // [`SLOW_SECS`], since a row for every guard of every tool call would be dozens a call and only the slow ones are read. A Stop
@@ -118,16 +118,19 @@ pub fn record(
     session: &karo_os::session::Session,
     timings: &[(&str, f64)],
 ) {
-    let timings = kept(event, timings);
-    if timings.is_empty() {
-        return;
-    }
     // a test's rows go to the crate's shared test log where the test names none, never to a session's
     karo_os::log::quiet();
-    write_rows(
-        &karo_os::log::dir(),
-        &rows((event, tool), session, &timings, SystemTime::now()),
-    );
+    let (dir, now) = (karo_os::log::dir(), SystemTime::now());
+    // a part lies inside its guard's time
+    let guards = timings.iter().filter(|(name, _)| !name.contains('/'));
+    let guards: Vec<(&str, f64)> = guards.copied().collect();
+    if !STOPS.contains(&event) && !guards.is_empty() {
+        karo_os::guard_times::add(&dir, event, &guards, now);
+    }
+    let timings = kept(event, timings);
+    if !timings.is_empty() {
+        write_rows(&dir, &rows((event, tool), session, &timings, now));
+    }
 }
 
 // The text of the rows, one line a guard.

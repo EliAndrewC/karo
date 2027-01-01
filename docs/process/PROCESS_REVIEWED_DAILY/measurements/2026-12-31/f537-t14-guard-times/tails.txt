@@ -1,0 +1,6 @@
+guard days: 71 | three slow runs: 30 | slow runs that lose 10 s: 25
+slow runs of 1% or more: 24, of which losing 10 s: 24, guards: 7
+slow runs of 2% or more: 22, of which losing 10 s: 22, guards: 7
+slow runs of 5% or more: 10, of which losing 10 s: 10, guards: 5
+slow runs of 10% or more: 2, of which losing 10 s: 2, guards: 2
+guards: 11 | three slow runs: 8 | lose 10 s: 7

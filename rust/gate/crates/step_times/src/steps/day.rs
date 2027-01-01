@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use karo_lane_facts::machine_load;
+use karo_os::guard_times::{Counted, SLOT_S};
 use serde::{Deserialize, Serialize};
 
 use super::read::{stamp, Run};
@@ -87,6 +88,12 @@ pub fn round(x: f64) -> f64 {
     (x * 1000.0).round() / 1000.0
 }
 
+// To a hundredth of a thousandth, for the usual time of a guard: it takes some thousandths, and 50,000 times a day.
+#[must_use]
+pub fn fine(x: f64) -> f64 {
+    (x * 1e5).round() / 1e5
+}
+
 // The value that `part` of `of` are at or under; of two in the middle the lower, so that one slow run of two is told as the slow one.
 #[must_use]
 pub fn at_part(of: &mut [f64], part: f64) -> Option<f64> {
@@ -100,11 +107,11 @@ pub fn at_part(of: &mut [f64], part: f64) -> Option<f64> {
     of.get(place.saturating_sub(1)).copied()
 }
 
-// How many times as long the load made the run; none where no sample stands for its minutes.
-fn slowdown(run: &Run, load: &BTreeMap<i64, f64>) -> Option<f64> {
+// How many times as long the load made what ran from `from` to `to`; none where no sample stands for its minutes.
+fn slowdown((from, to): (f64, f64), load: &BTreeMap<i64, f64>) -> Option<f64> {
     let minute = machine_load::minute;
     let met: Vec<f64> = load
-        .range(minute(run.from)..=minute(run.to))
+        .range(minute(from)..=minute(to))
         .map(|(_, l)| *l)
         .collect();
     (!met.is_empty()).then(|| machine_load::slowed(met.iter().sum::<f64>() / count(met.len())))
@@ -123,7 +130,10 @@ pub fn rows(runs: &[Run], load: &BTreeMap<i64, f64>, set: &Settings) -> Vec<Row>
 }
 
 fn row(day: i64, step: &str, runs: &[&Run], load: &BTreeMap<i64, f64>, set: &Settings) -> Row {
-    let met: Vec<Option<f64>> = runs.iter().map(|r| slowdown(r, load)).collect();
+    let met: Vec<Option<f64>> = runs
+        .iter()
+        .map(|r| slowdown((r.from, r.to), load))
+        .collect();
     // each run whose load can be taken out, and its time without it
     let clean = runs
         .iter()
@@ -177,6 +187,76 @@ fn row(day: i64, step: &str, runs: &[&Run], load: &BTreeMap<i64, f64>, set: &Set
             .collect(),
         common: common(&slow, runs, set),
     }
+}
+
+// The lines of what the guards counted, by day and step, each slot's load taken out of it. Each event is a step of its own: what a guard does before a
+// call and after it are two things, and the usual time of both together would be now the one's and now the other's.
+//
+// Its slow runs are told where they lose the seconds of a slower step that day: of 25,000 runs a day three are soon ten times the usual one.
+#[must_use]
+pub fn counted_rows(counted: &[Counted], load: &BTreeMap<i64, f64>, set: &Settings) -> Vec<Row> {
+    let mut slots: BTreeMap<i64, Option<f64>> = BTreeMap::new();
+    let mut by: BTreeMap<(i64, &str, &str), Vec<(&Counted, Option<f64>)>> = BTreeMap::new();
+    for c in counted {
+        let met = slots
+            .entry(machine_load::minute(c.from))
+            .or_insert_with(|| slowdown((c.from, c.from + f64::from(SLOT_S) - 1.0), load));
+        by.entry((number(c.from), &c.guard, &c.event))
+            .or_default()
+            .push((c, *met));
+    }
+    let runs = |c: &Counted| usize::try_from(c.runs).unwrap_or(usize::MAX);
+    let rows = by.into_iter().map(|((day, guard, event), of)| {
+        let clean = of.iter().filter_map(|(c, met)| {
+            let met = met.filter(|m| *m <= set.trusted)?;
+            Some((*c, c.secs / met))
+        });
+        let mut clean: Vec<(&Counted, f64)> = clean.collect();
+        clean.sort_by(|a, b| b.1.total_cmp(&a.1));
+        let mut secs: Vec<(f64, usize)> = clean.iter().map(|(c, s)| (*s, runs(c))).collect();
+        let median = at_part_of_runs(&mut secs, 0.5);
+        let usual = median.unwrap_or_default();
+        clean.retain(|(_, s)| *s >= usual * set.tail.times);
+        let over = clean.iter().map(|(c, s)| (s - usual) * f64::from(c.runs));
+        let slow_s = round(over.sum());
+        if slow_s < set.slower.loses {
+            clean.clear();
+        }
+        let loads = of.iter().filter_map(|(c, met)| Some(((*met)?, runs(c))));
+        Row {
+            day: name(day),
+            step: format!("hook:{guard}:{event}"),
+            runs: of.iter().map(|(c, _)| runs(c)).sum(),
+            judged: secs.iter().map(|(_, n)| n).sum(),
+            total: round(of.iter().map(|(c, _)| c.secs * f64::from(c.runs)).sum()),
+            median: median.map(fine),
+            p90: at_part_of_runs(&mut secs, 0.9).map(fine),
+            longest: fine(of.iter().map(|(c, _)| c.secs).fold(0.0, f64::max)),
+            load: at_part_of_runs(&mut loads.collect::<Vec<_>>(), 0.5).map(round),
+            waited: 1.0,
+            slow: clean.iter().map(|(c, _)| runs(c)).sum(),
+            slow_s: if clean.is_empty() { 0.0 } else { slow_s },
+            slowest: clean
+                .iter()
+                .take(NAMED)
+                .map(|(c, s)| format!("{} of {s:.1} s from {}", c.runs, stamp(c.from)))
+                .collect(),
+            ..Row::default()
+        }
+    });
+    rows.collect()
+}
+
+// As [`at_part`], each value standing for so many runs.
+fn at_part_of_runs(of: &mut [(f64, usize)], part: f64) -> Option<f64> {
+    of.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let place = count(of.iter().map(|(_, n)| n).sum()) * part;
+    let mut had = 0;
+    let at = of.iter().find(|(_, n)| {
+        had += n;
+        count(had) >= place
+    });
+    at.map(|(x, _)| *x)
 }
 
 // The run's id in its log, where it has one.

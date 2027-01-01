@@ -396,6 +396,16 @@ fn each_guard_of_a_stop_leaves_a_timing_row() {
         &[guard(allow), stop_guard("slow-hooks", slow)],
     );
     assert!(rows().is_empty());
+    // its time is counted, and a Stop's below, which has its rows, is not
+    let counted = || karo_os::guard_times::read(d.path(), (0.0, 1e12));
+    let calls = counted();
+    let [call] = &calls[..] else {
+        panic!("{calls:?}");
+    };
+    assert_eq!(
+        (&*call.event, &*call.guard, call.runs),
+        ("PreToolUse", "g", 1)
+    );
     let mut stop = Event {
         name: "Stop".to_owned(),
         input: json!({"session_id": "s-1", "cwd": "/t", "tool_name": "Bash"}),
@@ -415,6 +425,7 @@ fn each_guard_of_a_stop_leaves_a_timing_row() {
         ],
     );
     let got = rows();
+    assert_eq!(counted(), calls);
     // the Stop's rows end with its total
     assert_eq!(got.len(), 3);
     assert_eq!(got[2][2], super::timing::TOTAL);

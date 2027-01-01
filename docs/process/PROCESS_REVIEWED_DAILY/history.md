@@ -93,3 +93,20 @@
   Answers RN-121 with `run_after_a_days_tasks`. Answers RN-131 with `run_after_a_days_tasks`. Answers RN-192 with `run_after_a_days_tasks`.
   Answers RN-238 with `run_after_a_days_tasks`.
 - **Reopens**: F537.T08 finds that the tasks it files do not help.
+
+## A guard's runs on tool calls are counted by time, and its usual time judged (2026-12-31, F537.T14, `wide_gap_flagged`)
+
+- **Weighed**: a further attempt after F537.T02, not enough because a case was left: it rejected the times of guards on tool calls, which were kept only where they were slow. **The cause**: nothing kept the time of a
+  quick run, since a row for each guard of each call would be dozens a call.
+- **Taken**: each hook adds its guards' times to counts in `guard-times/` beside `stop-timing.tsv` (`karo_os::guard_times`), 120 sizes of time an eighth apart, a file for every ten minutes. Kept 15 days.
+- **Taken**: ten minutes and not the hour that the task named: the load is taken out of a slot as a whole, and of hours none could be judged on 2026-12-26.
+- **Taken**: a step for each guard and event, `hook:<guard>:<event>`, held to the estimate of `hook:<guard>`. What a guard does before a call and after it differ, and a median of both would jump between them.
+- **Taken**: slow runs of these steps are told on a day where they lose 10 s or more (`slower.loses`), not from three runs on. The guards of a Stop, which keep every run, laid out to 25,000 runs a day: three slow
+  runs name 30 of 71 guard days, 10 s names 25, slow runs of 1 in 100 name 24 (`tails.txt`). The seconds also name a rarer and dearer tail, which a share does not.
+- **Rejected**: no slow tail at all, as the watchdog judges a guard's slow calls: it names a hook only past 3 s (`SLOW_S`), and a call under 1 s keeps no row. A guard of 5 ms that takes 0.5 s on one call in ten would be named by
+  nobody. The plan review found it.
+- **Taken**: `in-another` names the guards of a Stop and of a prompt, whose seconds lie in `hook:Stop` and its like and were added twice in the total.
+- **Rejected**: the counts as text: 70 ms a call for a full slot on the loaded machine, against 0.37 ms for counts at fixed places.
+- **Rejected**: waiting for a file's lock. A hook that finds it held counts in the next of eight files.
+- **Measurements**: `measurements/2026-12-31/f537-t14-guard-times/results.md`.
+- **Reopens**: a flag on one of these steps that came from another mix of tools and not from a slower guard; or `guard-times/` writes seen among a hook's slow parts.

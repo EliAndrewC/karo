@@ -88,7 +88,7 @@ fn a_made_up_project_s_steps_are_read_from_its_own_logs() {
 
     let said = w.says(&["TEXT=1"]);
     assert!(
-        said.contains("LEFT 1 times of hooks whose quick runs keep none")
+        said.contains("LEFT 1 times of hooks from before their quick runs were counted")
             && said.contains("LEFT 1 lines of the event logs")
     );
     assert!(said.contains("folder.jsonl"));
@@ -251,4 +251,124 @@ fn a_followed_run_is_as_long_as_the_lines_about_it_say() {
         light.slowest,
         [format!("10.0 s to {}", stamp(begins(day) + 1810.0))]
     );
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch the case of F537.T14: a guard that goes from 0.02 to 0.06 s and is never seen. Also a guard's times before and
+// after a call told as one, a busy slot judged, and its own slow rows told as its usual time.
+#[test]
+fn a_guard_grown_slower_on_tool_calls_is_flagged_from_its_counted_times() {
+    let w = World::unsampled("steps-counted");
+    // the machine is past all trust from noon to midnight of yesterday
+    let noon = begins(DAY - 1) + 43_200.0;
+    let sample = |n: i32| {
+        let at = begins(DAY - 14) + 600.0 * f64::from(n);
+        let cpu = if at >= noon { 30.0 } else { 0.0 };
+        format!(
+            "{{\"utc\":\"{}\",\"own\":{{\"cpu_some\":[0,{cpu},0]}}}}\n",
+            stamp(at)
+        )
+    };
+    let samples: String = (0..14 * 144).map(sample).collect();
+    w.put("git/karo-events/samples/mem-samples.jsonl", &samples);
+    w.put(
+        "tree/conf/guesses.json",
+        r#"[{"step": "hook:bell-hooks", "size": "under 0.1 s", "per": "a call"}]"#,
+    );
+    let ran = |at: f64, event: &str, of: &[(usize, f64)]| {
+        let all = of
+            .iter()
+            .flat_map(|(n, secs)| vec![("bell-hooks", *secs); *n]);
+        let all: Vec<_> = all.collect();
+        let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(at);
+        karo_os::guard_times::add(&w.at("hooks"), event, &all, at);
+    };
+    for day in DAY - 10..DAY {
+        let usual = if day < DAY - 2 { 0.02 } else { 0.06 };
+        ran(begins(day), "PreToolUse", &[(300, usual), (8, 1.0)]);
+        ran(begins(day) + 600.0, "PostToolUse", &[(300, 0.000_34)]);
+    }
+    ran(noon, "PreToolUse", &[(400, 0.9)]);
+    ran(begins(DAY), "PreToolUse", &[(400, 0.9)]);
+    let row = |at: f64| format!("{}\tPreToolUse\tbell-hooks\t1.0\ts\t/shop\n", stamp(at));
+    let rows = row(begins(DAY - 11)) + &row(begins(DAY - 10)) + &row(noon);
+    w.put("hooks/stop-timing.tsv", &rows);
+
+    let said = w.says(&["TEXT=1"]);
+    let flags: Vec<&str> = said.lines().filter(|l| l.starts_with("FLAG ")).collect();
+    let [flag] = flags[..] else {
+        panic!("{said}");
+    };
+    let flag: serde_json::Value = serde_json::from_str(&flag[5..]).unwrap();
+    assert_eq!(
+        (
+            &flag["step"],
+            &flag["flag"],
+            &flag["since"],
+            &flag["should"]
+        ),
+        (
+            &json!("hook:bell-hooks:PreToolUse"),
+            &json!("slower"),
+            &json!("2026-02-28"),
+            &json!("under 0.1 s, for a call")
+        )
+    );
+    assert_eq!(
+        (&flag["figure"], &flag["past"]),
+        (&json!(0.05957), &json!(0.02113))
+    );
+    assert!(said.contains("LEFT 1 times of hooks from before"), "{said}");
+    let kept = w.kept();
+    let last = |step: &str| kept.iter().rfind(|r| r.step == step).unwrap();
+    let pre = last("hook:bell-hooks:PreToolUse");
+    assert_eq!(
+        (
+            pre.runs,
+            pre.judged,
+            pre.median,
+            pre.p90,
+            pre.longest,
+            pre.slow
+        ),
+        (708, 308, Some(0.05957), Some(0.05957), 1.05925, 0)
+    );
+    assert_eq!((pre.total > 360.0, pre.load), (true, Some(3.5)));
+    assert_eq!(last("hook:bell-hooks:PostToolUse").median, Some(0.00033));
+}
+
+// Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.
+// Would catch a guard that mostly takes 5 ms and half a second on one call in ten, which keeps no row and moves no usual time, named by nobody; and a
+// few slow calls of many flagged though they lose next to nothing.
+#[test]
+fn a_guard_slow_on_a_tenth_of_its_calls_is_flagged() {
+    let w = World::new("steps-counted-tail");
+    let ran = |guard: &str, slow: usize| {
+        let mut all = vec![(guard, 0.005); 270];
+        all.resize(270 + slow, (guard, 0.5));
+        let at = std::time::Duration::from_secs_f64(begins(DAY - 1));
+        karo_os::guard_times::add(
+            &w.at("hooks"),
+            "PreToolUse",
+            &all,
+            std::time::UNIX_EPOCH + at,
+        );
+    };
+    ran("bell-hooks", 30);
+    ran("gate-hooks", 15);
+    let said = w.says(&["TEXT=1"]);
+    let flags: Vec<&str> = said.lines().filter(|l| l.starts_with("FLAG ")).collect();
+    assert!(
+        flags.len() == 1 && flags[0].contains("\"flag\":\"tail\""),
+        "{said}"
+    );
+    let kept = w.kept();
+    let bell = of(&kept, "hook:bell-hooks:PreToolUse");
+    assert_eq!(
+        (bell.slow, bell.slow_s, bell.median),
+        (30, 14.053, Some(0.00473))
+    );
+    assert_eq!(bell.slowest, ["30 of 0.5 s from 2026-03-01T00:00:00Z"]);
+    let gate = of(&kept, "hook:gate-hooks:PreToolUse");
+    assert_eq!((gate.slow, gate.slow_s), (0, 0.0));
 }
