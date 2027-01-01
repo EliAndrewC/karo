@@ -96,7 +96,7 @@ type Lines = Arc<HashMap<String, String>>;
 
 // The file `path` as `rev` holds it in `clone`, none where it lacks it. Asked of the reading's one `git cat-file` ([`karo_os::objects`]):
 // the Makefile stands in some twenty pieces, and a `git show` apiece at `develop` and at `staging` was 44 of a listing's 97 gits.
-fn file_at(clone: &Path, rev: &str, path: &str) -> Option<String> {
+pub(super) fn file_at(clone: &Path, rev: &str, path: &str) -> Option<String> {
     let said = karo_os::objects::batch(clone, format!("{rev}:{path}\n"))?;
     // `<oid> <type> <size>`, then the body; `<name> missing` gives no size
     let end = said.iter().position(|b| *b == b'\n')?;
@@ -124,15 +124,28 @@ fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
     })
 }
 
-// THE TARGETS A TASK'S LINE MAY NAME AS BUILT, by which its kind is sized ([`karo_lane_facts::builder_brief::mechanism`]): the clone's
-// Makefile's, and `develop`'s and `staging`'s too, a tree starting at `develop`. Read from
+// THE TARGETS A TASK'S LINE MAY NAME AS BUILT, by which its kind is sized ([`karo_lane_facts::builder_brief::mechanism`]): those the clone's
+// tree adds ([`added`]), and `develop`'s and `staging`'s too, a tree starting at `develop`. Read from
 // the clone's Makefile alone, a task that names a target already handed in would be sized as a new mechanism, two builders' work.
 #[must_use]
 pub fn known(clone: &Path) -> BTreeSet<String> {
-    let mut known = here(clone);
+    let mut known = added(clone);
     known.extend(targets_at(clone, *DEVELOP));
     known.extend(targets_at(clone, *STAGING));
     known
+}
+
+// The targets that the clone's own tree adds to the Makefile of the commit it parted from `staging` at: a tree left at an old commit also has
+// those taken out since, which are built nowhere. Every one of its targets where there is no `staging`.
+// PROCESS: TASK_TICK_BRANCH.waits_read_develop
+fn added(clone: &Path) -> BTreeSet<String> {
+    let mut own = here(clone);
+    let base = git_ok(clone, &["merge-base", "HEAD", *STAGING]);
+    if let Some(base) = base.filter(|_| !own.is_empty()) {
+        let then = targets_at(clone, base.trim());
+        own.retain(|t| !then.contains(t));
+    }
+    own
 }
 
 // The targets of the clone's own Makefile, kept in the lane's runner while no piece of it moves.
@@ -165,7 +178,7 @@ impl Staged {
         if only.is_empty() {
             return Self::default();
         }
-        let here = here(clone);
+        let here = added(clone);
         let develop = targets_at(clone, *DEVELOP);
         only.retain(|t| !here.contains(t) && !develop.contains(t));
         Self { only }

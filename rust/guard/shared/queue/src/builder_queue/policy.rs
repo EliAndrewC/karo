@@ -328,7 +328,8 @@ pub fn labels_of(clone: &Path) -> (labels::Labels, String) {
 
 // [`FILE`]'s class lines alone, the default where it is absent or malformed.
 fn read_classes(clone: &Path) -> Read {
-    let Ok(text) = std::fs::read_to_string(clone.join(FILE)) else {
+    // PROCESS: TASK_TICK_BRANCH.waits_read_develop
+    let Some(text) = karo_os::newest::text(clone, FILE) else {
         return Read {
             absent: true,
             ..Read::default()

@@ -6,7 +6,9 @@
 // no line names the reference, so a task moved twice (closed into a successor that is itself later closed) resolves through both
 // moves. An unmoved task resolves to itself.
 //
-// Read once a process for each root ([`moves`]): a reader resolving many references reads the file once. A map that is absent moves
+// Read once a process for each root ([`moves`]): a reader resolving many references reads the file once. It is the map of the tree asked of, as
+// that tree's task files are: a move the tree does not hold would lead to a task it lacks. The pick, which reads the tasks at the branches,
+// asks [`newest`]. A map that is absent moves
 // nothing. A malformed line is [`read`]'s error, which the move tool's own check reads; [`resolve`] reads such a map as moving
 // nothing, the reference read as written, so that a reader never fails on the map. A loop, which the move refuses to write
 // ([`would_loop`]), stops [`follow`] where a reference first comes round again, never spinning.
@@ -14,6 +16,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex};
+use std::time::{Duration, Instant};
 
 use karo_text::names::STANDALONE;
 
@@ -111,6 +114,35 @@ pub fn moves(root: &Path) -> Arc<Vec<Move>> {
     )
 }
 
+// How long the newest map is given again: the lane's runner lives for hours, and a task moved meanwhile would stand where it was. A GUESS.
+// PROCESS: GUESS
+const KEPT: Duration = Duration::from_secs(60);
+
+type Kept = (Instant, Arc<Vec<Move>>);
+
+// The map of the project of the tree `root` as it now stands ([`karo_os::newest`]), whatever commit the tree was left at, kept for [`KEPT`];
+// one that cannot be read moves nothing. For a reader that takes the tasks from `staging` too.
+// PROCESS: TASK_TICK_BRANCH.waits_read_develop
+#[must_use]
+pub fn newest(root: &Path) -> Arc<Vec<Move>> {
+    newest_by(root, Instant::now())
+}
+
+// [`newest`] asked at `now`.
+fn newest_by(root: &Path, now: Instant) -> Arc<Vec<Move>> {
+    static NEWEST: LazyLock<Mutex<BTreeMap<PathBuf, Kept>>> =
+        LazyLock::new(|| Mutex::new(BTreeMap::new()));
+    let mut maps = NEWEST
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    maps.retain(|_, (made, _)| now.duration_since(*made) < KEPT);
+    let read = || {
+        let text = karo_os::newest::text(root, MAP).unwrap_or_default();
+        (now, Arc::new(parse(&text).unwrap_or_default()))
+    };
+    Arc::clone(&maps.entry(root.to_path_buf()).or_insert_with(read).1)
+}
+
 // The references `start` passes through by `moves`, in turn, `start` first; the walk stops before a reference comes round again.
 fn walk<'a>(moves: &'a [Move], start: &'a Reference) -> Vec<&'a Reference> {
     // looked up in the list, the last line naming a reference holding: a map of all the lines, made at each walk, cost more than the walk
@@ -181,8 +213,14 @@ pub fn would_loop(moves: &[Move], from: &Reference, to: &Reference) -> bool {
 // Where task `task` of feature `feature` (its number, `477`) stands now, by the map under `root`: itself where it never moved.
 #[must_use]
 pub fn resolve(root: &Path, feature: &str, task: &str) -> Reference {
+    resolve_by(&moves(root), feature, task)
+}
+
+// [`resolve`] by the map `moves`.
+#[must_use]
+pub fn resolve_by(moves: &[Move], feature: &str, task: &str) -> Reference {
     let from = keyed(feature, task);
-    follow(&moves(root), &from).unwrap_or(from)
+    follow(moves, &from).unwrap_or(from)
 }
 
 // Task `task` as a [`Reference`], where its caller gave `feature`: a standalone one's key is [`STANDALONE`] whatever was given.
@@ -231,15 +269,15 @@ pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
         .map_or_else(|| number.to_owned(), |(f, _)| f)
 }
 
-// A hand-in ref's name `<feature>-<task>` (`karo_lane_facts::ref_names::names`) read where its task stands now: `477-T5` as `489-T7` where the map
-// under `root` moved it, or as `standalone-S123` where it is now a standalone task: the form every
+// A hand-in ref's name `<feature>-<task>` (`karo_lane_facts::ref_names::names`) read where its task stands now: `477-T5` as `489-T7` where `moves`
+// moved it, or as `standalone-S123` where it is now a standalone task: the form every
 // other hand-in ref of it has and every reader compares (`karo_lane::lane_log::ref_name`). Any other name as
 // written.
 #[must_use]
-pub fn resolve_name(root: &Path, name: &str) -> String {
+pub fn resolve_name(moves: &[Move], name: &str) -> String {
     match name.rsplit_once('-') {
         Some((f, t)) if number(f) == Some(f) && karo_text::py_text::is_feature_task(t) => {
-            let (f, t) = resolve(root, f, t);
+            let (f, t) = resolve_by(moves, f, t);
             format!("{f}-{t}")
         }
         _ => name.to_owned(),

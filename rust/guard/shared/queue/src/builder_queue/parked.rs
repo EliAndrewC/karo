@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use karo_os::listed::start_in_hook;
 use karo_os::log::{self, Entry};
-use karo_project::listed::{read, TASKS};
+use karo_project::listed::{file, of_text, read, TASKS};
 use serde_json::Value;
 
 // How a task left out because of the project opens its reason ([`super::policy::awaits`] reads it back).
@@ -88,7 +88,12 @@ pub fn of(root: &Path) -> Rc<Parked> {
 }
 
 fn asked(root: &Path) -> Result<Parked, String> {
-    let all = read(root, TASKS)?;
+    // the list as the project now has it, each program still started where the tree's own is
+    // PROCESS: TASK_TICK_BRANCH.waits_read_develop
+    let all = match karo_os::newest::text(root, &file(TASKS)) {
+        Some(text) => of_text(root, TASKS, &text)?,
+        None => read(root, TASKS)?,
+    };
     let Some(one) = all.iter().find(|l| l.name == "parked") else {
         return Ok(Parked::default());
     };

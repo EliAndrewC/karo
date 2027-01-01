@@ -37,6 +37,12 @@ impl Scope {
             _tips: Reading::begin(),
         }
     }
+
+    // The scope that stands on this thread gone on with, or one begun where none does: for a walk that a ranking makes as part of itself, which
+    // is to ask of the branches as they stood for it.
+    pub fn joined() -> Option<Self> {
+        (DEPTH.get() == 0).then(Self::begin)
+    }
 }
 
 impl Drop for Scope {
@@ -168,6 +174,9 @@ mod tests {
         assert_eq!(tip(), first);
         let second = moved();
         assert_eq!(tip(), first);
+        let part = Scope::joined();
+        assert_eq!(tip(), first);
+        drop(part);
         let ranking = Scope::begin();
         assert_eq!(tip(), second);
         drop(ranking);

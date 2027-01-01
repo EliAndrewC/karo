@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use karo_gate_task_base::held::{git, held_by, keys_since, REFS};
-use karo_records::features::moved::resolve_name;
+use karo_records::features::moved::{moves, resolve_name};
 
 use crate::builder_tree::{feature_key, Pool};
 
@@ -62,6 +62,7 @@ pub fn dones_of(
             clone.display()
         )
     })?;
+    let moves = moves(clone);
     Ok(String::from_utf8_lossy(&o.stdout)
         .lines()
         .filter_map(|l| {
@@ -73,7 +74,7 @@ pub fn dones_of(
             karo_lane_facts::ref_names::names(refname)
                 .into_iter()
                 .map(|name| Done {
-                    name: resolve_name(clone, &name),
+                    name: resolve_name(&moves, &name),
                     refname: refname.to_owned(),
                     sha: sha.to_owned(),
                     key: key.to_owned(),
@@ -87,7 +88,7 @@ pub fn dones_of(
 #[must_use]
 pub fn name_now(clone: &Path, feature: &str, task: &str) -> String {
     let written = karo_lane::lane_log::ref_name(&feature_key(feature), task);
-    resolve_name(clone, &written)
+    resolve_name(&moves(clone), &written)
 }
 
 // Those of `dones` the clone's HEAD does not hold, compared by the author's time and the subject, which a cherry-pick keeps: one

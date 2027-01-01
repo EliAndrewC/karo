@@ -33,6 +33,7 @@ use crate::builder_queue::branches::DEVELOP;
 use crate::builder_queue::lasting::{self, Lasting};
 use karo_lane::fix_task::{self, Fix};
 use karo_lane::pool_hold::{self, Held};
+use karo_records::features::lookup;
 use karo_text::names::STAGING;
 // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
 use crate::sched_pass::{self, Pass};
@@ -298,7 +299,7 @@ impl<'a> Reader<'a> {
     }
 }
 
-// Feature `key`'s directory and its rulings at `at`, read in the coordinator's tree; none where it has none or either cannot be read. Kept
+// Feature `key`'s directory and its rulings at `at`; none where it has none or either cannot be read. Kept
 // in the lane's runner while `at` stands where it did, since a pick asks it of every feature with work.
 fn rows_at(common: &Path, key: &str, at: &str) -> Option<(String, String)> {
     static ROWS: Lasting<Option<(String, String)>> = Lasting::new();
@@ -310,11 +311,8 @@ fn rows_at(common: &Path, key: &str, at: &str) -> Option<(String, String)> {
 
 // [`rows_at`] read now.
 fn rows_read(common: &Path, key: &str, at: &str) -> Option<(String, String)> {
-    let tree = karo_text::layout::Layout::from_common(common).coordinator();
-    let dir = karo_records::features::spec_dir::name(
-        karo_records::features::spec_dir::matching(&tree, key).first()?,
-    );
-    let rows = karo_records::features::rulings::text_at(&tree, at, &dir);
+    let dir = lookup::feature(lookup::At::Rev(common, at), key).ok()?.name;
+    let rows = karo_records::features::rulings::text_at(common, at, &dir);
     (!rows.is_empty()).then_some((dir, rows))
 }
 

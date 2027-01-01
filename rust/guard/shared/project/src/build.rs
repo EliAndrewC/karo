@@ -54,8 +54,13 @@ impl Package {
     // Whether `dir`, from the top of the tree at `root`, is a package: it holds the marker, and that the line it must hold.
     #[must_use]
     pub fn is(&self, root: &Path, dir: &str) -> bool {
-        std::fs::read_to_string(root.join(dir).join(&self.marker))
-            .is_ok_and(|m| self.line.is_empty() || m.lines().any(|l| l.trim() == self.line))
+        std::fs::read_to_string(root.join(dir).join(&self.marker)).is_ok_and(|m| self.marks(&m))
+    }
+
+    // Whether a marker of the text `text` marks a package: it has the line it must hold.
+    #[must_use]
+    pub fn marks(&self, text: &str) -> bool {
+        self.line.is_empty() || text.lines().any(|l| l.trim() == self.line)
     }
 
     // The nearest package above `path`, `.` for the tree's top; none where it stands in none.

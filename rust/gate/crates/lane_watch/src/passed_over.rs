@@ -382,7 +382,7 @@ fn cli_in(common: &Path, asked: (&str, &str), now: &str, asks: &dyn Asks) -> Rep
     let clone = crate::git::pool_tree(common);
     let ground = Ground {
         holds: pool_hold::read(common),
-        crates: Crates::read(&clone),
+        crates: Crates::newest(&clone),
         named: std::cell::RefCell::default(),
         pieces: free::pieces(&clone, &end.lines),
     };

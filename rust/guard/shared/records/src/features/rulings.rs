@@ -189,24 +189,33 @@ pub fn text_at(tree: &Path, rev: &str, name: &str) -> String {
     lookup::feature(at, name).map_or_else(|_| String::new(), |home| joined(held(at, &home)))
 }
 
-// The newest row of feature directory `d` whose `trigger` is `trigger`: its file from the root, and the row as it stands there.
-fn row_of(d: &Path, trigger: &str) -> Option<(String, String)> {
-    let (root, home) = home_of(d);
-    held(At::Tree(&root), &home)
-        .iter()
-        .rev()
-        .find_map(|(path, rows)| {
-            let mut newest = rows.lines().rev();
-            let row = newest.find(|r| field(&parsed(r), "trigger") == trigger)?;
-            Some((path.clone(), row.to_owned()))
-        })
+// The newest row of the feature `home` whose `trigger` is `trigger`, as `at` has it: its file from the root, and the row as it stands there.
+fn row_of(at: At, home: &Feature, trigger: &str) -> Option<(String, String)> {
+    held(at, home).iter().rev().find_map(|(path, rows)| {
+        let mut newest = rows.lines().rev();
+        let row = newest.find(|r| field(&parsed(r), "trigger") == trigger)?;
+        Some((path.clone(), row.to_owned()))
+    })
 }
 
 // The file of feature directory `d` that holds the ruling on `trigger`, from the root, and that row's line in it from 1.
 #[must_use]
 pub fn found(d: &Path, trigger: &str) -> Option<(String, usize)> {
-    let (path, row) = row_of(d, trigger)?;
-    let whole = std::fs::read_to_string(place_of(d).0.join(&path)).ok()?;
+    let (root, home) = home_of(d);
+    line_of(At::Tree(&root), &home, trigger)
+}
+
+// [`found`] in the feature `name` as revision `rev` of the repository `tree` holds it.
+#[must_use]
+pub fn found_at(tree: &Path, rev: &str, name: &str, trigger: &str) -> Option<(String, usize)> {
+    let at = At::Rev(tree, rev);
+    line_of(at, &lookup::feature(at, name).ok()?, trigger)
+}
+
+fn line_of(at: At, home: &Feature, trigger: &str) -> Option<(String, usize)> {
+    let (path, row) = row_of(at, home, trigger)?;
+    let (dir, name) = path.rsplit_once('/')?;
+    let whole = at.texts(dir, &[name.to_owned()]).remove(name).flatten()?;
     let line = whole.lines().position(|l| l == row)? + 1;
     Some((path, line))
 }
@@ -281,7 +290,8 @@ fn file_name(subject: &str) -> String {
 pub fn place(d: &Path, row: &Value) -> PathBuf {
     let fix_of = field(row, "fix_of");
     if !fix_of.is_empty() {
-        return match row_of(d, &fix_of) {
+        let (root, home) = home_of(d);
+        return match row_of(At::Tree(&root), &home, &fix_of) {
             Some((path, _)) if !path.ends_with(OLD) => place_of(d).0.join(path),
             Some((_, ruling)) => place(d, &parsed(&ruling)),
             None => place(d, &serde_json::json!({ "trigger": fix_of })),

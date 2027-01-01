@@ -13,6 +13,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use karo_lane_facts::ref_names::{names, TASK_BRANCHES};
+use karo_records::features::moved::{self, Move};
 use karo_text::names::DONE_REFS;
 
 // [`read`]'s `for-each-ref` format: a ref's full name, its commit and the worktree its branch is checked out in, empty where none.
@@ -45,19 +46,33 @@ pub struct TaskRef {
 //
 // A git that did not start, or that ran and failed: a failure is never read as no hand-in.
 pub fn read(dir: &Path) -> Result<Vec<TaskRef>, String> {
-    read_of(
-        karo_os::spawn::output(std::process::Command::new("git").arg("-C").arg(dir).args([
-            "for-each-ref",
-            CHECKED_OUT_FORMAT,
-            DONE_REFS,
-            *TASK_BRANCHES,
-        ])),
-        dir,
-    )
+    read_by(dir, &moved::moves(dir))
 }
 
-// [`read`]'s answer from its run in `dir`.
-fn read_of(ran: std::io::Result<std::process::Output>, dir: &Path) -> Result<Vec<TaskRef>, String> {
+// [`read`] by the newest map of moved tasks ([`moved::newest`]), for the pick, whose tree may stand at an old commit.
+//
+// # Errors
+//
+// [`read`]'s.
+pub fn read_newest(dir: &Path) -> Result<Vec<TaskRef>, String> {
+    read_by(dir, &moved::newest(dir))
+}
+
+fn read_by(dir: &Path, moves: &[Move]) -> Result<Vec<TaskRef>, String> {
+    let ran = karo_os::spawn::output(std::process::Command::new("git").arg("-C").arg(dir).args([
+        "for-each-ref",
+        CHECKED_OUT_FORMAT,
+        DONE_REFS,
+        *TASK_BRANCHES,
+    ]));
+    read_of(ran, dir, moves)
+}
+
+fn read_of(
+    ran: std::io::Result<std::process::Output>,
+    dir: &Path,
+    moves: &[Move],
+) -> Result<Vec<TaskRef>, String> {
     let o = ran.map_err(|e| {
         format!(
             "the hand-in refs ({DONE_REFS}, {TASK_BRANCHES}) could not be read in {}: git did not start ({e}) - run it again",
@@ -83,7 +98,7 @@ fn read_of(ran: std::io::Result<std::process::Output>, dir: &Path) -> Result<Vec
             names(refname).into_iter().map(|name| TaskRef {
                 refname: refname.to_owned(),
                 commit: commit.to_owned(),
-                name: karo_records::features::moved::resolve_name(dir, &name),
+                name: moved::resolve_name(moves, &name),
             })
         })
         .collect())

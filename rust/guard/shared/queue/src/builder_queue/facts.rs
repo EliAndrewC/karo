@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use super::lasting::Lasting;
 use super::Facts;
-use karo_records::features::lookup::At;
+use karo_records::features::lookup::{At, Feature};
 use karo_records::features::task_view;
 use karo_text::py_text::is_task;
 
@@ -51,7 +51,7 @@ impl Reads {
     pub fn over(clone: &Path, read: &karo_lane::lane_wake::Reading) -> Self {
         let (lane, pool) = read.logs();
         let all = read.hand_ins().to_vec();
-        let refs = karo_lane::task_refs::read(clone)
+        let refs = karo_lane::task_refs::read_newest(clone)
             .unwrap_or_default()
             .into_iter()
             .map(|r| r.name)
@@ -450,6 +450,21 @@ pub(super) fn stands(clone: &Path, dir: &Path) -> bool {
             !listed(clone, rev, &[rel.into_owned()]).is_empty()
         }
     }
+}
+
+// The one feature `key` names as [`newest`] holds it, or the standalone tasks' home; none where it stands nowhere or twice.
+pub(super) fn named(clone: &Path, key: &str) -> Option<Feature> {
+    karo_records::features::lookup::feature(newest(clone), key).ok()
+}
+
+// The rulings of the feature `name` that `staging` holds, a line each; "" where the clone has no `staging`. Kept for a ranking.
+pub(super) fn rulings_staged(clone: &Path, name: &str) -> String {
+    super::memo::kept("rulings staged", &clone.join(name), || {
+        if !karo_os::work_base::tiered(clone) {
+            return String::new();
+        }
+        karo_records::features::rulings::text_at(clone, *STAGING, name)
+    })
 }
 
 // Those of the paths `places` that `rev` holds, a line each.

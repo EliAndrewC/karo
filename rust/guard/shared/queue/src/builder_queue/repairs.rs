@@ -59,7 +59,7 @@
 //
 // A missing file is no entry, read for nothing: the Stop guard asks this on every turn's end.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::handout::idle;
 
@@ -152,16 +152,30 @@ fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
     // the asked feature's file first (`checks::arbiter::asked_feature`), where the arbiter files the ruling, then the change's own
     // feature's
     let asked = karo_check_rounds::checks::arbiter::asked_feature(&clone, &r.attempt);
+    // one the tree lacks is looked for by its number
     let named = asked
-        .iter()
-        .filter_map(|d| d.file_name()?.to_str().map(str::to_owned));
+        .map(|d| karo_records::features::spec_dir::name(&d))
+        .or_else(|| karo_check_rounds::checks::arbiter::ask_number(&r.attempt))
+        .into_iter();
     let dir = |f: &str| karo_records::features::spec_dir::dir(&clone, f);
-    let row_in = |d: PathBuf| {
-        let (file, line) = karo_records::features::rulings::found(&d, &r.attempt)?;
-        Some(format!("{file} line {line}"))
+    // one not yet committed stands in the tree alone, and a tree that nobody moves lacks those `staging` took since
+    // PROCESS: TASK_TICK_BRANCH.waits_read_develop
+    let row_in = |f: String| {
+        let said = |(file, line)| format!("{file} line {line}");
+        let own = karo_records::features::rulings::found(&dir(&f), &r.attempt).map(said);
+        own.or_else(|| {
+            let staged = *karo_text::names::STAGING;
+            let at = karo_records::features::rulings::found_at(common, staged, &f, &r.attempt);
+            Some(format!("{} at `staging`", said(at?)))
+        })
     };
-    let mut homes = named.chain([feature.to_owned()]).map(|f| dir(&f));
-    let none = || karo_records::features::spec_dir::rel(&clone, feature);
+    let mut homes = named.chain([feature.to_owned()]);
+    let none = || {
+        super::facts::named(common, feature).map_or_else(
+            || karo_records::features::spec_dir::rel(&clone, feature),
+            |f| f.path,
+        )
+    };
     r.ruling = homes.find_map(row_in).unwrap_or_else(none);
     r.clone = clone.display().to_string();
     r.attempts = lane

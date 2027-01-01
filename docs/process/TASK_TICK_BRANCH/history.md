@@ -199,3 +199,14 @@
 - **Rejected**: the runner moving the tree: a session may have work in it, and a read would still be of whatever commit it stood at.
 - **Rejected**: `staging` for the wait, for 486 T04's reason.
 - **Reopens**: a task passed over for one that `develop` holds closed, or handed out on a wait that `develop` does not hold met.
+
+## The pick reads settings, rulings and moved tasks as the project now has them, whatever commit the coordinator's tree stands at (2027-01-01, S3359, `waits_read_develop`)
+
+- **Weighed**: a further attempt after S3353, not enough because left by plan (a step of a job cut into steps): it moved the reads of tasks and features, and named 15 others that still opened the tree's files. **The cause**: the tree
+  is moved by a session's own work alone, and a text changed there may be on no branch yet, so neither place alone is the newest.
+- **Taken**: the tree's own text where the tree changed it, and `staging`'s where the tree holds one that `staging` has replaced (`karo_os::newest`); rulings from both, since they are only added to; plan headings and the code's folders
+  from `staging`, where the boxes they go with are read.
+- **Rejected**: `staging` always: a setting or ruling just written would not hold until it is filed.
+- **Rejected**: `staging`'s map of moved tasks for every reader of it: a builder's command, whose tree lacks the move, would be led to a task the tree does not hold.
+- **Rejected**: the switches read so by the pick alone: the guards that refuse read the tree's record, and the two would disagree (S3542).
+- **Reopens**: a pick that goes against a setting or ruling `staging` has held for 10 minutes, or against one written in the tree and not yet filed.

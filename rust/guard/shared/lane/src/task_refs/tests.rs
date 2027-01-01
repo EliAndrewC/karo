@@ -79,7 +79,7 @@ fn read_lists_a_done_ref_and_a_two_task_branch_as_three_names() {
 // A git that did not start is said, never read as no hand-in; so is a git that ran and failed (no repository).
 #[test]
 fn a_git_that_did_not_start_or_failed_is_said_never_read_as_none() {
-    let err = read_of(Err(std::io::Error::other("no git")), Path::new("/x")).unwrap_err();
+    let err = read_of(Err(std::io::Error::other("no git")), Path::new("/x"), &[]).unwrap_err();
     let said = err.contains("git did not start (no git)") && err.contains("/x");
     assert!(said, "{err}");
     let tmp = TempDir::new("task-refs-none");

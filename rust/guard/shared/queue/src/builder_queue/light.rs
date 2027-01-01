@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
+use karo_records::features::moved;
 use karo_text::builder_pool::{Tree, LIGHT_NAME};
 use karo_text::layout::Layout;
 
@@ -132,7 +133,8 @@ impl Lights {
             karo_lane::lane_log::kept::pool_lines(&self.common, &["\"light-back\""])
         });
         // either may be named as it was before a move
-        let now = |f: &str, t: &str| karo_records::features::moved::resolve(&self.clone, f, t);
+        let moves = moved::newest(&self.clone);
+        let now = |f: &str, t: &str| moved::resolve_by(&moves, f, t);
         let ours = now(key, task);
         lines.iter().filter(|l| l["event"] == BACK).any(|l| {
             let feature = l["feature"].as_str().unwrap_or_default();

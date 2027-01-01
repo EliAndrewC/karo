@@ -78,3 +78,39 @@ fn a_gm_held_task_waiting_a_day_after_a_landing_is_his_when_the_day_ends() {
     assert_eq!(within, Vec::<String>::new());
     assert_eq!(over, ["T43"]);
 }
+
+// Would catch a task that the tree still has open, though `staging` ticked it, told as ready for the GM, and one the tree lacks left out.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+#[test]
+fn a_tree_that_stands_behind_names_the_ready_tasks_of_staging() {
+    karo_os::log::quiet();
+    let clone = karo_os::testkit::clone_at("queue-gm-ready-behind");
+    let f = clone.join("specs/open/features/385-x");
+    std::fs::create_dir_all(&f).unwrap();
+    let question =
+        json!({"kind": "question", "status": "kept", "question": "385 T43 is his", "source": "x"});
+    std::fs::write(f.join("gm-review.jsonl"), format!("{question}\n")).unwrap();
+    let git = |args: &[&str]| crate::builder_queue::facts::git_ok(&clone, args).unwrap();
+    let filed = |t42: &str| {
+        let boxes = format!("- [{t42}] T42 lists\n- [ ] T43 (waits: T42 lands) his review\n");
+        karo_os::testkit::tasks::put(&f, boxes);
+        git(&["add", "-A"]);
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        git(&[&who[..], &["commit", "-q", "-m", "tasks"]].concat());
+        git(&["update-ref", *karo_text::names::STAGING, "HEAD"]);
+        git(&[
+            "update-ref",
+            *crate::builder_queue::branches::DEVELOP,
+            "HEAD",
+        ]);
+    };
+    let ready = || {
+        let ready = ready_for_gm(&clone).unwrap().into_iter();
+        ready.map(|r| r.id).collect::<Vec<_>>()
+    };
+    filed(" ");
+    assert_eq!(ready(), Vec::<String>::new());
+    filed("x");
+    git(&["checkout", "-q", "--detach", "HEAD~1"]);
+    assert_eq!(ready(), ["T43"]);
+}

@@ -482,7 +482,7 @@ fn open_where(
     prefer: &str,
     perf: bool,
 ) -> Result<Vec<OpenTask>, String> {
-    let _memo = crate::builder_queue::memo::Scope::begin(); // the project is asked once what waits
+    let _memo = crate::builder_queue::memo::Scope::joined(); // the project is asked once what waits
     let downs = rows(&git_dir.join("set-downs.jsonl"))?;
     let mut order = started(git_dir)?;
     // an open feature whose spec is ruled FAITHFUL is walked too, though it has no start
@@ -539,7 +539,7 @@ fn asks_the_gm(root: &Path, feature: &str, id: &str) -> bool {
         return false;
     }
     let key = karo_text::names::key_of(feature);
-    let moves = karo_records::features::moved::moves(root);
+    let moves = karo_records::features::moved::newest(root);
     let names = karo_records::features::moved::ids(&moves, &key, id);
     open.iter().any(|q| names.iter().any(|(f, t)| q.asks(f, t)))
 }

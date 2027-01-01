@@ -230,6 +230,10 @@ fn a_revision_is_read_as_the_disk_is() {
     assert_eq!(text(&x).lines().count(), 3);
     assert_eq!(text_at(&root, "HEAD", "498"), text(&x));
     assert_eq!(text_at(&root, "HEAD", "499"), "");
+    let at = found_at(&root, "HEAD", "498", "ask:498-T06-b");
+    assert!(at.is_some());
+    assert_eq!(at, found(&x, "ask:498-T06-b"));
+    assert_eq!(found_at(&root, "HEAD", "499", "ask:498-a"), None);
 }
 
 // Catches a row put after a hand's own words, or rows without a block lost.

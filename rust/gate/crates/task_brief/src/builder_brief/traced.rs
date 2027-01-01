@@ -21,10 +21,9 @@ pub(super) fn plan_steps(r: &Repair, clone: &Path, common: &Path) -> String {
     let Some((key, task)) = traced(r, clone, common) else {
         return format!("the plan section in the open plan of the feature whose task's commit the reds trace to (`git log -1 --format=%s -- <path>` names it): `### T<n> repair {id} (<why>)` and its `### T<n> Approach (checklist part A)`, `make decide F=<it> T=T<n>`, the plan review it dispatches (no `make plan-delta`)");
     };
-    let dir = super::feature_dir(clone, &key).map_or_else(
-        || format!("feature {key}"),
-        |d| karo_records::features::lookup::place_of(&d).1,
-    );
+    let at = karo_queue::builder_queue::newest(clone);
+    let dir = karo_records::features::lookup::feature(at, &key)
+        .map_or_else(|_| format!("feature {key}"), |f| f.path);
     format!("the plan section `### {task} repair {id} (<why>)` and its `### {task} Approach (checklist part A)` in {dir}'s open plan, `make decide F={key} T={task}`, the plan review it dispatches (no `make plan-delta`)")
 }
 

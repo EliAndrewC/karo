@@ -47,3 +47,25 @@ fn a_standalone_task_s_heading_is_read_at_staging() {
     std::fs::remove_file(d.join("S1.md")).unwrap();
     assert_eq!(super::headings(&d).unwrap(), marked);
 }
+
+// Would catch a plan's heading read from the tree where there is a `staging`, and a feature that it lacks taken for a fault.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+#[test]
+fn a_feature_s_heading_is_read_at_staging_and_one_it_lacks_has_none() {
+    let clone = karo_os::testkit::clone_at("queue-marked-feature");
+    let d = clone.join("specs/open/features/385-x");
+    karo_os::testkit::tasks::put(&d, "- [ ] T02 one\n");
+    let own = karo_os::testkit::tasks::path(&d, "T02", true);
+    let text = std::fs::read_to_string(&own).unwrap();
+    std::fs::write(&own, text + "\n### T02 Performance checklist (prompts)\n").unwrap();
+    let git = |args: &[&str]| crate::builder_queue::facts::git_ok(&clone, args).unwrap();
+    git(&["add", "-A"]);
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    git(&[&who[..], &["commit", "-q", "-m", "tasks"]].concat());
+    git(&["update-ref", *karo_text::names::STAGING, "HEAD"]);
+    std::fs::remove_dir_all(&d).unwrap();
+    let marked = "### T02 Performance checklist (prompts)\n";
+    assert_eq!(super::headings(&d).unwrap(), marked);
+    let lacking = clone.join("specs/open/features/386-y");
+    assert_eq!(super::headings(&lacking).unwrap(), "");
+}

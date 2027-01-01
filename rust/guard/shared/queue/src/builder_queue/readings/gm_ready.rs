@@ -7,7 +7,11 @@
 
 use std::path::Path;
 
+use karo_records::features::lookup::is_home;
+use karo_records::features::spec_dir;
 use karo_records::gm_questions::Question;
+
+use crate::builder_queue::facts::open_staged;
 
 use super::{closed_by_status, landing, open_boxes, waits, Lands, GM_ANSWER};
 
@@ -30,42 +34,48 @@ pub struct Ready {
 // A tasks.md, a GM-review log or an event log a wait reads that cannot be read.
 // PROCESS: GM_REVIEW_AFTER_LANDING.ready_task_named
 pub fn ready_for_gm(root: &Path) -> Result<Vec<Ready>, String> {
-    let mut dirs = karo_records::features::spec_dir::all(root);
     let open = karo_records::gm_questions::open(root);
     if open.is_empty() {
         return Ok(Vec::new());
     }
-    dirs.retain(|d| !closed_by_status(d));
     let mut lands = Lands::new();
     let mut out = Vec::new();
-    for dir in dirs {
-        out.extend(of_feature(root, &dir, &open, &mut lands)?);
+    // the tree may stand behind: which boxes are open is `staging`'s word
+    // PROCESS: TASK_TICK_BRANCH.waits_read_develop
+    if let Some(all) = open_staged(root) {
+        for (name, boxes) in all.iter().filter(|(name, _)| !is_home(name)) {
+            out.extend(of_feature(root, name, boxes, &open, &mut lands)?);
+        }
+        return Ok(out);
+    }
+    for dir in spec_dir::all(root) {
+        if !closed_by_status(&dir) {
+            let boxes = open_boxes(&karo_records::features::tasks::open_text(&dir)?);
+            let name = spec_dir::name(&dir);
+            out.extend(of_feature(root, &name, &boxes, &open, &mut lands)?);
+        }
     }
     Ok(out)
 }
 
-// The tasks of feature directory `dir` ready for the GM.
+// The tasks of the feature `name`, its open boxes `boxes`, ready for the GM.
 fn of_feature(
     root: &Path,
-    dir: &Path,
+    name: &str,
+    boxes: &[(String, String)],
     open: &[Question],
     lands: &mut Lands,
 ) -> Result<Vec<Ready>, String> {
-    let name = dir
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_default();
-    let number = karo_text::names::key_of(&name);
-    let boxes = open_boxes(&karo_records::features::tasks::open_text(dir)?);
-    let moves = karo_records::features::moved::moves(root);
-    let index = super::Boxes::of(&boxes);
+    let number = karo_text::names::key_of(name);
+    let moves = karo_records::features::moved::newest(root);
+    let index = super::Boxes::of(boxes);
     let mut out = Vec::new();
-    for (id, title) in &boxes {
+    for (id, title) in boxes {
         let Some(q) = open.iter().find(|q| q.asks_ever(&moves, &number, id)) else {
             continue;
         };
         if landing(title).is_none()
-            || waits(root, &name, &index, (id.as_str(), title.as_str()), lands)?.as_deref()
+            || waits(root, name, &index, (id.as_str(), title.as_str()), lands)?.as_deref()
                 != Some(GM_ANSWER)
         {
             continue;

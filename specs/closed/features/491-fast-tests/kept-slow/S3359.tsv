@@ -1,0 +1,7 @@
+# S3359: five tests kept at 10 ms or more. Milliseconds: the run of the changed tests, 2027-01-01, load 2 to 8, the load taken out
+test	crate	ms before	ms after	why it is kept
+newest::tests::a_tree_left_behind_gives_staging_s_text_and_one_that_changed_the_file_its_own	rust/guard/shared/os	-	46	what it catches is git's own answer: which texts of a file its log says staging held since the tree's commit, over four commits, which the git in memory cannot tell (`git log --raw`)
+builder_queue::readings::gm_ready::tests::a_tree_that_stands_behind_names_the_ready_tasks_of_staging	rust/guard/shared/queue	-	28	real git: the tree put behind staging by a checkout, and the landing of a task read there, each asked of git by programs the git in memory does not stand in for in this crate
+builder_queue::readings::marked::tests::a_feature_s_heading_is_read_at_staging_and_one_it_lacks_has_none	rust/guard/shared/queue	-	10	real git: one commit that staging holds and the tree lacks, as the test beside it has
+builder_queue::policy::tests::parts::task_files_and_plan_parts_start_no_git_of_their_own	rust/guard/shared/queue	-	25	it counts the gits that whole rankings start, so it makes them: one more ranking since this task, before the two it compares
+features::rulings::tests::a_revision_is_read_as_the_disk_is	rust/guard/shared/records	-	12	real git: a commit read beside the disk, with one ruling more looked up in both

@@ -22,6 +22,8 @@ fn briefed(tag: &str, subject: &str, path: &str, unit: &str) -> (String, String)
     let sha = git(&root, &["rev-parse", "HEAD"]);
     // a `main` repair's tree stands at `staging`'s tip
     git(&root, &["update-ref", "refs/heads/staging", &sha]);
+    // the coordinator's tree may stand before the feature was filed
+    std::fs::remove_dir_all(root.join("specs/open/features/9001-x")).unwrap();
     let common = common_of(&root);
     put(
         &common,

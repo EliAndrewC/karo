@@ -122,10 +122,10 @@ fn make_s_arguments_and_a_ref_s_name_resolve_through_the_map() {
     assert_eq!(args("477", "x:T241"), None);
     assert_eq!(args("main", "T241"), None);
     assert_eq!(args("477", ""), None);
-    assert_eq!(resolve_name(&dir, "477-T241"), "491-T2");
-    assert_eq!(resolve_name(&dir, "477-T5"), "477-T5");
-    assert_eq!(resolve_name(&dir, "main-r12"), "main-r12");
-    assert_eq!(resolve_name(&dir, "T241"), "T241");
+    assert_eq!(resolve_name(&moves(&dir), "477-T241"), "491-T2");
+    assert_eq!(resolve_name(&moves(&dir), "477-T5"), "477-T5");
+    assert_eq!(resolve_name(&moves(&dir), "main-r12"), "main-r12");
+    assert_eq!(resolve_name(&moves(&dir), "T241"), "T241");
 }
 
 // A state reader's pair, by number, name or path, and a trigger's feature read through the map; as written where none moved.
@@ -164,7 +164,7 @@ fn a_task_moved_to_a_standalone_one_is_read_as_its_id() {
     assert_eq!(resolve(&dir, "standalone", "S118"), alone());
     assert_eq!(moved_to(&dir, "494-x", "T12"), Some(alone()));
     assert_eq!(feature_in(&dir, "494", "ask:494-T12-hour"), "standalone");
-    assert_eq!(resolve_name(&dir, "494-T12"), "standalone-S118");
+    assert_eq!(resolve_name(&moves(&dir), "494-T12"), "standalone-S118");
     let args = |tasks| resolve_args(&dir, "494", tasks);
     assert_eq!(args("T12"), Some(alone()));
     assert_eq!(
@@ -234,4 +234,17 @@ fn the_old_names_are_those_every_line_followed_gives() {
     }
     let three = super::before(&moves, &("3".to_owned(), "T3".to_owned()));
     assert_eq!(three.len(), 3, "{three:?}");
+}
+
+// Would catch a task moved while the lane's runner lives looked for where it stood till the runner ends, and a map read for each reference.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+#[test]
+fn the_newest_map_is_read_again_once_its_time_is_over() {
+    let dir = TempDir::new("moved-kept");
+    std::fs::create_dir_all(dir.join("specs")).unwrap();
+    let at = Instant::now();
+    assert_eq!(newest_by(dir.path(), at).len(), 0);
+    std::fs::write(dir.join(MAP), MAP_TEXT).unwrap();
+    assert_eq!(newest_by(dir.path(), at + KEPT / 2).len(), 0);
+    assert_eq!(newest_by(dir.path(), at + KEPT).len(), 3);
 }

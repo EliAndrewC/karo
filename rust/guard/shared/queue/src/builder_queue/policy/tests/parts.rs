@@ -54,6 +54,8 @@ fn starts(clone: &Path, n: usize) -> usize {
 #[test]
 fn task_files_and_plan_parts_start_no_git_of_their_own() {
     let (_dir, clone) = world("parts", &format!("461 all{WORDS}\n"));
+    // the map of moved tasks is read once for many rankings
+    let _ = starts(&clone, 1);
     let two = starts(&clone, 2);
     let eight = starts(&clone, 8);
     assert!(two > 0);

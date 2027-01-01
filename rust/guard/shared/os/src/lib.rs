@@ -16,6 +16,7 @@ mod known;
 pub mod listed;
 pub mod log;
 pub mod made;
+pub mod newest;
 pub mod objects;
 pub mod os_lock;
 pub mod own_program;

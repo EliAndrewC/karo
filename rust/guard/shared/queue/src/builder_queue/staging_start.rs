@@ -25,6 +25,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use super::facts::git_ok;
+use karo_records::features::moved;
 use karo_text::names::STANDALONE;
 use karo_text::py_text::{is_standalone, is_task};
 
@@ -207,7 +208,7 @@ pub fn subject_tasks(subject: &str) -> Vec<(String, String)> {
 
 // The feature and task `f` `t` stands under now, by the task map.
 pub(super) fn now(clone: &Path, f: &str, t: &str) -> (String, String) {
-    karo_records::features::moved::resolve(clone, f, t)
+    moved::resolve_by(&moved::newest(clone), f, t)
 }
 
 // The first task `line` names (other than `id` of `key`) whose done commit `staging` holds and `develop` lacks: by its done ref

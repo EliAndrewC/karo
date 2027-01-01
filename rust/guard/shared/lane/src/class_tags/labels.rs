@@ -273,7 +273,8 @@ impl Labels {
 #[must_use]
 pub fn read(clone: &Path, common: &Path) -> (Labels, String) {
     let (mut out, mut why) = (Labels::default(), Vec::new());
-    let text = std::fs::read_to_string(clone.join(LABELS)).unwrap_or_default();
+    // PROCESS: TASK_TICK_BRANCH.waits_read_develop
+    let text = karo_os::newest::text(clone, LABELS).unwrap_or_default();
     let set = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
     let mut all: Vec<(&str, Result<Value, String>)> = Vec::new();
     match entries(&text) {

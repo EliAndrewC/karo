@@ -44,7 +44,7 @@ pub mod task_index;
 // what the GM called out, read in a task's title
 pub mod called_out;
 use facts::key_of;
-pub use facts::{facts_in, feature_dirs, spec_texts, Reads};
+pub use facts::{facts_in, feature_dirs, newest, spec_texts, Reads};
 // the settled count and a piece of work as its paths and waits, the lane crate's, so a crate that needs these alone stands below the queue
 pub use karo_lane::builder_auto::{recorded, BUILDERS};
 pub use karo_lane::piece::Entry;
@@ -86,11 +86,7 @@ pub struct Unlisted {
 // `prefer` first). A log that cannot be read names none: the Stop guard is never held on it.
 #[must_use]
 pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
-    let first = Some(prefer).filter(|p| !p.is_empty()).and_then(|p| {
-        karo_records::features::spec_dir::matching(clone, p)
-            .first()
-            .map(|d| karo_records::features::spec_dir::name(d))
-    });
+    let first = facts::named(clone, prefer).map(|f| f.name);
     let open =
         crate::builder_queue::readings::open_performance(clone, common, &first.unwrap_or_default());
     let known = policy::unpromoted::known(clone); // a make target already handed in is no new mechanism

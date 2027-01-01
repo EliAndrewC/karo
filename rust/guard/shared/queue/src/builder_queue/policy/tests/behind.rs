@@ -85,3 +85,148 @@ fn a_tree_that_stands_behind_holds_no_task_back_and_hides_none() {
     assert_eq!(standalone(&r), ["standalone S2", "standalone S3"]);
     assert!(!names(&r.work).contains(&"9101 T1".to_owned()));
 }
+
+// The tree put at `old` while `ask` is asked, then back at the newest commit.
+fn from<T>(clone: &Path, old: &str, ask: impl FnOnce() -> T) -> T {
+    let tip = git(clone, &["rev-parse", "HEAD"]);
+    git(clone, &["checkout", "-q", "--detach", old]);
+    let said = ask();
+    git(clone, &["checkout", "-q", "--detach", &tip]);
+    said
+}
+
+// Would catch a setting, a label, a move, a ruling or what the project has wait followed only once the tree is moved, and a ruling written in
+// the tree and not yet committed passed over.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+#[test]
+fn a_tree_that_stands_behind_follows_the_settings_rulings_and_moves_of_staging() {
+    use crate::builder_queue::{parked, policy, readings::holds, repairs};
+    use karo_lane::task_refs::{self, TaskRef};
+    use karo_records::features::moved::{moves, newest, resolve_by};
+    let (_dir, clone) = world("behind-settings", "");
+    answered(&clone);
+    commit(&clone, &BOTH);
+    let old = git(&clone, &["rev-parse", "HEAD"]);
+    let add = |rel: &str, text: &str| put(&clone.join(rel), text);
+    add(
+        ".settings/builder-policy.toml",
+        "[[class]]\nname = \"perf\"\nnote = \"the GM: so\"\n",
+    );
+    add(
+        ".settings/task-labels.toml",
+        "[[label]]\nname = \"ttt\"\nnames = [\"ttt\"]\n",
+    );
+    add("specs/task-map.tsv", "461 T76\tS7\t2026-12-31\n");
+    crate::testkit::parks(&clone, "printf 'phase: ways\\tit waits\\n'");
+    let row = |utc: &str, what: &str| {
+        format!("{{\"trigger\": \"ask:set-down-461-x\", \"ruling\": \"accept\", \"utc\": \"{utc}\", \"what\": \"{what}\"}}\n")
+    };
+    let rulings = "specs/open/features/461-landing-lane/rulings/x.jsonl";
+    add(rulings, &row("2026-12-30T00:00:00Z", "set 461 down"));
+    commit(&clone, &BOTH);
+    let list = clone.join(".settings/parks.sh");
+    let script = std::fs::read_to_string(&list).unwrap();
+    let repair = r#"{"utc": "2026-12-30T00:00:00Z", "repair": "r1", "feature": "461-landing-lane", "tasks": ["T76"], "kind": "fix", "ejected": ["aaa"], "batch": "b", "why": "arbiter", "units": ["continue: x"], "attempt": "ask:set-down-461-x"}"#;
+    let eject = r#"{"utc": "2026-12-30T00:00:01Z", "event": "eject", "of_batch": "b", "change": "aaa", "repair": "r1", "why": "arbiter"}"#;
+    add(".git/karo-lane/repairs.jsonl", &format!("{repair}\n"));
+    add(".git/karo-lane/lane.jsonl", &format!("{eject}\n"));
+    let common = clone.join(".git");
+    git(&clone, &["update-ref", "refs/karo/done/461-T76", "HEAD"]);
+    from(&clone, &old, || {
+        assert!(!clone.join(rulings).exists());
+        let read = policy::read(&clone);
+        assert_eq!((read.absent, read.why.as_str()), (false, ""));
+        assert_eq!(read.policy.classes.len(), 1);
+        assert_eq!(read.policy.labels.0.len(), 1);
+        let now = resolve_by(&newest(&clone), "461", "T76");
+        assert_eq!(now, ("standalone".to_owned(), "S7".to_owned()));
+        // a command in the tree goes by the tree's own map, as by its own task files
+        assert!(moves(&clone).is_empty());
+        let named = |refs: Result<Vec<TaskRef>, String>| refs.unwrap().remove(0).name;
+        assert_eq!(named(task_refs::read_newest(&clone)), "standalone-S7");
+        assert_eq!(named(task_refs::read(&clone)), "461-T76");
+        // its program is the tree's own, put there as one that stood before
+        put(&list, &script);
+        assert_eq!(parked::of(&clone).why("phase: ways"), Some("it waits"));
+        std::fs::remove_file(&list).unwrap();
+        let held = || holds::held(&clone, "461-landing-lane");
+        assert_eq!(held().as_deref(), Some("ask:set-down-461-x"));
+        let named = &repairs::open(&common)[0].ruling;
+        assert_eq!(*named, format!("{rulings} line 1 at `staging`"));
+        // one written in the tree alone ends the hold
+        put(
+            &clone.join(rulings),
+            &row("2026-12-31T00:00:00Z", "go on with it"),
+        );
+        assert_eq!(held(), None);
+        let named = &repairs::open(&common)[0].ruling;
+        assert_eq!(*named, format!("{rulings} line 1"));
+        std::fs::remove_file(clone.join(rulings)).unwrap();
+    });
+}
+
+// Would catch two tasks of a crate that the tree lacks told not to overlap, a target taken out since still read as built, one the tree adds
+// not, and a plan's heading or a preferred feature looked for in the tree.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+#[test]
+fn a_tree_that_stands_behind_reads_staging_s_crates_targets_and_headings() {
+    use crate::builder_queue::policy::{held::Crates, unpromoted::known};
+    karo_project::testkit::shop();
+    let (_dir, clone) = world("behind-code", "");
+    answered(&clone);
+    put(&clone.join("Makefile"), "gone-since:\n\ttrue\n");
+    let build = "[package]\nmarker = \"Cargo.toml\"\nline = \"[package]\"\n\n[kinds]\ncode = [\".rs\"]\nother = [\"docs/\"]\n";
+    put(&clone.join(karo_project::build::FILE), build);
+    commit(&clone, &BOTH);
+    let old = git(&clone, &["rev-parse", "HEAD"]);
+    put(&clone.join("Makefile"), "stands:\n\ttrue\n");
+    let at = clone.join("rust/fresh");
+    put(&at.join("Cargo.toml"), "[package]\nname = \"karo_fresh\"\n");
+    for file in [
+        "rust/fresh/src/walk.rs",
+        "rust/target/x/src/walk.rs",
+        "docs/a/walk.rs",
+    ] {
+        put(&clone.join(file), "");
+    }
+    let new = clone.join("specs/open/features/901-new");
+    karo_os::testkit::tasks::put(&new, "- [ ] T1 its work\n");
+    put(&new.join("spec.md"), crate::testkit::OPEN_SPEC);
+    let own = karo_os::testkit::tasks::path(&new, "T1", true);
+    let text = std::fs::read_to_string(&own).unwrap();
+    put(&own, &(text + "\n### T1 Performance checklist (prompts)\n"));
+    // a ruling asked of the feature that the tree lacks
+    let rulings = "specs/open/features/901-new/rulings/x.jsonl";
+    let row = r#"{"trigger": "ask:901-x", "ruling": "accept", "utc": "2026-12-30T00:00:00Z"}"#;
+    put(&clone.join(rulings), &format!("{row}\n"));
+    commit(&clone, &BOTH);
+    from(&clone, &old, || {
+        assert!(!at.exists() && !new.exists());
+        let crates = Crates::newest(&clone);
+        let line = "- [ ] T1 fresh::walk and walk.rs";
+        let named = crate::builder_queue::policy::held::named_in(line, &crates);
+        assert_eq!(named, ["rust/fresh"]);
+        put(
+            &clone.join("Makefile"),
+            "gone-since:\n\ttrue\nadded:\n\ttrue\n",
+        );
+        let known = known(&clone);
+        let has = |t: &str| known.contains(t);
+        assert!(has("stands") && has("added") && !has("gone-since"));
+        git(&clone, &["checkout", "-q", "--", "Makefile"]);
+        let repair = r#"{"utc": "2026-12-30T00:00:00Z", "repair": "r1", "feature": "461-landing-lane", "tasks": ["T76"], "kind": "fix", "ejected": ["aaa"], "batch": "b", "why": "arbiter", "units": ["continue: x"], "attempt": "ask:901-x"}"#;
+        let eject = r#"{"utc": "2026-12-30T00:00:01Z", "event": "eject", "of_batch": "b", "change": "aaa", "repair": "r1", "why": "arbiter"}"#;
+        put(
+            &clone.join(".git/karo-lane/repairs.jsonl"),
+            &format!("{repair}\n"),
+        );
+        put(
+            &clone.join(".git/karo-lane/lane.jsonl"),
+            &format!("{eject}\n"),
+        );
+        let named = &crate::builder_queue::repairs::open(&clone.join(".git"))[0].ruling;
+        assert_eq!(*named, format!("{rulings} line 1 at `staging`"));
+        let open = crate::builder_queue::unlisted(&clone, &clone.join(".git"), "901");
+        assert_eq!(open[0].tasks, "901 T1");
+    });
+}

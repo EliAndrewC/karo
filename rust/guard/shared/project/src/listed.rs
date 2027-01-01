@@ -110,12 +110,20 @@ pub(crate) fn text(root: &Path, rel: &str) -> Result<Option<(PathBuf, String)>, 
 // The list is broken, cannot be read, or is missing from a tree of this project.
 pub fn read(root: &Path, kind: &str) -> Result<Vec<Listed>, String> {
     let rel = file(kind);
-    let Some((top, text)) = text(root, &rel)? else {
-        return Ok(Vec::new());
-    };
-    let list = top.join(&rel);
+    match text(root, &rel)? {
+        Some((top, text)) => of_text(&top, kind, &text),
+        None => Ok(Vec::new()),
+    }
+}
+
+// The programs that `text`, the list of `kind` of the tree at `top`, names, in its order.
+//
+// # Errors
+// The list is broken.
+pub fn of_text(top: &Path, kind: &str, text: &str) -> Result<Vec<Listed>, String> {
+    let list = top.join(file(kind));
     let broken = |why: String| format!("{} cannot be read: {why}", list.display());
-    let all: Map<String, Value> = basic_toml::from_str(&text).map_err(|e| broken(e.to_string()))?;
+    let all: Map<String, Value> = basic_toml::from_str(text).map_err(|e| broken(e.to_string()))?;
     let one = |(name, command): (&String, &Value)| {
         let command = command.as_str().filter(|c| !c.trim().is_empty());
         let command = command.ok_or_else(|| broken(format!("`{name}` names no program")))?;
@@ -123,7 +131,7 @@ pub fn read(root: &Path, kind: &str) -> Result<Vec<Listed>, String> {
             name: name.clone(),
             command: command.to_owned(),
             list: list.clone(),
-            top: top.clone(),
+            top: top.to_path_buf(),
         })
     };
     all.iter().map(one).collect()

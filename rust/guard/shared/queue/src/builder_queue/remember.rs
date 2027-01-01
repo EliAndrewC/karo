@@ -151,7 +151,7 @@ fn on_lane(
     all: &[lane_log::HandIn],
     log: &[serde_json::Value],
 ) -> Vec<(karo_lane::task_refs::TaskRef, lane_log::HandInState)> {
-    let refs = karo_lane::task_refs::read(clone).unwrap_or_default();
+    let refs = karo_lane::task_refs::read_newest(clone).unwrap_or_default();
     let mine: Vec<lane_log::HandIn> = refs
         .iter()
         .map(|r| {

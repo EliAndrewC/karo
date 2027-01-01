@@ -17,7 +17,7 @@ use crate::tasks_of::{spec_of, task_line};
 // brief's crates. `staged` reads the box lines as `staging` holds them, as the brief does.
 pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: bool) -> String {
     let trees = builder_pool::read(&p.common);
-    let crates = policy::held::Crates::read(&p.clone);
+    let crates = policy::held::Crates::newest(&p.clone);
     let lined = |key: &str, ids: &[String]| -> queue::Entry {
         let all = spec_of(&p.clone, key, false, staged)
             .map(|(_, all)| all)

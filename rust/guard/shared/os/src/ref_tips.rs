@@ -34,6 +34,11 @@ impl Reading {
     pub fn begin() -> Self {
         Self(TIPS.replace(Some(Tips::new())))
     }
+
+    // The reading that stands on this thread gone on with, or one begun where none does.
+    pub fn joined() -> Option<Self> {
+        (!standing()).then(Self::begin)
+    }
 }
 
 impl Drop for Reading {

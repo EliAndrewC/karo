@@ -34,12 +34,14 @@
 // guessed wrong costs it hours where one guessed right costs a hand-in's merge. A line can name a file as evidence only, such as
 // the test that refused something.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use super::super::facts::git_ok;
 use super::super::lasting::{self, Lasting};
 use super::super::{overlap, Entry};
+use super::unpromoted::file_at;
 use super::{dir_of, open_boxes, Source, Tree, Work};
 use karo_project::build::{Build, Kind};
 use karo_records::features::{lookup, task_view};
@@ -123,37 +125,72 @@ impl Crates {
     // The packages and the code of `clone`, read once, as its `build.toml` tells them.
     #[must_use]
     pub fn read(clone: &Path) -> Self {
-        let mut out = Self {
-            build: karo_project::build::of(clone),
-            ..Self::default()
-        };
+        let build = karo_project::build::of(clone);
+        let mut rels = Vec::new();
         let mut todo: Vec<PathBuf> = vec![clone.to_path_buf()];
         while let Some(dir) = todo.pop() {
             let Ok(read) = std::fs::read_dir(&dir) else {
                 continue;
             };
             for path in read.flatten().map(|e| e.path()) {
-                if path.is_dir() {
-                    if walked(&out.build, clone, &path) {
-                        todo.push(path);
-                    }
-                    continue;
-                }
                 let rel = from_top(clone, &path);
-                if path.ends_with(&out.build.package.marker) {
-                    let at = match from_top(clone, &dir) {
-                        top if top.is_empty() => TOP.to_owned(),
-                        at => at,
-                    };
-                    if out.build.package.is(clone, &at) {
-                        let names = crate_names(&at, &path);
-                        out.names.push((at, names));
-                    }
-                } else if out.build.kind(&rel) == Some(Kind::Code) {
-                    let top = rel.split('/').next().unwrap_or(&rel).to_owned();
-                    out.tops.insert(top);
-                    out.files.push(rel);
+                if !path.is_dir() {
+                    rels.push(rel);
+                } else if walked(&build, clone, &path) {
+                    todo.push(path);
                 }
+            }
+        }
+        Self::of(build, rels, &|rel| {
+            std::fs::read_to_string(clone.join(rel)).ok()
+        })
+    }
+
+    // [`Crates::read`] of what `staging` holds, where `clone` has one: the clone's own tree may stand at an old commit.
+    // PROCESS: TASK_TICK_BRANCH.waits_read_develop
+    #[must_use]
+    pub fn newest(clone: &Path) -> Self {
+        let rev = newest_rev(clone);
+        let listed = Some(rev).filter(|r| *r != HEAD);
+        let _one_git = karo_os::ref_tips::Reading::joined();
+        let rev = &karo_os::ref_tips::pinned(clone, rev);
+        let list = ["ls-tree", "-r", "-z", "--name-only", rev];
+        let Some(listed) = listed.and_then(|_| git_ok(clone, &list)) else {
+            return Self::read(clone);
+        };
+        let text = |rel: &str| file_at(clone, rev, rel);
+        let told = text(karo_project::build::FILE).and_then(|t| Build::read(&t, clone).ok());
+        let build = told.unwrap_or_else(|| karo_project::build::of(clone));
+        // each folder's answer, kept: many files share one
+        let mut into: HashMap<&str, bool> = HashMap::new();
+        let mut rels = Vec::new();
+        for path in listed.split('\0').filter(|p| !p.is_empty()) {
+            let ends = path.match_indices('/').map(|(at, _)| &path[..at]);
+            let mut dirs = ends.map(|d| *into.entry(d).or_insert_with(|| holds_code(&build, d)));
+            if dirs.all(|w| w) {
+                rels.push(path.to_owned());
+            }
+        }
+        Self::of(build, rels, &text)
+    }
+
+    // The packages and the code among the files `rels`, each by its path from the top, `text` giving a package's marker.
+    fn of(build: Build, rels: Vec<String>, text: &dyn Fn(&str) -> Option<String>) -> Self {
+        let mut out = Self {
+            build,
+            ..Self::default()
+        };
+        for rel in rels {
+            let (dir, name) = rel.rsplit_once('/').unwrap_or((TOP, &rel));
+            if name == out.build.package.marker {
+                let marker = text(&rel).filter(|t| out.build.package.marks(t));
+                if let Some(marker) = marker {
+                    out.names.push((dir.to_owned(), crate_names(dir, &marker)));
+                }
+            } else if out.build.kind(&rel) == Some(Kind::Code) {
+                let top = rel.split('/').next().unwrap_or(&rel).to_owned();
+                out.tops.insert(top);
+                out.files.push(rel);
             }
         }
         out.names.sort();
@@ -308,13 +345,12 @@ impl Crates {
 
 // The names a line may call the crate at `at` by: its directory's last part and its package's name, with and without the
 // `karo_` and `karo_gate_` prefixes - a shared crate by its package's name alone, its directory's `lane` being a gate crate's too.
-fn crate_names(at: &str, toml: &Path) -> Vec<String> {
+fn crate_names(at: &str, text: &str) -> Vec<String> {
     let piece = at.starts_with(PIECES);
     let mut out = Vec::new();
     if !piece {
         out.push(at.rsplit('/').next().unwrap_or(at).to_owned());
     }
-    let text = std::fs::read_to_string(toml).unwrap_or_default();
     let package = text
         .split("\n[")
         .find(|s| s.starts_with("package]") || s.starts_with("[package]"))
@@ -539,14 +575,16 @@ fn no_code(build: &Build, path: &str) -> bool {
     build.kind(&format!("{path}/")) == Some(Kind::Other)
 }
 
-// Whether the walk for packages and code goes into the folder `dir` of `clone`: not a build's `target/`, a hidden one, one that the project
-// says holds no code, or a link, which can lead back up.
+// Whether the walk for packages and code goes into the folder `dir` of `clone`: one that may hold code ([`holds_code`]) and is no link,
+// which can lead back up.
 pub(super) fn walked(build: &Build, clone: &Path, dir: &Path) -> bool {
-    let leaf = dir.file_name().unwrap_or_default().to_string_lossy();
-    leaf != "target"
-        && !leaf.starts_with('.')
-        && !dir.is_symlink()
-        && !no_code(build, &from_top(clone, dir))
+    !dir.is_symlink() && holds_code(build, &from_top(clone, dir))
+}
+
+// Whether the folder `dir`, a path from the top, may hold code: not a build's `target/`, a hidden one, or one that the project says holds none.
+fn holds_code(build: &Build, dir: &str) -> bool {
+    let leaf = dir.rsplit('/').next().unwrap_or(dir);
+    leaf != "target" && !leaf.starts_with('.') && !no_code(build, dir)
 }
 
 // What stands before the first `src` or `tests` folder of `path`, none where it has none or opens with it.
@@ -610,13 +648,24 @@ fn as_entry(paths: Vec<String>) -> Entry {
     }
 }
 
-// [`Crates::read`] of `clone`, kept in the lane's runner while the clone's `HEAD` stands: a package or a file of code new to it comes with a
+const HEAD: &str = "HEAD";
+
+// The commit whose packages are read: `staging`'s, else the clone's own.
+fn newest_rev(clone: &Path) -> &'static str {
+    if karo_os::work_base::tiered(clone) {
+        *karo_text::names::STAGING
+    } else {
+        HEAD
+    }
+}
+
+// [`Crates::newest`] of `clone`, kept in the lane's runner while [`newest_rev`] stands: a package or a file of code new to it comes with a
 // commit, and the walk goes through every folder.
 pub(super) fn crates(clone: &Path) -> Arc<Crates> {
     static CRATES: Lasting<Arc<Crates>> = Lasting::new();
-    let head = || karo_os::ref_tips::id(clone, "HEAD");
-    CRATES.get((clone, lasting::held()), head, || {
-        Arc::new(Crates::read(clone))
+    let tip = || karo_os::ref_tips::id(clone, newest_rev(clone));
+    CRATES.get((clone, lasting::held()), tip, || {
+        Arc::new(Crates::newest(clone))
     })
 }
 

@@ -62,8 +62,11 @@ pub(super) fn newest(root: &Path, feature: &str) -> Option<Value> {
 // [`newest`] read afresh.
 fn read_newest(root: &Path, feature: &str) -> Option<Value> {
     let number = feature.split('-').next().unwrap_or(feature);
+    // one not yet committed stands in the tree alone, and a tree that nobody moves lacks those `staging` took since
+    // PROCESS: TASK_TICK_BRANCH.waits_read_develop
     let home = karo_records::features::spec_dir::dir(root, feature);
-    let text = karo_records::features::rulings::text(&home);
+    let own = karo_records::features::rulings::text(&home);
+    let text = own + &crate::builder_queue::facts::rulings_staged(root, feature);
     let log: Vec<Value> = text
         .lines()
         .filter_map(|l| serde_json::from_str(l).ok())
