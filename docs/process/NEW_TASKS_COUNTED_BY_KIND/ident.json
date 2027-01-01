@@ -2,7 +2,6 @@
   "label": "RULED",
   "summary": "New tasks are counted by where they came from, never as one number set against the tasks closed",
   "triggers": [
-    {"kind": "looks", "task": "S3649", "rule": "kinds_apart", "minor": "wording: the card says what was so already of a landing red and of the bar; no tool changes"},
     {"kind": "looks", "task": "S1222", "rule": "kinds_apart", "past_cases": "caught 800 of 822, stopped 0 of 22", "figures": {"works": {"target": "task-origins", "figure": "origin not told: ([0-9.]+)", "above": 20, "before": 97, "clock": false}, "unbroken": {"by_hand": "the session: rows `refused/origin:alone` of one day in `make guard-log GUARD=task-add`; above 10 is a miss", "no_command": "the log is printed by row, and no make target counts one rule of it by day", "clock": false, "ongoing": true}, "used": {"target": "task-origins", "figure": "follow-ups that name their task: ([0-9.]+)", "below": 1, "clock": false}}},
     {
       "kind": "event",
