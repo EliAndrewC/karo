@@ -8,7 +8,8 @@
 // by `karo-guard.sh`), and a file that gains pipefail later would arm the race silently. `head` and `sed q` exit early too and are not
 // refused, since these files do not read such a pipe's status; one that did would lose the same race, and this check would not say so.
 //
-// Run by every `make hooks-test`, in its tail, which no unchanged suite skips. A run is recorded under `USAGE_LOG_TOOL`.
+// Run by every `make hooks-test`, in its tail, which no unchanged suite skips, and by `make builder-checks` where a file under `tests/` or
+// `scripts/` changed. A run is recorded under `USAGE_LOG_TOOL`.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -16,10 +17,10 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::{git_text, named_root, Outcome};
+use super::{named_root, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-pipe-race";
-// The trees read, as `git ls-files` pathspecs.
+// The trees read, their tracked files and the new ones.
 const SCOPE: [&str; 2] = ["tests", "scripts"];
 // A line's escape, for text that is never run as a pipe (a command a suite feeds a guard as payload): its reason, held to the shared floor (`escape::enough`).
 const ESCAPE: &str = "# pipe-ok:";
@@ -84,7 +85,7 @@ pub(super) fn scan(text: &str) -> Vec<(usize, String)> {
     out
 }
 
-// Is this tracked file a shell file: `.sh`, or a sh or bash shebang?
+// Is this file a shell file: `.sh`, or a sh or bash shebang?
 fn shell(root: &Path, file: &str) -> Option<String> {
     let text = std::fs::read_to_string(root.join(file)).ok()?;
     let first = text.lines().next().unwrap_or_default();
@@ -92,8 +93,8 @@ fn shell(root: &Path, file: &str) -> Option<String> {
 }
 
 fn problems(root: &Path) -> Vec<String> {
-    let listed = git_text(root, &["ls-files", "--", SCOPE[0], SCOPE[1]]);
-    let listed = listed.lines().map(str::to_owned).collect();
+    // a suite just written is not yet tracked in its builder's tree
+    let listed = karo_base::untracked::with_tracked(root, &SCOPE).unwrap_or_default();
     let mut out = Vec::new();
     for file in &karo_base::untracked::own(root, listed) {
         if let Some(text) = shell(root, file) {

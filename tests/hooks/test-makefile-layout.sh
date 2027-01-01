@@ -476,6 +476,14 @@ rm "$Q/tests/hooks/test-zz-stray.sh"; printf '#!/bin/sh\n' > "$Q/tests/hooks/tes
 ok "...one the roster names passes" '[ "$RC" = 0 ] && scans && ! stray'
 steps '1 check pipe-race'
 ok "a pipe-race red stops the run" '[ "$RC" != 0 ] && scans && stops'
+# would catch a tree that mends pipe-race refused by a kept build without the mend, and the roster's red let through with it
+PR="$Q/rust/gate/crates/checks/src/checks/pipe_race.rs"; mkdir -p "${PR%/*}"; echo a > "$PR"; g -C "$Q" add "$PR"
+passed_over() { case $OUT in *"pipe-race (above) does not count here"*) true ;; *) false ;; esac; }
+steps '1 check pipe-race'
+ok "...but where the tree changed that check: shown and not counted" '[ "$RC" = 0 ] && scans && ! stops && passed_over'
+printf '#!/bin/sh\n' > "$Q/tests/hooks/test-zz-stray.sh"; steps '1 check pipe-race'
+ok "...a suite on no roster still stops it" '[ "$RC" != 0 ] && stray && stops && passed_over'
+g -C "$Q" rm -qf "$PR"
 rm -r "$Q/tests" "$Q/scripts/hooks" "$Q/.settings/project"
 steps '1 rust test' BUILDER_LINT=1
 ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'

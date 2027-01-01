@@ -148,7 +148,14 @@
 - **Rejected**: asking only where a `tests/hooks/test-*.sh` is added: a name taken off the roster orphans a suite too, and the ask is
   under a second.
 - **Rejected**: expanding the roster in the recipe of `builder-checks`: the builder-step reader takes every script path there for a step.
-- **Reopens**: a promotion red by `suite-on-no-roster` or `pipe-race` for a change whose builder ran `make builder-checks`.
+- **Taken**: a `pipe-race` red is shown and not counted where the tree or its base changed `pipe_race.rs`, as for the other quick checks: the
+  build that answers may lack the mend, and the roster's red still counts.
+- **Taken**: `check pipe-race` reads files git does not track yet: asked in the builder's tree it passed a pipe in a new, unadded suite (a run of
+  2027-01-01).
+- **Rejected**: `check tool-signals` and `check rust-tooling`, the other two scans of `make hooks-test` alone, asked here too: 1.4 to 4.6 s and
+  1.7 to 3.2 s a run, for one red promotion each in the week to 2027-01-01 (check-5083, check-5131) that was theirs; S3530 weighs a narrower ask.
+- **Measurements**: `measurements/2027-01-01/s3498-scans-at-hand-in/results.md`.
+- **Reopens**: a promotion red by `suite-on-no-roster` or `pipe-race` for a change whose builder ran `make builder-checks`, or two red in a week by either scan left out.
 
 ## A promotion started again keeps the suites that had passed (2027-01-01, S3465, `pass_outlives_its_run`)
 

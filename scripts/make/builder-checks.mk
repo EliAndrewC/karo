@@ -112,6 +112,7 @@ CHECKS_HELD = rust/gate/crates/checks rust/gate/crates/process_checks ':(exclude
 # the program that picks and runs the tests, for the same question of it
 RUNNER_HELD = rust/gate/crates/rustc rust/gate/crates/comments ':(exclude,glob)**/tests/**'
 FEATURE_SETS =rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs
+PIPE_RACE = rust/gate/crates/checks/src/checks/pipe_race.rs
 # the kinds of file most work adds, each merged by its kind (`by_kind`, rust/gate/crates/core/src/merge_rules.rs), left out as pathspecs: where
 # the work adds no other file, merge-rules is not started
 # PROCESS: CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder
@@ -153,7 +154,7 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	asks_merges() { [ -z "$$(git -C "$$top" diff --no-renames --diff-filter=A --name-only "$${b:-HEAD}" $$held -- $(MERGED_BY_KIND))" ] || q check merge-rules --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: merge-rules --delta skipped - this tree'"'"'s karo-gate predates it (S3315)\n'; } \
 	  || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- rust/gate/crates/core/src/merge_rules.rs && printf 'builder-checks: merge-rules (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; land_carry'"'"'s tests ask it by the tree'"'"'s own code\n' >&2; }; }; \
 	asks_scans() { [ -n "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- tests scripts)" ] || return 0; s=0; \
-	  q check pipe-race --root "$$top" || s=1; \
+	  q check pipe-race --root "$$top" || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- $(PIPE_RACE) && printf 'builder-checks: pipe-race (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; promotion asks it of a fresh build\n' >&2; } || s=1; \
 	  [ ! -f "$$top/tests/hooks/hookrun.sh" ] || make -s --no-print-directory -C "$$top" hooks-orphans || s=1; \
 	  return $$s; }; \
 	n=0; quick() { [ -n "$$held" ] || held=$$("$(TOOLS_AT)/scripts/gates/builder-green.sh" tree) || rc=1; \

@@ -135,3 +135,21 @@ fn the_check_names_each_line_in_the_scope_and_passes_a_clean_tree() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.starts_with("pipe-race: no shell file"));
 }
+
+// Would catch a new suite's pipe passed in its builder's tree, where git does not track it yet, and met first at promotion.
+#[test]
+fn a_file_not_yet_tracked_is_read_too() {
+    let dir = repo("pipe-race-new");
+    put(&dir, "tests/hooks/test-a.sh", "seen OUT -q x && ok\n");
+    put(&dir, ".gitignore", "tests/left.sh\n");
+    commit(&dir);
+    put(&dir, "tests/hooks/test-new.sh", "x | grep -q y\n");
+    put(&dir, "tests/left.sh", "x | grep -q y\n");
+    put(&dir, "rust/new.sh", "x | grep -q y\n");
+    let said = cli(&[], &dir);
+    assert_eq!(said.code, 1);
+    assert!(said
+        .stderr
+        .starts_with("pipe-race: tests/hooks/test-new.sh:1: x | grep -q y\n"));
+    assert!(said.stderr.contains("pipe-race: 1 line(s)"));
+}
