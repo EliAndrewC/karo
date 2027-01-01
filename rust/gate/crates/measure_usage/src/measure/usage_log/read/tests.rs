@@ -34,17 +34,42 @@ fn of_a_past_stretch_no_transcript_begun_later_is_kept() {
     let put = |name: &str| {
         let at = dir.join(format!("-karo/{name}.jsonl"));
         put(&at, &brief_at(NOW, "494", "T90"));
-        begun(&at).unwrap_or_default()
+        life(&at).unwrap().0
     };
     let until = put("in");
     while put("late") <= until {
         std::fs::remove_file(dir.join("-karo/late.jsonl")).unwrap();
     }
     put("in");
-    let index = Index::between(&[dir.to_path_buf()], (0.0, until));
+    let index = Index::between(&[dir.to_path_buf()], &[(0.0, until)]);
     let all: Vec<_> = index.all.iter().collect();
     assert_eq!(names(&all), ["in"]);
-    assert_eq!(begun(&dir.join("none.jsonl")), None);
+    assert_eq!(life(&dir.join("none.jsonl")), None);
+}
+
+// Would catch a session copied to the project's new folder and written on there lost to a stretch before the copy, which its first file holds.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_session_written_on_in_a_copy_is_found_by_its_first_file() {
+    let dir = TempDir::new("usage-read-copied");
+    let ours = brief_at(NOW, "494", "T90");
+    let put = |at: &str, text: &str| {
+        put(&dir.join(at), text);
+        dir.join(at)
+    };
+    let first = put("-diagram/one.jsonl", &ours);
+    put("-karo/one.jsonl", &format!("{ours}\n{{}}"));
+    let day = std::time::Duration::from_secs(NOW);
+    let file = std::fs::File::options().write(true).open(&first).unwrap();
+    file.set_modified(std::time::UNIX_EPOCH + day).unwrap();
+    let of = |spans: &[(f64, f64)]| {
+        let all = Index::between(&[dir.to_path_buf()], spans).all;
+        let under = |p: &Path| p.strip_prefix(&*dir).unwrap().display().to_string();
+        all.iter().map(|(p, _)| under(p)).collect::<Vec<_>>()
+    };
+    let now = life(&first).unwrap().1;
+    assert_eq!(of(&[(now - 9.0, now)]), ["-diagram/one.jsonl"]);
+    assert_eq!(of(&[(now - 9.0, f64::INFINITY)]), ["-karo/one.jsonl"]);
 }
 
 #[test]

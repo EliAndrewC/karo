@@ -25,15 +25,20 @@ use serde_json::{json, Value};
 use super::super::super::events::{fixed, ts};
 use super::super::super::reply;
 use super::super::super::shared::{iso_of, since_of, ticked};
-use super::super::phases::{each, Logged};
-use super::super::read::{agents, Agent, Call, Head, Index};
+use super::super::phases::{each_of, Logged};
+use super::super::read::{agents, session, Agent, Call, Head, Index};
 use super::super::{log, secs};
 use super::token_spend::of_a_point;
-use super::{common_of, float, millions, percentiles, read, weigh, Known, Task, BACK_S};
+use super::{
+    common_of, float, key_of, millions, percentiles, read, weigh, Known, Row, Task, BACK_S,
+};
 use crate::Reply;
 use brief::Briefs;
 use calls::Kind;
 use karo_gate_core::record::args::{parse_with, Spec};
+use karo_lane_facts::machine_load::ran::merged;
+use karo_lane_facts::transcripts::life;
+use karo_os::iso;
 use names::Waits;
 pub(super) use names::{ending, gap, starting, GAP_S};
 pub(super) use overlap::{together, OVERLAP};
@@ -324,24 +329,70 @@ fn held<'a>(line: &'a str, key: &str) -> Option<&'a str> {
     rest.trim_start().strip_prefix('"')?.split('"').next()
 }
 
-// The steps the event logs under `common` hold of the sessions of the transcripts `found`, from `since` to the last time that one of these was written, and when each call of
-// theirs began; and the pool's briefs, whose runs are the runner's session's. The other lines, nine in ten, are never parsed.
+// When the work on the tasks `known` was done that the log's `rows` hold after `hi`, the end of the stretch: a task opened again is told whole, and
+// so is a close-out that ended after it. Each row's work began with the first brief of the task since the row before it, or at that row
+// where there is none, as of a close-out. Of 432 tasks 5 had such a row, two of them three days late (534 T13).
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+fn later(common: &Path, rows: &[Row], known: &[&Task], hi: f64) -> Vec<(f64, f64)> {
+    let known: BTreeSet<&str> = known.iter().map(|t| t.key.as_str()).collect();
+    let mut late: BTreeMap<String, Vec<(f64, bool)>> = BTreeMap::new();
+    for row in rows {
+        let key = key_of(row).map(|(feature, ids)| format!("{feature} {ids}"));
+        let key = key.filter(|k| known.contains(k.as_str()));
+        let at = ts(super::text(row, "utc")).ok().filter(|t| *t > hi);
+        if let Some((key, at)) = key.zip(at) {
+            let its = late.entry(key).or_default();
+            its.push((at, row.contains_key("after")));
+        }
+    }
+    if late.is_empty() {
+        return Vec::new();
+    }
+    let briefs = brief::given(common);
+    let mut out = Vec::new();
+    for (key, mut ends) in late {
+        ends.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let (ids, mut from) = (places::ids(&key), hi);
+        for (at, after) in ends {
+            let own = briefs.iter().filter(|(_, of)| !of.is_disjoint(&ids));
+            let own = own.map(|b| b.0).filter(|t| *t > from && *t < at);
+            let first = own.fold(at, f64::min);
+            out.push((if after || first == at { from } else { first }, at));
+            from = at;
+        }
+    }
+    out
+}
+
+// The stretches of the event logs that tell of the transcripts `found` and of `more`, each transcript from the brief before it to its last
+// word, the earliest first, those that run into each other as one.
+fn read_in(since: f64, found: &[&PathBuf], more: &[(f64, f64)]) -> Vec<(f64, f64)> {
+    let of = |p: &&PathBuf| {
+        // one that is gone since it was found is looked for all the way
+        let (begun, written) = life(p).unwrap_or((since, iso::now()));
+        ((begun - brief::LONG_S).max(since), written)
+    };
+    merged(found.iter().map(of).chain(more.iter().copied()).collect())
+}
+
+// The steps the event logs under `common` hold of the sessions of the transcripts `found`, from `since` on and while these were written, and when each call of
+// theirs began; and the pool's briefs, whose runs are the runner's session's, those in the spans `more` too. The other lines, nine in ten, are never parsed.
 fn logged<'a>(
     common: &Path,
     since: f64,
     found: impl Iterator<Item = &'a PathBuf>,
+    more: &[(f64, f64)],
 ) -> ((Steps, Logged), Briefs) {
-    let (mut sids, mut until) = (BTreeSet::new(), since);
-    for p in found {
-        sids.insert(super::super::read::session(p));
-        until = until.max(super::super::read::written(p));
-    }
+    let found: Vec<&PathBuf> = found.collect();
+    let sids: BTreeSet<String> = found.iter().map(|p| session(p)).collect();
     let (mut by, mut calls) = (Steps::new(), Logged::default());
     let mut runs = Vec::new();
-    each(common, (since, until), &mut |text| {
+    each_of(common, &read_in(since, &found, more), &mut |text| {
         let mut own = String::new();
         for l in text.lines() {
-            if brief::is_run(l) {
+            // what stands near the line's start is asked first: of most lines no more is read
+            let phase = held(l, "\"ev\":") == Some("Phase");
+            if phase && brief::is_run(l) {
                 runs.extend(brief::run(l));
             }
             let ours = held(l, "\"sid\":").is_some_and(|s| sids.contains(s));
@@ -349,8 +400,7 @@ fn logged<'a>(
                 own.push_str(l);
                 own.push('\n');
             }
-            let phase = ours && held(l, "\"ev\":") == Some("Phase");
-            if let Some((sid, step)) = phase.then(|| steps::step(l)).flatten() {
+            if let Some((sid, step)) = (ours && phase).then(|| steps::step(l)).flatten() {
                 if step.span.1 >= since {
                     by.entry(sid).or_default().push(step);
                 }
@@ -550,10 +600,16 @@ fn run(
     let (projects, home) = homes;
     let projects = super::super::folders::projects(&common, projects);
     let window = ((lo, hi), lo - BACK_S, secs(now));
-    let index = Index::new(&projects, lo - BACK_S);
+    // of a stretch that is over, what was begun since is none of its tasks' but for what their own lines tell of: 37,000 transcripts stood for the
+    // 1,500 of one nine days old (534 T13)
+    let mut spans = vec![(lo - BACK_S, if hi < secs(now) { hi } else { f64::INFINITY })];
+    spans.extend(later(&common, &lines, &known, hi));
+    let index = Index::between(&projects, &spans);
     let keys: Vec<(String, Vec<String>)> = known.iter().map(|t| key(t)).collect();
     let found = keys.iter().flat_map(|(f, ids)| index.of(f, ids));
-    let logs = logged(&common, lo - BACK_S, found.map(|(p, _)| p));
+    // every builder of the stretch is told by its brief, a task's or not
+    let whole_of = [(lo - brief::LONG_S, hi + brief::LONG_S)];
+    let logs = logged(&common, lo - BACK_S, found.map(|(p, _)| p), &whole_of);
     let account = places::account(&common, &projects, window, &done, &logs.1);
     // what the report says of the whole time, on the screen and on the page
     let mut data = json!({"done": got.done, "from": iso_of(lo), "to": iso_of(hi), "lacking": lacking, "all": known.len(), "found": 0, "ranked": false,
@@ -615,8 +671,9 @@ fn run(
     let columns: Vec<String> = columns.map(|w| whole::first(&w.name, 60)).collect();
     let of_ranks = json!({"cells": cells(&all, short::brief), "columns": columns, "ranked": !few});
     let table = files.report("table", of_ranks);
-    let began = all.iter().filter_map(|w| Some(w.builders.first()?.span.0));
-    let machine = machine::Machine::read(&common, began.fold(lo, f64::min));
+    let worked = all.iter().flat_map(|w| &w.builders).map(|b| b.span);
+    let of = worked.fold((lo, hi), |all, b| (all.0.min(b.0), all.1.max(b.1)));
+    let machine = machine::Machine::read(&common, of);
     let ids: Vec<String> = all.iter().flat_map(|w| ids_of(&w.name)).collect();
     let titles = titles(root, &ids);
     for w in &mut all {

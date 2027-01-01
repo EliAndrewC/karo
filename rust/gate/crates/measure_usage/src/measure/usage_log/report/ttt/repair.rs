@@ -59,11 +59,11 @@ pub(crate) fn repairs(
     }
     let got = read(&log(common), &done, since - BACK_S, &mut |_, _| None);
     let projects = super::super::super::folders::projects(common, &home.join(".claude/projects"));
-    let index = Index::between(&projects, (since, until));
+    let index = Index::between(&projects, &[(since, until)]);
     let found = done
         .iter()
         .flat_map(|(f, id)| index.of(f, std::slice::from_ref(id)));
-    let logs = logged(common, since, found.map(|(p, _)| p));
+    let logs = logged(common, since, found.map(|(p, _)| p), &[]);
     let (again, helps) = (Again::default(), names::helps(root));
     let tell = |task: &Task| {
         let w = whole(task, &index, &logs, (&again, &helps), (root, &[]));

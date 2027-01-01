@@ -26,6 +26,8 @@ No map or generator is touched, so there is no single-artifact target and no per
 **Mended.** caching-checklist: already covered, by question 3 of docs/process/question-lists/speed-ups.md, which asks of any slow step whether a
 proper cache would make it fast (the GM's ask of 2026-12-30, landed the same day); every speed-up task is given it.
 
+**Mended.** Validation report: named in the list below the table, as T09, which built it and is closed.
+
 | task | requirements | what will be seen when it is done | after |
 |---|---|---|---|
 | T01 The lint fixer takes out no import a build setup needs, and holds back the fixes that change code | FR-005, FR-006, FR-007; S1108 | the files S1108 names keep their imports, a second run changes nothing, and the checks begin once | - |
@@ -33,6 +35,8 @@ proper cache would make it fast (the GM's ask of 2026-12-30, landed the same day
 | T03 Validation neither runs nor waits for `process-drift` or `message-check` | FR-009, FR-010 | `make hooks-test` is green over unreviewed wordings and red over one too long | - |
 | T04 The practice run, timed, and its findings written up for the GM | FR-011, FR-012 | a results page: each step's time, what was wasted and why, biggest first | T01, T02, T03 |
 
+- The validation report the GM asked for on 2026-12-31, to read beside a test validation, is T09, built and closed (`tasks/closed/F534.T09.md`):
+  `make validation-report RUN=<name>` tells one batch or one practice run, each step with its time.
 - T01, T02 and T03 can be built side by side. Each is one builder's work.
 - T02 meets the code of 533's promotion (`lane_tier/src/snapshot/review.rs`, `promotion_fix/review.rs`). Only the review goes from it.
 - T02 and T03 each change the text of the process rules they touch, in the same task: `GUARD_MESSAGE_TERSE.review_owed`,
@@ -72,4 +76,4 @@ All from the usage log, read 2026-12-30 (`make task-time-turns-and-tokens SINCE=
 - T01 to T04 are put at 9, 15, 8 and 10 M tokens, by 533's tasks of like size: 42 M, so about 10 M by price. That is 1 point, and up to 2 where a point goes
   with fewer tokens.
 - After the stop: the failure handling at 1 to 2 points, as 533; the mends at 1 to 2, their number unknown; the real batch, the removal and the documents at 1.
-  With the first part, 4 to 7. The GM was told 4 to 8, and the practice run gives a better figure.
+  With the first part, 4 to 7. The GM was first told 4 to 8 (`agreed.md`), then the price above; the practice run gives a better figure.

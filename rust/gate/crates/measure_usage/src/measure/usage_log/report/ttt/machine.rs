@@ -43,16 +43,16 @@ fn sample(line: &str) -> Option<Sample> {
 }
 
 impl Machine {
-    // The samples from `since` on. The others are a week's, and are passed over unparsed: they took a third of the report's time.
-    pub fn read(common: &Path, since: f64) -> Self {
+    // The samples from `since` to `until`. The others are a week's, and are passed over unparsed: they took a third of the report's time.
+    pub fn read(common: &Path, (since, until): (f64, f64)) -> Self {
         let files = samples::files(&common.join(samples::DIR)).into_iter();
         let files = files.filter(|f| written(f) >= since);
-        let from = iso_of(since - NEAR_S);
+        let (from, to) = (iso_of(since - NEAR_S), iso_of(until + NEAR_S));
         let texts = files.filter_map(|f| std::fs::read_to_string(f).ok());
         let mut all: Vec<Sample> = texts
             .flat_map(|t| {
                 t.lines()
-                    .filter(|l| at(l) >= from.as_str())
+                    .filter(|l| (from.as_str()..=to.as_str()).contains(&at(l)))
                     .filter_map(sample)
                     .collect::<Vec<_>>()
             })
