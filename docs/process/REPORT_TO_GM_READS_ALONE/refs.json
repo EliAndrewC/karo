@@ -415,6 +415,10 @@
     },
     {
       "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
+      "name": "S3379"
+    },
+    {
+      "file": "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
       "name": "S3380"
     },
     {
