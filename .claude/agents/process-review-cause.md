@@ -36,6 +36,21 @@ Your prompt names the page, the reports' texts and the findings, each by its num
 You run no build, test or check, edit nothing and file nothing. Send the reads and searches you already know you need in one message. Where you cannot tell a cause in some ten calls,
 say what you found and let the task be to find it.
 
+## A finding about the changes that did not work out
+
+<!-- PROCESS: PROCESS_REVIEWED_DAILY.short_changes_asked -->
+Names that begin with `L` or `C` are of the report `make changes-short`, and are no step: leave the first three questions above. Each `L` line there is a change of ours that fell short of its figure. Instead:
+
+1. **Is it so?** Read three of the changes named: the change's line in `docs/process/<IDENT>/measurements/looks.jsonl` on `staging` (`git show staging:<path>`; a setting's trial: `.tooling/logs/setting-trials.jsonl`), its task's file and its commit. What a
+   look recorded stands; do not judge a figure again.
+2. **What do they share that we can alter?** A page they were built from, a question no list asks, a figure drawn up in one way. Then look whether that was mended since they landed: an entry of a later date in that decision's `history.md`, or a question added.
+   Most that fell short before such a mend are no reason for another.
+3. **Is there a task already?** One change's own miss has a task from its look. File only for what several share, for what would have prevented them, or for one that is open with no task.
+
+Such a `TASK` names all its changes before the colon (`C2, L3, L8`), its figure is the share, and its command `make changes-short SINCE=<when it lands>`:
+
+    C2, L3, L8, L20: TASK the figure of a rule counts calls that the rule leaves out | NOW 16.4 in 100 fell short | SHOULD 12 in 100 | BY make changes-short SINCE=<when it lands> | WHY S3027, S3034 and S3178: each ...
+
 ## A task that landed, where the page lists one
 
 Its figure before and after stands on the page, and the program has seen that it fell by no more than it varies from day to day. Read its commit. `OUT` and why, and the program files its

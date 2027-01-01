@@ -1,0 +1,7 @@
+# 2026-12-31, 7:40 PM ET: the agent process-review tried on the fourth report and on question T7 (F537.T11), from the tree's root, by its own agent file.
+# page.md names the text and says how many numbered lines stand in it. changes.txt is the real text of `make changes-short`, asked once more after withdrawn tasks were read by their reasons.
+# made.txt is made up: of its six changes L2, L3 and L5 share one fault of their figure, L6 is a small miss, L4 is open with no task.
+# tasks.txt is the real text of `make ttt TEXT=ttt.2026-12-31T003214Z-to-2027-01-01T003214Z FULL=1` with two headings changed: S3301 to 20 lines of code, 30 of tests and 11 compiles, S1638 to 28, 22 and 3.
+claude -p "The checklist is `changes`. The page is <page.md>. The report's text is <changes.txt>. Answer as your instructions say." --agent process-review --model sonnet --effort low --output-format json --permission-mode bypassPermissions --settings '{"disableAllHooks": true}'
+claude -p "The checklist is `tasks`. The page is <page.md>. The report's text is <tasks.txt>. Answer as your instructions say." --agent process-review --model sonnet --effort low --output-format json --permission-mode bypassPermissions --settings '{"disableAllHooks": true}'
+# and the first command once more with made.txt in place of changes.txt

@@ -46,7 +46,7 @@ reminds (`GM_ESCALATIONS_FILTERED.correction_names_question`).
   Written on 2026-12-28 (S2497), after the sign-off: the GM has not gone through it.
 - `out-of-work.md` - the four questions for the session when nothing is at work and nothing can start: is each goal of the GM's reached, and what
   frees the rest; no task carries it. Written on 2026-12-31 (S3310): the GM has not gone through it.
-- `review-tasks.md`, `review-promotion.md` - the daily checklists for finished tasks and for promotions, six questions and five, which the agent `process-review` answers
+- `review-tasks.md`, `review-promotion.md`, `review-changes.md` - the daily checklists for finished tasks, for promotions and for the changes that did not work out, seven questions, five and four, which the agent `process-review` answers
   from a report; no task carries them. Written on 2026-12-31 (F537.T04): the GM has not gone through them.
 - `expected-times.md` - the five questions for saying how long a step of our tooling should take without having seen what it takes, and when such an
   estimate may be raised; the agent `step-estimate` answers it, no task carries it. Written on 2026-12-31 (537 T03): the GM has not gone through it.

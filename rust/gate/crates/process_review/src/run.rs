@@ -19,6 +19,7 @@ use karo_gate_core::Reply;
 use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
+pub mod changes;
 pub mod estimates;
 pub mod filed;
 pub mod landed;
@@ -168,7 +169,7 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
             }
         };
         let file = place.of_run(now, &format!("-{}.txt", r.name));
-        if kept && std::fs::write(&file, text).is_err() {
+        if kept && std::fs::write(&file, &text).is_err() {
             skipped.push(format!("{}: its text could not be written", r.name));
             continue;
         }
@@ -182,6 +183,10 @@ fn open(place: &Place<'_>, set: &Settings, (from, now): (&str, &str), kept: bool
             item["report"] = json!(r.name);
             ids.push(item["id"].clone());
             items.push(item);
+        }
+        for (id, share) in r.lines.then(|| said::lines(&text)).into_iter().flatten() {
+            ids.push(json!(id));
+            items.push(json!({"id": id, "report": r.name, "line": true, "tokens_share": share}));
         }
         ids.extend(said::questions(&checklist).into_iter().map(Value::from));
         read.push(json!({"name": r.name, "file": file, "checklist": r.checklist, "ids": ids}));
@@ -202,9 +207,12 @@ pub fn wrong(of: &[Value]) -> Vec<String> {
     let mut others = Vec::new();
     for (id, said) in of.iter().filter_map(|r| r["answers"].as_object()).flatten() {
         if said.as_str().is_some_and(|s| s.starts_with("WRONG")) {
-            match filed::item(of, id) {
-                Some(item) => steps.push((filed::share(item, of), id.clone())),
-                None => others.push(id.clone()),
+            let behind = filed::behind(of, id);
+            if behind.is_empty() {
+                others.push(id.clone());
+            } else {
+                let loses = behind.iter().map(|i| filed::share(i, of)).sum();
+                steps.push((loses, id.clone()));
             }
         }
     }
@@ -468,7 +476,7 @@ fn shown(place: &Place<'_>, now: &str) -> Result<String, String> {
     Ok(off + &page::text(&set, &[row]))
 }
 
-// `karo-gate measure process-review show|keep|report|answered <run> <n> <log> <tokens> <1 at the soft cap>`.
+// `karo-gate measure process-review show|keep|report|changes <since>|answered <run> <n> <log> <tokens> <1 at the soft cap>`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place<'_>) -> Reply {
     let given: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -477,11 +485,12 @@ pub fn cli(args: &[String], place: &Place<'_>) -> Reply {
         ["show"] => shown(place, &now),
         ["keep"] => begin(place, &now),
         ["report"] => report(place, karo_os::iso::now()),
+        ["changes", since] => changes::report(place, karo_os::iso::now(), since),
         ["answered", utc, n, log, used, capped] => match (n.parse(), used.parse()) {
             (Ok(n), Ok(used)) => take(place, (utc, n), Path::new(log), (used, capped == "1")),
             _ => Err(format!("{n:?} is no row's number, or {used:?} no count of tokens")),
         },
-        _ => Err("usage: karo-gate measure process-review show|keep|report|answered <run> <n> <log> <tokens> <1 at the soft cap> (make process-review, process-review-report, process-review-answered)".to_owned()),
+        _ => Err("usage: karo-gate measure process-review show|keep|report|changes <since>|answered <run> <n> <log> <tokens> <1 at the soft cap> (make process-review, process-review-report, changes-short, process-review-answered)".to_owned()),
     };
     let (stdout, stderr, code) = match done {
         Ok(said) => (said, String::new(), 0),

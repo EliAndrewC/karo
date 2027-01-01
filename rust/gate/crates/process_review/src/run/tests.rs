@@ -10,6 +10,7 @@ use serde_json::{json, Value};
 
 use super::{begin, cli, rows, said, take, Place};
 
+mod changes;
 mod judged;
 mod words;
 

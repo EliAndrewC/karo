@@ -116,8 +116,13 @@ pub fn text(set: &Settings, of: &[Value]) -> String {
             "\n## {name}\n\nIts text: {}\n\n",
             r["file"].as_str().unwrap_or_default()
         );
-        for i in list(&first["items"]).filter(|i| i["report"] == name) {
+        for i in list(&first["items"]).filter(|i| i["report"] == name && i["line"] != true) {
             out += &numbered(i);
+        }
+        let own = list(&first["items"]).filter(|i| i["report"] == name && i["line"] == true);
+        let own = own.count();
+        if own > 0 {
+            let _ = writeln!(out, "Its {own} numbered lines stand in its text.");
         }
     }
     if list(&first["landed"]).next().is_some() {

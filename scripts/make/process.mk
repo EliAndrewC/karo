@@ -120,10 +120,13 @@ rule-history: ## [project] what was tried before at a process rule: its card's w
 	@set -f; $(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check process-idents --rule-history $(if $(HISTORIES),--histories "$(HISTORIES)") $(if $(WORDS),--words "$$WORDS","$(RULE)") "$$(git rev-parse --show-toplevel)" $(if $(WORDS),,$$FILES)
 
 # PROCESS: PROCESS_REVIEWED_DAILY.run_after_a_days_tasks
-.PHONY: process-review process-review-answered process-review-report
+.PHONY: process-review process-review-answered process-review-report changes-short
 process-review: ## [project] the daily review of where the time went: the page of the hours since the last run as it stands now - the steps far from what is expected, numbered under the checklist of their report, and whether the tasks filed before helped; it keeps nothing and asks nobody. The lane's runner alone keeps one, by KEEP=1, after about a day's worth of finished tasks, where .settings/process-review.json says it is on (537 T01)
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure process-review $(if $(KEEP),keep,show)
 process-review-answered: ## [project] {internal} the lane's runner, once an agent of the daily review has ended: its answers taken from its last message, and what comes next written, or the run closed and its tasks filed (537 T01)   RUN=<utc> N=<the row that asked> LOG=<its log> TOKENS=<used> CAPPED=<1 at the week's soft cap>
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure process-review answered "$(RUN)" "$(N)" "$(LOG)" "$(TOKENS)" "$(CAPPED)"
 process-review-report: ## [project] the last runs of the daily review, a line each, then how many were begun, how many of the older never closed or had no checklist read, and the most tokens one used, in millions (537 T01)
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure process-review report
+# PROCESS: PROCESS_REVIEWED_DAILY.short_changes_asked
+changes-short: ## [project] the changes to our process that did not work out (F537): of those judged by the looks back at them, or by a setting's trial, in the last day and the last three, how many fell short and what share, against the seven days before; then each with its task, its rule, the figure it missed and what became of it: mended, taken out, let go, or open. It reads what was recorded and judges nothing; its days are in .settings/process-review.json. NUMBER is the share, with SINCE= of the changes landed since then alone   [SINCE=<utc>]
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure process-review changes "$(SINCE)"

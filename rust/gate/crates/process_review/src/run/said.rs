@@ -44,6 +44,23 @@ pub fn questions(checklist: &str) -> Vec<String> {
     named.filter(is).map(str::to_owned).collect()
 }
 
+// How a report's own numbered line ends: the share, in 100, of its days' tokens that went on what it names.
+pub const OF_DAYS: &str = " in 100 of these days' tokens";
+
+// The lines that a report numbers itself, in the form of a checklist's questions: the name of each, and the share of tokens it ends with.
+#[must_use]
+pub fn lines(report: &str) -> Vec<(String, f64)> {
+    let share = |l: &str| {
+        let words = l.trim_end().strip_suffix(OF_DAYS)?;
+        words.rsplit(' ').next()?.parse::<f64>().ok()
+    };
+    let each = report
+        .lines()
+        .filter_map(|l| Some((questions(l).pop()?, l)));
+    each.map(|(name, l)| (name, share(l).unwrap_or_default() / 100.0))
+        .collect()
+}
+
 // The names and the answer of a line `<name>, <name>: <answer>`, where every name is one of `names`.
 fn named<'a>(line: &'a str, names: &[String]) -> Option<(Vec<&'a str>, &'a str)> {
     let line = line.trim_start_matches(['-', ' ', '`', '*']);

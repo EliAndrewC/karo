@@ -27,6 +27,38 @@
       "checklist": "docs/process/question-lists/review-promotion.md",
       "commands": ["promotion-report SINCE={since} UNTIL={until}"],
       "nothing": "no promotion"
+    },
+    {
+      "name": "changes",
+      "holds": "change:",
+      "lines": true,
+      "checklist": "docs/process/question-lists/review-changes.md",
+      "commands": ["changes-short"],
+      "nothing": "no change was judged"
     }
-  ]
+  ],
+  "changes": {
+    "looks": "docs/process/*/measurements/looks.jsonl",
+    "trials": ".tooling/logs/setting-trials.jsonl",
+    "cards": "docs/process/*/CLAUDE.md",
+    "specs": "specs",
+    "ends": [
+      ["joined to {task}", "its own"],
+      ["{task} is at work on it", "its own"],
+      ["{task} holds", "its own"],
+      ["chance: ", "let go"],
+      ["the count is wrong", "let go"],
+      ["not the change's doing", "let go"],
+      ["no defect of ", "let go"],
+      ["let go ", "let go"],
+      ["rule is gone", "taken out"],
+      ["and the rule with it", "taken out"],
+      ["mended", "mended"],
+      ["already built", "mended"],
+      ["ended: ", "mended"],
+      [" read 0", "mended"]
+    ],
+    "days": 3,
+    "days-before": 7
+  }
 }

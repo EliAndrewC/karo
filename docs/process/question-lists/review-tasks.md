@@ -7,7 +7,7 @@ Written on 2026-12-31 (F537.T04) from the GM's words of that day; he has not gon
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.checklist_read_cheaply -->
 
 The report is the text of `make ttt` with `FULL=1`. How an answer is written: `.claude/agents/process-review.md`. First answer each numbered line that
-the page has under `tasks`. Then answer these six, each with the number it rests on, or the step.
+the page has under `tasks`. Then answer these seven, each with the number it rests on, or the step.
 
 - **T1. Do several of the numbered lines have one thing in common?** The same step under several make goals, the same tool, the same day it began.
   - `WRONG` where three or more do and no open task is named beside them: name what they share. The one cause is worth more than the lines.
@@ -25,6 +25,10 @@ the page has under `tasks`. Then answer these six, each with the number it rests
   - `WRONG` where it is over 5 in 100 of the told tasks' time, or over a minute of it is unaccounted for.
 - **T6. What could have run side by side?** The report's lists of steps that ran one at a time and need not have.
   - `WRONG` where one task could have saved over 30 seconds so. Name the steps.
+- **T7. Did a told task compile too often for the lines it changed?** Its compiles beside its lines of code and of tests added together, from its heading.
+  - `WRONG` where one compiled more than 5 times for up to 50 lines, or more than one further time for each 50 lines beyond: 6 for 100, 7 for 150. Name the task, both numbers and the bar.
+    The 5 are what such a change needs: its first version, its tests, a mend of what they find, the last check, and one after the review.
+    It is not raised because many tasks pass it. Of the 49 told tasks in the reports kept from 2026-12-28 to 12-31, one did.
 
-**Not asked here**, since the four-hourly look judges it (`.claude/agents/pace-look.md`): crates compiled again for nothing, checks that came back red, turns of the model, waits
+**Not asked here**, since the four-hourly look judges it (`.claude/agents/pace-look.md`): crates compiled again for nothing, compiles that answered no edit, checks that came back red, turns of the model, waits
 for a command of the builder's own. Seen in passing, they are no finding.

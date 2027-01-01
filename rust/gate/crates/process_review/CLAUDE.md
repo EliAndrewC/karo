@@ -11,4 +11,5 @@ A run is begun by the lane's runner (`lane_dispatch`'s `dispatch/run/review.rs`)
 | `run/estimates.rs` | the sentence and the size of a step that has none |
 | `run/filed.rs` | which tasks are filed, and what is left for the next run |
 | `run/landed.rs` | whether a task filed before helped |
+| `run/changes.rs` | the report on the changes that fell short, `make changes-short` |
 | `run/page.rs` | the page |

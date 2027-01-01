@@ -68,3 +68,18 @@
 - **Rejected**: another value of `tail.times`: ten times the usual run, or any other number, cannot tell a build that had work from one that is slow.
 - **Reopens**: F537.T19 finds a task filed on a flag of ordinary work.
 - **Measurements**: `2026-12-31/f537-t05-flags-read/results.md`: 3 of ten flags right, 3 wrong, 4 not settled; `FLIPPED 0` over seven days.
+
+## The changes that did not work out, a fourth report and checklist (2026-12-31, F537.T11, `short_changes_asked`)
+
+- **Weighed**: a first attempt at this trouble: each look back judges one change by itself, and nobody asked what several that fell short share. **The cause**: the records stood in some 160 files that no one read together.
+- **Weighed**: the day's question of what nobody measured (`DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily`). It asks of one change what was left unmeasured, so it stays as it is.
+- **Taken**: a program counts from the records, and the cheap reader answers four questions. What the program can settle it settles: the sum for chance, and what became of each change.
+- **Weighed**: a word of its own for a change whose task was withdrawn, 82 of 126. The plan review showed what that hid: 34 such tasks had been joined to another, some of them still open.
+- **Taken**: a withdrawn task's reason is read into the four outcomes by the words in `ends` of `.settings/process-review.json`, and one joined to another task has that one's outcome. Words that fit none count as let go, with the reason beside them.
+- **Taken**: a finding on several changes is ranked by the tokens that they and their mends took, so that it can stand before a slow step among the three tasks a run files.
+- **Taken**: the bar for compiles comes from what a change of 50 lines needs, 5 (GUESS), and counts lines of tests with lines of code, since either asks for a compile.
+- **Rejected**: a new agent that judges each change anew: the look back did that with the figure in hand.
+- **Rejected**: the lines on the run's own page: 126 of them would be read by every other reader too.
+- **Reopens**: the checklist calls the same thing wrong three days running and no task comes of it, or its reader passes a made-up three of a kind.
+- **Measurements**:
+  - `2027-01-01T00-40-00Z`, whether the cheap reader answers the new checklist (`measurements/results/2027-01-01T00-40-00Z/answers.md`): all 126 lines and four questions answered in one reading of 14 s, three made-up changes of one fault named, a task of 11 compiles for 50 lines called wrong and one of 3 not.

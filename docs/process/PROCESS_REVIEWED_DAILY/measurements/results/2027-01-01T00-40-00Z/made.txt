@@ -1,0 +1,19 @@
+# The changes to our process that fell short: 6 of 20 judged, 30.0 in 100, the last 3 days
+
+span | judged | fell short | in 100 | of those, by small misses alone | filed by this review | of those, fell short | in 100
+the last day | 8 | 2 | 25.0 | 0 | 0 | 0 | 0.0
+the last 3 days | 20 | 6 | 30.0 | 1 | 2 | 0 | 0.0
+the 7 days before, 7.0 of them on record | 40 | 11 | 27.5 | 2 | 0 | 0 | 0.0
+Against the days before the share moved by +2.5 in 100; twice the standard error of that is 24.6: not higher by more than chance gives.
+Fell short at: 5 look 2, 1 look 1 (a change at two looks counts at both).
+What became of them: 2 mended, 2 open, 1 let go, 1 open with no task.
+Apart, in no share, by figure: 1 past its line by chance.
+
+- **L1. S9001** the disk sweep runs at night; DISK_SWEPT.at_night; look 2, missed: figure `works` was 4 (`make sweep-report`, above 1 is a miss) - its reader: the sweep met four folders still in use; MENDED (S9101); it and its mends took 3.0 million tokens and 12 min, 0.30 in 100 of these days' tokens
+- **L2. S9002** refusals of the page guard name the line; PAGE_GUARD.line_named; look 2, missed: figure `works` was 9 (the look's reader: refusals with no line; above 0 is a miss) - its reader: the count took in 9 refusals made by the guard's own test suite, none was a real call; OPEN (S9102); it and its mends took 4.0 million tokens and 15 min, 0.40 in 100 of these days' tokens
+- **L3. S9003** a stalled upload is ended; UPLOAD_ENDED.after_ten_minutes; look 2, missed: figure `unbroken` was 6 (the look's reader: uploads ended that were not stalled; above 0 is a miss) - its reader: all six lines were written by the upload tests, no person's upload was ended; MENDED (S9103); it and its mends took 2.0 million tokens and 9 min, 0.20 in 100 of these days' tokens
+- **L4. S9004** the month's index is built once; INDEX_BUILT.once; look 1, missed: figure `works` was 31 (`make index-runs`, above 30 is a miss) - its reader: 31 on a day with two releases; OPEN WITH NO TASK; it and its mends took 1.0 million tokens and 6 min, 0.10 in 100 of these days' tokens
+- **L5. S9005** letters are checked for dashes; LETTERS_CHECKED.dashes; look 2, missed: figure `unbroken` was 14 (the look's reader: letters refused that held no dash; above 2 is a miss) - its reader: 14 refusals, every one from the checker's test run over its samples; OPEN (S9105); it and its mends took 5.0 million tokens and 20 min, 0.50 in 100 of these days' tokens
+- **L6. S9006** the help page is shorter; HELP_SHORT.forty_lines; look 2, small: figure `works` was 41 (`wc -l help.txt`, above 40 is a miss) - its reader: one line over; LET GO (too small for a task); it and its mends took 1.0 million tokens and 4 min, 0.10 in 100 of these days' tokens
+
+NUMBER 30.0

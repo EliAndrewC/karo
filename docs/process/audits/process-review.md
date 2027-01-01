@@ -14,6 +14,7 @@ covers: .claude/agents/process-review.md
 covers: .claude/agents/process-review-cause.md
 covers: docs/process/question-lists/review-tasks.md
 covers: docs/process/question-lists/review-promotion.md
+covers: docs/process/question-lists/review-changes.md
 ---
 
 `PROCESS_REVIEWED_DAILY.checklist_read_cheaply` (F537.T04). `make process-review` comes with F537.T01, and nothing starts the agents before F537.T05, which reads the first run whole. F537.T08 counts after

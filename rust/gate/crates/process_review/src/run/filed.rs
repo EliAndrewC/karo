@@ -25,6 +25,23 @@ pub fn share(item: &Value, of: &[Value]) -> f64 {
     time.max(item["tokens_share"].as_f64().unwrap_or_default())
 }
 
+// The lines of the run `of` that the finding `id` is about: its own; or, of a question on a report that numbers its own lines, those its answer names.
+#[must_use]
+pub fn behind<'a>(of: &'a [Value], id: &str) -> Vec<&'a Value> {
+    if let Some(own) = item(of, id) {
+        return vec![own];
+    }
+    let said = of.iter().find_map(|r| r["answers"][id].as_str());
+    let named: Vec<&str> = said
+        .unwrap_or_default()
+        .split(|c: char| !c.is_alphanumeric())
+        .collect();
+    let items = of[0]["items"].as_array().into_iter().flatten();
+    let own = items.filter(|i| i["line"] == true);
+    own.filter(|i| named.iter().any(|n| i["id"] == **n))
+        .collect()
+}
+
 // The steps that got slower and of which the cause reader's `row` says that nothing is owed: their time now is their past from here on.
 #[must_use]
 pub fn nothing(of: &[Value], row: &Value) -> Vec<String> {
@@ -57,12 +74,17 @@ fn wanted(of: &[Value], all: &[Value]) -> Vec<Value> {
                 out.push(json!({"mark": format!("the daily review, {task} taken out"), "title": title, "now": now, "should": "the step as it was", "by": format!("make {}", landed::asks(&l["step"], l["tail"] == true).join(" ")), "why": c["why"]}));
             }
         } else if c["kind"] == "TASK" {
-            let mut items: Vec<&Value> = ids.iter().filter_map(|i| item(of, i)).collect();
+            let mut items: Vec<&Value> = Vec::new();
+            for i in ids.iter().flat_map(|i| behind(of, i)) {
+                if !items.contains(&i) {
+                    items.push(i);
+                }
+            }
             items.sort_by(|a, b| share(b, of).total_cmp(&share(a, of)));
             let mut t = json!({"title": c["title"], "now": c["now"], "should": c["should"], "by": c["by"], "why": c["why"]});
             t["share"] = json!(items.iter().map(|i| share(i, of)).sum::<f64>());
             let mut of_what = c["title"].as_str().unwrap_or_default();
-            if let Some(first) = items.first() {
+            if let Some(first) = items.iter().find(|i| i["step"].is_string()) {
                 let tail = first["flag"] == "tail";
                 let figure = if tail { "loss_s" } else { "figure" };
                 (t["step"], t["figure"]) = (first["step"].clone(), first[figure].clone());

@@ -10,9 +10,12 @@ About once a day a program and cheap agents read what our work took against what
   landed (GUESSES). Nobody asks for it and nothing waits for it. Past 5 million tokens it starts no further agent, and it files at most three tasks (GUESSES), those that lose most first; past the week's soft cap
   it files none, and its findings stand on its page. Each task names its figure, what that should become and the command that prints it. Once it has landed the figure is read again:
   a change that did not help is taken out, unless it also mended a fault. Where over half of the last ten did not help, the runs file nothing more and the GM is told.
-- `checklist_read_cheaply`: an agent at low effort on the cheaper model answers one short checklist for each report, `docs/process/question-lists/review-tasks.md` and
-  `review-promotion.md`: every line that the program numbered and every question, each `FINE` or `WRONG` with its number. Only for what is `WRONG` is a stronger agent started, once for
+- `checklist_read_cheaply`: an agent at low effort on the cheaper model answers one short checklist for each report, `docs/process/question-lists/review-tasks.md`,
+  `review-promotion.md` and `review-changes.md`: every line that the program numbered and every question, each `FINE` or `WRONG` with its number. Only for what is `WRONG` is a stronger agent started, once for
   all of it, and it may answer that nothing is owed. A report that does not exist or had nothing to tell is skipped, and the page says so.
+- `short_changes_asked`: once a day the changes to our process that fell short at the looks back at them, or at a setting's trial, are counted by `make changes-short`, which reads what was recorded and judges no figure again: how many of those judged
+  in the last day and the last three, against the seven before, and what became of each. One that made nothing better counts as one that made things worse does. A figure that missed by chance or by another's doing, that nobody could tell, or whose miss is unchecked is in no
+  share. A checklist then asks what several have in common and what would have prevented them; a change that is open with no task is called wrong.
 - `one_judge_a_figure`: no figure is judged both here and by the four-hourly look (`TARGET_TIME_RATCHETED.finished_tasks_looked_at`). That one keeps what a task did needlessly, which is
   worth knowing within hours; how long things take is asked here.
 

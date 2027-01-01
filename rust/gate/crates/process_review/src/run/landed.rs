@@ -82,9 +82,12 @@ fn closed(place: &Place<'_>, mark: &str) -> Option<(String, f64)> {
     Some((id.to_owned(), added.lines().next()?.trim().parse().ok()?))
 }
 
+// The usage log, in the git common directory.
+pub const USAGE: &str = "karo-events/usage/usage.jsonl";
+
 // The tokens that the standalone task `id` took, by the usage log.
 fn spent(place: &Place<'_>, id: &str) -> u64 {
-    let log = std::fs::read(place.common.join("karo-events/usage/usage.jsonl")).unwrap_or_default();
+    let log = std::fs::read(place.common.join(USAGE)).unwrap_or_default();
     let log = String::from_utf8_lossy(&log);
     let named = format!("\"{id}\"");
     let rows = log.lines().filter(|l| l.contains(&named));

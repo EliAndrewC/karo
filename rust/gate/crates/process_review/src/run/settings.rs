@@ -9,13 +9,14 @@ pub const FILE: &str = ".settings/process-review.json";
 pub struct Settings(Value);
 
 // One report: its name, how the names of the steps it holds begin ("" for all that no other holds), its checklist, the make commands that
-// print it, and the words by which it says that nothing ran.
+// print it, the words by which it says that nothing ran, and whether its text numbers lines of its own to be answered.
 pub struct Report {
     pub name: String,
     pub holds: String,
     pub checklist: String,
     pub commands: Vec<String>,
     pub nothing: String,
+    pub lines: bool,
 }
 
 impl Settings {
@@ -26,6 +27,12 @@ impl Settings {
         let text = std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))?;
         let read = serde_json::from_str(&text);
         read.map(Self).map_err(|e| format!("{FILE}: {e}"))
+    }
+
+    // The settings under `name`, by themselves.
+    #[must_use]
+    pub fn part(&self, name: &str) -> Self {
+        Self(self.0[name].clone())
     }
 
     #[must_use]
@@ -55,6 +62,14 @@ impl Settings {
         self.0["shares"][agent].as_u64()
     }
 
+    // The pairs of words listed under `name`.
+    #[must_use]
+    pub fn pairs(&self, name: &str) -> Vec<(String, String)> {
+        let rows = self.0[name].as_array().into_iter().flatten();
+        let pair = |r: &Value| Some((r[0].as_str()?.to_owned(), r[1].as_str()?.to_owned()));
+        rows.filter_map(pair).collect()
+    }
+
     #[must_use]
     pub fn reports(&self) -> Vec<Report> {
         let rows = self.0["reports"].as_array().into_iter().flatten();
@@ -69,6 +84,7 @@ impl Settings {
                     .filter_map(|c| c.as_str().map(str::to_owned))
                     .collect(),
                 nothing: text("nothing"),
+                lines: r["lines"] == true,
             }
         })
         .collect()
