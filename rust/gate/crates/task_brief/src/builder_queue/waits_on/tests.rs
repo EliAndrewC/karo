@@ -73,3 +73,23 @@ fn the_wait_is_written_in_the_file_staging_holds() {
     git(&root, &["commit", "-qam", "waits"]);
     assert!(ask("9001", "T10").unwrap().files.is_empty());
 }
+
+#[test]
+fn a_file_whose_header_cannot_be_read_is_refused_by_its_name() {
+    let (_dir, root) = layout_world("queue-waits-on-header");
+    let p = crate::builder_tree::pool(&root).unwrap();
+    task_files(
+        &root.join("specs/open/features/9001-x"),
+        "- [ ] T10 first\n",
+    );
+    let at = "specs/open/features/9001-x/tasks/F9001.T13.md";
+    put(
+        &root,
+        at,
+        "---\nid: F9001.T13\ntitle: bad\ntype: Lane\nno field\n---\n",
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "filed"]);
+    let no = written(&p, ("9001", &tasks(&["T13"])), "T10", "HEAD").unwrap_err();
+    assert!(no.starts_with(at), "{no}");
+}

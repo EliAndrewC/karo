@@ -886,3 +886,27 @@ fn the_mask_reads_quotes_as_the_shell_does() {
         r"bash -c 'x' && cargo    "
     );
 }
+
+// Would catch a guard file named by a joined path, or a write in a loop, unseen; and a call over the live door that reads no command.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn a_joined_path_a_loop_s_write_and_a_quoted_string_are_each_read() {
+    let joined = "python3 -c \"import os; open(os.path.join('scripts','hooks','x-hooks.sh'),'w')\"";
+    assert_ne!(v(joined), "ok");
+    assert_eq!(v("for f in a b; do echo x > /tmp/$f; done"), "ok");
+    assert_eq!(v("rm /tmp/a/Makefile /tmp/b/Makefile"), "ok");
+    assert!(!super::masked("bash -c \"echo 'a b'\"").contains("a b"));
+    let pieces = "python3 -c \"open('Make'+'file','w').write('x')\"";
+    assert_ne!(v(pieces), "ok");
+    let looped = "for f in a.mk b.mk; do cat /tmp/$f; done";
+    assert!(!super::writes_project_makefile(looped, "/tmp", 0, false));
+    let event = Event {
+        name: "PreToolUse".to_owned(),
+        input: serde_json::json!({"tool_name": "Bash", "tool_input": {"command": "ls"}}),
+    };
+    assert!(super::decide(&event, &Session::from_input(&event.input)).is_empty());
+    assert_eq!(
+        super::guard_tree(None, Path::new("/here")),
+        Path::new("/here")
+    );
+}

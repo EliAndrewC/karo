@@ -87,3 +87,27 @@ fn the_first_brief_of_each_task_is_its_start() {
     assert_eq!(ids, ["F502.T61", "F502.T62", "F503.T4"]);
     assert!(got["F502.T62"] < got["F503.T4"] + 1.0 && got["F502.T62"] < got["F503.T4"]);
 }
+
+// Would catch a header printed over no kind at all.
+#[test]
+fn a_history_with_nothing_waiting_says_nothing() {
+    let none = std::collections::BTreeMap::new();
+    assert_eq!(super::report(&[], &none, 0.0), "");
+}
+
+// Would catch a feature's task counted under its bare number, so that two features' `T01` read as one.
+// Asserts BUILDER_SCHEDULING_POLICY.perf_by_benefit.
+#[test]
+fn a_feature_s_task_is_counted_by_its_feature_and_number() {
+    let dir = TempDir::new("waits-by-kind-feature");
+    let root = dir.path();
+    git(root, "", &["init", "-q", "-b", "staging"]);
+    let home = root.join("specs/open/features/9001-x/tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    std::fs::write(home.join("F9001.T01.md"), task("F9001.T01", "")).unwrap();
+    git(root, "2027-01-01T00:00:00Z", &["add", "-A"]);
+    git(root, "2027-01-01T00:00:00Z", &["commit", "-q", "-m", "c"]);
+    let now = karo_os::iso::epoch("2027-01-02T00:00:00Z");
+    let said = super::section(root, &root.join(".git"), now);
+    assert!(said.contains("other work: 1 waiting"), "{said}");
+}

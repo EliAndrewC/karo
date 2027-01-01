@@ -425,3 +425,55 @@ fn the_hand_in_s_command_line_answers_bare() {
     let usage = done.stderr.starts_with("usage: make builder-done");
     assert!(usage, "{}", done.stderr);
 }
+
+// Would catch: a task found ticked already that leaves its tree held; a close-out's tasks not named as built; the fixed promotion's
+// hand-in not logged; and the live doors that turn a tree back or free it waiting answering over no repository.
+#[test]
+fn the_hand_in_s_other_ends_each_do_their_own_work() {
+    let w = world("done-other-ends", "T01");
+    let mut f = w.found("T01", "9001 T01: x").ok().unwrap();
+    assert!(f.halted().is_some());
+    assert!(f.file_faults().is_empty());
+    assert!(f.guard_unsaid().is_none());
+    f.closes(&[("T02".to_owned(), "T01".to_owned())]);
+    assert!(f.waits_on("T05", "HEAD").is_err());
+    let said = f.stood("commit 0123 ticked it", "develop");
+    assert!(
+        said.stdout.contains("ticked on develop already"),
+        "{}",
+        said.stdout
+    );
+    let said = f.promoted(SHA, Some(OLD));
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(w.last("done")["commit"], SHA);
+    let usage = super::cli_with(&[], Path::new("/"), "m", "");
+    assert!(usage.stderr.starts_with("usage:"), "{}", usage.stderr);
+    let live = super::doors::Doors::live();
+    let (p, env) = (w.pool(), crate::world::env(&w.common));
+    let held = karo_text::builder_pool::Tree {
+        tree: w.b1.clone(),
+        feature: "9001".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        since: "2026-11-26T12:00:00Z".to_owned(),
+    };
+    assert!((live.turn_back)(&p, (&held, SHA, &[]), &env).is_err());
+    assert!((live.wait)(&p, (&held, SHA), &env).is_err());
+    // a git directory git cannot name: the refusal of that alone, and no fault read in the tree
+    w.says.borrow_mut().git_dir = Some("git did not start".to_owned());
+    assert!(f.halted().is_some());
+    assert!(f.file_faults().is_empty());
+}
+
+// Would catch a light tree's deletion of code left off its `done` line, by which such hand-ins are counted.
+#[test]
+fn a_light_tree_s_deletion_is_said_on_its_done_line() {
+    let w = world("done-light-deletion", "T01");
+    let msg = "9001 T01: gone\n\nDeletion safe: an unused helper - nothing calls it";
+    let mut f = w.found("T01", msg).ok().unwrap();
+    f.tree = w.b1.with_file_name("light1");
+    let line = f.done_line(SHA, None, &crate::world::env(&w.common));
+    assert_eq!(
+        line["deletion"],
+        "Deletion safe: an unused helper - nothing calls it"
+    );
+}

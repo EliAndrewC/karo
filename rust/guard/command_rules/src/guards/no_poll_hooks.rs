@@ -145,10 +145,8 @@ fn local_minute() -> u64 {
 
 // PROCESS: `NO_POLLING.every_session`
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let tree = std::env::var("KARO_GUARD_TREE").map_or_else(
-        |_| std::env::current_dir().unwrap_or_default(),
-        karo_base::kept_tree::files,
-    );
+    let here = std::env::current_dir().unwrap_or_default();
+    let tree = super::make_only_hooks::guard_tree(std::env::var("KARO_GUARD_TREE").ok(), &here);
     let cmd = event
         .input
         .get("tool_input")

@@ -84,10 +84,8 @@ fn a_search_of_the_whole_history_is_refused_with_its_own_word() {
         ),
     ] {
         let refused = said(&d, cmd);
-        assert!(
-            refused.starts_with("BLOCKED: ") && refused.contains(make),
-            "{cmd}: {refused}"
-        );
+        let told = refused.starts_with("BLOCKED: ") && refused.contains(make);
+        assert!(told, "{cmd}: {refused}");
     }
 }
 
@@ -119,4 +117,15 @@ fn a_search_of_a_path_another_repository_and_a_mention_pass() {
     ] {
         assert_eq!(said(&d, cmd), "", "{cmd}");
     }
+}
+
+// Would catch the search's refusal lost on its way out of the rules.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_history.
+#[test]
+fn the_rules_name_a_whole_history_search() {
+    let d = world();
+    let tree = d.canonicalize().unwrap().join("tree");
+    let rule =
+        crate::guards::shell_check_hooks::verdict("git log -Sx", &tree).map(|(rule, _)| rule);
+    assert_eq!(rule, Some("whole-history"));
 }

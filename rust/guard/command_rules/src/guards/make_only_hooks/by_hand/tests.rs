@@ -39,3 +39,27 @@ fn a_listed_program_is_refused_in_the_project_that_lists_it() {
     let waived = "pytest -q # GUARD_EDIT_OK: by-hand one test under a debugger";
     assert_eq!(says(waived), "guard-edit-ok");
 }
+
+// Would catch a listed program classified and then let through.
+// Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_by_target.
+#[test]
+fn a_listed_program_s_call_is_refused_with_its_name() {
+    let dir = TempDir::new("by-hand-judged");
+    let within = dir.path().join("till");
+    std::fs::create_dir_all(dir.path().join(".git")).unwrap();
+    std::fs::create_dir_all(&within).unwrap();
+    let file = dir.path().join(karo_project::build::FILE);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(file, SHOP).unwrap();
+    let event = karo_hooks::protocol::Event {
+        name: "PreToolUse".to_owned(),
+        input: serde_json::json!({"tool_name": "Bash", "tool_input": {"command": "pytest -q"}, "cwd": within}),
+    };
+    let session = karo_os::session::Session::from_input(&event.input);
+    let ctx = super::super::Ctx {
+        tree: within.clone(),
+        here: within,
+    };
+    let said = format!("{:?}", super::super::judge(&event, &session, &ctx));
+    assert!(said.contains("pytest run outside make"), "{said}");
+}

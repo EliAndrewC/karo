@@ -45,9 +45,9 @@ pub fn written(
         let file = task_view::holding(&listed, t)
             .filter(|f| f.open)
             .ok_or_else(|| format!("{t} has no open file of its own on staging to write the wait in: say in your report what it waits on"))?;
-        let shown = crate::git_out(&p.clone, &["show", &format!("{rev}:{}", file.path)])
-            .map_err(|e| format!("{}: {e}", file.path))?;
-        let old = String::from_utf8_lossy(&shown.stdout).into_owned();
+        // a show that fails reads as empty, which `with` refuses by the file's name
+        let (_, shown) = crate::git(&p.clone, &["show", &format!("{rev}:{}", file.path)]);
+        let old = String::from_utf8_lossy(&shown).into_owned();
         let text = with(&old, &refs).map_err(|why| format!("{}: {why}", file.path))?;
         if text != old {
             files.push((file.path.clone(), text));

@@ -4,6 +4,7 @@
 
 use karo_gate_core::ci::fixtures::task_files;
 use karo_gate_core::ci::fixtures::{git, put};
+use std::path::Path;
 
 use super::{env, pool_of, run, words, world, TASKS};
 
@@ -349,4 +350,46 @@ fn a_light_task_whose_wait_the_tools_build_lacks_is_refused_and_no_tree_taken() 
     git(&root, &["update-ref", DEVELOP, &tip]);
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
     assert!(!said.stderr.contains("S1630"), "{}", said.stderr);
+}
+
+// Would catch a task the clone or the asking tree holds said to be filed nowhere, or a task with no file of its own named by none.
+#[test]
+fn a_task_held_only_by_a_tree_is_named_by_where_it_stands() {
+    let (dir, root) = world("brief-unlined-own");
+    let unlined =
+        |cwd: &Path, task: &str| super::super::unlined((cwd, &root), "9003-z", "9003", task, true);
+    let list = "specs/open/features/9003-z/tasks.md";
+    put(
+        &root,
+        "specs/open/features/9003-z/tasks-done.md",
+        "- [x] T60 archived\n",
+    );
+    let said = unlined(&root, "T60");
+    assert!(
+        said.contains(&format!("T60 is in the clone's {list}")),
+        "{said}"
+    );
+    let other = dir.join("other");
+    git(
+        &root,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &other.to_string_lossy(),
+        ],
+    );
+    put(
+        &other,
+        "specs/open/features/9003-z/tasks-done.md",
+        "- [x] T61 filed in this tree\n",
+    );
+    let said = unlined(&other, "T61");
+    assert!(said.contains("It is not committed there"), "{said}");
+    git(&other, &["add", "-A"]);
+    git(&other, &["commit", "-qm", "T61"]);
+    let said = unlined(&other, "T61");
+    assert!(said.contains(&format!("{list} but not on")), "{said}");
+    assert!(!said.contains("not committed"), "{said}");
 }

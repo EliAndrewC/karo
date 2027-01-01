@@ -133,3 +133,10 @@ fn the_needless_build_is_refused_and_a_reason_passes_it() {
     std::fs::write(b1.join("rust/guard/questions/a.rs"), "b\n").unwrap();
     assert_eq!(ask(set), []);
 }
+
+// Would catch the gate's refusal naming the guards' code.
+// Asserts EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused.
+#[test]
+fn the_gate_s_refusal_names_the_gate_s_code() {
+    assert!(refusal("GATE").contains("rust/gate but its core crate"));
+}

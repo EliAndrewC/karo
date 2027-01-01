@@ -653,3 +653,21 @@ fn a_citation_is_read_in_the_moved_settings_folder() {
     let read = super::cite::read(&root);
     assert!(read.iter().any(|c| c.path == ".settings/sheets/a.md"));
 }
+
+// Would catch a write-off that could not be written said as done.
+#[test]
+fn a_write_off_that_cannot_be_written_is_said() {
+    let root = world("process-write-off-unwritten");
+    std::fs::create_dir_all(root.join(super::WRITTEN_OFF)).unwrap();
+    let (code, said) = run(&root, &["owed", "--write-off"]);
+    assert_ne!(code, 0, "{said}");
+    has(&said, "cannot write");
+}
+
+// Would catch a tree that is not there given another tree's bundle directory.
+#[test]
+fn a_tree_that_is_not_there_names_its_bundle_by_its_path_as_written() {
+    let out = crate::verbs::default_out(Path::new("/no/such/tree"), "claims-owed");
+    let held = out.ends_with("claims-owed-no-such-tree");
+    assert!(held, "{}", out.display());
+}

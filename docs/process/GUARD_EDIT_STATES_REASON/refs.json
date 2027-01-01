@@ -281,6 +281,7 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/foreign.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/foreign/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/interp.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/interp/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/runs.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/runs/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
@@ -852,6 +853,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-28/s2473-refused-hand-ins/replies.py"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_done/tests.rs"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
@@ -1512,6 +1517,10 @@
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/interp/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/runs.rs",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
@@ -1558,6 +1567,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes/reach.rs",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",

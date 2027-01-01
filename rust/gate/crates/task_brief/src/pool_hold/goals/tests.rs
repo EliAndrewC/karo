@@ -165,3 +165,66 @@ fn what_a_reason_waits_on_is_read_in_each_of_its_forms() {
     assert!(of("it waits on the time its line gives").is_empty());
     assert!(of("held on session").is_empty());
 }
+
+// Would catch a goal's name that is in no list dropped in silence, or a wait on a wait left out of what is told.
+// Asserts POOL_TREES_KEPT_BUSY.out_of_work_checked.
+#[test]
+fn a_goal_says_what_is_in_no_list_and_follows_a_wait_on_a_wait() {
+    let (_dir, root) = world("goals-nowhere");
+    let p = crate::builder_tree::pool(&root).unwrap();
+    let q = super::Queue::read(&p);
+    let goal = super::Goal {
+        words: "g".to_owned(),
+        by: ["nosuch", "9001 T99", "9001 T03"]
+            .map(str::to_owned)
+            .to_vec(),
+        ..super::Goal::default()
+    };
+    let mut out = String::new();
+    super::told(&mut out, 1, &goal, &q);
+    assert!(out.contains("in no list here: nosuch, 9001 T99"), "{out}");
+    assert!(out.contains("waited on: "), "{out}");
+    // a wait on a task that itself waits is followed to its end
+    task_files(
+        &root.join("specs/open/features/9001-x"),
+        "- [ ] T01 one\n- [ ] T02 after T01\n- [ ] T03 [waits-on: S1] three\n- [x] T09 done\n- [ ] T20 [waits-on: F9001.T03] twenty\n",
+    );
+    crate::world::filed_on_develop(&root);
+    let q = super::Queue::read(&p);
+    let far = super::Goal {
+        by: vec!["9001 T20".to_owned()],
+        ..goal
+    };
+    let mut out = String::new();
+    super::told(&mut out, 2, &far, &q);
+    assert!(out.matches("waited on: ").count() >= 2, "{out}");
+    // the command line with no word given lists what is kept
+    assert!(super::cli(&root).stdout.contains("goals: none kept"));
+}
+
+// Would catch a whole feature, a task gone from the lists or one passed over told as able to start, or a long line naming every task.
+// Asserts POOL_TREES_KEPT_BUSY.out_of_work_checked.
+#[test]
+fn what_keeps_each_task_is_one_line_a_reason() {
+    let (_dir, root) = world("goals-grouped");
+    let mut ranking = karo_queue::builder_queue::policy::Ranking::default();
+    ranking
+        .passed
+        .push(karo_queue::builder_queue::policy::Passed {
+            name: "9001 T01".to_owned(),
+            why: karo_queue::builder_queue::policy::run::OFF.to_owned(),
+        });
+    let q = super::Queue {
+        clone: &root,
+        ranking,
+        dead: std::collections::BTreeMap::new(),
+    };
+    let mut all: Vec<String> = (90..100).map(|n| format!("9001 T{n}")).collect();
+    all.extend(["9001".to_owned(), "9001 T01".to_owned()]);
+    let mut out = String::new();
+    q.grouped(&mut out, "", all);
+    assert!(out.contains("a feature with 3 open tasks"), "{out}");
+    assert!(out.contains("done, or in no list here"), "{out}");
+    assert!(out.contains(" and 2 more"), "{out}");
+    assert!(out.contains("could start, but is passed over: "), "{out}");
+}

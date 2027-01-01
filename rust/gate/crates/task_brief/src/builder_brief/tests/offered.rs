@@ -176,3 +176,13 @@ fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
     drop(held);
     drop(dir);
 }
+
+// Would catch the lane's runner offered work with its own picks set aside as another's.
+#[test]
+fn the_runner_s_own_offer_sets_none_of_its_picks_aside() {
+    let (_dir, root) = given("offered-runner");
+    let ranking = karo_queue::builder_queue::policy::Ranking::default();
+    let (work, said) =
+        super::super::offered::offered(&root, &common_of(&root), &ranking, false, true);
+    assert!(work.is_empty() && said.is_empty());
+}

@@ -110,13 +110,9 @@ pub(super) fn without_unrun(cmd: &str, text: String) -> String {
     if cmd.contains("PATH=") || cmd.contains("LD_") {
         return text;
     }
-    HEREDOC
-        .captures_iter(cmd)
-        .map_while(Result::ok)
-        .fold(text, |text, c| {
-            let (Some(all), Some(word), Some(body)) = (c.get(0), c.get(2), c.get(4)) else {
-                return text;
-            };
+    matched_parts(cmd)
+        .into_iter()
+        .fold(text, |text, (c, [all, word, body])| {
             let line = cmd[..all.start()].rsplit('\n').next().unwrap_or("");
             let opener = format!("{line} {}", c.get(3).map_or("", |m| m.as_str()));
             let quoted = cmd[all.start()..word.start()].contains(['\'', '"', '\\']);
@@ -449,14 +445,21 @@ struct Loop {
     end: usize,
 }
 
+// Each heredoc match in `cmd`: what matched it, then its whole text, its delimiter and its body.
+fn matched_parts(cmd: &str) -> Vec<(fancy_regex::Captures<'_>, [fancy_regex::Match<'_>; 3])> {
+    let found = HEREDOC.captures_iter(cmd).map_while(Result::ok);
+    let parts = found.filter_map(|c| {
+        let all = [c.get(0)?, c.get(2)?, c.get(4)?];
+        Some((c, all))
+    });
+    parts.collect()
+}
+
 // `cmd` with spaces in place of each heredoc that a `cat` only stores in a data file under `/tmp`, its delimiter quoted: a loop spelled
 // there is none the command runs. Not of a file the command hands a shell (`bash /tmp/x.json`).
 fn shell_text(cmd: &str) -> String {
     let mut text = cmd.to_owned();
-    for c in HEREDOC.captures_iter(cmd).map_while(Result::ok) {
-        let (Some(all), Some(word), Some(body)) = (c.get(0), c.get(2), c.get(4)) else {
-            continue;
-        };
+    for (c, [all, word, body]) in matched_parts(cmd) {
         let line = cmd[..all.start()].rsplit('\n').next().unwrap_or("");
         let opener = format!("{line} {}", c.get(3).map_or("", |m| m.as_str()));
         let quoted = cmd[all.start()..word.start()].contains(['\'', '"', '\\']);
@@ -563,14 +566,16 @@ fn expand(cmd: &str, at: usize, level: usize, out: &mut Vec<String>) {
         let expanded = settled(expanded, at);
         if level < DEPTH {
             let inner = loops(&expanded);
-            if let Some(outer) = inner.get(at) {
-                for (j, n) in inner.iter().enumerate() {
-                    if n.start > outer.start && n.start < outer.end {
-                        expand(&expanded, j, level + 1, out);
-                    }
-                }
+            // the loops inside the one at `at`, where the word left it standing
+            let outer = inner.get(at).map(|o| (o.start, o.end));
+            let within = |n: &Loop| outer.is_some_and(|(s, e)| n.start > s && n.start < e);
+            for (j, _) in inner.iter().enumerate().filter(|(_, n)| within(n)) {
+                expand(&expanded, j, level + 1, out);
             }
         }
         out.push(expanded);
     }
 }
+
+#[cfg(test)]
+mod tests;

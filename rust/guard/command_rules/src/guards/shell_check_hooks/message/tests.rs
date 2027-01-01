@@ -118,3 +118,22 @@ fn a_line_ends_where_bash_ends_it() {
         assert_eq!(line_end(text), end, "{text:?}");
     }
 }
+
+// Would catch a command that breaks no rule refused, or an option that gives no text read as giving one.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.commit_dash_m.
+#[test]
+fn a_command_that_breaks_no_rule_passes_every_rule() {
+    use crate::guards::shell_check_hooks::verdict;
+    assert_eq!(verdict("ls", Path::new("/")), None);
+    let kept = verdict("git commit -C HEAD", Path::new("/"));
+    assert_eq!(kept, None);
+}
+
+// Would catch a refusal of the removal lost on its way out of the rules.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.rm_prompt.
+#[test]
+fn a_prompting_removal_is_named() {
+    use crate::guards::shell_check_hooks::verdict;
+    let rule = |cmd: &str| verdict(cmd, Path::new("/")).map(|(rule, _)| rule);
+    assert_eq!(rule("rm -f ./*"), Some("rm-prompt"));
+}

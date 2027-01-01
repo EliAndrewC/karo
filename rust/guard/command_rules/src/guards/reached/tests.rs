@@ -81,3 +81,10 @@ fn a_directory_mktemp_makes_is_named() {
         assert_eq!(super::mktemp_named(cmd), named);
     }
 }
+
+// Would catch a program's body read as the shell's.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn a_program_s_body_reaches_no_file_by_the_shell_s_reading() {
+    assert_eq!(hit_in("perl -e 'print 1'", "/tmp", "/r", "/m"), None);
+}

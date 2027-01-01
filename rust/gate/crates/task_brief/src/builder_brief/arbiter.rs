@@ -99,7 +99,13 @@ mod tests {
         let row = "{\"trigger\": \"ask:s7-row\", \"fix\": \"open\", \"tooling_fix\": \"x\"}\n";
         std::fs::write(home.join("arbiter.jsonl"), row).unwrap();
         let line = ["- [ ] S9 the fix (ask:s7-row)"];
-        let open = super::open_asks(root.path(), None, line, &|_, _| true);
+        let ours = |_: &str, _: &str| true;
+        let open = super::open_asks(root.path(), None, line, &ours);
+        assert_eq!(open, ["ask:s7-row"]);
+        // pending on a task the brief names its own: still open to it
+        let pending = "{\"trigger\": \"ask:s7-row\", \"status\": \"pending\", \"fix_of\": \"ask:s7-row\", \"task\": \"7 T1\"}\n";
+        std::fs::write(home.join("arbiter.jsonl"), format!("{row}{pending}")).unwrap();
+        let open = super::open_asks(root.path(), None, line, &ours);
         assert_eq!(open, ["ask:s7-row"]);
     }
 

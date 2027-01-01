@@ -239,3 +239,14 @@ fn slow_refusal(longest: f64, form: &str) -> String {
         "BLOCKED (no-poll): this main-session wait {pace}.\n\nDo this instead: the same loop with every sleep at {POLL_CHECK_S} s or less{quiet}:\n\n  {form}\n\nEscape: SLOW_POLL_OK=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
     )
 }
+
+#[cfg(test)]
+mod tests {
+    // Would catch a variable set to no number kept as a sleep's.
+    // Asserts NO_POLLING.slow_waits.
+    #[test]
+    fn a_variable_set_to_no_number_is_not_kept() {
+        let set = super::numbers_set("N=1.2.3; M=2m");
+        assert_eq!(set.len(), 1);
+    }
+}

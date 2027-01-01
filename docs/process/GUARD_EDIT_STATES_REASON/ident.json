@@ -51,6 +51,8 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/task_brief/src/builder_done/tests.rs::the_hand_in_s_other_ends_each_do_their_own_work", "why": "the hand-in's other ends (a tick found, a usage, a git that fails); no guard file is written in it"},
+    {"tests": "rust/gate/crates/task_brief/src/builder_done/tests.rs::a_light_tree_s_deletion_is_said_on_its_done_line", "why": "what a light tree's done line records; no guard file is written in it"},
     {"tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests/own_build.rs", "why": "asserts EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused; no guard file is written in it"},
     {
       "tests": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",

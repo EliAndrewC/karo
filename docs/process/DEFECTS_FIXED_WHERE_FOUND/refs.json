@@ -158,7 +158,15 @@
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests/kind_blocks.rs"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/offered.rs"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/ident.json",

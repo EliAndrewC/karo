@@ -78,11 +78,7 @@ The counts of files, tests and lines a test are GUESSES. The GM's five and ten m
   hard to reach. The first two count, and time lost to them counts as a wrong result does.
 - **When the session may think the rollout ready**: the last trial shows no fault of the first two kinds, and D1's gate would refuse nothing but the missing go.
 
-### D5 The page is where a builder of a red validation already looks (T02; FR-015 to FR-017)
-
-`docs/process/filling-coverage.md` takes over the general part of the pieces' "How to run it", and the paragraph `COVERAGE GAPS` of `docs/instructions/builder/fixup.md`, which then points to it. The pieces name the page in
-place of their own copy, so that a trial's mend is made once. F534's plan names it in the row on handling a failure. No common instruction for builders mentions it.
-
+<!-- plan-archive: T02 to T02 moved to plan-done.md, 2027-01-01 (feature 375 FR-044) -->
 ## The design gate, question 1
 
 **Figures.** measured 2026-12-31 (S3324's `results.md`, `left.txt`)

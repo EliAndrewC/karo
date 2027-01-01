@@ -28,8 +28,10 @@ fn a_refused_change_says_why_and_sets_nothing() {
     let common = common_of(&root);
     let list = [("9001 T01".to_owned(), None)];
     pool_hold::run::set(&common, &list, ("the run", UTC), (false, 2, 10)).unwrap();
+    let unset = |_: &str| None::<String>;
+    assert_eq!(unset("WORK_MODE_SET"), None);
     let no = |set: &str, work: &str, gm: &str, why: &str| {
-        let r = run(&root, (set, work, gm), &|_| None, UTC);
+        let r = run(&root, (set, work, gm), &unset, UTC);
         assert_eq!(r.code, 2, "{}", r.stdout);
         assert!(r.stderr.contains(why), "{}", r.stderr);
         assert!(pool_hold::run::list(&common).is_some());
@@ -104,4 +106,22 @@ fn a_mode_set_under_a_pause_waits_for_its_end() {
     assert!(ask(&root, "BACKLOG", "", GM).contains("The pool is paused (the GM's stop)"));
     assert_eq!(read(&common), Mode::Backlog);
     assert!(designated::recorded(&common).is_none());
+}
+
+// Would catch a mode set over designated work that could not be written.
+// Asserts POOL_TREES_KEPT_BUSY.mode_of_work_said.
+#[test]
+fn a_designation_that_cannot_be_written_refuses_the_mode() {
+    let (_dir, root) = world("work-mode-unwritten");
+    let common = common_of(&root);
+    std::fs::create_dir_all(
+        common
+            .join(karo_lane::pool_hold::designated::FILE)
+            .join("x"),
+    )
+    .unwrap();
+    let env = |_: &str| None::<String>;
+    assert_eq!(env("WORK_MODE_SET"), None);
+    let r = run(&root, ("DESIGNATED", "9001 T01", GM), &env, UTC);
+    assert_eq!(r.code, 2, "{}", r.stdout);
 }

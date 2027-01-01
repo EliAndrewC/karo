@@ -575,3 +575,83 @@ fn an_empty_list_lifts_nothing_and_an_unread_file_is_said() {
     assert_eq!(listed.code, 1);
     assert!(listed.stderr.contains("cannot be read"));
 }
+
+// Would catch a hold's end taken with both words, with neither, or from words that name nothing.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_hold_s_end_is_a_time_or_a_word_and_not_both() {
+    let (_dir, root) = layout_world("pool-hold-ends");
+    let common = common_of(&root);
+    let ends = |on: &str, until: &str| super::ends((&root, &common), (on, until), UTC_NOW);
+    assert!(ends(" ", "").unwrap_err().contains("names what ends it"));
+    assert!(ends("session", "2999-01-01T00:00Z")
+        .unwrap_err()
+        .contains("given apart"));
+    let (at, words) = ends("", "2999-01-01T00:00Z").unwrap();
+    assert!(at.is_some() && words.is_empty());
+    assert_eq!(
+        ends("session", "").unwrap(),
+        (None, vec!["session".to_owned()])
+    );
+}
+
+const UTC_NOW: &str = "2026-12-03T11:10:00Z";
+
+// Would catch the mode one by one listed as a pause `make pool-resume` ends, or the tasks started under a pause left out.
+// Asserts POOL_TREES_KEPT_BUSY.mode_of_work_said.
+#[test]
+fn a_one_by_one_pause_lists_what_ends_it_and_what_is_started_under_it() {
+    let (_dir, root) = layout_world("pool-hold-one-by-one");
+    let gm = "the GM's word";
+    let unset = |_: &str| None::<String>;
+    assert_eq!(unset("WORK_MODE_SET"), None);
+    let set = super::mode::run(&root, ("ONE BY ONE", "", gm), &unset, UTC_NOW);
+    assert_eq!(set.code, 0, "{}", set.stderr);
+    pool_hold::start::change(&common_of(&root), &|v| v.push("9001 T01".to_owned())).unwrap();
+    let said = run(&root, "", "", false, UTC_NOW).stdout;
+    assert!(said.contains("(make work-mode SET= GM= ends it)"), "{said}");
+    let started = "started under it all the same: 9001 T01 (make pool-start)";
+    assert!(said.contains(started), "{said}");
+}
+
+// Would catch a verb run outside a repository that reads or writes anything, or says nothing of why.
+#[test]
+fn each_hold_verb_outside_a_repository_is_refused() {
+    let none = std::path::Path::new("/");
+    let refused = |r: karo_gate_core::Reply| {
+        assert_ne!(r.code, 0, "{}", r.stdout);
+        assert!(!r.stderr.is_empty());
+    };
+    refused(super::category::cli(none, &str::to_owned, (false, UTC_NOW)));
+    refused(super::on::cli(
+        none,
+        ("9001 T01", "session"),
+        ("the GM's go", ""),
+        UTC_NOW,
+    ));
+    refused(super::goals::cli(none));
+    refused(super::mode::cli(none));
+    refused(super::run::start::cli(none));
+    refused(super::run::prioritize::filed(
+        none,
+        ("9001", "T01", ""),
+        false,
+        UTC_NOW,
+    ));
+    assert!(!super::run::prioritize::stands(none, "9001 T01"));
+    assert!(super::designate::named(none, "9001 T01").is_err());
+}
+
+// Would catch a task filed with no box of its own left off the priority, or a name never put there read as standing on it.
+// Asserts BUILDER_SCHEDULING_POLICY.priority_asked.
+#[test]
+fn a_filed_task_stands_on_the_priority_it_was_put_on() {
+    let (_dir, root) = layout_world("prioritize-filed");
+    let put = super::run::prioritize::filed;
+    let r = put(&root, ("9001", "T77", "- [ ] T77 new"), true, "u");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(super::run::prioritize::stands(&root, "9001 T77"));
+    assert!(!super::run::prioritize::stands(&root, "9001 T78"));
+    let r = put(&root, ("9001", "T78", "- [ ] T78 newer"), false, "u");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+}

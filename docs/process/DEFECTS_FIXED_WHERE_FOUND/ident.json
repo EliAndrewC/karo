@@ -25,6 +25,8 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs::a_task_held_only_by_a_tree_is_named_by_where_it_stands", "why": "what else a builder's brief says and logs, not where a defect is fixed"},
+    {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/offered.rs::the_runner_s_own_offer_sets_none_of_its_picks_aside", "why": "what else a builder's brief says and logs, not where a defect is fixed"},
     {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests.rs::a_brief_records_its_builder_reuse_and_at_warm_tells_the_session", "why": "what else a builder's brief says and logs, not where a defect is fixed"},
     {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/kind_blocks.rs::a_measurement_s_block_names_where_its_decision_entry_goes", "why": "what else a builder's brief says and logs, not where a defect is fixed"},
     {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/repair_words.rs::a_fix_up_fixes_lint_first_and_says_why_of_the_rest", "why": "what else a builder's brief says and logs, not where a defect is fixed"}

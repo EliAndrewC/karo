@@ -229,3 +229,22 @@ fn the_tasks_that_take_refused_steps_out_go_by_their_minutes() {
     assert_eq!(removals(&text), ["529 T05", "standalone S9"]);
     assert_eq!(removals(""), Vec::<String>::new());
 }
+
+// Would catch a task that takes a refused step out ordered by its number, or not said to be one.
+// Asserts BUILDER_STEP_WEIGHED.refused_taken_out_next
+#[test]
+fn a_task_that_takes_a_refused_step_out_goes_ahead_and_is_said_so() {
+    let w = World::new("order-removal", &[("S1", "Lane", ""), ("S2", "Lane", "")]);
+    let steps = serde_json::json!({"steps": [{"task": "S2", "minutes_day": 3.0, "judged": {"verdict": "refuse"}}]});
+    put(&w.root, super::STEPS, &steps.to_string());
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "a refused step"]);
+    git(&w.root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    w.first("S1");
+    let said = w.first("S2");
+    assert!(said.contains("it takes a refused step out"), "{said}");
+    assert_eq!(w.list()[0], "S2");
+    // a task filed while another feature's names stand on the list reads each name's line in its own feature
+    let r = filed(&w.root, ("9001", "T9", "- [ ] T9 new"), false, "u");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+}

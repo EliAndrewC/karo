@@ -61,6 +61,8 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/task_brief/src/builder_queue/tests.rs::a_wait_on_a_task_of_no_list_is_refused_in_each_of_its_forms", "why": "a WAITS= naming a task that is nowhere, a parser's corner no card rule states"},
+    {"tests": "rust/gate/crates/task_brief/src/pool_hold/tests.rs::each_hold_verb_outside_a_repository_is_refused", "why": "every hold verb asked outside any repository, plumbing no card rule states"},
     {
       "tests": "rust/gate/crates/task_brief/src/builder_done/tests/unkept.rs",
       "why": "a ref git refuses to write at a hand-in, plumbing no card rule states"

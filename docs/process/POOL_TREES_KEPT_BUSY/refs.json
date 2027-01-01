@@ -2673,6 +2673,14 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "rust/gate/crates/task_brief/src/pool_hold/tests.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "rust/guard/builders/src/guards/pool_idle_hooks.rs"
     },
     {
@@ -5356,6 +5364,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.mode_of_work_said"
     },
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold/tests.rs",

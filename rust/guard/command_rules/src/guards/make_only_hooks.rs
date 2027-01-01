@@ -661,9 +661,13 @@ fn own_build_refused(
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
-    let tree =
-        std::env::var("KARO_GUARD_TREE").map_or_else(|_| here.clone(), karo_base::kept_tree::files);
+    let tree = guard_tree(std::env::var("KARO_GUARD_TREE").ok(), &here);
     judge(event, session, &Ctx { tree, here })
+}
+
+// The tree a guard reads its files in: the one `KARO_GUARD_TREE` names, as `named` gives it, else `here`.
+pub(super) fn guard_tree(named: Option<String>, here: &Path) -> PathBuf {
+    named.map_or_else(|| here.to_path_buf(), karo_base::kept_tree::files)
 }
 
 #[cfg(test)]

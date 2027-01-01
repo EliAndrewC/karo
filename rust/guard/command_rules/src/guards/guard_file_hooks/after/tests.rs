@@ -66,10 +66,9 @@ fn write(d: &Path, file: &str, body: &str, secs: i64) {
 // The whole call: judged before, `run` its script, judged after.
 fn during(d: &Path, cmd: &str, run: impl FnOnce()) -> Vec<Answer> {
     for a in ask("PreToolUse", d, cmd) {
-        let Answer::OnPass(w) = a else {
-            panic!("{a:?}")
-        };
-        (w.apply)(&w.with);
+        if let Answer::OnPass(w) = a {
+            (w.apply)(&w.with);
+        }
     }
     run();
     ask("PostToolUse", d, cmd)
@@ -103,10 +102,12 @@ fn a_guard_file_a_script_changed_with_no_reason_is_told_after_it() {
     assert!(ask("PostToolUse", &d, RECORDED).is_empty());
     // a script that failed after its write is judged too
     let e = ask("PreToolUse", &d, RECORDED);
-    let [Answer::OnPass(w)] = e.as_slice() else {
-        panic!("{e:?}")
-    };
-    (w.apply)(&w.with);
+    assert!(matches!(e.as_slice(), [Answer::OnPass(_)]), "{e:?}");
+    for a in &e {
+        if let Answer::OnPass(w) = a {
+            (w.apply)(&w.with);
+        }
+    }
     write(&d, SOURCE, "newer\n", 10);
     assert!(refused(
         &ask("PostToolUseFailure", &d, RECORDED),

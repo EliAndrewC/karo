@@ -936,3 +936,15 @@ fn a_detached_cargo_is_read_however_it_is_spelled() {
 fn a_single_quoted_run_string_closes_at_its_next_quote() {
     assert_eq!(super::pace::shell_strings(r"sh -c 'a\' b'"), [(6, 9)]);
 }
+
+// Would catch the live door failing on a command whose variable is set to what is no number.
+// Asserts NO_POLLING.slow_waits.
+#[test]
+fn a_variable_set_to_no_number_sets_no_sleep() {
+    let event = karo_hooks::protocol::Event {
+        name: "PreToolUse".to_owned(),
+        input: serde_json::json!({"tool_name": "Bash", "tool_input": {"command": "N=1.2.3; sleep $N"}}),
+    };
+    let session = karo_os::session::Session::from_input(&event.input);
+    assert!(super::decide(&event, &session).len() < 2);
+}

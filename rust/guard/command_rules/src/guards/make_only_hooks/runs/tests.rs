@@ -128,9 +128,8 @@ fn each_call_that_runs_a_command_gives_its_line() {
             .map(String::as_str)
             .filter(|l| want.contains(l) || !(first(l) || one(l)));
         let fits: Vec<_> = fits.collect();
-        if fits != want {
-            wrong.push((body, made, read.clone()));
-        }
+        let miss = (body, made, read.clone());
+        wrong.extend(Some(miss).filter(|_| fits != want));
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
@@ -170,4 +169,17 @@ fn a_program_stands_where_its_command_does() {
             .map(|(at, _)| at.as_deref());
         assert_eq!(at, want, "{cmd}: {runs:?}");
     }
+}
+
+// Would catch a bracket of its own kind, a quote or a sigil read as the program does not read it.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn each_character_of_a_program_is_read_as_its_language_reads_it() {
+    assert_eq!(super::held("a>b", '<'), "a");
+    assert_eq!(super::held("a|b", '|'), "a");
+    let quoted = super::spelled("python", super::Quote::Plain, "a\"b\nc");
+    let held_2 = quoted.contains("\\\"") && quoted.contains("\\n");
+    assert!(held_2, "{quoted}");
+    assert!(super::python("perl", "`ls`", false).contains('_'));
+    assert_eq!(super::python("ruby", "a\\b", false), "a b");
 }

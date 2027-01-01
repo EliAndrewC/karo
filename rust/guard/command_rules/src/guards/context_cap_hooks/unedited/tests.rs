@@ -31,12 +31,22 @@ fn dispatched(f: &Fixture, served: &str, tokens: u64, began: &str) {
     f.transcript(AID, &[first, call(tokens)]);
 }
 
+// The writes the answers hold for a call that passes, made.
+fn passed(said: &[Answer]) {
+    for a in said {
+        if let Answer::OnPass(write) = a {
+            (write.apply)(&write.with);
+        }
+    }
+}
+
 fn look(f: &Fixture, tool: &str) -> Option<Look> {
     let input = f.input("builder", tool, json!({"command": "ls"}));
-    match judge(&input, Path::new("/"), &none, CONTEXT_CAP_TOKENS, &no_tree) {
+    let said = judge(&input, Path::new("/"), &none, CONTEXT_CAP_TOKENS, &no_tree);
+    assert!(matches!(said, None | Some(Said::Unedited(_))), "{said:?}");
+    match said {
         Some(Said::Unedited(l)) => Some(l),
-        None => None,
-        other => panic!("{other:?}"),
+        _ => None,
     }
 }
 
@@ -56,14 +66,20 @@ fn a_builder_far_in_with_no_edit_is_told_once() {
     karo_os::log::quiet();
     let f = builder("unedited-once", 200_001, AHEAD);
     let said = ask(f.bash("builder", "ls"));
-    let [Answer::Notice(text), Answer::OnPass(write)] = said.as_slice() else {
-        panic!("{said:?}");
-    };
-    assert_eq!(*text, notice(200_001, CONTEXT_CAP_TOKENS, &f.tree()));
+    let both = matches!(said.as_slice(), [Answer::Notice(_), Answer::OnPass(_)]);
+    assert!(both, "{said:?}");
+    let text: String = said
+        .iter()
+        .filter_map(|a| match a {
+            Answer::Notice(text) => Some(text.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(text, notice(200_001, CONTEXT_CAP_TOKENS, &f.tree()));
     assert!(text.contains("make task-add F=<feature> KIND=<kind>/<domain> TITLE="));
     assert!(text.contains("200001 tokens") && text.contains("cap of 300000"));
     assert_eq!(ask(f.bash("builder", "ls")).len(), 2);
-    (write.apply)(&write.with);
+    passed(&said);
     assert!(ask(f.bash("builder", "ls")).is_empty());
 }
 
@@ -75,10 +91,8 @@ fn a_builder_that_has_edited_is_marked_and_told_nothing() {
     let f = builder("unedited-edited", 250_000, LONG_AGO);
     std::fs::write(f.tree().join("new.rs"), "x").unwrap();
     let said = ask(f.bash("builder", "ls"));
-    let [Answer::OnPass(write)] = said.as_slice() else {
-        panic!("{said:?}");
-    };
-    (write.apply)(&write.with);
+    assert!(matches!(said.as_slice(), [Answer::OnPass(_)]), "{said:?}");
+    passed(&said);
     assert_eq!(look(&f, "Bash"), None);
 }
 

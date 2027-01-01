@@ -156,3 +156,16 @@ fn a_wave_round_reads_its_agent_s_reply_over_a_wrong_kept_copy() {
         "[Truncated: PARTIAL view - MANIFEST.md"
     );
 }
+
+// Would catch: a round's dispatches given out of the order they were made, or a log window written without its zone.
+#[test]
+fn dispatches_come_oldest_first_and_a_log_window_names_its_zone() {
+    let state = json!({"dispatches": {"b": {"t": 2.0}, "a": {"t": 3.0}, "c": {"t": 1.0}}});
+    let order: Vec<f64> = dispatches(&state)
+        .iter()
+        .filter_map(|d| d["t"].as_f64())
+        .collect();
+    assert_eq!(order, [1.0, 2.0, 3.0]);
+    assert!(dispatches(&json!({})).is_empty());
+    assert_eq!(since_arg(12), "--since=@12 +0000");
+}

@@ -23,6 +23,17 @@ enum Inside {
     Braces { quoted: bool },
 }
 
+impl Inside {
+    // A `case` opened or closed by `word`, counted where commands are read.
+    fn counts(&mut self, word: &str) {
+        match self {
+            Self::Commands(c) if word == "case" => c.cases += 1,
+            Self::Commands(c) if word == "esac" => c.cases = c.cases.saturating_sub(1),
+            _ => {}
+        }
+    }
+}
+
 // The words a command follows.
 const BEFORE_A_COMMAND: [&str; 10] = [
     "if", "then", "elif", "else", "while", "until", "do", "!", "{", "time",
@@ -225,13 +236,7 @@ impl Walk<'_> {
         if word == ":" {
             self.found.push(from);
         }
-        if let Some(Inside::Commands(Commands { cases, .. })) = self.inside.last_mut() {
-            match word {
-                "case" => *cases += 1,
-                "esac" => *cases = cases.saturating_sub(1),
-                _ => {}
-            }
-        }
+        let _ = self.inside.last_mut().map(|inside| inside.counts(word));
         self.opens = BEFORE_A_COMMAND.contains(&word);
         self.assigns(word.split_once('=').is_some_and(|(name, _)| {
             !name.is_empty() && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')

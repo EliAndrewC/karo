@@ -49,13 +49,17 @@ fn a_feature_is_ranked_listed_and_let_go_and_git_sees_nothing() {
     );
     let dir = karo_records::features::spec_dir::matching(&root, "9001").remove(0);
     let request = dir.join("request.md");
-    let old = std::fs::read(&request).ok();
+    assert!(!request.exists());
     std::fs::write(&request, "> be our\n> primary focus now\n").unwrap();
     assert_eq!(ask("9001", "first", words, "").stdout.lines().count(), 1);
-    match old {
-        Some(t) => std::fs::write(&request, t).unwrap(),
-        None => std::fs::remove_file(&request).unwrap(),
-    }
+    std::fs::remove_file(&request).unwrap();
+    // a part of the request holds the words as the request itself does
+    let part = dir.join("request/part-1.md");
+    std::fs::create_dir_all(dir.join("request")).unwrap();
+    std::fs::write(&part, "> be our\n> primary focus\n").unwrap();
+    let said = ask("9001", "first", words, "").stdout;
+    assert!(!said.contains("does not hold these words"), "{said}");
+    std::fs::remove_file(&part).unwrap();
     let file = common_of(&root).join("pool-features.txt");
     let kept = std::fs::read_to_string(&file).unwrap();
     std::fs::write(&file, kept + "bad\n").unwrap();

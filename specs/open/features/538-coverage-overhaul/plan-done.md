@@ -16,3 +16,9 @@
 - **Turned down**: `make pool-hold ON=` with a new condition. `CLEAR=1` lifts such a hold, and so does a tree taken for the task, which is how pieces can go out by mistake.
 - **Other readers of the phase**: `make task-add` (writes the field) and the closing check stay as they are.
 
+<!-- plan-archive: archived 2027-01-01 -->
+### D5 The page is where a builder of a red validation already looks (T02; FR-015 to FR-017)
+
+`docs/process/filling-coverage.md` takes over the general part of the pieces' "How to run it", and the paragraph `COVERAGE GAPS` of `docs/instructions/builder/fixup.md`, which then points to it. The pieces name the page in
+place of their own copy, so that a trial's mend is made once. F534's plan names it in the row on handling a failure. No common instruction for builders mentions it.
+

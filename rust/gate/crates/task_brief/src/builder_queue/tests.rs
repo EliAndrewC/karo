@@ -372,3 +372,90 @@ fn a_task_waiting_on_nothing_is_said_first_by_name() {
         assert!(said.starts_with(&want), "{said}");
     }
 }
+
+// Would catch: a wait on a task that is nowhere taken for filed, or one of a feature with no directory taken.
+#[test]
+fn a_wait_on_a_task_of_no_list_is_refused_in_each_of_its_forms() {
+    let (_dir, root, _e, _tree) = queued("queue-unfiled");
+    let p = crate::builder_tree::pool(&root).unwrap();
+    let (open, done) = super::boxes(&p, &root.join("specs/open/features/9001-x"));
+    let refused = |w: &str| {
+        let on = [w.to_owned()];
+        super::waits::refused(&p, "9001", (&open, &done), "the list", &on).unwrap_or_default()
+    };
+    assert_eq!(refused("T08"), "");
+    assert_eq!(refused("9001:T01"), "");
+    assert!(refused("9001:T99").contains("T99 has no box in the list"));
+    assert!(refused("8999:T01").starts_with("WAITS=8999:T01: "));
+    assert!(refused("standalone:S99").contains("S99 has no box"));
+}
+
+// Would catch: a feature filed onto `staging` alone refused as having no directory, or its boxes there not read; a task with no file of
+// its own named by no list; an oversized task dropped in silence; a paused pool still naming its stopped builders.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+#[test]
+fn a_feature_on_staging_alone_is_read_and_each_pick_and_aside_is_said() {
+    let (_dir, root, _e, tree) = queued("queue-staging");
+    let p = crate::builder_tree::pool(&root).unwrap();
+    let far = root.join("specs/open/features/9002-y");
+    put(&root, "specs/open/features/9002-y/spec.md", OPEN_SPEC);
+    task_files(&far, "- [ ] T01 far\n- [x] T02 landed\n");
+    put(
+        &root,
+        "specs/open/features/9002-y/tasks-done.md",
+        "- [x] T03 archived\n",
+    );
+    let git = karo_gate_core::ci::fixtures::git;
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "9002 filed"]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    std::fs::remove_dir_all(&far).unwrap();
+    let dir = super::dir_of(&p, "9002").unwrap();
+    assert!(dir.ends_with("specs/open/features/9002-y"), "{dir:?}");
+    let (open, done) = super::boxes(&p, &dir);
+    assert!(open.contains("far"), "{open}");
+    assert!(done.contains("T03 archived"), "{done}");
+    assert!(super::dir_of(&p, "8999").is_err());
+    // a directory `staging` holds no feature at is read where it stands
+    let (open, _) = super::boxes(&p, &root.join("specs/open/features/8999-z"));
+    assert!(open.is_empty(), "{open}");
+
+    let mut ranking = karo_queue::builder_queue::policy::ranked(&p.clone, "");
+    let mut first = ranking.work.first().unwrap().clone();
+    first.work.tasks = vec!["T99".to_owned()];
+    first.work.key = "9001".to_owned();
+    let what = super::task_pick(&p, &first).what;
+    let held = what.ends_with("open in specs/open/features/9001-x/tasks.md");
+    assert!(held, "{what}");
+    first.work.key = "standalone".to_owned();
+    std::fs::create_dir_all(root.join("specs/open/standalone-tasks")).unwrap();
+    let what = super::task_pick(&p, &first).what;
+    let held_2 = what.ends_with("specs/open/standalone-tasks/T99.md");
+    assert!(held_2, "{what}");
+
+    ranking.work.clear();
+    ranking.oversized = vec![karo_queue::builder_queue::policy::Unsized {
+        name: "9001 T07".to_owned(),
+        command: "make builder-brief T=T07".to_owned(),
+        why: "too large".to_owned(),
+    }];
+    let rest = super::said(&p, &ranking, "", 1).rest;
+    assert!(rest.contains("set aside, its own brief refused"), "{rest}");
+    assert!(rest.contains("(9001 T07: too large)"), "{rest}");
+
+    // the tree's builder gone, long after a hand's brief of it
+    let since = crate::world::pool_of(&root)
+        .iter()
+        .find(|t| t.tree == tree)
+        .unwrap()
+        .since
+        .clone();
+    let line = serde_json::json!({"utc": since, "event": "brief", "kind": "fix", "hand": true, "tree": tree, "detail": "9001 T01"});
+    let common = common_of(&root);
+    std::fs::write(common.join(karo_text::names::POOL_LOG), format!("{line}\n")).unwrap();
+    let no_proc = Path::new("/no/such/proc");
+    let stopped = super::stopped_first(&common, no_proc);
+    assert!(stopped.contains("9001 T01"), "{stopped}");
+    karo_lane::pool_hold::pause(&common, "the GM's stop", "2026-12-03T11:10:00Z").unwrap();
+    assert_eq!(super::stopped_first(&common, no_proc), "");
+}

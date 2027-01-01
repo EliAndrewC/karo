@@ -7,7 +7,7 @@ use std::path::Path;
 
 use karo_gate_core::ci::fixtures::{git, put};
 
-use super::{env, past, pool_of, real_length, run, words, world, HAND_IN};
+use super::{env, pool_of, real_length, run, words, world, HAND_IN};
 
 // A procedure file, its three parts, its `replaces:` line and the close-out's recorder, cut to a step each.
 const CONV: &str = "# The conv procedure\n\nPreamble.\n\n## Opening check\n\nreplaces: plan review\n\n- One subject.\n- Each path of files=.\n  - Pitfall: a wider scope.\n- The form read.\n\n## Working checklist\n\n- Source notes.\n  - Pitfall: rereading.\n- Cheap checks first.\n  - Pitfall: a slow red.\n- Reasons sourced.\n  - Pitfall: memory.\n\nThe builder hands in.\n\n## Close-out\n\n- The form.\n- The quiz.\n- The triage.\n- The record, by make procedure-close.\n";
@@ -33,7 +33,7 @@ fn a_tagged_task_s_brief_carries_its_procedure_and_a_default_task_s_is_unchanged
     e.sched = "the fixture's own order".to_owned();
     e.cap = 2;
     filed(&root);
-    let said = past(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    let said = run(&words(&["T20", "9001", "fix"]), &root, &e, "");
     assert_eq!(said.code, 0, "{}", said.stderr);
     let out = &said.stdout;
     assert!(out.contains("\nPROCEDURE conv (docs/process/procedures/conv.md, read it whole first; it replaces the plan review): its Opening check (3 items) is your first step; its Working checklist (3 steps, each with its pitfall) is your SHAPE; its Close-out (4 steps) is the session's, after your hand-in.\n"), "{out}");
@@ -51,7 +51,7 @@ fn a_tagged_task_s_brief_carries_its_procedure_and_a_default_task_s_is_unchanged
     let n = real_length(out, &dir);
     assert!(n < 2000, "{n}");
     // the default: its plan-section, `make decide` and plan-review lines and its own STOP POINT, and none of a procedure's text
-    let plain = past(&words(&["T01", "9001", "fix"]), &root, &e, "");
+    let plain = run(&words(&["T01", "9001", "fix"]), &root, &e, "");
     assert_eq!(plain.code, 0, "{}", plain.stderr);
     let out = &plain.stdout;
     assert!(
@@ -77,7 +77,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     e.sched = "the fixture's own order".to_owned();
     e.cap = 3;
     filed(&root);
-    let research = past(&words(&["T25", "9001", "fix"]), &root, &e, "");
+    let research = run(&words(&["T25", "9001", "fix"]), &root, &e, "");
     assert_eq!(research.code, 0, "{}", research.stderr);
     assert!(research.stderr.contains("builder-brief: 9001 T25's [procedure: research] has no docs/process/procedures/research.md: it runs the default\n"), "{}", research.stderr);
     assert!(
@@ -87,10 +87,10 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
         "{}",
         research.stdout
     );
-    let mixed = past(&words(&["T20,T01", "9001", "fix"]), &root, &e, "");
+    let mixed = run(&words(&["T20,T01", "9001", "fix"]), &root, &e, "");
     assert_eq!(mixed.code, 2, "{}", mixed.stdout);
     assert!(mixed.stderr.starts_with("builder-brief: refused - 9001 T20,T01 mixes procedures (T20 conv, T01 the default): a bundle runs one; brief each alone\n"), "{}", mixed.stderr);
-    let led = past(&words(&["T01,T20", "9001", "fix"]), &root, &e, "");
+    let led = run(&words(&["T01,T20", "9001", "fix"]), &root, &e, "");
     assert!(
         led.stderr.starts_with(
             "builder-brief: refused - 9001 T01,T20 mixes procedures (T01 the default, T20 conv): "
@@ -98,7 +98,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
         "{}",
         led.stderr
     );
-    let half = past(&words(&["T20", "9001", "build-half"]), &root, &e, "");
+    let half = run(&words(&["T20", "9001", "build-half"]), &root, &e, "");
     assert_eq!(half.code, 2, "{}", half.stdout);
     assert!(half.stderr.starts_with("builder-brief: refused - 9001 T20 runs procedure conv, which replaces the plan review: brief it KIND=fix\n  make builder-brief T=T20 F=9001 KIND=fix\n"), "{}", half.stderr);
     // each is one no time clears, told by its first line
@@ -112,7 +112,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
         "docs/process/procedures/conv.md",
         "# x\n\n## Opening check\n\n- a\n\n## Close-out\n\n- b\n",
     );
-    let broken = past(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    let broken = run(&words(&["T20", "9001", "fix"]), &root, &e, "");
     assert_eq!(broken.code, 2, "{}", broken.stdout);
     assert!(broken.stderr.starts_with("builder-brief: refused - docs/process/procedures/conv.md: its `## ` headings are Opening check, Close-out, not the three parts in order: Opening check, Working checklist, Close-out\n"), "{}", broken.stderr);
     // only T25, briefed on the default, holds a tree
@@ -120,7 +120,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     assert_eq!(held, vec![vec!["T25".to_owned()]]);
     // a procedure naming no replacing close-out keeps the plan review: its line beside the default's
     put(&root, "docs/process/procedures/research.md", "# r\n\n## Opening check\n\nreplaces: nothing\n\n- the question\n\n## Working checklist\n\n- a pass\n- a note\n\n## Close-out\n\n- the checks\n");
-    let kept = past(&words(&["T25", "9001", "fix"]), &root, &e, "");
+    let kept = run(&words(&["T25", "9001", "fix"]), &root, &e, "");
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     assert!(kept.stdout.contains("Read plan sections by `make plan-section T=T25` only.\nPROCEDURE research (docs/process/procedures/research.md, read it whole first): it keeps the plan review as its opening check; its Working checklist (2 steps) is yours; its Close-out (1 step) is the session's.\n"), "{}", kept.stdout);
     assert!(
@@ -145,7 +145,7 @@ fn at_staged_the_procedure_is_read_on_staging() {
     git(&root, &["update-ref", *super::super::STAGING, "HEAD"]);
     git(&root, &["rm", "-rq", "docs/process"]);
     git(&root, &["commit", "-qm", "the clone's own files lack it"]);
-    let said = past(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    let said = run(&words(&["T20", "9001", "fix"]), &root, &e, "");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout.contains("\nPROCEDURE conv ("),
@@ -221,7 +221,7 @@ fn a_fix_up_of_a_batch_holding_a_procedure_task_names_its_procedure() {
     );
     let tasks = "9001:T20,9001:T25";
     let a = [tasks, "9001", "fixup", "", "", "rust/x", "", "", "r1"];
-    let r = past(&words(&a), &root, &e, "");
+    let r = run(&words(&a), &root, &e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         r.stdout.contains("\nPROCEDURE conv: 9001:T20.\n"),
@@ -257,7 +257,7 @@ fn the_brief_reads_the_tag_and_the_file_by_the_shared_reader() {
     e.sched = "the fixture's own order".to_owned();
     e.cap = 3;
     filed(&root);
-    let ask = |t: &str| past(&words(&[t, "9001", "fix"]), &root, &e, "");
+    let ask = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
     let bad = ask("T29");
     assert_eq!((bad.code, bad.stdout.as_str()), (2, ""), "{}", bad.stderr);
     assert!(bad.stderr.starts_with("builder-brief: refused - 9001 T29's procedure tag: `Bad Name` is no procedure name (lowercase letters, digits and hyphens): re-file it naming a procedure, or without the tag to run the default\n"), "{}", bad.stderr);

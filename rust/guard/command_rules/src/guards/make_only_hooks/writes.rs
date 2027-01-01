@@ -429,3 +429,23 @@ pub(super) fn bound_run(clean: &str, text: &str) -> bool {
             )
         })
 }
+
+#[cfg(test)]
+mod tests {
+    // Would catch a statement of two writes counted twice, its freedom that of the last alone.
+    // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
+    #[test]
+    fn two_writes_of_one_statement_are_read_together() {
+        let cmd = "sed -i s/a/b/ /tmp/a/Makefile /tmp/b/Makefile";
+        let walk = super::walk_scripts(cmd, Some("/tmp"), "", "/home/u");
+        assert!(walk.targets.len() >= 2);
+        assert!(super::scratch_hits_placed(cmd, &walk.targets, false));
+    }
+
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    #[test]
+    fn a_program_s_body_takes_no_file_by_the_shell_s_reading() {
+        let cmd = "rm /tmp/x; perl -e 'print 1'";
+        assert!(!super::reaches(cmd, "/tmp", &str::is_empty, 0));
+    }
+}

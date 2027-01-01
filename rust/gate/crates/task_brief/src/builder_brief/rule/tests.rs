@@ -267,3 +267,18 @@ fn a_brief_again_leaves_every_handoff_as_it_stands() {
         .count();
     assert_eq!(files, left.len());
 }
+
+// Would catch the rules of a decision the file already names told a second time as ones near the task's files.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start.
+#[test]
+fn a_decision_already_named_is_not_told_again_as_near_its_files() {
+    let (_dir, root) = world("rule-near-named", "");
+    let named = [karo_gate_plan::plan::rule::Named {
+        way: karo_gate_plan::plan::rule::Way::Serves,
+        ident: "B".to_owned(),
+        rule: "old".to_owned(),
+        sentence: "o.".to_owned(),
+    }];
+    let near = |named: &[_]| super::near_in_files(&root, &head(&root), "src/a.rs", named);
+    assert_eq!(near(&named), Vec::<String>::new());
+}
