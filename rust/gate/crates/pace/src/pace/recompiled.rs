@@ -10,7 +10,11 @@
 // WHAT IS NEEDLESS: a library its tree had made before from all the same, or another tree had, since one kept result could serve them all;
 // and a program or tests that the tree still held so. A library under it that this tree told no text of leaves another tree's make unproven, but not one
 // that only a feature turns on: a tool's build makes none of `karo_git_seam`, and 113 of 117 such makes were passed over for it (534 T09). No cache keeps those, so one whose text went to another and back had to be made.
-// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
+//
+// A COVERAGE COMPILE makes each crate of ours with other flags, in a build directory of its own, and its line says nothing of that in the
+// crate's settings. So it is held against the coverage compiles alone, the texts under a crate too, and a build against none of them. No cache
+// keeps what it makes (`shared.rs` of the `rustc` crate), so a library of it is needless as tests are: where its tree still held it (S3415).
+// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way, TASK_USAGE_LOGGED.ttt_nothing_reads_wrong
 
 use std::collections::{HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
@@ -19,7 +23,7 @@ use std::path::Path;
 use super::before::{as_they_stood, sort, Apart, Outside};
 use super::crates::Crates;
 use super::finished::branch;
-use super::lines::{read, Built, Line, Unit};
+use super::lines::{read_with_cover, Built, Line, Unit};
 
 // Crates and the seconds they took.
 pub type Took = (u64, f64);
@@ -46,16 +50,17 @@ struct Made<'a> {
     whole: bool,
 }
 
-// The kind of [`Kinds`] that `now`, a make of `u`, is by the makes of it `before`; none where it had to be.
-fn kind(u: &Unit, now: &Made<'_>, before: &[Made<'_>], from: f64) -> Option<usize> {
+// The kind of [`Kinds`] that `now`, a make of `u` in the line `l`, is by the makes of it `before`; none where it had to be.
+fn kind(u: &Unit, now: &Made<'_>, before: &[Made<'_>], l: &Line) -> Option<usize> {
+    let kept = u.library() && !l.covers();
     let same = |m: &Made<'_>| m.own == now.own && m.under == now.under;
     let mut ours = before.iter().filter(|m| m.tree == now.tree);
     let still = ours.clone().next_back().is_some_and(same);
-    if still || u.library() && ours.clone().any(same) {
+    if still || kept && ours.clone().any(same) {
         return Some(0);
     }
-    let theirs = |m: &Made<'_>| m.tree != now.tree && m.to <= from && same(m);
-    if u.library() && now.whole && before.iter().any(theirs) {
+    let theirs = |m: &Made<'_>| m.tree != now.tree && m.to <= l.from && same(m);
+    if kept && now.whole && before.iter().any(theirs) {
         return Some(1);
     }
     let under = |m: &Made<'_>| m.task == now.task && m.own == now.own && m.under != now.under;
@@ -67,21 +72,24 @@ fn kind(u: &Unit, now: &Made<'_>, before: &[Made<'_>], from: f64) -> Option<usiz
 pub fn counted(lines: &[Line], tree: &Crates) -> HashMap<Build, Kinds> {
     let stood = as_they_stood(lines, tree);
     let mut out: HashMap<Build, Kinds> = HashMap::new();
-    let mut texts: HashMap<&str, Texts> = HashMap::new();
-    let mut apart = Apart::default();
+    // those of the coverage compiles stand apart, as their build directories do
+    let mut texts: HashMap<(&str, bool), Texts> = HashMap::new();
+    let mut aparts = [Apart::default(), Apart::default()];
     let mut made: HashMap<_, Vec<Made>> = HashMap::new();
     let mut names = HashMap::new();
-    let builds = lines.iter().filter(|l| l.makes());
+    let builds = lines.iter().filter(|l| l.makes() || l.covers());
     for l in builds {
         let work = (l.tree(), &l.task);
         let its = stood.get(&work).unwrap_or(tree);
+        let apart = &mut aparts[usize::from(l.covers())];
         apart.see(l, its);
+        let place = (l.tree(), l.covers());
         // a line's crates stand in the order they were done, which need not be that of who stands on whom
         for (name, text) in l.texts() {
             let told = (text, apart.of(l.tree(), name, "lib"));
-            texts.entry(l.tree()).or_default().insert(name, told);
+            texts.entry(place).or_default().insert(name, told);
         }
-        let has = texts.entry(l.tree()).or_default();
+        let has = texts.entry(place).or_default();
         for u in l.every().filter(|u| its.ours(&u.name)) {
             let (name, _, profile, features, text): Built = u.built();
             let sort = sort(u);
@@ -106,10 +114,11 @@ pub fn counted(lines: &[Line], tree: &Crates) -> HashMap<Build, Kinds> {
                 under: under.finish(),
                 whole,
             };
-            let before = made.entry((name, sort, profile, features)).or_default();
+            let what = (l.covers(), name, sort, profile, features);
+            let before = made.entry(what).or_default();
             let compiled = u.compiled().zip(l.sid.as_ref());
             if let Some((secs, sid)) = compiled {
-                if let Some(k) = kind(u, &now, before, l.from) {
+                if let Some(k) = kind(u, &now, before, l) {
                     let of = &mut out.entry((sid.clone(), l.began().to_owned())).or_default()[k];
                     *of = (of.0 + 1, of.1 + secs);
                 }
@@ -131,9 +140,9 @@ pub fn recompiled(
     span: (f64, f64),
 ) -> Result<HashMap<Build, Kinds>, String> {
     let tree = Crates::at(common, &branch(common))?;
-    let mut lines = read(common, span);
+    let mut lines = read_with_cover(common, span);
     if let Some(own) = own {
-        let kept = read(own, span);
+        let kept = read_with_cover(own, span);
         let of = |l: &Line| (l.sid.clone(), l.began().to_owned(), l.tree().to_owned());
         let has: HashSet<_> = kept.iter().map(of).collect();
         lines.retain(|l| !has.contains(&of(l)));

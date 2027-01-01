@@ -81,3 +81,16 @@
 - **Taken**: `under` says the plain words for such a row, so the gaps of one step are one line with their seconds added: "9s: unaccounted for".
 - **Rejected**: the start time left out of the row's key: the page counts the gaps and gives a long one a bullet of its own by it.
 - **Reopens**: a line of `make ttt LISTS=1` that holds `unaccounted for@`.
+
+## The rows of crates compiled again count coverage compiles, each held against coverage compiles alone (2027-01-01, S3415, `ttt_nothing_reads_wrong`)
+
+- **Weighed**: a further attempt after S3410, not enough because a case was left: it took coverage compiles into the totals and filed these rows as this task. S3324's page
+  said 374 crates compiled and 48 again, and none of its 403 coverage crates had been looked at. **The cause**: `Line::makes` names the steps that make crates, and
+  `cover-build` is not one, nor did `lines::read` give a line of it that `make rust-recheck` asked for.
+- **Taken**: `recompiled.rs` reads the coverage compiles, with texts and earlier makes of their own, since they are made with other flags in a build directory of their own.
+  S3324: 150 again for a changed library, not 48, and 11 needless, not 0.
+- **Taken**: a library of a coverage compile is needless only where its tree still held it, as tests are: no cache keeps one.
+- **Taken**: what a build compiled again is counted once where two lines have one beginning, as a stopped coverage group has.
+- **Rejected**: `cover-build` added to `Line::makes` or to the steps that `lines::read` gives: `make pace` reads both, and holds builds alone to its limits.
+- **Measurements**: `measurements/2027-01-01/s3415-cover-again/results.md`.
+- **Reopens**: coverage compiles served by the shared cache, or a look's miss on any of the three figures of the S3415 trigger.

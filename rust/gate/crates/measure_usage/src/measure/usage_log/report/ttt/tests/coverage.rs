@@ -148,3 +148,20 @@ fn two_runs_of_one_name_and_a_stopped_group_are_told_by_the_clock() {
         "* 1 min 0 s: compiling for coverage\n"
     );
 }
+
+// Catches what a stopped coverage group compiled again counted twice, for its two lines of one beginning, as S3324's log has two such groups.
+// Asserts TASK_USAGE_LOGGED.ttt_nothing_reads_wrong.
+#[test]
+fn a_group_s_two_lines_count_what_it_compiled_again_once() {
+    let steps = logged().into_iter().map(|s| Step {
+        began: utc(T0) + &s.span.0.to_string(),
+        ..s
+    });
+    let steps: Vec<Step> = steps.collect();
+    let of: Vec<(&str, &Step)> = steps.iter().map(|s| ("s1", s)).collect();
+    let kinds = [(1, 4.0), (2, 5.0), (3, 6.0)];
+    let group = ("s1".to_owned(), steps[4].began.clone());
+    let b = built(&of, &Again::from([(group, kinds)]));
+    let got = [b.again, b.missed, b.under].map(|t| (t.0, t.1));
+    assert_eq!(got, kinds);
+}

@@ -290,6 +290,7 @@ pub fn built(steps: &[(&str, &Step)], again: &Again) -> Built {
     let mut runs: HashMap<(Option<u64>, bool), [u64; 2]> = HashMap::new();
     let mut units: HashMap<Option<u64>, [HashSet<&String>; 2]> = HashMap::new();
     let mut tools = Vec::new();
+    let mut seen = HashSet::new();
     for (sid, s) in steps {
         let [finished, left] = units.entry(s.run).or_default();
         finished.extend(&s.finished);
@@ -303,6 +304,8 @@ pub fn built(steps: &[(&str, &Step)], again: &Again) -> Built {
         // the shared cache's step may begin as its build does
         let build = s.is_build() || s.is_tool();
         let key = build.then(|| ((*sid).to_owned(), s.began.clone()));
+        // a coverage group that was stopped has two lines of one beginning
+        let key = key.filter(|k| seen.insert(k.clone()));
         if let Some([own, others, under]) = key.and_then(|k| again.get(&k)) {
             out.again += *own;
             out.missed += *others;

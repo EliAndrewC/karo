@@ -242,6 +242,12 @@ impl Line {
         &self.clone
     }
 
+    // Whether it compiled the tests for a coverage run: into a build directory of its own, each crate of ours made otherwise than a build does.
+    #[must_use]
+    pub fn covers(&self) -> bool {
+        self.is(COVER)
+    }
+
     // Whether it made crates in its tree's build directory: a tool that a builder builds makes its libraries there too.
     #[must_use]
     pub fn makes(&self) -> bool {
@@ -277,6 +283,8 @@ pub fn readable(common: &Path) -> bool {
 
 // The steps a figure is read from.
 const STEPS: [&str; 5] = ["build", "check", "test", "slot-wait", "tool-build"];
+// The compile for a coverage run, which a figure is read from only where it is asked for ([`read_with_cover`]).
+const COVER: &str = "cover-build";
 // The target of a builder's checks, and the source that a hand-in's lines name.
 const CHECKS: &str = "builder-checks";
 const HAND_IN: &str = "hand-in";
@@ -284,14 +292,15 @@ const HAND_IN: &str = "hand-in";
 const BY_NAME: &str = "rust-test";
 
 // Whether `line` may be one that a figure is read from, begun at `day` or later, told by its text: one of [`STEPS`], any other step of
-// `make builder-checks` but the word on a slot, which is said beside the wait itself, or a hand-in's end.
-fn wanted(line: &[u8], day: &str) -> bool {
+// `make builder-checks` but the word on a slot, which is said beside the wait itself, or a hand-in's end; with `cover`, [`COVER`] too.
+fn wanted(line: &[u8], (day, cover): (&str, bool)) -> bool {
     // the fields stand first, and a line's tail may be long
     let head = String::from_utf8_lossy(&line[..line.len().min(400)]);
     let after = |key: &str| head.split_once(key).map(|(_, rest)| rest);
     let word = |key: &str| after(key).and_then(|r| r.split('"').next());
     let (step, src) = (word("\"step\":\""), word("\"src\":\""));
-    let built = src == Some("rust") && step.is_some_and(|s| STEPS.contains(&s));
+    let built =
+        src == Some("rust") && step.is_some_and(|s| STEPS.contains(&s) || cover && s == COVER);
     let checks = word("\"make\":\"") == Some(CHECKS) && step.is_some_and(|s| s != "slot-tell");
     let hand_in = (src, step) == (Some(HAND_IN), Some("end"));
     (built || checks || hand_in)
@@ -299,11 +308,16 @@ fn wanted(line: &[u8], day: &str) -> bool {
 }
 
 // The lines of `at` that began from `since` to `until`, added to `out`.
-fn one(at: &Path, (since, until): (f64, f64), out: &mut Vec<Line>) -> std::io::Result<()> {
+fn one(
+    at: &Path,
+    (since, until): (f64, f64),
+    cover: bool,
+    out: &mut Vec<Line>,
+) -> std::io::Result<()> {
     let day = super::utc(since);
     let log = at.file_name().unwrap_or_default().to_string_lossy();
     stretch(at, (since, until), &mut |line| {
-        let read = wanted(line, &day).then(|| serde_json::from_slice::<Line>(line));
+        let read = wanted(line, (&day, cover)).then(|| serde_json::from_slice::<Line>(line));
         let Some(Ok(mut l)) = read else {
             return;
         };
@@ -343,11 +357,21 @@ pub fn logs(common: &Path, since: f64) -> Vec<PathBuf> {
 // The lines of `common` that began from `since` to `until`, the oldest first. A log untouched since then is not opened, one touched is read
 // from [`start`] on, and a line of anything else is passed over by its text, unread: the logs hold over a gigabyte.
 #[must_use]
-pub fn read(common: &Path, (since, until): (f64, f64)) -> Vec<Line> {
+pub fn read(common: &Path, span: (f64, f64)) -> Vec<Line> {
+    all(common, span, false)
+}
+
+// The same, and each compile for a coverage run, whatever `make` asked for it.
+#[must_use]
+pub fn read_with_cover(common: &Path, span: (f64, f64)) -> Vec<Line> {
+    all(common, span, true)
+}
+
+fn all(common: &Path, (since, until): (f64, f64), cover: bool) -> Vec<Line> {
     let mut out = Vec::new();
     for at in logs(common, since) {
         // a log that cannot be opened, or read on, gives what was read of it
-        let _ = one(&at, (since, until), &mut out);
+        let _ = one(&at, (since, until), cover, &mut out);
     }
     out.sort_by(|a, b| a.from.total_cmp(&b.from));
     out

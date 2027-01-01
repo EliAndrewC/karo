@@ -620,3 +620,26 @@ fn a_red_that_no_builder_mended_is_told_as_such() {
     ) + &own("moved", "1:05:03", "");
     assert_eq!(kinds(&(log + &sent)), ["check", "wait", "builder"]);
 }
+
+// Would catch what a build compiled again laid on both lines of a stopped coverage group, which begin at one time, and so counted twice.
+// Asserts TASK_USAGE_LOGGED.ttt_nothing_reads_wrong.
+#[test]
+fn what_a_build_compiled_again_is_laid_on_one_step_alone() {
+    let line = || Step {
+        span: (0.0, 1.0),
+        kind: "build".into(),
+        name: String::new(),
+        code: 0,
+        again: false,
+        tree: String::new(),
+        of: None,
+        row: json!({"sid": "s1", "t0": "2026-12-31T21:07:54Z"}),
+    };
+    let mut steps = [line(), line()];
+    let kinds = [(1, 4.0), (0, 0.0), (0, 0.0)];
+    let key = ("s1".to_owned(), "2026-12-31T21:07:54Z".to_owned());
+    let found = |_: &Path, _: Option<&Path>, _: (f64, f64)| Ok([(key.clone(), kinds)].into());
+    lay_again(&mut steps, (Path::new("/x"), None), (0.0, 1.0), &found).unwrap();
+    let told = steps.each_ref().map(|s| s.row["again"][0][0].as_u64());
+    assert_eq!(told, [Some(1), None]);
+}

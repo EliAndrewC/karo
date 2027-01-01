@@ -2,6 +2,7 @@
 
 use serde_json::{json, Value};
 
+use super::super::lines::{read, read_with_cover};
 use super::super::recompiled::{recompiled, Kinds};
 use super::{time, unit, World, T0};
 
@@ -196,4 +197,54 @@ fn the_logs_kept_of_a_run_are_read_with_the_shared_ones() {
     }
     std::fs::write(&logs[0], before.join("\n") + "\n").unwrap();
     assert_eq!(got(), both);
+}
+
+// Catches a crate compiled again for coverage left out (S3324's 297 crates of 2026-12-31 were), one held against an ordinary build of the same
+// text or that build against it, and the text of a library that a coverage compile made taken for what stands under an ordinary build's crate.
+// Asserts TASK_USAGE_LOGGED.ttt_nothing_reads_wrong.
+#[test]
+fn a_coverage_compile_is_held_against_coverage_compiles_alone() {
+    let on = |step, units| ("S1", "b2", step, units);
+    let cover = |low| on("cover-build", over(low));
+    let build = |low| on("build", over(low));
+    let same = [(2, 45.0), (0, 0.0), (0, 0.0)];
+    let due = [(0, 0.0), (0, 0.0), (1, 40.0)];
+    assert_eq!(last("cover-same", &[cover("a"), cover("a")]), same);
+    assert_eq!(last("cover-under", &[cover("a"), cover("b")]), due);
+    assert_eq!(last("cover-first", &[build("a"), cover("a")]), NONE);
+    assert_eq!(last("cover-none", &[cover("a"), build("a")]), NONE);
+    // each is held against the last of its own kind, whatever stood between
+    let between = [cover("a"), build("b"), cover("a")];
+    assert_eq!(last("cover-between", &between), same);
+    let between = [build("a"), cover("b"), build("a")];
+    assert_eq!(last("build-between", &between), same);
+}
+
+// Catches a library of a coverage compile called needless, or had by another tree, though no cache keeps what such a compile makes.
+// Asserts TASK_USAGE_LOGGED.ttt_nothing_reads_wrong.
+#[test]
+fn no_cache_keeps_a_library_made_for_coverage() {
+    let low = |tree, text| {
+        (
+            "S1",
+            tree,
+            "cover-build",
+            vec![lib("karo_under", text, 5.0)],
+        )
+    };
+    let back = [low("b2", "a"), low("b2", "b"), low("b2", "a")];
+    assert_eq!(last("cover-back", &back), NONE);
+    assert_eq!(last("cover-there", &[low("b1", "a"), low("b2", "a")]), NONE);
+}
+
+// Catches `make pace`, whose figures are of builds alone, given the coverage compiles that `make ttt` asks for.
+// Asserts TASK_USAGE_LOGGED.ttt_nothing_reads_wrong.
+#[test]
+fn coverage_compiles_are_read_only_where_they_are_asked_for() {
+    let w = World::new("cover-read");
+    let more = json!({"make": "rust-recheck", "units": over("a")});
+    w.line(("S1", "b2"), "cover-build", 1, &more);
+    let span = (time("2026-12-25T00:00:00Z"), time(T0));
+    assert!(read(&w.place.common, span).is_empty());
+    assert_eq!(read_with_cover(&w.place.common, span).len(), 1);
 }

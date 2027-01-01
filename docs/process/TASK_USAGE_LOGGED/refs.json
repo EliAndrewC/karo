@@ -327,7 +327,7 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/recompiled.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way"
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way, TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/short_reads.rs",
@@ -563,6 +563,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S3410"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S3415"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
@@ -1058,6 +1062,10 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S3415"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S3500"
     },
     {
@@ -1493,6 +1501,14 @@
       "name": "S3378"
     },
     {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2027-01-01/s3415-cover-again/results.md",
+      "name": "S3324"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2027-01-01/s3415-cover-again/results.md",
+      "name": "S3415"
+    },
+    {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2027-01-01/s3500-unnamed-waits/results.md",
       "name": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2027-01-01/s3500-waits/results.md"
     },
@@ -1904,6 +1920,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/tests.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_shows_where_time_goes"
     },
     {
@@ -2069,6 +2089,10 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/bullets.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/coverage.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/coverage.rs",
@@ -2256,6 +2280,10 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/recompiled.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/recompiled.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
@@ -2265,6 +2293,10 @@
     {
       "file": "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/recompiled_tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_nothing_reads_wrong"
     },
     {
       "file": "rust/gate/crates/pace/src/pace/tests/recompiled_tests.rs",

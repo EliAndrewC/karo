@@ -382,10 +382,11 @@ pub(super) fn lay_again(
     (lo, hi): (f64, f64),
     again: Recompiled,
 ) -> Result<(), String> {
-    let again = again(common, own, (lo - BACK_S, hi))?;
+    let mut again = again(common, own, (lo - BACK_S, hi))?;
+    // each build's once: a coverage group that was stopped has two lines of one beginning
     for s in steps {
         let key = (read::text(&s.row["sid"]), read::text(&s.row["t0"]));
-        s.row["again"] = json!(again.get(&key));
+        s.row["again"] = json!(again.remove(&key));
     }
     Ok(())
 }

@@ -94,7 +94,10 @@ impl Crates {
     #[must_use]
     pub fn as_built<'l>(&self, lines: impl Iterator<Item = &'l Line>) -> Option<Self> {
         let mut all: Option<Self> = None;
-        for (u, _) in lines.filter(|l| l.is("build")).flat_map(Line::units) {
+        for (u, _) in lines
+            .filter(|l| l.is("build") || l.covers())
+            .flat_map(Line::units)
+        {
             let Some(dep) = u.why.as_deref().and_then(|w| w.strip_prefix("dep ")) else {
                 continue;
             };
