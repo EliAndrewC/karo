@@ -50,6 +50,10 @@
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
     },
     {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
+    },
+    {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3667-notes-judged/results.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
     },
@@ -633,6 +637,10 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "S3652"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "S3667"
     },
     {
@@ -986,6 +994,70 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3651-three-notes/results.md",
       "name": "468 T252"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": ".settings/pace.json"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "docs/process/rust-code.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3370"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3429"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3621"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3622"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3623"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3625"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3630"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3636"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3637"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3649"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3650"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3651"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3652"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md",
+      "name": "S3667"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3667-notes-judged/results.md",

@@ -32,7 +32,12 @@ So each item is counted until something answers it, and the count can be audited
 - `coverage_judged_when_asked`: the check gives a note a second reading by someone who did not set the mark. It is informal by the
   GM's word (`F479/request.md`, "The GM's request"), so nothing waits for it. Its size of 8 items is a GUESS, sized by
   the code's own comment to fit one agent's context; no other was tried.
-  - No source says what is done on a `MISSED` or a `PARTIAL`. The session may set another mark, by `marks_in_shared_store`.
+  - The marker does not judge: of 61 marks that only their own writer had judged, 42 were met in part. Nothing holds the mark
+    back until the ruling, as a note is a record and no work should wait for it.
+  - Every card in each bundle would be some 100 pages, and most of it speaks to other notes. A mark that names the file which
+    settles a part shows the agent that part's answer, or the reason it was declined, and needs no change to the tool.
+  - A part that nothing named settles comes back: 17 of 30 notes were still met in part when more rules alone were named. Three of
+    the four whose record was then named too were `CAPTURED`.
   - A ruling names the mark it judged. Once the note has a newer mark, the ruling no longer counts, since it speaks of other evidence.
 - `measurement_units_named`: a unit's raw files can run to hundreds of kilobytes, and the decision and its `measurements.jsonl` already say
   what each unit shows, which is what an item is ruled against. The units are named so that the agent knows they exist.

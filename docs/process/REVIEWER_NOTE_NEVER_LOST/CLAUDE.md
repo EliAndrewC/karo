@@ -29,12 +29,18 @@ An item is a quoted passage of the GM's in the notes, or a section of them that 
   What a refusal does to the filing is `LANDING_TAKES_FINISHED_WORK.filing_holds_back`'s.
 - `one_place_for_notes`: a new note is written in `docs/process/reviewer-notes.md` or its parts alone, and other files point at it. No
   tool holds this.
-- `coverage_judged_when_asked`: whether what an item's mark rests on speaks to the item is judged by the `note-mark-check` agent when
-  someone asks, by `make coverage-bundle`, 8 items a bundle (`BUNDLE_ITEMS`, a GUESS); no landing waits for it. It is given the items
+- `coverage_judged_when_asked`: whether what an item's mark rests on speaks to the item is judged by the `note-mark-check` agent, by
+  `make coverage-bundle`, 8 items a bundle (`BUNDLE_ITEMS`, a GUESS); no landing waits for it. It is given the items
   marked `full` or `unmeasured`, or those named by `IDS=`. It rules `CAPTURED`, `PARTIAL` with what is left, or `MISSED`, and `make
   coverage-checked` adds the ruling to the store, which changes no mark by itself.
+  - Whoever marks an item `full` or `unmeasured` asks for it in the same work, a builder too: the item counts as addressed once the agent,
+    not its marker, rules it `CAPTURED`. `make note-marks` counts those `not judged since their mark`.
+  - The agent is shown what the mark names and no more. So the mark names every rule that answers a part, and the file where a part is
+    answered or declined with its reason: a `results.md` under `measurements/` is then given whole.
+  - After a `PARTIAL` or `MISSED` an item is sent again only once each part left is answered, or declined with its reason, in a page the
+    new mark names. Until then it is `partly`, on an open task.
 - `measurement_units_named`: a bundle gives each cited decision's files whole, but only names its generated `refs.json` and the
-  units under its `measurements/`. The agent rules on the decision and its `measurements.jsonl`, and opens neither.
+  units under its `measurements/`, but for a file that a mark itself names. The agent rules on the decision and its `measurements.jsonl`, and opens no other.
 
 `karo-gate check process-coverage` refuses a breach of either of the first two rules, in `make quick` and at the push. No refusal here has
 an escape: each names the line and its fix.

@@ -18,10 +18,10 @@ it. This check asks, adversarially, whether it does.
 <!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->
 <!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason -->
 <!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->
-Run when the session asks, never as a gate on a landing (FR-005). `make coverage-bundle` writes the bundles of the items so marked, or
+Run by whoever marks an item as addressed, in the same work, never as a gate on a landing (FR-005). `make coverage-bundle` writes the bundles of the items so marked, or
 of those `IDS=<ids>` names whatever their mark, eight items each, and prints one dispatch line a bundle: one agent a bundle, at most three a message, since this is no job of the
 `check-wave` workflow and a fourth launch at once is refused (`WAVE_OK: <reason>` in a prompt sends them together).
-The session saves each final reply whole and records it with
+Whoever sent it saves each final reply whole and records it with
 `make coverage-checked FILE=<reply>`, which refuses a reply out of the form below, nothing written.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->

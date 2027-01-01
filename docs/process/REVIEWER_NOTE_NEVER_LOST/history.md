@@ -124,3 +124,20 @@
 - **Rejected**: a finer stamp: two runs could still meet, and nothing would say so.
 - **Measurements**: `measurements/2027-01-01/s3627-bundle-folders/results.md`.
 - **Reopens**: two runs printing one folder.
+
+## Whoever marks a note as met has another judge it in the same work, and names the record for it (2027-01-01, S3652, `coverage_judged_when_asked`)
+
+- **Weighed**: a further attempt after S3370, S3429, S3630, S3636 and S3637, not enough because the rule was too loose: it asked for a second reader only when someone thought
+  of it, and 42 of 61 marks judged by their writer alone were met in part. S3630's line is passed. **The cause** of the parts that came back though settled: the record that settled them was not named, so the
+  agent was not shown it.
+- **Taken**: S3429's line is passed in one reading: 11 of its 30 notes were answered wholly by rules the mark did not name, 20 with a declined rest set aside. Naming every such rule
+  brought 10 of the 20 to `CAPTURED`, so more rules were not enough.
+- **Taken**: a mark names the page where a part is answered or declined too. Tried on RN-002, RN-058, RN-074 and RN-195, all `PARTIAL` before: the first three were `CAPTURED`. RN-195 came back for a part
+  nobody had answered; that part is declined now, and its next ruling was `CAPTURED`.
+- **Taken**: a note is sent again only with each part left answered or declined, or the same ruling comes back.
+- **Rejected**: every card, or a list of their title lines, in each bundle: a title does not say what a rule answers, and what three of the four lacked was a record, not a card.
+- **Rejected**: the mark's `why` in the bundle: it needs code, and the `why` of each of those four points to that record, which the mark can name.
+- **Rejected**: a store that holds a mark back until it is ruled on: a note is a record, and `make note-marks` counts the marks not judged.
+- **Rejected**: a set number of rulings a note: what is left after it would have to be dropped, though the pages that answer the rest still say so.
+- **Measurements**: `measurements/2027-01-01/s3652-who-judges/results.md`.
+- **Reopens**: of the next 20 notes sent with their record named, more than 5 `PARTIAL` for a part that record settles (a GUESS); or a mark ruled `CAPTURED` on a record's word alone that the GM finds unmet.
