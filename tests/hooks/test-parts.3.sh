@@ -344,8 +344,11 @@ check "... which every other run counts as green too" '[ "$(runs "$A" fx-hooks)"
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.affected_alone.
 # 477 T182: `make hooks-test SUITE=<guard>` RUNS THAT ONE SUITE. hooks-test took no SUITE=, so 484 T28's builder, briefed to run it,
 # got "0 guard suites green, 15 unchanged" and nothing run; now it runs that guard's suite (every shard) even at a stamped key, and no other.
-out=$(mk "$A" hooks-test SUITE=fx-hooks)
+# (under the read recorder of a run over another tree, as the tier runs this file: r816, 10 later cases red there and green alone)
+shim=$(KARO_GUARD_TREE="$ROOT" "$BIN" trace shim "$D/shim")
+out=$(HOOKS_SHIM=$shim HOOKS_ROOT=$ROOT mk "$A" hooks-test SUITE=fx-hooks)
 check "hooks-test SUITE= runs that suite, green at its stamped key or not" '[ "$(runs "$A" fx-hooks)" = $((f0 + 2)) ] && case $out in *"hooks-test: test-fx-hooks.sh green"*) true ;; *) echo "$out"; false ;; esac'
+check "... and keeps no trace of the files of a tree around it" '[ -n "$shim" ] && ! ls "$A/.git/hooks-test/traces/"fx-hooks.sh@* > /dev/null 2>&1'
 check "... and no other" '[ "$(runs "$A" state-sync)" = "$s0" ]'
 out=$(mk "$A" hooks-test SUITE=no-such-hooks); rc=$?
 check "... and refuses a guard with no suite, naming the form" '[ "$rc" != 0 ] && case $out in *"hooks-test: no tests/hooks/test-no-such-hooks.sh"*"fix: SUITE=<a guard"*) true ;; *) echo "$out"; false ;; esac'
