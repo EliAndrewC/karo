@@ -32,6 +32,7 @@
 // 6. It is kept (`Found::integrated`): a `done` line naming the entry it answers, with no done ref and no `handed_in`, since the
 //    commit already stands on `staging`, where the correctness tier reads it. The tree is released.
 
+use karo_gate_task_tree::builder_tree::task_branch;
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::Reply;
@@ -346,6 +347,7 @@ fn made(tree: &Path, r: &Repair, parent: &str, message: &Path) -> Result<String,
     args.extend(["-F", &file]);
     let sha = must(tree, &args)?;
     // HEAD alone is moved, since the index and working tree already hold the commit's content
+    task_branch::left(tree);
     must(tree, &["update-ref", "--no-deref", "HEAD", &sha])?;
     Ok(sha)
 }

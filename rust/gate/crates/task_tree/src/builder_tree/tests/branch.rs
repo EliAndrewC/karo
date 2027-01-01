@@ -6,7 +6,7 @@
 use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use super::{common_of, layout_world};
-use crate::builder_tree::task_branch::{detached, made};
+use crate::builder_tree::task_branch::{detached, left, made};
 
 fn tasks(names: &[&str]) -> Vec<String> {
     names.iter().map(|&t| t.to_owned()).collect()
@@ -49,6 +49,23 @@ fn a_handout_stands_on_its_task_branch_and_is_left_detached_where_the_branch_is_
         git(&root, &["rev-parse", "refs/heads/task/9001-T01"]),
         ahead
     );
+}
+
+// Catches a branch left at the commit a hand-in leaves, read as its tasks handed in, and a tree on another branch or on none moved.
+// Asserts TESTS_DECIDE_ON_VALUES.property_still_proved.
+#[test]
+fn a_tree_left_for_a_hand_in_keeps_no_task_branch() {
+    let (_dir, root) = layout_world("branch-left");
+    let common = common_of(&root);
+    let main = git(&root, &["symbolic-ref", "HEAD"]);
+    left(&root);
+    assert_eq!(git(&root, &["symbolic-ref", "HEAD"]), main);
+    let _ = made(&common, &root, &tasks(&["T01"]), "9001", None);
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    left(&root);
+    assert_eq!(git(&root, &["rev-parse", "HEAD"]), base);
+    assert_eq!(detached(&root), None);
+    assert!(git(&root, &["for-each-ref", "refs/heads/task/"]).is_empty());
 }
 
 // Catches a branch git refused to make said as made, and a fix-up's handout named by its tasks.

@@ -78,6 +78,18 @@ pub(super) fn detached(tree: &Path) -> Option<String> {
     Some(on)
 }
 
+// Takes `tree`'s HEAD off its task branch where it stands on one, before a hand-in commits or checks out what is not yet handed
+// in, and deletes the branch, which holds no commit past HEAD. Left standing and checked out nowhere, it reads as the tasks'
+// hand-in made (`task_refs::read`), and a refused hand-in would say its work waits on the lane. The hand-in's keep writes it again.
+pub fn left(tree: &Path) {
+    let on = text(&git(tree, &["symbolic-ref", "-q", "HEAD"]).1);
+    if on.starts_with(*karo_lane_facts::ref_names::TASK_BRANCHES) {
+        let at = text(&git(tree, &["rev-parse", "HEAD"]).1);
+        git(tree, &["update-ref", "--no-deref", "HEAD", &at]);
+        git(tree, &["update-ref", "-d", &on, &at]);
+    }
+}
+
 // Deletes the task branch of `feature`'s `tasks` in `clone` where it still stands at the base the registry records for `tree`'s
 // hold. Such a branch holds no commit of its own; left standing, the next handout of those tasks would read it as a hand-in and try
 // to carry the base commit. `update-ref -d <ref> <base>` deletes it only while it is still at that commit, so a branch that a

@@ -4,6 +4,7 @@
 //
 // Taken so are task files alone: one other path, or the held task's own file (its section begun), and nothing is taken.
 
+use karo_gate_task_tree::builder_tree::task_branch;
 use std::path::Path;
 
 use karo_gate_core::Reply;
@@ -34,6 +35,7 @@ pub(super) fn first(f: &Found, tree: &Path) -> Result<Result<String, Reply>, Str
         verb.iter().copied().chain(paths.iter().copied()).collect()
     };
     // off the task's branch first: a filing left on it reads as the task's done commit, which the next hand-in would wait on
+    task_branch::left(tree);
     must(tree, &["checkout", "-q", "--detach"])?;
     must(tree, &with(&["add", "-A", "--"]))?;
     must(tree, &["commit", "-q", "-m", &message])?;

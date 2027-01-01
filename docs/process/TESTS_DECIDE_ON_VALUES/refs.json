@@ -349,6 +349,7 @@
     "rust/gate/crates/task_add/src/task_add/could.rs",
     "rust/gate/crates/task_add/src/task_add/setting_trial.rs",
     "rust/gate/crates/task_add/src/task_add/tests/could.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests/branch.rs",
     "rust/gate/crates/task_tree/src/told.rs",
     "rust/gate/crates/task_tree/src/told/tests.rs",
     "rust/gate/crates/trials/src/measure/how_sure/sums.rs",
@@ -4371,6 +4372,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.property_still_proved"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
@@ -4532,6 +4537,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/could.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests/branch.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.property_still_proved"
     },
     {
       "file": "rust/gate/crates/task_tree/src/told.rs",

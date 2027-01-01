@@ -1,6 +1,6 @@
-// A hand-in from a tree on its handout's task branch: the scratch commit is made with the tree detached, so the branch moves only
-// to the hand-in's own commit, and a hand-in undone leaves it at its base. A branch moved by the scratch commit would, after an
-// undone hand-in, stand at a commit every reader of the hand-in refs takes as done.
+// A hand-in from a tree on its handout's task branch: the scratch commit is made with the tree detached and the branch, which
+// holds no commit of its own, deleted, so that it is written only at the hand-in's own commit. A branch left standing, at its
+// base or at the scratch commit, is one every reader of the hand-in refs takes as done.
 
 use super::*;
 
@@ -13,8 +13,9 @@ fn on_branch(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, root, tree)
 }
 
+// SLOW: two whole hand-ins on the repository held in memory, one undone and one that ends
 #[test]
-fn a_hand_in_undone_leaves_its_branch_at_its_base_and_one_that_ends_keeps_its_commit_there() {
+fn a_hand_in_undone_leaves_no_branch_and_one_that_ends_keeps_its_commit_there() {
     let (_dir, root, tree) = on_branch("hand-in-branch");
     let base = git(&root, &["rev-parse", BRANCH]);
     // git refuses the scratch ref: the hand-in is undone
@@ -22,7 +23,7 @@ fn a_hand_in_undone_leaves_its_branch_at_its_base_and_one_that_ends_keeps_its_co
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let said = handed_at_head(&tree, &clear);
     has(&said.stderr, "the work is back in the tree uncommitted");
-    assert_eq!(git(&root, &["rev-parse", BRANCH]), base);
+    assert!(!holds(&root, BRANCH));
     stepping(|_| None);
     // run again, it ends: the commit on the branch, no done ref
     landed(&handed_at_head(&tree, &clear));

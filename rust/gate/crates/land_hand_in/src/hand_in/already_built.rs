@@ -32,6 +32,7 @@
 //   refused moot (its change on neither main nor staging, say) is said, nothing done, the tree still held. Its tasks are then
 //   ticked onto `staging` where every change of the moot is on origin/main ([`moot::moot_ticked`]).
 
+use karo_gate_task_tree::builder_tree::task_branch;
 use std::cell::RefCell;
 use std::path::Path;
 
@@ -265,6 +266,7 @@ fn onto_staging(f: &Found, write: &Write) -> Result<Onto, String> {
 fn written(f: &Found, write: &Write) -> Result<Onto, String> {
     let tree = f.tree();
     let file = git_dir(tree)?.join("already-built-message");
+    task_branch::left(tree);
     for _ in 0..=HAND_IN_TRIES {
         let tip = match staged::base(tree)? {
             Ok(tip) => tip,

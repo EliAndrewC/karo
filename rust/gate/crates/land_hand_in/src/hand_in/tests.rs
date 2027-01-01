@@ -389,8 +389,9 @@ fn a_scratch_commit_git_refuses_leaves_the_work_uncommitted() {
     assert_eq!(git(&tree, &["status", "--porcelain"]), "?? rust/held.rs");
 }
 
-// Catches a scratch commit that moves the task branch the tree stands on, or that leaves the work staged against the new HEAD, and one
+// Catches a scratch commit that moves the task branch the tree stands on or leaves it standing at its base, or that leaves the work staged against the new HEAD, and one
 // made of no change, which `git commit` refused.
+// Asserts TESTS_DECIDE_ON_VALUES.property_still_proved.
 #[test]
 fn a_scratch_commit_moves_head_alone_and_none_is_made_of_no_change() {
     let (dir, _root, tree) = pool("hand-in-scratch-head");
@@ -406,7 +407,7 @@ fn a_scratch_commit_moves_head_alone_and_none_is_made_of_no_change() {
     let sha = made().unwrap();
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), sha);
     assert_eq!(git(&tree, &["rev-parse", "HEAD^"]), base);
-    assert_eq!(git(&tree, &["rev-parse", "refs/heads/task/9001-T01"]), base);
+    assert!(!holds(&tree, "refs/heads/task/9001-T01"));
     assert_eq!(
         git(&tree, &["log", "-1", "--format=%s"]),
         "9001 T01: the work"
@@ -630,4 +631,18 @@ fn a_file_step_that_fails_is_said_as_its_error() {
     assert_eq!(io(std::fs::write(&under, "x")), Ok(()));
     let why = io(std::fs::write(under.join("base"), "x")).unwrap_err();
     has(&why, "Not a directory");
+}
+
+// Would catch a refused hand-in leaving the tree's task branch at its base, which `make builder-next` reads as the task handed in.
+// Asserts TESTS_DECIDE_ON_VALUES.property_still_proved.
+// SLOW: a whole hand-in on the repository held in memory, to its first pass
+#[test]
+fn a_refused_hand_in_leaves_no_task_branch_to_read_as_handed_in() {
+    let (_dir, root, tree) = pool("hand-in-refused-branch");
+    git(&tree, &["checkout", "-q", "-b", "task/9001-T01"]);
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    let refuse: FirstPass = &|_| vec!["no".to_owned()];
+    let said = handed_at_head(&tree, refuse);
+    has(&said.stderr, "refused by the first pass");
+    assert!(!holds(&root, "refs/heads/task/9001-T01"));
 }

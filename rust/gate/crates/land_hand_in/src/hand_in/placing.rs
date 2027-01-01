@@ -1,6 +1,7 @@
 // The work made the scratch commit and placed on the base, and a resume of a hand-in that stopped.
 
 use super::*;
+use karo_gate_task_tree::builder_tree::task_branch;
 
 // Why the tree's work may not be handed in as it stands, its scratch commit not yet made.
 pub(super) fn unready(
@@ -119,6 +120,7 @@ fn kept_scratch(tree: &Path, work: Option<&str>) -> Result<Option<String>, Strin
     if of(sha)? == of("HEAD")? || !kept_work::staged(tree) {
         return Ok(None);
     }
+    task_branch::left(tree);
     must(tree, &["update-ref", "--no-deref", "HEAD", sha])?;
     Ok(Some(sha.to_owned()))
 }
@@ -133,6 +135,7 @@ pub(super) fn scratch_commit(tree: &Path, message: &str) -> Result<String, Strin
         return Err("nothing to commit, the tree holds no change".to_owned());
     }
     let sha = must(tree, &["commit-tree", &files, "-p", "HEAD", "-F", message])?;
+    task_branch::left(tree);
     must(tree, &["update-ref", "--no-deref", "HEAD", &sha])?;
     Ok(sha)
 }
