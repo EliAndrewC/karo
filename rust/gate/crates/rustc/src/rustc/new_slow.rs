@@ -56,13 +56,19 @@ const LENIENT: f64 = 0.5;
 // Feature 491's named lists of tests kept though slow, which take no new rows: a file a task, a row a test, its name first and then a tab.
 pub(super) const KEPT: &str = "specs/closed/features/491-fast-tests/kept-slow";
 
-// The tests that the named lists hold.
+// The tests that the named lists hold. Some rows put the crate before the test's name, or a remark after it.
 pub(super) fn kept(root: &Path) -> BTreeSet<String> {
     let files = std::fs::read_dir(root.join(KEPT)).into_iter().flatten();
     let texts = files.filter_map(|f| std::fs::read_to_string(f.ok()?.path()).ok());
     let names = |text: String| -> Vec<String> {
         let rows = text.lines().filter_map(|l| l.split_once('\t'));
-        rows.map(|(name, _)| name.to_owned()).collect()
+        let test = |cell: &str| {
+            cell.split(' ')
+                .find(|w| w.contains("::"))
+                .map(str::to_owned)
+        };
+        rows.map(|(cell, _)| test(cell).unwrap_or_else(|| cell.to_owned()))
+            .collect()
     };
     texts.flat_map(names).collect()
 }

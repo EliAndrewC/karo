@@ -154,6 +154,14 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/times/list.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/times/list.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/could.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
@@ -255,6 +263,7 @@
     }
   ],
   "named_by": [
+    "docs/generated/make-targets.html",
     "docs/process/BUILDER_MEMORY_WARNED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
@@ -330,6 +339,8 @@
     "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
     "rust/gate/crates/rustc/src/rustc/tests/side.rs",
     "rust/gate/crates/rustc/src/rustc/tests/times.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/times/list.rs",
+    "rust/gate/crates/rustc/src/rustc/times/list.rs",
     "rust/gate/crates/task_add/src/task_add/could.rs",
     "rust/gate/crates/task_add/src/task_add/setting_trial.rs",
     "rust/gate/crates/task_add/src/task_add/tests/could.rs",
@@ -371,7 +382,8 @@
     "rust/guard/shared/queue/src/builder_queue/called_out/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/sweep/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/held.rs",
-    "scripts/make/measure.mk"
+    "scripts/make/measure.mk",
+    "scripts/make/rust.mk"
   ],
   "names": [
     {
@@ -504,6 +516,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "536 T03"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "536 T04"
     },
     {
@@ -521,6 +537,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "536 T10"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "536 T11"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -1085,6 +1105,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "536 T02"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "536 T03"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -4434,6 +4458,14 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/times.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/times/list.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/times/list.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {

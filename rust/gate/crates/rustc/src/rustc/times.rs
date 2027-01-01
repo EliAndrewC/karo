@@ -7,11 +7,13 @@
 // and the machine's load taken out (`lone.rs`). NOT SEEN: a test that is fast only because another in the same process did its one-time
 // set-up first. This reports and never refuses on
 // a time, because time is never a gate here. It exits 0 whatever it measured, 1 where a crate's tests did not build, and 2 on a
-// malformed command line.
+// malformed command line. With `LIST=1` the times are written to the list of slow tests (`times/list.rs`).
+
+pub(super) mod list;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use karo_gate_comments::comment_form;
@@ -21,7 +23,11 @@ use super::kept::test_targets;
 use super::lone::{self, Timer, Took};
 use super::run::TESTS;
 use super::side::cargo_s;
-use super::{alive, cargo_in, crates, own, run_in, rust_sources, tests_tmp, Ran, World};
+use super::{
+    alive, cargo_in, crates, git_starts, only, own, parse, run_in, rust_sources, tests_tmp,
+    time_kind,
+};
+use super::{Ran, World};
 use crate::Reply;
 
 // The bar, in seconds: a test that takes this long or longer is listed as over it.
@@ -31,6 +37,9 @@ pub(super) const BAR: f64 = 0.1;
 const SHOWN: usize = 3;
 // The words that open the comment declaring a test to be its crate's one end-to-end test, in any comment form.
 pub(super) const END_TO_END: &str = "FR-008's one end-to-end test (ask:449-T167-realtree):";
+
+// The flags of `test-times` alone, which no other command reads.
+pub(super) const FLAGS: [&str; 3] = [git_starts::FLAG, list::FLAG, list::COUNTS];
 
 // One test's time: its name, the best of its runs, the machine's load in it, whether its last run passed, and whether it ran alone.
 struct Timed {
@@ -85,31 +94,50 @@ fn together(stdout: &str) -> BTreeMap<String, Together> {
     said.collect()
 }
 
-// Each test of one binary but the ignored: all run once together, then those near the bar timed alone up to `runs` times
-// (`lone.rs`), the least kept, and no more once one is under the bar. Each run has a fresh `TMPDIR`, on a tmpfs where the runs wrap,
-// as every test runner here gives (`tmpfs.rs`), and that directory removed however the run ended.
-fn time_binary(
-    world: &World,
-    dir: &Path,
-    exe: &str,
-    env: &BTreeMap<String, String>,
-    (bar, runs): (f64, usize),
-) -> Vec<Timed> {
-    let listed = run_in(Some(dir), exe, &own(&["--list", "--format", "terse"]), env);
-    let names: Vec<&str> = listed
-        .stdout
-        .lines()
-        .filter_map(|l| l.strip_suffix(": test"))
-        .collect();
-    let alone = |words: &[String], _: Option<Duration>| {
+// A crate's tests, built: its directory, its test programs, what each is given, and the folder that holds what they tell, removed at the end.
+struct Built {
+    dir: PathBuf,
+    exes: Vec<String>,
+    env: BTreeMap<String, String>,
+    _told: TempDir,
+}
+
+// One test program of a crate.
+struct Program<'a> {
+    world: &'a World,
+    built: &'a Built,
+    exe: &'a str,
+}
+
+impl Program<'_> {
+    // The names of its tests, the ignored among them.
+    fn tests(&self) -> Vec<String> {
+        let words = own(&["--list", "--format", "terse"]);
+        let listed = run_in(Some(&self.built.dir), self.exe, &words, &self.built.env);
+        let names = listed.stdout.lines();
+        let names = names.filter_map(|l| l.strip_suffix(": test"));
+        names.map(str::to_owned).collect()
+    }
+
+    // It run with `words` in a fresh `TMPDIR`, on a tmpfs where the runs wrap, as every test runner here gives (`tmpfs.rs`), and that
+    // directory removed however the run ended.
+    fn run(&self, words: &[String]) -> Ran {
         let tmp = TempDir::new("test-times");
-        let mut env = env.clone();
-        let at = world.tmpfs.dir(&tmp);
-        tests_tmp(&world.root, &mut env, &at);
-        let ran = run_in(Some(dir), exe, words, &env);
+        let mut env = self.built.env.clone();
+        let at = self.world.tmpfs.dir(&tmp);
+        tests_tmp(&self.world.root, &mut env, &at);
+        let ran = run_in(Some(&self.built.dir), self.exe, words, &env);
         let _ = super::tmpfs::left(&at);
         ran
-    };
+    }
+}
+
+// Each test of one binary but the ignored: all run once together, then those near the bar timed alone up to `runs` times
+// (`lone.rs`), the least kept, and no more once one is under the bar.
+fn time_binary(program: &Program, (bar, runs): (f64, usize)) -> Vec<Timed> {
+    let listed = program.tests();
+    let names: Vec<&str> = listed.iter().map(String::as_str).collect();
+    let alone = |words: &[String], _: Option<Duration>| program.run(words);
     let all = together(&alone(&own(&alive::TIMES), None).stdout);
     let first = |name: &str| match all.get(name) {
         Some(Together::Ran(took, _)) => *took,
@@ -121,7 +149,7 @@ fn time_binary(
         .collect();
     under.sort_by(|a, b| b.0.total_cmp(&a.0));
     let slowest: BTreeSet<&str> = under.iter().take(SHOWN).map(|(_, n)| *n).collect();
-    let mut timer = Timer::new(&*world.beat);
+    let mut timer = Timer::new(&*program.world.beat);
     let mut one = |name: &str| {
         if let Some(Together::Ran(Some(took), passed)) = all.get(name) {
             if *took < bar && !slowest.contains(name) {
@@ -159,8 +187,8 @@ fn time_binary(
     names.iter().filter(run).map(|n| one(n)).collect()
 }
 
-// One crate: its tests built, listed and timed, the build's failure as a `Ran`.
-fn time_crate(world: &World, manifest: &Path, how: (f64, usize)) -> Result<Vec<Timed>, Ran> {
+// One crate's tests built, the build's failure as a `Ran`.
+fn build(world: &World, manifest: &Path) -> Result<Built, Ran> {
     let args = [
         "test",
         "--no-run",
@@ -172,14 +200,21 @@ fn time_crate(world: &World, manifest: &Path, how: (f64, usize)) -> Result<Vec<T
     if built.code != 0 {
         return Err(built);
     }
-    let dir = manifest.parent().unwrap_or(Path::new("."));
     let told = TempDir::new("rust-git-starts");
-    let env = cargo_s(world, manifest, &told.path().join("git"));
-    let timed = test_targets(&built.stdout)
-        .iter()
-        .flat_map(|exe| time_binary(world, dir, exe, &env, how))
-        .collect();
-    Ok(timed)
+    Ok(Built {
+        dir: manifest.parent().unwrap_or(Path::new(".")).to_path_buf(),
+        exes: test_targets(&built.stdout),
+        env: cargo_s(world, manifest, &told.path().join("git")),
+        _told: told,
+    })
+}
+
+// What is said of a crate whose tests did not build.
+fn unbuilt(crate_dir: &str, built: &Ran) -> String {
+    format!(
+        "test-times: {crate_dir}: the tests did not build, so nothing was timed - fix what cargo names:\n{}{}\n",
+        built.stdout, built.stderr
+    )
 }
 
 fn shown(root: &Path, manifest: &Path) -> String {
@@ -245,18 +280,19 @@ pub(super) fn test_times(world: &World, named: &[String], bar: f64, runs: usize)
     let (mut stdout, mut stderr, mut code) = (String::new(), String::new(), 0);
     for manifest in crates(&world.root, named) {
         let crate_dir = shown(&world.root, &manifest);
-        match time_crate(world, &manifest, (bar, runs)) {
-            Ok(timed) => {
+        match build(world, &manifest) {
+            Ok(built) => {
+                let of = |exe: &String| {
+                    let built = &built;
+                    time_binary(&Program { world, built, exe }, (bar, runs))
+                };
+                let timed = built.exes.iter().flat_map(of).collect();
                 let e2e = end_to_end(manifest.parent().unwrap_or(Path::new(".")));
                 report(&mut stdout, &crate_dir, timed, &e2e, (bar, runs));
             }
             Err(built) => {
                 code = 1;
-                let _ = writeln!(
-                    stderr,
-                    "test-times: {crate_dir}: the tests did not build, so nothing was timed - fix what cargo names:\n{}{}",
-                    built.stdout, built.stderr
-                );
+                stderr += &unbuilt(&crate_dir, &built);
             }
         }
     }
@@ -265,4 +301,28 @@ pub(super) fn test_times(world: &World, named: &[String], bar: f64, runs: usize)
         stderr,
         code,
     }
+}
+
+// The answer to `test-times`; none for other words, and for its own where they are not ones it takes. It times tests and keeps no result, so it is
+// not one of the checks that `parse` reads.
+pub(super) fn asked(world: &World, args: &[String]) -> Option<Reply> {
+    args.first().filter(|a| *a == "test-times")?;
+    let mut rest = args.to_vec();
+    "test".clone_into(&mut rest[0]);
+    rest.retain(|a| !FLAGS.contains(&a.as_str()));
+    let plain = parse(&rest).filter(|_| only::of(&rest).is_empty());
+    let Some((_, named, false)) = plain else {
+        return None;
+    };
+    let has = |flag: &str| args.iter().any(|a| a == flag);
+    Some(if has(list::COUNTS) {
+        list::counts(world)
+    } else if has(list::FLAG) {
+        list::write(world, &named, &list::HOW)
+    } else if has(git_starts::FLAG) && !named.is_empty() {
+        git_starts::rows(world, &named)
+    } else {
+        let timed = test_times(world, &named, BAR, lone::RUNS);
+        time_kind::headed(args, false, timed)
+    })
 }

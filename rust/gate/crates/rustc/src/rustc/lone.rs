@@ -218,6 +218,11 @@ impl Took {
         self.past(by * bar) || self.floor >= bar
     }
 
+    // Whether its calm time can be written down: the load is known, and no more than `BUSY`.
+    pub(super) fn steady(&self) -> bool {
+        self.ratio.is_some_and(|r| r <= BUSY)
+    }
+
     // The machine's part in it, for whoever reads the time.
     pub(super) fn load(&self) -> String {
         self.ratio

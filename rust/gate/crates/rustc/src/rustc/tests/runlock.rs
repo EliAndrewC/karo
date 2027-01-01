@@ -234,6 +234,9 @@ fn a_refusal_is_the_checks_reply_and_a_usage_error_takes_no_lock() {
     assert!(reply.stderr.contains("REFUSED"), "{}", reply.stderr);
     let reply = locked_dispatch(&world, &["nothing".to_owned()], &t);
     assert_eq!(reply.code, 2);
+    // nor do the counts of the list of slow tests wait for a run that may take hours
+    let words = ["test-times".to_owned(), "--counts".to_owned()];
+    assert_eq!(locked_dispatch(&world, &words, &t).code, 0);
 }
 
 // Asserts ONE_RUN_IN_A_TARGET_DIRECTORY.run_is_outermost_make.

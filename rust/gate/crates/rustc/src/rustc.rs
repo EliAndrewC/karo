@@ -863,25 +863,14 @@ fn routed(world: &World, args: &[String]) -> Reply {
     if args.iter().any(|a| a == "--file") {
         return fmtfile::format_files(world, args);
     }
-    // `test-times` times tests and keeps no result, so it is not one of the checks `parse` reads
-    if args.first().map(String::as_str) == Some("test-times") {
-        let mut rest = args.to_vec();
-        "test".clone_into(&mut rest[0]);
-        let git = rest.iter().any(|a| a == git_starts::FLAG);
-        rest.retain(|a| a != git_starts::FLAG);
-        if let Some((_, named, false)) = parse(&rest).filter(|_| only::of(&rest).is_empty()) {
-            if git && !named.is_empty() {
-                return git_starts::rows(world, &named);
-            }
-            let timed = times::test_times(world, &named, times::BAR, lone::RUNS);
-            return time_kind::headed(args, false, timed);
-        }
+    if let Some(reply) = times::asked(world, args) {
+        return reply;
     }
     let Some((cmd, named, flag)) = parse(args) else {
         return Reply {
             stdout: String::new(),
             stderr: only::uncrated(args).unwrap_or_else(|| format!(
-                "usage: karo-gate rust {{{}}} [--crate DIR]... [--check]\n       karo-gate rust lint --fix --crate DIR...\n       karo-gate rust lint [--crate DIR]... [--own REV] --wide\n       karo-gate rust test --crate DIR... --only \"FILTER ...\" [--planted \"FAULT\"]\n       karo-gate rust test [--crate DIR]... --own REV\n       karo-gate rust format --file PATH... [--check]\n       karo-gate rust test-times [--git] --crate DIR...\n       karo-gate rust fn-length --base REV | --held | --all\n",
+                "usage: karo-gate rust {{{}}} [--crate DIR]... [--check]\n       karo-gate rust lint --fix --crate DIR...\n       karo-gate rust lint [--crate DIR]... [--own REV] --wide\n       karo-gate rust test --crate DIR... --only \"FILTER ...\" [--planted \"FAULT\"]\n       karo-gate rust test [--crate DIR]... --own REV\n       karo-gate rust format --file PATH... [--check]\n       karo-gate rust test-times [--git] --crate DIR...\n       karo-gate rust test-times --list [--crate DIR]... | --counts\n       karo-gate rust fn-length --base REV | --held | --all\n",
                 [COMMANDS, &[words::run_verb()]].concat().join(",")
             )),
             code: 2,
@@ -902,10 +891,11 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
     let mut words = args.to_vec();
     if let Some(first) = words.first_mut().filter(|w| *w == "test-times") {
         "test".clone_into(first);
-        words.retain(|a| a != git_starts::FLAG);
+        words.retain(|a| !times::FLAGS.contains(&a.as_str()));
     }
-    // a usage error writes nothing, and nor does a one-file format (`--file`, which `parse` does not read): neither takes the lock
-    if parse(&words).is_none() {
+    // a usage error writes nothing, nor do a one-file format (`--file`, which `parse` does not read) and the list's counts: none takes the lock
+    let counts = args.iter().any(|a| a == times::list::COUNTS);
+    if counts || parse(&words).is_none() {
         return dispatch(world, args);
     }
     let held = phase::stretch(world, "lock-wait", &[], || {

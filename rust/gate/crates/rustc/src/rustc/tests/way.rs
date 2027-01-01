@@ -181,6 +181,9 @@ fn a_joined_build_has_the_way_beside_its_fifo_and_takes_it_away_at_its_end() {
 fn each_wrapper_takes_the_mark_and_compiles_once_it_is_told_to_go_on() {
     let dir = scratch("way-wrapper");
     for wrapper in [one_path(&dir, &dir).unwrap(), wrapper(&dir).unwrap()] {
+        // written again by `install`: run as this process wrote it, it can be "Text file busy" while another test's fork holds it open
+        let text = std::fs::read_to_string(&wrapper).unwrap();
+        crate::write_executable(&wrapper, &text);
         takes_the_mark(&dir, &wrapper);
     }
 }

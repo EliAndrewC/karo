@@ -146,3 +146,16 @@
   one that is new and passes the bar is refused, and a changed one named. What many of them cost together is watched: question T3 of `review-tasks.md` and `crates-tests-slower`. Answers RN-195 with `slow_test_rewritten`.
 - **Rejected**: a watch on the count of end-to-end tests, declined in `docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3652-who-judges/results.md`.
 - **Reopens**: the GM asking again for the norm of 1 ms; or a crate named by `crates-tests-slower` whose added time is mostly tests under 10 ms.
+
+## The slow tests that stand are written to one list by a command, never from a busy machine's time (2027-01-01, F536.T03, `slow_test_rewritten`)
+
+- **Weighed**: a first attempt at a list of all: the entries before it mend the tests of the crates they came to, or hold a new test. **The cause**: nothing
+  timed every crate's tests, so each task listed by hand what it met, at whatever load there was.
+- **Taken**: `make test-times LIST=1` screens each crate's tests by up to three runs one at a time, since a busy machine only draws a time out, and times what is
+  left alone, one after another. A time read at a load ratio over 3 is not written; the test is taken again, and named where it stays unread.
+- **Taken**: a row of feature 491's lists is a reason only under 100 ms, and is read too where the crate stands before the test's name or a remark after it.
+- **Taken**: the run over every crate waits for a calm hour (F536.T11), and F536.T04 for it: at a load of 45, 10 of 11 tests were left unread.
+- **Rejected**: one screen: a crate of 303 tests was not done after 14 minutes at that load.
+- **Rejected**: four tests timed side by side: the loop does not see a wait for the disk or a lock, so each could draw the others' times out unseen.
+- **Rejected**: the counts stored in the file: two changes that each take a row out would part over the number.
+- **Reopens**: a run at a load under 20 that leaves over a tenth of its tests unread, or a test written as slow that is under 10 ms alone at a quiet hour.
