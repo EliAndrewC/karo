@@ -67,7 +67,10 @@ fn a_procedure_task_s_tick_asks_its_close_out_not_its_review() {
     let (ok, why) = tick_gate(&dir, &root, None, "T06");
     let owed = why.contains("T06 runs procedure conv, which replaces the plan review");
     assert!(!ok && owed, "{why}");
-    assert!(why.contains("make procedure-close F=375 T=T06"), "{why}");
+    assert!(
+        why.contains("make tick F=375 T=T06 PLAN_REVIEW_OK="),
+        "{why}"
+    );
     // a CLEAR task verdict of the plan review stands for nothing
     let path = karo_records::features::review_record::path(&dir);
     let mut review: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
@@ -102,7 +105,7 @@ fn plan_decided_and_decide_answer_a_procedure_task_by_its_close_out() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let out = said.stdout;
     let named = out.contains("decide: T06 runs procedure conv, which replaces the plan review");
-    let named = named && out.contains("make procedure-close F=375 T=T06");
+    let named = named && out.contains("make tick F=375 T=T06 PLAN_REVIEW_OK=");
     assert!(named, "{out}");
     assert!(!root.join("bundles").exists());
 }

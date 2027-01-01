@@ -80,7 +80,7 @@ pub(super) fn closed(review: &Value, task: &str) -> bool {
 
 // What a hold says of `task`, one of `found`, its procedure `name` and its close-out unrecorded.
 pub(super) fn owed_reason(found: &Replacing, task: &str, name: &str) -> String {
-    format!("{task} runs procedure {name}, which replaces the plan review: its close-out is unrecorded - run the close-out its file names (docs/process/procedures/{name}.md), then make procedure-close F={} T={task}", found.number)
+    format!("{task} runs procedure {name}, which replaces the plan review: its close-out is unrecorded - run the close-out its file names (docs/process/procedures/{name}.md); no command records one now (S3515), so then make tick F={} T={task} PLAN_REVIEW_OK=\"<what the close-out found>\"", found.number)
 }
 
 // The hold on `task` of `spec_dir`: None where its line tags no procedure replacing the plan review, or its close-out is recorded.
