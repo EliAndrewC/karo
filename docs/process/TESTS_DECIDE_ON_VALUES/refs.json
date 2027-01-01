@@ -3394,6 +3394,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "rust/guard/shared/held_git"
     },
     {
@@ -3539,6 +3543,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "S3312"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
+      "name": "S3350"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
