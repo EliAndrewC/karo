@@ -32,12 +32,21 @@ name=placed-cargo
 [[ " $*" =~ \ (-r|--release|--profile[\ =]([^d\ t]|d[^e]|t[^e])[^\ ]*)(\ |$) ]] && name=placed-cargo-optimized
 [[ $(env) =~ CARGO_PROFILE_[A-Z_]+_OPT_LEVEL=[1-3sz] ]] && name=placed-cargo-optimized
 
+# THE TASK IT BEGAN FOR (S3726): the line is written as the build ends, and the writer names whoever holds the tree then. So the holder is read
+# here, and where the tree is released or held anew by the end, the line is given this one.
+# PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+pool=$(git -C "$top" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/builder-pool.json
+holder() { jq -r --arg t "$top" '.trees[] | select(.tree == $t and (.tasks | length) > 0) | "\(.feature)|\(.since)|\(.tasks[0])"' "$pool" 2>/dev/null; }
+began=$(holder)
+
 job= life= t0= rc=1
 ended() {
   trap '' TERM INT HUP
   [ -z "$job" ] || { kill -KILL -- "-$job"; wait "$job"; } 2>/dev/null
   build_slot_drop
-  [ -z "$t0" ] || build_slot_phase "$(build_slot_writer "" "${KARO_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}")" "$top" "$t0" "$1" "$name" "" "" build
+  local feature= task=
+  [ -z "$began" ] || [ "$(holder)" = "$began" ] || IFS='|' read -r feature _ task <<< "$began"
+  [ -z "$t0" ] || build_slot_phase "$(build_slot_writer "" "${KARO_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}")" "$top" "$t0" "$1" "$name" "$feature" "$task" build
 }
 trap 'ended "$?"' EXIT; trap 'exit 143' TERM; trap 'exit 130' INT; trap 'exit 129' HUP
 build_slot_cargo "$real"

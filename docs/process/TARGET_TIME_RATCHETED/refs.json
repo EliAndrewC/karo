@@ -238,6 +238,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/left.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED"
     },
@@ -296,6 +300,10 @@
     {
       "file": "rust/guard/shared/lane_facts/src/watch_filing.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.past_figure_worked"
+    },
+    {
+      "file": "scripts/gates/placed/cargo",
+      "citation": "# PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
       "file": "scripts/make/gate.mk",
@@ -455,6 +463,7 @@
     "rust/gate/crates/process_claims/src/process/cite.rs",
     "rust/gate/crates/task_add/src/task_add/figure.rs",
     "rust/gate/crates/task_add/src/task_add/tests/figure.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/left.rs",
     "rust/gate/crates/tree/src/measure/ratchet.rs",
     "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/unasked/tests.rs",
@@ -462,10 +471,12 @@
     "rust/guard/shared/lane_facts/src/shown.rs",
     "rust/guard/shared/lane_facts/src/shown/tests.rs",
     "rust/guard/shared/lane_facts/src/watch_filing.rs",
+    "scripts/gates/placed/cargo",
     "scripts/make/gate.mk",
     "scripts/make/measure.mk",
     "scripts/make/tasks.mk",
-    "tests/hooks/hookrun.sh"
+    "tests/hooks/hookrun.sh",
+    "tests/hooks/test-placed-cargo.sh"
   ],
   "names": [
     {
@@ -479,6 +490,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": ".settings/pace.json"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "scripts/gates/placed/cargo"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -554,6 +569,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3533"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3568"
     },
     {
@@ -567,6 +586,14 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3651"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3687"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3726"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -1278,6 +1305,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3726"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "537 T06"
     },
     {
@@ -1431,6 +1462,18 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3568-planted/results.md",
       "name": "535 T13"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3726-left-builds/results.md",
+      "name": "S3533"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3726-left-builds/results.md",
+      "name": "S3687"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3726-left-builds/results.md",
+      "name": "S3726"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
@@ -2163,6 +2206,10 @@
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/left.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
       "rule": "TARGET_TIME_RATCHETED.baseline_pinned"
     },
@@ -2251,6 +2298,10 @@
       "rule": "TARGET_TIME_RATCHETED.past_figure_worked"
     },
     {
+      "file": "scripts/gates/placed/cargo",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "scripts/make/gate.mk",
       "rule": "TARGET_TIME_RATCHETED.baseline_pinned"
     },
@@ -2276,6 +2327,10 @@
     },
     {
       "file": "tests/hooks/hookrun.sh",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "tests/hooks/test-placed-cargo.sh",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     }
   ]

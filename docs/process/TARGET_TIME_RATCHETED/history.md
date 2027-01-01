@@ -116,3 +116,14 @@
 - **Taken**: `F<number>` before a subject's colon names the feature, as the bare number does.
 - **Rejected**: the same in a subject with no colon: all of it is then read, and a filing as `F538.T37 filed by ...` would be counted as the task's work.
 - **Reopens**: a finished task shown with no commit while a commit of `develop` names it.
+
+## A build is named for the task it began for, and one left running is ended as its tree is released (2027-01-01, S3726, `finished_tasks_looked_at`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: `scripts/gates/placed/cargo` writes its line as the build ends and the writer
+  names whoever holds the tree then; nothing ends a build at a release, so S3687's ran 30 minutes after its kill and stood at S3533.
+- **Taken**: the script reads the tree's holder as it begins and hands it to `build_slot_phase` where the holder changed; every release sends
+  TERM to the tree's placed cargo builds and their children (`builder_tree/left.rs`).
+- **Rejected**: naming the begin's holder on every line: a bundle's second task, begun with `make task-start`, would be named as the first.
+- **Rejected**: ending the build alone: a tree held anew by another road would still take the line.
+- **Measurements**: `measurements/2027-01-01/s3726-left-builds/results.md`.
+- **Reopens**: a build line that names a task the build did not begin for, or a build found running after its tree's release.

@@ -61,6 +61,19 @@ is "...and a call with no words, or with no such folder" "1 1" "$(scratch DIR="$
 
 # a cargo that never met the placed one: a stand-in compiler run through the wrapper as cargo runs it, in the account's own places
 # Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
+# A line names the task its build began for (S3726): a tree of the pool's, its holder changed while cargo runs
+# Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+P="$TMP/pooled"; mkdir -p "$P/scripts/gates/placed" "$P/scripts/hooks"; git init -q "$P"
+cp "$PLACED/cargo" "$P/scripts/gates/placed/"; cp -r "$ROOT/scripts/hooks/lib" "$P/scripts/hooks/"
+held() { printf '{"trees":[{"tree":"%s","feature":"standalone","tasks":["%s"],"since":"%s"}]}' "$P" "$1" "$2" > "$P/.git/builder-pool.json"; }
+cp "$H/.cargo/bin/cargo" "$TMP/plain"
+printf '#!/usr/bin/env bash\n[ -z "${NEXT:-}" ] || sed -i "s/S1/$NEXT/; s/T01/T02/" "$TMP/pooled/.git/builder-pool.json"\n' > "$H/.cargo/bin/cargo"
+: > "$TMP/phases"; held S1 T01; (cd "$P" && NEXT=S2 "$P/scripts/gates/placed/cargo" check)
+is "a build whose tree was handed on is filed to the task it began for" 1 "$(grep -c -- '--feature standalone --task S1 ' "$TMP/phases")"
+: > "$TMP/phases"; held S1 T01; (cd "$P" && "$P/scripts/gates/placed/cargo" check)
+is "...and one whose holder stands is left to the writer" "1 0" "$(grep -c -- ':placed-cargo' "$TMP/phases") $(grep -c -- '--task' "$TMP/phases")"
+cp "$TMP/plain" "$H/.cargo/bin/cargo"
+
 mkdir -p "$TMP/b/debug/deps" "$TMP/b/debug/build/y-1"
 cat > "$TMP/compiler" <<'EOS'
 #!/usr/bin/env bash

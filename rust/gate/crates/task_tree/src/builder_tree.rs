@@ -745,6 +745,8 @@ fn freed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
         t.since.clone_from(&env.now);
         let gone = !t.tree.is_dir();
         let mut stood = None;
+        // before the tree is put back under it (S3726)
+        said.push_str(&left::end(&env.proc, &t.tree));
         let (lost, parked) = if gone {
             (Vec::new(), None)
         } else {
@@ -898,6 +900,7 @@ pub mod keep;
 mod large;
 mod launched;
 mod layout;
+mod left;
 mod left_out;
 pub mod new_project;
 pub mod occupied;
