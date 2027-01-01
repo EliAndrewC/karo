@@ -113,7 +113,7 @@ batch() {
     local next=()
     for s in "${left[@]}"; do
       said=$(rows "$d/said.$try" 3 | awk -F'\t' -v s="$s" '$1 == s && $2 ~ /^[1-9][0-9]*$/')
-      if [ -z "$said" ] || printf '%s\n' "$said" | cut -f3 | grep -qiE "$TIMED"; then next+=("$s"); else printf '%s\n' "$said" >> "$d/cases"; fi
+      if [ -z "$said" ] || grep -qiE "$TIMED" <<< "$(cut -f3 <<< "$said")"; then next+=("$s"); else printf '%s\n' "$said" >> "$d/cases"; fi
     done
     left=("${next[@]}"); [ "${#left[@]}" -gt 0 ] || break
   done

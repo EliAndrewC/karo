@@ -77,7 +77,8 @@ chmod +x "$X/claude"
 said=$(KARO_LANE_CLAUDE="$X/claude" KARO_EXPECTED_WORK="$X/work" "$E" ask gate-hooks discard-hooks 2>&1)
 check "a suite asked anew has its new line alone" '[ "$(grep ^gate-hooks "$X/expected-suites.tsv")" = "$(printf "gate-hooks\t3\tgit 2\tmake 1\ta question, asked after a while")" ]'
 check "a suite short of a group keeps the lines it had, and is named" '[ "$(grep -c ^discard-hooks "$X/expected-suites.tsv")" = 2 ] && case $said in *"no needs that hold for discard-hooks#2"*) ;; *) false ;; esac'
-check "the second agent is shown no time, no rate and no file" '! sed -n "/^step-estimate/,\$p" "$X/asked" | grep -qE "20 s|0[.]5|test-gate"'
+second=$(sed -n "/^step-estimate/,\$p" "$X/asked")
+check "the second agent is shown no time, no rate and no file" '[ -n "$second" ] && ! grep -qE "20 s|0[.]5|test-gate" <<< "$second"'
 
 echo "parts.1: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
