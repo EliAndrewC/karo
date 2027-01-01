@@ -626,6 +626,18 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3568"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "535 T11"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "535 T13"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "536 T01"
     },
     {
@@ -1201,6 +1213,10 @@
       "name": "S3519"
     },
     {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3568"
+    },
+    {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2026-12-28/s2475-turns/results.md",
       "name": ".settings/pace.json"
     },
@@ -1279,6 +1295,18 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3519-compiles/results.md",
       "name": "S3519"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3568-planted/results.md",
+      "name": "S3568"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3568-planted/results.md",
+      "name": "535 T11"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3568-planted/results.md",
+      "name": "535 T13"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",

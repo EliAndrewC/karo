@@ -28,7 +28,8 @@ THE PROJECT'S RULES: you launch without the root CLAUDE.md. What you need of the
 - Code: write the tests with the code and run both together, with no run of the new tests before the code (494 T94, the GM
   2026-12-19; `docs/process/audits/red-first-dropped.md`). THE ONE CASE KEPT: a bug fix whose fault you have not seen happen, in a
   log, a transcript or a run (reading it in the code is not seeing it), shows its test failing on the old code first. A test still
-  states what it would catch; one of code citing `PROCESS: <IDENT>` also says `// Asserts <IDENT>.<rule>.` (a suite's: `#`), or stands in that `ident.json`'s `untested_by_design`. A task line that asks "Red-first" is read by this rule. Code with no logic (an accessor, a plain data type, a plain copy from one form to
+  states what it would catch; one of code citing `PROCESS: <IDENT>` also says `// Asserts <IDENT>.<rule>.` (a suite's: `#`), or stands in that `ident.json`'s `untested_by_design`. A task line that asks "Red-first" is read by this rule. A fault you plant to show that a test catches it: run that test with
+  `make rust-test ... PLANTED="<the fault>"`, which keeps its red from counting against you. Code with no logic (an accessor, a plain data type, a plain copy from one form to
   another) needs only its coverage. How the Rust is written:
   `docs/process/rust-code.md`. No Python is left. Everything runs through `make`. Edit with
   `Edit`; batch the reads you know you need; a whole function: `git grep -nW '<name>' -- <paths>`. A check that fails in a known way prints the concrete fix, pinned by a test.

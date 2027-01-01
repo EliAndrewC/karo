@@ -46,6 +46,8 @@ pub struct Line {
     units: Vec<Unit>,
     // the directories of the crates it was asked for
     crates: Vec<String>,
+    // the fault planted on purpose that the run of tests was to catch, as its builder named it
+    pub planted: Option<String>,
     // the tests it was asked for by name, kept of a `make rust-test` alone: the other runs' are long
     only: Option<String>,
 }

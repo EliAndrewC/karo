@@ -46,6 +46,10 @@ pub(super) fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
             only::FLAG if cmd == "test" => {
                 only::words(rest.next()?)?;
             }
+            // the fault that a `test` run was planted to catch (`only.rs`), said on its line
+            only::PLANTED if cmd == "test" => {
+                (!rest.next()?.trim().is_empty()).then_some(())?;
+            }
             // tests asked by name (`only.rs`), a `test` run's alone too
             only::NAMED if cmd == "test" => {
                 only::names(rest.next()?)?;

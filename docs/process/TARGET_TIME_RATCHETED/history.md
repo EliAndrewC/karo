@@ -155,3 +155,16 @@
 - **Rejected**: the command pattern of `suite::calls` changed: it is compiled once a run, and S3514's reason against a rewrite by hand holds.
 - **Measurements**: `measurements/2027-01-01/s3519-compiles/results.md`.
 - **Reopens**: the later look's ratio to `md-size` above 125, as for S3514.
+
+## A run over a planted fault is told under a name of its own (2027-01-01, S3568, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S3457, not enough because a case was left: a fault planted on purpose edits a file that stands, so no
+  reading of the files tells its run from work (535 T13, 32 of 38 red runs; 535 T11, 27 of 31). **The cause**: every red run was taken as the
+  work going wrong.
+- **Taken**: `make rust-test PLANTED="<the fault>"` puts `planted` on the run's `test` line; `make pace` counts such runs and their minutes as
+  `planted-runs` and `planted-min`, in neither `red-runs` nor `builds-without-an-edit`. The builder says it, since only they know why the file
+  was edited.
+- **Rejected**: the words of `LAST_RUN_OK` or `REASON` searched for "plant": free words, which another script words otherwise.
+- **Rejected**: a run told as planted where the file is back as it was afterwards: the log tells no file's text after a run.
+- **Measurements**: `measurements/2027-01-01/s3568-planted/results.md`.
+- **Reopens**: a task that planted faults and ran them without the word, or a run that said it over work on the change.

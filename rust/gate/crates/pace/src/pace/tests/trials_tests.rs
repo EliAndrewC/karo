@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::super::trials::{MINUTES, RUNS};
+use super::super::trials::{MINUTES, PLANTED_MINUTES, PLANTED_RUNS, RUNS};
 use super::{figures, line, unit, World, IDLE, REDS, T0};
 
 // One run of S1 in `b2` at the minute `at`: the crate `name`, of `dir`, built from `text` for the reason `why`, and its tests `only` ended with `code`.
@@ -116,4 +116,38 @@ fn a_needless_build_and_a_red_test_still_count() {
     assert_eq!((of(IDLE), of(REDS)), (1.0, 7.0));
     assert_eq!((of(RUNS), of(MINUTES)), (0.0, 0.0));
     assert!(!w.page(T0).contains("## Trials"));
+}
+
+// Catches 535 T13's and T11's planted faults told as red runs and as builds without an edit, their minutes dropped, and one that asked
+// for a thrown file told twice.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_planted_fault_is_told_under_a_name_of_its_own() {
+    let w = world("pace-planted");
+    let low = "file /x/.worktrees/b2/rust/gate/low/src/lib.rs";
+    ran(&w, 1, (LOW, "karo_low", "1"), low, ("deep", 0));
+    let probe = "file /x/.worktrees/b2/rust/gate/low/src/deep/probe.rs";
+    for (at, why) in [(4, low), (7, probe)] {
+        let units = json!([unit("karo_low", "1", "opt 0", 5.0, why)]);
+        let of = |more: Value| {
+            let mut all = json!({"run": at, "make": "rust-test", "crates": [LOW]});
+            all.as_object_mut()
+                .unwrap()
+                .extend(more.as_object().unwrap().clone());
+            all
+        };
+        w.line(("S1", "b2"), "build", at, &of(json!({"units": units})));
+        let test = json!({"only": "deep::probe", "code": 101, "planted": "f swapped"});
+        w.line(("S1", "b2"), "test", at + 1, &of(test));
+    }
+    let look = w.look(T0);
+    let of = |k: &str| figures(&look)[k].as_f64().unwrap();
+    assert_eq!((of(IDLE), of(REDS), of(RUNS)), (0.0, 0.0, 0.0));
+    assert_eq!((of(PLANTED_RUNS), of(PLANTED_MINUTES)), (2.0, 4.0));
+    assert!(line(&look).contains("planted-runs 2.0  planted-min 4.0"));
+    let page = w.page(T0);
+    assert!(
+        page.contains("## Planted faults") && page.contains("- standalone S1: 2 runs, 4.0 min\n")
+    );
+    assert!(!page.contains("## Trials"));
 }

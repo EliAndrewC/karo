@@ -367,6 +367,7 @@ pub(super) fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
         target: PathBuf::new(),
         only,
         each: BTreeMap::new(),
+        planted: String::new(),
         beside: Vec::new(),
         stay: crate::rustc::slot::stay::Stay::default(),
         together: crate::rustc::kept::twice::Together::default(),

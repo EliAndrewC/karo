@@ -30,6 +30,10 @@ use super::{again, alive, Ran, World};
 // The command-line flag; its value is the filter words, split on white space.
 pub(super) const FLAG: &str = "--only";
 
+// The flag of a run over a fault planted on purpose, to show that a test catches it (`make rust-test PLANTED="<the fault>"`, S3568): its
+// value says which, and its `test` Phase line carries it as `"planted"`, so that `make pace` holds neither its red nor its build to the task.
+pub(super) const PLANTED: &str = "--planted";
+
 // The flag of a run that asks tests by name; its value is their names, commas between.
 pub(super) const NAMED: &str = "--again";
 
@@ -114,6 +118,14 @@ pub(super) fn of(args: &[String]) -> Vec<String> {
         .filter_map(|w| words(&w[1]))
         .flatten()
         .collect()
+}
+
+// The words of the run's `--planted`, empty where it names no planted fault.
+pub(super) fn planted(args: &[String]) -> String {
+    let mut named = args.windows(2).filter(|w| w[0] == PLANTED);
+    named
+        .next()
+        .map_or_else(String::new, |w| w[1].trim().to_owned())
 }
 
 // Names on a run's line: the first three, and how many more.

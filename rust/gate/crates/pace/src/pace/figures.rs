@@ -117,8 +117,19 @@ impl Work<'_> {
             tree: built.as_ref().unwrap_or(self.tree),
             ..*self
         };
-        let tries = trials::of(&mine, self.tree, self.files);
-        of.extend(trials::figures(&mine, &tries));
+        let planted = trials::planted(&mine);
+        let names = (trials::PLANTED_RUNS, trials::PLANTED_MINUTES);
+        of.extend(trials::figures(&mine, &planted, names));
+        // a planted run that asked for a thrown file is told once
+        let mut tries = trials::of(&mine, self.tree, self.files);
+        tries.retain(|run| !planted.contains(run));
+        of.extend(trials::figures(
+            &mine,
+            &tries,
+            (trials::RUNS, trials::MINUTES),
+        ));
+        // neither is work on the change
+        tries.extend(planted);
         then.compiled((&mine, &tries), &mut of, spent);
         if minutes::small(self.size) {
             of.extend(small::of(&mine, then.tree, self.own));
@@ -151,7 +162,7 @@ impl Work<'_> {
         l.is("tool-build") && !l.rebuilt.is_empty() && (l.unchanged() || !its)
     }
 
-    // The figures of what `mine` compiled, the runs `tries` among them being trials.
+    // The figures of what `mine` compiled, the runs `tries` among them being trials or over planted faults.
     fn compiled(
         &self,
         (mine, tries): (&[&Line], &BTreeSet<u64>),

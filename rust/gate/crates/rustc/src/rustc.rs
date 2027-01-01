@@ -134,6 +134,8 @@ pub struct World {
     only: Vec<String>,
     // Each crate's own filter words, by manifest, in place of `only` in a `test --reaching` run (`only.rs`'s `only_of`).
     each: BTreeMap<PathBuf, Vec<String>>,
+    // The fault planted on purpose that a `test` run shows caught (`--planted`, `only.rs`); empty for every other run.
+    planted: String,
     // The crates a `test --reaching` run only compiles (`check`) beside the ones it tests, in the same wait (`once.rs`).
     beside: Vec<String>,
     // The place kept from one of the run's builds to the next (`slot/stay.rs`).
@@ -782,6 +784,7 @@ fn world_in(tree: PathBuf, make: String) -> World {
         root,
         only: Vec::new(),
         each: BTreeMap::new(),
+        planted: String::new(),
         beside: Vec::new(),
         stay: slot::stay::Stay::default(),
         together: kept::twice::Together::default(),
@@ -832,7 +835,7 @@ fn routed(world: &World, args: &[String]) -> Reply {
         return Reply {
             stdout: String::new(),
             stderr: only::uncrated(args).unwrap_or_else(|| format!(
-                "usage: karo-gate rust {{{}}} [--crate DIR]... [--check]\n       karo-gate rust lint --fix --crate DIR...\n       karo-gate rust lint [--crate DIR]... [--own REV] --wide\n       karo-gate rust test --crate DIR... --only \"FILTER ...\"\n       karo-gate rust test [--crate DIR]... --own REV\n       karo-gate rust format --file PATH... [--check]\n       karo-gate rust test-times [--git] --crate DIR...\n       karo-gate rust fn-length --base REV | --held | --all\n",
+                "usage: karo-gate rust {{{}}} [--crate DIR]... [--check]\n       karo-gate rust lint --fix --crate DIR...\n       karo-gate rust lint [--crate DIR]... [--own REV] --wide\n       karo-gate rust test --crate DIR... --only \"FILTER ...\" [--planted \"FAULT\"]\n       karo-gate rust test [--crate DIR]... --own REV\n       karo-gate rust format --file PATH... [--check]\n       karo-gate rust test-times [--git] --crate DIR...\n       karo-gate rust fn-length --base REV | --held | --all\n",
                 [COMMANDS, &[words::run_verb()]].concat().join(",")
             )),
             code: 2,
@@ -946,6 +949,7 @@ fn checks(args: &[String], cmd: &str, here: &dyn Fn() -> World, taker: &runlock:
     // `make rust-test` hands it on
     let world = World {
         only: only::of(args),
+        planted: only::planted(args),
         own: changed::of(args),
         cover_next: args.iter().any(|a| a == kept::part::FLAG),
         ..here()

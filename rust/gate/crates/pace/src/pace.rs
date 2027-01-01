@@ -178,6 +178,7 @@ fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
     let told = [figures::NEW_TEXT, figures::COMPILED, minutes::HELD_OFF]
         .into_iter()
         .chain([trials::RUNS, trials::MINUTES])
+        .chain([trials::PLANTED_RUNS, trials::PLANTED_MINUTES])
         .chain(minutes::TOLD)
         .chain(small::PARTS);
     for name in limited.chain(told) {

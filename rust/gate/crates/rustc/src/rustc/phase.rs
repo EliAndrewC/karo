@@ -435,6 +435,9 @@ fn write<P: AsRef<Path>>(
     if step == "test" && !only.is_empty() {
         row.insert("only".into(), json!(only.join(" ")));
     }
+    if step == "test" && !world.planted.is_empty() {
+        row.insert("planted".into(), json!(world.planted));
+    }
     scratched(world, step, &mut row);
     row.insert("drive".into(), json!(drive(world)));
     if let Some(alive) = alive {

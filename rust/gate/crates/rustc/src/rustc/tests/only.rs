@@ -199,6 +199,24 @@ fn a_filtered_run_s_test_line_is_marked_and_a_whole_run_s_is_not() {
         .all(|l| l.get("only").is_none()));
 }
 
+// Catches a planted fault's run left unmarked, which `make pace` then counts as a red run and a build without an edit, and the word taken
+// by a command whose line would not say it.
+#[test]
+fn a_run_over_a_planted_fault_says_so_on_its_test_line() {
+    let (root, world) = built("planted");
+    let mut world = only(world, &["carry"]);
+    let asked = args(&["test", "--crate", "rust/a", "--planted", " f swapped "]);
+    assert!(parse(&asked).is_some());
+    assert_eq!(parse(&args(&["test", "--planted", " "])), None);
+    assert_eq!(parse(&args(&["lint", "--planted", "x"])), None);
+    world.planted = super::super::only::planted(&asked);
+    answer(&world, "test", &["rust/a".to_owned()], false);
+    let lines = phases(&root);
+    let of = |step: &'static str| lines.iter().find(|l| l["step"] == step).unwrap();
+    assert_eq!(of("test")["planted"], "f swapped");
+    assert!(of("build").get("planted").is_none());
+}
+
 #[test]
 fn a_filter_with_no_crate_is_refused_with_the_command_to_run() {
     let (root, ..) = two_crates();
