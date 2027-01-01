@@ -256,6 +256,14 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "S3429"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "S3431"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "383 T39"
     },
     {
@@ -345,6 +353,14 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "tests/hooks/test-agent-prefix-hooks.sh"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "S3429"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "S3431"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-04/470-t105-prompt-cache-order/results.md",

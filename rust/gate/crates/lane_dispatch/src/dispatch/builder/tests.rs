@@ -516,7 +516,12 @@ fn a_builder_is_denied_every_agent_but_those_builders_start() {
     let t = stand::dir("s2556-agents");
     let agents = t.path().join(".claude/agents");
     std::fs::create_dir_all(&agents).unwrap();
-    for f in ["pace-look.md", "spec-fidelity.md", "notes.txt"] {
+    for f in [
+        "note-mark-check.md",
+        "pace-look.md",
+        "spec-fidelity.md",
+        "notes.txt",
+    ] {
         std::fs::write(agents.join(f), "x\n").unwrap();
     }
     let flags = super::flags(None, t.path());

@@ -98,9 +98,10 @@ pub fn command(program: &str) -> Vec<String> {
     .to_vec()
 }
 
-// The agents a builder may start: every one that a builder started on 2026-12-26 to 28, 876 starts by 824 builders.
+// The agents a builder may start: every one that a builder started on 2026-12-26 to 28, 876 starts by 824 builders, and each one
+// a builder's work has come to need since.
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.builder_listed_its_agents
-pub static STARTS: karo_project::Kept<[&str; 12]> = karo_project::Kept::new(|| {
+pub static STARTS: karo_project::Kept<[&str; 13]> = karo_project::Kept::new(|| {
     [
         // every measurement's reader since S2589
         "analysis-read",
@@ -108,6 +109,8 @@ pub static STARTS: karo_project::Kept<[&str; 12]> = karo_project::Kept::new(|| {
         "general-purpose",
         "measure-reader",
         "message-check",
+        // S3429 has it judge the marks on the process reviewer's notes (S3431)
+        "note-mark-check",
         "plan-review",
         "round-arbiter",
         "rule-check",

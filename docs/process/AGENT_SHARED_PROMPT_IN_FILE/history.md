@@ -206,3 +206,14 @@
 - **Weighed**: the hour that `tier-cycle` kept. **The cause**: the review of a whole batch, which the words spoke of, is taken out, with that agent.
 - **Taken**: every agent the lane's runner starts keeps 5 minutes. Page sessions and the coordinator are as they were.
 - **Reopens**: an agent of the runner's that waits longer than 5 minutes between most of its calls.
+
+## A builder is listed `note-mark-check` too (2026-12-31, S3431, `builder_listed_its_agents`)
+
+- **Weighed**: a further attempt after S2556, not enough because a case was left: its list held what builders had started on 2026-12-26 to
+  28, and S3429's builder was refused `Agent(note-mark-check)` on 2026-12-31. **The cause**: the list in `STARTS` is read from past starts,
+  and a task that needs another agent is filed without adding it. The other agents left out are started by the runner or the session (S3429
+  is the one task seen to need one).
+- **Taken**: `note-mark-check` added to `STARTS`, as the rule's card says; `a_builder_is_denied_every_agent_but_those_builders_start`
+  pins it.
+- **Rejected**: every agent listed again: S2556 cut the list for what each one costs a builder's opening.
+- **Reopens**: a builder refused an agent its work needed.
