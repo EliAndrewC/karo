@@ -14,7 +14,8 @@
 // THE CLOCK IS BOOKED ONCE, unlike `make task-time`'s minutes, which overlap: each second goes to the first of a builder's own turn, a
 // build step its run held, the run itself, another agent at work, and a builder's wait. So a plan review is the minutes its builder
 // waited on it. A check's own steps are [`STEPS`] and what of its run no step holds is [`NO_STEP`], told by the run's lines in the event
-// log, so that a check started from a script is told as one too. No agent at work between the end of one builder and the start of the next is a category of its own ([`BETWEEN`]); any
+// log, so that a check started from a script is told as one too. A repair's run of `make promotion-fix` is promotion's checks, a category of
+// its own ([`PROMOTION`]) from its first step to its last, whatever its steps did: that time is no work on the repair's change. No agent at work between the end of one builder and the start of the next is a category of its own ([`BETWEEN`]); any
 // other such time, as while a builder lies between two wakes, is unattributed.
 
 use std::collections::BTreeMap;
@@ -46,6 +47,7 @@ struct Layer {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Rank {
     OwnTurn,
+    Promotion,
     Step,
     Run,
     OtherAgent,
@@ -55,6 +57,9 @@ enum Rank {
 // The steps of a check that neither compiled, tested nor waited, and what of its run no step holds: `make pace` reads both by these names.
 pub const STEPS: &str = "checks: steps";
 pub const NO_STEP: &str = "checks: no step recorded";
+// A run of the command that runs promotion's checks in a repair's tree: `make pace` reads it by this name.
+pub const PROMOTION: &str = "promotion's checks";
+const PROMOTES: &str = "promotion-fix";
 // What a command is booked to that runs checks or tests, before its steps are split out.
 const TESTS: &str = "tests";
 
@@ -249,6 +254,9 @@ fn builder(agent: &Agent, tree: &std::path::Path, phases: &[Phase]) -> (Vec<Laye
     for (cat, spans) in checks(agent, &mine) {
         out.push(layer(Rank::Step, cat.to_owned(), spans));
     }
+    // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+    let promoted = runs_of(mine.iter().copied().filter(|p| p.make == *PROMOTES));
+    out.push(layer(Rank::Promotion, PROMOTION.to_owned(), promoted));
     for call in &agent.calls {
         let (rank, cat) = if call.tool == "Bash" {
             let cat = match command_cat(call) {
@@ -281,19 +289,27 @@ fn checks(agent: &Agent, mine: &[&Phase]) -> [(&'static str, Spans); 2] {
     let calls = union(agent.calls.iter().filter(may_run).map(span).collect());
     let of_checks = || mine.iter().filter(|p| is_check(&p.make));
     let named = of_checks().filter(|p| p.cat.is_none());
-    let mut runs = BTreeMap::<(&str, u64), (f64, f64)>::new();
-    for p in of_checks() {
-        let Some(run) = p.run else { continue };
-        let whole = runs.entry((&p.make, run)).or_insert(p.span);
-        *whole = (whole.0.min(p.span.0), whole.1.max(p.span.1));
-    }
     [
         (STEPS, named.flat_map(|p| inside(p.span, &calls)).collect()),
         (
             NO_STEP,
-            runs.values().flat_map(|s| inside(*s, &calls)).collect(),
+            runs_of(of_checks().copied())
+                .into_iter()
+                .flat_map(|s| inside(s, &calls))
+                .collect(),
         ),
     ]
+}
+
+// Each run of the steps `of`, from its first step to its last; a step that names no run is in none.
+fn runs_of<'a>(of: impl Iterator<Item = &'a Phase>) -> Spans {
+    let mut runs = BTreeMap::<(&str, u64), (f64, f64)>::new();
+    for p in of {
+        let Some(run) = p.run else { continue };
+        let whole = runs.entry((&p.make, run)).or_insert(p.span);
+        *whole = (whole.0.min(p.span.0), whole.1.max(p.span.1));
+    }
+    runs.into_values().collect()
 }
 
 // The parts of `span` inside `runs`, disjoint and in order.

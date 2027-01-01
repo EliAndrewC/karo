@@ -5,8 +5,8 @@ use std::path::Path;
 use serde_json::json;
 
 use super::super::minutes::{
-    code_lines, sized, Clock, Lines, AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, NO_STEP, REFUSED,
-    REVIEW, UNNAMED,
+    code_lines, sized, went_to, Clock, Lines, AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, NO_STEP,
+    PROMOTION, REFUSED, REVIEW, UNNAMED,
 };
 use super::{figures, line, World, T0};
 
@@ -221,4 +221,20 @@ fn the_scripts_of_a_measurement_are_no_change_of_code() {
     let of = code_lines(&w.place.common, &[&measured, &moved]).unwrap();
     // the old script was code when it was written, and its move to the figures is none
     assert_eq!((of[&measured].code, of[&moved].code), (30, 1));
+}
+
+// Catches a repair's minutes in promotion's checks held against its few lines or dropped from the page, and a hook suite told as unnamed.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_repair_s_checks_of_promotion_are_told_apart_and_hook_suites_by_name() {
+    let row = json!({"minutes": {"wall": 20.0, "by": {"promotion's checks": 11.0, "hook suites": 4.0, "tests: hook suites run by hand": 2.0, "compile": 3.0}}});
+    let clock = Clock::of(&row).unwrap();
+    assert_eq!(format!("{:.1}", clock.work), "9.0");
+    let told = [PROMOTION, "hook-suites-min", "tests-min", UNNAMED].map(|p| clock.parts[p]);
+    assert_eq!(format!("{told:?}"), "[11.0, 4.0, 2.0, 0.0]");
+    let task = json!({"figures": clock.figures(2)});
+    let page = went_to(&[&task]);
+    assert!(page.contains("not in the minutes at work, a repair's run of promotion's checks, a task of that size: promotion-checks-min 11.0"));
+    assert_eq!(page.matches(PROMOTION).count(), 1);
+    assert!(!went_to(&[&json!({"figures": {}})]).contains(PROMOTION));
 }

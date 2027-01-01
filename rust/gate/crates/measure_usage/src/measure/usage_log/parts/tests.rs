@@ -173,6 +173,32 @@ fn a_check_is_told_by_its_steps_and_its_rest_has_its_own_name() {
     assert_eq!(by("make rust-test CRATE=x")[NO_STEP], 2.5);
 }
 
+// Catches a repair's run of promotion's checks booked as compiling, tests or hook suites, which are work on its change.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_run_of_promotion_s_checks_is_a_category_of_its_own() {
+    let step = |make: &str, cat, span| Phase {
+        make: make.into(),
+        run: Some(1),
+        ..ran("s", "/t", span, cat)
+    };
+    let phases = [
+        step("promotion-fix", "compile", (60.0, 120.0)),
+        step("promotion-fix", "hook suites", (180.0, 240.0)),
+        step("builder-checks", "hook suites", (300.0, 360.0)),
+    ];
+    let agent = builder_of("main", "r1", "fix").did(
+        (0.0, 30.0),
+        ("Bash", "make promotion-fix MSG=x"),
+        360.0,
+    );
+    let row = fields(&[agent], ALL, &phases, false).unwrap();
+    let by = &row["minutes"]["by"];
+    assert_eq!(by[PROMOTION], 3.0);
+    assert_eq!(by["hook suites"], 1.0);
+    assert!(by["compile"].is_null());
+}
+
 // Catches a builder's own sleep, or the wait for its reviewer, told as time between two builders.
 // Asserts TASK_USAGE_LOGGED.spend_by_rule.
 #[test]

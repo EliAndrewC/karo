@@ -168,3 +168,13 @@
 - **Rejected**: a run told as planted where the file is back as it was afterwards: the log tells no file's text after a run.
 - **Measurements**: `measurements/2027-01-01/s3568-planted/results.md`.
 - **Reopens**: a task that planted faults and ran them without the word, or a run that said it over work on the change.
+
+## A repair's run of promotion's checks is no minute at work on its change (2027-01-01, S3240, `finished_tasks_looked_at`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: the usage log booked the run of `make promotion-fix` as builds, hook suites and
+  checks, and the look had no row for the category `hook suites`, so a repair of 2 code lines stood at 28.3 minutes (r816).
+- **Taken**: `finished_tasks_looked_at` books that run, first step to last, as `promotion's checks`; the look prints it as
+  `promotion-checks-min` beside the minutes at work and leaves it out of them, and prints `hook-suites-min` among their parts.
+- **Rejected**: the run's build lines matched to the task by the look: they name no task, and the usage log already has their session.
+- **Rejected**: a higher limit for repairs: their own work would be held to it too.
+- **Reopens**: a look whose reader finds a repair's work on its change under `promotion-checks-min`, or promotion's checks in its minutes at work.

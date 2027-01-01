@@ -66,6 +66,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/measure_where/src/measure/shared/program.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
@@ -127,6 +131,10 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/mends.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/minutes.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
@@ -414,6 +422,8 @@
     "rust/gate/crates/measure/src/measure/gatecost.rs",
     "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/activity.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/parts/tests.rs",
     "rust/gate/crates/measure_where/src/measure/shared/program.rs",
     "rust/gate/crates/pace/src/pace.rs",
     "rust/gate/crates/pace/src/pace/answers.rs",
@@ -595,6 +605,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3155"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3240"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -1187,6 +1201,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S3155"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3240"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
@@ -1808,6 +1826,14 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/activity.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {

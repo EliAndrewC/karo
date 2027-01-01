@@ -137,7 +137,7 @@
   },
   {
     "name": "work-min-to-10",
-    "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of 1 to 10 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, those under a measurements/ directory left out, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
+    "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of 1 to 10 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, those under a measurements/ directory left out, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too. A repair's minutes in make promotion-fix, promotion's checks, are left out and told as promotion-checks-min",
     "needs": "about 3",
     "limit": 6,
     "reason": "the coordinator's aim of 2026-12-27 is a 4-line change from start to staging in about 3 minutes; twice that (a GUESS). The median was 14.7 (measured 2026-12-28, 218 tasks with code of 2026-12-26T17:07Z to 12-27T03:00Z)"

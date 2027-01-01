@@ -35,7 +35,9 @@ const BETWEEN_CAT: &str = "idle: between two builders";
 // WHAT THE MINUTES AT WORK WENT TO, each told in every look and held to no limit, since a change needs some of each: how the categories of
 // the usage log open, and the part they are told under. One that opens like none of them is told as [`UNNAMED`], so that a part that no
 // figure names is seen to grow.
-const PARTS: [(&str, &str); 13] = [
+const PARTS: [(&str, &str); 15] = [
+    ("hook suites", "hook-suites-min"),
+    ("promotion's checks", PROMOTION),
     ("compile", "compile-min"),
     ("tests", "tests-min"),
     ("checks: no step", NO_STEP),
@@ -57,11 +59,17 @@ const FILES: &str = "files-min";
 const WAITS: &str = "waits-min";
 const OWN_SCRIPTS: &str = "own-scripts-min";
 pub const MODEL: &str = "model-min";
+// A repair's minutes in `make promotion-fix`, as `measure_usage`'s `parts.rs` books them: no work on its change, so left out of the minutes
+// at work and told beside them (S3240).
+// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+pub const PROMOTION: &str = "promotion-checks-min";
 pub const UNNAMED: &str = "unnamed-min";
 // The parts told without a limit; that of plan reviews has one.
-pub const TOLD: [&str; 11] = [
+pub const TOLD: [&str; 13] = [
+    PROMOTION,
     "compile-min",
     "tests-min",
+    "hook-suites-min",
     "checks-min",
     NO_STEP,
     "slot-min",
@@ -109,7 +117,7 @@ impl Clock {
         }
         let idle = m["unattributed"].as_f64().unwrap_or_default() + between;
         Some(Self {
-            work: m["wall"].as_f64()? - idle,
+            work: m["wall"].as_f64()? - idle - parts[PROMOTION],
             between,
             held_off: 0.0,
             parts,
@@ -172,11 +180,21 @@ pub fn small(lines: usize) -> bool {
 // What the minutes of the tasks `of` one size went to, the mean of each part, the largest first.
 #[must_use]
 pub fn went_to(of: &[&Value]) -> String {
-    let parts: Vec<&str> = TOLD.into_iter().chain([REVIEW]).collect();
+    let told = TOLD.into_iter().chain([REVIEW]);
+    let parts: Vec<&str> = told.filter(|p| *p != PROMOTION).collect();
     let mut out = format!(
         "\nWhere their minutes went, a task of that size: {}\n",
         means(of, &parts)
     );
+    if of
+        .iter()
+        .any(|t| t["figures"][PROMOTION].as_f64() > Some(0.0))
+    {
+        out += &format!(
+            "\nBeside those and not in the minutes at work, a repair's run of promotion's checks, a task of that size: {}\n",
+            means(of, &[PROMOTION])
+        );
+    }
     let built = |t: &&&Value| t["figures"][small::TESTS].is_number();
     let built: Vec<&Value> = of.iter().filter(built).copied().collect();
     if !built.is_empty() {
