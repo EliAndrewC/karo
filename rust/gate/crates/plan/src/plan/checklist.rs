@@ -79,6 +79,10 @@ static NO_CODE: LazyLock<Regex> = LazyLock::new(|| {
 
 // The body of `section`'s filing checklist, or None where it has none.
 fn body(section: &str) -> Option<&str> {
+    // a cheap test that every match passes, since a judgment asks this of whole sections
+    if !section.contains("Filing checklist") {
+        return None;
+    }
     let rest = &section[HEADING.find(section).ok().flatten()?.end()..];
     let next = NEXT_HEAD.find(rest).ok().flatten();
     Some(next.map_or(rest, |n| &rest[..n.start()]))

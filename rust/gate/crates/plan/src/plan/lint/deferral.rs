@@ -89,7 +89,7 @@ fn read_boxes(spec_dir: &Path) -> Boxes {
     };
     for (name, live) in [("tasks.md", true), ("tasks-done.md", false)] {
         let text = if live {
-            super::super::once::text(&spec_dir.join(name))
+            std::rc::Rc::new(super::super::once::text(&spec_dir.join(name)))
         } else {
             super::super::once::tasks_done(spec_dir)
         };

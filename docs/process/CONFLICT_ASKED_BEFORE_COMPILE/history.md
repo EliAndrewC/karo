@@ -172,3 +172,15 @@
 - **Rejected**: work on the digests: callgrind counts them without the CPU's SHA instructions, some 30 times too dear.
 - **Measurements**: `measurements/2027-01-01/S3588-ask-cuts/results.md`.
 - **Reopens**: more than 5 of 100 asks passed over for time.
+
+## An ask shares its whole texts and lets go of none at its end (2027-01-01, S3604, `hand_in_question`)
+
+- **Weighed**: a further attempt after S3588, not enough because a case was left: the cuts were shared, the texts under them were copied for each
+  reader, and the time the system takes for memory was in no count. **The cause**: a reader of what is held gets a copy of it.
+- **Taken**: `plan_done` and `tasks_done` are shared; `Splits` reads the two cuts there are; the record's text is not kept beside what is
+  parsed of it; `held_last` leaves what is held to the process's end; the rulings are read once a held call. Own processor seconds 1.68
+  before and 1.32 after, page faults 95,600 and 71,800, the same answer.
+- **Rejected**: glibc's huge pages: two to four times the system seconds on a machine with its memory in use.
+- **Rejected**: the review rounds left out of the record at its texts: `bundle/rounds.rs` and `second::told` read them there.
+- **Measurements**: `measurements/2027-01-01/S3604-ask-memory/results.md`.
+- **Reopens**: more than 5 of 100 asks passed over for time.

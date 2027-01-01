@@ -94,7 +94,7 @@ pub(super) fn splits_of<'p>(plan: &'p str, history: Option<&'p History>) -> Spli
         let done = history
             .and_then(|h| h.path().parent().map(super::once::plan_done))
             .unwrap_or_default();
-        format!("{plan}{done}")
+        [sections_once(plan), sections_once(&done)]
     })
 }
 
@@ -204,7 +204,7 @@ pub(super) fn block_status(
     history: Option<&History>,
     done: &str,
 ) -> (Vec<String>, Vec<String>) {
-    let splits = Splits::of(|| format!("{plan}{done}"));
+    let splits = Splits::of(|| [sections_once(plan), sections_once(done)]);
     let layout = Layout::of(review, plan, &task_sections(plan), done);
     let ruled = |t: &str| ruled.contains(t);
     block_status_of(plan, &layout, &ruled, history, done, &splits, &|_| true)
@@ -358,9 +358,9 @@ fn removed_blocks(
         return owed;
     }
     let done_blocks = if done.is_empty() {
-        Vec::new()
+        Rc::default()
     } else {
-        blocks(done)
+        blocks_once(done)
     };
     let archived: BTreeSet<String> = done_blocks
         .iter()
@@ -372,10 +372,10 @@ fn removed_blocks(
         .collect();
     let live: BTreeSet<(String, String)> = now_blocks
         .iter()
-        .chain(&done_blocks)
+        .chain(done_blocks.iter())
         .map(|(k, b, _)| (stem(k), below_heading(b)))
         .collect();
-    let kept: Vec<&(String, String, usize)> = now_blocks.iter().chain(&done_blocks).collect();
+    let kept: Vec<&(String, String, usize)> = now_blocks.iter().chain(done_blocks.iter()).collect();
     for (key, entry) in gone {
         let sha = text_of(entry, "sha256").unwrap_or("");
         if !sha.is_empty() && archived.contains(sha) {

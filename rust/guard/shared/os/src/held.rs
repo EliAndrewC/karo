@@ -44,6 +44,18 @@ pub fn held<T>(f: impl FnOnce() -> T) -> T {
     f()
 }
 
+// [`held`] for the last work of a process that ends after it: what was held is left to the process's end and not let go piece by piece, which
+// for an ask before a hand-in was a fifteenth of its work (S3604).
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+pub fn held_last<T>(f: impl FnOnce() -> T) -> T {
+    let release = begin();
+    let out = f();
+    if release.is_some() {
+        std::mem::forget((HELD.take(), MADE.take()));
+    }
+    out
+}
+
 // The outermost hold begun, and its release; none inside a hold, which the call joins. Not generic, so no caller's `T` adds a copy
 // of it that only a nested hold reaches.
 fn begin() -> Option<Release> {

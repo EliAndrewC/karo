@@ -75,7 +75,9 @@ impl Side {
         let done = task_view::with_sections(archive::text(&at, archive::PLAN_DONE), &files, false);
         // the verdicts stand outside git, whatever the revision
         let own = std::fs::read_to_string(review_record::path(&root.join(feature))).ok();
-        let review = at_texts(own.map(parsed), || [plan.clone(), done.clone()]);
+        let review = at_texts(own.map(parsed), || {
+            [&plan, &done].map(|t| std::rc::Rc::new(t.clone()))
+        });
         Self {
             tasks: joined(
                 &joined(

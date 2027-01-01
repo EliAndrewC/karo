@@ -30,6 +30,14 @@
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/once.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/sections.rs",
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
@@ -43,6 +51,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/lane_log/kept.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/guard/shared/os/src/held.rs",
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
@@ -83,13 +95,17 @@
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/asks.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+    "rust/gate/crates/plan/src/plan/once.rs",
     "rust/gate/crates/plan/src/plan/once/tests.rs",
     "rust/gate/crates/plan/src/plan/sections.rs",
     "rust/gate/crates/plan/src/plan/status/kept.rs",
     "rust/gate/crates/task_tick/src/tick.rs",
     "rust/guard/shared/lane/src/lane_log/kept.rs",
     "rust/guard/shared/lane/src/lane_log/kept/tests.rs",
+    "rust/guard/shared/os/src/held.rs",
+    "rust/guard/shared/os/src/held/tests.rs",
     "rust/guard/shared/os/src/plan_text.rs",
+    "rust/guard/shared/records/src/features/rulings/tests.rs",
     "scripts/gates/meets-staging.sh",
     "scripts/make/builder-checks.mk",
     "tests/hooks/test-makefile-layout.sh"
@@ -161,6 +177,10 @@
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S3604"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
       "name": "516 T01"
     },
     {
@@ -194,6 +214,10 @@
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
       "name": "S3588"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
+      "name": "S3604"
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s1956-kept-program/ask.py",
@@ -328,6 +352,22 @@
       "name": "S3604"
     },
     {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3604-ask-memory/results.md",
+      "name": "S3574"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3604-ask-memory/results.md",
+      "name": "S3588"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3604-ask-memory/results.md",
+      "name": "S3604"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2027-01-01/S3604-ask-memory/results.md",
+      "name": "S3629"
+    },
+    {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/looks.jsonl",
       "name": "S1111"
     },
@@ -426,6 +466,10 @@
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/once.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/once/tests.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
@@ -450,7 +494,19 @@
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
+      "file": "rust/guard/shared/os/src/held.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/guard/shared/os/src/held/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
       "file": "rust/guard/shared/os/src/plan_text.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/rulings/tests.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {

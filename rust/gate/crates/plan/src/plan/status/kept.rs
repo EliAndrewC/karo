@@ -24,10 +24,11 @@ const AS_TEXT: &str = "review text";
 pub(in super::super) const RECORD_MADE: [&str; 3] = [WRITTEN, AT_TEXTS, AS_TEXT];
 
 // `dir`'s record as it is written, parsed once a held call for the readers of a task's own rows and for [`reviewed`]: `make decide`
-// parsed its 13 MB four times more, 1.4 of its 7.6 billion instructions (S2789).
+// parsed its 13 MB four times more, 1.4 of its 7.6 billion instructions (S2789). The text itself is let go once parsed, held by no reader:
+// kept with the held files it was two copies of 16 MB to the call's end (S3604).
 pub(in super::super) fn written(dir: &Path) -> Rc<Read> {
     super::super::once::made(WRITTEN, dir, || {
-        karo_base::held::read(&path(dir)).map(parsed)
+        std::fs::read_to_string(path(dir)).ok().map(parsed)
     })
 }
 
@@ -39,7 +40,7 @@ pub(in super::super) fn reviewed(dir: &Path) -> Rc<Read> {
         let own = written(dir).as_ref().clone();
         at_texts(own, || {
             let plan = super::super::once::text(&dir.join("plan.md"));
-            [plan, super::super::once::plan_done(dir)]
+            [Rc::new(plan), super::super::once::plan_done(dir)]
         })
     })
 }
@@ -54,7 +55,7 @@ pub(in super::super) fn reviewed_text(dir: &Path) -> Option<String> {
 }
 
 // The same of a record as it is written, `own`. `texts`, the plan and its archive, are asked only where an entry has another to give way to.
-pub(in super::super) fn at_texts(own: Read, texts: impl FnOnce() -> [String; 2]) -> Read {
+pub(in super::super) fn at_texts(own: Read, texts: impl FnOnce() -> [Rc<String>; 2]) -> Read {
     let mut read = own?;
     if let Ok(own) = &read {
         if let Some(kept) = own.get(EARLIER) {

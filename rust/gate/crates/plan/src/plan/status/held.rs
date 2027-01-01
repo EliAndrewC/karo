@@ -14,7 +14,7 @@ pub(super) fn read_base(spec_dir: &Path, delta: bool) -> Base {
         review = Some(Ok(Rc::new(json!({}))));
     }
     let done = super::super::once::plan_done(spec_dir);
-    base(plan.as_deref(), review, &done)
+    base(plan.as_deref(), review, done)
 }
 
 // [`judge`], the blocks read only as far as `scope` reaches ([`in_scope`]); None reads every block.
@@ -44,7 +44,11 @@ pub(in crate::plan) fn judge_held(
     done: &str,
     scope: Option<&Scope>,
 ) -> Option<Held> {
-    finish(&base(plan, review, done), history, scope)
+    finish(
+        &base(plan, review, Rc::new(done.to_owned())),
+        history,
+        scope,
+    )
 }
 
 // What a judgment reads before its scope: a plan or record missing (its answer whatever the scope), or the record, the plan's
@@ -57,7 +61,7 @@ pub(in crate::plan) enum Base {
         // the plan's task sections, parsed once for the judgment and its scoped asks
         sections: Rc<BTreeMap<String, String>>,
         // plan-done.md
-        done: String,
+        done: Rc<String>,
         splits: Splits<'static>,
         // made on the first scoped ask, kept for the rest
         layout: Box<std::cell::OnceCell<Layout>>,
@@ -67,7 +71,7 @@ pub(in crate::plan) enum Base {
 }
 
 // [`Base`] of a plan, its record and plan-done.md.
-fn base(plan: Option<&[u8]>, read: Read, done: &str) -> Base {
+fn base(plan: Option<&[u8]>, read: Read, done: Rc<String>) -> Base {
     #[cfg(test)]
     JUDGED.with(|n| n.set(n.get() + 1));
     let Some(plan) = plan else {
@@ -82,7 +86,7 @@ fn base(plan: Option<&[u8]>, read: Read, done: &str) -> Base {
             Vec::new(),
         ));
     };
-    let unbegun = Unbegun::of(begun.then_some(&*review), &text, done);
+    let unbegun = Unbegun::of(begun.then_some(&*review), &text, &done);
     if !review.get("blocks").is_some_and(Value::is_object)
         && text_of(&review, "plan_text").is_none()
         && text_of(&review, "plan_sha256") == Some(digest(plan).as_str())
@@ -95,13 +99,13 @@ fn base(plan: Option<&[u8]>, read: Read, done: &str) -> Base {
         Rc::make_mut(&mut review)["blocks"] = Value::Object(whole);
     }
     let sections = sections_once(&text);
-    let whole = (text.clone(), done.to_owned());
-    let splits = Splits::of(move || format!("{}{}", whole.0, whole.1));
+    let (open, archive) = (Rc::clone(&sections), Rc::clone(&done));
+    let splits = Splits::of(move || [Rc::clone(&open), sections_once(&archive)]);
     Base::Judged {
         review,
         text,
         sections,
-        done: done.to_owned(),
+        done,
         splits,
         layout: Box::default(),
         unbegun,
@@ -308,7 +312,11 @@ pub(in crate::plan) fn owed(spec_dir: &Path) -> Option<(&'static str, String)> {
     let plan_path = spec_dir.join("plan.md");
     let plan = super::super::once::plan_bytes(spec_dir);
     let done = karo_records::features::archive::plan_done(spec_dir);
-    let read = base(plan.as_deref(), reviewed(spec_dir).as_ref().clone(), &done);
+    let read = base(
+        plan.as_deref(),
+        reviewed(spec_dir).as_ref().clone(),
+        Rc::new(done),
+    );
     let held = finish(&read, Some(&History::new(&plan_path, "HEAD")), None);
     held.map(|(rule, reason, _)| (rule, reason))
 }

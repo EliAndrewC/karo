@@ -112,7 +112,7 @@ pub(super) fn cli(cwd: &Path, steps: &Steps) -> Reply {
 // question looks as before.
 // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
 fn read_once<T>(tree: &Path, ask: impl FnOnce() -> T) -> T {
-    let held = || untracked::held(|| karo_base::held::held(ask));
+    let held = || untracked::held(|| karo_base::held::held_last(ask));
     let read = untracked::read_tree(tree).map_or_else(|| kept_work::snapshot(tree).ok(), Some);
     match read {
         Some(read) => untracked::given(&format!("{read} {}", tree.display()), held),

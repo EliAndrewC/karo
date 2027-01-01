@@ -33,11 +33,14 @@ pub(super) fn task_sections(plan: &str) -> BTreeMap<String, String> {
     karo_os::plan_text::task_sections(plan)
 }
 
+// A text's task sections, shared by their readers.
+pub(super) type Sections = Rc<BTreeMap<String, String>>;
+
 // One text cut: its task sections and its blocks, each made when it is first asked.
 #[derive(Default)]
 pub(super) struct Cut {
     text: String,
-    sections: OnceCell<Rc<BTreeMap<String, String>>>,
+    sections: OnceCell<Sections>,
     blocks: OnceCell<Rc<Vec<Block>>>,
 }
 
@@ -294,18 +297,20 @@ pub(super) fn typo_only(old: &str, new: &str) -> bool {
         })
 }
 
-// The tasks split off from each task of a plan and its archive, read on the first ask and kept: reading them parses both texts whole, and
+// The tasks split off from each task of a plan and its archive, read on the first ask and kept: reading them asks both texts' sections, and
 // a judgment asks once for each block that changed. A split is recorded when the new task's heading says it was "found working <task>".
+// WHY the two cuts as they are: joined, 14 MB were copied and cut a third time in an ask (S3604).
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
 pub(super) struct Splits<'p> {
-    // the plan and its archive as one text
-    whole: Box<dyn Fn() -> String + 'p>,
+    // the sections of the plan, and those of its archive
+    cuts: Box<dyn Fn() -> [Sections; 2] + 'p>,
     of: std::cell::OnceCell<BTreeMap<String, Vec<String>>>,
 }
 
 impl<'p> Splits<'p> {
-    pub(super) fn of(whole: impl Fn() -> String + 'p) -> Self {
+    pub(super) fn of(cuts: impl Fn() -> [Sections; 2] + 'p) -> Self {
         Self {
-            whole: Box::new(whole),
+            cuts: Box::new(cuts),
             of: std::cell::OnceCell::new(),
         }
     }
@@ -314,11 +319,17 @@ impl<'p> Splits<'p> {
     fn from(&self, task: &str) -> &[String] {
         let read = || {
             let mut of: BTreeMap<String, Vec<String>> = BTreeMap::new();
-            for (split, section) in task_sections(&(self.whole)()) {
-                let title = section.split('\n').next().unwrap_or("");
+            let [open, archived] = (self.cuts)();
+            // a task in both is read by its heading in the plan, which stands first
+            let titles: BTreeMap<&String, &str> = archived
+                .iter()
+                .chain(open.iter())
+                .map(|(split, s)| (split, s.split('\n').next().unwrap_or("")))
+                .collect();
+            for (split, title) in titles {
                 for found in FOUND_WORKING.captures_iter(title).map_while(Result::ok) {
                     let first = of.entry(found[1].to_owned()).or_default();
-                    if split != found[1] && !first.contains(&split) {
+                    if *split != found[1] && !first.contains(split) {
                         first.push(split.clone());
                     }
                 }

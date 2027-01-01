@@ -483,12 +483,12 @@ pub(super) fn refusal_of(
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     // A bundle's part B stands with its first task's sections, which that task's tick may archive before the others', as a host's tick
     // does its Approach.
-    let done = super::once::plan_done(spec_dir);
-    let both = format!("{text}\n{done}");
+    // joined only for who reads it: a task built inside none, with no trigger to answer, asks the open plan alone
+    let both = std::cell::LazyCell::new(|| format!("{text}\n{}", super::once::plan_done(spec_dir)));
     let whose = Whose { task, host };
     let tooling = domain == Some("tooling");
     if part_a {
-        let part_a_text = if host.is_some() { &both } else { &text };
+        let part_a_text: &str = if host.is_some() { &both } else { &text };
         if let Some(why) = part_a_refusal(part_a_text, &lines, (whose, tooling), spec_dir) {
             return Some(why);
         }

@@ -459,8 +459,27 @@ fn the_splits_are_read_once_for_all_the_blocks_changed() {
         assert_eq!(owed, Vec::<String>::new());
         super::super::sections::parses() - before
     };
-    // the sections, and the splits
-    assert_eq!((parsed(1), parsed(3)), (2, 2));
+    // the sections, and the splits' two texts
+    assert_eq!((parsed(1), parsed(3)), (3, 3));
+}
+
+// Catches a task whose sections stand in the plan and its archive both read as split off by its archived heading, where the plan's stands
+// first; and one in the archive alone left out.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_task_in_the_plan_and_its_archive_is_split_off_by_the_plan_s_heading() {
+    let owed = |of: &str, to: &str| {
+        let text = |id: &str| format!("## {of} - x\n\nRow 841 is {id}.\n\n");
+        let (was, now) = (text("T32"), text(to));
+        let review = json!({"blocks": {format!("## {of} - x"): {"sha256": block_digest(&was), "verdict": "CLEAR", "text": was}}});
+        let plan = format!("{now}## T95 - the leg (found working T31)\n\nz\n");
+        let done =
+            "## T95 - its part B (found working T40)\n\nz\n\n## T96 - y (found working T40)\n\nz\n";
+        owed_of(&review, &plan, done).contains(&format!("## {of} - x"))
+    };
+    assert!(!owed("T31", "T95"));
+    assert!(owed("T40", "T95"));
+    assert!(!owed("T40", "T96"));
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.

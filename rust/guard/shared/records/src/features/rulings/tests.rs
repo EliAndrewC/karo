@@ -201,6 +201,20 @@ fn every_row_is_read_in_its_time_and_the_plan_text_never_holds_one() {
     assert_eq!(std::fs::read_to_string(home.join(OLD)).unwrap(), old);
 }
 
+// Catches the rulings read again at each ask of one held call, and served past its end.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn a_held_call_reads_the_rulings_once() {
+    let root = world("rulings-held");
+    let d = root.join("specs/open/features/900-x");
+    let _ = karo_os::held::makes();
+    let (first, again) = karo_os::held::held(|| (text(&d), text(&d)));
+    assert_eq!(first, again);
+    assert_eq!(karo_os::held::makes()["rulings"], 1);
+    assert_eq!(text(&d), first);
+    assert_eq!(karo_os::held::makes()["rulings"], 1);
+}
+
 // Catches a revision read otherwise than the disk, as a repair's open fixes are asked of `staging`.
 #[test]
 fn a_revision_is_read_as_the_disk_is() {

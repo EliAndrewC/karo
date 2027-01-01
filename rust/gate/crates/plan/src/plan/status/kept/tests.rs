@@ -86,12 +86,12 @@ fn a_checked_in_record_is_not_read_at_the_tree() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree.
 #[test]
 fn a_record_alone_is_read_as_it_is() {
-    let unasked = || -> [String; 2] { unreachable!("no other entry to give way to") };
+    let unasked = || -> [Rc<String>; 2] { unreachable!("no other entry to give way to") };
     let text = |s: &str| Some(parsed(s.to_owned()));
     assert_eq!(at_texts(None, unasked), None);
     assert_eq!(at_texts(text("own"), unasked), Some(Err("own".to_owned())));
     assert_eq!(at_texts(text("{ }"), unasked), Some(Ok(Rc::new(json!({})))));
-    let plan = || [PLAN.to_owned(), String::new()];
+    let plan = || [PLAN, ""].map(|t| Rc::new(t.to_owned()));
     let shared = on(&at("## Shared"), "CLEAR");
     let own = json!({"earlier": {"blocks": {"## Shared": [shared.clone()]}}});
     let read = at_texts(text(&own.to_string()), plan).unwrap().unwrap();

@@ -197,11 +197,14 @@ pub fn homes(root: &Path) -> Vec<PathBuf> {
 }
 
 // Every row of the feature directory `d`, or of the standalone tasks' home, a line each: the old file's as they stand, then the others by
-// their time, so that a reader who takes a trigger's last row takes its newest.
+// their time, so that a reader who takes a trigger's last row takes its newest. Read once in a call that holds its reads.
 #[must_use]
 pub fn text(d: &Path) -> String {
-    let (root, home) = home_of(d);
-    joined(held(At::Tree(&root), &home))
+    let all = karo_os::held::made("rulings", d, || {
+        let (root, home) = home_of(d);
+        joined(held(At::Tree(&root), &home))
+    });
+    all.as_ref().clone()
 }
 
 // [`text`] of the feature `name` (a whole name, a number, or the standalone tasks' home's) as revision `rev` of the repository `tree` holds

@@ -120,28 +120,28 @@ pub(super) fn sections(dir: &Path) -> Rc<Sections> {
     Rc::clone(&plan)
 }
 
-// Every archived plan section of `dir` (`archive::plan_done`, its parts and flat file read through here).
-pub(super) fn plan_done(dir: &Path) -> String {
+// Every archived plan section of `dir` (`archive::plan_done`, its parts and flat file read through here). Shared and not copied: the standalone
+// tasks' is some 12 MB, and an ask before a hand-in took five copies of it (S3604).
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+pub(super) fn plan_done(dir: &Path) -> Rc<String> {
     use karo_records::features::{archive, task_view};
-    let whole = made(archive::PLAN_DONE, dir, || {
+    made(archive::PLAN_DONE, dir, || {
         let done = archive::text(&|rel| read(&dir.join(rel)), archive::PLAN_DONE);
         task_view::with_sections(done, &files(dir), false)
-    });
-    whole.as_ref().clone()
+    })
 }
 
 // The archived tasks of `dir`, or "" (`tasks::done_text`, its parts and flat file read through here).
-pub(super) fn tasks_done(dir: &Path) -> String {
+pub(super) fn tasks_done(dir: &Path) -> Rc<String> {
     use karo_records::features::{archive, task_view, tasks};
-    let whole = made(tasks::DONE, dir, || {
+    made(tasks::DONE, dir, || {
         let done = if dir.join(archive::DIR).is_dir() {
             archive::text(&|rel| read(&dir.join(rel)), tasks::DONE)
         } else {
             text(&dir.join(tasks::DONE))
         };
         tasks::joined(&done, &task_view::lines(&files(dir), false))
-    });
-    whole.as_ref().clone()
+    })
 }
 
 // `dir`'s review record as it is written, parsed; null where it is missing or no JSON. Another task's entry, or one on another text, stands in

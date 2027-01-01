@@ -6,6 +6,7 @@
 // stub removed - the tick's own work, `karo_gate_task_tick::tick`, which asks [`built_inside`] here.
 
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -168,7 +169,7 @@ fn hosted_in(
     let text = if archived {
         super::once::plan_done(dir)
     } else {
-        super::once::text(&plan_path)
+        Rc::new(super::once::text(&plan_path))
     };
     if !said(&text) {
         return None;
