@@ -172,3 +172,14 @@
 - **Weighed**: a further attempt after S3368, not enough because other: its reader refused the step as one taken out before, which only the GM's words may bring back.
 - **Taken**: the GM gave them; the row holds them, dated. The cost they were told: 24.7 waited minutes a day over 13 runs.
 - **Reopens**: the GM's word, or 535 T08's weighing.
+
+## A row that holds the GM's dated words is weighed against nothing, and owes only the task that makes it cheaper (2027-01-01, 535 T41, `worth_weighed`)
+
+- **Weighed**: a first attempt at this trouble: `make rule-history` and `plan-section` show no entry on a ruled step filed for its cost; S2582 and
+  S2625 are readers disagreeing. **The cause**: `returned` was read only for a row that is `out` or brought back, never by the weighing.
+- **Taken**: `worth::ruled` (the GM's words, dated, in `returned`) exempts the row from `worth::refusal` and from its reader, in the promotion,
+  the builder's note and the runner's list of unread rows. Where its figures do not pay, `uncheapened` files a task unless `task` is open.
+- **Rejected**: a field of its own for the ruling: `returned` holds his words already. Exempting the figures but not the reader: its refusal
+  files the same removal. Exempting `until`: that is the end of the need, which no cost settles.
+- **Measurements**: `measurements/2027-01-01/535-t41-ruled/results.md`.
+- **Reopens**: a removal filed for a ruled step's cost, or a row that holds words of the GM's which did not rule that the step stays.

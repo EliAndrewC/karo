@@ -339,7 +339,7 @@ fn asked_of(rows: &[Value], ran: &Ran, found: &mut Found) {
 // What the figures, the readers and the GM's word say of the `rows` that ask more than those of `before`. His word alone holds promotion: one
 // reading of a row is one opinion, and a refused step is taken out by a task of its own.
 // PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion
-fn verdicts(
+pub(super) fn verdicts(
     root: &Path,
     rows: &[Value],
     before: &[Value],
@@ -351,6 +351,14 @@ fn verdicts(
     let more: Vec<&Value> = rows.iter().filter(more).collect();
     let asked = if more.is_empty() { Vec::new() } else { moves() };
     for r in more {
+        // his ruling settles what a cost and a reader would: only a cheaper step is asked
+        if super::worth::ruled(r) {
+            let open = |id: &str| super::should::open(root, id);
+            if let Some(ask) = super::worth::uncheapened(r, &read, &open) {
+                found.file(name(r), ask);
+            }
+            continue;
+        }
         let was = row(before, name(r));
         let what = if let Some(refused) = refused(r, was) {
             refused
@@ -457,13 +465,14 @@ pub(super) fn told_refused(
     before: &[Value],
     read: &dyn Fn(&str) -> Option<String>,
 ) -> Vec<String> {
+    let unruled = || rows.iter().filter(|r| !super::worth::ruled(r));
     let owes = |r: &&Value| owes_a_reader(r, row(before, name(r)));
-    let poor = rows.iter().filter(owes);
+    let poor = unruled().filter(owes);
     let poor = poor.filter_map(|r| super::worth::refusal(r, read));
     let poor = poor.map(|what| format!("md-size: note - {what}. Promotion files a task for it\n"));
     let refuse = |r: &&Value| r["judged"]["verdict"] == "refuse";
     let more = |r: &&Value| asks_more(r, row(before, name(r)));
-    let now = rows.iter().filter(refuse).filter(more);
+    let now = unruled().filter(refuse).filter(more);
     now.map(|r| {
         format!(
             "md-size: note - {:?} was refused by its reader, and its row in {LIST} now asks more than it did: take the step out, or have the row name no command, byte or minute it did not; else a reader is asked again as it lands, and the refusal stands until one adopts it\n",
@@ -482,10 +491,7 @@ fn unjudged(r: &Value) -> String {
 // PROCESS: BUILDER_STEP_WEIGHED.taken_out_stays_out
 // A step taken out on the GM's word, back with none of his.
 fn back(step: &str, now: Option<&Value>) -> Option<String> {
-    let his = karo_text::regex::build(r#"(?i)the GM,? 20\d\d-\d\d-\d\d.*".+""#)
-        .expect("a pattern of this file");
-    let returned = now.map_or("", |r| r["returned"].as_str().unwrap_or_default());
-    let stands = now.is_some_and(out) || his.is_match(returned).unwrap_or(false);
+    let stands = now.is_some_and(|r| out(r) || super::worth::ruled(r));
     (!stands).then(|| format!("{step:?} was taken out on the GM's word and its row no longer says so: put the row back, or give it \"returned\" with his words, dated (the GM 2026-01-31: \"...\")"))
 }
 

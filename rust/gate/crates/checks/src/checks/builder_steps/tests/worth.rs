@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::super::{readers, worth};
+use super::super::{list, readers, worth};
 use super::{answered, git, told, World};
 
 const STEP: &str = "builder-done: apply";
@@ -116,4 +116,44 @@ fn a_reader_is_told_what_its_two_questions_turn_on_and_no_more() {
     );
     let how = "Read a file by `git show HEAD:<path>`: this tree may be older.";
     assert!(stand.ends_with(how), "{said}");
+}
+
+// Would catch a step the GM ruled stays being filed to be taken out for its cost, sent to a reader, or left dear with no task to cheapen it.
+// Asserts BUILDER_STEP_WEIGHED.worth_weighed.
+#[test]
+fn a_step_the_gm_ruled_stays_is_asked_only_for_the_task_that_cheapens_it() {
+    let read = |_: &str| Some("4 faults of 2.5 minutes each\n".to_owned());
+    let open = |id: &str| id == "T2";
+    let his = ("returned", json!("the GM 2027-01-01: \"it stays\""));
+    let refused = (
+        "judged",
+        json!({"verdict": "refuse", "by": "r1", "key": "other"}),
+    );
+    let dear = row(&[faults(4, 4, "docs/counted.md"), his.clone(), refused]);
+    assert!(worth::ruled(&dear) && !worth::ruled(&row(&[])));
+    let said = worth::uncheapened(&dear, &read, &open).unwrap_or_default();
+    assert!(said.contains(STEP) && said.contains("\"task\""), "{said}");
+    let mut named = dear.clone();
+    named["task"] = json!("T2");
+    assert_eq!(worth::uncheapened(&named, &read, &open), None);
+    let paying = row(&[faults(4, 1, "docs/counted.md"), his]);
+    assert_eq!(worth::uncheapened(&paying, &read, &open), None);
+    // the ask alone is filed, and neither a reader nor the builder's note has anything of the row
+    let (rows, before) = ([dear], [answered(STEP, 1.0)]);
+    let mut found = list::Found::default();
+    let moves = || -> Vec<Value> { Vec::new() };
+    list::verdicts(
+        std::path::Path::new("/nowhere"),
+        &rows,
+        &before,
+        &moves,
+        &mut found,
+    );
+    assert!(
+        found.filed.len() == 1 && found.filed[0].1.contains("\"task\""),
+        "{:?}",
+        found.filed
+    );
+    assert!(list::told_refused(&rows, &before, &read).is_empty());
+    assert!(readers::unread_of(&rows, &before, &read).is_empty());
 }

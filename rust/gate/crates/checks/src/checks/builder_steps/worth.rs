@@ -2,6 +2,7 @@
 // whether the step `caught` each, each came `without` the step or `despite` it (`when`), the minutes each costs a builder where the step is not there, `min_each`, and the file both numbers stand in, `from`), against the minutes
 // a day that builders wait on it. A program weighs them, since readers given the same row did not agree (S2582); a reader is asked only what no
 // figure tells, whether the things counted are the fault.
+// A step the GM ruled stays is weighed against nothing: its cost only asks the task that makes it cheaper.
 // PROCESS: BUILDER_STEP_WEIGHED.worth_weighed
 
 use serde_json::Value;
@@ -66,4 +67,25 @@ pub(super) fn refusal(r: &Value, read: &dyn Fn(&str) -> Option<String>) -> Optio
     }
     let (saved, price) = (count / days * each, price(r));
     (saved <= price).then(|| format!("{step:?} takes builders {price:.1} minutes a day and saves them {saved:.1} ({count} faults in {days} days, {each} minutes each): take it out, or make it cheaper"))
+}
+
+// Whether the row's `returned` holds the GM's own words, dated: his ruling that the step is there.
+// PROCESS: BUILDER_STEP_WEIGHED.worth_weighed
+pub(super) fn ruled(r: &Value) -> bool {
+    let his = karo_text::regex::build(r#"(?i)the GM,? 20\d\d-\d\d-\d\d.*".+""#)
+        .expect("a pattern of this file");
+    his.is_match(r["returned"].as_str().unwrap_or_default())
+        .unwrap_or(false)
+}
+
+// What is asked of a ruled row whose figures do not pay: the open task that makes it cheaper, and nothing else.
+// PROCESS: BUILDER_STEP_WEIGHED.worth_weighed
+pub(super) fn uncheapened(
+    r: &Value,
+    read: &dyn Fn(&str) -> Option<String>,
+    open: &dyn Fn(&str) -> bool,
+) -> Option<String> {
+    let task = r["task"].as_str().unwrap_or_default();
+    let asked = refusal(r, read).is_some() && !open(task);
+    asked.then(|| format!("{:?} stays by the GM's ruling, and its figures do not pay for it: name in its \"task\" the open task that makes it cheaper ({task:?} is none)", name(r)))
 }

@@ -16,7 +16,8 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
   file lacks, or no more minutes saved a day than builders wait on the step, and it is refused with no reader asked; a page's minutes are no fewer
   than its bytes take to read. The reader is given the row's words in its prompt and answers two questions of fact alone: is each thing counted the
   fault, and is the step none that is `out`. Its instructions change only with the recorded cases run again
-  (`measurements/2026-12-28/s2625-steady-verdict/`), each step judged the same in every run.
+  (`measurements/2026-12-28/s2625-steady-verdict/`), each step judged the same in every run. A row whose `returned` holds the GM's dated words is not weighed and no reader is asked of it: where
+  its figures do not pay, it owes only an open task in `task` that makes it cheaper.
 - `reader_notes_filed`: the reader also notes of a page each rule the same builder is told twice and each passage that is for few, and of a command a step that does
   the same. A note moves no verdict; those of a step it adopts are filed as one task. Both answers are settled before it opens a file for them.
 - `should_stated`: a new row, or one brought back, also says what one run should take in processor seconds (`should`), the parts that adds up from

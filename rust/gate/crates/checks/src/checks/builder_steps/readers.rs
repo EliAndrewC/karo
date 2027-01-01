@@ -129,14 +129,14 @@ pub fn unread(repo: &Path, rev: &str) -> Vec<(String, String)> {
     unread_of(&rows, &before, &read)
 }
 
-fn unread_of(
+pub(super) fn unread_of(
     rows: &[Value],
     before: &[Value],
     read: &dyn Fn(&str) -> Option<String>,
 ) -> Vec<(String, String)> {
     let owed = |r: &&Value| {
         let owes = list::owes_a_reader(r, list::row(before, list::name(r)));
-        owes && worth::refusal(r, read).is_none()
+        owes && !worth::ruled(r) && worth::refusal(r, read).is_none()
     };
     let named = |r: &Value| (list::name(r).to_owned(), list::key(r));
     rows.iter().filter(owed).map(named).collect()
