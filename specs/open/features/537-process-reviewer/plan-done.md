@@ -61,11 +61,11 @@ date and what more it accomplishes). `step` is `<make goal or source>:<step>` as
 <!-- plan-archive: archived 2026-12-31 -->
 ### D7. What a run costs (T01, T05; FR-017)
 
-All GUESSES, in tokens of every kind, cache reads among them: four Sonnet readers at 0.3 million each (the fourth from T11 on), the Opus reader at 1.5 million on a day with something wrong, new sentences and estimates 0.2 million. **About 2.9 million a day**, some 0.04 points of the week, at the 69 million a point that 536's plan reckons.
-**The limit is 5 million a run**: the program adds up each agent's tokens as it ends and starts no further one past the limit. The cheap readers are each ended at their share; the cause reader has only its 30 minutes (T01), so a run may pass 5 million, to about 8. T19 puts the measured figure here.
+**Measured: 1.72 million tokens of every kind, cache reads among them, 0.02 points of the week** at the 69 million a point that 536's plan reckons: the first run, 2026-12-31T23:54Z to 2027-01-01T00:02Z (F537.T19, `docs/process/PROCESS_REVIEWED_DAILY/measurements/2026-12-31/f537-t19-first-run/results.md`). The second, 2027-01-01T14:27Z to 14:45Z, took **3.62 million, 0.05 points**. The checklists and causes took 1.31 and 1.05 million; the rest went to sentences and sizes of new steps, 0.41 and 2.57 million, of which the second run had 99. Two runs are no average. The guess had been 2.9 million.
+**The limit is 5 million a run**: the program adds up each agent's tokens as it ends and starts no further one past the limit. The cheap readers are each ended at their share; the cause reader has only its 30 minutes (T01), so a run may pass 5 million, to about 8 (GUESSES).
 What it files costs far more: three tasks at the 11 to 17 million of a tooling task (536's plan) are about 0.6 points. That is why three is the most, and why each must show its gain.
 **Our choice, not the GM's words** (the coordinating session, 2026-12-31): what a run files is follow-up work under the week's soft cap, as standalone tasks. Past the cap a run still reads and answers, writes its findings
-on its page only, and files no task. Each page shows the points of the run and of what it filed. The coordinating session tells the GM the running cost: about 0.04 points a run, and up to about 0.6 a day where a run files three tasks (GUESSES).
+on its page only, and files no task. Each page shows the points of the run and of what it filed. The coordinating session tells the GM the running cost: 0.02 and 0.05 points for the first two runs (measured 2027-01-01), and up to about 0.6 a day where a run files three tasks (a GUESS).
 
 <!-- plan-archive: archived 2027-01-01 -->
 ### D8. The changes that did not work out (T11; FR-018 to FR-021)

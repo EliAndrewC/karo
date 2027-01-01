@@ -140,3 +140,12 @@
 - **Rejected**: `make bug-origins` run by the review. It asks a model of every task that is no bug's, and one failed read would lose the report. Where too many origins are not told, the checklist calls the figure `UNTOLD`.
 - **Rejected**: a total of all tasks filed and finished as a verdict: the GM, filing many is fine (RN-246).
 - **Reopens**: the same finding three days running with no task and no reason; or the new bugs for every ten fixed still `UNTOLD` two weeks after the landing.
+
+## The first two runs cost 1.72 and 3.62 million tokens, and the limit stays at 5 million (2027-01-01, F537.T19, `run_after_a_days_tasks`)
+
+- **Weighed**: a first attempt at measuring a run; F537.T05 turned the review on and left this, no run having been made. The guess was 2.9 million. **The cause** of the spread: new steps to be given a sentence, 2.57 million of the second run and 0.41 of the first; checklists and causes took 1.31 and 1.05.
+- **Taken**: both measured figures stand in plan D7, dated, with what made them differ. The second run began by itself 8 s after the day's worth of tasks was reached, and ended after 18 minutes.
+- **Taken**: no task was filed on an ordinary compile, the `Reopens` of F537.T05: the cheap reader let such tails through, and the cause reader stopped them.
+- **Rejected**: a lower limit: one run is no average, and the cause reader alone may take 6 million (F537.T01).
+- **Measurements**: `measurements/2026-12-31/f537-t19-first-run/results.md`.
+- **Reopens**: a run reaches its 5 million before its checklists are read, as about 190 new steps at once would make it, or `make process-review-report` shows one that never closed.

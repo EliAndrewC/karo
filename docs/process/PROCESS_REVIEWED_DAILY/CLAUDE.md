@@ -25,7 +25,7 @@ About once a day a program and cheap agents read what our work took against what
 - `one_judge_a_figure`: no figure is judged both here and by the four-hourly look (`TARGET_TIME_RATCHETED.finished_tasks_looked_at`). That one keeps what a task did needlessly, which is
   worth knowing within hours; how long things take is asked here.
 
-The review is on since F537.T05; F537.T19 reads its first run. Until F537.T06 the four-hourly look
+The review is on since F537.T05; its first two runs took 1.72 and 3.62 million tokens (F537.T19, 2027-01-01). Until F537.T06 the four-hourly look
 still judges the minutes of tasks and promotions too.
 
 **Escape**: none; nothing here refuses any work. A run is stopped by the switch in `.settings/process-review.json`, `on`.
