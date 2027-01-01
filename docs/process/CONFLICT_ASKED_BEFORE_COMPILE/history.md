@@ -137,3 +137,14 @@
 - **Rejected**: a higher limit: it is not to be raised. The tick's question left out of the ask: it is what hand-ins are refused for.
 - **Measurements**: `measurements/2027-01-01/S3567-ask-time/results.md`.
 - **Reopens**: more than 5 of 100 asks passed over for time.
+
+## The questions asked ahead of a hand-in are answered from one reading of the tree (2027-01-01, S3572, `hand_in_question`)
+
+- **Weighed**: a further attempt after S3567, not enough because a case was left: `held_reads` covered the tick alone, so the ask's other
+  questions each ran `git status` of their own and the new files were listed by `ls-files -o` beside them. **The cause**: a reading of
+  the tree was shared within one question, never across the ask.
+- **Taken**: `read_once` in `foreseen/asks.rs` runs the whole ask held and on one tree reading, the one `make builder-checks` already
+  wrote (now handed to `asks_hand`), else one written at the start; new files come from `karo_base::untracked`.
+- **Rejected**: the hold alone: `builder_done`'s `status --porcelain -unormal` goes through no held reader. A higher limit: not to be raised.
+- **Measurements**: `measurements/2027-01-01/S3572-ask-git/results.md`.
+- **Reopens**: more than 5 of 100 asks passed over for time.

@@ -312,13 +312,18 @@ fn a_file_of_the_union_merge_that_both_edited_is_never_read() {
 fn a_moved_file_is_followed_and_an_unmerged_one_beside_it_hides_nothing() {
     let (_dir, root, tree) = pool("foreseen-moved");
     let text = |last: &str| format!("fn a() {{}}\nfn b() {{}}\nfn c() {{}}\nfn d() {{}}\n{last}");
-    on_staging(&root, "the base", &[("rust/old.rs", &text(""))]);
+    // both change one line that stands: a function each side adds is kept from both (S3561) and would be no conflict
+    on_staging(&root, "the base", &[("rust/old.rs", &text("fn e() {}\n"))]);
     handed_out(&root, &tree);
-    on_staging(&root, "theirs", &[("rust/old.rs", &text("fn e() {}\n"))]);
+    on_staging(
+        &root,
+        "theirs",
+        &[("rust/old.rs", &text("fn e() { one() }\n"))],
+    );
     std::fs::rename(tree.join("rust/old.rs"), tree.join("rust/moved.rs")).unwrap();
     silent(&ask(&tree, "refuse"));
     std::fs::rename(tree.join("rust/moved.rs"), tree.join("rust/old.rs")).unwrap();
-    put(&tree, "rust/old.rs", &text("fn mine() {}\n"));
+    put(&tree, "rust/old.rs", &text("fn e() { two() }\n"));
     let blob = git(&tree, &["rev-parse", &format!("HEAD:{CODE}")]);
     let stage = |n: u8| format!("100644 {blob} {n}\t{CODE}\n");
     let mut set = std::process::Command::new("git");
@@ -473,6 +478,7 @@ fn the_hand_ins_own_questions_are_asked_ahead() {
         named,
         [
             "the tree's hold, the pool's log and the tasks' refs",
+            "the tree read",
             "the faults of the tree's files",
             "the files its checks never read",
             "the guard files",
@@ -492,6 +498,21 @@ fn the_hand_ins_own_questions_are_asked_ahead() {
     assert_eq!(told.code, 0);
     has(&told.stderr, "changes a guard file");
     assert!(!told.stderr.contains("refused - nothing done"));
+    // an edited file and a new one are two names to the tick, as git lists them
+    put(&tree, CODE, "// of a\nfn a() {}\nfn c() {}\n");
+    assert_eq!(
+        super::asks::changed_files(&tree),
+        [CODE, "scripts/make/x.mk"]
+    );
+    put(&tree, CODE, "// of a\nfn a() {}\n");
+    // S3572: one ask looks at the tree's files once, whatever its questions, and takes a reading it is handed
+    let _ = karo_base::untracked::scans();
+    assert_eq!(ask(&tree, "asks").stderr, told.stderr);
+    assert_eq!(karo_base::untracked::scans(), 1);
+    let read = super::super::kept_work::snapshot(&tree).unwrap();
+    let handed = format!("{read} {}", tree.display());
+    let by_read = karo_base::untracked::given(&handed, || ask(&tree, "asks"));
+    assert_eq!(by_read.stderr, told.stderr);
 }
 
 // Would catch a builder who takes away a rule that answers a note of the GM's and is not told: the note and the command that marks it

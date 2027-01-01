@@ -141,7 +141,7 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	ran() { p=$$(cat "$${1%/*}/commit" 2>/dev/null); git -C "$$top" rev-parse -q --verify "$${p:-HEAD}^{commit}" || echo HEAD; }; \
 	b="$$(q rust base)" || b="$$(git rev-parse -q --verify "refs/heads/$(BRANCH_DEVELOP)" >/dev/null && git merge-base HEAD "$(BRANCH_DEVELOP)")"; export KARO_GATE_KEPT_SAID=1; \
 	asks_meets() { "$(TOOLS_AT)/scripts/gates/meets-staging.sh" refuse; [ $$? -ne 3 ]; }; \
-	asks_hand() { [ ! -x "$(TOOLS_AT)/scripts/gates/meets-staging.sh" ] || "$(TOOLS_AT)/scripts/gates/meets-staging.sh" asks; }; \
+	asks_hand() { [ ! -x "$(TOOLS_AT)/scripts/gates/meets-staging.sh" ] || KARO_TREE_READ="$$held $$top" "$(TOOLS_AT)/scripts/gates/meets-staging.sh" asks; }; \
 	asks_size() { q check md-size --base "$${b:-HEAD}"; }; \
 	asks_idents() { q check process-idents --delta "$$top"; c=$$?; \
 	  if [ $$c -eq 2 ]; then printf 'builder-checks: process-idents --delta skipped - the karo-gate that ran predates it (a usage exit); the landing runs the whole check (477 T292)\n'; \

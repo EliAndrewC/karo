@@ -177,11 +177,11 @@ fn stands(tree: &Path, writer: &Path, now: &str) -> bool {
 }
 
 // [`unknown`] of what `tree` holds now, asked ahead of the hand-in (`foreseen/asks.rs`).
-pub(super) fn unknown_held(tree: &Path) -> Result<Option<String>, String> {
+pub(super) fn unknown_held(tree: &Path, read: Option<&str>) -> Result<Option<String>, String> {
     if script(tree, WRITER).is_none() {
         return Ok(None);
     }
-    let now = kept_work::snapshot(tree)?;
+    let now = read.map_or_else(|| kept_work::snapshot(tree), |now| Ok(now.to_owned()))?;
     Ok(unknown(tree, &code(tree, "HEAD", &now)?))
 }
 

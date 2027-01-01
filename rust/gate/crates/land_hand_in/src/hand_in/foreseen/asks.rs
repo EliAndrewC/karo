@@ -5,13 +5,14 @@
 
 use std::path::Path;
 
+use karo_base::untracked;
 use karo_gate_core::Reply;
 use karo_gate_review_ledger::reviews::note_marks::show::undercut as undercut_by;
 use karo_gate_task_brief::builder_done::{self, Found, Words};
 use karo_gate_task_tick::tick::{foreseen, spec_dir};
 use karo_text::builder_pool;
 
-use super::super::{common_of, confirmed, missed_by, must, said, staged};
+use super::super::{common_of, confirmed, kept_work, missed_by, must, said, staged};
 use super::{Steps, CONFLICT};
 
 const RED: &str = "what make builder-done would refuse as the tree stands - mend each:\n";
@@ -21,6 +22,16 @@ const NOTES: &str = "the work takes away what a note of the GM's rests on: find 
 const GUARD: &str =
     "the work changes a guard file: give make builder-done GUARD=\"<what the edit does, and why it is right>\"\n";
 
+// Each file `tree` holds otherwise than its HEAD, the edited and the new. The two lists are split apart before they are joined: `must`
+// trims git's answer, so as one text the last edited name ran into the first new one.
+pub(super) fn changed_files(tree: &Path) -> Vec<String> {
+    let tracked = ["diff", "--name-only", "--no-renames", "HEAD"];
+    let edited = must(tree, &tracked).unwrap_or_default();
+    let mut all: Vec<String> = edited.lines().map(str::to_owned).collect();
+    all.extend(untracked::files(tree).unwrap_or_default());
+    all
+}
+
 // What the tick will refuse of the hand-in's tasks as `tree`'s changed files stand.
 pub(in super::super) fn tick(f: &Found, tree: &Path) -> Vec<String> {
     // a build half ticks nothing: its section and box are its closing half's
@@ -28,14 +39,7 @@ pub(in super::super) fn tick(f: &Found, tree: &Path) -> Vec<String> {
         return Vec::new();
     }
     let repair = f.repair();
-    let mut changed = Vec::new();
-    for args in [
-        &["diff", "--name-only", "--no-renames", "HEAD"][..],
-        &["ls-files", "-o", "--exclude-standard"],
-    ] {
-        let listed = must(tree, args).unwrap_or_default();
-        changed.extend(listed.lines().map(str::to_owned));
-    }
+    let changed = changed_files(tree);
     let at = tree.to_string_lossy().into_owned();
     let env = move |k: &str| {
         if k == "KARO_GATE_TREE" {
@@ -98,21 +102,43 @@ pub(super) fn cli(cwd: &Path, steps: &Steps) -> Reply {
         Err(why) => return said(format!("hand-in's questions not asked: {why}\n"), 0),
     };
     let tree = f.tree().to_path_buf();
+    steps.begin("the tree read");
+    read_once(&tree, || asked(&f, &tree, steps))
+}
+
+// `ask` run on one reading of `tree`, each of its files listed and read once: the reading `make builder-checks` hands on, else one
+// written now. Each question looked at the disk for itself before (S3572: `git status` four times in an ask, the untracked files listed
+// beside it). The ask writes nothing in the tree, so nothing held is stale. Where git writes no reading, as with a path unmerged, each
+// question looks as before.
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+fn read_once<T>(tree: &Path, ask: impl FnOnce() -> T) -> T {
+    let held = || untracked::held(|| karo_base::held::held(ask));
+    let read = untracked::read_tree(tree).map_or_else(|| kept_work::snapshot(tree).ok(), Some);
+    match read {
+        Some(read) => untracked::given(&format!("{read} {}", tree.display()), held),
+        None => held(),
+    }
+}
+
+// The questions of the hand-in `f` of `tree`, answered.
+fn asked(f: &Found, tree: &Path, steps: &Steps) -> Reply {
     steps.begin("the faults of the tree's files");
     let mut red = f.file_faults();
     steps.begin("the files its checks never read");
-    red.extend(confirmed::unknown_held(&tree).unwrap_or_default());
+    red.extend(
+        confirmed::unknown_held(tree, untracked::read_tree(tree).as_deref()).unwrap_or_default(),
+    );
     // in words of their own: nothing was refused, and the message asked here is not the builder's
     steps.begin("the guard files");
     let guard = f.guard_unsaid().map(|_| GUARD.to_owned());
     let mut told: Vec<String> = guard.into_iter().collect();
     steps.begin("the message's missed-by line");
-    let owed = missed_by::refused(&f, &tree);
+    let owed = missed_by::refused(f, tree);
     told.extend(owed.map(|why| why.replace("hand-in: refused - nothing done: ", "")));
     steps.begin("the tick");
-    told.extend(tick(&f, &tree));
+    told.extend(tick(f, tree));
     steps.begin("the GM's notes");
-    told.extend(Some(undercut(&f, &tree)).filter(|n| !n.is_empty()));
+    told.extend(Some(undercut(f, tree)).filter(|n| !n.is_empty()));
     let mut out = String::new();
     if !red.is_empty() {
         out = format!("{RED}{}", red.concat());
