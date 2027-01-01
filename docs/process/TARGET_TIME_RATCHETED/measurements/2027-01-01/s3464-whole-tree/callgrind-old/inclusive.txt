@@ -1,0 +1,90 @@
+--------------------------------------------------------------------------------
+Profile data file 'docs/process/GATE_PREFLIGHT_FIRST/measurements/2027-01-01/callgrind-s3464-whole/f5a066cfab//callgrind.out' (creator: callgrind-3.26.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 1720525823
+Trigger: Program termination
+Profiled target:  /home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate check process-idents (PID 1956927, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                     
+--------------------------------------------------------------------------------
+7,905,974,228 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+7,903,920,530 (99.97%)  ???:std::sys::backtrace::__rust_begin_short_backtrace [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+7,567,984,946 (95.72%)  ./nptl/./nptl/pthread_create.c:start_thread [/usr/lib/x86_64-linux-gnu/libc.so.6]
+7,567,610,926 (95.72%)  ???:std::sys::pal::unix::thread::Thread::new::thread_start [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+7,567,513,717 (95.72%)  ???:core::ops::function::FnOnce::call_once{{vtable.shim}} [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+5,997,499,026 (75.86%)  ./misc/../sysdeps/unix/sysv/linux/x86_64/clone.S:start_thread
+5,997,498,942 (75.86%)  ./nptl/./nptl/pthread_create.c:start_thread'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+4,823,628,458 (61.01%)  ???:karo_gate_process_checks::checks::process_idents::ident::judged [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+3,262,158,385 (41.26%)  ???:fancy_regex::vm::run [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+2,433,045,293 (30.77%)  ???:karo_gate_process_checks::checks::process_idents::refs::stale [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+2,429,665,885 (30.73%)  ???:<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+2,380,524,764 (30.11%)  ???:karo_gate_process_checks::checks::process_idents::refs::assemble [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+2,309,916,911 (29.22%)  ???:fancy_regex::Regex::captures_from_pos [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+2,263,986,995 (28.64%)  ???:karo_gate_process_checks::checks::process_idents::refs::naming [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+2,170,628,259 (27.46%)  ???:<fancy_regex::CaptureMatches as core::iter::traits::iterator::Iterator>::next [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+1,933,076,881 (24.45%)  ???:fancy_regex::compile::Compiler::visit'2 [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+1,333,544,102 (16.87%)  ???:<alloc::collections::btree::set::BTreeSet<T> as core::iter::traits::collect::FromIterator<T>>::from_iter [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+1,139,787,377 (14.42%)  ???:<core::iter::adapters::filter_map::FilterMap<I,F> as core::iter::traits::iterator::Iterator>::next [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+1,023,754,731 (12.95%)  ???:karo_gate_process_checks::checks::process_idents::format::check [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  992,136,586 (12.55%)  ???:fancy_regex::Regex::find_from_pos_with_option_flags [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  842,903,432 (10.66%)  ???:karo_gate_process_checks::checks::process_idents::tested::check [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  642,706,854 ( 8.13%)  ???:<core::iter::adapters::map::Map<I,F> as core::iter::traits::iterator::Iterator>::next [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  624,971,260 ( 7.91%)  ???:karo_gate_process_checks::checks::process_idents::tested::listed [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  592,119,761 ( 7.49%)  ???:karo_gate_process_checks::checks::process_idents::tested::tests_of [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  583,587,201 ( 7.38%)  ???:karo_gate_process_checks::checks::process_idents::tested::tests_in [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  566,812,011 ( 7.17%)  ???:karo_gate_process_checks::checks::process_idents::format::prose [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  566,637,366 ( 7.17%)  ???:<core::iter::adapters::flatten::FlatMap<I,U,F> as core::iter::traits::iterator::Iterator>::next [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  548,228,931 ( 6.93%)  ???:<fancy_regex::Matches as core::iter::traits::iterator::Iterator>::next [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  465,605,907 ( 5.89%)  ???:karo_text::regex::build [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  465,512,506 ( 5.89%)  ???:fancy_regex::RegexBuilder::build [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  465,484,155 ( 5.89%)  ???:fancy_regex::Regex::new_options [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  455,936,883 ( 5.77%)  ???:fancy_regex::compile::compile_inner [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  455,744,045 ( 5.76%)  ???:regex_automata::meta::regex::Builder::build [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  444,903,843 ( 5.63%)  ???:fancy_regex::Regex::find [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  443,916,701 ( 5.61%)  ???:regex_automata::meta::strategy::new [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  420,252,238 ( 5.32%)  ???:regex_automata::meta::strategy::Core::search_slots_nofail [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  417,134,062 ( 5.28%)  ???:karo_gate_process_claims::process::cite::of [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  411,370,919 ( 5.20%)  ???:karo_gate_process_checks::checks::process_idents::measurement::check [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  406,433,758 ( 5.14%)  ???:<regex_automata::meta::strategy::ReverseSuffix as regex_automata::meta::strategy::Strategy>::search_slots [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  361,120,091 ( 4.57%)  ./string/../sysdeps/x86_64/multiarch/memcmp-avx2-movbe.S:__memcmp_avx2_movbe [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  357,818,512 ( 4.53%)  ???:fancy_regex::compile::compile [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  357,812,851 ( 4.53%)  ???:fancy_regex::compile::Compiler::visit [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  353,489,124 ( 4.47%)  ???:regex_automata::dfa::onepass::DFA::try_search_slots [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  343,346,981 ( 4.34%)  ???:fancy_regex::compile::Compiler::compile_delegate [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  343,132,935 ( 4.34%)  ???:fancy_regex::compile::Compiler::compile_repeat [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  340,898,483 ( 4.31%)  ???:core::slice::memchr::memchr_aligned [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  337,989,198 ( 4.28%)  ???:0x00000000000232c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  336,519,560 ( 4.26%)  ???:(below main) [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  336,519,548 ( 4.26%)  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  336,519,364 ( 4.26%)  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  336,519,309 ( 4.26%)  ???:main [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  336,519,300 ( 4.26%)  ???:std::rt::lang_start_internal [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  336,410,368 ( 4.26%)  ???:std::rt::lang_start::{{closure}} [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  336,410,363 ( 4.26%)  ???:karo_gate::main [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  336,408,775 ( 4.26%)  ???:karo_gate_core::own_tool::run [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  336,404,536 ( 4.26%)  ???:karo_gate::cli_os [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  336,404,525 ( 4.26%)  ???:karo_gate_program::cli_os [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  336,404,510 ( 4.26%)  ???:karo_gate_program::walked::by_name [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  333,722,500 ( 4.22%)  ???:regex_automata::meta::wrappers::DFA::new [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  332,100,480 ( 4.20%)  ???:regex_automata::dfa::dense::Builder::build_from_nfa [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  329,985,786 ( 4.17%)  ???:regex_automata::dfa::onepass::DFA::try_search_slots_imp [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  321,451,446 ( 4.07%)  ???:regex_automata::dfa::determinize::Config::run [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  321,039,940 ( 4.06%)  ???:karo_gate_program::by_bytes [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  318,077,559 ( 4.02%)  ???:karo_gate_program::cli [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  318,024,756 ( 4.02%)  ???:core::ops::function::Fn::call [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]
+  318,024,751 ( 4.02%)  ???:karo_gate::dispatch [/home/agent/.cache/l7r-tools/good.f5a066cfab4e6a27d9650f9ca5e134a526a70ab8/karo-gate]

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# test-placed-cargo.sh - the cargo that stands first on a session's PATH (scripts/gates/placed/cargo) and `make scratch-build` (S3448). The
-# account's home is a scratch one (`KARO_TOOLS_HOME`) whose cargo is a stand-in, so no compiler runs and no machine place is held; each
+# test-placed-cargo.sh - the cargo that stands first on a session's PATH (scripts/gates/placed/cargo), `make scratch-build` (S3448), and the
+# compiler wrapper of a cargo that never met it (scripts/gates/rustc-placed.sh, S3489). The account's home is a scratch one
+# (`KARO_TOOLS_HOME`) whose cargo is a stand-in, so no machine place is held, and but for one toy crate no compiler runs; each
 # signal goes to a process this suite started, by its own pid.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -55,4 +56,54 @@ scratch DIR="$TMP/copy" CARGO="test -p x" TARGET="$TMP/t" > /dev/null
 is "make scratch-build: in the copy, on a place, into the target named" "place=yes in=copy target=$TMP/t words=test -p x" "$(cat "$TMP/ran")"
 is "...a folder of this tree is refused" 1 "$(scratch DIR="$ROOT/rust" CARGO=test | grep -c 'stands in this tree')"
 is "...and a call with no words, or with no such folder" "1 1" "$(scratch DIR="$TMP/copy" | grep -c 'are required') $(scratch DIR="$TMP/none" CARGO=test | grep -c 'are required')"
+
+# a cargo that never met the placed one: a stand-in compiler run through the wrapper as cargo runs it, in the account's own places
+# Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
+mkdir -p "$TMP/b/debug/deps" "$TMP/b/debug/build/y-1"
+cat > "$TMP/compiler" <<'EOS'
+#!/usr/bin/env bash
+held=no; for i in "$MACHINE"/token-*[0-9k]; do [ -e "$i" ] && ! flock -n "$i" true && held=yes; done
+echo "place=$held flags=${CARGO_MAKEFLAGS:-} lane=${KARO_TOOL_BUILD_SLOT:-} words=$*" > "$TMP/compiled"
+case $CARGO_CRATE_NAME in
+  x) mkdir "$TMP/at-once" 2>/dev/null || echo two >> "$TMP/beside"; sleep 0.3; rmdir "$TMP/at-once" ;;
+  long) echo "$$" > "$TMP/long"; exec sleep 60 ;;
+esac
+exit 3
+EOS
+chmod +x "$TMP/compiler"; WRAP="$ROOT/$(sed -n 's/^const WRAPPER.*"\(.*\)";$/\1/p' "$ROOT/rust/guard/shared/lane_facts/src/placed_cargo.rs")"
+compiled() { "$WRAP" "$TMP/compiler" "$@"; rc=$?; echo "$rc $(cat "$TMP/compiled")"; }
+free() { # whether every place is free
+  local i; for i in "$MACHINE"/token-*[0-9k]; do flock -n "$i" true || { echo no; return; }; done; echo yes
+}
+is "a compile past the placed cargo: on a place, its words, its cargo's jobserver and its exit its own" \
+  "3 place=yes flags=-j --jobserver-auth=8,9 lane= words=--crate-name y --out-dir $TMP/b/debug/deps" \
+  "$(CARGO_CRATE_NAME=y CARGO_MAKEFLAGS='-j --jobserver-auth=8,9' compiled --crate-name y --out-dir "$TMP/b/debug/deps")"
+is "...the place free once it has ended, and no fifo left" "yes 0" "$(free) $(find "$MACHINE" -name 'jobserver-*' | wc -l)"
+is "...a question of cargo's takes none" "3 place=no flags= lane= words=-vV" "$(compiled -vV)"
+is "...nor a compile under a build that has its place" "3 place=no" "$(KARO_BUILD_SLOT_HELD=1 CARGO_CRATE_NAME=y compiled | cut -d' ' -f1,2)"
+is "...nor one on the pool's own jobserver" "3 place=no" \
+  "$(CARGO_CRATE_NAME=y CARGO_MAKEFLAGS="--jobserver-auth=fifo:$MACHINE/jobserver-$$-1" compiled | cut -d' ' -f1,2)"
+is "...but one on the jobserver of a maker that is gone, or of another pool, does" "3 place=yes 3 place=yes" \
+  "$(CARGO_CRATE_NAME=y CARGO_MAKEFLAGS="--jobserver-auth=fifo:$MACHINE/jobserver-99999999-1" compiled | cut -d' ' -f1,2) $(
+    CARGO_CRATE_NAME=y CARGO_MAKEFLAGS="--jobserver-auth=fifo:$TMP/elsewhere/jobserver-$$-1" compiled | cut -d' ' -f1,2)"
+for d in deps deps build/y-1; do CARGO_CRATE_NAME=x "$WRAP" "$TMP/compiler" --out-dir "$TMP/b/debug/$d" & done; wait
+is "one build's compiles go one at a time" none "$(cat "$TMP/beside" 2>/dev/null || echo none)"
+# the compiler killed outright: its place is its open file's, so none stands held by nobody
+CARGO_CRATE_NAME=long "$WRAP" "$TMP/compiler" --out-dir "$TMP/b/debug/deps" & placed=$!
+for ((i = 0; i < 400; i++)); do [ -s "$TMP/long" ] && break; sleep 0.05; done
+is "...a compile under way holds it" no "$(free)"
+kill -KILL "$placed"; wait "$placed" 2>/dev/null
+is "...and killed, lets it go" "$placed yes" "$(cat "$TMP/long") $(free)"
+# while another compile of its build goes on it waits, and where its cargo is stopped meanwhile it compiles nothing
+mkdir -p "$TMP/b2/deps"; exec {lock}< "$TMP/b2"; flock "$lock"; rm -f "$TMP/compiled"
+bash -c 'CARGO_CRATE_NAME=y "$0" "$1" --out-dir "$2/b2/deps" & echo $! > "$2/waits"; wait' "$WRAP" "$TMP/compiler" "$TMP" {lock}<&- & cargo=$!
+for ((i = 0; i < 400; i++)); do [ -s "$TMP/waits" ] && pgrep -P "$(cat "$TMP/waits")" -x flock > /dev/null && break; sleep 0.05; done
+kill -KILL "$cargo"; wait "$cargo" 2>/dev/null; exec {lock}<&-
+is "a compile whose cargo was stopped while it waited never starts" "gone none" "$(gone "$(cat "$TMP/waits")") $(cat "$TMP/compiled" 2>/dev/null || echo none)"
+# the real cargo, called by its full path, asks the wrapper: nothing else here shows that it reads the variable
+home=$(getent passwd "$UID" | cut -d: -f6)
+mkdir -p "$TMP/toy/src"; printf '[package]\nname = "toy"\nversion = "0.1.0"\nedition = "2021"\n' > "$TMP/toy/Cargo.toml"; echo 'pub fn a() {}' > "$TMP/toy/src/lib.rs"
+rm -f "$MACHINE/holds.jsonl"
+(cd "$TMP/toy" && CARGO_BUILD_RUSTC_WRAPPER="$WRAP" CARGO_TARGET_DIR="$TMP/toy/t" "$home/.cargo/bin/cargo" build -q --offline); rc=$?
+is "a real cargo by its full path: built, on one place" "0 1" "$rc $(grep -c '"ev":"Token"' "$MACHINE/holds.jsonl")"
 exit "$FAILED"

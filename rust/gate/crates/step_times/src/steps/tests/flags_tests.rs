@@ -25,6 +25,7 @@ fn read(rows: &[Row], size: Option<usize>, answered: &[i64]) -> Told {
     let estimate = size.map(|size| Estimate {
         size,
         per: "run".to_owned(),
+        amount: None,
     });
     let answered: Vec<i64> = answered.iter().map(|d| DAY + d).collect();
     told(rows, estimate.as_ref(), &answered, &set())
@@ -120,6 +121,7 @@ fn a_step_that_grows_is_held_to_the_time_of_one() {
     let e = |per: &str| Estimate {
         size: 2,
         per: per.to_owned(),
+        amount: Some(per.to_owned()),
     };
     assert!(told(&rows, Some(&e("a loaf")), &[], &set())
         .flags

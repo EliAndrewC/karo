@@ -448,17 +448,15 @@ pub(super) fn read_from(
         })
         .collect();
     let commits: Vec<&String> = ours.iter().map(|h| &h.commit).collect();
-    let log = git(
-        clone,
-        &[
-            "log",
-            "--no-walk=unsorted",
-            "--ignore-missing",
-            "--format=%H%x00%B%x1e",
-        ],
-        &commits,
-    )
-    .unwrap_or_default();
+    let words = [
+        "log",
+        "--no-walk=unsorted",
+        "--ignore-missing",
+        "--format=%H%x00%B%x1e",
+    ];
+    // of no commit named, git would print `HEAD`'s
+    let printed = (!commits.is_empty()).then(|| git(clone, &words, &commits));
+    let log = printed.flatten().unwrap_or_default();
     let messages: BTreeMap<String, String> = log
         .split('\x1e')
         .filter_map(|m| m.trim_start().split_once('\0'))

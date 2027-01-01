@@ -454,7 +454,8 @@ const MENTIONS: [&str; 4] = ["changes", "set", "landed", "ejected"];
 
 // Whether a line of the log names `commit`: a batch's `changes`, a run's or a push's `set`, an ejection's `change`, a `landed` line's
 // `landed` or `ejected`.
-fn mentions(line: &Value, commit: &str) -> bool {
+#[must_use]
+pub fn mentions(line: &Value, commit: &str) -> bool {
     let mut all = MENTIONS
         .into_iter()
         .flat_map(|k| listed(line, k))

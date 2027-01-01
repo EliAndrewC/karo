@@ -198,9 +198,7 @@ pub fn set(f: &From, d: &Designated) -> Set {
         clone, reads, left, ..
     } = *f;
     let load = |key: &str| run::feature_dir(clone, key).map(|dir| open_boxes(&dir, reads));
-    #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
-    let now = crate::builder_queue::readings::now() as f64;
-    let early = early::standing(&reads.common, clone, now).into_iter();
+    let early = early::standing(&reads.common, clone, karo_os::iso::now()).into_iter();
     let mut w = Walk {
         clone,
         reads,

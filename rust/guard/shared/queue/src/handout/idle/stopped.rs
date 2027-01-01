@@ -22,7 +22,9 @@
 // THE LIMIT is the restart review's: after [`RESUMES`] briefs again in one hold no more is offered, and it is said as the session's
 // ([`Stopped::over`]), but one that only waited is no failed try; one the runner took meanwhile goes on to its reviewer, these briefs counted.
 
+use std::collections::BTreeSet;
 use std::path::Path;
+use std::sync::Arc;
 use std::time::SystemTime;
 
 use karo_lane::lane_wake::briefing;
@@ -30,6 +32,7 @@ use karo_text::builder_pool::Tree;
 use serde_json::Value;
 
 use super::{at_work, held_idle_in, own_work, turned_back};
+use crate::builder_queue::lasting::{self, Lasting};
 use crate::builder_queue::policy::early;
 use crate::builder_queue::repairs::{self, Repair};
 
@@ -238,16 +241,43 @@ fn marked(l: &Value) -> bool {
 // record's (`karo_lane_facts::launched`), which is taken as the builder starts: the log's line carries its sweep's, from before the
 // brief.
 fn launched(common: &Path, s: &Stopped) -> bool {
-    let record = karo_lane_facts::launched::path(common);
-    // its own tree's launches alone are parsed, and the lane's lines only where one is found and shared, not copied
-    let mut starts = karo_lane::lane_log::lines_with(&record, &[&s.brief["tree"].to_string()]);
-    starts.retain(|l| l["tree"] == s.brief["tree"] && at(l) >= at(&s.brief));
-    let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
+    // the lane's lines are read only where a launch is found, and shared, not copied
+    let all = launches(common, &s.brief["tree"]);
+    let ours = |l: &&Value| l["tree"] == s.brief["tree"] && at(l) >= at(&s.brief);
+    let starts: Vec<&Value> = all.iter().filter(ours).collect();
     !starts.is_empty() && {
-        let logged = karo_lane::lane_log::kept::rows_kept(&log, common, &["\"run-dispatch\""]);
-        let mut sent = logged.iter().filter(|d| d["move"] == "run-dispatch");
-        sent.any(|d| starts.iter().any(|l| d["agent_log"] == l["agent_log"]))
+        let sent = dispatched(common);
+        let log = |l: &&Value| sent.contains(l["agent_log"].as_str().unwrap_or_default());
+        starts.iter().any(log)
     }
+}
+
+// The agents' logs that the lane's log under `common` holds the dispatch of, kept as [`launches`] is.
+fn dispatched(common: &Path) -> Arc<BTreeSet<String>> {
+    static SENT: Lasting<Arc<BTreeSet<String>>> = Lasting::new();
+    let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
+    let print = || Some(lasting::stats(&[&log]));
+    SENT.get((common, lasting::held()), print, || {
+        let logged = karo_lane::lane_log::kept::rows_kept(&log, common, &["\"run-dispatch\""]);
+        let sent = logged.iter().filter(|d| d["move"] == "run-dispatch");
+        let logs = sent.map(|d| d["agent_log"].as_str().unwrap_or_default().to_owned());
+        Arc::new(logs.collect())
+    })
+}
+
+// The launch record's lines under `common`, kept in the lane's runner while the file stands: each held tree asks them of every pick. A
+// process that keeps none parses those that hold `tree` alone.
+fn launches(common: &Path, tree: &Value) -> Arc<Vec<Value>> {
+    static LAUNCHES: Lasting<Arc<Vec<Value>>> = Lasting::new();
+    let record = karo_lane_facts::launched::path(common);
+    let print = || Some(lasting::stats(&[&record]));
+    if !lasting::held() {
+        let own = karo_lane::lane_log::lines_with(&record, &[&tree.to_string()]);
+        return Arc::new(own);
+    }
+    LAUNCHES.get((common, true), print, || {
+        Arc::new(karo_lane::lane_log::lines_of(&record))
+    })
 }
 
 // Whether the runner that made `s`'s last brief died before its builder's start was logged (`proc` is `/proc`). A hand's brief is started

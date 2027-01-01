@@ -54,7 +54,7 @@ pub(super) fn told(steps: &Steps, place: &Place<'_>, tasks: &str, step: &str, f:
         out["waited"] = json!(now.waited >= 0.5);
         out["load"] = json!(now.load);
         if let Some(one) = estimate
-            .filter(|e| now.per.contains_key(&e.per))
+            .filter(|e| e.amount.as_ref().is_some_and(|a| now.per.contains_key(a)))
             .and_then(|e| of_one(now, Some(e)))
         {
             out["figure_for_one"] = json!(one);

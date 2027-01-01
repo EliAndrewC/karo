@@ -59,6 +59,38 @@ pub(super) static ID: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
+// Each id of `text` as `ID` finds it, in order: its first byte, its end, and its two numbers' digits (no feature for an `S` id).
+// Found from the `S` or `T` before a digit, not asked of the pattern: that search over every file of every decision was a quarter
+// of the whole-tree check's work (S3464).
+// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
+pub(super) fn ids(text: &str) -> impl Iterator<Item = (usize, usize, &str, &str)> {
+    let b = text.as_bytes();
+    let word = |c: char| c.is_alphanumeric() || c == '_';
+    memchr::memchr2_iter(b'S', b'T', b).filter_map(move |mark| {
+        let digits = b[mark + 1..]
+            .iter()
+            .take_while(|c| c.is_ascii_digit())
+            .count();
+        let mut end = mark + 1 + digits;
+        end += usize::from(b.get(end).is_some_and(u8::is_ascii_lowercase));
+        let (start, feature) = if b[mark] == b'S' {
+            (mark, "")
+        } else {
+            let at = mark.checked_sub(4)?;
+            let three = b[at..at + 3].iter().all(u8::is_ascii_digit);
+            if !(three && matches!(b[at + 3], b' ' | b'.')) {
+                return None;
+            }
+            let f = at > 0 && b[at - 1] == b'F';
+            (at - usize::from(f), &text[at..at + 3])
+        };
+        let whole = digits > 0
+            && !text[..start].chars().next_back().is_some_and(word)
+            && !text[end..].chars().next().is_some_and(word);
+        whole.then(|| (start, end, feature, &text[mark + 1..mark + 1 + digits]))
+    })
+}
+
 // One reference an ident's own file names: a path, or a feature and task id sorted by its numbers, `461 T9` before `461 T10`,
 // and written as it stands.
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
@@ -364,24 +396,14 @@ fn names(text: &str, paths: &Paths, own: &str) -> BTreeSet<Named> {
     let mut out: BTreeSet<Named> = named_paths(text, |w| paths.holds(w), own)
         .map(|w| Named::Path(w.to_owned()))
         .collect();
-    // an id stands on one line and holds a `T` or an `S` before a digit, which most lines do not: those are not asked of the pattern
-    let may = |line: &&str| {
-        let pairs = &mut line.as_bytes().windows(2);
-        pairs.any(|w| matches!(w[0], b'S' | b'T') && w[1].is_ascii_digit())
-    };
-    let ids = text
-        .lines()
-        .filter(may)
-        .flat_map(|l| ID.captures_iter(l).map_while(Result::ok));
-    for caps in ids {
-        let num = |i: usize| caps.get(i).and_then(|m| m.as_str().parse().ok());
+    for (start, end, feature, task) in ids(text) {
         // a standalone task is of no feature, and stands before them all
-        if let (Some(task), Some(all)) = (num(2), caps.get(0)) {
+        if let Ok(task) = task.parse() {
             out.insert(Named::Id(
-                num(1).unwrap_or(0),
+                feature.parse().unwrap_or(0),
                 task,
                 // one task once, whichever way it is named
-                all.as_str().trim_start_matches('F').replace('.', " "),
+                text[start..end].trim_start_matches('F').replace('.', " "),
             ));
         }
     }
@@ -583,7 +605,23 @@ pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
 
 #[cfg(test)]
 mod tests {
-    use super::Paths;
+    use super::{ids, Paths, ID};
+
+    // Catches an id the search by marks finds where the pattern finds none, or misses where it finds one.
+    // Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
+    #[test]
+    fn the_marks_find_the_ids_the_pattern_finds() {
+        let text = "461 T9, F461.T148b; S12 (S3) S4a. x461 T1 xF461 T1 _S5 S6x S7ab S T8 61 T2 4461 T3 461-T4 461 T S9_ \
+                    é461 T5 S10é F 461 T6 FF461 T7 S123.T4 S11\n461\nT12 T13 461.T14,S15.";
+        let found: Vec<(usize, usize)> = ids(text).map(|(start, end, ..)| (start, end)).collect();
+        let asked: Vec<(usize, usize)> = ID
+            .find_iter(text)
+            .map_while(Result::ok)
+            .map(|m| (m.start(), m.end()))
+            .collect();
+        assert_eq!(found, asked);
+        assert_eq!(found.len(), 11, "{found:?}");
+    }
 
     // Catches a directory missed since none is listed, a name taken for one it only begins, a neighbor sorted between a directory's name
     // and its files (`a-b`, `a.md` before `a/`), and a file put in later left unknown.

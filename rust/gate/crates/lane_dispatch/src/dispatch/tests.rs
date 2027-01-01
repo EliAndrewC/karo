@@ -75,10 +75,24 @@ fn every_agent_s_cache_is_kept_five_minutes() {
     // and the launch itself sets it
     let (t, common) = stand::repo("s2556-start");
     let stub = t.path().join("stub");
-    stand::script(&stub, "#!/bin/sh\necho \"kept $FORCE_PROMPT_CACHING_5M\"\n");
+    stand::script(
+        &stub,
+        "#!/bin/sh\necho \"kept $FORCE_PROMPT_CACHING_5M $CARGO_BUILD_RUSTC_WRAPPER\"\n",
+    );
+    // Catches a session whose cargo, called by its full path, compiles outside the places.
+    // Asserts COMPILER_PLACES_SHARED.every_cargo_joins.
+    let wrapper = common
+        .parent()
+        .unwrap()
+        .join("scripts/gates/rustc-placed.sh");
+    std::fs::create_dir_all(wrapper.parent().unwrap()).unwrap();
+    std::fs::write(&wrapper, "").unwrap();
     let argv = [&stub.to_string_lossy(), "--agent", "pace-look"].map(str::to_owned);
     let sent = start(&common, "pace-look", &argv).unwrap();
-    assert_eq!(argv_of(&sent.log), ["kept 1"]);
+    assert_eq!(
+        argv_of(&sent.log),
+        [format!("kept 1 {}", wrapper.display())]
+    );
 }
 
 #[test]

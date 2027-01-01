@@ -67,3 +67,37 @@ fn a_print_moves_with_the_commit_a_branch_and_a_file() {
     assert_ne!(one(), before);
     assert_eq!(print(&clone.join("none"), &[], &[]), None);
 }
+
+// Would catch: an answer kept over what the asker's own memo read before the print was taken, or an asker whose memo is gone after it.
+#[test]
+fn an_answer_is_made_with_nothing_the_asker_s_memo_kept() {
+    use crate::builder_queue::memo;
+    let at = std::path::Path::new("/memo");
+    let kept = Lasting::new();
+    let read = |v: u8| memo::kept("lasting-test", at, || v);
+    let _scope = memo::Scope::begin();
+    assert_eq!(read(1), 1);
+    assert_eq!(kept.get((at, true), || Some("a".to_owned()), || read(2)), 2);
+    assert_eq!(read(3), 1);
+}
+
+// Would catch: an answer kept over a move of either branch, or by no print where one of them is no branch.
+#[test]
+fn the_tips_move_with_each_branch_and_are_none_without_one() {
+    let clone = clone_at("lasting-tips");
+    let git = |args: &[&str]| super::git_ok(&clone, args).unwrap();
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let commit = || git(&[&who[..], &["commit", "-q", "--allow-empty", "-m", "more"]].concat());
+    let put = |branch: &str| git(&["update-ref", branch, "HEAD"]);
+    commit();
+    put(*super::STAGING);
+    assert_eq!(super::tips(&clone), None);
+    put(*super::DEVELOP);
+    let first = super::tips(&clone).unwrap();
+    commit();
+    put(*super::STAGING);
+    let second = super::tips(&clone).unwrap();
+    put(*super::DEVELOP);
+    let third = super::tips(&clone).unwrap();
+    assert!(first != second && second != third);
+}

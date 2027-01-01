@@ -209,8 +209,8 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
-    "docs/process/PROCESS_REVIEWED_DAILY/history.md",
     "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
+    "docs/process/PROCESS_REVIEWED_DAILY/history/02.md",
     "docs/process/PROCESS_REVIEWED_DAILY/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
@@ -4108,12 +4108,12 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
     },
     {
-      "file": "docs/process/PROCESS_REVIEWED_DAILY/history.md",
-      "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
-    },
-    {
       "file": "docs/process/PROCESS_REVIEWED_DAILY/history/01.md",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "docs/process/PROCESS_REVIEWED_DAILY/history/02.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at"
     },
     {
       "file": "docs/process/process-idents/part-1.md",

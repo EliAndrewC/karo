@@ -160,6 +160,10 @@ fn prose(at: &str, text: &str, problems: &mut Vec<String>) {
 
 // Each escape token of `line` standing outside a backticked span.
 fn unquoted(line: &str) -> Vec<String> {
+    // most lines hold no `_OK`, and the pattern is not asked of those
+    if !line.contains("_OK") {
+        return Vec::new();
+    }
     line.split('`')
         .step_by(2)
         .flat_map(|part| {
@@ -174,7 +178,11 @@ fn unquoted(line: &str) -> Vec<String> {
 
 // `no_clone_words` on one line.
 fn clone(at: &str, n: usize, line: &str, problems: &mut Vec<String>) {
-    if let Ok(Some(m)) = CLONE.find(line) {
+    let may = line
+        .as_bytes()
+        .windows(4)
+        .any(|w| w.eq_ignore_ascii_case(b"lone"));
+    if let Some(Ok(Some(m))) = may.then(|| CLONE.find(line)) {
         problems.push(format!("{at}:{n}: \"{}\", the old system of clones - name the tree as it stands (the coordinator's tree, a pool tree, the lane's tree) {}", m.as_str(), rule("no_clone_words")));
     }
 }
@@ -187,8 +195,8 @@ fn why(at: &str, text: &str, problems: &mut Vec<String>) {
         if bare.starts_with("Origin:") {
             problems.push(format!("{at}:{n}: an Origin line - history.md's entries carry where the rule came from; cut it {}", rule("why_no_ids")));
         }
-        if let Ok(Some(m)) = super::refs::ID.find(line) {
-            problems.push(format!("{at}:{n}: the task id {} - why.md names no feature or task, history.md's entries carry them {}", m.as_str(), rule("why_no_ids")));
+        if let Some((start, end, ..)) = super::refs::ids(line).next() {
+            problems.push(format!("{at}:{n}: the task id {} - why.md names no feature or task, history.md's entries carry them {}", &line[start..end], rule("why_no_ids")));
         }
     }
 }

@@ -246,6 +246,7 @@ fn start_with(
     account.apply(&mut command);
     keep_cache(&mut command);
     command.env("PATH", path);
+    command.envs(karo_lane_facts::placed_cargo::wrapper(tree));
     command
         .args(args)
         // PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named
