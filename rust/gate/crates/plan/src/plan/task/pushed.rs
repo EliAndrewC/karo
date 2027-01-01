@@ -9,7 +9,7 @@ use karo_records::features::{archive, review_record, spec_dir, task_view, tasks:
 
 use super::super::git_line;
 use super::super::sections::{blocks, heading_text, leading_tasks, strip_archive};
-use super::super::status::{at_texts, only_opened, parsed, scope_of, Read};
+use super::super::status::{at_texts, only_opened, scope_of, Read};
 use super::{range_base, touched_features};
 
 // A feature's tasks and plan as one commit holds them, each read whole: its rolled-over parts, and its archive in either layout.
@@ -75,9 +75,7 @@ impl Side {
         let done = task_view::with_sections(archive::text(&at, archive::PLAN_DONE), &files, false);
         // the verdicts stand outside git, whatever the revision
         let own = std::fs::read_to_string(review_record::path(&root.join(feature))).ok();
-        let review = at_texts(own.map(parsed), || {
-            [&plan, &done].map(|t| std::rc::Rc::new(t.clone()))
-        });
+        let review = at_texts(own, || [&plan, &done].map(|t| std::rc::Rc::new(t.clone())));
         Self {
             tasks: joined(
                 &joined(

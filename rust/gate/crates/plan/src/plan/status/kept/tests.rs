@@ -93,7 +93,7 @@ fn a_checked_in_record_is_not_read_at_the_tree() {
 #[test]
 fn a_record_alone_is_read_as_it_is() {
     let unasked = || -> [Rc<String>; 2] { unreachable!("no other entry to give way to") };
-    let text = |s: &str| Some(parsed(s.to_owned()));
+    let text = |s: &str| Some(s.to_owned());
     assert_eq!(at_texts(None, unasked), None);
     assert_eq!(at_texts(text("own"), unasked), Some(Err("own".to_owned())));
     assert_eq!(at_texts(text("{ }"), unasked), Some(Ok(Rc::new(json!({})))));
@@ -102,6 +102,10 @@ fn a_record_alone_is_read_as_it_is() {
     let own = json!({"earlier": {"blocks": {"## Shared": [shared.clone()]}}});
     let read = at_texts(text(&own.to_string()), plan).unwrap().unwrap();
     assert_eq!(read["blocks"], json!({"## Shared": shared}));
+    // an entry kept in another form is none to take
+    let own = json!({"blocks": {}, "earlier": {"blocks": {"## Shared": "CLEAR"}, "tasks": []}});
+    let read = at_texts(text(&own.to_string()), plan).unwrap().unwrap();
+    assert_eq!(read.as_ref(), &json!({"blocks": {}}));
 }
 
 // Catches a BLOCKED verdict on the feature plan's preamble read as one on every task's section, which refused each small change.
@@ -134,6 +138,9 @@ fn a_held_call_parses_the_record_once_for_every_question() {
         let second = super::super::super::second::owed(&dir, "T05", Some(section));
         assert_eq!(second, None);
         assert_eq!(super::super::super::once::record(&dir).as_ref(), &blocked);
+        // none of these asks is of the whole record
+        // Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+        assert_eq!(PARSES.get(), 0);
         let own = super::super::super::once::written_record(&dir);
         assert_eq!(own.as_ref(), &blocked);
     });
@@ -159,4 +166,74 @@ fn a_record_written_in_a_held_call_is_read_again() {
         assert_eq!(written_record(&dir)["tasks"], own["tasks"]);
         assert_eq!(record(&dir)["tasks"], own["tasks"]);
     });
+}
+
+// Catches a field cut short or run into the next, by a quote, a brace or a comma inside a text; and a text that is no JSON object read as one.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn a_record_is_cut_at_its_fields() {
+    let own = json!({"a \"b\"": "x}, \\\" {", "n": -1.5, "none": null, "all": [{"k": "]"}, []], "o": {"p": {}}, "tasks": {"T1": {"a": "}"}, "T2": {"b": [2]}}});
+    for text in [
+        own.to_string(),
+        format!("\n{}\n", serde_json::to_string_pretty(&own).unwrap()),
+    ] {
+        let value = |at: &Range<usize>| serde_json::from_str::<Value>(&text[at.clone()]).unwrap();
+        let cut = Cut::of(text.clone()).fields.unwrap();
+        let read = cut.iter().map(|(name, p)| (name.clone(), value(&p.at)));
+        assert_eq!(Value::Object(read.collect()), own);
+        // a map read by its entries is cut at them
+        let (_, tasks) = cut.iter().find(|(name, _)| name == "tasks").unwrap();
+        let within = tasks.within.as_ref().unwrap();
+        assert_eq!(value(&within[1].1.at), own["tasks"]["T2"]);
+    }
+    assert!(Cut::of(" { } ".to_owned()).fields.unwrap().is_empty());
+    for no_object in [
+        "",
+        "[1]",
+        "{",
+        "{1: 2}",
+        "{\"a\"}",
+        "{\"a\": }",
+        "{\"a\": 1",
+        "{\"a\": 1,}",
+        "{\"a\": 1} 2",
+        "{\"a\": 1 \"b\": 2}",
+        "{\"tasks\": {\"T1\"}}",
+    ] {
+        let held = Cut::of(no_object.to_owned()).fields.is_none();
+        assert!(held, "{no_object}");
+    }
+}
+
+// Catches a reader of a few entries that parses the whole record for them, is given another task's, or finds none where the record is no object.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn a_reader_of_few_entries_is_given_those_alone() {
+    use super::super::super::once::written_of;
+    let root = repo();
+    let dir = feature_at(&root, Some(PLAN), None, "243-x");
+    let path = review_record::path(&dir);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let asked = [
+        ("process_rules", Some("T05")),
+        ("rule_rounds", None),
+        ("second_reads", None),
+    ];
+    assert_eq!(written_of(&dir, &asked).as_ref(), &Value::Null);
+    let own = json!({
+        "tasks": {"T05": {}},
+        "process_rules": {"T04": {"verdict": "BLOCKED"}, "T05": {"verdict": "CLEAR"}},
+        "rule_rounds": [{"task": "T04"}],
+    });
+    std::fs::write(&path, own.to_string()).unwrap();
+    PARSES.set(0);
+    let few =
+        json!({"process_rules": {"T05": {"verdict": "CLEAR"}}, "rule_rounds": [{"task": "T04"}]});
+    assert_eq!(written_of(&dir, &asked).as_ref(), &few);
+    assert_eq!(PARSES.get(), 0);
+    // a field of another form is given as it is
+    std::fs::write(&path, "{\"process_rules\": [1]}").unwrap();
+    assert_eq!(written_of(&dir, &asked)["process_rules"], json!([1]));
+    std::fs::write(&path, "[1]").unwrap();
+    assert_eq!(written_of(&dir, &asked).as_ref(), &json!([1]));
 }

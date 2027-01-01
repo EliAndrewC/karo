@@ -161,6 +161,15 @@ pub(super) fn written_record(dir: &Path) -> Rc<Value> {
     }
 }
 
+// [`written_record`] with the fields `asked` alone, each whole or with the entry of one key (`status::written_of`): a caller names every field
+// that what it hands the record to reads.
+pub(super) fn written_of(dir: &Path, asked: &[(&str, Option<&str>)]) -> Rc<Value> {
+    match super::status::written_of(dir, asked) {
+        Some(Ok(record)) => record,
+        _ => Rc::default(),
+    }
+}
+
 // `dir`'s review record, written by this call, read again by the next that asks for it.
 pub(super) fn record_moved(dir: &Path) {
     let path = karo_records::features::review_record::path(dir);

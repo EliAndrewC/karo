@@ -1,0 +1,102 @@
+// counts the old reading of a review record (all parsed, its judged fields copied) and the new (by field), on the record named
+use serde::de::{DeserializeOwned, IgnoredAny};
+use serde_json::{Map, Value};
+use std::{collections::BTreeMap, ops::Range};
+const OUT: [&str; 5] = ["earlier", "block_reviews", "process_rules", "rule_rounds", "second_reads"];
+const EARLIER: &str = "earlier"; const RULES: &str = "process_rules";
+const DEEP: [(&str, usize); 3] = [(EARLIER, 2), (RULES, 1), ("tasks", 1)];
+struct Cut {
+    text: String,
+    // None where the text is no JSON object: it is then read whole, as it is
+    fields: Option<Fields>,
+}
+struct Place {
+    at: Range<usize>,
+    within: Option<Fields>,
+}
+impl Cut {
+    fn of(text: String) -> Self {
+        let deep = |name: &str| DEEP.iter().find(|(n, _)| *n == name).map_or(0, |(_, d)| *d);
+        let all = fields(&text, 0, &deep);
+        let fields = all.and_then(|(all, end)| text[end..].trim().is_empty().then_some(all));
+        Self { text, fields }
+    }
+}
+fn fields(text: &str, at: usize, deep: &dyn Fn(&str) -> usize) -> Option<(Fields, usize)> {
+    let space = |at: usize| text.len() - text[at..].trim_start().len();
+    let sign = |at: usize, c: char| text[space(at)..].starts_with(c).then(|| space(at) + 1);
+    let mut out = Vec::new();
+    let mut at = sign(at, '{')?;
+    let mut end = sign(at, '}');
+    while end.is_none() {
+        let (key, past) = next::<String>(text, at)?;
+        let from = sign(past, ':')?;
+        let below = deep(&key);
+        let (within, past) = if below > 0 && sign(from, '{').is_some() {
+            let (all, past) = fields(text, from, &|_| below - 1)?;
+            (Some(all), past)
+        } else {
+            (None, next::<IgnoredAny>(text, from)?.1)
+        };
+        let at_field = from..past;
+        out.push((key, Place { at: at_field, within }));
+        end = sign(past, '}');
+        at = sign(past, ',').or(end)?;
+    }
+    Some((out, end?))
+}
+fn next<T: DeserializeOwned>(text: &str, at: usize) -> Option<(T, usize)> {
+    let mut values = serde_json::Deserializer::from_str(&text[at..]).into_iter::<T>();
+    let value = values.next()?.ok()?;
+    Some((value, at + values.byte_offset()))
+}
+fn some_of(cut: &Cut, asked: &[(&str, Option<&str>)]) -> Option<Value> {
+    let mut out = Map::new();
+    let value = |at: &Range<usize>| serde_json::from_str::<Value>(&cut.text[at.clone()]).ok();
+    for (field, place) in cut.fields.as_ref()? {
+        let Some((_, key)) = asked.iter().find(|(f, _)| f == field) else {
+            continue;
+        };
+        let of_key = key.and_then(|key| Some((key, place.within.as_ref()?)));
+        let found = if let Some((key, all)) = of_key {
+            let own = all.iter().filter(|(k, _)| k == key);
+            let own = own.map(|(k, p)| Some((k.clone(), value(&p.at)?)));
+            Value::Object(own.collect::<Option<_>>()?)
+        } else {
+            value(&place.at)?
+        };
+        out.insert(field.clone(), found);
+    }
+    Some(Value::Object(out))
+}
+type Fields = Vec<(String, Place)>;
+
+fn main() {
+    let a: Vec<String> = std::env::args().collect();
+    let text = std::fs::read_to_string(&a[2]).unwrap();
+    let t = std::time::Instant::now();
+    let mut got = Vec::new();
+    match a[1].as_str() {
+        "read" => {}
+        "old" => {
+            let own: Value = serde_json::from_str(&text).unwrap();
+            drop(text);
+            let but = own.as_object().unwrap().iter().filter(|(k, _)| !OUT.contains(&k.as_str()));
+            got.push(Value::Object(but.map(|(k, v)| (k.clone(), v.clone())).collect()));
+            got.push(own);
+        }
+        _ => {
+            let cut = Cut::of(text);
+            let all = cut.fields.as_ref().unwrap();
+            let asked: Vec<_> = all.iter().map(|(n, _)| (n.as_str(), None)).filter(|(n, _)| !OUT.contains(n)).collect();
+            got.push(some_of(&cut, &asked).unwrap());
+            let (_, at) = all.iter().find(|(n, _)| n == "earlier").unwrap();
+            let maps: BTreeMap<&str, usize> = at.within.as_ref().unwrap().iter().map(|(m, p)| (m.as_str(), p.within.as_ref().unwrap().len())).collect();
+            assert!(maps["tasks"] > 0);
+            let of = Some("S3669");
+            got.push(some_of(&cut, &[("process_rules", of), ("tasks", of), ("second_reads", None), ("rule_rounds", None)]).unwrap());
+        }
+    }
+    println!("{} ms {:?}", t.elapsed().as_millis(), got.iter().map(|g| g.as_object().unwrap().keys().cloned().collect::<Vec<_>>()).collect::<Vec<_>>());
+    std::mem::forget(got);
+}

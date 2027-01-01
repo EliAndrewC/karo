@@ -9,8 +9,13 @@ use serde_json::{json, Value};
 use super::super::super::record::Stop;
 use super::super::super::tests::run;
 use super::super::tests::{put, row, world, LINE};
-use super::{later, mended, owed, prompt, shapes_process, standing, Read};
-use karo_records::features::review_record::{self, RULE_CHECK, RULE_ROUNDS, SECONDS};
+use super::{
+    cleared_in_plan, drawn_by, later, mended, of_rule, owed, pairs, prompt, second_owed,
+    shapes_process, standing, Read,
+};
+use karo_records::features::review_record::{
+    self, MOVED_FROM, RULES, RULE_CHECK, RULE_ROUNDS, SECONDS,
+};
 
 // The first read's verdict recorded.
 fn record(dir: &Path, task: &str, v: &Value, who: &str) -> Result<Value, Stop> {
@@ -667,4 +672,39 @@ fn the_second_reads_are_counted_of_the_record_handed_and_the_others_kept() {
     std::fs::write(here.with_file_name("999-other.json"), beside).unwrap();
     assert_eq!(super::pairs(&dir, &held, SECONDS), 3);
     assert_eq!(super::pairs(&dir, &json!({}), SECONDS), 2);
+}
+
+// Would catch a field that a judge of a rule comes to read and that [`of_rule`] does not give it: the judge would then find nothing there.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn a_judge_of_a_rule_finds_in_its_part_of_the_record_what_the_whole_holds() {
+    let (_tmp, dir, _) = reviewed("T03");
+    let row = |ruling: &str, verdict: &str| json!({"declared": RULE_CHECK, "answers_sha256": "a", "verdict": verdict, "decisions": [{"id": "Reasons", "ruling": ruling}]});
+    let first = row("LEGITIMATE", "CLEAR");
+    let second = row("NOT LEGITIMATE", "BLOCKED");
+    let rounds = json!([
+        {"task": "T03", "answers_sha256": "a", "blocked": []},
+        {"task": "T07", "answers_sha256": "a", "blocked": [], MOVED_FROM: ["9001 T10"]},
+    ]);
+    let own = json!({
+        "tasks": {"T03": {MOVED_FROM: {"task": "9001 T05"}}},
+        RULES: {"T03": first, "T07": first},
+        SECONDS: {"T03": second},
+        RULE_ROUNDS: rounds,
+    });
+    let to = review_record::path(&dir);
+    std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+    std::fs::write(to, own.to_string()).unwrap();
+    for (task, (blocked, name, owes)) in
+        [("T03", (true, "T05", false)), ("T07", (false, "T10", true))]
+    {
+        for record in [&*of_rule(&dir, task), &own] {
+            let stands = standing(record, task).unwrap();
+            assert_eq!(stands["verdict"] == "BLOCKED", blocked);
+            assert_eq!(drawn_by(record, task), name);
+            assert_eq!(second_owed(&dir, record, task), owes);
+            assert!(cleared_in_plan(record, task, "a"));
+            assert_eq!(pairs(&dir, record, SECONDS), 1);
+        }
+    }
 }

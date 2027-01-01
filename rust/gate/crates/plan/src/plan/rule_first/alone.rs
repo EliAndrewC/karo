@@ -148,7 +148,7 @@ pub fn owed(
     if checklist::judged_landed(section) {
         return unanswered(task, line, section);
     }
-    let record = once::written_record(spec_dir);
+    let record = of_rule(spec_dir, task);
     // one judged already, under the name of old or before the setting moved, still answers its verdict
     if !in_the_lot(&root, &record, task) {
         return unanswered(task, line, section);
@@ -203,7 +203,7 @@ fn in_the_lot(root: &Path, record: &Value, task: &str) -> bool {
 // Does a reviewer read what `task` of `spec_dir`, in the tree at `root`, answers on its process rule?
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.one_in_five_judged
 pub(in crate::plan) fn is_read(root: &Path, spec_dir: &Path, task: &str) -> bool {
-    in_the_lot(root, &once::written_record(spec_dir), task)
+    in_the_lot(root, &of_rule(spec_dir, task), task)
 }
 
 // One task in this many has its rule read twice, by its number.
@@ -228,6 +228,20 @@ fn pairs(spec_dir: &Path, record: &Value, map: &str) -> usize {
     });
     let kept = |t: String| count(&serde_json::from_str(&t).ok()?);
     count(record).unwrap_or(0) + texts.filter_map(kept).sum::<usize>()
+}
+
+// Of `spec_dir`'s record what [`standing`], [`drawn_by`], [`second_owed`] and [`cleared_in_plan`] read of `task`, and no more: an ask before a
+// hand-in parsed all 16 MB for it.
+// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+fn of_rule(spec_dir: &Path, task: &str) -> std::rc::Rc<Value> {
+    let asked = [
+        (RULES, Some(task)),
+        ("tasks", Some(task)),
+        // counted, and read by more than its keys
+        (SECONDS, None),
+        (RULE_ROUNDS, None),
+    ];
+    once::written_of(spec_dir, &asked)
 }
 
 // The name by whose number `task` is drawn for a second read: the first it had, where it was judged before it was moved, so that a move draws no

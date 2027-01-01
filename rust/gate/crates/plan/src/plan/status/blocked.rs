@@ -8,6 +8,7 @@
 
 use std::collections::BTreeSet;
 use std::path::Path;
+use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -15,6 +16,9 @@ use serde_json::{Map, Value};
 
 use super::super::sections::{heading_text, leading_tasks, re, section_blocks, TASK_ID};
 use super::{reviewed_blocks, section_clear, text_of};
+
+// The record's field of the reviews' rounds, read of it as it is written (`status::kept`).
+const ROUNDS: &str = "block_reviews";
 
 // A range of tasks, as a fault of the plan's own tables names them (`T25 to T29 have no row`): it names none of them by itself.
 static RANGE: LazyLock<Regex> =
@@ -53,7 +57,7 @@ fn faults_hold(decisions: &Value, read: &BTreeSet<String>, own: &BTreeSet<String
 // Whether the verdict BLOCKED that `entry` records on the block `key` holds one of `own`. An entry that names who declared it came of a
 // review of blocks, whose faults stand in its row of `rounds`; one that names nobody, of the whole plan's, whose faults the record itself holds.
 fn holds(
-    (review, rounds): (&Value, &Value),
+    (review, rounds): (&Value, &dyn Fn() -> Rc<Value>),
     have: &Map<String, Value>,
     (key, entry): (&str, &Value),
     own: &BTreeSet<String>,
@@ -67,7 +71,8 @@ fn holds(
         let read = tasks_of(have.keys().map(String::as_str));
         return !blocked(review) || faults_hold(&review["decisions"], &read, own);
     }
-    let rows = rounds.as_array().into_iter().flatten();
+    let rounds = rounds();
+    let rows = rounds[ROUNDS].as_array().into_iter().flatten();
     // a row with `tasks` is a section's own review, which gives its blocks no verdict
     let mut of_blocks = rows.filter(|r| blocked(r) && r.get("tasks").is_none());
     let row = of_blocks.rfind(|r| keys(r).iter().any(|k| k == key));
@@ -85,9 +90,8 @@ fn holds(
 #[must_use]
 pub fn small_blocked(dir: &Path, task: &str, section: &str) -> Option<String> {
     let review = super::super::once::record(dir);
-    // the rounds stand in the record as it is written alone (`status::kept`)
-    let written = super::super::once::written_record(dir);
-    let rounds = &written["block_reviews"];
+    // 5 MB of the standalone tasks' record, so parsed only for a block that stands BLOCKED
+    let rounds = || super::super::once::written_of(dir, &[(ROUNDS, None)]);
     let have = reviewed_blocks(&review);
     let keys: Vec<String> = section_blocks(section).map(|(k, ..)| k).collect();
     let mut own = tasks_of(keys.iter().map(String::as_str));
@@ -97,7 +101,7 @@ pub fn small_blocked(dir: &Path, task: &str, section: &str) -> Option<String> {
     let alone = blocked(&review["tasks"][task]) && !section_clear(&review, section, None);
     let found = keys.iter().filter_map(|k| Some((k.as_str(), have.get(k)?)));
     let mut found = found.filter(|(_, e)| blocked(e));
-    (alone || found.any(|at| holds((&review, rounds), &have, at, &own))).then(|| {
+    (alone || found.any(|at| holds((&review, &rounds), &have, at, &own))).then(|| {
         format!("{task}'s section says small change, but its plan review ruled BLOCKED, and a fault found is answered whatever the size")
     })
 }

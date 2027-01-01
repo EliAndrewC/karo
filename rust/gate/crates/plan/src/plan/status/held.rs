@@ -26,7 +26,7 @@ pub(in crate::plan) fn judge_in(
     done: &str,
     scope: Option<&Scope>,
 ) -> Option<(&'static str, String)> {
-    let read = review_text.map(|r| parsed(r.to_owned()));
+    let read = review_text.map(|r| parsed(r));
     judge_held(plan, read, history, done, scope).map(|(rule, reason, _)| (rule, reason))
 }
 

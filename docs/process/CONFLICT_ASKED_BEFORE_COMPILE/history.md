@@ -99,3 +99,16 @@
 - **Rejected**: a higher limit: it is not to be raised.
 - **Measurements**: `measurements/2027-01-01/S3659-ask-items/results.md`.
 - **Reopens**: more than 5 of 100 asks passed over for time.
+
+## An ask parses of its review record only the fields it reads (2027-01-01, S3669, `hand_in_question`)
+
+- **Weighed**: a further attempt after S3659, not enough because a case was left: the record, 16 MB in one file, was parsed whole by every ask, and 11 of the 14 MB of its fields
+  are asked by no judge of a text. **The cause**: an ask makes all of a thing ready and then reads a part of it.
+- **Taken**: `status::kept::Cut` finds in one pass where each field stands; `reviewed` parses the judged fields and copies none; `written_of` gives a reader the fields or the
+  entry it names. The reading took 390 million instructions and 75 MiB before, 211 million and 33 MiB after, of an ask's 2,450 million. The whole ask is not counted: no build of it is kept yet.
+  `make decide`, which reads the whole record too, parses the judged fields twice for it, some 0.05 seconds.
+- **Rejected**: the earlier entries kept in a file beside the record: every writer and reader of it would change, and the rounds, 5 MB, would stay.
+- **Rejected**: `serde_json`'s `raw_value` feature, and a faster `plan_text::heads` in `karo_os` (89 million, some 0.03 s): each compiles nearly every crate again in every tree.
+- **Rejected**: fields found by the indent of the record as it is printed: less to pass over, but a broken field that nobody asks would no longer be seen.
+- **Measurements**: `measurements/2027-01-01/S3669-ask-fields/results.md`.
+- **Reopens**: more than 5 of 100 asks passed over for time.
