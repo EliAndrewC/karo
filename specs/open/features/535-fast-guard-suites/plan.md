@@ -139,7 +139,7 @@ mends, so it is no rate.
 | T11, T13, T15 The mapped cases of each group moved | FR-004 to FR-006; SC-002, SC-003 | every suite of the group within its bar or on the list with its reason | T10; T12; T14 | Sonnet |
 | T18 A push asks the gate all it asks in a few launches | FR-003; SC-001 | `sync-with-main` timed again, and its line lowered or taken out | T04 | Opus |
 | S3437 What the push script decides moved to Rust | FR-004 to FR-006; SC-001 | `sync-with-main` within its bar or on the list; closed as not needed where T18 is enough | T18 | by its kind |
-| T16 Before and after, a week on | SC-001, SC-002, SC-004, SC-007, SC-008 | one page: the suites' times, the suites a promotion runs, refusals judged, misses | T02, T08, T15 | Opus |
+| S3458 (was T16) Before and after, a week on | SC-001, SC-002, SC-004, SC-007, SC-008 | one page: the suites' times, the suites a promotion runs, refusals judged, misses | T02, T08, T15 | Opus |
 
 - S3299, S2050 and S3276 come in as they stand, with their own text and a note in each that names this feature, its plan and the requirements it answers. S2050 waits on S3299. They run on Sonnet because the runner starts every small tooling task there. S3276 decides as well as moves, so a
   builder that stops on it hands it to one on Opus, by the same setting.
@@ -180,7 +180,7 @@ What they take now: measured 2026-12-31 (one run each of the two `karo-gate` sha
 
 - The first row comes first though the second saves more a point: the GM asked to start "with those six". T05 is done: it cut the three suites to what their cases need where that was quick, and T06 takes the rest.
 - T20 and T21 go before the rows from 2 on: the first makes every launch in every suite cheaper, the second says which suites need work.
-- S3407, T08, S2050, S3399 and T16, some 0.4 point together (GUESS), save no seconds and stand outside the order: they are Point 2, the pick and the last look.
+- S3407, T08, S2050, S3399 and S3458, some 0.4 point together (GUESS), save no seconds and stand outside the order: they are Point 2, the pick and the last look.
 - **New tasks, proposed and not yet filed**: A, `karo-gate.5` and `.6` timed again and brought within their bars, on Opus, after T09 (S3276 is closed and left both past it); B, the fourth group timed and mapped, on
   Opus, after T14; C, its mapped cases moved, on Sonnet, after B. B and C are needed only for the suites still past their bar once T09 has mended the shared causes.
 

@@ -138,3 +138,4 @@ before-figures of SC-001 and SC-002 are of the window "Why" names. A before and 
 - 2026-12-31, the new bar, round 1: CHANGES REQUIRED, 4 items (S3407 names the new bar; FR-002 orders by worth; T09 files new task A; T14 not the last group), applied.
 - 2026-12-31, the new bar, round 2: FAITHFUL.
 - 2026-12-31, each suite's own expected time, round 1: FAITHFUL, 8 mended (T20's figures labeled; T09's builder told; T10, T12, T14 name their suites' source; FR-007's side-by-side work; the margin in the bar's short form; T08 weighs the new bar; T21 takes lines out; question 12's date).
+- 2026-12-31, each suite's own expected time, round 2: FAITHFUL, 1 mended (T16 is now S3458).
