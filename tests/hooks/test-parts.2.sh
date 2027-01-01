@@ -477,9 +477,9 @@ check "... and hands them to --across" 'grep -qF "HOOKS_REACHED=\"\$reached\" \"
 check "make hooks-test marks its held suites at the attempt" 'grep -q "hookrun.sh\" --mark \"\$\$gitdir\" < \"\$\$work/marks\"" "$MK"'
 # repair r259 (batch lane-216, 2026-12-05 20:38Z): the landing's own run kept 35 suites across fix-up 5871c8ef87 and wrote no hooks
 # stamp, so `make land` refused its own push ("hooks: the last green gate ran against DIFFERENT code"). The run stamps the area
-# for its own attempt alone (526 T03: a stamp every tree read stood for suites unrun on the fixed code); test-parts.3.sh runs it, and
+# for its own attempt alone (526 T03: a stamp every tree read stood for suites unrun on the fixed code), and a HOOKS_OWN run stamps
+# nothing beside a kept suite: test-parts.3.sh asks stamp_for both (535 T35), and
 # the suites' own keys stay unmarked at the fixed code
-check "... and the correctness tier's HOOKS_OWN run still writes none beside a kept suite" 'grep -q "\[ \"\$\$across\" = 0 \] || why=" "$MK"'
 
 echo "parts.2: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
