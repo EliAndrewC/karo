@@ -347,9 +347,24 @@ fn page(root: &Path) -> Result<(usize, usize, Vec<String>, String), Reply> {
     ))
 }
 
-// `--write`: the page regenerated under `root`.
+// The green answer where `root` has neither a Makefile nor the page: a project may have no Makefile, its commands being the tools' own, so
+// there is nothing to list. A page left without its Makefile is not that, and [`page`] refuses it.
+fn nothing_to_list(root: &Path) -> Option<Reply> {
+    (!root.join("Makefile").exists() && !root.join(OUT).exists()).then(|| {
+        reply(
+            "make-docs: no Makefile here, so no page of its targets\n".to_owned(),
+            String::new(),
+            0,
+        )
+    })
+}
+
+// `--write`: the page regenerated under `root`; nothing is written where there is nothing to list.
 #[must_use]
 pub fn write(root: &Path) -> Reply {
+    if let Some(none) = nothing_to_list(root) {
+        return none;
+    }
     let (rows, undocumented, _, body) = match page(root) {
         Ok(p) => p,
         Err(stop) => return stop,
@@ -370,13 +385,8 @@ pub fn write(root: &Path) -> Reply {
 // `--check`: exit 1, naming each problem, where the page is stale or missing or a target has no `[category]` tag.
 #[must_use]
 pub fn check(root: &Path) -> Reply {
-    // a project may have no Makefile, its commands being the tools' own: it has no page either
-    if !root.join("Makefile").exists() && !root.join(OUT).exists() {
-        return reply(
-            "make-docs: no Makefile here, so no page of its targets\n".to_owned(),
-            String::new(),
-            0,
-        );
+    if let Some(none) = nothing_to_list(root) {
+        return none;
     }
     let (rows, _, untagged, body) = match page(root) {
         Ok(p) => p,

@@ -115,18 +115,22 @@ fn the_page_is_written_and_checked() {
 #[test]
 fn what_stops_the_page_before_it_is_made() {
     let root = scratch("make-docs-stops");
-    // a project with neither a Makefile nor the page has nothing to be stale; a page left without its Makefile is refused
-    assert_eq!(check(&root).code, 0);
+    // A project with neither a Makefile nor the page is green either way and nothing is written: would catch a write that refuses it, which
+    // stopped `make done` at `make docs`. A page left without its Makefile is refused either way, and kept.
+    for none in [check(&root), write(&root)] {
+        assert_eq!((none.code, none.stderr.as_str()), (0, ""));
+        assert!(none.stdout.contains("no Makefile here"));
+    }
+    assert!(!root.join("docs").exists());
     let page = root.join(OUT);
     std::fs::create_dir_all(page.parent().unwrap()).unwrap();
     std::fs::write(&page, "old\n").unwrap();
-    let none = check(&root);
+    for left in [check(&root), write(&root)] {
+        assert_eq!(left.code, 2);
+        assert!(left.stderr.contains("no Makefile at"));
+    }
+    assert_eq!(std::fs::read_to_string(&page).unwrap(), "old\n");
     std::fs::remove_dir_all(root.join("docs")).unwrap();
-    assert_eq!(
-        (none.code, none.stderr.contains("no Makefile at")),
-        (2, true)
-    );
-    assert_eq!(write(&root).code, 2);
     std::fs::write(root.join("Makefile"), [0xff]).unwrap();
     assert_eq!(check(&root).code, 1);
     std::fs::write(root.join("Makefile"), "a: ## [tests] x\n\techo\n").unwrap();
