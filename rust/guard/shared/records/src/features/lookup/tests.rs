@@ -727,3 +727,27 @@ fn a_kept_path_that_stands_is_itself() {
     let nul = super::at::entries_at(t.path(), "main", "a\0b");
     assert!(nul.unwrap_err().starts_with("git cannot list main: "));
 }
+
+// Would catch: the features read from the folders' own objects, where git gives them, taken for none or for files.
+#[test]
+fn the_folders_own_objects_give_the_features() {
+    // Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+    let was = karo_os::spawn::answering(Some(std::rc::Rc::new(
+        |_: &std::process::Command, asked: &str| {
+            let mut said = Vec::new();
+            for (n, _) in asked.lines().enumerate() {
+                let entry = format!("40000 {}-x\0{}", n + 7, "i".repeat(20));
+                let head = format!("{} tree {}\n", "a".repeat(40), entry.len());
+                said.extend(format!("{head}{entry}\n").into_bytes());
+            }
+            Some(std::process::Output {
+                status: std::process::ExitStatus::default(),
+                stdout: said,
+                stderr: Vec::new(),
+            })
+        },
+    )));
+    let found = feature(At::Rev(Path::new("/"), "main"), "8").map(|f| f.name);
+    karo_os::spawn::answering(was);
+    assert_eq!(found.ok().as_deref(), Some("8-x"));
+}

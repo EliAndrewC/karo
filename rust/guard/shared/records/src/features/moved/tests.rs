@@ -247,4 +247,5 @@ fn the_newest_map_is_read_again_once_its_time_is_over() {
     std::fs::write(dir.join(MAP), MAP_TEXT).unwrap();
     assert_eq!(newest_by(dir.path(), at + KEPT / 2).len(), 0);
     assert_eq!(newest_by(dir.path(), at + KEPT).len(), 3);
+    assert_eq!(newest(dir.path()).len(), 3);
 }

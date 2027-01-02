@@ -548,3 +548,36 @@ fn a_task_of_no_owed_type_is_opened_and_a_blocked_folder_is_said() {
         .unwrap_err()
         .contains("F498.T01.md"));
 }
+
+// Would catch: a commit's standalone tasks lost or mixed once kept, a closed one told as open, and another's id answered.
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+#[test]
+fn a_commit_s_standalone_tasks_are_read_again_from_what_was_kept() {
+    // Asserts TASK_IS_ITS_OWN_FILE.line_not_read.
+    let t = TempDir::new("task-view-standalone");
+    for (rel, id) in [("open", "S1"), ("closed", "S2")] {
+        let home = t.path().join("specs").join(rel).join("standalone-tasks");
+        std::fs::create_dir_all(&home).unwrap();
+        let text = format!("---\nid: {id}\ntitle: t\ntype: Map\n---\n");
+        std::fs::write(home.join(format!("{id}.md")), text).unwrap();
+    }
+    let git = |words: &[&str]| {
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        let done =
+            karo_os::testkit::git::run(&t.path().to_string_lossy(), &[&who[..], words].concat());
+        assert!(done.ok());
+        done
+    };
+    git(&["init", "-q", "-b", "main"]);
+    git(&["add", "."]);
+    git(&["commit", "-qm", "x"]);
+    let sha = karo_os::ref_tips::id(t.path(), "HEAD").unwrap();
+    for _ in 0..2 {
+        let own = standalone_own(t.path(), &sha, "S2").map(|f| f.open);
+        assert_eq!(own, Some(false));
+        assert!(standalone_own(t.path(), &sha, "S3").is_none());
+        let open = standalone_open(t.path(), &sha);
+        assert_eq!(open.iter().map(|f| f.id()).collect::<Vec<_>>(), ["S1"]);
+    }
+}

@@ -27,7 +27,8 @@ fn task(id: &str, (filed, ended): (i64, Option<i64>), said: &str, follows: &[&st
 // The line of `text` that opens with `name`, its words parted by one space.
 fn line(text: &str, name: &str) -> String {
     let found = text.lines().find(|l| l.trim_start().starts_with(name));
-    let words = found.unwrap_or_else(|| panic!("{name} in {text}"));
+    assert!(found.is_some(), "{name} in {text}");
+    let words = found.unwrap_or_default();
     words.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
@@ -152,6 +153,29 @@ fn rows_past_the_list_are_told_and_an_empty_record_reports() {
     assert!(held_2, "{none}");
 }
 
+// Would catch: the tasks that brought several told in another order than by how many each brought.
+// Asserts NEW_TASKS_COUNTED_BY_KIND.nothing_dropped.
+#[test]
+fn the_tasks_that_brought_several_are_told_the_most_first() {
+    let mut all = vec![
+        task("S1", (90, Some(40)), "old", &[]),
+        task("S2", (90, Some(40)), "old", &[]),
+    ];
+    for (id, of) in [
+        ("S3", "S1"),
+        ("S4", "S1"),
+        ("S5", "S2"),
+        ("S6", "S2"),
+        ("S7", "S2"),
+    ] {
+        all.push(task(id, (30, None), &format!("recent {of}"), &[of]));
+    }
+    let text = report(&record(all, &[]), (NOW, 7));
+    let rows = text.split("brought several: 2").nth(1).unwrap();
+    let held = rows.find("S2, a bug's fix: 3").unwrap() < rows.find("S1, a bug's fix: 2").unwrap();
+    assert!(held, "{text}");
+}
+
 // Would catch: the kinds that grew the pile told after those that did not, the rest of them dropped, and work that is no bug in the pile.
 // Asserts PROCESS_REVIEWED_DAILY.bugs_against_fixes.
 #[test]
@@ -230,6 +254,22 @@ fn the_report_is_read_from_the_repository() {
         "a fault a recent task brought in 0 0 1 0"
     );
     assert!(said.stdout.contains("read up to no day yet"));
+    let sha = git(root, &["log", "-1", "--format=%h"]);
+    let mend = file(&format!("regresses: {}\n", sha.trim()));
+    put(root, "specs/open/standalone-tasks/S3.md", &mend);
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "S3: a mend"]);
+    let last = r#"{"utc": "2026-12-26T00:00Z", "develop": "abc1234"}"#;
+    std::fs::write(day.with_file_name("last.json"), last).unwrap();
+    let read = Record::read(root).unwrap();
+    let three = read.tasks.iter().find(|t| t.id == "S3").unwrap();
+    assert_eq!(three.follows, ["S1"]);
+    let later = cli(&[], root, now);
+    assert!(
+        later.stdout.contains("read up to 2026-12-26T00:00Z"),
+        "{}",
+        later.stdout
+    );
     let bad = cli(&["--age".to_owned(), "1".to_owned()], root, now);
     assert_eq!(bad.code, 2);
     assert!(bad.stderr.contains("AGE=1: give whole days, 3 to 14"));

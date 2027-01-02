@@ -446,6 +446,8 @@ pub mod tests {
              develop:specs/open/standalone-tasks/S9.md:5:regresses: abc1234\n\
              develop:specs/open/standalone-tasks/S9.md:99:withdrawn: no\n\
              develop:specs/open/standalone-tasks/S100.md:3:title: turned\n\
+             develop:specs/closed/standalone-tasks/S100.md:4:regresses: abc1234\n\
+             develop:specs/closed/standalone-tasks/S100.md:5:withdrawn: a copy\n\
              develop:specs/open/features/5-x/plan.md:3:title: a plan\n";
         let all = read_of(fields, &log);
         let of = |id: &str| all.iter().find(|t| t.id == id).unwrap();
@@ -461,7 +463,9 @@ pub mod tests {
         assert!(matches!(of("S9").said, Some(Origin::Unfinished(_))));
         assert!(of("S9").asked && !one.asked);
         assert_eq!(of("S100").filed, None);
-        assert!(!one.open_at(20) && one.open_at(19) && of("S100").open_at(1));
+        assert_eq!(of("S100").end, End::Apart);
+        assert_eq!(of("S100").follows, ["F529.T14"]);
+        assert!(!one.open_at(20) && one.open_at(19));
     }
 
     // Catches a follow-up's task read under another name than its file's, so that it is counted for nobody.

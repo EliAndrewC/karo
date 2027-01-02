@@ -308,6 +308,7 @@ mod tests {
         assert_eq!(ask(&["census"]), 2);
         assert_eq!(ask(&["reads"]), 2);
         assert_eq!(ask(&["bash-calls"]), 2);
+        assert_eq!(ask(&["words-said"]), 2);
         assert_eq!(ask(&["builder-context"]), 2);
         assert_eq!(ask(&["builder-turns"]), 2);
         assert_eq!(ask(&["standard-change"]), 2);

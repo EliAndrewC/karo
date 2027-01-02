@@ -92,6 +92,26 @@ fn moved(got: &[Answer]) -> String {
     rewrite.unwrap_or_default().to_owned()
 }
 
+// What a replayed command's answers come to.
+fn verdict(got: &[Answer]) -> &'static str {
+    match got {
+        [] => "allowed",
+        [Answer::Rewrite(_), ..] => "rewrote",
+        _ => "refused",
+    }
+}
+
+// Would catch: a refusal replayed as an allowed or a rewritten command, and a command read from an answer that rewrites nothing.
+// Asserts SESSION_WRITES_IN_OWN_TREE.write_moved.
+#[test]
+fn a_refusal_is_told_from_a_rewrite_and_carries_no_command() {
+    let refused = [Answer::Refuse("no".into())];
+    assert_eq!(
+        (verdict(&refused), moved(&refused).as_str()),
+        ("refused", "")
+    );
+}
+
 // Catches a move that loses the subdirectory or the subshell, follows an unset name out of the mirror, or is moved twice.
 // Asserts SESSION_WRITES_IN_OWN_TREE.write_moved.
 #[test]
@@ -302,15 +322,11 @@ fn every_command_the_old_guard_refused_is_allowed_or_moved() {
     for (n, row) in rows.iter().enumerate() {
         let at = std::path::PathBuf::from(swap(&row["cwd"]));
         std::fs::create_dir_all(&at).unwrap();
-        let got = match &run(&swap(&row["command"]), &at, &m, "t")[..] {
-            [] => "allowed",
-            [Answer::Rewrite(_), ..] => "rewrote",
-            _ => "refused",
-        };
+        let got = verdict(&run(&swap(&row["command"]), &at, &m, "t"));
         moved += usize::from(got == "rewrote");
-        wrong.extend((row["verdict"] != got).then(|| format!("row {n} ({}): {got}", row["ts"])));
+        wrong.extend((row["verdict"] != got).then_some((n, got)));
     }
-    assert_eq!(wrong, Vec::<String>::new());
+    assert!(wrong.is_empty(), "rows and what came of them: {wrong:?}");
     assert_eq!((rows.len(), moved), (173, 9));
 }
 

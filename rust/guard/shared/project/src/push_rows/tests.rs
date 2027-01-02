@@ -26,6 +26,8 @@ fn a_list_that_does_not_read_is_said() {
         (false, "", &None)
     );
     assert!(parsed(&format!("{whole}asks = \"one\"\n")).is_err());
+    let asked = parsed(&format!("{whole}asks = \"list one\"\n")).unwrap();
+    assert_eq!(asked[0].asks, Some(("list".to_owned(), "one".to_owned())));
     let dir = karo_os::tempdir::TempDir::new("push-rows");
     let root = dir.path();
     std::fs::create_dir_all(root.join(".git")).unwrap();

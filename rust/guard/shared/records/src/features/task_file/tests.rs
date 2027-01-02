@@ -367,3 +367,27 @@ fn a_value_yaml_would_refuse_is_written_quoted_and_read_back() {
     assert_eq!(forms("watch: a: b"), ["watch: a: b", "watch: 'a: b'"]);
     assert_eq!(forms("watch: a"), ["watch: a"]);
 }
+
+// Would catch: an open task with no type passed as good where many standalone tasks are read by one listing.
+#[test]
+fn many_standalone_tasks_are_each_held_to_a_type() {
+    // Asserts TASK_IS_ITS_OWN_FILE.type_owed and TASK_IS_ITS_OWN_FILE.malformed_reported.
+    let d = TempDir::new("task-file-many");
+    let home = d.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    for i in 1..=crate::features::tasks::listed::LIST_FROM {
+        let kind = if i == 1 { "" } else { "type: Map\n" };
+        let text = format!("---\nid: S{i}\ntitle: t\n{kind}---\n");
+        std::fs::write(home.join(format!("S{i}.md")), text).unwrap();
+    }
+    let git = |words: &[&str]| {
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        assert!(karo_os::testkit::git::run(&d.to_string_lossy(), &[&who[..], words].concat()).ok());
+    };
+    git(&["init", "-q"]);
+    git(&["add", "-A"]);
+    git(&["commit", "-qm", "x"]);
+    let all = standalone(&d, "HEAD").unwrap();
+    let faulty = all.iter().filter(|f| f.task.is_err()).map(|f| f.id());
+    assert_eq!(faulty.collect::<Vec<_>>(), ["S1"]);
+}

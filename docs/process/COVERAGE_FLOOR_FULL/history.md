@@ -109,3 +109,13 @@
   became named functions (`named`, `wall`, `slept`) or plain code. `check_rounds` ran clean unchanged. The rest is F538.T51.
 - **Rejected**: holding the hand-in for `process_checks`: its 72 lines need their own fixtures, and the done part would wait on them.
 - **Reopens**: the next validation lists more than 10 lines of these crates that neither F538.T51 nor a later task holds.
+
+## The lines four crates gained after a piece's list was read are tested by values their tests already reach (2027-01-01, 538 T31, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T08, not enough because left by plan (a step of a job cut into steps): it filed as `F538.T31`
+  the lines of `records`, `measure`, `project` and `tree_rules` that came in after its list was read. **The cause**: these lines landed
+  before each crate was held to its own tests.
+- **Taken**: a test of its own crate for the listed lines, and two test helpers made so that no line of theirs waits on a failure (`line` in
+  `task_origins/tests.rs`, `verdict` in `main_tree_hooks/tests.rs`). No code outside tests changes.
+- **Rejected**: testing here lines these crates gain after `F538.T31`'s list: the next validation lists them, and this task would not end.
+- **Reopens**: the next validation lists more than 10 lines of these four crates that no later task brought in.
