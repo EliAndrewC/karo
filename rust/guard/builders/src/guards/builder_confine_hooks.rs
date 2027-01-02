@@ -47,6 +47,7 @@
 // - `light.rs`: in a light tree (`light<N>`) it runs nothing that compiles.
 // - `estimate.rs`: it starts no estimate of a guard suite, the escape `BUILDER_CONFINE_OK`.
 // - `capture.rs`: its terminal captures are bounded in time, size and input, the escape `BUILDER_CONFINE_OK`.
+// - `own_cargo.rs`: a script it runs, and any other session's too, calls no cargo past the checks of what it compiles, the escape `BUILDER_CONFINE_OK`.
 // - `background.rs`: its long make runs in the foreground.
 
 use std::fmt::Write as _;
@@ -78,6 +79,7 @@ mod background;
 mod capture;
 mod estimate;
 mod light;
+mod own_cargo;
 mod plan;
 mod sleep;
 mod stray;
@@ -333,21 +335,17 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
     let said = confine(event, session, open, home);
     let null = Value::Null;
     let input = event.input.get("tool_input").unwrap_or(&null);
-    // a light builder's call that builds
+    // a light builder's call that builds; an estimate of a guard suite, which two agents make; a terminal capture with no bound, which fills
+    // the memory every container shares; a script whose cargo goes past the checks of what it compiles
     if said.is_empty() && event.tool() == "Bash" {
-        if let Some(refused) = light_verdict(event, session, field(input, "command")) {
-            return refused;
-        }
-    }
-    // an estimate of a guard suite, which two agents make
-    if said.is_empty() && event.tool() == "Bash" {
-        if let Some(refused) = estimate_verdict(event, session, field(input, "command")) {
-            return refused;
-        }
-    }
-    // a terminal capture with no bound, which fills the memory every container shares
-    if said.is_empty() && event.tool() == "Bash" {
-        if let Some(refused) = capture_verdict(event, session, field(input, "command")) {
+        let cmd = field(input, "command");
+        let verdicts = [
+            light_verdict,
+            estimate_verdict,
+            capture_verdict,
+            own_cargo::verdict,
+        ];
+        if let Some(refused) = verdicts.iter().find_map(|of| of(event, session, cmd)) {
             return refused;
         }
     }

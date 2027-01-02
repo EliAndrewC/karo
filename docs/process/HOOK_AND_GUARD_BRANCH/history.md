@@ -129,3 +129,14 @@
 - **Rejected**: a `RUSTC_WRAPPER` of the caller's own looked for: nothing of ours stands between such a cargo and the compiler.
 - **Measurements**: `measurements/2027-01-02/s3793-tool-compiles/look.sh`.
 - **Reopens**: an optimized compile of the tools outside the refresh, or right work refused.
+
+## A script whose cargo would meet neither check is refused before it runs (2027-01-02, S3797, `guard_from_develop`)
+
+- **Weighed**: a further attempt after S3793, not enough because a case was left: a cargo by its full path with a compiler wrapper set, and one under a
+  `KARO_BUILD_SLOT_HELD` set by hand, met neither of its two checks. No tool was seen built so; S2124's trial built toy crates by the same line. **The cause**: a script chooses whether it meets a check.
+- **Taken**: `builder_confine_hooks/own_cargo.rs` reads the scripts a call runs, any session's, and refuses the form. Plain `cargo` then judges what is compiled.
+- **Rejected**: builders alone held to it: two of the three launcher copies found were a coordinator's, and the two checks are everybody's.
+- **Rejected**: what is compiled judged by the guard as well: a second reading of cargo's words, to be kept the same as `tool-compile.sh`.
+- **Rejected**: every compile in such a form refused: it stopped `by-turns.sh`, which tests one crate under a place it holds.
+- **Measurements**: `measurements/2027-01-02/s3797-past-both-checks/results.md`.
+- **Reopens**: a tool built by a script past both checks, or right work refused more than twice.

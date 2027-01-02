@@ -6,8 +6,9 @@
 # REFUSED, wherever the folder is: any compile by the tools' own profile; a program built (build, run, install, rustc) of a package of the tools, or
 # of a whole workspace that holds them, optimized or not; and an optimized compile of one (`test --release`), or of a toy crate that names one in
 # its manifest. PASSED: a toy crate, `test` and `check` of a part unoptimized.
-# NOT SEEN: an `opt-level` set for a test's build, which measures the tests themselves; and a cargo by its full path whose caller sets a
-# RUSTC_WRAPPER, or KARO_BUILD_SLOT_HELD, of its own.
+# NOT SEEN: an `opt-level` set for a test's build, which measures the tests themselves. A cargo by its full path whose caller sets a
+# RUSTC_WRAPPER, or one under a KARO_BUILD_SLOT_HELD set by hand, never comes here: the builder-confine guard refuses a script that calls it so, any session's
+# (`builder_confine_hooks/own_cargo.rs`, S3797).
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 
 # the packages the tools are made of, another project's own among them

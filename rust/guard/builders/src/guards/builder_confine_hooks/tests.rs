@@ -907,6 +907,7 @@ fn a_command_misread_as_a_write_outside_passes() {
 mod capture;
 mod estimate;
 mod light;
+mod own_cargo;
 mod repeat;
 mod sleep;
 mod trial;

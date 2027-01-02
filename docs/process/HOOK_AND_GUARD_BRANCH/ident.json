@@ -2,6 +2,7 @@
   "label": "RULED",
   "summary": "The guards and gate tools every call runs, and the scripts that start them, are the one copy built from `develop`",
   "triggers": [
+    {"kind": "looks", "task": "S3797", "rule": "guard_from_develop", "past_cases": "caught 3 of 3, stopped 3 of 4665", "figures": {"works": {"target": "look-script SCRIPT=docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3797-past-both-checks/past.py ARGS={start}", "figure": "tool builds past both checks: ([0-9.]+)", "above": 0, "before": 1, "ongoing": true, "clock": false}, "unbroken": {"target": "guard-log GUARD=builder-confine COUNT=own-cargo-ok SINCE={start}", "figure": "([0-9.]+) firing", "above": 2, "before": 0, "clock": false}, "used": {"target": "guard-log GUARD=builder-confine COUNT=own-cargo SINCE={start}", "figure": "([0-9.]+) firing", "above": 10, "before": 0, "clock": false}}},
     {"kind": "looks", "task": "S3793", "rule": "guard_from_develop", "figures": {"works": {"target": "look-script SCRIPT=docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3793-tool-compiles/look.sh ARGS={start}", "figure": "OPTIMIZED ([0-9.]+)", "above": 3, "before": 30, "ongoing": true, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3793-tool-compiles/look.sh ARGS={start}", "figure": "UNREAD ([0-9.]+)", "above": 1, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3793-tool-compiles/look.sh ARGS={start}", "figure": "MET ([0-9.]+)", "below": 1, "before": 0, "clock": false}}},
     {"kind": "looks", "task": "S3635", "rule": "running_build_named", "figures": {"works": {"target": "look-script SCRIPT=docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-01/s3635-static-elsewhere/look.sh", "figure": "RED STEPS ([0-9.]+)", "above": 0, "before": 3, "ongoing": true, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-01/s3635-static-elsewhere/look.sh", "figure": "OURS LET OFF ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-01/s3635-static-elsewhere/look.sh", "figure": "LINKS MOVED ([0-9.]+)", "below": 1, "before": 0, "clock": false}}},
     {"kind": "looks", "task": "F534.T07", "rule": "running_build_named", "figures": {"works": {"target": "look-script SCRIPT=docs/process/HOOK_AND_GUARD_BRANCH/measurements/2026-12-31/f534-t07-own-makefile/start-file.sh", "figure": "REPLACED ([0-9.]+)", "above": 0, "before": 1, "ongoing": true, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/HOOK_AND_GUARD_BRANCH/measurements/2026-12-31/f534-t07-own-makefile/start-file.sh", "figure": "UNNAMED ([0-9.]+)", "above": 0, "before": 0, "ongoing": true, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/HOOK_AND_GUARD_BRANCH/measurements/2026-12-31/f534-t07-own-makefile/start-file.sh", "figure": "LINES ([0-9.]+)", "below": 1, "before": 0, "clock": false}}},
@@ -35,6 +36,10 @@
     {
       "kind": "tool",
       "what": "scripts/hooks/lib/tool-compile.sh refuses a cargo outside the launchers that compiles a copy of the tools"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/builders/src/guards/builder_confine_hooks/own_cargo.rs refuses any session's script whose cargo would meet no such check"
     },
     {
       "kind": "tool",

@@ -5,7 +5,8 @@ The guards and gate tools every call runs, and the scripts that start them, are 
   that kept copy. A builder's tree builds its own, unoptimized, only to try its change of the tool's own code. No copy
   is compiled to time it: a cargo met outside the launchers, by its name, its full path or `make scratch-build`, is refused a program of the tools
   or of a whole workspace that holds them, any compile by `--profile tool`, and an optimized one of a part. Instead: time or count the changed part in its
-  crate's tests, old beside new. `cargo test -p <part>` and a toy crate pass. What this gives up: a choice between two variants by optimized
+  crate's tests, old beside new. `cargo test -p <part>` and a toy crate pass. A script whose cargo would meet no such check, whoever runs it, by its full path with a
+  compiler wrapper set, or under a `KARO_BUILD_SLOT_HELD` set by hand, is refused any program it builds and any optimized compile: it calls plain `cargo`. What this gives up: a choice between two variants by optimized
   figures before either lands; one lands, is counted after, and is taken out if it gains nothing. Promotion's check tree builds none: a
   command the kept copy does not know is not run there, is no red, and is counted on the check's `left` as left to validation.
 - `kept_builds_counted`: what a speed-up of a tool saved is counted by `develop`'s refresh, on the build before the change and the one that holds it,

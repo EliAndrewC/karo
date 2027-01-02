@@ -22,6 +22,10 @@
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.left_tests_run_next"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/own_cargo.rs",
+      "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "rust/guard/builders/src/guards/last_run_hooks.rs",
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
@@ -344,6 +348,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/restart/tests.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/own_cargo.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/tests/own_cargo.rs",
     "rust/guard/builders/src/guards/last_run_hooks.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
@@ -457,6 +463,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S2124"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S2833"
     },
     {
@@ -554,6 +564,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S3793"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S3797"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -737,6 +751,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/own_cargo.rs"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "rust/guard/shared/os/src/bounded.rs"
     },
     {
@@ -781,6 +799,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S3797"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "534 T07"
     },
     {
@@ -806,6 +828,30 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3793-tool-compiles/look.sh",
       "name": "S3793"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3797-past-both-checks/past.py",
+      "name": "S3793"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3797-past-both-checks/results.md",
+      "name": "S2124"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3797-past-both-checks/results.md",
+      "name": "S2244"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3797-past-both-checks/results.md",
+      "name": "S2868"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3797-past-both-checks/results.md",
+      "name": "S3793"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3797-past-both-checks/results.md",
+      "name": "S3797"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
@@ -1128,6 +1174,14 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/own_cargo.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests/own_cargo.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
       "file": "rust/guard/builders/src/guards/last_run_hooks.rs",

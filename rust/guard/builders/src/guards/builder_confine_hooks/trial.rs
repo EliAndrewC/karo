@@ -90,7 +90,7 @@ static FORM: Lazy = Lazy::new(
     },
 );
 // A file written by a heredoc: its path, the heredoc's word and its text.
-static WROTE: Lazy = Lazy::new(
+pub(super) static WROTE: Lazy = Lazy::new(
     |t| t.contains("<<"),
     || {
         build(r#"(?s)\b(?:cat|tee)[ \t]*>?>?[ \t]*([^\s;&|<>]+)[ \t]*<<-?[ \t]*['"]?(\w+)['"]?\n(.*?)\n\2(?:\n|$)"#)
@@ -180,7 +180,7 @@ static SCRIPT: Lazy = Lazy::new(
     || build(r"[^\s;&|<>()=]+\.(?:sh|py|pl)\b").expect("the script's pattern"),
 );
 // The directory a command goes to first, an escape or another assignment before it or none.
-static CD: Lazy = Lazy::new(
+pub(super) static CD: Lazy = Lazy::new(
     |t| t.contains("cd "),
     || {
         build(r#"(?:^|[;&|\n])[ \t]*(?:\w+=(?:"[^"]*"|\S*)[ \t]+)*cd[ \t]+([^\s;&|]+)"#)
@@ -244,7 +244,7 @@ pub(crate) fn held(home: &Path, feature: &str, tasks: &str) -> Option<Held> {
 }
 
 // Whether `body` runs the script at `path`.
-fn runs(body: &str, path: &str) -> bool {
+pub(super) fn runs(body: &str, path: &str) -> bool {
     body.match_indices(path).any(|(at, _)| {
         let line = body[..at].rfind('\n').map_or(0, |n| n + 1);
         let ends = body[at + path.len()..]
