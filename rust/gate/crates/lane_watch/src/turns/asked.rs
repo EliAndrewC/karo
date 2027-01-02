@@ -3,10 +3,12 @@
 //
 // An ask is a message they typed. One for now is judged by what the session wrote before they typed again, one for later by the first message
 // that shows the report. What meets it is what they wanted at that time: to 2026-12-30T19:10Z a bullet a step on their screen, since then the
-// link to the page of `make ttt`, with no lists beside it. What stands in a tool's output alone was shown to nobody.
+// link to the page of `make ttt` that tells the tasks asked for (`covers`), with no lists beside it. What stands in a tool's output alone was shown
+// to nobody, and neither was a page that is gone.
 //
-// A message that a program cannot surely tell is printed whole and stands in neither figure, as does an ask for later that waits. An ask
-// belongs to the hours in which it was settled, or one that waited from the hours before would be in none.
+// A message that a program cannot surely tell is printed whole and stands in neither figure, as does an answer that it cannot, and an ask for later
+// that waits, up to `LATER_S`. How many there are of each stands above the last line. An ask belongs to the hours in which it was settled, or one
+// that waited from the hours before would be in none.
 //
 // The last line is `NUMBER <asks not met> WORK <asks>`, a count and no rate, for asks are few. Lists put on the screen unasked since the link
 // is wanted are printed, in neither figure: they are no answer to an ask.
@@ -25,8 +27,10 @@ use super::screen::{read, Reads};
 use super::text;
 use crate::watchdog::reply;
 
+mod covers;
 mod told;
-use told::{built, found, message, names, page, Task, RANKS};
+use covers::{hours, Fit, Hours, Page};
+use told::{built, found, message, names, Task, RANKS};
 
 // Since when the GM wants the page's link in place of lists: "I probably want to always look at the HTML version".
 const LINKED: &str = "2026-12-30T19:10:00";
@@ -48,6 +52,14 @@ const TALK_S: f64 = 6.0 * 3600.0;
 // PROCESS: GUESS
 const LISTS: usize = 5;
 
+// How long an ask for later may wait: what it waited for is mostly done within the day.
+// PROCESS: GUESS
+const LATER_S: f64 = 24.0 * 3600.0;
+
+// How long a page is kept, so that one gone sooner was not swept (`KEPT_S` in `measure_usage`'s `ttt/page.rs`).
+// PROCESS: GUESS
+const KEPT_S: f64 = 7.0 * 86_400.0;
+
 const NAMED: &str = r"(?:TTTs?|breakdowns?|time, turns,? and tokens)\b";
 const CUE: &str = r"(?:(?:can|could|would|will) you|are you able to|please|(?:i'd|i would|we'd|i) (?:also |still )*(?:like|love|want)|we can|let'?s|(?:^|[,;] |\b(?:then|just|and|but) )(?=(?:show|give|send) (?:me|us)))\b";
 
@@ -56,6 +68,11 @@ struct Ask {
     later: bool,
     names: Vec<String>,
     on_screen: bool,
+    hours: Hours,
+    // whether it wants a link they were given before
+    again: bool,
+    // the sentence that asks
+    words: String,
 }
 
 // What a message of the GM's is, `talk` being whether the breakdown was spoken of lately.
@@ -81,7 +98,7 @@ fn classed(said: &str, talk: bool) -> Said {
     }
     static ASK: LazyLock<Regex> = LazyLock::new(|| {
         built(&format!(
-            r"(?i){CUE}.{{0,80}}?\b(?:show|give|send|link|get|run|do|make|see|have|print)\b (?:me |us )?(?:(?!(?:in|on|about|relating|changes?|tasks?)\b)[\w'-]+,? ){{0,6}}?(?:{NAMED}|reports?\b(?! (?:on|of|about)\b))"
+            r"(?i){CUE}.{{0,80}}?\b(?:show|give|send|link|get|run|do|make|see|have|print|prepare|produce|generate)\b (?:me |us )?(?:(?!(?:in|on|about|relating|changes?|tasks?)\b)[\w'-]+,? ){{0,6}}?(?:{NAMED}|reports?\b(?! (?:on|of|about)\b))"
         ))
     });
     static THAT: LazyLock<Regex> = LazyLock::new(|| {
@@ -91,7 +108,7 @@ fn classed(said: &str, talk: bool) -> Said {
     });
     static MAYBE: LazyLock<Regex> = LazyLock::new(|| {
         built(&format!(
-            r"(?i)^(?=.*(?<!in the )(?<!of the )(?<!on the )(?<!to the )(?:{NAMED}|\breports?\b)).*?(?:{CUE}.{{0,80}}?\b(?:show|give|send|see)\b|looking forward to)"
+            r"(?i)^(?=.*(?<!in the )(?<!of the )(?<!on the )(?<!to the )(?:{NAMED}|\breports?\b)).*?(?:{CUE}.{{0,80}}?\b(?:show|give|send|see|prepare|produce|generate)\b|looking forward to)"
         ))
     });
     static BY_NAME: LazyLock<Regex> = LazyLock::new(|| built(&format!("(?i){NAMED}")));
@@ -104,29 +121,59 @@ fn classed(said: &str, talk: bool) -> Said {
         built(r"(?i)\b(?:on (?:the|my) screen|in (?:the|my|this) (?:terminal|session|window))\b")
     });
     static BARE: LazyLock<Regex> = LazyLock::new(|| built(r"(?<![\w-])\d{4}(?![\w-])"));
+    // the link asked for once more, its report named in this sentence or the one before
+    static RELINK: LazyLock<Regex> = LazyLock::new(|| {
+        built(&format!(
+            r"(?i){CUE}.{{0,80}}?\b(?:(?:link|page|file)\b.{{0,40}}?\bagain|(?:relink|re-?send))\b"
+        ))
+    });
+    static BEFORE: LazyLock<Regex> = LazyLock::new(|| {
+        built(
+            r"(?i)\b(?:link|page|file)\b.*\bagain\b|\brelink|\bre-?send|\bremind me (?:of|where|what) (?:the|that|your) (?:link|page|file)\b",
+        )
+    });
+    // a task that only says since when
+    static SINCE_TASK: LazyLock<Regex> = LazyLock::new(|| {
+        built(r"(?i)\bsince (?:standalone |task )?(?:S\d+|\d{4}|F?\d{3}[. ]T\d+)\b(?! ?-)")
+    });
+    // a breakdown of something else's time: `the breakdown of that time`
+    static OF_ELSE: LazyLock<Regex> = LazyLock::new(|| {
+        built(
+            r"(?i)^(?!.*(?:\bTTTs?\b|time, turns|\btasks?\b)).*\bbreakdowns? of (?!what we\b|our\b|both\b|them\b|each\b|the (?:two|three|four)\b)",
+        )
+    });
     // the reports that have a page beside the breakdown's, which the GM asks for by these names
     static ANOTHER: LazyLock<Regex> =
         LazyLock::new(|| built(r"(?i)\b(?:promotion|validation|usage) reports?\b"));
     static OF_ANOTHER: LazyLock<Regex> =
         LazyLock::new(|| built(r"(?i)^(?!.*\btasks?\b).*\b(?:promotions?|validations?)\b"));
     let mut maybe = false;
+    let mut named_before = false;
     for s in sentences(said) {
         let own = ANOTHER.replace_all(s, "other");
+        let whole = s;
         if own != s && found(&BY_NAME, &own).is_none() {
             continue;
         }
         let s = own.as_ref();
-        let asks = found(&ASK, s).or_else(|| found(&THAT, s)).is_some();
-        if !asks || !(talk || found(&BY_NAME, s).is_some()) {
+        let named = found(&BY_NAME, s).is_some();
+        let relink = (named || named_before) && found(&RELINK, s).is_some();
+        named_before = named;
+        let asks = relink || found(&ASK, s).or_else(|| found(&THAT, s)).is_some();
+        if !(asks && (talk || named || relink)) {
             maybe |= asks || found(&MAYBE, s).is_some();
             continue;
         }
         // the GM says a task's number without its letter too
-        let mut names = names(s);
-        let bare = BARE.find_iter(s).map_while(Result::ok);
+        let of = SINCE_TASK.replace_all(s, "since then");
+        let mut names = names(&of);
+        let bare = BARE.find_iter(&of).map_while(Result::ok);
         names.extend(bare.map(|m| format!("S{}", m.as_str())));
-        // a breakdown, but of a promotion's time and no task's
-        if names.is_empty() && found(&OF_ANOTHER, s).is_some() {
+        // a breakdown, but of a promotion's time or a gap's and no task's
+        let no_task = names.iter().all(|n| rank(n));
+        if (names.is_empty() && found(&OF_ANOTHER, s).is_some())
+            || (no_task && found(&OF_ELSE, s).is_some())
+        {
             maybe = true;
             continue;
         }
@@ -134,6 +181,9 @@ fn classed(said: &str, talk: bool) -> Said {
             later: found(&LATER, s).is_some(),
             names,
             on_screen: found(&SCREEN, said).is_some(),
+            hours: hours(s),
+            again: found(&BEFORE, s).is_some(),
+            words: whole.trim().to_owned(),
         });
     }
     if maybe {
@@ -162,17 +212,20 @@ enum Answer {
     Instead(&'static str),
     Unread(String),
     Faulty(String),
-    Met,
+    Unsure(String),
+    // what the page met it with covers, nothing for a list
+    Met(String),
 }
 
 // The pages of `make ttt`, by the file's name, the newest last.
 struct Pages {
     dir: PathBuf,
     all: Vec<Vec<Task>>,
+    now: f64,
 }
 
 impl Pages {
-    fn of(common: &Path) -> Self {
+    fn of(common: &Path, now: f64) -> Self {
         let dir = common.join(PAGES);
         let files = std::fs::read_dir(&dir).into_iter().flatten().flatten();
         let mut files: Vec<_> = files
@@ -181,24 +234,39 @@ impl Pages {
             .filter(|p| p.file_name().is_some_and(|n| of_ttt(&n.to_string_lossy())))
             .collect();
         files.sort_by_key(|p| p.metadata().and_then(|m| m.modified()).ok());
-        let read = |p: &PathBuf| std::fs::read_to_string(p).ok().map(|t| page(&t));
+        let read = |p: &PathBuf| Page::read(p).map(|p| p.tasks);
         let all = files.iter().filter_map(read).collect();
-        Self { dir, all }
+        Self { dir, all, now }
     }
 
-    // The page of `make ttt` that `said` links to: its name, and its tasks where it still stands.
-    fn linked(&self, said: &str) -> Option<(String, Option<Vec<Task>>)> {
+    // The names of the pages of `make ttt` that `said` links to.
+    fn linked(said: &str) -> Vec<String> {
         static LINK: LazyLock<Regex> =
             LazyLock::new(|| built(&format!(r"(?<={PAGES}/)[\w.-]+\.html")));
-        let mut names = LINK.find_iter(said).map_while(Result::ok);
-        let name = names.find(|m| of_ttt(m.as_str()))?.as_str();
-        let text = std::fs::read_to_string(self.dir.join(name));
-        Some((name.to_owned(), text.ok().map(|t| page(&t))))
+        if !said.contains(PAGES) {
+            return Vec::new();
+        }
+        let names = LINK.find_iter(said).map_while(Result::ok);
+        let names = names.map(|m| m.as_str().to_owned());
+        names.filter(|n| of_ttt(n)).collect()
+    }
+
+    fn read(&self, name: &str) -> Option<Page> {
+        Page::read(&self.dir.join(name))
+    }
+
+    // The tasks of every page linked in `said` that stands.
+    fn tasks(&self, said: &str) -> Vec<Task> {
+        let pages = Self::linked(said).into_iter();
+        pages
+            .filter_map(|n| self.read(&n))
+            .flat_map(|p| p.tasks)
+            .collect()
     }
 
     // Whether `said` shows the report, on the screen or by its link.
-    fn shown(&self, said: &str) -> bool {
-        self.linked(said).is_some() || !message(said).is_empty()
+    fn shown(said: &str) -> bool {
+        !Self::linked(said).is_empty() || !message(said).is_empty()
     }
 
     // The task of `told` as a page has it, a rank alone being another task on each: of several pages the one it leaves out least of. `make ttt` cuts
@@ -245,33 +313,106 @@ fn faults(
     let named = |t: &Task| fault(t).map(|f| format!("{f} ({})", t.names.join(", ")));
     told.iter()
         .find_map(named)
-        .map_or(Answer::Met, Answer::Faulty)
+        .map_or_else(|| Answer::Met(String::new()), Answer::Faulty)
 }
 
 fn lists(told: &[Task]) -> bool {
     told.iter().map(|t| t.steps.len()).sum::<usize>() >= LISTS
 }
 
-// What `said`, written at `at`, shows of the breakdown `ask` wants; none where it shows nothing.
-fn answer(ask: &Ask, at: &str, said: &str, pages: &Pages) -> Option<Answer> {
-    static TIME: LazyLock<Regex> = LazyLock::new(|| built(r"\d ?(?:h|m|min|s)\b"));
-    let told = message(said);
-    let link = pages.linked(said);
-    if at >= LINKED && !ask.on_screen {
-        return match link {
-            Some(_) if lists(&told) => Some(Answer::Faulty("the lists on the screen too".into())),
-            Some((name, None)) => Some(Answer::Unread(name)),
-            Some((_, Some(on))) => Some(faults(ask, &on, None, Task::page_fault)),
-            None if lists(&told) => Some(Answer::Instead("lists and no link")),
-            None => instead(said, &TIME),
+// An ask against the links given before it and since.
+struct Judged<'a> {
+    ask: &'a Ask,
+    asked: f64,
+    // every link the session gave, with when, and how many of them before the ask
+    links: &'a [(f64, String)],
+    before: usize,
+    pages: &'a Pages,
+}
+
+impl Judged<'_> {
+    // How the page `name`, linked in a message of the time `shown`, answers the ask.
+    fn link(&self, name: &str, shown: f64) -> Answer {
+        let (ask, pages) = (self.ask, self.pages);
+        let Some(page) = pages.read(name) else {
+            // one gone sooner than any page is swept was never there, or the GM opens nothing
+            let first = self.links.iter().find(|(_, n)| n == name);
+            let first = first.map_or(shown, |(at, _)| *at);
+            return if pages.now - first > KEPT_S {
+                Answer::Unread(name.to_owned())
+            } else {
+                Answer::Faulty(format!("the page linked does not stand: {name}"))
+            };
         };
+        if page.tasks.is_empty() {
+            return Answer::Faulty(format!("no task on the page linked: {name}"));
+        }
+        let told = faults(ask, &page.tasks, None, Task::page_fault);
+        if !matches!(told, Answer::Met(_)) {
+            return told;
+        }
+        let met = || Answer::Met(format!(", {}", page.words()));
+        // the page that tells the tasks named is theirs, whatever its hours
+        if ask.names.iter().any(|n| !rank(n)) {
+            return met();
+        }
+        let sent = &self.links[..self.before];
+        let unsure = |why: &str| {
+            let words = opening(&ask.words, 400);
+            Answer::Unsure(format!("{why}: {}; asked: \"{words}\"", page.words()))
+        };
+        if ask.again {
+            if sent.last().is_some_and(|(_, n)| n == name) {
+                return met();
+            }
+            if sent.iter().any(|(_, n)| n == name) {
+                return unsure("a page given before, and not the last");
+            }
+        }
+        let last = || pages.read(&sent.last()?.1)?.ends();
+        match page.fit(ask.hours, (self.asked, shown), ask.later, last()) {
+            Fit::Covers => met(),
+            Fit::Other => Answer::Faulty(format!(
+                "the page is not of the tasks asked for: {}",
+                page.words()
+            )),
+            Fit::Unsure(why) => unsure(why),
+        }
     }
-    if told.is_empty() {
-        return instead(said, &TIME);
+
+    // What `said`, written at `at`, shows of the breakdown the ask wants; none where it shows nothing.
+    fn answer(&self, at: &str, said: &str) -> Option<Answer> {
+        static TIME: LazyLock<Regex> = LazyLock::new(|| built(r"\d ?(?:h|m|min|s)\b"));
+        let (ask, pages) = (self.ask, self.pages);
+        let told = message(said);
+        if at >= LINKED && !ask.on_screen {
+            let links = Pages::linked(said);
+            let mut each = links.iter().map(|n| self.link(n, seconds(at)));
+            let Some(first) = each.next() else {
+                return if lists(&told) {
+                    Some(Answer::Instead("lists and no link"))
+                } else {
+                    instead(said, &TIME)
+                };
+            };
+            if lists(&told) {
+                return Some(Answer::Faulty("the lists on the screen too".into()));
+            }
+            // an older page may be named beside the one that answers
+            return Some(each.fold(first, |best, a| if best < a { a } else { best }));
+        }
+        if told.is_empty() {
+            return instead(said, &TIME);
+        }
+        let whole = pages.tasks(said);
+        let fault = |t: &Task| t.fault(pages.record(t));
+        Some(faults(ask, &told, Some(&whole), fault))
     }
-    let whole = link.and_then(|l| l.1);
-    let fault = |t: &Task| t.fault(pages.record(t));
-    Some(faults(ask, &told, whole.as_deref(), fault))
+}
+
+// The time `at` of a [`Line`].
+fn seconds(at: &str) -> f64 {
+    karo_os::iso::parse(&format!("{at}Z")).unwrap_or(0.0)
 }
 
 // What `said` has of the tasks' time in place of the report.
@@ -346,6 +487,8 @@ impl Reads for Talk {
 // What became of an ask, and by which message.
 enum End {
     Waits,
+    // an ask for later not answered by the time given
+    Late(String),
     At(usize, Answer),
     Never(String),
 }
@@ -358,11 +501,11 @@ impl Talk {
         let (mut asks, mut doubtful) = (Vec::<(usize, Ask)>::new(), Vec::new());
         let mut spoken = f64::MIN;
         for (n, l) in self.0.iter().enumerate() {
-            let at = karo_os::iso::parse(&format!("{}Z", l.at)).unwrap_or(0.0);
+            let at = seconds(&l.at);
             if l.gm {
                 match classed(&l.said, at - spoken < TALK_S) {
                     Said::Ask(mut ask) => {
-                        if ask.later && ask.names.is_empty() && found(&THEM, &l.said).is_some() {
+                        if ask.later && ask.names.is_empty() && found(&THEM, &ask.words).is_some() {
                             let last = asks.iter().rev().find(|(_, a)| !a.names.is_empty());
                             ask.names = last.map(|(_, a)| a.names.clone()).unwrap_or_default();
                         }
@@ -379,25 +522,61 @@ impl Talk {
         (asks, doubtful)
     }
 
-    // The end of the ask that message `n` makes.
-    fn end(&self, n: usize, ask: &Ask, pages: &Pages) -> End {
+    // Every link the session gave to a page of `make ttt`, by the message that gave it.
+    fn links(&self) -> Vec<(usize, (f64, String))> {
+        let own = self.0.iter().enumerate().filter(|(_, l)| !l.gm);
+        own.flat_map(|(n, l)| {
+            let names = Pages::linked(&l.said).into_iter();
+            names.map(move |name| (n, (seconds(&l.at), name)))
+        })
+        .collect()
+    }
+
+    // The end of the ask that message `n` makes, told at the time `until`, `given` being every link of the session's.
+    fn end(
+        &self,
+        (n, ask): (usize, &Ask),
+        given: &[(usize, (f64, String))],
+        pages: &Pages,
+        until: f64,
+    ) -> End {
         let after = self.0.iter().enumerate().skip(n + 1);
+        let before = given.iter().filter(|(k, _)| *k < n).count();
+        let links: Vec<_> = given.iter().map(|(_, link)| link.clone()).collect();
+        let judged = Judged {
+            ask,
+            asked: seconds(&self.0[n].at),
+            links: &links,
+            before,
+            pages,
+        };
         let answers = |(k, l): (usize, &Line)| {
             let own = Some(l).filter(|l| !l.gm)?;
-            answer(ask, &own.at, &own.said, pages).map(|a| (k, a))
+            judged.answer(&own.at, &own.said).map(|a| (k, a))
         };
         if ask.later {
             // of the tasks named, the first that tells any
             let theirs = |l: &Line| {
-                let on = pages.linked(&l.said).and_then(|p| p.1).unwrap_or_default();
                 let told = message(&l.said);
+                let on = pages.tasks(&l.said);
                 let mut all = told.iter().chain(&on).flat_map(|t| &t.names);
                 ask.names.is_empty() || all.any(|m| ask.names.contains(m))
             };
+            let due = judged.asked + LATER_S;
             let shown = after
-                .filter(|(_, l)| !l.gm && pages.shown(&l.said) && theirs(l))
+                .take_while(|(_, l)| seconds(&l.at) <= due)
+                .filter(|(_, l)| !l.gm && Pages::shown(&l.said) && theirs(l))
                 .find_map(answers);
-            return shown.map_or(End::Waits, |(k, a)| End::At(k, a));
+            return match shown {
+                Some((k, a)) => End::At(k, a),
+                #[allow(
+                    clippy::cast_possible_truncation,
+                    clippy::cast_sign_loss,
+                    reason = "a Unix time in whole seconds, long after 1970"
+                )]
+                None if until > due => End::Late(karo_os::iso::utc(due as u64)),
+                None => End::Waits,
+            };
         }
         let again = |(_, l): &(usize, &Line)| l.gm && !l.queued;
         let before = after.clone().take_while(|x| !again(x));
@@ -421,24 +600,40 @@ impl Talk {
     }
 }
 
-// `said` on one line, its opening words alone.
-fn opening(said: &str) -> String {
+// `said` on one line, its first `most` letters alone.
+fn opening(said: &str, most: usize) -> String {
     let one: Vec<&str> = said.split_whitespace().collect();
-    one.join(" ").chars().take(100).collect()
+    one.join(" ").chars().take(most).collect()
 }
 
-// The lines on what one session's window holds, the asks not met, and the asks.
-fn told_of(talk: &Talk, (since, until): (&str, &str), pages: &Pages) -> (String, [usize; 2]) {
+// What stands beside the asks not met and the asks: what cannot be told, and what waits.
+#[derive(Default)]
+struct Counts {
+    missed: usize,
+    all: usize,
+    doubtful: usize,
+    waiting: usize,
+    unknown: usize,
+    unasked: usize,
+}
+
+// The lines on what one session's window holds, `counts` raised by them.
+fn told_of(
+    talk: &Talk,
+    (since, until): (&str, &str),
+    pages: &Pages,
+    counts: &mut Counts,
+) -> String {
     let (asks, doubtful) = talk.asks();
+    let given = talk.links();
     let lines = &talk.0;
     let within = |at: &str| since <= at;
     let mut out = String::new();
-    let (mut missed, mut all) = (0, 0);
     let mut answered = BTreeSet::new();
     let mut complaints: Vec<(usize, usize, &str)> = Vec::new();
     let mut shown = None;
     for (n, l) in lines.iter().enumerate() {
-        if !l.gm && pages.shown(&l.said) {
+        if !l.gm && Pages::shown(&l.said) {
             shown = Some(n);
         } else if l.gm && within(&l.at) {
             let found = complaint(&l.said);
@@ -448,15 +643,21 @@ fn told_of(talk: &Talk, (since, until): (&str, &str), pages: &Pages) -> (String,
     let complained = |k: usize| {
         let of = complaints.iter().filter(move |c| c.0 == k);
         of.fold(String::new(), |mut folded, (_, n, s)| {
-            let _ = writeln!(folded, "  COMPLAINT {}: \"{}\"", lines[*n].at, opening(s));
+            let _ = writeln!(
+                folded,
+                "  COMPLAINT {}: \"{}\"",
+                lines[*n].at,
+                opening(s, 100)
+            );
             folded
         })
     };
     for (n, ask) in &asks {
         let l = &lines[*n];
-        let end = talk.end(*n, ask, pages);
+        let end = talk.end((*n, ask), &given, pages, seconds(until));
         let settled = match &end {
             End::At(k, _) if ask.later => &lines[*k].at,
+            End::Late(due) => due,
             _ => &l.at,
         };
         if let End::At(k, _) = &end {
@@ -466,16 +667,24 @@ fn told_of(talk: &Talk, (since, until): (&str, &str), pages: &Pages) -> (String,
         if !waits && !within(settled) {
             continue;
         }
-        let _ = write!(out, "{} \"{}\": ", l.at, opening(&l.said));
+        let _ = write!(out, "{} \"{}\": ", l.at, opening(&l.said, 100));
         let mut count = |met: bool| {
-            all += 1;
-            missed += usize::from(!met);
+            counts.all += 1;
+            counts.missed += usize::from(!met);
         };
         let _ = match end {
             End::Waits => {
-                let time = |at: &str| karo_os::iso::parse(&format!("{at}Z")).unwrap_or(0.0);
-                let hours = (time(until) - time(&l.at)) / 3600.0;
+                counts.waiting += 1;
+                let hours = (seconds(until) - seconds(&l.at)) / 3600.0;
                 writeln!(out, "WAITING, asked for later, {hours:.1} hours by now")
+            }
+            End::Late(due) => {
+                count(false);
+                let hours = LATER_S / 3600.0;
+                writeln!(
+                    out,
+                    "NOT MET, asked for later and not shown in {hours:.0} hours, by {due}"
+                )
             }
             End::Never(why) => {
                 count(false);
@@ -484,14 +693,19 @@ fn told_of(talk: &Talk, (since, until): (&str, &str), pages: &Pages) -> (String,
             End::At(k, a) => {
                 let (at, more) = (&lines[k].at, complained(k));
                 match a {
-                    Answer::Met => {
+                    Answer::Met(of) => {
                         count(true);
-                        write!(out, "met at {at}\n{more}")
+                        write!(out, "met at {at}{of}\n{more}")
+                    }
+                    Answer::Unsure(why) => {
+                        counts.doubtful += 1;
+                        write!(out, "DOUBTFUL at {at}, {why}\n{more}")
                     }
                     Answer::Unread(page) => {
+                        counts.unknown += 1;
                         write!(
                             out,
-                            "NOT KNOWN, the page linked at {at} is gone: {page}\n{more}"
+                            "NOT KNOWN, the page linked at {at} is gone, older than pages are kept: {page}\n{more}"
                         )
                     }
                     Answer::Faulty(why) => {
@@ -509,11 +723,12 @@ fn told_of(talk: &Talk, (since, until): (&str, &str), pages: &Pages) -> (String,
     for (n, l) in lines.iter().enumerate() {
         let unasked = !l.gm && l.at.as_str() >= LINKED && within(&l.at) && !answered.contains(&n);
         if unasked && lists(&message(&l.said)) {
+            counts.unasked += 1;
             let _ = write!(
                 out,
                 "{} UNASKED, lists on the screen: \"{}\"\n{}",
                 l.at,
-                opening(&l.said),
+                opening(&l.said, 100),
                 complained(n)
             );
         }
@@ -521,10 +736,11 @@ fn told_of(talk: &Talk, (since, until): (&str, &str), pages: &Pages) -> (String,
     for n in doubtful {
         let l = &lines[n];
         if within(&l.at) {
+            counts.doubtful += 1;
             let _ = writeln!(out, "DOUBTFUL {}: {}", l.at, l.said.replace('\n', " / "));
         }
     }
-    (out, [missed, all])
+    out
 }
 
 // `make ttt-shown SINCE=<utc> [UNTIL=<utc>]`, `now` where the second is left out.
@@ -534,18 +750,24 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
         Ok(read) => read,
         Err(refused) => return refused,
     };
-    let pages = Pages::of(common);
+    let pages = Pages::of(common, karo_os::iso::parse(now).unwrap_or(0.0));
     let until = if asked.1.is_empty() { now } else { asked.1 };
     let window = (asked.0.trim_end_matches('Z'), until.trim_end_matches('Z'));
-    let (mut said, mut missed, mut all) = (String::new(), 0, 0);
+    let (mut said, mut counts) = (String::new(), Counts::default());
     for talk in &read {
-        let (lines, [m, a]) = told_of(talk, window, &pages);
-        said += &lines;
-        (missed, all) = (missed + m, all + a);
+        said += &told_of(talk, window, &pages, &mut counts);
     }
+    let Counts {
+        missed,
+        all,
+        doubtful,
+        waiting,
+        unknown,
+        unasked,
+    } = counts;
     let _ = writeln!(
         said,
-        "{missed} of {all} asks for the breakdown were not met, in {hours:.1} hours; those waiting, not known and doubtful, and lists unasked, are in neither figure\nNUMBER {missed} WORK {all}"
+        "{missed} of {all} asks for the breakdown were not met, in {hours:.1} hours; in neither figure: {doubtful} doubtful, {waiting} waiting, {unknown} not known, {unasked} lists unasked\nNUMBER {missed} WORK {all}"
     );
     reply(said, String::new(), 0)
 }

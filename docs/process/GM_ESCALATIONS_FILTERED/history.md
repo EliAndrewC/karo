@@ -84,3 +84,15 @@
 - **Rejected**: the headers quoted at once: the GM called it not worth the effort (S3118).
 - **Measurements**: `measurements/2027-01-01/s3119-yaml/results.md`.
 - **Reopens**: a way found to lower the figure with the error still on the pages, or the GM raising it again while it stands within its bar.
+
+## A page meets an ask for the breakdown only where it tells the tasks asked for (2027-01-01, S3161, `complaint_proved`)
+
+- **Weighed**: a further attempt after S3019, not enough because a case was left: a linked page was held to its own steps, so on a doctored copy the
+  link to a page of two old tasks met an ask for recent ones. **The cause**: nothing held what was shown to what was asked.
+- **Taken**: `complaint_proved` served: the page's own heading gives its hours and tasks, held to those the ask names or states. Where it states none, the
+  page is to be made after the ask and end within an hour of it.
+- **Taken**: a page that is gone, and an ask for later not answered within a day, are not met. A link asked for again is met by the one given last.
+- **Taken**: what no program can tell, a new page of the old hours above all, is printed as doubtful with its hours, and counted above the last line.
+- **Rejected**: such a page as met, for it would be the cheapest cheat, or as not met, for the GM was once given one honestly to see a new form.
+- **Rejected**: the message's own words for what a page covers: they can claim anything.
+- **Reopens**: a way found to lower the figure with the GM not shown the tasks asked for, or over 10 doubtful in a look.

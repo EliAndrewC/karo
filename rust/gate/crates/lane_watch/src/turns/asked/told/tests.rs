@@ -167,3 +167,14 @@ fn the_form_the_gm_means_holds_one_step_a_bullet() {
     let said = told[0].fault(Some(&record[0])).unwrap();
     assert!(said.starts_with("steps left out, "), "{said}");
 }
+
+// Would catch a step whose whole text stands on two lines of the page, as one of the page of 2027-01-01T08:00Z to 14:00Z, read as two steps in one.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_cut_step_is_one_however_many_lines_its_text_has() {
+    let step = "<li><b>1 min 9 s: <span class=\"cut\" tabindex=\"0\">first version, then...<span class=\"all\">1 min 9 s: first version, then\nchecking the form (1 turn)</span></span></b> (1 turn)</li>";
+    let html = format!("<h2>1 min 9 s: S1</h2>\n<ul>\n{step}\n</ul>\n");
+    let told = page(&html);
+    assert_eq!(told[0].steps.len(), 1);
+    assert_eq!(told[0].page_fault(), None);
+}

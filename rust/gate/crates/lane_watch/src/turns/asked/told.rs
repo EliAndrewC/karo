@@ -170,10 +170,14 @@ pub(super) fn page(html: &str) -> Vec<Task> {
     static CUT: LazyLock<Regex> = LazyLock::new(|| {
         built(r#"<span class="cut"[^>]*>.*?<span class="all">(.*?)</span></span>"#)
     });
+    // that whole text stands on several lines where the words it was made of did
+    static BROKEN: LazyLock<Regex> =
+        LazyLock::new(|| built(r#"(?s)<span class="all">.*?</span></span>"#));
     // a command's own words may hold a time that is no step's
     static CODE: LazyLock<Regex> = LazyLock::new(|| built("<code>.*?</code>"));
     let mut out: Vec<Task> = Vec::new();
     let mut deep = 0_usize;
+    let html = BROKEN.replace_all(html, |c: &Captures| c[0].replace('\n', " "));
     for line in html.lines() {
         let bare = CUT.replace_all(line, "$1");
         let bare = CODE.replace_all(&bare, "a command");

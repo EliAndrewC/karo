@@ -277,7 +277,7 @@ messages-held: ## [project] each hook that fired at a message the session had se
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog messages-held
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
-ttt-shown:     ## [project] the GM's asks for the breakdown of the tasks' time and how each was answered: since 2026-12-30T19:10Z met by the link to a page of make ttt whose steps are all there, one a bullet, with no lists on the screen, before it by such lists; a line an ask, met or why not, with what the GM then said against it, those that wait for later, the lists shown unasked, the messages it cannot tell printed whole, then `NUMBER <asks not met> WORK <asks>` (S3019)   SINCE=<utc> [UNTIL=<utc>, now]
+ttt-shown:     ## [project] the GM's asks for the breakdown of the tasks' time and how each was answered: since 2026-12-30T19:10Z met by the link to a page of make ttt that tells the tasks asked for by its own heading, its steps all there, one a bullet, with no lists on the screen, before it by such lists; a line an ask, met or why not, with what the GM then said against it, those that wait for later, at most a day, the lists shown unasked, what it cannot tell printed as doubtful, how many of each, then `NUMBER <asks not met> WORK <asks>` (S3019, S3161)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog ttt-shown
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved

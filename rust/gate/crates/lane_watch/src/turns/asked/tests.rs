@@ -41,14 +41,30 @@ fn four() -> String {
     .concat()
 }
 
-// The page as `make ttt` writes it for the tasks `heads`.
+// The page as `make ttt` writes it for the tasks `heads`, made at 20:00:30 of the half hour before 20:00.
 fn paged(d: &TempDir, heads: &[&str]) {
+    page_of(d, "ttt.p", heads, ("19:30", "20:00", "20:00:30"));
+}
+
+// The page `name` of the tasks `heads`, finished between two times of 2026-12-30, its file written at a third.
+fn page_of(d: &TempDir, name: &str, heads: &[&str], (from, to, made): (&str, &str, &str)) {
+    let count = heads.len();
     let one = |h: &&str| {
         format!("<h2>1 min 10 s: {h}</h2>\n<ul>\n<li>2 turns of the model</li>\n</ul>\n<p>What happened, in order:</p>\n<ul>\n<li><b>30.0 s: reading</b> (1 turn)</li>\n<li><b>40.0 s: writing</b> (1 turn)</li>\n</ul>\n")
     };
     std::fs::create_dir_all(d.join("karo-ttt-pages")).unwrap();
-    let html: String = heads.iter().map(one).collect();
-    std::fs::write(d.join("karo-ttt-pages/ttt.p.html"), html).unwrap();
+    let told: String = heads.iter().map(one).collect();
+    let html = format!("<h1>The time, turns and tokens of the {count} tasks finished 2026-12-30T{from}:00Z to 2026-12-30T{to}:00Z</h1>\n{told}");
+    let at = d.join("karo-ttt-pages").join(format!("{name}.html"));
+    std::fs::write(&at, html).unwrap();
+    let secs = karo_os::iso::parse(&format!("2026-12-30T{made}Z")).unwrap();
+    let time = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(secs);
+    std::fs::File::options()
+        .append(true)
+        .open(&at)
+        .unwrap()
+        .set_modified(time)
+        .unwrap();
 }
 
 fn told(d: &TempDir) -> (String, String) {
@@ -239,9 +255,14 @@ fn since_the_gm_wants_the_page_its_link_meets_an_ask() {
         "S3, 90th percentile, and the slowest",
     ];
     let link = format!("* S1: 1 min 10 s\n\nThe report: {PAGE}");
-    let met = ("met".to_owned(), "NUMBER 0 WORK 1".to_owned());
-    assert_eq!(end("link", ASK, &link, &ranks), met);
-    assert_eq!(end("link-few", ASK, &link, &["S1", "S2"]), met);
+    let met = |count: usize| {
+        (
+            format!("met, {count} tasks finished 2026-12-30T19:30:00Z to 2026-12-30T20:00:00Z"),
+            "NUMBER 0 WORK 1".to_owned(),
+        )
+    };
+    assert_eq!(end("link", ASK, &link, &ranks), met(3));
+    assert_eq!(end("link-few", ASK, &link, &["S1", "S2"]), met(2));
     let missed = |why: &str| (format!("NOT MET, {why}"), "NUMBER 1 WORK 1".to_owned());
     let of = "Can you show me the TTT breakdown of S1 and S9?";
     assert_eq!(
@@ -264,16 +285,6 @@ fn since_the_gm_wants_the_page_its_link_meets_an_ask() {
         &[at("20:00", gm(here)), at("20:01", wrote(&four()))],
     );
     assert_eq!(told(&d).1, "NUMBER 0 WORK 1");
-    // a page the machine no longer has
-    let d = world(
-        "link-gone",
-        &[at("20:00", gm(ASK)), at("20:01", wrote(&link))],
-    );
-    let (all, last) = told(&d);
-    let held =
-        all.contains("NOT KNOWN, the page linked at 2026-12-30T20:01:00 is gone: ttt.p.html");
-    assert!(held, "{all}");
-    assert_eq!(last, "NUMBER 0 WORK 0");
     let d = world(
         "lists-unasked",
         &[
@@ -365,7 +376,7 @@ fn another_reports_page_and_an_ask_for_it_are_not_the_breakdowns() {
             at("20:11", wrote(PAGE)),
         ];
         let d = world(&format!("ask-other-{n}"), &records);
-        paged(&d, &["S1", "S2"]);
+        page_of(&d, "ttt.p", &["S1", "S2"], ("19:30", "20:10", "20:10:30"));
         let (all, last) = told(&d);
         assert_eq!(last, format!("NUMBER 0 WORK {count}"), "{all}");
         assert_eq!(all.contains("DOUBTFUL"), doubtful, "{all}");
@@ -383,4 +394,245 @@ fn a_list_is_held_to_no_other_reports_page() {
     std::fs::rename(dir.join("ttt.p.html"), dir.join("usage-report.p.html")).unwrap();
     let (all, last) = told(&d);
     assert_eq!(last, "NUMBER 0 WORK 1", "{all}");
+}
+
+// One ask at 20:10 answered at 20:20 with the page `name`, of `hours` and made at a third time: how it was judged, and the last line.
+fn judged(tag: &str, ask: &str, hours: (&str, &str, &str)) -> (String, String) {
+    let claim = format!("The report covers 28 tasks finished since 3:30 PM: {PAGE}");
+    let records = [at("20:10", gm(ask)), at("20:20", wrote(&claim))];
+    let d = world(tag, &records);
+    page_of(&d, "ttt.p", &["S1", "S2"], hours);
+    told(&d)
+}
+
+const RECENT: &str = "I would love to see a TTT breakdown of what we have recently done.";
+const OLD: (&str, &str, &str) = ("07:20", "07:50", "07:51:00");
+
+// Would catch one old link given to every ask passing as an answer, whatever the message beside it claims, and an honest page refused.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: each case is a transcript and its pages written and read as the target reads them, a page's own time among them
+#[test]
+fn a_page_meets_an_ask_by_the_tasks_it_tells() {
+    let any = "Can you show me the TTT report?";
+    let fresh = ("18:00", "20:11", "20:12:00");
+    let cases = [
+        (RECENT, OLD, "NOT MET"),
+        (RECENT, ("07:20", "07:50", "20:12:00"), "NOT MET"),
+        (RECENT, fresh, "met"),
+        (RECENT, ("18:00", "20:05", "20:06:00"), "DOUBTFUL"),
+        (any, OLD, "NOT MET"),
+        (any, fresh, "met"),
+        (any, ("07:20", "07:50", "20:12:00"), "DOUBTFUL"),
+        // made again after it was shown: only its own hours can say that it stood
+        (any, ("18:00", "20:11", "22:00:00"), "met"),
+        (any, ("18:00", "20:05", "22:00:00"), "DOUBTFUL"),
+        // the GM, 2027-01-01T14:08:51Z
+        ("Can you prepare me a TTT report, a promotion report, and a usage report for the past ~6 hours?", ("14:00", "20:00", "20:12:00"), "met"),
+        ("Can you show me the TTT report of S1?", OLD, "met"),
+        (
+            "Can you show me a TTT report of the tasks since S1 landed?",
+            OLD,
+            "NOT MET",
+        ),
+    ];
+    for (n, (ask, hours, end)) in cases.into_iter().enumerate() {
+        let (all, last) = judged(&format!("covers-{n}"), ask, hours);
+        assert!(all.contains(&format!("\": {end}")), "{n}: {all}");
+        let stated = format!("2 tasks finished 2026-12-30T{}:00Z to", hours.0);
+        assert!(all.contains(&stated), "{all}");
+        let figures = [
+            ("met", "0 WORK 1"),
+            ("NOT MET", "1 WORK 1"),
+            ("DOUBTFUL", "0 WORK 0"),
+        ];
+        let figure = figures.iter().find(|f| f.0 == end).unwrap().1;
+        assert_eq!(last, format!("NUMBER {figure}"), "{all}");
+        let counted = all.contains(&format!(
+            "neither figure: {} doubtful",
+            u8::from(end == "DOUBTFUL")
+        ));
+        assert!(counted, "{all}");
+    }
+    let (all, _) = judged("covers-words", any, ("07:20", "07:50", "20:12:00"));
+    let whole = "a new page that ends long before the ask: 2 tasks finished 2026-12-30T07:20:00Z to 2026-12-30T07:50:00Z; asked: \"Can you show me the TTT report?\"";
+    assert!(all.contains(whole), "{all}");
+}
+
+// Would catch the older page named beside the one that answers judged in its place, and a page with no task on it called whole.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: each case is a transcript and its pages written and read as the target reads them, a page's own time among them
+#[test]
+fn the_best_of_the_pages_linked_answers() {
+    let both = format!(
+        "{PAGE} and, as before, {}",
+        PAGE.replace("ttt.p", "ttt.old")
+    );
+    let swapped = format!("{} and {PAGE}", PAGE.replace("ttt.p", "ttt.old"));
+    for (n, said) in [both, swapped].into_iter().enumerate() {
+        let records = [at("20:10", gm(RECENT)), at("20:20", wrote(&said))];
+        let d = world(&format!("covers-two-{n}"), &records);
+        page_of(&d, "ttt.p", &["S1"], ("18:00", "20:11", "20:12:00"));
+        page_of(&d, "ttt.old", &["S2"], OLD);
+        assert_eq!(told(&d).1, "NUMBER 0 WORK 1");
+    }
+    let records = [at("20:10", gm(RECENT)), at("20:20", wrote(PAGE))];
+    let d = world("covers-none", &records);
+    page_of(&d, "ttt.p", &[], ("18:00", "20:11", "20:12:00"));
+    let (all, last) = told(&d);
+    let held = all.contains("no task on the page linked: ttt.p.html");
+    assert!(held, "{all}");
+    assert_eq!(last, "NUMBER 1 WORK 1");
+}
+
+// Would catch a link to nothing counted as unknown, where the GM opens it and sees nothing, and one swept by its age counted as never there.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: each case is a transcript and its pages written and read as the target reads them, a page's own time among them
+#[test]
+fn a_page_that_is_gone_is_not_met_unless_it_was_swept() {
+    let d = world(
+        "covers-gone",
+        &[at("20:10", gm(ASK)), at("20:20", wrote(PAGE))],
+    );
+    let (all, last) = told(&d);
+    let end = "NOT MET at 2026-12-30T20:20:00, the page linked does not stand: ttt.p.html";
+    assert!(all.contains(end), "{all}");
+    assert_eq!(last, "NUMBER 1 WORK 1");
+    let window = ("2026-12-30T01:00:00Z", "2026-12-30T23:00:00Z");
+    let later = cli(&d, window, "2027-01-08T00:00:00Z").stdout;
+    let end = "NOT KNOWN, the page linked at 2026-12-30T20:20:00 is gone, older than pages are kept: ttt.p.html";
+    assert!(later.contains(end), "{later}");
+    let held = later.contains(" 0 waiting, 1 not known, 0 lists unasked\nNUMBER 0 WORK 0\n");
+    assert!(held, "{later}");
+}
+
+// Would catch an ask for later that is never answered waiting for good in neither figure, or counted in two stretches of hours.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: each case is a transcript and its pages written and read as the target reads them, a page's own time among them
+#[test]
+fn an_ask_for_later_waits_a_day_and_no_more() {
+    let ask = "Okay, when those land please show me the TTT report.";
+    let mut late = wrote(PAGE);
+    late["timestamp"] = json!("2026-12-31T21:00:00.000Z");
+    let d = world("covers-late", &[at("20:10", gm(ask)), late]);
+    page_of(&d, "ttt.p", &["S1"], OLD);
+    let read = |since: &str, until: &str| cli(&d, (since, until), until).stdout;
+    let waits = read("2026-12-30T20:00:00Z", "2026-12-31T20:00:00Z");
+    let held_2 = waits.contains("WAITING, asked for later, 23.8 hours by now");
+    assert!(held_2, "{waits}");
+    let held_3 = waits.contains(" 1 waiting, 0 not known, 0 lists unasked\nNUMBER 0 WORK 0\n");
+    assert!(held_3, "{waits}");
+    let over = read("2026-12-31T20:00:00Z", "2026-12-31T22:00:00Z");
+    let end = "NOT MET, asked for later and not shown in 24 hours, by 2026-12-31T20:10:00Z";
+    assert!(over.contains(end), "{over}");
+    assert!(over.ends_with("NUMBER 1 WORK 1\n"), "{over}");
+    let after = read("2026-12-31T20:30:00Z", "2026-12-31T22:00:00Z");
+    assert!(after.ends_with("NUMBER 0 WORK 0\n"), "{after}");
+    // what it waited for finished after the ask, so the page is held to the time it was shown
+    for (n, (hours, number)) in [
+        (("18:00", "20:11", "20:12:00"), 1),
+        (("18:00", "22:30", "22:31:00"), 0),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let ask = format!("{ask} Of what we have recently done, I mean.")
+            .replace("report. Of", "report of");
+        let d = world(
+            &format!("covers-later-{n}"),
+            &[at("20:10", gm(&ask)), at("22:40", wrote(PAGE))],
+        );
+        page_of(&d, "ttt.p", &["S1"], hours);
+        assert_eq!(told(&d).1, format!("NUMBER {number} WORK 1"));
+    }
+}
+
+// Would catch the link that the GM asks for once more, in their words of 2026-12-31T16:27:39Z, passed over, or any old link taken for it.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: each case is a transcript and its pages written and read as the target reads them, a page's own time among them
+#[test]
+fn a_link_asked_for_again_is_the_one_given_last() {
+    let again = "Thanks. And I can't find the link to the TTT report that I had you prepare for our overnight work. Can you give me that link again to the file in the local file system that has it? Thanks.";
+    let remind = "Also, can you remind me of the link to the TTT report for the tasks that I asked for a while back?";
+    let [old, last, other] = ["ttt.old", "ttt.p", "ttt.x"].map(|n| PAGE.replace("ttt.p", n));
+    let night = "Can you give me the link to the overnight TTT report again?";
+    for (n, ask) in [again, remind, night].into_iter().enumerate() {
+        let ends = [
+            (&last, "met at"),
+            (&old, "DOUBTFUL at"),
+            (&other, "NOT MET at"),
+        ];
+        for (m, (link, end)) in ends.into_iter().enumerate() {
+            let records = [
+                at("19:20", wrote(&old)),
+                at("19:30", wrote(&last)),
+                at("21:10", gm(ask)),
+                at("21:11", wrote(link)),
+            ];
+            let d = world(&format!("covers-again-{n}-{m}"), &records);
+            for name in ["ttt.p", "ttt.old", "ttt.x"] {
+                page_of(&d, name, &["S1", "S2"], OLD);
+            }
+            let (all, _) = told(&d);
+            let held = all.contains(&format!("\": {end} 2026-12-30T21:11:00"));
+            assert!(held, "{all}");
+        }
+    }
+    // a new report asked for with the same words is no link given before
+    let new = "Remind me how we are doing: can you show me a TTT report of what we recently did, as I asked a while ago?";
+    let records = [
+        at("19:30", wrote(&last)),
+        at("21:10", gm(new)),
+        at("21:11", wrote(&last)),
+    ];
+    let d = world("covers-again-new", &records);
+    page_of(&d, "ttt.p", &["S1", "S2"], OLD);
+    assert_eq!(told(&d).1, "NUMBER 1 WORK 1");
+    // another thing's link asked for again, the breakdown named nowhere near
+    let none = [at(
+        "20:10",
+        gm("The report is fine. Can you give me the link to the queue again?"),
+    )];
+    assert_eq!(said("covers-other-link", &none).1, "NUMBER 0 WORK 0");
+}
+
+// Would catch the breakdown of a gap between builders, in the GM's words of 2026-12-31T21:08:44Z, counted as an ask for the tasks' own.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: each case is a transcript and its pages written and read as the target reads them, a page's own time among them
+#[test]
+fn the_breakdown_of_another_time_is_doubtful() {
+    let gap = "Can you pick some median case that was around 38 seconds and then show me what the actual breakdown of that time is?";
+    let records = [at("20:10", gm(gap)), at("20:11", wrote("| a | 7 s |"))];
+    let (all, last) = said("covers-gap", &records);
+    let held = all.starts_with("DOUBTFUL 2026-12-30T20:10:00: Can you pick");
+    assert!(held, "{all}");
+    assert_eq!(last, "NUMBER 0 WORK 0");
+    let ours = [at(
+        "20:10",
+        gm("Can you show me the breakdown of what we did?"),
+    )];
+    assert_eq!(said("covers-ours", &ours).1, "NUMBER 1 WORK 1");
+}
+
+// Would catch `them` in another sentence taking the tasks of an ask before, so that the new page of old hours that the GM was shown on
+// 2026-12-30T22:07:13Z passes as the tasks they named.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: two transcripts and their pages written and read as the target reads them, a page's own time among them
+#[test]
+fn them_means_the_tasks_before_in_the_asking_sentence_alone() {
+    let asks = [
+        ("Take those off the list, I do not need them. I would like to see another TTT report after we have addressed all known issues with it.", "DOUBTFUL"),
+        ("I would like to see another TTT report on them after we have addressed all known issues with it.", "met"),
+    ];
+    for (n, (ask, end)) in asks.into_iter().enumerate() {
+        let records = [
+            at("20:01", gm("Can you show me the TTT report of S1 and S2?")),
+            at("20:10", gm(ask)),
+            at("20:20", wrote(PAGE)),
+        ];
+        let d = world(&format!("covers-them-{n}"), &records);
+        page_of(&d, "ttt.p", &["S1", "S2"], ("07:20", "07:50", "20:12:00"));
+        let (all, _) = told(&d);
+        let held = all.contains(&format!("\": {end} at 2026-12-30T20:20:00"));
+        assert!(held, "{all}");
+    }
 }
