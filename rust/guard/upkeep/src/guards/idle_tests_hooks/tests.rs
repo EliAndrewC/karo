@@ -23,13 +23,11 @@ fn script(p: &Path, body: &str) {
     karo_os::testkit::write_executable(p, &format!("#!/bin/sh\n{body}\n"));
 }
 
-// A clone in a mirror's `.clones/`, and a fixture's configuration: no waiting, a fixed clock.
+// The coordinator's tree of a checkout in the `.worktrees/` layout, and a fixture's configuration: no waiting, a fixed clock.
 fn world(tag: &str) -> (karo_os::tempdir::Held<PathBuf>, Config) {
     let root = dir(tag);
-    let clone = root.join("main/.clones/sess");
-    std::fs::create_dir_all(clone.join(".git")).unwrap();
+    let (_, clone, _) = karo_os::testkit::layout_trees(&root.join("main"));
     std::fs::create_dir_all(root.join("sessions")).unwrap();
-    git::run(&clone.to_string_lossy(), &["init", "-q"]);
     program("clock", |_, _| says(0, "1000"));
     program("busy", |_, _| says(1, ""));
     let vars: Vec<(String, String)> = [
@@ -54,6 +52,11 @@ fn world(tag: &str) -> (karo_os::tempdir::Held<PathBuf>, Config) {
     (root.hold(clone), c)
 }
 
+// The file `name` of the idle run's state: in the git common directory, never the tree, whose `.git` is a file.
+fn kept(tree: &Path, name: &str) -> PathBuf {
+    karo_text::layout::common_dir(tree).unwrap().join(name)
+}
+
 // Waits, at most the hang bound, until the timer that the state file `sf` names has ended. An arming starts a real detached process, and one
 // still running at a test's end reads as a process the tests left. It is this process's own child and nobody reaps it, so its
 // pid stays its own: a zombie has ended. Asked before a prompt disarms, which removes the file.
@@ -75,13 +78,13 @@ fn timer_ended(sf: &Path) {
 }
 
 fn armed(clone: &Path) {
-    let state = json!({"session": "sess", "session_id": "", "armed_at": 1000, "wait_min": 60, "timer_pid": null});
-    std::fs::write(clone.join(".git/idle-tests.json"), state.to_string()).unwrap();
+    let state = json!({"session": "coordinator", "session_id": "", "armed_at": 1000, "wait_min": 60, "timer_pid": null});
+    std::fs::write(kept(clone, "idle-tests.json"), state.to_string()).unwrap();
 }
 
-// The idle runs' records: the run records' store under the clone's git common directory, never the tree.
+// The idle runs' records: the run records' store under the git common directory, never the tree.
 fn log(clone: &Path) -> PathBuf {
-    clone.join(".git/karo-records/idle-log")
+    kept(clone, "karo-records/idle-log")
 }
 
 fn record(clone: &Path, name: &str, v: &serde_json::Value) -> PathBuf {
@@ -109,9 +112,9 @@ fn timer_of<'a>(c: &'a Config, clone: &'a Path) -> Timer<'a> {
     Timer {
         c,
         clone,
-        session: "sess",
+        session: "coordinator",
         sid: "",
-        sf: clone.join(".git/idle-tests.json"),
+        sf: kept(clone, "idle-tests.json"),
         armed: "1000".to_owned(),
         suspends: 0,
         deferrals: 0,
@@ -181,15 +184,14 @@ fn the_seams_are_honored_only_in_a_fixture_outside_this_tree() {
 
 // Asserts IDLE_SESSION_RUNS_TESTS.main_never.
 #[test]
-fn only_a_session_clone_is_located() {
+fn a_tree_is_located_and_the_main_checkout_never() {
     let (clone, _) = world("locate");
     std::fs::create_dir_all(clone.join("sub")).unwrap();
     assert_eq!(
         locate(clone.join("sub").to_str().unwrap()),
-        Some((clone.clone(), "sess".to_owned()))
+        Some((clone.clone(), "coordinator".to_owned()))
     );
     let main = clone.parent().unwrap().parent().unwrap();
-    std::fs::create_dir_all(main.join(".git")).unwrap();
     assert_eq!(locate(main.to_str().unwrap()), None);
     assert_eq!(locate("/no/such/dir"), None);
     assert_eq!(locate("/"), None);
@@ -201,7 +203,7 @@ fn only_a_session_clone_is_located() {
 #[test]
 fn a_stop_arms_once_and_never_while_disabled_or_in_main() {
     let (clone, mut c) = world("arm");
-    let sf = clone.join(".git/idle-tests.json");
+    let sf = kept(&clone, "idle-tests.json");
     c.arm = false;
     c.warning = Some("said".to_owned());
     assert!(judge(&event("Stop", &clone), &c, "/").is_empty() && !sf.exists());
@@ -211,7 +213,7 @@ fn a_stop_arms_once_and_never_while_disabled_or_in_main() {
     assert!(judge(&event("Stop", &clone), &c, "/").is_empty());
     assert_eq!(
         (state_of(&sf, "session"), state_of(&sf, "armed_at")),
-        ("sess".to_owned(), "1000".to_owned())
+        ("coordinator".to_owned(), "1000".to_owned())
     );
     timer_ended(&sf);
     let me = std::process::id();
@@ -219,10 +221,10 @@ fn a_stop_arms_once_and_never_while_disabled_or_in_main() {
     assert!(judge(&event("Stop", &clone), &c, "/").is_empty());
     assert_eq!(state_of(&sf, "session"), "");
     std::fs::write(&sf, json!({"timer_pid": ""}).to_string()).unwrap();
-    std::fs::remove_file(clone.join(".git/idle-tests.log")).unwrap();
-    std::fs::create_dir_all(clone.join(".git/idle-tests.log")).unwrap();
+    std::fs::remove_file(kept(&clone, "idle-tests.log")).unwrap();
+    std::fs::create_dir_all(kept(&clone, "idle-tests.log")).unwrap();
     assert!(judge(&event("Stop", &clone), &c, "/").is_empty());
-    assert_eq!(state_of(&sf, "session"), "sess");
+    assert_eq!(state_of(&sf, "session"), "coordinator");
 }
 
 // Asserts IDLE_SESSION_RUNS_TESTS.prompt_ends_it.
@@ -230,7 +232,7 @@ fn a_stop_arms_once_and_never_while_disabled_or_in_main() {
 #[test]
 fn a_prompt_disarms_and_says_the_last_verdict_once() {
     let (clone, c) = world("prompt");
-    let a = clone.join(".git/idle-tests.json");
+    let a = kept(&clone, "idle-tests.json");
     let mut sleeper = std::process::Command::new("sleep")
         .arg("5")
         .spawn()
@@ -242,7 +244,7 @@ fn a_prompt_disarms_and_says_the_last_verdict_once() {
     std::fs::write(&a, json!({"timer_pid": null}).to_string()).unwrap();
     record(
         &clone,
-        "20260101T000000Z-sess.json",
+        "20260101T000000Z-coordinator.json",
         &json!({"utc": "u", "wall_s": 3, "commit": "c", "target": "t", "suspends": 0, "deferrals": 1, "rc": 0}),
     );
     record(&clone, "20260101T000000Z-other.json", &json!({}));
@@ -259,15 +261,15 @@ fn a_prompt_disarms_and_says_the_last_verdict_once() {
 fn a_prompt_during_a_run_aborts_it_and_records_that() {
     let (clone, c) = world("abort");
     std::fs::write(
-        clone.join(".git/idle-tests.json"),
+        kept(&clone, "idle-tests.json"),
         json!({"timer_pid": 2_147_483_000}).to_string(),
     )
     .unwrap();
-    std::fs::write(clone.join(".git/idle-tests.running"), "1").unwrap();
+    std::fs::write(kept(&clone, "idle-tests.running"), "1").unwrap();
     let got = judge(&event("UserPromptSubmit", &clone), &c, "/");
     assert!(
         matches!(&got[..], [Answer::Print(l)] if l.contains("aborted on your prompt"))
-            && !clone.join(".git/idle-tests.running").exists()
+            && !kept(&clone, "idle-tests.running").exists()
     );
     assert_eq!(state_of(&records(&clone)[0], "rc"), "-1");
 }
@@ -333,7 +335,7 @@ fn the_wait_restarts_on_a_suspend_and_ends_when_the_arming_goes() {
     let mut t = timer_of(&c, &clone);
     assert!(t.wait_ms(2) && t.suspends == 1);
     assert!(t.wait_ms(0));
-    std::fs::remove_file(clone.join(".git/idle-tests.json")).unwrap();
+    std::fs::remove_file(kept(&clone, "idle-tests.json")).unwrap();
     let mut gone = timer_of(&c, &clone);
     assert!(!gone.wait_ms(1000) && !gone.alive());
 }
@@ -353,7 +355,7 @@ fn a_held_lock_or_a_running_make_defers_the_run() {
     assert!(flock(&theirs, "-n") && !flock(&mine, "-n"));
     let mut waits = timer_of(&c, &clone);
     // the arming goes while it waits for the lock
-    let sf = clone.join(".git/idle-tests.json");
+    let sf = kept(&clone, "idle-tests.json");
     program("clock", move |_, _| {
         let _ = std::fs::remove_file(&sf);
         says(0, "1000")
@@ -375,17 +377,17 @@ fn a_held_lock_or_a_running_make_defers_the_run() {
 #[test]
 fn the_timer_runs_records_and_consumes_the_arming() {
     let (clone, mut c) = world("run");
-    timer(&c, &clone, "sess", "");
+    timer(&c, &clone, "coordinator", "");
     assert!(records(&clone).is_empty(), "nothing armed, nothing run");
     armed(&clone);
     script(&clone.join("run.sh"), "echo FAIL one; echo 'FAIL one'; echo 'tripwire seed 7: broke'; echo 'tripwire seed 8: ok'; exit 3");
     c.run = format!("sh {}", clone.join("run.sh").display());
-    timer(&c, &clone, "sess", "");
+    timer(&c, &clone, "coordinator", "");
     let rec = &records(&clone)[0];
     assert_eq!(state_of(rec, "rc"), "3");
     assert!(
         state_of(rec, "failures").contains("seed7: broke")
-            && !clone.join(".git/idle-tests.json").exists()
+            && !kept(&clone, "idle-tests.json").exists()
     );
     assert_eq!(launch("/no/such/program", &clone, &clone.join("l")), 127);
     assert_eq!(launch("true", &clone, Path::new("/no/such/dir/log")), 127);
@@ -400,13 +402,19 @@ fn an_unchanged_clone_after_a_green_run_is_skipped() {
     let commit = ["commit", "-q", "--allow-empty", "-m", "x"];
     assert!(git::run(&d, &commit).ok());
     let head = super::short_head(&clone);
-    record(
+    let green = record(
         &clone,
-        "20260101T000000Z-sess.json",
+        "20260101T000000Z-coordinator.json",
         &json!({"rc": 0, "commit": head}),
     );
+    // an hour old: the newest record is read by its time, and two written within one tick of the clock tie
+    let old = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+    std::fs::File::open(&green)
+        .unwrap()
+        .set_modified(old)
+        .unwrap();
     armed(&clone);
-    timer(&c, &clone, "sess", "");
+    timer(&c, &clone, "coordinator", "");
     let all = records(&clone);
     assert!(
         all.len() == 2
@@ -414,7 +422,7 @@ fn an_unchanged_clone_after_a_green_run_is_skipped() {
                 .iter()
                 .any(|r| state_of(r, "skipped").contains("unchanged since the green run"))
     );
-    assert!(!clone.join(".git/idle-tests.json").exists());
+    assert!(!kept(&clone, "idle-tests.json").exists());
     // the next prompt tells the skip, and a new commit is run again
     let told = judge(&event("UserPromptSubmit", &clone), &c, "/");
     assert!(matches!(&told[..], [Answer::Print(l)] if l.contains("skipped - unchanged")));
@@ -430,20 +438,20 @@ fn the_timer_stops_when_its_home_cannot_hold_the_lock_or_the_wait_ends_early() {
     let (clone, mut c) = world("home");
     armed(&clone);
     c.home = Path::new("/proc/nope").to_path_buf();
-    timer(&c, &clone, "sess", "");
+    timer(&c, &clone, "coordinator", "");
     assert!(records(&clone).is_empty());
     let (clone2, mut d) = world("early");
     armed(&clone2);
     d.wait_s = Some(1.0);
     d.give_up_s = -1;
-    timer(&d, &clone2, "sess", "");
+    timer(&d, &clone2, "coordinator", "");
     assert!(records(&clone2).is_empty());
     let (clone3, mut e) = world("default-wait");
     e.wait_s = None;
     e.defer_s = None;
     e.give_up_s = -1;
     armed(&clone3);
-    timer(&e, &clone3, "sess", "");
+    timer(&e, &clone3, "coordinator", "");
     assert!(records(&clone3).is_empty());
 }
 
@@ -453,7 +461,7 @@ fn the_timer_runs_make_by_default_and_stops_if_the_arming_went_under_the_lock() 
     let (clone, mut c) = world("default-run");
     armed(&clone);
     c.run = String::new();
-    timer(&c, &clone, "sess", "");
+    timer(&c, &clone, "coordinator", "");
     assert_eq!(state_of(&records(&clone)[0], "target"), "make idle-tests");
     assert!(
         Config {
@@ -466,10 +474,10 @@ fn the_timer_runs_make_by_default_and_stops_if_the_arming_went_under_the_lock() 
     let (gone, d) = world("gone-under-lock");
     armed(&gone);
     program("busy", |_, words| {
-        std::fs::remove_file(Path::new(words[0]).join(".git/idle-tests.json")).unwrap();
+        std::fs::remove_file(kept(Path::new(words[0]), "idle-tests.json")).unwrap();
         says(1, "")
     });
-    timer(&d, &gone, "sess", "");
+    timer(&d, &gone, "coordinator", "");
     assert!(records(&gone).is_empty());
 }
 
@@ -496,10 +504,10 @@ fn the_command_line_and_the_entry() {
 fn a_state_file_being_rewritten_is_read_whole() {
     use std::sync::atomic::{AtomicBool, Ordering};
     let (clone, _c) = world("whole");
-    let sf = clone.join(".git/idle-tests.json");
-    let state = json!({"session": "sess", "session_id": "sid", "armed_at": 1000, "wait_min": 60, "timer_pid": 4_000_000});
+    let sf = kept(&clone, "idle-tests.json");
+    let state = json!({"session": "coordinator", "session_id": "sid", "armed_at": 1000, "wait_min": 60, "timer_pid": 4_000_000});
     write_json(&sf, &state);
-    let entries = || std::fs::read_dir(clone.join(".git")).unwrap().count();
+    let entries = || std::fs::read_dir(kept(&clone, "")).unwrap().count();
     let stood = entries();
     let done = AtomicBool::new(false);
     let torn = std::thread::scope(|s| {
@@ -524,93 +532,51 @@ fn a_state_file_being_rewritten_is_read_whole() {
     assert!(!Path::new("/no/such/dir").exists());
 }
 
-// A session standing in a linked worktree of its clone (a pool tree, its `.git` a file) is located at its clone, the common git
-// directory's tree, so the arming, the timer's run and a prompt's disarming are the clone's from either tree, under the clone's
-// session name.
-// Asserts IDLE_SESSION_RUNS_TESTS.coordinator_tree.
-#[test]
-fn a_linked_worktree_is_located_at_its_clone() {
-    let (sess, mut c) = world("linked");
-    let (clone, tree) = karo_os::testkit::held_linked_worktree(sess.parent().unwrap());
-    assert_eq!(
-        locate(tree.to_str().unwrap()),
-        Some((clone.clone(), "clone".to_owned()))
-    );
-    c.arm = true;
-    assert!(judge(&event("Stop", &tree), &c, "/").is_empty());
-    let sf = clone.join(".git/idle-tests.json");
-    assert_eq!(state_of(&sf, "session"), "clone");
-    timer_ended(&sf);
-    assert!(judge(&event("UserPromptSubmit", &clone), &c, "/").is_empty());
-    assert!(!sf.exists());
-    let (_, other) =
-        karo_os::testkit::held_linked_worktree(&sess.ancestors().nth(3).unwrap().join("outside"));
-    assert_eq!(locate(other.to_str().unwrap()), None);
-}
-
-// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
-// `common/worktrees/<id>`, whose `commondir` is `../..`.
-fn worktree(common: &Path, tree: &Path, id: &str) {
-    let gd = common.join("worktrees").join(id);
-    std::fs::create_dir_all(&gd).unwrap();
-    std::fs::create_dir_all(tree).unwrap();
-    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
-    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-}
-
-// In the develop branch layout the main checkout's `.git` is the common directory and every tree is `.worktrees/<role>` under it, the
-// coordinator's a worktree whose `.git` is a file. A session in the coordinator's tree or a builder's is located at the coordinator's
-// tree (the registry's word, `layout.rs`), its arming kept in the common directory; the main checkout itself locates nothing; and
-// until the registry names the coordinator nothing under `.worktrees/` is located.
+// A session in the coordinator's tree or a builder's is located at the coordinator's tree (the registry's word, `layout.rs`), its arming
+// kept in the common directory; the main checkout itself locates nothing; and with no coordinator in the registry nothing under
+// `.worktrees/` is located.
 // Asserts IDLE_SESSION_RUNS_TESTS.coordinator_tree.
 // Asserts IDLE_SESSION_RUNS_TESTS.main_never.
 #[test]
-fn in_the_develop_branch_layout_a_session_is_located_at_the_coordinator_s_tree() {
-    let (sess, mut c) = world("layout");
-    let main = std::fs::canonicalize(sess.ancestors().nth(3).unwrap())
-        .unwrap()
-        .join("karo");
-    let common = main.join(".git");
-    std::fs::create_dir_all(&common).unwrap();
-    let coordinator = main.join(".worktrees/coordinator");
-    let b1 = main.join(".worktrees/b1");
-    worktree(&common, &coordinator, "coordinator");
-    worktree(&common, &b1, "b1");
-    // no registry entry: nothing under the main checkout is a session clone
-    for at in [&main, &coordinator, &b1] {
-        assert_eq!(locate(at.to_str().unwrap()), None, "{}", at.display());
-    }
-    let entry = karo_text::builder_pool::Tree {
-        tree: coordinator.clone(),
-        feature: String::new(),
-        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    karo_text::builder_pool::write(&common, &[entry]).unwrap();
+fn a_session_in_any_tree_is_located_at_the_coordinator_s() {
+    let (coordinator, mut c) = world("layout");
+    let main = coordinator.ancestors().nth(2).unwrap();
+    let (common, builder) = (main.join(".git"), main.join(".worktrees/land"));
     let here = Some((coordinator.clone(), "coordinator".to_owned()));
     assert_eq!(locate(coordinator.to_str().unwrap()), here);
-    assert_eq!(locate(b1.to_str().unwrap()), here);
-    // the main checkout itself
+    assert_eq!(locate(builder.to_str().unwrap()), here);
     assert_eq!(locate(main.to_str().unwrap()), None);
     // a Stop in a builder's tree arms the coordinator's, in the common directory; a prompt there disarms it
     c.arm = true;
     let sf = common.join("idle-tests.json");
-    assert!(judge(&event("Stop", &b1), &c, "/").is_empty());
+    assert!(judge(&event("Stop", &builder), &c, "/").is_empty());
     assert_eq!(state_of(&sf, "session"), "coordinator");
     timer_ended(&sf);
     assert!(common.join("idle-tests.log").is_file());
     assert!(judge(&event("UserPromptSubmit", &coordinator), &c, "/").is_empty());
     assert!(!sf.exists());
     // the timer, handed the coordinator's tree, reads the arming there and records the run in the common directory's store
-    std::fs::write(
-        &sf,
-        json!({"session": "coordinator", "armed_at": 1000, "timer_pid": null}).to_string(),
-    )
-    .unwrap();
+    armed(&coordinator);
     timer(&c, &coordinator, "coordinator", "");
-    assert_eq!(records(&main).len(), 1);
-    assert!(!coordinator.join("dev").exists());
+    assert_eq!(records(main).len(), 1);
     assert!(!sf.exists() && common.join("idle-tests.run.log").is_file());
+    // no coordinator in the registry: no tree is a session's
+    std::fs::remove_file(common.join(karo_text::builder_pool::FILE)).unwrap();
+    for at in [main, &coordinator, &builder] {
+        assert_eq!(locate(at.to_str().unwrap()), None, "{}", at.display());
+    }
+}
+
+// The one case of the older layout kept while `locate` still answers for it: a session clone is located at itself. It goes with that
+// arm (S1512).
+#[test]
+fn a_session_clone_is_located_at_itself() {
+    let root = dir("old");
+    let clone = root.join("main/.clones/mine");
+    std::fs::create_dir_all(clone.join(".git")).unwrap();
+    let clone = clone.canonicalize().unwrap();
+    let here = Some((clone.clone(), "mine".to_owned()));
+    assert_eq!(locate(clone.to_str().unwrap()), here);
 }
 
 // A state file's pid of 1, 0, nothing, junk or 4294967295 (which the `kill` program reads as -1) never becomes a kill target. The

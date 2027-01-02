@@ -1,4 +1,4 @@
-// The low-disk trigger on a fixture: the disk's size and free bytes set (`Config::space`), a cargo root with an idle clone's profile,
+// The low-disk trigger on a fixture: the disk's size and free bytes set (`Config::space`), a cargo root with an idle tree's profile,
 // a stand-in `/proc`, and a stand-in sweeper that writes its arguments.
 
 use std::fs::File;
@@ -31,8 +31,8 @@ fn world() -> (TempDir, Config) {
     let base = TempDir::new("guard-low-disk");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("cargo");
-    c.clones = base.join("clones");
     c.mirror = base.join("karo");
+    c.clones = c.mirror.join(".clones");
     c.state = base.join("state");
     c.lock_wait = 60.0;
     c.proc = base.join("proc");
@@ -44,7 +44,8 @@ fn world() -> (TempDir, Config) {
     std::fs::create_dir_all(&c.root).unwrap();
     std::fs::create_dir_all(c.proc.join("1")).unwrap();
     std::fs::write(c.proc.join("1/comm"), "bash\n").unwrap();
-    std::fs::create_dir_all(c.clones.join("idle")).unwrap();
+    let own = crate::guards::scratch_sweep_hooks::sweep::fixture::layout(&c.mirror);
+    std::fs::create_dir_all(own.join("idle")).unwrap();
     put(&c.cargo, &c.cargo.join("idle/cover-gate/x"), 30);
     put(&c.cargo, &c.cargo.join("karo/debug/x"), 30);
     // 25% free: above the 20% share
@@ -76,7 +77,7 @@ fn below_the_share_free_a_prompt_starts_one_eviction_an_hour_and_says_once_what_
     let soon = trigger(&c, "sid", now + EVERY / 2);
     assert!(!soon, "within the hour: not again");
     assert!(trigger(&c, "sid", now + EVERY * 2), "an hour on: again");
-    // the eviction: what it may take goes (the idle clone's profile, never the mirror's), and its line is said once at a prompt
+    // the eviction: what it may take goes (the idle tree's profile, never the mirror's), and its line is said once at a prompt
     let dry = evict(&c, now, true);
     assert!(dry.stdout.contains("would remove") && c.cargo.join("idle/cover-gate").exists());
     assert!(note(&c).is_none(), "a dry run says nothing at a prompt");

@@ -12,7 +12,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session abov
 HERE=$(cd "$(dirname "$0")" && pwd)
 source "$HERE/fresh-gate.sh"; name_fresh_gate "the guard log's session name"  # this tree's own gate, never an old one (S1933)
 source "$HERE/uncited-scripts.sh"  # uncited_scripts <dest>: scripts/ copied into a fixture with no process decision cited (S1933)
-source "$HERE/makefile.sh"  # names_in_tests
 HOOK=$HERE/clone-sync-hooks.sh
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # guard_named
 SYNC=$HERE/../../scripts/sync-with-main.sh
@@ -45,25 +44,33 @@ WAIT_TRIES=300
 argv_make() { local a0; for _ in $(seq "$WAIT_TRIES"); do a0=; IFS= read -r -d '' a0 2>/dev/null < "/proc/$1/cmdline"; [ "$a0" = make ] && return 0; sleep 0.1; done; return 1; }
 
 # ---- fixtures ---------------------------------------------------------------------------------
-FMAIN=$TMP/main
-git init -q "$FMAIN"
-git -C "$FMAIN" config user.email t@t; git -C "$FMAIN" config user.name t
-echo m0 > "$FMAIN/f"; git -C "$FMAIN" add f; git -C "$FMAIN" commit -qm m0
-mkdir -p "$FMAIN/.tooling/session-claims"
+# EVERY WORLD IS THE `.worktrees/` LAYOUT (S1511): a main checkout, its trees worktrees under `.worktrees/`, and the pool's registry naming the
+# coordinator's, which is what the guard routes by. What it still answers for a session clone is held by `clone_sync_hooks/tests/clones.rs`
+# and `parked.rs`, and goes with that code (S1512).
+# layout <checkout>: the checkout, one commit on `main` that `develop` stands at too, its coordinator's tree at that commit; its sync script
+# fast-forwards the tree to develop, tracked so that the tree stays clean
+commit_as() { git -c user.email=t@t -c user.name=t "$@"; }
+layout() {
+  git init -q -b main "$1"; echo a > "$1/f"; printf '.worktrees/\n.tooling/\n' > "$1/.gitignore"
+  mkdir -p "$1/scripts" "$1/.tooling/session-claims"
+  printf '#!/bin/sh\ngit %s refs/heads/develop\n' "${2:-merge -q --ff-only}" > "$1/scripts/sync-with-main.sh"; chmod +x "$1/scripts/sync-with-main.sh"
+  git -C "$1" add -A; commit_as -C "$1" commit -qm a; git -C "$1" branch develop
+  git -C "$1" worktree add -q --detach "$1/.worktrees/coordinator"
+  printf '{"trees": [{"tree": "%s/.worktrees/coordinator", "feature": "", "tasks": ["coordinator"], "since": "t"}]}\n' "$1" > "$1/.git/builder-pool.json"
+}
+# promoted <checkout> <text>: develop one commit past where it stood, `f` holding the text, as a promotion moves it; no tree is touched
+promoted() {
+  git -C "$1" worktree add -q --detach "$1/.worktrees/land" develop; echo "$2" > "$1/.worktrees/land/f"
+  commit_as -C "$1/.worktrees/land" commit -qam "$2"; git -C "$1" update-ref refs/heads/develop "$(git -C "$1/.worktrees/land" rev-parse HEAD)"
+  git -C "$1" worktree remove --force "$1/.worktrees/land"
+}
+FMAIN=$TMP/main; layout "$FMAIN"; COORD=$FMAIN/.worktrees/coordinator
 MAPDIR=$FMAIN/.tooling/session-claims
 SESS=$TMP/sessions; mkdir -p "$SESS"
 
-mkclone() { git clone -q "$FMAIN" "$FMAIN/.clones/$1"; }   # a clone at main's current tip
-mkclone miscellaneous
-mkclone karo-town
-mkclone gm-assistant
-mkclone main   # the fixture main's own basename - forbidden like /karo's .clones/karo
-
-# session-json fixtures: <pid>.json carries {id, name, nameSource}
-sess() { printf '{"id":"%s","name":"%s"%s}' "$2" "$3" "${4:+,\"nameSource\":\"$4\"}" > "$SESS/$1.json"; }
-sess 1001 sid-me miscellaneous            # named "miscellaneous" -> canon .clones/miscellaneous
-sess 1002 sid-town "Karo (town)"       # named -> canon .clones/karo-town
-sess 1003 sid-unnamed "Auto Title" derived  # derived title -> unnamed -> canon .clones/main (main's own name)
+# session-json fixtures: <pid>.json carries {id, name}
+sess() { printf '{"id":"%s","name":"%s"}' "$2" "$3" > "$SESS/$1.json"; }
+sess 1001 sid-me miscellaneous
 
 # a LIVE process whose /proc cmdline names claude (via exec -a), and a DEAD one
 # GUARD_EDIT_OK: feature 172 - THE FIXTURE'S "LIVE" PROCESS MUST OUTLIVE THE SUITE, and 300 s did not.
@@ -82,203 +89,96 @@ sess "$DEAD_PID" sid-dead-other "Karo (hamlet)"
 # `sleep 300` ran its full 300 s under this `wait` (hooks-test recorded the suite at 306 s, one run in several; alone it takes 6 s).
 kill -9 "$DEAD_PID" 2>/dev/null; wait "$DEAD_PID" 2>/dev/null || true
 
-run() { # run <mode> <sid> <clonename> <file-under-clone> ; sets OUT/RC
-  local fp="$FMAIN/.clones/$3/$4"
-  OUT=$(printf '{"session_id":"%s","tool_input":{"file_path":"%s"}}' "$2" "$fp" \
-        | CLONE_MAIN="$FMAIN" CLONE_SESSIONS_DIR="$SESS" "$HOOK" "$1" 2>&1); RC=$?
+edit() { # edit <sid> <tree> [file] ; the checkout is the tree's own; sets OUT/RC
+  OUT=$(printf '{"session_id":"%s","tool_input":{"file_path":"%s/%s"}}' "$1" "$2" "${3:-a.txt}" \
+        | CLONE_MAIN="${2%%/.worktrees/*}" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); RC=$?
 }
+says() { case $OUT in *"$2"*) echo "ok    $1" ;; *) echo "FAIL  $1: $OUT"; FAILED=1 ;; esac; }
 
 # ---- pretool scenarios ------------------------------------------------------------------------
-OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/README.md"}}' "$FMAIN" \
-      | CLONE_MAIN="$FMAIN" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "non-clone path ignored" 0 $?
-
-run pretool sid-me miscellaneous a.txt;        check "canonical clone, clean, at tip, unclaimed" 0 "$RC"
+edit sid-me "$FMAIN" README.md;                check "a path in no session's tree is ignored" 0 "$RC"
+edit sid-me "$COORD";                          check "the coordinator's tree, clean, at develop, unclaimed" 0 "$RC"
 guard_named  # the cases above started the launcher; those below ask the guard alone (535 T24)
+edit sid-ghost "$COORD";                       check "a session of no name -> allowed: the registry routes, never a name" 0 "$RC"
+rm -f "$MAPDIR"/sid-*
 
-# ---- transcript-first name resolution (GUARD_EDIT_OK: new test cases, GM 2026-08-27) -----------
-# /clear mints a new session_id; the sessions json is rewritten asynchronously, the transcript's
-# custom-title record is there before the first prompt. So the transcript outranks the json.
-TR=$TMP/transcripts; mkdir -p "$TR"
-runt() { # runt <mode> <sid> <transcript> <clonename> <file-under-clone> ; run + transcript_path
-  local fp="$FMAIN/.clones/$4/$5"
-  OUT=$(printf '{"session_id":"%s","transcript_path":"%s","tool_input":{"file_path":"%s"}}' "$2" "$3" "$fp" \
-        | CLONE_MAIN="$FMAIN" CLONE_SESSIONS_DIR="$SESS" "$HOOK" "$1" 2>&1); RC=$?
-}
-title() { printf '{"type":"custom-title","customTitle":"%s","sessionId":"%s"}\n' "$1" "$2"; }
-{ title "Karo (town)" sid-cleared; echo '{"type":"user","message":{"role":"user","content":"hi"}}'; } > "$TR/cleared.jsonl"
-runt pretool sid-cleared "$TR/cleared.jsonl" karo-town a.txt;   check "sid absent from sessions json, transcript names it -> resolves, allowed" 0 "$RC"
-runt pretool sid-cleared "$TR/cleared.jsonl" miscellaneous a.txt;  check "sid absent from sessions json, transcript names another clone -> routing block" 2 "$RC"
-{ title miscellaneous sid-me; title "Karo (town)" sid-me; } > "$TR/renamed.jsonl"   # renamed twice; json says miscellaneous
-runt pretool sid-me "$TR/renamed.jsonl" karo-town a.txt;        check "transcript outranks the sessions json; LAST rename wins" 0 "$RC"
-runt pretool sid-me "$TR/renamed.jsonl" miscellaneous a.txt;       check "transcript outranks the sessions json (json's own clone now blocked)" 2 "$RC"
-echo '{"type":"user","message":{"role":"user","content":"custom-title mentioned in prose only"}}' > "$TR/plain.jsonl"
-runt pretool sid-me "$TR/plain.jsonl" miscellaneous a.txt;         check "transcript without a rename record -> sessions json fallback" 0 "$RC"
-runt pretool sid-me "$TR/missing.jsonl" miscellaneous a.txt;       check "transcript path that does not exist -> sessions json fallback" 0 "$RC"
-rm -f "$MAPDIR/sid-cleared" "$MAPDIR/sid-me"
-
-# ---- the guard log's session name (GUARD_EDIT_OK: feature 204 - the resolver exposed for main-tree and the firing log) ----
-# The load-bearing case is the SUBAGENT one: its payload carries the parent's session_id and a
-# transcript under <parent>/subagents/ with no rename record, and the answer must be the PARENT's
-# clone - a rewrite into a different session's clone would write one session's work into another's.
-# `clone-resolve.sh resolve` is deleted (feature 449 T143): `guard_log` names the session through the guard's Rust resolver
-# (`karo-gate log guard`, `karo_os::session`), so these cases read the name the entry records - the clone's directory name, or the
-# session id where nothing names it, as `guard_log` always wrote.
-res() { # res <sid> <transcript> ; OUT = the session_name guard_log records
+# ---- the guard log's session name (feature 204) ------------------------------------------------
+# the name an entry records is the coordinator's tree, which the registry names, whoever the session is
+res() { # res <sid> ; OUT = the session_name guard_log records
   local L; scratch L
   ( export CLONE_MAIN="$FMAIN" CLONE_SESSIONS_DIR="$SESS" GUARD_LOG_DIR="$L"
-    INPUT=$(printf '{"session_id":"%s","transcript_path":"%s","cwd":"%s"}' "$1" "$2" "$FMAIN")
+    INPUT=$(printf '{"session_id":"%s","transcript_path":"%s/none.jsonl","cwd":"%s"}' "$1" "$TMP" "$FMAIN")
     . "$HERE/../../scripts/hooks/lib/guardlog.sh"; guard_log clone-sync-suite blocked resolve )
-  OUT=$(sed -n 's/^  "session_name": "\(.*\)",$/\1/p' "$L"/*.json 2>/dev/null); RC=$?; rm -rf "$L"
+  OUT=$(sed -n 's/^  "session_name": "\(.*\)",$/\1/p' "$L"/*.json 2>/dev/null); rm -rf "$L"
 }
-printf '%s' "$FMAIN/.clones/karo-town" > "$MAPDIR/sid-mapped"
-res sid-mapped "";                            check "resolve: the claim map answers first" "karo-town" "$OUT"
-rm -f "$MAPDIR/sid-mapped"
-res sid-cleared "$TR/cleared.jsonl";          check "resolve: no map entry -> the transcript's rename" "karo-town" "$OUT"
-mkdir -p "$TR/sid-me/subagents"
-echo '{"type":"user","message":{"role":"user","content":"a subagent transcript, no rename record"}}' > "$TR/sid-me/subagents/abc123.jsonl"
-res sid-me "$TR/sid-me/subagents/abc123.jsonl"; check "resolve: a SUBAGENT payload (parent id, own transcript) -> the PARENT's clone" "miscellaneous" "$OUT"
-res sid-nobody "$TR/missing.jsonl";           check "resolve: an unresolvable id names the entry by the id" "sid-nobody" "$OUT"
-rm -f "$MAPDIR/sid-me"
+res sid-me;                                    check "resolve: a named session's entry is the coordinator's tree's" coordinator "$OUT"
+res sid-nobody;                                check "resolve: so is one of a session nothing names" coordinator "$OUT"
 
-printf '%s' "$FMAIN/.clones/miscellaneous" > "$MAPDIR/sid-live-other"
-run pretool sid-me miscellaneous a.txt;        check "canonical clone claimed by a LIVE other session -> blocked" 2 "$RC"
-KARO_DISPATCHER=sid-live-other run pretool sid-me miscellaneous a.txt; check "a page session its LIVE claimant dispatched (KARO_DISPATCHER) -> allowed" 0 "$RC"
-KARO_DISPATCHER=sid-someone-else run pretool sid-me miscellaneous a.txt; check "a dispatcher that is NOT the live claimant -> still blocked" 2 "$RC"
+# ---- a live session's claim on the tree --------------------------------------------------------
+printf '%s' "$COORD" > "$MAPDIR/sid-live-other"
+edit sid-me "$COORD";                          check "claimed by a LIVE other session -> blocked" 2 "$RC"
+KARO_DISPATCHER=sid-live-other edit sid-me "$COORD"; check "a page session its LIVE claimant dispatched (KARO_DISPATCHER) -> allowed" 0 "$RC"
+KARO_DISPATCHER=sid-someone-else edit sid-me "$COORD"; check "a dispatcher that is NOT the live claimant -> still blocked" 2 "$RC"
 # feature 451 T62: a background job runs as `claude bg-spare`, naming no parent; the session it was parked from names its jobId as parkedJobId
 printf '{"id":"sid-live-other","name":"Karo (city)","parkedJobId":"job-me"}' > "$SESS/$LIVE_PID.json"
 printf '{"id":"sid-me","name":"miscellaneous","kind":"bg","jobId":"job-me"}' > "$SESS/1001.json"
-run pretool sid-me miscellaneous a.txt;        check "a background job its LIVE claimant parked (parkedJobId) -> allowed" 0 "$RC"
+edit sid-me "$COORD";                          check "a background job its LIVE claimant parked (parkedJobId) -> allowed" 0 "$RC"
 printf '{"id":"sid-me","name":"miscellaneous","kind":"bg","jobId":"job-other"}' > "$SESS/1001.json"
-run pretool sid-me miscellaneous a.txt;        check "a background job the live claimant did NOT park -> still blocked" 2 "$RC"
+edit sid-me "$COORD";                          check "a background job the live claimant did NOT park -> still blocked" 2 "$RC"
 sess "$LIVE_PID" sid-live-other "Karo (city)"; sess 1001 sid-me miscellaneous
-rm -f "$MAPDIR/sid-live-other"
+rm -f "$MAPDIR"/sid-*
+printf '%s' "$COORD" > "$MAPDIR/sid-dead-other"
+edit sid-me "$COORD";                          check "claimed by a DEAD other session -> allowed" 0 "$RC"
+rm -f "$MAPDIR"/sid-*
 
-printf '%s' "$FMAIN/.clones/miscellaneous" > "$MAPDIR/sid-dead-other"
-run pretool sid-me miscellaneous a.txt;        check "canonical clone claimed by a DEAD other session -> allowed" 0 "$RC"
-rm -f "$MAPDIR/sid-dead-other"
-
-run pretool sid-me karo-town a.txt;         check "wrong (but valid) clone, clean -> name-routing block" 2 "$RC"
-case $OUT in *"git clone $FMAIN "*) : ;; *) echo "FAIL  name-routing message must name the derived main, not a literal: $OUT"; FAILED=1 ;; esac   # GUARD_EDIT_OK: the message named /gm-assistant until 2026-10-08
-
-echo dirt > "$FMAIN/.clones/karo-town/dirt"
-run pretool sid-me karo-town a.txt;         check "wrong clone but DIRTY -> grandfathered" 0 "$RC"
-rm -f "$FMAIN/.clones/karo-town/dirt"
-
-run pretool sid-me gm-assistant a.txt;         check "editing forbidden gm-assistant clone -> blocked" 2 "$RC"
-run pretool sid-me main a.txt;                 check "editing in the repository's own name (.clones/main) -> blocked" 2 "$RC"   # GUARD_EDIT_OK: adding a case - only the literal gm-assistant was blocked before 2026-10-08
-case $OUT in *"FORBIDDEN"*) : ;; *) echo "FAIL  .clones/main must be refused as a FORBIDDEN name, not only by name-routing: $OUT"; FAILED=1 ;; esac
-run pretool sid-unnamed miscellaneous a.txt;   check "unnamed session (resolves to main's own name) -> blocked" 2 "$RC"
-run pretool sid-ghost miscellaneous a.txt;     check "unresolvable sid, clean, at tip, unclaimed -> allowed (fall-through)" 0 "$RC"
-
-echo dirt > "$FMAIN/.clones/miscellaneous/dirt"
-run pretool sid-me miscellaneous a.txt;        check "dirty canonical clone -> sacred, allowed" 0 "$RC"
-rm -f "$FMAIN/.clones/miscellaneous/dirt"
-
-# GUARD_EDIT_OK: feature 463 T121 - adding cases: a clone the cutover marked parked-pending refuses every edit, naming the
-# coordinator's tree (the marker's JSON), dirty or not, and still refuses on a marker that does not parse
-mkclone parked
-PARKED_MARK=$FMAIN/.clones/parked/.git/layout-parked-pending
-printf '{"since":"2026-12-02T07:00:00Z","coordinator":"%s/.worktrees/coordinator"}\n' "$FMAIN" > "$PARKED_MARK"
-echo dirt > "$FMAIN/.clones/parked/dirt"
-run pretool sid-me parked docs/a.md;           check "a parked clone's edit, dirty -> blocked" 2 "$RC"
-case $OUT in *"is PARKED"*"Work in $FMAIN/.worktrees/coordinator, not here."*) : ;; *) echo "FAIL  the parked refusal must name the coordinator's tree: $OUT"; FAILED=1 ;; esac
-echo 'not json' > "$PARKED_MARK"
-run pretool sid-me parked docs/a.md;           check "a parked clone's edit, its marker unreadable as JSON -> still blocked" 2 "$RC"
-case $OUT in *"the \`coordinator\` entry of $FMAIN/.git/builder-pool.json."*) : ;; *) echo "FAIL  an unparsed marker's refusal must name the registry's coordinator entry: $OUT"; FAILED=1 ;; esac
-# the cutover's restore runs FROM the parked clone (463 T119), so its make run there is refused nothing
-OUT=$(printf '{"session_id":"sid-me","tool_name":"Bash","tool_input":{"command":"cd %s && make layout-restore STEP=cutover"}}' "$FMAIN/.clones/parked" \
-      | CLONE_MAIN="$FMAIN" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "make layout-restore STEP=cutover in a parked clone -> allowed" 0 $?
-rm -rf "$FMAIN/.clones/parked"
-
-# stale-base: a dedicated main advanced one commit past its clone
-FMAIN2=$TMP/main2; git init -q "$FMAIN2"; git -C "$FMAIN2" config user.email t@t; git -C "$FMAIN2" config user.name t
-echo a > "$FMAIN2/f"; git -C "$FMAIN2" add f; git -C "$FMAIN2" commit -qm a
-# GUARD_EDIT_OK: feature 212 - the fixture carries a `scripts/sync-with-main.sh` that fast-forwards
-# from its origin, TRACKED so the clone stays clean: the guard now runs that command itself on a
-# clean clone that fell behind and lets the edit proceed, told, instead of refusing it.
-mkdir -p "$FMAIN2/scripts"; printf '#!/bin/sh\ngit pull -q --ff-only origin HEAD\n' > "$FMAIN2/scripts/sync-with-main.sh"; chmod +x "$FMAIN2/scripts/sync-with-main.sh"
-git -C "$FMAIN2" add scripts; git -C "$FMAIN2" commit -qm stub
-mkdir -p "$FMAIN2/.clones"; git clone -q "$FMAIN2" "$FMAIN2/.clones/miscellaneous"
-echo b > "$FMAIN2/f"; git -C "$FMAIN2" commit -qam b   # advance main past the clone
-OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/.clones/miscellaneous/a.txt"}}' "$FMAIN2" \
-      | CLONE_MAIN="$FMAIN2" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "canonical clone behind main -> synced in, edit allowed (feature 212)" 0 $?
-case $OUT in *"merged in"*) echo "ok    ...and the session is told main was merged in" ;; *) echo "FAIL  the permit did not say main was merged in: $OUT"; FAILED=1 ;; esac
-[ "$(git -C "$FMAIN2/.clones/miscellaneous" rev-parse HEAD)" = "$(git -C "$FMAIN2" rev-parse HEAD)" ] && echo "ok    ...and the clone is at main's tip" || { echo "FAIL  the clone was not fast-forwarded"; FAILED=1; }
-# feature 385 T30 (the round arbiter on red-gate@2026-10-18T12:36:36Z): ...but NOT under a running make - a clean clone whose gate
-# runs falls behind main mid-turn, and the next tool call must neither merge main under the gate nor refuse the call
-echo c > "$FMAIN2/f"; git -C "$FMAIN2" commit -qam c   # main moves again
-BEFORE=$(git -C "$FMAIN2/.clones/miscellaneous" rev-parse HEAD)
-(cd "$FMAIN2/.clones/miscellaneous" && exec -a make sleep 120) & GATEPID=$!
+# ---- the stale base: a clean tree that lacks develop's tip ---------------------------------------
+promoted "$FMAIN" b
+echo dirt > "$COORD/dirt"; BEFORE=$(git -C "$COORD" rev-parse HEAD)
+edit sid-me "$COORD";                          check "a DIRTY tree behind develop -> sacred, allowed" 0 "$RC"
+[ "$(git -C "$COORD" rev-parse HEAD)" = "$BEFORE" ] && echo "ok    ...and nothing merged" || { echo "FAIL  develop was merged under uncommitted work"; FAILED=1; }
+rm -f "$COORD/dirt"
+# feature 385 T30 (the round arbiter on red-gate@2026-10-18T12:36:36Z): a clean tree whose gate runs falls behind mid-turn, and the next
+# tool call must neither merge under the gate nor refuse the call
+(cd "$COORD" && exec -a make sleep 120) & GATEPID=$!
 argv_make "$GATEPID"
-OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/.clones/miscellaneous/a.txt"}}' "$FMAIN2" \
-      | CLONE_MAIN="$FMAIN2" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); RC=$?
+edit sid-me "$COORD"
 kill "$GATEPID" 2>/dev/null; wait "$GATEPID" 2>/dev/null
-check "a clean clone behind main with a live make -> nothing merged, nothing refused (385 T30)" 0 "$RC"
-[ "$(git -C "$FMAIN2/.clones/miscellaneous" rev-parse HEAD)" = "$BEFORE" ] && [ -z "$(git -C "$FMAIN2/.clones/miscellaneous" status --porcelain)" ] && echo "ok    ...HEAD and the working tree unchanged under the run" || { echo "FAIL  main was merged under a running make"; FAILED=1; }
-case $OUT in *"a make runs in it"*) echo "ok    ...and the session is told the merge waits" ;; *) echo "FAIL  no notice of the held merge: $OUT"; FAILED=1 ;; esac
+check "a clean tree behind develop with a live make -> nothing merged, nothing refused (385 T30)" 0 "$RC"
+[ "$(git -C "$COORD" rev-parse HEAD)" = "$BEFORE" ] && [ -z "$(git -C "$COORD" status --porcelain)" ] && echo "ok    ...HEAD and the working tree unchanged under the run" || { echo "FAIL  develop was merged under a running make"; FAILED=1; }
+says "...and the session is told the merge waits" "a make runs in it"
+# feature 212: the guard runs the sync itself on a clean tree that fell behind, and lets the edit proceed, told
+edit sid-me "$COORD";                          check "a clean tree behind develop -> synced in, edit allowed (feature 212)" 0 "$RC"
+says "...and the session is told develop was merged in" "BEHIND develop, so develop was merged in"
+[ "$(git -C "$COORD" rev-parse HEAD)" = "$(git -C "$FMAIN" rev-parse develop)" ] && echo "ok    ...and the tree is at develop's tip" || { echo "FAIL  the tree was not fast-forwarded"; FAILED=1; }
+# a tree merely AHEAD (the state after committing your own work) must keep working: an equality test here blocked it, which deadlocked every
+# multi-commit work unit (the GM, 2026-07-25)
+echo own > "$COORD/own"; git -C "$COORD" add own; commit_as -C "$COORD" commit -qm own
+edit sid-me "$COORD";                          check "a clean tree AHEAD of develop -> allowed" 0 "$RC"
+# each side holds a commit the other lacks: stale, and a sync that can only fast-forward cannot move it
+promoted "$FMAIN" c
+edit sid-me "$COORD";                          check "a clean tree diverged from develop -> sync-in block" 2 "$RC"
+says "...and the refusal names develop" "but behind develop, a stale base"
 
-# ...but a clone that is merely AHEAD of main (the normal state right after committing your own
-# work, before the push back) must keep working. The equality test this replaced blocked it, which
-# deadlocked every multi-commit work unit - GM-reported 2026-07-25, a feature's per-step commits.
-FMAIN3=$TMP/main3; git init -q "$FMAIN3"; git -C "$FMAIN3" config user.email t@t; git -C "$FMAIN3" config user.name t
-echo a > "$FMAIN3/f"; git -C "$FMAIN3" add f; git -C "$FMAIN3" commit -qm a
-mkdir -p "$FMAIN3/scripts"; printf '#!/bin/sh\ngit pull -q --ff-only origin HEAD\n' > "$FMAIN3/scripts/sync-with-main.sh"; chmod +x "$FMAIN3/scripts/sync-with-main.sh"
-git -C "$FMAIN3" add scripts; git -C "$FMAIN3" commit -qm stub   # GUARD_EDIT_OK: feature 212 - the same stub, so the DIVERGED case proves a sync that cannot fast-forward still refuses
-mkdir -p "$FMAIN3/.clones"; git clone -q "$FMAIN3" "$FMAIN3/.clones/miscellaneous"
-git -C "$FMAIN3/.clones/miscellaneous" config user.email t@t; git -C "$FMAIN3/.clones/miscellaneous" config user.name t
-echo c > "$FMAIN3/.clones/miscellaneous/f"; git -C "$FMAIN3/.clones/miscellaneous" commit -qam c  # clone ahead, tree clean
-OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/.clones/miscellaneous/a.txt"}}' "$FMAIN3" \
-      | CLONE_MAIN="$FMAIN3" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "canonical clone AHEAD of main, clean -> allowed" 0 $?
+# feature 468 T245: a sync-in whose MERGE stops on a conflict is aborted by the hook, the tree left as it was and the files that stopped it
+# named (twice on 2026-12-05 the coordinator's tree was left mid-merge for a hand abort)
+FCONF=$TMP/main-conflict; layout "$FCONF" "-c user.name=t -c user.email=t@t merge -q"; FCC=$FCONF/.worktrees/coordinator
+echo ours > "$FCC/f"; commit_as -C "$FCC" commit -qam ours
+promoted "$FCONF" theirs
+edit sid-me "$FCC";                            check "a sync-in whose merge conflicts -> refused, the merge aborted (468 T245)" 2 "$RC"
+says "...and the refusal names the file and the abort" "stopped on a conflict in f and was aborted"
+! git -C "$FCC" rev-parse -q --verify MERGE_HEAD >/dev/null && [ -z "$(git -C "$FCC" status --porcelain)" ] && echo "ok    ...and the tree is left as it was" || { echo "FAIL  the tree was left mid-merge"; FAILED=1; }
 
-# a DIVERGED clone (each side has a commit the other lacks) is still stale and must block
-git -C "$FMAIN3" commit -q --allow-empty -m d   # main advances too, after the clone's own commit
-OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/.clones/miscellaneous/a.txt"}}' "$FMAIN3" \
-      | CLONE_MAIN="$FMAIN3" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "canonical clone diverged from main -> sync-in block" 2 $?
-
-# GUARD_EDIT_OK: feature 468 T245 - RED FIRST: a sync-in whose MERGE stops on a conflict is aborted by the hook, the tree left as it was
-# and the files that stopped it named (twice on 2026-12-05 the coordinator's tree was left mid-merge for a hand abort)
-FCONF=$TMP/main-conflict; git init -q "$FCONF"; git -C "$FCONF" config user.email t@t; git -C "$FCONF" config user.name t
-echo a > "$FCONF/f"; git -C "$FCONF" add f; git -C "$FCONF" commit -qm a
-mkdir -p "$FCONF/scripts"; printf '#!/bin/sh\ngit -c user.name=t -c user.email=t@t pull -q --no-rebase origin HEAD\n' > "$FCONF/scripts/sync-with-main.sh"; chmod +x "$FCONF/scripts/sync-with-main.sh"
-git -C "$FCONF" add scripts; git -C "$FCONF" commit -qm stub
-mkdir -p "$FCONF/.clones"; git clone -q "$FCONF" "$FCONF/.clones/miscellaneous"; FCC=$FCONF/.clones/miscellaneous
-git -C "$FCC" config user.email t@t; git -C "$FCC" config user.name t
-echo ours > "$FCC/f"; git -C "$FCC" commit -qam ours
-echo theirs > "$FCONF/f"; git -C "$FCONF" commit -qam theirs
-OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/a.txt"}}' "$FCC" \
-      | CLONE_MAIN="$FCONF" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "a sync-in whose merge conflicts -> refused, the merge aborted (468 T245)" 2 $?
-case $OUT in *"stopped on a conflict in f and was aborted"*) echo "ok    ...and the refusal names the file and the abort" ;; *) echo "FAIL  the refusal did not name the aborted merge: $OUT"; FAILED=1 ;; esac
-! git -C "$FCC" rev-parse -q --verify MERGE_HEAD >/dev/null && [ -z "$(git -C "$FCC" status --porcelain)" ] && echo "ok    ...and the clone is left as it was" || { echo "FAIL  the clone was left mid-merge"; FAILED=1; }
-
-# 463 T100: the new layout's coordinator tree tracks develop - a clean tree holding main but not develop's tip is brought to it by its
-# sync, and refused, naming develop, where that sync cannot move it (a diverged tree); today's clone is judged against main alone
-FMAINDEV=$TMP/main-develop; git init -q "$FMAINDEV"; git -C "$FMAINDEV" config user.email t@t; git -C "$FMAINDEV" config user.name t
-echo a > "$FMAINDEV/f"; printf '.worktrees/\n' > "$FMAINDEV/.gitignore"
-mkdir -p "$FMAINDEV/scripts"; printf '#!/bin/sh\ngit merge -q --ff-only refs/heads/develop\n' > "$FMAINDEV/scripts/sync-with-main.sh"; chmod +x "$FMAINDEV/scripts/sync-with-main.sh"
-git -C "$FMAINDEV" add -A; git -C "$FMAINDEV" commit -qm a
-CODEV=$FMAINDEV/.worktrees/coordinator; git -C "$FMAINDEV" worktree add -q --detach "$CODEV"
-printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": "t"}]}\n' "$CODEV" > "$FMAINDEV/.git/builder-pool.json"
-( cd "$CODEV" && echo d > d && git add d && git -c user.email=t@t -c user.name=t commit -qm promoted && git update-ref refs/heads/develop HEAD && git checkout -q --detach HEAD~1 )
-OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/a.txt"}}' "$CODEV" \
-      | CLONE_MAIN="$FMAINDEV" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "the coordinator's tree behind develop -> synced in, edit allowed (463 T100)" 0 $?
-case $OUT in *"BEHIND develop, so develop was merged in"*) echo "ok    ...and the session is told develop was merged in" ;; *) echo "FAIL  the permit did not say develop was merged in: $OUT"; FAILED=1 ;; esac
-( cd "$CODEV" && git checkout -q --detach HEAD~1 && echo e > e && git add e && git -c user.email=t@t -c user.name=t commit -qm own )
-OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/a.txt"}}' "$CODEV" \
-      | CLONE_MAIN="$FMAINDEV" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "the coordinator's tree diverged from develop -> sync-in block (463 T100)" 2 $?
-case $OUT in *"but behind develop, a stale base"*) echo "ok    ...and the refusal names develop" ;; *) echo "FAIL  the refusal did not name develop: $OUT"; FAILED=1 ;; esac
-
-# ---- sync-with-main.sh refuses an old-shape clone ---------------------------------------------
-# 476 T56 retired the old shape's FORBIDDEN clone names with the clones: a tree outside <main>/.worktrees/ is refused whole, by
-# the refusal that names where the procedure runs (476 T12's repair r294: this case asserted the retired FORBIDDEN wording)
-OUT=$(cd "$FMAIN/.clones/gm-assistant" && CLONE_MAIN="$FMAIN" "$SYNC" sync-in 2>&1); RC=$?
-check "procedure refuses to run from .clones/gm-assistant (476 T56)" 1 "$RC"
-case $OUT in *"is not a tree under $FMAIN/.worktrees/"*) : ;; *) echo "FAIL  procedure refusal does not name .worktrees/: $OUT"; FAILED=1 ;; esac
+# ---- sync-with-main.sh refuses a tree outside .worktrees/ ---------------------------------------
+# refused whole, by the refusal that names where the procedure runs (476 T56)
+git clone -q "$FMAIN" "$TMP/elsewhere"
+OUT=$(cd "$TMP/elsewhere" && CLONE_MAIN="$FMAIN" "$SYNC" sync-in 2>&1); RC=$?
+check "procedure refuses to run from a clone elsewhere (476 T56)" 1 "$RC"
+says "...naming where it runs" "is not a tree under $FMAIN/.worktrees/"
 
 # ---- sync-with-main.sh establishes repo-local git config itself (GUARD_EDIT_OK: new test case) --
 # A fresh checkout of main lacks receive.denyCurrentBranch=updateInstead and a fresh clone copies
 # no committer identity; both refused the split repository's first push (2026-08-25). The procedure
-# now sets them, so a bare fixture must push cleanly and end up configured. Built in the new shape (476 T12's repair r294; the
-# old shape's .clones/bare was refused whole since 476 T56): the tree is a worktree under main's .worktrees/, sharing main's config,
+# now sets them, so a bare fixture must push cleanly and end up configured. The tree is a worktree under main's .worktrees/, sharing main's config,
 # and main's origin is itself, so the tree's origin/main is the fixture main's own.
 FMAIN5=$TMP/main5
 git init -q -b main "$FMAIN5"   # the push-time guards check against origin/main, so the fixture's branch must be main
@@ -313,185 +213,48 @@ case $OUT in *"is missing on"*) echo "FAIL  a push that succeeded named a missin
 # The pointer must stay gitignored. The arbiter's and the plan's tools read it and not
 # SPECIFY_FEATURE, so a TRACKED copy merges between concurrent sessions and silently sends their
 # writes into a PEER's specs/open/features/NNN-*/ (measured on features 115/116, 2026-08-16).
-FMAIN4=$TMP/main4
-git init -q "$FMAIN4"
-git -C "$FMAIN4" config user.email t@t; git -C "$FMAIN4" config user.name t
-echo m0 > "$FMAIN4/f"; git -C "$FMAIN4" add f; git -C "$FMAIN4" commit -qm m0
-mkdir -p "$FMAIN4/.tooling/session-claims"
-git clone -q "$FMAIN4" "$FMAIN4/.clones/fjclone"
-FJC=$FMAIN4/.clones/fjclone
-git -C "$FJC" config user.email t@t; git -C "$FJC" config user.name t
-mkdir -p "$FJC/.tooling"
-echo '{"feature_directory":"specs/open/features/999-peer"}' > "$FJC/.tooling/feature.json"
-git -C "$FJC" add -f .tooling/feature.json; git -C "$FJC" commit -qm "track the pointer"
-printf '%s' "$FJC" > "$FMAIN4/.tooling/session-claims/sid-fj"
+FMAIN4=$TMP/main4; layout "$FMAIN4"; C4=$FMAIN4/.worktrees/coordinator
+mkdir -p "$C4/.tooling"
+echo '{"feature_directory":"specs/open/features/999-peer"}' > "$C4/.tooling/feature.json"
+git -C "$C4" add -f .tooling/feature.json; commit_as -C "$C4" commit -qm "track the pointer"
+prompt() { # prompt [<more payload>] ; the coordinator's session, which is the one standing in its tree
+  OUT=$(printf '{"session_id":"sid-me","cwd":"%s"%s}' "$C4" "${1:-}" \
+        | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1); RC=$?
+}
+lacks() { case $OUT in *"$2"*) echo "FAIL  $1: $OUT"; FAILED=1 ;; *) echo "ok    $1" ;; esac; }
+prompt; check "tracked feature.json -> prompt still exits 0 (warn, never block)" 0 "$RC"
+says "tracked feature.json is named in the warning" "feature.json is TRACKED"
+says "warning carries the fix command" "git rm --cached"
+prompt; lacks "warning is once per session" "feature.json is TRACKED"   # one that repeats every prompt is noise the GM learns to skip
+# and it must stay SILENT once the pointer is properly untracked, or it is a permanent false alarm
+git -C "$C4" rm -q --cached .tooling/feature.json; commit_as -C "$C4" commit -qm untrack
+rm -f "$FMAIN4/.tooling/session-claims/sid-me.feature-json-notice"
+prompt; lacks "silent when the pointer is untracked" "feature.json is TRACKED"
 
-OUT=$(printf '{"session_id":"sid-fj"}' \
-      | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1); RC=$?
-check "tracked feature.json -> prompt still exits 0 (warn, never block)" 0 "$RC"
-case $OUT in *"feature.json is TRACKED"*) printf 'ok    tracked feature.json is named in the warning\n' ;;
-             *) printf 'FAIL  tracked feature.json produced no warning\n      out: %s\n' "$OUT"; FAILED=1 ;; esac
-case $OUT in *"git rm --cached"*) printf 'ok    warning carries the fix command\n' ;;
-             *) printf 'FAIL  warning omits the fix command\n      out: %s\n' "$OUT"; FAILED=1 ;; esac
-# 494 T93: A PROMPT SYNCS NOTHING, in a clean clone behind main too: its sync script is not started, HEAD stays, nothing is said.
-# Red before it: every prompt of one session among several ran the script (the GM 2026-12-19: "can't we just completely get rid of
-# the sync that happens on user prompts now")
-git clone -q "$FMAIN4" "$FMAIN4/.clones/runclone"
-RUNC=$FMAIN4/.clones/runclone
-echo '*' >> "$RUNC/.git/info/exclude"   # the script leaves the clone clean
-mkdir -p "$RUNC/scripts"; printf '#!/usr/bin/env bash\ntouch "%s"\n' "$TMP/prompt-synced" > "$RUNC/scripts/sync-with-main.sh"; chmod +x "$RUNC/scripts/sync-with-main.sh"
-printf '%s' "$RUNC" > "$FMAIN4/.tooling/session-claims/sid-run"
-echo m1 > "$FMAIN4/f"; git -C "$FMAIN4" commit -qam m1   # main moves past the clone
-BEFORE=$(git -C "$RUNC" rev-parse HEAD)
-OUT=$(printf '{"session_id":"sid-run"}' \
-      | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1); RC=$?
-check "a prompt in a clean clone behind main exits 0" 0 "$RC"
+# 494 T93: A PROMPT SYNCS NOTHING, in a clean tree behind develop too: its sync script is not started, HEAD stays, nothing is said (the GM
+# 2026-12-19: "can't we just completely get rid of the sync that happens on user prompts now")
+printf '#!/usr/bin/env bash\ntouch "%s"\n' "$TMP/prompt-synced" > "$C4/scripts/sync-with-main.sh"; commit_as -C "$C4" commit -qam "a sync that tells"
+promoted "$FMAIN4" m1
+BEFORE=$(git -C "$C4" rev-parse HEAD)
+prompt; check "a prompt in a clean tree behind develop exits 0" 0 "$RC"
 check "...says nothing" "" "$OUT"
-[ ! -e "$TMP/prompt-synced" ] && [ "$(git -C "$RUNC" rev-parse HEAD)" = "$BEFORE" ] && echo "ok    ...and starts no sync, HEAD where it was (494 T93)" || { echo "FAIL  the prompt ran the clone's sync script"; FAILED=1; }
+[ ! -e "$TMP/prompt-synced" ] && [ "$(git -C "$C4" rev-parse HEAD)" = "$BEFORE" ] && echo "ok    ...and starts no sync, HEAD where it was (494 T93)" || { echo "FAIL  the prompt ran the tree's sync script"; FAILED=1; }
 
 # 461 T20 (D9): a line the landing lane owes the coordinator past its read mark is printed on the next prompt, once, and the mark moved, so a killed `make lane-wait` loses nothing and a re-armed one does not print it again
-mkdir -p "$RUNC/.git/karo-lane"
-printf '%s\n' '{"event": "owed", "batch": "461-1", "line": "lane: batch 461-1 landed - 461 T01 (1 change(s), 1 run(s), 4.2 minutes)"}' > "$RUNC/.git/karo-lane/lane.jsonl"
-OUT=$(printf '{"session_id":"sid-run"}' \
-      | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
-case $OUT in "lane: batch 461-1 landed - 461 T01 (1 change(s), 1 run(s), 4.2 minutes)") printf 'ok    an unread lane line is printed on the prompt (461 T20)\n' ;;
-             *) printf 'FAIL  the unread lane line was not printed\n      out: %s\n' "$OUT"; FAILED=1 ;; esac
-OUT=$(printf '{"session_id":"sid-run"}' \
-      | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
-case $OUT in *"lane:"*) printf 'FAIL  the lane line was printed twice\n      out: %s\n' "$OUT"; FAILED=1 ;;
-             *) printf 'ok    ...once: the read mark moved past it\n' ;; esac
+LANE4=$FMAIN4/.git/karo-lane; mkdir -p "$LANE4"
+OWED="lane: batch 461-1 landed - 461 T01 (1 change(s), 1 run(s), 4.2 minutes)"
+printf '{"event": "owed", "batch": "461-1", "line": "%s"}\n' "$OWED" > "$LANE4/lane.jsonl"
+prompt; check "an unread lane line is printed on the prompt (461 T20)" "$OWED" "$OUT"
+prompt; lacks "...once: the read mark moved past it" "lane:"
 # 461 T152: a standing hold on the lane (make lane-hold) is named in one line at the prompt; 468 T107: once
 # until another hold stands; a subagent's prompt, and a lane with no hold, say nothing of it
-printf '{"utc": "%s", "reason": "the hand landing of T101", "who": "the tree c"}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$RUNC/.git/karo-lane/hold.json"
-HELD="lane: the lane is HELD (0 min, by the tree c: the hand landing of T101), 0 hand-in(s) waiting under it - no runner starts until: make -C $RUNC lane-release"
-OUT=$(printf '{"session_id":"sid-run"}' \
-      | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
-check "a standing lane hold is named on the prompt (461 T152)" "$HELD" "$OUT"
-OUT=$(printf '{"session_id":"sid-run"}' \
-      | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
-check "...and not again while it is unchanged (468 T107)" "" "$OUT"
-OUT=$(printf '{"session_id":"sid-run","agent_id":"a1b2"}' \
-      | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
-check "...and not on a subagent's prompt" "" "$OUT"
-rm "$RUNC/.git/karo-lane/hold.json"
-OUT=$(printf '{"session_id":"sid-run"}' \
-      | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
-check "...nor once the hold is released" "" "$OUT"
-rm -rf "$RUNC/.git/karo-lane"
-
-# once per session - a warning that repeats every prompt is noise the GM learns to skip
-OUT=$(printf '{"session_id":"sid-fj"}' \
-      | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
-case $OUT in *"feature.json is TRACKED"*) printf 'FAIL  warning repeated (should be once per session)\n'; FAILED=1 ;;
-             *) printf 'ok    warning is once per session\n' ;; esac
-
-# and it must stay SILENT once the pointer is properly untracked, or it is a permanent false alarm
-git -C "$FJC" rm -q --cached .tooling/feature.json; git -C "$FJC" commit -qm untrack
-rm -f "$FMAIN4/.tooling/session-claims/sid-fj.feature-json-notice"
-OUT=$(printf '{"session_id":"sid-fj"}' \
-      | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
-case $OUT in *"feature.json is TRACKED"*) printf 'FAIL  warning fires on an UNTRACKED pointer\n      out: %s\n' "$OUT"; FAILED=1 ;;
-             *) printf 'ok    silent when the pointer is untracked\n' ;; esac
-
-# A STRAY COMMIT IN THE MIRROR IS NAMED AS SUCH, NOT REPORTED AS THE CLONE BEING STALE (feature 168).
-# The mirror only ever fast-forwards from GitHub, so its HEAD is normally main's tip - but a bare
-# `cd /karo` that leaks into the next command commits INTO it, and then every clean clone is told
-# it is stale and sent at `sync-in`, which fetches GitHub, finds nothing new and reports success.
-# Happened twice on 2026-08-30. Here the mirror HAS an origin/main and its HEAD is ahead of it.
-GH=$TMP/github.git; git init -q --bare "$GH"
-git -C "$GH" symbolic-ref HEAD refs/heads/main   # without this the clone lands on `master` and has no origin/main
-SEED=$TMP/seed; git init -q "$SEED"; git -C "$SEED" config user.email t@t; git -C "$SEED" config user.name t
-echo a > "$SEED/f"; git -C "$SEED" add f; git -C "$SEED" commit -qm a
-git -C "$SEED" branch -M main; git -C "$SEED" push -q "$GH" main
-FSTRAY=$TMP/main-stray; git clone -q "$GH" "$FSTRAY"; git -C "$FSTRAY" config user.email t@t; git -C "$FSTRAY" config user.name t
-mkdir -p "$FSTRAY/.clones"; git clone -q "$FSTRAY" "$FSTRAY/.clones/miscellaneous"
-# the control FIRST, on the very same fixture: mirror at origin/main, clone at the tip
-OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/.clones/miscellaneous/a.txt"}}' "$FSTRAY" \
-      | CLONE_MAIN="$FSTRAY" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); check "mirror at origin/main, clone at tip -> allowed" 0 $?
-echo stray > "$FSTRAY/f"; git -C "$FSTRAY" commit -qam "stray commit made in the mirror"   # the leak
-OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/.clones/miscellaneous/a.txt"}}' "$FSTRAY" \
-      | CLONE_MAIN="$FSTRAY" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); RC=$?
-check "stray commit in the mirror -> blocked" 2 $RC
-case "$OUT" in
-  *"STRAY COMMIT"*) printf 'ok    the refusal names the stray commit rather than blaming the clone\n' ;;
-  *) printf 'FAIL  a stray mirror commit was reported as a stale clone\n      out: %s\n' "$OUT"; FAILED=1 ;;
-esac
-case "$OUT" in
-  *"NOT fix"*) printf 'ok    it says sync-in cannot fix this\n' ;;
-  *) printf 'FAIL  the refusal still sends the session at sync-in, which cannot help\n      out: %s\n' "$OUT"; FAILED=1 ;;
-esac
-# and a clone that is genuinely stale against a CLEAN mirror still gets the ordinary refusal
-git -C "$FSTRAY" reset -q --hard origin/main; git -C "$FSTRAY" commit -q --allow-empty -m real
-git -C "$FSTRAY" push -q "$GH" main; git -C "$FSTRAY" fetch -q origin
-OUT=$(printf '{"session_id":"sid-me","tool_input":{"file_path":"%s/.clones/miscellaneous/a.txt"}}' "$FSTRAY" \
-      | CLONE_MAIN="$FSTRAY" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1); RC=$?
-check "genuinely stale clone against a clean mirror -> still the sync-in block" 2 $RC
-case "$OUT" in
-  *"STRAY COMMIT"*) printf 'FAIL  a genuinely stale clone was reported as a stray mirror commit\n'; FAILED=1 ;;
-  *"stale base"*)   printf 'ok    a genuinely stale clone still gets the sync-in refusal\n' ;;
-  *) printf 'FAIL  unexpected refusal for a stale clone\n      out: %s\n' "$OUT"; FAILED=1 ;;
-esac
-
-# ---- the BEHIND-MAIN notice (GM 2026-09-05) -----------------------------------------------------
-# GUARD_EDIT_OK: the companion cases for a new guard branch (rust/guard/guide/04-writing-a-guard.md - a guard without one
-# turns the gate red). The case it covers is the one the other two mechanisms leave open: a CLEAN
-# clone that is behind is REFUSED above, but a
-# DIRTY clone during a long autonomous stretch gets neither - no message fires the prompt hook, and
-# dirty work is sacred so nothing blocks it. It is TOLD instead, because a merge mid-diagnosis
-# changes the code under test underneath the session.
-BM=$TMP/behind; mkdir -p "$BM"
-git init -q --bare "$BM/remote.git"; git -C "$BM/remote.git" symbolic-ref HEAD refs/heads/main
-git clone -q "$BM/remote.git" "$BM/main" 2>/dev/null
-git -C "$BM/main" config user.email t@t; git -C "$BM/main" config user.name t
-printf '.clones/\n' > "$BM/main/.gitignore"; echo one > "$BM/main/f"
-names_in_tests "$HERE/../.." "$BM/main" || exit 1  # what an engine path is, read where the hook is started
-git -C "$BM/main" add -A; git -C "$BM/main" commit -qm one; git -C "$BM/main" push -q origin HEAD:main
-git clone -q "$BM/remote.git" "$BM/main/.clones/work" 2>/dev/null
-git -C "$BM/main/.clones/work" config user.email t@t; git -C "$BM/main/.clones/work" config user.name t
-mkdir -p "$BM/main/.tooling/session-claims"
-printf '%s' "$BM/main/.clones/work" > "$BM/main/.tooling/session-claims/sid-bm"
-mkdir -p "$BM/main/map-data"
-echo x > "$BM/main/map-data/mod.py"
-git -C "$BM/main" add -A; git -C "$BM/main" commit -qm engine
-git -C "$BM/main" push -q origin HEAD:main; git -C "$BM/main" fetch -q origin
-git -C "$BM/main/.clones/work" fetch -q origin
-echo dirty > "$BM/main/.clones/work/scratch.txt"
-
-bm() {
-  OUT=$(printf '{"session_id":"sid-bm","tool_name":"%s","tool_input":{"command":"%s"}}' "${2:-Bash}" "$1" \
-        | ( cd "$BM/main" && CLONE_MAIN="$BM/main" CLONE_SESSIONS_DIR="$SESS" "$HOOK" pretool 2>&1 ))
-  # GUARD_EDIT_OK: no CLONE_BEHIND_FETCH_AGE any more - the notice makes no network call at all, so
-  # there is nothing to throttle and no seam to set. It reads the mirror's origin/main, which
-  # sync-with-main refreshes on every message AND after every push.
-}
-bm_notice() { bm "$1" "${3:-Bash}"; case "$OUT" in *"BEHIND MAIN"*) printf 'ok    %s\n' "$2" ;; *) printf 'FAIL  %s\n      out: %s\n' "$2" "$OUT"; FAILED=1 ;; esac; }
-bm_silent() { bm "$1" "${3:-Bash}"; case "$OUT" in "") printf 'ok    %s\n' "$2" ;; *) printf 'FAIL  %s (expected silence)\n      out: %s\n' "$2" "$OUT"; FAILED=1 ;; esac; }
-
-bm_notice "make quick"                  "a test invocation on a dirty, behind clone is told"
-bm_notice "make rust-test CRATE=x"      "a TARGETED test is told too - the GM asked for any type of test"
-bm_notice "cd /x && make quick ALL=1"   "a target past a cd and a variable still counts"
-bm_silent "grep -n 'make quick' README" "a MENTION is not an invocation"
-bm_silent "make switches"               "a non-test target says nothing"
-bm_silent "echo hello"                  "an unrelated command says nothing"
-bm_silent "make quick" "an Edit is not a Bash command" Edit
-bm "make quick"; case "$OUT" in
-  *"changed file(s) are ENGINE paths"*) printf 'ok    the notice says whether the gap touches ENGINE paths\n' ;;
-  *) printf 'FAIL  the notice does not distinguish an engine change\n      out: %s\n' "$OUT"; FAILED=1 ;;
-esac
-git -C "$BM/main/.clones/work" merge -q origin/main
-bm_silent "make quick"                  "a clone that is UP TO DATE says nothing"
-echo mine > "$BM/main/.clones/work/mine.txt"
-git -C "$BM/main/.clones/work" add -A; git -C "$BM/main/.clones/work" commit -qm mine
-bm_silent "make quick"                  "a clone merely AHEAD is not behind - the 2026-07-25 deadlock"
-rm -f "$BM/main/.clones/work/scratch.txt" "$BM/main/.clones/work/mine.txt"
-git -C "$BM/main/.clones/work" checkout -q -- . 2>/dev/null || true
-bm_silent "make quick"                  "a CLEAN clone is left to the stale-base refusal, not told twice"
-
-# THE TARGET LIST IS A CACHE, NOT A ROSTER (docs/process/rust-code.md). The hook carries a
-# literal so it costs nothing on a hook that fires for every tool call; the TRUTH is derived here from
-# the skill Makefile: a name in the hook's list that no target bears fails the crate's
-# `every_test_target_named_is_a_target_of_the_makefile` (feature 449 T213; pytest's targets, whose
-# derivation from recipes running pytest stood here since T052, left with it).
+printf '{"utc": "%s", "reason": "the hand landing of T101", "who": "the tree c"}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$LANE4/hold.json"
+HELD="lane: the lane is HELD (0 min, by the tree c: the hand landing of T101), 0 hand-in(s) waiting under it - no runner starts until: make -C $C4 lane-release"
+prompt; check "a standing lane hold is named on the prompt (461 T152)" "$HELD" "$OUT"
+prompt; check "...and not again while it is unchanged (468 T107)" "" "$OUT"
+prompt ',"agent_id":"a1b2"'; check "...and not on a subagent's prompt" "" "$OUT"
+rm "$LANE4/hold.json"
+prompt; check "...nor once the hold is released" "" "$OUT"
 
 [ -n "${LIVE_PID:-}" ] && kill "$LIVE_PID" 2>/dev/null; true
 rm -rf "$TMP"

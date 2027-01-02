@@ -126,10 +126,7 @@ pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
         message(
             "discard-hooks",
             "refuse",
-            discard_hooks::tree_refusal(&[(
-                "/karo/.clones/karo-backlog/.worktrees/probe".to_owned(),
-                files.clone(),
-            )]),
+            discard_hooks::tree_refusal(&[("/karo/.worktrees/probe".to_owned(), files.clone())]),
         ),
         message(
             "finished-run-hooks",

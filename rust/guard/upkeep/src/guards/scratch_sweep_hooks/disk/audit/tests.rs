@@ -4,6 +4,7 @@ use std::path::Path;
 use std::time::SystemTime;
 
 use super::audit;
+use crate::guards::scratch_sweep_hooks::sweep::fixture::layout;
 use crate::guards::scratch_sweep_hooks::Config;
 use karo_os::tempdir::TempDir;
 
@@ -32,15 +33,18 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
         use std::os::unix::fs::MetadataExt;
         std::fs::metadata(&*base).unwrap().uid()
     };
+    layout(&c.mirror);
     c.budget = 10_000;
     c.space = Some((10_000_000_000, 1_000_000_000));
     for (p, n) in [
-        ("home/.cache/l7r-cargo-target/work/debug/x", 40_000),
+        ("home/.cache/l7r-cargo-target/b1/debug/x", 40_000),
         ("home/.cache/l7r-cargo-target/karo/debug/x", 8_000),
         ("home/.cache/l7r-cargo-target/clone/debug/x", 8_000),
         ("home/.cache/l7r-cargo-target/gone/debug/x", 8_000),
         ("home/.cache/pip/x", 8_000),
-        ("karo/.clones/work/f", 8_000),
+        ("karo/.worktrees/b1/f", 8_000),
+        // the older layout's place, one case while the audit still sizes it: it goes with that place (S1512)
+        ("karo/.clones/old/f", 8_000),
         ("karo/.git/x", 8_000),
         ("tmp/claude-4242/-karo/sess-1/x", 8_000),
         ("tmp/claude-4242/loose.txt", 100),
@@ -51,12 +55,12 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
     ] {
         put(&base.join(p), n);
     }
-    // a registered worktree of the clone outside the clones directory, building into its basename
+    // a registered worktree of the checkout outside its `.worktrees/`, building into its basename
     let wt = base.join("tmp/t9/wt");
     std::fs::create_dir_all(&wt).unwrap();
-    put(&base.join("karo/.clones/work/.git/worktrees/wt/gitdir"), 0);
+    put(&base.join("karo/.git/worktrees/wt/gitdir"), 0);
     std::fs::write(
-        base.join("karo/.clones/work/.git/worktrees/wt/gitdir"),
+        base.join("karo/.git/worktrees/wt/gitdir"),
         format!("{}/.git\n", wt.display()),
     )
     .unwrap();
@@ -68,7 +72,7 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
     for want in [
         "OVER by ",
         "the build cache ",
-        "/work  (the tree ",
+        "/b1  (the tree ",
         "/karo  (the mirror's: the guard's kept binary",
         "/clone  (the hooks suites' fixture clones",
         "/gone  (no tree of that name on disk",
@@ -80,8 +84,8 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
         "/karo-*",
         "karo-check  (a suite or a tool",
         "t245  (a builder's scratch",
-        "the session clones ",
-        "outside the clones",
+        "the develop branch layout's trees ",
+        "/old  (clone or worktree old",
         "/.git  (the mirror",
         "the rest of ",
         "pip  (cache pip",
@@ -92,15 +96,17 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
     ] {
         assert!(out.contains(want), "{want:?} in\n{out}");
     }
-    // the clones are not counted twice, nor the cache, nor the scratch root in the rest of /tmp
-    assert!(!out.contains("/.clones  (the mirror"), "{out}");
+    // the trees are not counted twice, nor the cache, nor the scratch root in the rest of /tmp
+    for dir in [".clones", ".worktrees"] {
+        assert!(!out.contains(&format!("/{dir}  (the mirror")), "{out}");
+    }
     assert!(!out.contains("l7r-cargo-target  (cache"), "{out}");
     assert!(!out.contains("claude-4242  (a builder's"), "{out}");
     // the dry run removed nothing
-    assert!(c.cargo.join("work/debug").exists());
+    assert!(c.cargo.join("b1/debug").exists());
     c.space = None;
     // the worktree's build directory, alone in the cache, named by its tree
-    for t in ["work", "karo", "clone", "gone"] {
+    for t in ["b1", "karo", "clone", "gone"] {
         std::fs::remove_dir_all(c.cargo.join(t)).unwrap();
     }
     let alone = audit(&c, SystemTime::now()).stdout;
@@ -112,7 +118,7 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
 }
 
 #[test]
-fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project_s_transcripts() {
+fn the_audit_sizes_the_trees_leftovers_within_them_and_counts_only_this_project_s_transcripts() {
     karo_os::log::quiet();
     let base = TempDir::new("guard-disk-audit-leftovers");
     let mut c = Config::from_env(&|_| None, 4242);
@@ -128,21 +134,19 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
     c.proc = base.join("proc");
     std::fs::create_dir_all(c.proc.join("1")).unwrap();
     c.space = Some((10_000_000_000, 9_000_000_000));
+    layout(&c.mirror);
     let slug = super::slug_of(&c.mirror);
     for (p, n) in [
-        ("karo/.clones/work/.git/t204/a", 8_000),
-        ("karo/.clones/work/.git/karo-handoffs/T432-scratch/x", 8_000),
-        ("karo/.clones/work/.git/karo-handoffs/T432-a1.md", 100),
+        ("karo/.git/t204/a", 8_000),
+        ("karo/.git/karo-handoffs/T432-scratch/x", 8_000),
+        ("karo/.git/karo-handoffs/T432-a1.md", 100),
+        ("karo/.git/review-snapshot/glyph-check--a/tree.json", 100),
         (
-            "karo/.clones/work/.git/review-snapshot/glyph-check--a/tree.json",
+            "karo/.git/review-snapshot/building-review--b/dispatch.md",
             100,
         ),
-        (
-            "karo/.clones/work/.git/review-snapshot/building-review--b/dispatch.md",
-            100,
-        ),
-        ("karo/.clones/work/.gencache/rust/reads.tsv", 100),
-        ("karo/.clones/work/.gencache/rolls/x", 8_000),
+        ("karo/.worktrees/b1/.gencache/rust/reads.tsv", 100),
+        ("karo/.worktrees/b1/.gencache/rolls/x", 8_000),
         ("home/.claude/projects/-other-project/s.jsonl", 8_000),
     ] {
         put(&base.join(p), n);
@@ -150,14 +154,14 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
     put(&c.projects.join(&slug).join("s.jsonl"), 8_000);
     put(
         &c.projects
-            .join(format!("{slug}--clones-work"))
+            .join(format!("{slug}--worktrees-b1"))
             .join("s.jsonl"),
         8_000,
     );
     // a name that only begins like the mirror's slug is another project's
     put(&c.projects.join(format!("{slug}x")).join("s.jsonl"), 8_000);
     // the review tree's snapshot of sheet `s` (no copy, so its key is the empty sheet's), its verdict carried by it
-    let work = base.join("karo/.clones/work/.git");
+    let work = base.join("karo/.git");
     std::fs::write(
         work.join("review-snapshot/glyph-check--a/tree.json"),
         r#"{"on": "s"}"#,
@@ -189,8 +193,8 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
     }
     let other = out.contains("-other-project") || out.contains(&format!("{slug}x  ("));
     assert!(!other, "{out}");
-    let clone_slug = super::slug_of(std::path::Path::new("/karo/.clones/x"));
-    assert_eq!(clone_slug, "-karo--clones-x");
+    let tree_slug = super::slug_of(std::path::Path::new("/karo/.worktrees/x"));
+    assert_eq!(tree_slug, "-karo--worktrees-x");
     let tasks = [
         super::task("t122-land.log", 't'),
         super::task("tmp.x", 't'),
@@ -220,7 +224,7 @@ fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_ap
     c.proc = base.join("proc");
     std::fs::create_dir_all(c.proc.join("1")).unwrap();
     c.space = Some((10_000_000_000, 9_000_000_000));
-    let own = c.mirror.join(".worktrees");
+    let own = layout(&c.mirror);
     for (p, n) in [
         ("karo/.worktrees/b1/f", 8_000),
         ("karo/.worktrees/coordinator/f", 8_000),
@@ -229,16 +233,6 @@ fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_ap
     ] {
         put(&base.join(p), n);
     }
-    karo_text::builder_pool::write(
-        &c.mirror.join(".git"),
-        &[karo_text::builder_pool::Tree {
-            tree: own.join("coordinator"),
-            feature: String::new(),
-            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
-            since: String::new(),
-        }],
-    )
-    .unwrap();
     let out = audit(&c, SystemTime::now()).stdout;
     for want in [
         format!(

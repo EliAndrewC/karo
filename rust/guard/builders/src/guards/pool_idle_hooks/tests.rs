@@ -27,10 +27,10 @@ fn world(tag: &str, spec: &str) -> (TempDir, PathBuf) {
         "- [ ] T3 rust/guard\n",
     );
     put(&clone.join("specs/open/features/451-x/spec.md"), spec);
-    std::fs::create_dir_all(dir.join("c-b1")).unwrap();
+    std::fs::create_dir_all(clone.join(".worktrees/b1")).unwrap();
     let pool = json!({"trees": [
-        {"tree": dir.join("c-b0"), "feature": "451", "tasks": ["T5"], "since": ""},
-        {"tree": dir.join("c-b1"), "feature": "", "tasks": [], "since": ""},
+        {"tree": clone.join(".worktrees/b0"), "feature": "451", "tasks": ["T5"], "since": ""},
+        {"tree": clone.join(".worktrees/b1"), "feature": "", "tasks": [], "since": ""},
     ]});
     git_run(&clone.to_string_lossy(), &["init", "-q"]);
     put(&clone.join(".git/builder-pool.json"), &pool.to_string());

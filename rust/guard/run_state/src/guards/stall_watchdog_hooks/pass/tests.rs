@@ -9,7 +9,7 @@ use super::{
     asking_gm, clone_of, host_pane, human, in_retry_wait, input_empty, judge, lane_works,
     live_sessions, now, resume_command, run_pass, unfinished, whole, Paths, BUILDER_MAKES,
 };
-use karo_os::testkit::{git::run, held_clone, program, says};
+use karo_os::testkit::{git::run, program, says};
 
 fn git(dir: &Path, args: &[&str]) {
     assert!(run(&dir.to_string_lossy(), args).ok(), "{args:?}");
@@ -21,10 +21,11 @@ struct World {
     p: Paths,
 }
 
-// A mirror on main, a clone of it, an empty registry and projects, and a fake tmux.
+// A main checkout on main, its coordinator's tree, an empty registry and projects, and a fake tmux.
 fn world(tag: &str) -> World {
     let root = karo_os::tempdir::TempDir::new(&format!("guard-pass-{tag}"));
-    let (mirror, clone) = (root.join("mirror"), root.join("clone"));
+    let mirror = root.join("mirror");
+    let clone = mirror.join(".worktrees/coordinator");
     for d in [
         &mirror,
         &root.join("sessions"),
@@ -36,7 +37,15 @@ fn world(tag: &str) -> World {
     }
     git(&mirror, &["init", "-q", "-b", "main"]);
     git(&mirror, &["commit", "-q", "--allow-empty", "-m", "one"]);
-    held_clone(&mirror, &clone);
+    let tree = clone.to_string_lossy();
+    git(&mirror, &["worktree", "add", "-q", "--detach", &tree]);
+    let entry = karo_text::builder_pool::Tree {
+        tree: clone.clone(),
+        feature: String::new(),
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    karo_text::builder_pool::write(&mirror.join(".git"), &[entry]).unwrap();
     let r = root.to_path_buf();
     let base = r.clone();
     program("tmux", move |_, words| match words {
@@ -67,7 +76,7 @@ fn world(tag: &str) -> World {
 }
 
 impl World {
-    // A live registry entry (this process's pid), claimed by the clone, last active `age` seconds ago.
+    // A live registry entry (this process's pid), claimed by the coordinator's tree, last active `age` seconds ago.
     fn session(&self, sid: &str, extra: &Value, age: u64) -> Value {
         let mut e = json!({"pid": std::process::id(), "sessionId": sid, "name": format!("name-{sid}"), "kind": "interactive", "status": "idle"});
         for (k, v) in extra.as_object().unwrap() {
@@ -237,7 +246,6 @@ fn unfinished_work_is_named() {
     // under the tiers `staging` is asked, and work it holds is finished though main lacks it
     git(&w.p.mirror, &["update-ref", "refs/heads/staging", "HEAD"]);
     assert_eq!(unfinished(&w.p, &c), "commits not handed in");
-    git(&w.p.mirror, &["fetch", "-q", &c, "HEAD"]);
     let head = run(&c, &["rev-parse", "HEAD"]).out;
     git(
         &w.p.mirror,
@@ -269,7 +277,7 @@ fn unfinished_work_is_named() {
 #[test]
 fn a_retry_wait_exempts_only_a_live_current_queue() {
     let mut w = world("retry");
-    let dir = w.clone.join(".git/page-sessions");
+    let dir = w.p.mirror.join(".git/page-sessions");
     std::fs::create_dir_all(&dir).unwrap();
     let log = dir.join("run-a.log");
     std::fs::write(
@@ -436,9 +444,9 @@ fn the_resume_command_names_a_page_sessions_brief() {
         resume_command(&json!({"sessionId": "s"}), &c),
         format!("cd {c} && claude --resume s")
     );
-    std::fs::create_dir_all(w.clone.join(".git/page-sessions")).unwrap();
+    std::fs::create_dir_all(w.p.mirror.join(".git/page-sessions")).unwrap();
     std::fs::write(
-        w.clone.join(".git/page-sessions/index.txt"),
+        w.p.mirror.join(".git/page-sessions/index.txt"),
         "other b\ns the-brief.md\n",
     )
     .unwrap();
@@ -491,7 +499,7 @@ fn a_paneless_stall_is_logged_and_a_dry_run_touches_nothing() {
     w.session("s", &json!({"name": ""}), 7200);
     let said = run_pass(&w.p, now());
     assert!(
-        said[0].contains("stalled clone (s)")
+        said[0].contains("stalled coordinator (s)")
             && said[0].contains("no tab, logged only; resume: cd ")
     );
     w.p.dry = true;
@@ -661,7 +669,7 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
     w.p.proc = proc;
     let t = now();
     let me = u64::from(std::process::id());
-    let common = w.clone.join(".git");
+    let common = w.p.mirror.join(".git");
     let c = w.clone.to_string_lossy().into_owned();
     assert!(!lane_works(&w.p, &c, Some(me)));
     // the session's `make lane-wait`: the wait 4344, its shell 4345, the session's own process above them
@@ -768,7 +776,7 @@ fn a_long_make_lane_wait_is_not_told_while_the_session_s_lane_works() {
     std::fs::create_dir_all(&waits).unwrap();
     let argv = format!(
         "/x/karo-gate\0lane\0--work\0{}\0",
-        clone.join(".git").display()
+        w.p.mirror.join(".git").display()
     );
     std::fs::write(runner.join("cmdline"), argv).unwrap();
     std::fs::write(waits.join("cmdline"), "/x/karo-gate\0lane\0wait\0").unwrap();
@@ -865,11 +873,7 @@ fn a_make_wait_for_is_the_conditional_waiter() {
 fn in_the_develop_branch_layout_the_lane_runner_of_the_main_checkout_s_common_directory_exempts_its_waiting_session(
 ) {
     let mut w = world("lane-layout");
-    let tree = w.p.mirror.join(".worktrees/coordinator");
-    git(
-        &w.p.mirror,
-        &["worktree", "add", "-q", "--detach", &tree.to_string_lossy()],
-    );
+    let tree = w.clone.clone();
     let proc = w.root.join("proc");
     std::fs::create_dir_all(proc.join("self")).unwrap();
     w.p.proc = proc;

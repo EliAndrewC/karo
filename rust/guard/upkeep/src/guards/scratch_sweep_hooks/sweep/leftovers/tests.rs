@@ -1,5 +1,5 @@
-// The per-clone leftovers on a fixture: a mirror and a clone with their git directories and generation caches, a worktree whose
-// `.git` is a file, every entry's age set by hand up to the fixture's root.
+// The trees' leftovers on a fixture: a main checkout with its git directory, the coordinator's tree and a builder's under `.worktrees/`, each
+// `.git` a file, and their generation caches, every entry's age set by hand up to the fixture's root.
 
 use std::fs::File;
 use std::os::unix::fs::PermissionsExt;
@@ -10,6 +10,7 @@ use super::{
     credentials_kept, dead_stores, event_copies, feature_named, git_dirs, landed, number,
     open_elsewhere, scratchpad, snapshots, CREDENTIALS,
 };
+use crate::guards::scratch_sweep_hooks::sweep::fixture::{layout, worktree};
 use crate::guards::scratch_sweep_hooks::sweep::{landed_leftovers, remove, Item};
 use crate::guards::scratch_sweep_hooks::Config;
 use karo_os::tempdir::TempDir;
@@ -36,15 +37,15 @@ fn world() -> (TempDir, Config) {
     let mut c = Config::from_env(&|_| None, 4242);
     c.mirror = base.join("karo");
     c.clones = base.join("karo/.clones");
-    std::fs::create_dir_all(c.clones.join("clone/.git")).unwrap();
-    std::fs::create_dir_all(c.mirror.join(".git")).unwrap();
-    // a worktree: its `.git` a file, its scratch in its clone's
-    std::fs::create_dir_all(c.clones.join("wt")).unwrap();
-    std::fs::write(
-        c.clones.join("wt/.git"),
-        "gitdir: ../clone/.git/worktrees/wt\n",
-    )
-    .unwrap();
+    let own = layout(&c.mirror);
+    for role in ["coordinator", "b1"] {
+        std::fs::create_dir_all(own.join(role)).unwrap();
+        std::fs::write(
+            own.join(role).join(".git"),
+            format!("gitdir: ../../.git/worktrees/{role}\n"),
+        )
+        .unwrap();
+    }
     (base, c)
 }
 
@@ -66,9 +67,9 @@ fn names(found: &[(PathBuf, &str)], top: &Path) -> Vec<String> {
 fn a_snapshot_goes_idle_a_week_unless_it_carries_a_verdict() {
     let (base, c) = world();
     let top = &*base;
-    let clone = c.clones.join("clone/.git/review-snapshot");
-    put(top, &clone.join("building-review--old/dispatch.md"), 8);
-    put(top, &clone.join("building-review--fresh/dispatch.md"), 1);
+    let kept = c.mirror.join(".git/review-snapshot");
+    put(top, &kept.join("building-review--old/dispatch.md"), 8);
+    put(top, &kept.join("building-review--fresh/dispatch.md"), 1);
     // the review tree's, its verdict carried by its copy: its copy keys the unit's content key after its review (`tree::of_unit`), so
     // it is kept whatever its age
     let carried = format!(
@@ -77,7 +78,7 @@ fn a_snapshot_goes_idle_a_week_unless_it_carries_a_verdict() {
     );
     tree_snap(
         top,
-        &c.clones.join("clone/.git"),
+        &c.mirror.join(".git"),
         "glyph-check--tree",
         30,
         Some(&carried),
@@ -89,17 +90,17 @@ fn a_snapshot_goes_idle_a_week_unless_it_carries_a_verdict() {
         9,
     );
     // a loose file in the snapshots' directory is no snapshot
-    put(top, &clone.join("stray.txt"), 30);
+    put(top, &kept.join("stray.txt"), 30);
     assert_eq!(
         names(&snapshots(&c, ago(7)), top),
         [
-            "karo/.clones/clone/.git/review-snapshot/building-review--old",
+            "karo/.git/review-snapshot/building-review--old",
             "karo/.git/review-snapshot/size-audit--old"
         ]
     );
-    // the worktree's .git is a file: no git directory of its own
+    // each tree's `.git` is a file: no git directory of its own, the checkout's read once
     let gits = git_dirs(&c).len();
-    assert_eq!(gits, 2);
+    assert_eq!(gits, 1);
 }
 
 // The content key of a sheet's drawing and notes, as the reviews crate's `files_key` hashes them, written out here so the test pins
@@ -205,7 +206,11 @@ fn a_carried_snapshot_goes_idle_once_no_tree_owes_its_unit() {
     }
     // a carried snapshot still fresh is not asked about at all
     tree_snap(top, &git, "glyph-check--fresh", 1, Some(&pass));
-    std::fs::write(c.clones.join("clone/owes"), "glyph-check--owed\n").unwrap();
+    std::fs::write(
+        c.mirror.join(".worktrees/coordinator/owes"),
+        "glyph-check--owed\n",
+    )
+    .unwrap();
     // the mirror's answer is not asked: it is never a workspace
     std::fs::write(c.mirror.join("owes"), "glyph-check--mirror-owes\n").unwrap();
     // no gate kept: nothing carried is taken
@@ -220,7 +225,7 @@ fn a_carried_snapshot_goes_idle_once_no_tree_owes_its_unit() {
         ]
     );
     // a tree whose ask fails: owed unknown, every carried one kept
-    std::fs::write(c.clones.join("wt/rc"), "1").unwrap();
+    std::fs::write(c.mirror.join(".worktrees/b1/rc"), "1").unwrap();
     assert!(names(&snapshots(&c, ago(7)), top).is_empty());
 }
 
@@ -256,7 +261,7 @@ fn the_gate_asked_is_the_kept_one_and_never_a_trees_own() {
     assert_eq!(c.gate, base.join("home/.cache/l7r-tools/good/karo-gate"));
     // a tree's old build, which would say no tree owes anything, is not asked
     c.cargo = base.join("home/.cache/l7r-cargo-target");
-    let old = c.cargo.join("clone/tool");
+    let old = c.cargo.join("b1/tool");
     std::fs::create_dir_all(&old).unwrap();
     std::fs::rename(stub_gate(top), old.join("karo-gate")).unwrap();
     assert!(names(&snapshots(&c, ago(7)), top).is_empty());
@@ -282,15 +287,14 @@ fn an_event_log_s_copy_goes_idle_and_the_log_never() {
     put(top, &events.join("450-x.jsonl.pre-t9"), 1);
     put(
         top,
-        &c.clones
-            .join("clone/.git/karo-events/400-y.jsonl.pre-refile"),
+        &c.mirror.join(".git/karo-events/400-y.jsonl.pre-refile"),
         10,
     );
     put(top, &c.mirror.join(".git/pairing-key.pre-463"), 10);
     assert_eq!(
         names(&event_copies(&c, ago(3)), top),
         [
-            "karo/.clones/clone/.git/karo-events/400-y.jsonl.pre-refile",
+            "karo/.git/karo-events/400-y.jsonl.pre-refile",
             "karo/.git/karo-events/449-rust-codebase.jsonl.pre-t168"
         ]
     );
@@ -301,16 +305,30 @@ fn an_event_log_s_copy_goes_idle_and_the_log_never() {
 fn a_dead_store_of_the_generation_cache_goes_idle_and_the_live_one_never() {
     let (base, c) = world();
     let top = &*base;
-    put(top, &c.clones.join("clone/.gencache/rolls/ab/x.json"), 18);
-    put(top, &c.clones.join("clone/.gencache/rust/reads.tsv"), 40);
-    put(top, &c.clones.join("clone/.gencache/ast-426/x"), 1);
-    put(top, &c.clones.join("wt/.gencache/h10/x"), 30);
+    put(
+        top,
+        &c.mirror
+            .join(".worktrees/coordinator/.gencache/rolls/ab/x.json"),
+        18,
+    );
+    put(
+        top,
+        &c.mirror
+            .join(".worktrees/coordinator/.gencache/rust/reads.tsv"),
+        40,
+    );
+    put(
+        top,
+        &c.mirror.join(".worktrees/coordinator/.gencache/ast-426/x"),
+        1,
+    );
+    put(top, &c.mirror.join(".worktrees/b1/.gencache/h10/x"), 30);
     put(top, &c.mirror.join(".gencache/rust/entries/x"), 40);
     assert_eq!(
         names(&dead_stores(&c, ago(3)), top),
         [
-            "karo/.clones/clone/.gencache/rolls",
-            "karo/.clones/wt/.gencache/h10"
+            "karo/.worktrees/b1/.gencache/h10",
+            "karo/.worktrees/coordinator/.gencache/rolls"
         ]
     );
 }
@@ -320,7 +338,7 @@ fn a_dead_store_of_the_generation_cache_goes_idle_and_the_live_one_never() {
 fn a_landing_takes_its_tasks_directories_in_the_git_directory_and_never_a_note_or_a_log() {
     let (base, c) = world();
     let top = &*base;
-    let git = c.clones.join("clone/.git");
+    let git = c.mirror.join(".git");
     for f in [
         "t204/tree/a.rs",
         "t204-land.log",
@@ -359,7 +377,7 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_its_own_session_s_scratchpad_by_w
     let top = &*base;
     c.root = base.join("root");
     c.keep = "sess".to_owned();
-    let pad = c.root.join("-karo--clones-x/sess/scratchpad");
+    let pad = c.root.join("-karo--worktrees-coordinator/sess/scratchpad");
     for f in [
         "t51-a.txt",
         "t515-b/x",
@@ -374,7 +392,7 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_its_own_session_s_scratchpad_by_w
     // an entry holding a registered worktree's tree stays
     let tree = pad.join("t51-wt/tree");
     std::fs::create_dir_all(tree.parent().unwrap()).unwrap();
-    crate::guards::scratch_sweep_hooks::sweep::fixture::worktree(&c.clones, &tree);
+    worktree(&c.mirror, &tree);
     assert_eq!(
         names(&scratchpad(&c, "9", &[51], &[]), &pad),
         ["t51", "t51-a.txt", "t51x.log"]
@@ -436,9 +454,9 @@ fn an_entry_naming_its_feature_is_taken_by_that_feature_s_landing_alone() {
 #[test]
 fn another_feature_s_start_holds_the_number_while_its_task_is_open_whatever_its_age() {
     let base = TempDir::new("guard-sweep-open-elsewhere");
-    let git = base.join("clone/.git");
+    let git = base.join("karo/.git");
     std::fs::create_dir_all(&git).unwrap();
-    let specs = base.join("clone/specs/open/features");
+    let specs = base.join("karo/specs/open/features");
     for (dir, text) in [
         (
             "417-seeds",
@@ -477,9 +495,9 @@ fn another_feature_s_start_holds_the_number_while_its_task_is_open_whatever_its_
 #[test]
 fn every_open_number_of_another_feature_holds_whether_started_or_not() {
     let base = TempDir::new("guard-sweep-open-unstarted");
-    let git = base.join("clone/.git");
+    let git = base.join("karo/.git");
     std::fs::create_dir_all(&git).unwrap();
-    let specs = base.join("clone/specs/open/features");
+    let specs = base.join("karo/specs/open/features");
     for (dir, text) in [
         // 451: its moved tasks ticked, one open of its own
         (
@@ -520,7 +538,7 @@ fn every_open_number_of_another_feature_holds_whether_started_or_not() {
 #[test]
 fn the_credential_file_and_a_directory_holding_it_are_never_swept() {
     let (base, c) = world();
-    let git = c.clones.join("clone/.git");
+    let git = c.mirror.join(".git");
     put(&base, &git.join(CREDENTIALS), 9);
     put(&base, &git.join("t204").join(CREDENTIALS), 9);
     put(&base, &git.join("t31/land.log"), 9);
@@ -542,7 +560,7 @@ fn the_credential_file_and_a_directory_holding_it_are_never_swept() {
 #[test]
 fn an_entry_holding_the_credential_file_deeper_is_never_planned() {
     let (base, c) = world();
-    let git = c.clones.join("clone/.git");
+    let git = c.mirror.join(".git");
     let deep = git.join("t204/clone/.git").join(CREDENTIALS);
     put(&base, &deep, 9);
     put(&base, &git.join("t31/a/b/github-credentials.md"), 9);
@@ -557,7 +575,7 @@ fn an_entry_holding_the_credential_file_deeper_is_never_planned() {
 #[test]
 fn a_removal_leaves_an_entry_the_credential_file_came_to_after_the_plan() {
     let (base, c) = world();
-    let entry = c.clones.join("clone/.git/t204");
+    let entry = c.mirror.join(".git/t204");
     let deep = entry.join("clone/.git").join(CREDENTIALS);
     put(&base, &deep, 9);
     let planned = Item {
@@ -574,7 +592,7 @@ fn a_removal_leaves_an_entry_the_credential_file_came_to_after_the_plan() {
 #[test]
 fn an_entry_with_an_unreadable_directory_is_kept() {
     let (base, c) = world();
-    let entry = c.clones.join("clone/.git/t204");
+    let entry = c.mirror.join(".git/t204");
     let locked = entry.join("a/locked");
     put(&base, &locked.join("f"), 9);
     assert!(!credentials_kept(&entry));
@@ -582,57 +600,6 @@ fn an_entry_with_an_unreadable_directory_is_kept() {
     let kept = credentials_kept(&entry);
     std::fs::set_permissions(&locked, PermissionsExt::from_mode(0o755)).unwrap();
     assert!(kept);
-}
-
-// The coordinator's entry in the registry of the common directory `common`, which is what makes a tree read as the develop branch
-// layout.
-fn name_coordinator(common: &Path, tree: &Path) {
-    karo_text::builder_pool::write(
-        common,
-        &[karo_text::builder_pool::Tree {
-            tree: tree.to_path_buf(),
-            feature: String::new(),
-            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
-            since: String::new(),
-        }],
-    )
-    .unwrap();
-}
-
-// In the develop branch layout the trees stand under the main checkout's `.worktrees/`, each `.git` a file naming the mirror's common
-// directory: their dead stores go as a clone's do, and their scratch is the mirror's git directory's, read once.
-// Asserts DISK_SWEPT_BY_AGE.snapshots_by_age.
-// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
-#[test]
-fn in_the_develop_branch_layout_the_worktrees_leftovers_are_swept() {
-    let (base, c) = world();
-    let top = &*base;
-    let own = c.mirror.join(".worktrees");
-    for role in ["coordinator", "b1"] {
-        std::fs::create_dir_all(own.join(role)).unwrap();
-        std::fs::write(
-            own.join(role).join(".git"),
-            format!("gitdir: ../../.git/worktrees/{role}\n"),
-        )
-        .unwrap();
-    }
-    name_coordinator(&c.mirror.join(".git"), &own.join("coordinator"));
-    put(top, &own.join("b1/.gencache/rolls/x"), 30);
-    put(top, &own.join("b1/.gencache/rust/x"), 30);
-    put(top, &own.join("coordinator/.gencache/h10/x"), 30);
-    put(top, &c.mirror.join(".git/review-snapshot/u--old/x"), 9);
-    assert_eq!(
-        names(&dead_stores(&c, ago(3)), top),
-        [
-            "karo/.worktrees/b1/.gencache/rolls",
-            "karo/.worktrees/coordinator/.gencache/h10"
-        ]
-    );
-    // the trees' `.git` files are no git directories of their own: the mirror's, once
-    assert_eq!(
-        names(&snapshots(&c, ago(7)), top),
-        ["karo/.git/review-snapshot/u--old"]
-    );
 }
 
 // In the develop branch layout `task-starts.jsonl` is in the main checkout's git directory, whose parent is the main checkout. The
@@ -643,8 +610,7 @@ fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
     let base = TempDir::new("guard-sweep-open-layout");
     let git = base.join("karo/.git");
     std::fs::create_dir_all(&git).unwrap();
-    let coordinator = base.join("karo/.worktrees/coordinator");
-    name_coordinator(&git, &coordinator);
+    let coordinator = layout(&base.join("karo")).join("coordinator");
     // the main checkout's specs lag: 417's T163 ticked there, open in the coordinator's tree
     for (tree, text) in [
         (base.join("karo"), "- [x] T163 done\n"),
@@ -668,9 +634,9 @@ fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
 #[test]
 fn an_open_number_of_a_moved_feature_holds() {
     let base = TempDir::new("guard-sweep-open-moved");
-    let git = base.join("clone/.git");
+    let git = base.join("karo/.git");
     std::fs::create_dir_all(&git).unwrap();
-    let homes = base.join("clone/specs/open/features");
+    let homes = base.join("karo/specs/open/features");
     for (dir, text) in [
         ("417-seeds", "- [ ] T163 open\n- [x] T164 done\n"),
         ("451-time", "- [ ] T170 ours\n"),

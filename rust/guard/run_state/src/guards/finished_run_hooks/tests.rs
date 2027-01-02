@@ -559,7 +559,7 @@ fn a_running_command_is_found_by_its_command_line() {
 #[test]
 fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     let mut w = world("linked");
-    let (clone, tree) = karo_os::testkit::held_linked_worktree(&w.root.join("git"));
+    let (main, clone, tree) = karo_os::testkit::layout_trees(&w.root.join("karo"));
     let own = karo_event_log::guards::event_log_hooks::own_git_dir(&tree);
     w.clone = tree.clone();
     w.record("a.json", "2001-09-09T01:46:40Z", "green");
@@ -569,7 +569,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
         std::fs::read_to_string(own.join("finished-run.seen")).unwrap(),
         "a.json"
     );
-    // one store for the clone and its trees: the clone's newer run, a record of its own, is not the tree's, whose gate named its
+    // one store for every tree: the coordinator's newer run, a record of its own, is not the tree's, whose gate named its
     // own last run in the tree's git dir
     let log = karo_records::records::log_dir(&clone, "run-log").join("2026-11");
     assert_eq!(
@@ -607,7 +607,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
         std::fs::read_to_string(own.join("live-run.told")).unwrap(),
         "100"
     );
-    assert!(!clone.join(".git/live-run.told").exists());
+    assert!(!main.join(".git/live-run.told").exists());
 }
 
 // The store of run records holds every tree's runs, so a tree that names no last run of its own, such as a fresh pool tree, is told
@@ -616,7 +616,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
 #[test]
 fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
     let w = world("unnamed");
-    let (clone, tree) = karo_os::testkit::held_linked_worktree(&w.root.join("git"));
+    let (_, clone, tree) = karo_os::testkit::layout_trees(&w.root.join("karo"));
     let log = karo_records::records::log_dir(&clone, "run-log").join("2026-11");
     std::fs::create_dir_all(&log).unwrap();
     std::fs::write(

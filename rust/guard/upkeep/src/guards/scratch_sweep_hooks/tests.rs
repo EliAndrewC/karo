@@ -36,8 +36,8 @@ fn world(tag: &str) -> (TempDir, Config) {
     c.lock_wait = 60.0;
     // never the machine's own: a sweep here would remove a real clean scratch worktree and walk the real build cache
     c.cargo = base.join("cargo");
-    c.clones = base.join("clones");
     c.mirror = base.join("karo");
+    c.clones = c.mirror.join(".clones");
     c.tmp = base.join("tmp");
     c.exe = PathBuf::from("/bin/true");
     c.keep = "current".to_owned();
@@ -459,7 +459,7 @@ fn a_finished_session_s_scratch_holding_a_pipe_stays_and_the_rest_of_it_goes() {
 #[test]
 fn the_day_s_sweep_removes_a_clean_idle_scratch_worktree_and_a_live_session_s_idle_output() {
     let (base, mut c) = world("trees");
-    let tree = super::sweep::fixture::clean(&c.clones, &base.join("tmp/t7/wt"), 9);
+    let tree = super::sweep::fixture::clean(&c.mirror, &base.join("tmp/t7/wt"), 9);
     // the current session is kept whole, but its idle task output goes
     put(&c.root.join("-proj/current/tasks/a.output"), false);
     // a stand-in process table with no build in it, so the cache's share is planned too whatever runs this test
@@ -474,7 +474,7 @@ fn the_day_s_sweep_removes_a_clean_idle_scratch_worktree_and_a_live_session_s_id
     assert_eq!(swept.code, 0);
     assert!(!tree.exists());
     // where the process table cannot be read, no worktree is removed
-    let kept = super::sweep::fixture::clean(&c.clones, &base.join("tmp/t8/wt"), 9);
+    let kept = super::sweep::fixture::clean(&c.mirror, &base.join("tmp/t8/wt"), 9);
     c.proc = base.join("no-proc");
     assert!(super::sweep::clean_trees(&c, now()).is_empty() && kept.exists());
 }
@@ -482,7 +482,7 @@ fn the_day_s_sweep_removes_a_clean_idle_scratch_worktree_and_a_live_session_s_id
 #[test]
 fn a_moved_home_sweeps_its_own_fixture_never_the_machine_s_tmp() {
     // a hook suite runs in parts, each with a HOME of its own (`tests/hooks/parts.sh`), and sets no SCRATCH_SWEEP_ROOT or
-    // SCRATCH_SWEEP_TMP; its sweep would otherwise judge the real /tmp, the real session root and the real clones by the fixture's
+    // SCRATCH_SWEEP_TMP; its sweep would otherwise judge the real /tmp, the real session root and the real trees by the fixture's
     // empty session registry. The account's home, from the password database, is the real one; any other HOME is a fixture's, and the
     // machine-wide paths go under it.
     let me = super::uid();

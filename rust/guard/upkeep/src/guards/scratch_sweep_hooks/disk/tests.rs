@@ -1,5 +1,5 @@
-// The floor, the cache's cleanup and the scratch worktrees on a fixture: a cargo root, a clones directory with one clone and a scratch
-// worktree of it, a stand-in `/proc` (no build running unless a test plants one), and every entry's age set by hand.
+// The floor, the cache's cleanup and the scratch worktrees on a fixture: a cargo root, a checkout with a builder's tree and a scratch
+// worktree of its, a stand-in `/proc` (no build running unless a test plants one), and every entry's age set by hand.
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -48,34 +48,31 @@ fn world() -> (TempDir, Config) {
     let base = TempDir::new("guard-disk");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("cargo");
-    c.clones = base.join("clones");
     c.mirror = base.join("karo");
+    c.clones = c.mirror.join(".clones");
     c.state = base.join("state");
     c.lock_wait = 60.0;
     c.proc = base.join("proc");
     std::fs::create_dir_all(c.proc.join("1")).unwrap();
     std::fs::write(c.proc.join("1/comm"), "bash\n").unwrap();
     let k = c.cargo.clone();
-    // the clone's, live; a dead tree's, idle a day; a dead tree's, an hour old (taken too: a dead one waits for no age)
-    put(&k, &k.join("live-clone/debug/x"), 30);
+    // a builder's tree's, live; a dead tree's, idle a day; a dead tree's, an hour old (taken too: a dead one waits for no age)
+    put(&k, &k.join("b1/debug/x"), 30);
     put(&k, &k.join("t42-scratch/debug/deps/liba-1.rlib"), 24);
     put(&k, &k.join("fresh/debug/x"), 1);
     // each dead tree's dep-info names a tree that is gone (a build directory with none cannot be proven dead)
     for (name, h) in [("t42-scratch", 24), ("fresh", 1)] {
         dead(&k, name, h);
     }
-    // a scratch worktree of the clone, outside the clones directory, and the clone's own landing worktree inside it
+    // a scratch worktree of the checkout, and its own trees under `.worktrees/`: the builder's and the landing lane's
     let scratch = base.join("tmp/t33/wt");
-    let land = c.clones.join("live-clone-land");
-    let admin = c.clones.join("live-clone/.git/worktrees");
-    for (id, tree) in [("wt", &scratch), ("live-clone-land", &land)] {
-        std::fs::create_dir_all(tree).unwrap();
-        std::fs::create_dir_all(admin.join(id)).unwrap();
-        std::fs::write(
-            admin.join(id).join("gitdir"),
-            format!("{}/.git\n", tree.display()),
-        )
-        .unwrap();
+    let own = crate::guards::scratch_sweep_hooks::sweep::fixture::layout(&c.mirror);
+    for (id, tree) in [
+        ("wt", scratch),
+        ("b1", own.join("b1")),
+        ("land", own.join("land")),
+    ] {
+        register(&c.mirror, id, &tree);
     }
     (base, c)
 }
@@ -103,7 +100,7 @@ fn below_the_floor_the_gate_is_refused_naming_the_space_the_targets_the_cleanup_
     let e = &low.stderr;
     for want in [
         "REFUSED: 1.2 GB free on the build cache's disk, below the 15.0 GB floor",
-        "live-clone  (a live tree's",
+        "b1  (a live tree's",
         "t42-scratch  (no live tree's: removed whole once proven dead; idle 24.0 h)",
         // the fresh dead one too, with no idle wait
         "make cache-clean frees 0.0 GB now (2 entries idle 12 h or more",
@@ -113,8 +110,8 @@ fn below_the_floor_the_gate_is_refused_naming_the_space_the_targets_the_cleanup_
     ] {
         assert!(e.contains(want), "{want:?} in {e}");
     }
-    // the clone's own landing worktree is not a scratch tree
-    assert!(!e.contains("live-clone-land (of"), "{e}");
+    // the checkout's own trees are not scratch
+    assert!(!e.contains("/.worktrees/"), "{e}");
 }
 
 // Asserts DISK_SWEPT_BY_AGE.dead_directory.
@@ -144,14 +141,14 @@ fn the_cleanup_takes_the_idle_dead_targets_alone_a_build_elsewhere_or_not_and_ne
     assert_eq!(ran.code, 0, "{}", ran.stderr);
     assert!(ran.stdout.contains("removed ") && removed(&c, "t42-scratch"));
     // the fresh dead target goes too, with no idle wait: a removed worktree's build directory goes with it; the live one stays
-    assert!(!removed(&c, "live-clone") && removed(&c, "fresh"));
+    assert!(!removed(&c, "b1") && removed(&c, "fresh"));
     // and while a build runs elsewhere too, since on a busy machine some build nearly always runs
     dead(&c.cargo, "fresh", 0);
     std::fs::create_dir_all(c.proc.join("9")).unwrap();
     std::fs::write(c.proc.join("9/comm"), "cargo\n").unwrap();
     let building = cache(&c, now(), false);
     assert!(building.code == 0 && building.stderr.is_empty());
-    assert!(removed(&c, "fresh") && !removed(&c, "live-clone"));
+    assert!(removed(&c, "fresh") && !removed(&c, "b1"));
     // a build INTO a dead-looking directory holds it (its lock open under it)
     dead(&c.cargo, "fresh", 0);
     std::fs::create_dir_all(c.proc.join("9/fd")).unwrap();
@@ -161,7 +158,7 @@ fn the_cleanup_takes_the_idle_dead_targets_alone_a_build_elsewhere_or_not_and_ne
     std::fs::remove_dir_all(c.proc.join("9")).unwrap();
     let again = cache(&c, now(), false);
     assert_eq!(again.code, 0, "{}", again.stderr);
-    assert!(removed(&c, "fresh") && !removed(&c, "live-clone"));
+    assert!(removed(&c, "fresh") && !removed(&c, "b1"));
     // a process table that cannot be read removes nothing
     put(&c.cargo, &c.cargo.join("again/x"), 30);
     dead(&c.cargo, "again", 30);
@@ -226,12 +223,11 @@ fn df_reads_a_directory_s_free_space_and_nothing_of_a_missing_one() {
 fn past_the_budget_the_cleanup_takes_what_is_not_in_use_whatever_its_age() {
     let (_base, mut c) = world();
     // within the budget a live tree's profile is kept; past it, its idle profile goes, never the build directory whole
-    assert!(!cache(&c, now(), true).stdout.contains("cargo/live-clone/"));
+    assert!(!cache(&c, now(), true).stdout.contains("cargo/b1/"));
     c.budget = 0;
     let dry = cache(&c, now(), true);
     assert!(
-        dry.stdout.contains("cargo/live-clone/debug (")
-            && !dry.stdout.contains("cargo/live-clone ("),
+        dry.stdout.contains("cargo/b1/debug (") && !dry.stdout.contains("cargo/b1 ("),
         "{}",
         dry.stdout
     );
@@ -255,9 +251,9 @@ fn past_the_budget_an_idle_profile_goes_beside_a_build_elsewhere_and_never_one_i
 ) {
     let (_base, mut c) = world();
     c.budget = 0;
-    let profile = c.cargo.join("live-clone/debug");
+    let profile = c.cargo.join("b1/debug");
     // a build of another profile of the same build directory holds the whole of it
-    build(&c, "5", &c.cargo.join("live-clone/tool/.cargo-lock"));
+    build(&c, "5", &c.cargo.join("b1/tool/.cargo-lock"));
     let held = cache(&c, now(), false);
     assert!(held.code == 0 && profile.exists(), "{}", held.stdout);
     std::fs::remove_dir_all(c.proc.join("5")).unwrap();
@@ -265,7 +261,7 @@ fn past_the_budget_an_idle_profile_goes_beside_a_build_elsewhere_and_never_one_i
     let ran = cache(&c, now(), false);
     assert!(ran.code == 0 && ran.stderr.is_empty(), "{}", ran.stderr);
     assert!(!profile.exists(), "{}", ran.stdout);
-    assert!(c.cargo.join("live-clone").exists());
+    assert!(c.cargo.join("b1").exists());
 }
 
 // Asserts DISK_SWEPT_BY_AGE.live_kept.
@@ -273,7 +269,7 @@ fn past_the_budget_an_idle_profile_goes_beside_a_build_elsewhere_and_never_one_i
 fn a_planned_profile_stays_where_a_build_holds_or_wrote_it_since_and_else_goes_with_what_a_dead_sweep_left(
 ) {
     let (base, mut c) = world();
-    let profile = c.cargo.join("live-clone/debug");
+    let profile = c.cargo.join("b1/debug");
     let take = |path: &Path, c: &Config, planned: SystemTime| {
         let item = crate::guards::scratch_sweep_hooks::sweep::Item {
             path: path.to_owned(),
@@ -291,7 +287,7 @@ fn a_planned_profile_stays_where_a_build_holds_or_wrote_it_since_and_else_goes_w
     assert!(!take(&profile, &c, now()) && profile.exists(), "unread");
     c.proc = table;
     // a sweep that died between its rename and its removal left this
-    let going = c.cargo.join("live-clone/debug-going");
+    let going = c.cargo.join("b1/debug-going");
     put(&c.cargo, &going.join("deps/liba-1.rlib"), 30);
     assert!(take(&profile, &c, now()) && !profile.exists() && !going.exists());
     // what is not the cache's goes whatever builds run
@@ -330,7 +326,7 @@ fn a_landing_removes_its_tasks_own_scratch_and_says_which_number_it_left() {
     }
     // a clean scratch worktree idle past the scratch threshold: removed at the landing, not only named
     let tree = crate::guards::scratch_sweep_hooks::sweep::fixture::clean(
-        &c.clones,
+        &c.mirror,
         &base.join("wt/t7/clean"),
         9,
     );
@@ -345,11 +341,7 @@ fn a_landing_removes_its_tasks_own_scratch_and_says_which_number_it_left() {
     assert_eq!(out.code, 0);
     assert!(out.stdout.contains("removed ") && out.stdout.contains("left /tmp/t160*"));
     assert!(out.stdout.contains("removed the clean scratch worktree") && !tree.exists());
-    assert!(
-        removed(&c, "clean") && !removed(&c, "live-clone"),
-        "{}",
-        out.stdout
-    );
+    assert!(removed(&c, "clean") && !removed(&c, "b1"), "{}", out.stdout);
     assert!(out
         .stdout
         .contains("the build directory of the scratch worktree removed with it"));
@@ -581,23 +573,9 @@ fn register(repo: &Path, id: &str, tree: &Path) {
     std::fs::write(admin.join("gitdir"), format!("{}/.git\n", tree.display())).unwrap();
 }
 
-// The develop branch layout's switch: the mirror's registry names the coordinator's tree.
-fn coordinator_at(mirror: &Path, tree: &Path) {
-    karo_text::builder_pool::write(
-        &mirror.join(".git"),
-        &[karo_text::builder_pool::Tree {
-            tree: tree.to_path_buf(),
-            feature: String::new(),
-            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
-            since: String::new(),
-        }],
-    )
-    .unwrap();
-}
-
 // In the develop branch layout the main checkout's own trees under `.worktrees/` (the coordinator's, a builder's) are the pool's,
-// never named as scratch at the floor; a worktree of the mirror elsewhere still is. With no coordinator's entry `.worktrees/` is no
-// clones directory, so its trees are named.
+// never named as scratch at the floor; a worktree of the mirror elsewhere still is. With no coordinator's entry `.worktrees/` is the
+// checkout's like any other directory, so its trees are named.
 #[test]
 fn in_the_develop_branch_layout_the_floor_names_none_of_the_main_checkout_s_own_trees() {
     let (base, c) = world();
@@ -610,7 +588,6 @@ fn in_the_develop_branch_layout_the_floor_names_none_of_the_main_checkout_s_own_
     ] {
         register(&c.mirror, id, &tree);
     }
-    coordinator_at(&c.mirror, &own.join("coordinator"));
     let named = trees(&c, now()).join("\n");
     let want = format!("scratch worktree {} (", scratch.display());
     assert!(named.contains(&want), "{named}");

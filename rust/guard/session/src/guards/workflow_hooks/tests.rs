@@ -516,27 +516,46 @@ fn a_call_s_prompt_is_read_from_its_literals() {
     assert_eq!(prompt_of("agent(p, {})"), None);
 }
 
+// The checkout `main` in the `.worktrees/` layout, as files alone: the coordinator's tree, whose `.git` is a file, and the pool tree
+// `b1`, held by 451 T334 in the checkout's own registry. Returns the two trees.
+fn layout(main: &Path) -> (PathBuf, PathBuf) {
+    let common = main.join(".git");
+    let coordinator = main.join(".worktrees/coordinator");
+    let tree = main.join(".worktrees/b1");
+    let own = common.join("worktrees/coordinator");
+    std::fs::create_dir_all(&own).unwrap();
+    std::fs::write(own.join("commondir"), "../..\n").unwrap();
+    std::fs::create_dir_all(&coordinator).unwrap();
+    std::fs::write(
+        coordinator.join(".git"),
+        format!("gitdir: {}\n", own.display()),
+    )
+    .unwrap();
+    let entry = |at: &PathBuf, feature: &str, task: &str| karo_text::builder_pool::Tree {
+        tree: at.clone(),
+        feature: feature.to_owned(),
+        tasks: vec![task.to_owned()],
+        since: String::new(),
+    };
+    let held = [
+        entry(&coordinator, "", karo_text::builder_pool::COORDINATOR),
+        entry(&tree, "451", "T334"),
+    ];
+    karo_text::builder_pool::write(&common, &held).unwrap();
+    (coordinator, tree)
+}
+
 // Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 #[test]
 fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
     // An ad-hoc agent() call of a builder's type is put through `builder_brief_hooks::dispatched`, its prompt read as written.
     let (d, ctx) = world("brief", "exit 0");
-    let main = d.join("m");
-    std::fs::create_dir_all(main.join(".clones/c/.git")).unwrap();
-    let tree = main.join(".clones/c-t271");
-    let held = karo_text::builder_pool::Tree {
-        tree: tree.clone(),
-        feature: "451".to_owned(),
-        tasks: vec!["T334".to_owned()],
-        since: String::new(),
-    };
-    karo_text::builder_pool::write(&main.join(".clones/c/.git"), &[held]).unwrap();
+    let (coordinator, tree) = layout(&d.join("m"));
     let t = tree.display();
+    // the session sits in the coordinator's tree: its main checkout is the resolver's, no seam
     let run = |text: &str| {
-        let e = workflow(&json!({ "script": text }), &d);
-        let mut s = Session::from_input(&e.input);
-        s.main_seam = Some(main.to_string_lossy().into_owned());
-        judge(&e, &s, &ctx)
+        let e = workflow(&json!({ "script": text }), &coordinator);
+        judge(&e, &Session::from_input(&e.input), &ctx)
     };
     let refused =
         |got: &[Answer], words: &str| matches!(got, [Answer::Refuse(t)] if t.contains(words));
@@ -546,13 +565,16 @@ fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
         format!("'Build 451 T334 in {t}.'"),
         format!("\"Build 451 T334 in {t}.\""),
         format!("`Build 451 T334\nin {t}.`"),
-        "'Fix 451 T240 in the clone.\\nSTOP POINT (fix): red-first.'".to_owned(),
+        "'Fix 451 T240 in the tree.\\nSTOP POINT (fix): red-first.'".to_owned(),
         format!("'Build 451 T334 ' + \"in {t}.\""),
     ] {
         let got = run(&format!("agent({prompt}, {opts})"));
         assert!(refused(&got, "BLOCKED (builder-brief): "), "{prompt}");
         assert!(refused(&got, "(Workflow agent() call: '"), "{prompt}");
     }
+    // the refusal prints the command that makes the held task's block
+    let got = run(&format!("agent('Build 451 T334 in {t}.', {opts})"));
+    assert!(refused(&got, "make builder-brief T=T334 F=451 KIND="));
     let marker = format!("BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE={t}");
     // the marker on its own line after the quote, or after an escaped newline, borne out by the pool and sent as the builder agent:
     // passes
@@ -587,8 +609,8 @@ fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
     assert!(run(&format!("const p = 'Work in {t}.'; agent(p, {opts})")).is_empty());
     assert!(run(&format!("agent(`Work in ${{tree}}.`, {opts})")).is_empty());
     assert!(run(&format!(
-        "agent('Summarize {}/c/x.md', {opts})",
-        main.join(".clones").display()
+        "agent('Summarize {}/x.md', {opts})",
+        coordinator.display()
     ))
     .is_empty());
     assert!(run(
@@ -601,66 +623,6 @@ fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
         )),
         "check-wave"
     ));
-}
-
-#[test]
-fn the_new_layout_s_pool_trees_are_read_from_a_workflow() {
-    // In the develop branch layout a pool tree is `<checkout>/.worktrees/<role>`, its registry in the checkout's own `.git`, and
-    // the coordinator's tree's `.git` is a FILE. A script that names only such a tree is read too.
-    let (d, ctx) = world("layout", "exit 0");
-    let main = d.join("m");
-    let common = main.join(".git");
-    let coordinator = main.join(".worktrees/coordinator");
-    let tree = main.join(".worktrees/b1");
-    std::fs::create_dir_all(common.join("worktrees/coordinator")).unwrap();
-    std::fs::write(common.join("worktrees/coordinator/commondir"), "../..\n").unwrap();
-    std::fs::create_dir_all(&coordinator).unwrap();
-    std::fs::write(
-        coordinator.join(".git"),
-        format!(
-            "gitdir: {}\n",
-            common.join("worktrees/coordinator").display()
-        ),
-    )
-    .unwrap();
-    let entry = |at: &PathBuf, feature: &str, task: &str| karo_text::builder_pool::Tree {
-        tree: at.clone(),
-        feature: feature.to_owned(),
-        tasks: vec![task.to_owned()],
-        since: String::new(),
-    };
-    karo_text::builder_pool::write(
-        &common,
-        &[
-            entry(&coordinator, "", karo_text::builder_pool::COORDINATOR),
-            entry(&tree, "451", "T334"),
-        ],
-    )
-    .unwrap();
-    // the session sits in the coordinator's tree: its main checkout is the resolver's, no seam
-    let run = |text: &str| {
-        let e = workflow(&json!({ "script": text }), &coordinator);
-        judge(&e, &Session::from_input(&e.input), &ctx)
-    };
-    let opts = "{agentType: 'general-purpose' /* SESSION_MODEL: builds the task */}";
-    let t = tree.display();
-    let got = run(&format!("agent('Build 451 T334 in {t}.', {opts})"));
-    let held = matches!(&got[..], [Answer::Refuse(r)] if r.contains("make builder-brief T=T334 F=451 KIND="));
-    assert!(held);
-    let marker = format!("BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE={t}");
-    // Sent as the builder agent.
-    std::fs::write(
-        d.join(".claude/agents/builder.md"),
-        "---\nname: builder\n---\n",
-    )
-    .unwrap();
-    assert!(run(&format!(
-        "agent(`{marker}\nWork in {t}.`, {{agentType: 'builder'}})"
-    ))
-    .is_empty());
-    // the coordinator's own tree is no builder's: naming it is no dispatch into the pool
-    let own = format!("agent('Summarize {}/x.md', {opts})", coordinator.display());
-    assert!(run(&own).is_empty());
 }
 
 #[test]

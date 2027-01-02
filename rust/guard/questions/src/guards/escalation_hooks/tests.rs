@@ -678,39 +678,20 @@ fn outside_a_repository_nothing_is_said() {
     assert!(decide(&bash, &Session::from_input(&bash.input)).is_empty());
 }
 
-// The escalation state is the SESSION's, so a review armed from a linked worktree of the clone (a pool tree, its `.git` a file) is kept
-// in the clone's common git dir and read from either tree.
-#[test]
-fn a_review_armed_in_a_linked_worktree_is_the_clones() {
-    let d = world("linked");
-    let (clone, tree) = karo_os::testkit::held_linked_worktree(&d);
-    ledger(&tree, "");
-    agent("building-review", "go", &tree);
-    assert_eq!(armed(&clone), "building-review");
-    assert_eq!(armed(&tree), "building-review");
-    assert!(clone.join(".git/escalation-state.json").is_file());
-}
-
 // In the develop branch layout the escalation state stands in the git common directory the resolver reads - the main checkout's, where
-// the registry names the coordinator's linked worktree - so an arming in the coordinator's tree is read from the checkout too. A path
-// with no `.git` above it has no state: it reads as none and an arming there writes nothing.
+// the registry names the coordinator's linked worktree - so an arming in the coordinator's tree is read from the checkout and a
+// builder's tree too. A path with no `.git` above it has no state: it reads as none and an arming there writes nothing.
 #[test]
 fn in_the_develop_branch_layout_the_state_is_the_checkout_s() {
     let d = world("layout");
-    let (checkout, coord) = karo_os::testkit::held_linked_worktree(&d);
-    let entry = karo_text::builder_pool::Tree {
-        tree: coord.clone(),
-        feature: String::new(),
-        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
-        since: String::new(),
-    };
-    karo_text::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
+    let (checkout, coord, builder) = karo_os::testkit::layout_trees(&d);
     let shape = karo_text::layout::Layout::of(&coord).map(|l| l.shape());
     assert_eq!(shape, Some(karo_text::layout::Shape::Layout));
     ledger(&coord, "");
     agent("building-review", "go", &coord);
     assert_eq!(armed(&checkout), "building-review");
     assert_eq!(armed(&coord), "building-review");
+    assert_eq!(armed(&builder), "building-review");
     assert!(checkout.join(".git/escalation-state.json").is_file());
     let nowhere = karo_os::tempdir::TempDir::new("guard-esc-norepo");
     assert!(karo_text::layout::common_dir(&nowhere).is_none());

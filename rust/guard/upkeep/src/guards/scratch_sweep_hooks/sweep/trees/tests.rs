@@ -1,9 +1,9 @@
-// The clean scratch worktree's removal on a real repository: a clone with one commit on `main`, its scratch worktrees in a fixture
+// The clean scratch worktree's removal on a real repository: a checkout with one commit on `main`, its scratch worktrees in a fixture
 // `/tmp`, each aged by hand.
 
 use std::time::{Duration, SystemTime};
 
-use super::fixture::{age, git, pipe, worktree, worktree_of};
+use super::fixture::{age, git, layout, pipe, worktree};
 use super::remove_clean;
 use crate::guards::scratch_sweep_hooks::Config;
 use karo_os::tempdir::TempDir;
@@ -13,9 +13,9 @@ use karo_os::tempdir::TempDir;
 fn a_clean_idle_worktree_on_a_ref_goes_and_every_other_stays() {
     let base = TempDir::new("guard-sweep-trees");
     let mut c = Config::from_env(&|_| None, 4242);
-    c.clones = base.join("clones");
     c.mirror = base.join("karo");
-    let wt = |name: &str| worktree(&c.clones, &base.join("tmp").join(name));
+    c.clones = c.mirror.join(".clones");
+    let wt = |name: &str| worktree(&c.mirror, &base.join("tmp").join(name));
     // clean, idle, HEAD on main: goes
     let clean = wt("t1/clean");
     // an untracked probe: git refuses it
@@ -28,9 +28,9 @@ fn a_clean_idle_worktree_on_a_ref_goes_and_every_other_stays() {
     git(&unique, &["commit", "-qm", "two"]);
     // a live process's path under it: kept
     let held = wt("t4/held");
-    // a worktree inside the clones directory is a clone's own landing tree, never scratch
-    let landing = worktree(&c.clones, &c.clones.join("git-clone-land"));
-    let admin = c.clones.join("git-clone/.git/worktrees");
+    // the landing lane's own tree, under the checkout's `.worktrees/`, is never scratch
+    let landing = worktree(&c.mirror, &layout(&c.mirror).join("land"));
+    let admin = c.mirror.join(".git/worktrees");
     // a pipe a process made in it, which git counts as no untracked file and would remove with the tree: kept
     let piped = wt("t6/piped");
     for t in [&clean, &probe, &unique, &held, &landing, &piped, &admin] {
@@ -55,11 +55,11 @@ fn a_clean_idle_worktree_on_a_ref_goes_and_every_other_stays() {
 fn a_worktree_holding_the_credential_file_is_kept() {
     let base = TempDir::new("guard-sweep-trees-credentials");
     let mut c = Config::from_env(&|_| None, 4242);
-    c.clones = base.join("clones");
     c.mirror = base.join("karo");
-    let wt = |name: &str| worktree(&c.clones, &base.join("tmp").join(name));
+    c.clones = c.mirror.join(".clones");
+    let wt = |name: &str| worktree(&c.mirror, &base.join("tmp").join(name));
     let (clean, own, ignored) = (wt("clean"), wt("own"), wt("ignored"));
-    let git_dir = c.clones.join("git-clone/.git");
+    let git_dir = c.mirror.join(".git");
     let admin = git_dir.join("worktrees");
     std::fs::create_dir_all(git_dir.join("info")).unwrap();
     std::fs::write(git_dir.join("info/exclude"), "scratch/\n").unwrap();
@@ -86,19 +86,10 @@ fn in_the_develop_branch_layout_the_main_checkout_s_own_trees_are_never_scratch(
     c.clones = base.join("karo/.clones");
     c.mirror = base.join("karo");
     let own = c.mirror.join(".worktrees");
-    let coordinator = worktree_of(&c.mirror, &own.join("coordinator"));
-    let b1 = worktree_of(&c.mirror, &own.join("b1"));
-    let scratch = worktree_of(&c.mirror, &base.join("tmp/t9/scratch"));
-    karo_text::builder_pool::write(
-        &c.mirror.join(".git"),
-        &[karo_text::builder_pool::Tree {
-            tree: coordinator.clone(),
-            feature: String::new(),
-            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
-            since: String::new(),
-        }],
-    )
-    .unwrap();
+    let coordinator = worktree(&c.mirror, &own.join("coordinator"));
+    let b1 = worktree(&c.mirror, &own.join("b1"));
+    let scratch = worktree(&c.mirror, &base.join("tmp/t9/scratch"));
+    assert_eq!(layout(&c.mirror), own);
     for t in [
         &coordinator,
         &b1,
@@ -129,8 +120,8 @@ fn a_tree_the_registry_names_free_is_never_swept() {
     let mut c = Config::from_env(&|_| None, 4242);
     c.clones = base.join("karo/.clones");
     c.mirror = base.join("karo");
-    let b1 = worktree_of(&c.mirror, &c.mirror.join(".worktrees/b1"));
-    let scratch = worktree_of(&c.mirror, &base.join("tmp/t9/m"));
+    let b1 = worktree(&c.mirror, &c.mirror.join(".worktrees/b1"));
+    let scratch = worktree(&c.mirror, &base.join("tmp/t9/m"));
     karo_text::builder_pool::write(
         &c.mirror.join(".git"),
         &[karo_text::builder_pool::Tree {

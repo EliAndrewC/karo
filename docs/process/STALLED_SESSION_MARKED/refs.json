@@ -199,6 +199,10 @@
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "S1511"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "name": "S3481"
     },
     {
@@ -292,6 +296,10 @@
     {
       "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
       "name": "S1264"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
+      "name": "S1511"
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/measurements.jsonl",

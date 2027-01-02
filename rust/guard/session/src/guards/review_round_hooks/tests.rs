@@ -675,34 +675,6 @@ fn inside_a_repository_the_clone_is_its_top_level() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-// A review's rounds are the feature's, so a first dispatch from a linked worktree of the clone keeps its snapshot and round in
-// the clone's common git directory, and `state` reads them from either tree. The clone that `git rev-parse --show-toplevel` names
-// there is the tree, whose `.git` is a file that nothing can be written under.
-#[test]
-fn a_round_taken_in_a_linked_worktree_is_the_clones() {
-    let d = world("linked");
-    let (clone, tree) = karo_os::testkit::held_linked_worktree(&d);
-    std::fs::create_dir_all(tree.join("specs/open/features/301-x")).unwrap();
-    std::fs::write(tree.join("specs/open/features/301-x/spec.md"), "# 301\n").unwrap();
-    let c = plain(&tree);
-    assert_eq!(
-        spec("MODE 2 of specs/open/features/301-x", &tree, &c).rule,
-        "first-round"
-    );
-    assert!(clone
-        .join(".git/review-round/301-x/snapshot/spec.md")
-        .is_file());
-    let args = |a: &Path| {
-        vec![
-            "state".to_owned(),
-            a.to_string_lossy().into_owned(),
-            "301-x".to_owned(),
-        ]
-    };
-    assert_eq!(cli(&args(&tree)).stdout, "round=1 snapshot=yes");
-    assert_eq!(cli(&args(&clone)).stdout, "round=1 snapshot=yes");
-}
-
 // In the develop branch layout a review's rounds are those of the main checkout's common directory, whichever `.worktrees/<role>`
 // tree the dispatch comes from - the coordinator's or a builder's, each `.git` a FILE (a gitdir pointer, relative as
 // `git worktree add --relative-paths` writes it) - and `state` reads them from either tree or the checkout.

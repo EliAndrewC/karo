@@ -1,4 +1,5 @@
-// A test's scratch worktrees: `<clones>/git-clone`, a repository with one commit on `main`, and its worktrees aged by hand.
+// A test's scratch worktrees: the checkout, a repository with one commit on `main` whose trees stand under its `.worktrees/`, and its
+// other worktrees, aged by hand.
 
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
@@ -48,16 +49,27 @@ pub(crate) fn pipe(path: &Path, days: u64) {
         .unwrap();
 }
 
-// A detached worktree on `main` of `<clones>/git-clone` (a repository with one commit, made on the first call) at `tree`.
-pub(crate) fn worktree(clones: &Path, tree: &Path) -> PathBuf {
-    worktree_of(&clones.join("git-clone"), tree)
+// The registry of the checkout at `mirror` names its coordinator's tree, `.worktrees/coordinator`, which is what marks the layout: the
+// directory its trees stand in.
+pub(crate) fn layout(mirror: &Path) -> PathBuf {
+    use karo_text::builder_pool::{write, Tree, COORDINATOR};
+    let own = mirror.join(karo_text::layout::WORKTREES);
+    std::fs::create_dir_all(mirror.join(".git")).unwrap();
+    std::fs::create_dir_all(own.join(COORDINATOR)).unwrap();
+    let entry = Tree {
+        tree: own.join(COORDINATOR),
+        feature: String::new(),
+        tasks: vec![COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    write(&mirror.join(".git"), &[entry]).unwrap();
+    own
 }
 
-// A detached worktree on `main` of the repository at `clone` (one commit, made on the first call) at `tree`: for the mirror's own
-// worktrees, the develop branch layout having one repository.
-pub(crate) fn worktree_of(clone: &Path, tree: &Path) -> PathBuf {
-    let clone = clone.to_path_buf();
-    if !clone.join(".git").exists() {
+// A detached worktree on `main` of the checkout at `mirror` (one commit, made on the first call) at `tree`.
+pub(crate) fn worktree(mirror: &Path, tree: &Path) -> PathBuf {
+    let clone = mirror.to_path_buf();
+    if !clone.join("f").exists() {
         std::fs::create_dir_all(&clone).unwrap();
         git(&clone, &["init", "-q", "-b", "main"]);
         std::fs::write(clone.join("f"), "x").unwrap();
@@ -78,10 +90,10 @@ pub(crate) fn worktree_of(clone: &Path, tree: &Path) -> PathBuf {
     tree.to_path_buf()
 }
 
-// A clean worktree at `tree`, it and the clone's worktree records idle `days`.
-pub(crate) fn clean(clones: &Path, tree: &Path, days: u64) -> PathBuf {
-    worktree(clones, tree);
+// A clean worktree at `tree`, it and the checkout's worktree records idle `days`.
+pub(crate) fn clean(mirror: &Path, tree: &Path, days: u64) -> PathBuf {
+    worktree(mirror, tree);
     age(tree, days);
-    age(&clones.join("git-clone/.git/worktrees"), days);
+    age(&mirror.join(".git/worktrees"), days);
     tree.to_path_buf()
 }

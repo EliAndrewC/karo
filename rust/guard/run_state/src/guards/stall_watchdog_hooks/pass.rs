@@ -336,10 +336,21 @@ fn cmdlines(p: &Paths) -> Vec<Vec<String>> {
         .collect()
 }
 
+// The git common directory of the session's tree `clone`, the layout resolver's word: `<clone>/.git` in a plain clone; in the develop
+// branch layout the coordinator's tree is a worktree whose `.git` is a file, and the runs and the lane stand in the main checkout's.
+fn common_dir(clone: &str) -> PathBuf {
+    karo_text::layout::common_dir(Path::new(clone)).unwrap_or_else(|| Path::new(clone).join(".git"))
+}
+
+// Where the page sessions' runs are recorded.
+fn reading_runs(clone: &str) -> PathBuf {
+    common_dir(clone).join(karo_project::text("{folders.reading-runs}"))
+}
+
 // Is `sid` a session of a page-session queue whose live runner is in a current usage-limit retry wait?
 // PROCESS: `STALLED_SESSION_MARKED.retry_wait_exempt`
 pub(crate) fn in_retry_wait(p: &Paths, clone: &str, sid: &str, now: f64) -> bool {
-    let runs = listed(&Path::new(clone).join(karo_project::text(".git/{folders.reading-runs}")));
+    let runs = listed(&reading_runs(clone));
     runs.iter()
         .filter(|f| {
             f.file_name()
@@ -465,10 +476,7 @@ pub(crate) fn lane_works(p: &Paths, clone: &str, session: Option<u64>) -> bool {
     let Some(session) = session else {
         return false;
     };
-    // the clone's git common directory, the layout resolver's word: `<clone>/.git` in a plain clone; in the develop branch layout the
-    // coordinator's tree is a worktree whose `.git` is a file, and the lane works on the main checkout's `.git`
-    let common = karo_text::layout::common_dir(Path::new(clone))
-        .unwrap_or_else(|| Path::new(clone).join(".git"));
+    let common = common_dir(clone);
     cmdlines(p).iter().any(|argv| runs_lane(argv, &common))
         && listed(&p.proc).iter().any(|d| {
             let bytes = std::fs::read(d.join("cmdline")).unwrap_or_default();
@@ -658,10 +666,7 @@ fn mark(p: &Paths, target: &str, name: &str, idle: u64, bell: bool) -> bool {
 // PROCESS: `STALLED_SESSION_MARKED.host_tab_marked`
 pub(crate) fn resume_command(entry: &Value, clone: &str) -> String {
     let sid = text(entry, "sessionId");
-    let index = std::fs::read_to_string(
-        Path::new(clone).join(karo_project::text(".git/{folders.reading-runs}/index.txt")),
-    )
-    .unwrap_or_default();
+    let index = std::fs::read_to_string(reading_runs(clone).join("index.txt")).unwrap_or_default();
     let prefix = format!("{sid} ");
     let brief = index
         .lines()

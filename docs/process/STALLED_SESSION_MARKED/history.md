@@ -128,6 +128,16 @@
   - `measurements/results/2026-12-28-s1432/`: the lengths of 15,827 runs of the four makes, 57 over 30 minutes and none over 67; and the ends of
     the makes told, 38 of 40 drawn at random needing nothing.
 
+## 2027-01-02: the page sessions' runs are read from a worktree too (S1511, `retry_wait_exempt`)
+
+- **Weighed**: a further attempt after 461 T12, not enough because the rule was too narrow in the code alone: the lane's wait was read from the git
+  common directory, and the page sessions' runs beside it from `<tree>/.git`, which in a worktree is a file. So no queue's wait was exempt,
+  and each of the 3 page sessions in the log by this day was given `claude --resume` in place of the queue's own make. The tests stood in a plain clone, where
+  both reads passed.
+- **Taken**: one helper gives the common directory to all three reads, and the tests' session stands in a worktree. The rule's text stands.
+- **Rejected**: the two reads mended and the tests left in the clone: the next read so written would pass them again.
+- **Reopens**: a page session logged as stalled with a `claude --resume` for its command.
+
 ## Where the code and the text disagreed at the close-out (526 T49, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `unfinished` in `pass.rs` (526 T61): decided: "a HEAD the mirror's `main` does not hold". `long_run` in `pass.rs` (527 T38): decided: "a `make` running over 30 minutes in a session's clone, whatever the session is doing, is told to that session the same way, once per make".
