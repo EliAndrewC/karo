@@ -515,6 +515,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
+    },
+    {
       "file": "docs/process/FINISHED_RUN_REPORTED/history.md",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.clause_escaped"
     },

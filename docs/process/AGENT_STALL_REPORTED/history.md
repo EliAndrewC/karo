@@ -155,3 +155,16 @@
 - **Rejected**: a change to the status line. Its segment holds counts alone, and no form of it named an agent (`git log -S subagents`
   over its script and `segment.rs`): the entry that stood 18 hours is Claude Code's own panel, which nothing here draws.
 - **Reopens**: an agent named that was at work, or one found stuck by hand that the watchdog had not named.
+
+## 2027-01-02: the watchdog names a queue of page sessions stuck or gone (S1088)
+
+- **Weighed**: a further attempt after the status line's DEAD (2026-11-24, `usage_cap.py`), 451 T193 and S856, not enough because the first wakes nobody, so the
+  GM had to see it and say it; 451 T193 (`WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`) names a shell of the session's that waits on a dead queue, and nothing where none waits; and
+  S856 reads the session's own agents, of which a page session is none.
+- **Taken**: `page_queue_woken`, in the watchdog, by the signs the status line reads: the run log, its runner's command line, the transcripts.
+- **Rejected**: the page session's own runner telling of it: a runner that is gone tells nothing.
+- **Rejected**: a log that says `STOPPED` taken as over, as the status line takes it: its runner has still to file the tree, and one that dies there leaves it unfiled.
+- **Rejected**: an hourly repeat, as an agent's: the task asks for one wake a fault.
+- **Rejected**: a bound of 900 s, as an agent's: the runner ends and resumes a session at that silence itself, so it would be named while being mended.
+- **Measurements**: `measurements/2027-01-02/s1088-page-queues/results.md`.
+- **Reopens**: a queue named that was at work, or one found stuck or gone by hand that the watchdog had not named.

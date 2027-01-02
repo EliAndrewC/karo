@@ -355,6 +355,34 @@ fn the_command_wakes_over_an_agent_of_its_session_gone_silent() {
     assert!(woke.stdout.contains(said), "{}", woke.stdout);
 }
 
+// The command reads the queues of page sessions: one with no runner, a minute old, wakes it.
+// Asserts AGENT_STALL_REPORTED.page_queue_woken.
+// SLOW: it runs the whole command once over a repository's files, the one test that the queues' folder reaches the check
+#[test]
+fn the_command_wakes_over_a_queue_of_page_sessions_gone() {
+    let t = karo_gate_task_tree::told::repo("lane-watchdog-page-queue-live");
+    let common = t.path().join(".git");
+    lane(&common);
+    let dir = common.join(karo_project::text("{folders.reading-runs}"));
+    std::fs::create_dir_all(&dir).unwrap();
+    let log = dir.join("run-1.log");
+    std::fs::write(&log, "started s1 p1.md\n").unwrap();
+    let old = std::time::SystemTime::now() - std::time::Duration::from_secs(90);
+    let f = std::fs::File::options().write(true).open(&log).unwrap();
+    f.set_modified(old).unwrap();
+    let env = |n: &str| match n {
+        "LANE_WATCHDOG_S" | "LANE_WATCHDOG_IDLE_S" => Some("0".to_owned()),
+        _ => None,
+    };
+    let _host = described::host(|_| {});
+    let init = crate::real::proc().join("1");
+    std::fs::create_dir_all(&init).unwrap();
+    std::fs::write(init.join("cmdline"), "init\0").unwrap();
+    let woke = cli(&common, &env);
+    assert_eq!(woke.code, 0, "{}", woke.stderr);
+    assert!(woke.stdout.contains("run-1.log is GONE"), "{}", woke.stdout);
+}
+
 // The command names an orphaned hold with its report's STATE line, and a slow run of the tier with what its attempt log says.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.

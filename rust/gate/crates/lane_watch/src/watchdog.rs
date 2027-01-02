@@ -65,6 +65,7 @@ pub mod orphan;
 pub mod overload;
 pub mod pick;
 pub mod progress;
+pub mod reading;
 pub mod restart;
 pub mod served;
 pub mod silent;
@@ -515,6 +516,21 @@ fn stood_still(
     })
 }
 
+// The queues of page sessions stuck or gone at `at` ([`reading`]).
+fn page_queues(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    at: (f64, f64),
+) -> Vec<Finding> {
+    let home = env("HOME");
+    // a fault is said once, however long it stands
+    let log = state::since(common, at.0 - reading::RECENT_S);
+    reading::read_by(common, karo_lane::pair::of(common).as_ref())
+        .iter()
+        .flat_map(|c| reading::found(c, &real::proc(), home.as_deref(), at, &log))
+        .collect()
+}
+
 // The transcript of the session whose watchdog this is, by its environment.
 fn own_transcript(env: &dyn Fn(&str) -> Option<String>) -> Option<std::path::PathBuf> {
     find::transcript(
@@ -550,6 +566,7 @@ struct Knobs {
     orphan_s: f64,
     still_s: f64,
     silent_s: f64,
+    pages_s: f64,
     strayed: stray::Bounds,
     hook_s: f64,
 }
@@ -561,6 +578,7 @@ impl Knobs {
         let orphan_s = locks::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?;
         let still_s = locks::knob(env, still::STILL_KNOB, still::STILL_S)?;
         let silent_s = locks::knob(env, silent::SILENT_KNOB, silent::SILENT_S)?;
+        let pages_s = locks::knob(env, reading::QUIET_KNOB, reading::QUIET_S)?;
         locks::knob(env, refused::FREE_KNOB, refused::FREE_S)?;
         let (_, _, _, strayed, _) = all_bounds(env)?;
         let hook_s = locks::knob(env, hooks::SLOW_KNOB, hooks::SLOW_S)?;
@@ -570,6 +588,7 @@ impl Knobs {
             orphan_s,
             still_s,
             silent_s,
+            pages_s,
             strayed,
             hook_s,
         })
@@ -614,6 +633,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
             let mut out = stood_still(common, env, t, k.still_s);
             let log = state::since(common, t - stall::AGAIN_S);
             out.extend(silent::silent(transcript.as_deref(), (t, k.silent_s), &log));
+            out.extend(page_queues(common, env, (t, k.pages_s)));
             out
         },
         line: &|| asked.findings(apart::LINE),

@@ -83,7 +83,7 @@ pub fn stands_at(text: &str) -> Option<String> {
 }
 
 // The transcripts under the session's `subagents` directory `dir`, each with its agent's id and the workflow run that launched it.
-fn transcripts(dir: &Path) -> Vec<(String, Option<String>, PathBuf)> {
+pub(super) fn transcripts(dir: &Path) -> Vec<(String, Option<String>, PathBuf)> {
     let listed = |d: &Path| -> Vec<PathBuf> {
         let entries = std::fs::read_dir(d).into_iter().flatten().flatten();
         entries.map(|e| e.path()).collect()

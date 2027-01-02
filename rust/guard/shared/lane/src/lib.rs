@@ -17,6 +17,7 @@ pub mod pair;
 pub mod piece;
 pub mod pool_hold;
 pub mod quiet_job;
+pub mod reading_run;
 pub mod repair_type;
 pub mod respawn;
 pub mod session_shells;

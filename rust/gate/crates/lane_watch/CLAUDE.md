@@ -20,6 +20,7 @@
 |  | `watchdog/urgent.rs`: an urgent question of the GM's left unsaid |  |
 |  | `watchdog/line.rs`: the status line against the settings and the GM's priorities; `line/live.rs` its readers; `line/gone.rs` a priority whose box moved, closed or is lost |  |
 |  | `watchdog/still.rs`: a command that stands still; `disk.rs` no hourly disk sweep ended; `disk/filling.rs` one that frees nothing while the disk fills |  |
+|  | `watchdog/reading.rs`: a queue of page sessions stuck or gone |  |
 |  | `watchdog/stray.rs`: old code still run from a tree behind `develop`; tools built into a folder nobody owns |  |
 |  | `watchdog/hooks.rs`: a hook slow past 3 seconds in a real share of its runs, with its slowest step |  |
 |  | `watchdog/hooks/runs.rs`: how often each hook ran in the last day, from the event logs |  |

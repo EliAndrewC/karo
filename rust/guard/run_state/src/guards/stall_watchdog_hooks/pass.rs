@@ -20,12 +20,11 @@
 // THE LANE'S OWN WATCHDOG IS WATCHED TOO (502 T36, [`lane_watch`]): down while the lane runs, it is started again and said.
 
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use fancy_regex::Regex;
 use serde_json::{json, Value};
 
+use karo_lane::reading_run;
 use karo_os::log::civil;
 use karo_os::tool::{ask_within, Said};
 use karo_text::names::is_gate;
@@ -36,11 +35,6 @@ pub(crate) mod leaked;
 // The runner resumes a minute or so after the wait it logged; five minutes of slack covers that and no more.
 // PROCESS: `STALLED_SESSION_MARKED.retry_wait_exempt`
 const RETRY_SLACK: f64 = 300.0;
-
-static RETRY: LazyLock<Regex> = LazyLock::new(|| {
-    karo_text::regex::build(r"^failed (\S+) .* - waiting (\d+) min")
-        .unwrap_or_else(|e| unreachable!("{e}"))
-});
 
 // CONVENTION, a knob (`STALL_LONG_RUN`): thirty minutes, well past the 1,300 s within which 1,051 of 1,052 recorded gate runs ended;
 // the one over it, 27,900 s, is an outlier.
@@ -356,26 +350,14 @@ pub(crate) fn in_retry_wait(p: &Paths, clone: &str, sid: &str, now: f64) -> bool
             let bytes = std::fs::read(log).unwrap_or_default();
             let body = String::from_utf8_lossy(&bytes);
             let lines: Vec<&str> = body.lines().filter(|l| !l.trim().is_empty()).collect();
-            let waited = lines
-                .last()
-                .and_then(|l| RETRY.captures(l).ok().flatten())
-                .and_then(|m| m[2].parse::<f64>().ok());
-            let named = log.to_string_lossy();
+            let waited = lines.last().and_then(|l| reading_run::retry_wait(l));
             lines.iter().any(|l| l.contains(&format!("started {sid}")))
                 && waited
                     .is_some_and(|min| now - mtime(log).unwrap_or(0.0) <= min * 60.0 + RETRY_SLACK)
-                && cmdlines(p).iter().any(|argv| runs_queue(argv, &named))
+                && cmdlines(p)
+                    .iter()
+                    .any(|argv| reading_run::works_in(argv, log).is_some())
         })
-}
-
-// Is `argv` the page-session runner's detached queue writing the run log `log`? Exactly its own command line, `<program>
-// page-session --work <root> <name> <extra> <queue> <log>`, never a process that merely names the log. The program is not asked its
-// name: `page-session` is a command its project hands over (`.settings/project/commands.toml`), run by a program of the project's own.
-pub(crate) fn runs_queue(argv: &[String], log: &str) -> bool {
-    // `/proc/<pid>/cmdline` ends each argument with a NUL, so its split ends with an empty one
-    let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
-    matches!(argv, [_, verb, work, _, _, _, _, at]
-        if verb == "page-session" && work == "--work" && at == log)
 }
 
 // Is `argv` a runner of the lane of the git common directory `common`, either tier's? Exactly its own command line, `<dir>/karo-gate

@@ -29,6 +29,10 @@ A background agent that stalls is reported to its session, never assumed to be r
   that has written nothing for 900 s (`SILENT_S`) and stands inside a tool call or waits for the model's reply, with its last tool and
   the minutes. It wakes the session itself, no helper, and stops nothing. Where that is no long call at work, do what the line says;
   `ack_ends_it` silences it.
+- `page_queue_woken`: the watchdog wakes the session itself, no helper, over a queue of page sessions (`make page-session`) whose runner is gone
+  before its log says `ALL DONE`, one told to stop among them, the log a minute old (GUESS), or whose runner lives while the log, its session and that session's agents have
+  written nothing for 1,800 s (`QUIET_S`). A command the session runs, or a wait its log names, explains a silence. Each fault is said
+  once, with the queue and the command that starts it again: run it. The factory's watchdog reads the other project worked too. No escape.
 - `status_on_ask`: `make builder-status` gives the idle check's reading when asked: each builder of a task in progress, working or
   stalled; any other builder whose transcript moved within the 600 s, with its tree; each waiter on a dead producer. Read a builder's
   state there, never from its last message.

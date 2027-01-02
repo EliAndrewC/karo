@@ -58,6 +58,13 @@ certificate wrote no further record, and its session took it to be running for t
   - Agents launched by agents count because they are about half: 575, beside 595 of the session's own (2027-01-02).
   - Not seen: an agent launched in the foreground. Its starter waits in that call, and is named itself where it is an agent; the session
     could not be woken in it. An agent of a headless builder is the runner's to see.
+- `page_queue_woken`: a queue runs apart from every session, so its runner's death is told to nobody. The machine crashed under one on
+  2026-11-24, and its log read as a quiet queue for as long as anyone looked. The GM, 2026-12-22: "if there is a problem, then I want the
+  watchdog or whatever to detect it".
+  - At 1,800 s no session at work is left to mistake: the longest silence of 205 was 943 s (`measurements.jsonl`, 2027-01-02), since the
+    runner resumes one silent for 15 minutes. Past that it is the runner's own watch that failed.
+  - A long `make` is no alarm: two took over 7 minutes under load on 2026-12-22. One that hangs is said as a command that stands still.
+  - The session is woken and no helper, because starting a queue starts a session of its own, with its briefs to choose.
 - `status_on_ask`: a builder's last message says what it meant to do, not whether it still runs. The probe reads the list of running
   work that the session's last Stop gave, again at the moment it is asked, so it cannot disagree with the idle check; before a first
   Stop there is no list, and it says so. It marks nothing as said.
