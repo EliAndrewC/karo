@@ -3,7 +3,7 @@
 **Phase**: trials
 **Trial**: T10
 **The GM's go**: 2027-01-01, "do one trial at a time in sequence, where between trials, you fix up anything that seems to be wrong, and then after there's nothing left, you can proceed at that point with rolling out the whole remainder of the coverage tasks"
-**Ready to roll out**:
+**Ready to roll out**: 2027-01-02, after trial 6: no big general fault is left that would also slow a validation's fix-up: the mends of trial 5 held, one builder did the piece, and the time over the estimate is mostly rebuilding the crates built on three low ones it edited, which any edit there costs; evidence: specs/open/features/538-coverage-overhaul/measurements/2027-01-01/trial-6/results.md
 
 No piece goes to a builder but the one task that the `**Trial**:` line names. The GM's go, once they give it, is written on its line as
 `<YYYY-MM-DD>, "<their words>"`. `make feature-shape F=538 GATE=1` ends each phase, and reads the table below where it ends the trials.
@@ -27,6 +27,7 @@ no escape passes it".
 | 3 | T02 | 211 | 4 | Sonnet, Opus at the finish | 15.9 M | 1.7 | 27 | 3 | F538.T26, F538.T27, F538.T28, F538.T29 |
 | 4 | T08 | 210 | 5 | Sonnet, Opus at the finish | 16.3 M | 1.9 (2.6 at 0.6 GHz) | 67 | 4 | F538.T33, F538.T34, F538.T35, F538.T36 |
 | 5 | T09 | 227 | 5 | Sonnet and Opus, two builders | not counted | 1.9 (2.6 at 0.6 GHz) | 71 | 2 | F538.T41, F538.T42 |
+| 6 | T10 | 204 | 5 | the session's, one builder | 15.3 M | 1.8 (2.6 at 0.65 GHz) | 27 | 0 | none (T43 is a line of the piece) |
 
 S3324's figures: `specs/open/standalone-tasks/measurements/2026-12-31/S3324-uncovered/results.md`, its tokens from the plan's price. Its expected minutes are those of a
 piece of 206 lines in 3 crates, below, since none were worked out for its own 271 lines in 17.
@@ -129,12 +130,12 @@ How to answer: docs/process/question-lists/answering.md. Asked: 3, 4.
 How to answer: docs/process/question-lists/answering.md. Asked: 5, 6, 7, 8, 9.
 
 5. **Did the trials run the way the rollout will?**
-   - **Answer**: <one or two sentences naming what you saw>
+   - **Answer**: Trials 2 to 6 were whole pieces of the rollout (T01, T02, T08, T09, T10: 204 to 227 lines, 4 to 6 crates), each by a builder in a pool tree under `docs/process/filling-coverage.md`, T10 with much built on its crates; trial 1 was S3324. The rollout runs the remaining pieces the same way.
 6. **Was each fault fixed at its cause, and was the fix working before the next trial?**
-   - **Answer**: <one or two sentences naming what you saw>
+   - **Answer**: Yes: each cause in question 7's table is a closed task, and trial 5's mends (T41, T42) were in trial 6's tree and held (30 of 41 units from the shared cache; the first check compiled nothing); see `measurements/2027-01-01/trial-6/results.md`.
 7. **Are the trials getting cheaper and their faults milder?**
-   - **Answer**: <one or two sentences naming what you saw>
+   - **Answer**: Yes: 101, 78, 27, 67, 71 and 27 minutes, and faults 4, 5, 3, 4, 2 and 0; trial 6 is still ten times its estimate, which left out the crates built on those edited.
 8. **Has the stopping rule been met, and has the GM said go?**
-   - **Answer**: <one or two sentences naming what you saw>
+   - **Answer**: Yes: the judgment is on the `**Ready to roll out**` line, and the GM's go of 2027-01-01 on the `**The GM's go**` line, given on that condition.
 9. **What will stop the rollout, and how much would then be redone?**
-   - **Answer**: <one or two sentences naming what you saw>
+   - **Answer**: A fault every piece meets, found in a rollout piece: its mend is filed and the pieces not yet begun are held; finished pieces stand, since a coverage run says whether each is right, so at most the pieces in flight are redone.
