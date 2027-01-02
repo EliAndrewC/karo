@@ -129,7 +129,7 @@ held_still() { # <work-dir> <guard> <key> <its jobs>
 # `hooks-test/passed/<job>@<key>`, holds the job's rendering; its key is the suite's, the programs that ran it (HOOKS_PROGRAMS, `--programs`)
 # and the tree, for a green of another tree is none of the tier's (477 T84). HOOKS_AFRESH: the suites that stand on no pass (HOOKS_NAMED).
 # Both are taken out of the environment, as HOOKS_TIER is.
-PROGRAMS=${HOOKS_PROGRAMS:-} AFRESH=${HOOKS_AFRESH:-}; unset HOOKS_PROGRAMS HOOKS_AFRESH
+PROGRAMS=${HOOKS_PROGRAMS:-} AFRESH=${HOOKS_AFRESH:-} TRACED=${HOOKS_TRACED:-}; unset HOOKS_PROGRAMS HOOKS_AFRESH HOOKS_TRACED
 pass_at() { # <gitdir> <job> <suite file> <key>: the file of that job's pass; exit 1 where none is kept
   case $4 in unkeyed-*) return 1 ;; esac; [ -n "$PROGRAMS" ] || return 1
   printf '%s/hooks-test/passed/%s@%s' "$1" "$2" "$(printf '%s\n' "$3" "$4" "$PROGRAMS" "${HOOKS_ROOT:-}" | sha256sum | cut -c1-16)"
@@ -399,12 +399,7 @@ shift $((n + 1)); exec unshare --map-user="$u" --map-group="$g" -U -- "$@"' sh "
   stamp_key "$GITDIR" "$GUARD" "$SHA" "$@" || exit 1
   stamp_tier "$GITDIR" "$GUARD.tier" "$SHA" "$@"
   mark_attempt "$GITDIR" "$GUARD" "$SHA"
-  # a shard that stood on its pass read nothing in this run: no trace, or the suite would be tied to too few files
-  for s in "$@"; do shard_k "$s" && [ ! -e "$WORK/$GUARD.$SK.stood" ] || exit 0; done
-  if [ -n "${HOOKS_SHIM:-}" ]; then
-    for s in "$@"; do shard_k "$s" && cat "$WORK/$GUARD.$SK.reads" 2>/dev/null; done > "$WORK/$GUARD.reads"
-    "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../scripts/hooks/karo-guard.sh" trace stamp "$GITDIR" "$GUARD" "$SHA" "$KEEP" "$WORK/$GUARD.reads" "$HOOKS_ROOT" >/dev/null 2>&1
-  fi
+  # no trace of the whole: each shard kept its own (below), and the suite is held where every shard's reads are as they were (hooks-pick.sh)
   exit 0 ;;
 # A GREEN ON OLDER TOOLS IS OWED A SECOND RUN (S2882). `hooks-test/older/<guard>@<commit>`, an empty file each, says that <guard>'s suite
 # passed for <commit>, which changed that guard's Rust, on a build without the change, or was put off for it and did not run (535 T02).
@@ -591,6 +586,20 @@ if [ -f "$PASSED" ] && { [ -n "$K" ] || [ -e "$WORK/other-build" ]; } && case ",
   fi
 fi
 
+# A SHARD STANDS ON WHAT IT READ WHEN IT WENT GREEN (534 T31): each of a split suite's shards keeps a trace of its own, and the run names those
+# whose every file is unchanged (HOOKS_TRACED, `<guard>.<k> <key>` a line of `karo-guard trace fresh`), so an edit that one shard uses runs that
+# shard and not its 20 others. Its rendering and its trace are kept on at this run's key. Never in a tier run, which stands on its own greens
+# alone, nor for a suite named to run.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green
+if [ -n "$K" ] && [ -z "$TIER" ] && [ -s "$TRACED" ] && case ",$AFRESH," in *",$GUARD,"*) false ;; esac; then
+  was=$(awk -v id="$ID" '$1 == id { print $2; exit }' "$TRACED") M=${HOOKS_MESSAGES:-$GITDIR/hooks-test/messages} R=$GITDIR/hooks-test/rendered N=$GITDIR/hooks-test/traces
+  if [ -n "$was" ] && made "$M" "$R" && cp "$R/$ID@$was.jsonl" "$M/$ID.jsonl" 2> /dev/null &&
+    { [ "$was" = "$SHA" ] || { cp "$M/$ID.jsonl" "$R/$ID@$SHA.jsonl" && cp "$N/$ID@$was.json" "$N/$ID@$SHA.json"; }; } 2> /dev/null; then
+    newest "$R/$ID@"*.jsonl; newest "$N/$ID@"*.json
+    printf 'ok' > "$WORK/$ID.rc"; exit 0
+  fi
+fi
+
 # A SUITE GETS AN EMPTY STDIN (feature 449 T054): a case that runs the guard binary with no input of its own inherited this shell's, which in a tool's shell is a socket that never closes, and the binary reads to its end (hung 10 minutes, 2026-11-08).
 t0=${EPOCHREALTIME/,/.}
 # GUARD_EDIT_OK: 405 batch 8 - A SUITE RUNS WITH NO SESSION'S ESCAPE SET: `PLAN_REVIEW_OK=... make land` carried the escape through
@@ -719,8 +728,10 @@ cpu_spent; USED=$CPU_US
 suite_bound "$GITDIR" "$ID"; bound_why "$GITDIR" "$ID" "$BOUND"
 if [ -n "${HOOKS_SHIM:-}" ] && [ -n "${HOOKS_ROOT:-}" ]; then
   rm -rf "$WORK/$ID.reads" "$WORK/$ID.reads-said"; mkdir -p "$WORK/$ID.reads-said"   # the launchers' sources, which each says there once
-  setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 KARO_TEST_DEP_LOG="$WORK/$ID.reads" KARO_TEST_DEP_SAID="$WORK/$ID.reads-said" KARO_TEST_DEP_ROOT="$HOOKS_ROOT" \
-    KARO_TEST_DEP_FILE="$GUARD" KARO_TEST_DEP_SKIP="cp" KARO_TEST_DEP_MAP=scripts "$HERE/$SUITE" < /dev/null >> "$WORK/$ID.log" 2>&1 &
+  # the recorder's settings under both their names, the second without KARO_, which a suite that clears KARO_ leaves (534 T31, karo_file_log.c)
+  READS=("LOG=$WORK/$ID.reads" "ROOT=$HOOKS_ROOT" "FILE=$GUARD" SKIP=cp MAP=scripts)
+  setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 KARO_TEST_DEP_SAID="$WORK/$ID.reads-said" \
+    "${READS[@]/#/KARO_TEST_DEP_}" "${READS[@]/#/TEST_DEP_}" "$HERE/$SUITE" < /dev/null >> "$WORK/$ID.log" 2>&1 &
 else
   setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" "$HERE/$SUITE" < /dev/null >> "$WORK/$ID.log" 2>&1 &
 fi
@@ -786,13 +797,21 @@ gone "$WORK/$ID.lines" "$WORK/$ID.parts"
 made "$GITDIR/hooks-test" && printf '%s' "$S" > "$GITDIR/hooks-test/$ID.s"
 # GUARD_EDIT_OK: feature 449 T205 - THE LAUNCHERS' SOURCES, EXPANDED ONCE: a launcher given the run's fresh binary
 # (KARO_GATE_FRESH, KARO_GUARD_FRESH) skips the walk of its Rust sources and writes their roots here as `c-tree` lines instead; each
-# root becomes every path under it - a directory listed and stat'ed, a file stat'ed, a missing one stat'ed - as the walk read them, so
-# `trace stamp` keeps the suite tied to those sources exactly as before, from one walk a suite where there was one a call
-if [ "$rc" -eq 0 ] && [ -n "${HOOKS_SHIM:-}" ] && grep -q "$(printf '\tc-tree\t')" "$WORK/$ID.reads" 2>/dev/null; then
-  grep "$(printf '\tc-tree\t')" "$WORK/$ID.reads" | cut -f3 | sort -u | while IFS= read -r p; do
-    if [ -e "$p" ]; then find "$p" -type d -printf "%p\n" | sed "s|^|$GUARD\tc-dir\t|"; find "$p" -printf "%p\n" | sed "s|^|$GUARD\tc-file\t|"
-    else printf '%s\tc-file\t%s\n' "$GUARD" "$p"; fi
-  done >> "$WORK/$ID.reads"
+# root becomes every path under it - a directory listed and stat'ed, a file stat'ed, a missing one stat'ed - as the walk read them.
+# THE TOOLS' OWN THREE PROGRAMS ARE LEFT TO suite-ties.sh (534 T31), which asks what each start can run: their two folders of this tree, whole,
+# are passed over here, and every other root stands
+if [ "$rc" -eq 0 ] && [ -n "${HOOKS_SHIM:-}" ] && [ -s "$WORK/$ID.reads" ]; then
+  awk -F'\t' -v own="${HOOKS_ROOT:-}/rust/" '$2 == "c-tree" && !($3 in on) { on[$3] = 1; if (own == "/rust/" || $3 != own "gate" && $3 != own "guard") print $3 }' "$WORK/$ID.reads" |
+    while IFS= read -r p; do
+      if [ -e "$p" ]; then find "$p" -type d -printf "%p\n" | sed "s|^|$GUARD\tc-dir\t|"; find "$p" -printf "%p\n" | sed "s|^|$GUARD\tc-file\t|"
+      else printf '%s\tc-file\t%s\n' "$GUARD" "$p"; fi
+    done > "$WORK/$ID.ties"
+  if [ -n "${HOOKS_ROOT:-}" ] && [ -r "$HERE/suite-ties.sh" ]; then
+    LIST=${KARO_GATE_FRESH:-}; LIST=${LIST%/*}/compiled
+    [ -s "$LIST" ] && [ "${KARO_GUARD_FRESH%/*}/compiled" = "$LIST" ] || LIST=all   # one build's list speaks for both programs, or none does
+    ( . "$HERE/suite-ties.sh"; suite_ties "$HOOKS_ROOT" "$WORK/$ID.reads" "$LIST" ) | sed "s|^|$GUARD\t|" >> "$WORK/$ID.ties"
+  fi
+  cat "$WORK/$ID.ties" >> "$WORK/$ID.reads"; gone "$WORK/$ID.ties"
 fi
 # A NEW GUARD'S SUITE IS LEFT, NOT RED, WHERE THE KEPT GUARD HAS NO SUCH GUARD (S3116, check-5043 of 2026-12-30): promotion's check tree compiles
 # none, so the launcher ran no case of it (`tools_left`, scripts/hooks/lib/tool-source.sh) and every refusal expected read as missing. Its line is
@@ -832,7 +851,7 @@ if [ "$rc" -eq 0 ]; then
   newest "$R/$ID@"*.jsonl
   # a shard stamps nothing: its suite is stamped by --close once every shard is green
   [ -n "$K" ] || { stamp_key "$GITDIR" "$GUARD" "$SHA"; stamp_tier "$GITDIR" "$GUARD.tier" "$SHA"; mark_attempt "$GITDIR" "$GUARD" "$SHA"; }
-  [ -z "$K" ] && [ -n "${HOOKS_SHIM:-}" ] && "$HERE/../../scripts/hooks/karo-guard.sh" trace stamp "$GITDIR" "$GUARD" "$SHA" "$KEEP" "$WORK/$ID.reads" "$HOOKS_ROOT" >/dev/null 2>&1
+  [ -n "${HOOKS_SHIM:-}" ] && "$HERE/../../scripts/hooks/karo-guard.sh" trace stamp "$GITDIR" "$ID" "$SHA" "$KEEP" "$WORK/$ID.reads" "$HOOKS_ROOT" >/dev/null 2>&1
   printf 'ok' > "$WORK/$ID.rc"
 else
   printf 'FAIL' > "$WORK/$ID.rc"

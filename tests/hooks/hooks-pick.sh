@@ -96,6 +96,19 @@ tier_at() {
   [ -z "$own" ] || case "$picked " in *" $1 "*) key_in "$2" "$gitdir/hooks-test/$1.tier" ;; esac
 }
 
+# traced_at <guard> <its suite's file> <its jobs>: into `at`, the key at which every file the suite read is unchanged, or nothing. Of a split suite it
+# is the key that all its shards share, each having a trace of its own (534 T31); one shard with none, or another, and the suite is run, where
+# hookrun.sh holds each shard by itself
+traced_at() {
+  if [ "$3" = "$2" ]; then row "$1" "$traced"; at=${row%% *}; return 0; fi
+  at=
+  for j in $3; do
+    j=${j%.sh}; row "$1.${j##*.}" "$traced"
+    if [ -z "$row" ] || { [ -n "$at" ] && [ "$at" != "${row%% *}" ]; }; then at=; return 0; fi
+    at=${row%% *}
+  done
+}
+
 # suite_way <guard> <its suite's file> <its jobs>: what becomes of the suite, into `way`, and the key it is held or run at, into `at`:
 #   held    green at this content, with its renderings kept       across  kept unrun across a fix-up, `ak` holding hookrun.sh --across's answer
 #   left    its key moved, but this tier run did not pick it      run     it runs
@@ -107,7 +120,7 @@ tier_at() {
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green
 suite_way() {
   stf="$gitdir/hooks-test/$1"; way=held
-  row "$1" "$traced"; at=${row%% *}
+  traced_at "$1" "$2" "$3"
   if [ -n "$at" ] && kept_at "$1" "$at" && tier_at "$1" "$at" \
     && { [ "$3" = "$2" ] || [ "$(awk -v k="$at" '$1 == k { $1 = ""; print substr($0, 2); exit }' "$stf" 2>/dev/null)" = "$3" ]; }; then return 0; fi
   # (a suite with no key gets one of this run's alone, so that no later run is held on it)

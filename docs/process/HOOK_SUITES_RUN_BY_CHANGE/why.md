@@ -51,7 +51,9 @@ indexes. There is no way to exempt a suite: one held too widely is narrowed by s
 runs only where a file it read has changed. A suite that read the repository through git is not recorded, since the recorder does not
 see what comes through git. Nor is one that read a file git ignores, since the record knows a file by the content id git's listing gives
 it, and an ignored file has none, so a change to it would not show. Both keep the derived answer. A record made by an older recorder is
-not believed, and the derived answer stands.
+not believed, and the derived answer stands. A suite that starts a program of the tools reads what it was compiled
+from: the recorder notes the program and its first words, and the suite is held to the sources that they can run, the whole where that is
+in doubt. What works that out is in every record too, so a mended tie leaves none standing. The launchers' own git is no read of the suite's. Each shard of a split suite has its own record.
 
 `derivation_tested` exists because a wrong derivation looks right: it prints a plausible list. Unit tests assert on
 small trees that a helper reached only through another counts. `deps --check` asks the real tree, once a landing: every shared helper on

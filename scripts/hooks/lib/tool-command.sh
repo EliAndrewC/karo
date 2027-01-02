@@ -324,11 +324,11 @@ tools_unknown() {
   fi
   [ "${#words[@]}" -gt 0 ] || return 1
   # the words that <sha> holds, all in one git process: a grep for each took 0.05 s, three a `make rust-test` (S3235)
-  has=$(env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$tree" grep -ohF "${words[@]}" "$sha" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null)
+  has=$(env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE KARO_TEST_DEP_LOG= git -C "$tree" grep -ohF "${words[@]}" "$sha" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null)
   for TOOLS_WORD in "${words[@]}"; do
     [ "$TOOLS_WORD" != -e ] || continue
     case $'\n'$has$'\n' in *$'\n'"$TOOLS_WORD"$'\n'*) continue ;; esac
-    env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$tree" grep -qF --untracked -e "$TOOLS_WORD" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && return 0
+    env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE KARO_TEST_DEP_LOG= git -C "$tree" grep -qF --untracked -e "$TOOLS_WORD" -- "${TOOLS_OWN_IN[@]}" ':(exclude)*.toml' 2>/dev/null && return 0
   done
   return 1
 }

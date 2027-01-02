@@ -118,6 +118,10 @@
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "scripts/gates/karo-gate.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
       "file": "scripts/gates/project-suites.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
@@ -136,6 +140,10 @@
     {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
+    },
+    {
+      "file": "scripts/hooks/karo-guard.sh",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",
@@ -316,6 +324,7 @@
     "scripts/gates/project-suites.sh",
     "scripts/gates/review-gate.sh",
     "scripts/gates/static-run.sh",
+    "scripts/hooks/karo-guard.sh",
     "scripts/hooks/lib/build-slot.sh",
     "scripts/hooks/lib/engines.sh",
     "scripts/hooks/lib/gate-ask.sh",
@@ -338,6 +347,7 @@
     "tests/hooks/parts.sh",
     "tests/hooks/seen.sh",
     "tests/hooks/slow-suites.txt",
+    "tests/hooks/suite-ties.sh",
     "tests/hooks/sync-with-main-cases.land.sh",
     "tests/hooks/sync-with-main-cases.sync.sh",
     "tests/hooks/test-builder-confine-hooks.sh",
@@ -410,6 +420,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "tests/hooks/suite-ties.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "tests/hooks/test-parts.3.sh"
     },
     {
@@ -471,6 +485,18 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3760"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "383 T28"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "534 T25"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "534 T31"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -1407,6 +1433,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "534 T24"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "534 T31"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -4493,6 +4523,34 @@
       "name": "535 T43"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-02/534-t31-suites-by-use/look.sh",
+      "name": "rust/gate/crates/land_filing/src"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-02/534-t31-suites-by-use/results.md",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-02/534-t31-suites-by-use/results.md",
+      "name": "tests/hooks/suite-ties.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-02/534-t31-suites-by-use/results.md",
+      "name": "534 T25"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-02/534-t31-suites-by-use/results.md",
+      "name": "534 T28"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-02/534-t31-suites-by-use/results.md",
+      "name": "534 T31"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-02/534-t31-suites-by-use/results.md",
+      "name": "534 T34"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
       "name": "rust/guard/src/suite_tools/deps.rs"
     },
@@ -5023,6 +5081,10 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
+      "file": "scripts/gates/karo-gate.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
       "file": "scripts/gates/project-suites.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
@@ -5037,6 +5099,10 @@
     {
       "file": "scripts/gates/static-run.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
+    },
+    {
+      "file": "scripts/hooks/karo-guard.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",
@@ -5148,6 +5214,10 @@
     },
     {
       "file": "tests/hooks/hookrun.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "tests/hooks/hookrun.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },
     {
@@ -5189,6 +5259,14 @@
     {
       "file": "tests/hooks/slow-suites.txt",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/suite-ties.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it"
+    },
+    {
+      "file": "tests/hooks/suite-ties.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
     },
     {
       "file": "tests/hooks/sync-with-main-cases.land.sh",
@@ -5276,6 +5354,10 @@
     },
     {
       "file": "tests/hooks/test-parts.2.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it"
+    },
+    {
+      "file": "tests/hooks/test-parts.2.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"
     },
     {
@@ -5285,6 +5367,10 @@
     {
       "file": "tests/hooks/test-parts.2.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.pass_outlives_its_run"
+    },
+    {
+      "file": "tests/hooks/test-parts.2.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
     },
     {
       "file": "tests/hooks/test-parts.2.sh",

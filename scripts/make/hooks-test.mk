@@ -52,7 +52,10 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	tier_pick "$${gfresh%/*}" || exit 1; \
 	: "A REACH KEEP RUNS ONLY THE SUITES ITS FIX-UP'S PATHS SELECT (468 T203; the GM 2026-12-05: \"I feel like the rerun gate should be partial\"): the lane tells a fix-up's attempt hooks:reach, and the suites deps --own names over its commit's files - the hooks-changed reading - run, the rest stand on the red attempt's mark; a commit or a selection that does not read is '!', and every suite runs"; \
 	reached=; case "$${KARO_KEPT_ACROSS:-}" in *"hooks:reach"*) git diff-tree -r --root --no-commit-id --name-only --no-renames "$${KARO_KEPT_ACROSS%% *}" > "$$work/reached" 2>/dev/null && reached=" $$("$(TOOLS_AT)/scripts/hooks/karo-guard.sh" deps --own "$$work/reached" $$roster | tr '\n' ' ') " || reached='!' ;; esac; \
-	traced=$$(if [ -z "$(HOOKS_ALL)" ]; then "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" trace fresh "$$gitdir" "$$root" $$roster 2>/dev/null; fi); \
+	: "EACH SHARD OF A SPLIT SUITE HAS A TRACE OF ITS OWN (534 T31), named <guard>.<k> as its job is; hookrun.sh runs again the shards HOOKS_TRACED does not name"; \
+	parts=$$(for f in "$$root"/tests/hooks/test-*.[0-9]*.sh; do [ -f "$$f" ] || continue; f=$${f##*/test-}; f=$${f%.sh}; echo "$${f%.*}.sh.$${f##*.}"; done); \
+	traced=$$(if [ -z "$(HOOKS_ALL)" ]; then "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" trace fresh "$$gitdir" "$$root" $$roster $$parts 2>/dev/null; fi); \
+	printf '%s\n' "$$traced" > "$$work/traced"; export HOOKS_TRACED="$$work/traced"; \
 	mkdir -p "$$work/rendered"; export HOOKS_TIER="$(if $(HOOKS_OWN),1)"; \
 	export HOOKS_SHIM="$$("$(TOOLS_AT)/scripts/hooks/karo-guard.sh" trace shim "$$gitdir" 2>/dev/null)" HOOKS_ROOT="$$root"; \
 	: "THE LAUNCHERS' BINARIES BUILT AND CHECKED ONCE A RUN (feature 449 T205): each call of karo-gate.sh or karo-guard.sh walked its Rust sources to see whether to build, about 1,400 and 2,000 paths, and under the read recorder each path was a line of the suite's log - sync-with-main's run wrote 1,260,877 lines; with the fresh binaries named here a call skips the walk and hookrun.sh records the sources once a suite (an empty gate name, where its build failed, leaves every call to walk as before; the guard's is never empty here, the run having stopped above, 451 T449)"; \

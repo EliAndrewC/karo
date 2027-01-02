@@ -62,3 +62,15 @@
 - **Rejected**: the two scripts stubbed in the cases that are about them: those are the real runs S3678 kept.
 - **Measurements**: `measurements/2027-01-01/s3760-fewer-starts/results.md`, `measurements/2027-01-01/s3760-fewer-starts/faults.md`.
 - **Reopens**: `make builder-checks` refusing the suite with no case added to it.
+
+## A suite is tied to the programs it started, each shard keeps its own record, and the launcher's suite runs in parts (2027-01-02, 534 T31, `read_when_green`)
+
+- **Weighed**: a further attempt after 383 T28, not enough because a case was left: the record was dropped for nearly every suite once the launchers asked git which kept build answers, so 90 of 96 suites ran again for six lines (534 T25). **The cause**: the
+  recorder could not tell a suite's reads from its tools' own, and was told what a launcher ran by the launcher.
+- **Taken**: the launchers' own git is not logged under the recorder; the recorder itself notes each `karo-*` program that starts, and `tests/hooks/suite-ties.sh` gives its sources by the crates' manifests and the list of what the kept build compiled; a verb, a guard or a list not
+  known holds the whole. The four files that work a tie out are in every record, so a tie mended makes each anew. Its settings have a second name, which a suite that clears `KARO_` leaves. What `cp` reads outside `scripts/` is a read.
+- **Taken**: each shard keeps a record of its own and is held by itself, in a full run only. `test-karo-guard.sh` runs its ten runs of cases in four parts, each in a world of its own.
+- **Rejected**: mending only the lost record: some 30 suites were then tied to no source of the guard that they test.
+- **Rejected**: the 16 suites that clear `KARO_` each told to spare the recorder's names: the next one would lose it again, unseen.
+- **Measurements**: `measurements/2027-01-02/534-t31-suites-by-use/results.md`.
+- **Reopens**: a suite skipped although something it depends on had changed, as 383 T28's entry says; or an edit of one gate crate that runs more than 30 suites and shards.

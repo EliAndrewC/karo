@@ -73,6 +73,11 @@ TARGET=${KARO_GATE_TARGET:-}
 [ -n "$TARGET" ] || { . "$HERE/../hooks/lib/build-folder.sh"; build_name "$TREE"; TARGET=$real/.cache/l7r-cargo-target/$BUILD_NAME; }
 # THE TOOL PROFILE (T95): incremental release, `[profile.tool]` in rust/Cargo.toml, shared with karo-rust and karo-guard, into `tool/`
 BIN="$TARGET/tool/karo-gate"
+# GUARD_EDIT_OK: 534 T31 - under the read recorder this launcher's own git is logged as no read of the suite's; no refusal changed
+# It only asks which kept build answers, and the suite is tied to that program's sources by the program's own start (tests/hooks/suite-ties.sh).
+# Logged, its look at `.git` made a suite one that cannot be traced, so nearly all of them stood on the key of all the Rust.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green
+[ -z "${KARO_TEST_DEP_LOG:-}" ] || git() { KARO_TEST_DEP_LOG='' command git "$@"; }
 # THE RUST CHECKS ARE THEIR OWN PROGRAM (feature 449 T93): `rust <cmd>` runs `karo-rust`, built from
 # crates/{core,comments,tree,rustc,rustc_base,memory} alone, so an edit of claims (say) no longer rebuilds the release `karo-gate` before
 # `make rust-test` runs a test - 9.4 s of a claims edit's 15.5 s, 40 s of a core edit's 49 s (T92's after-figures, observed 2026-11-11).

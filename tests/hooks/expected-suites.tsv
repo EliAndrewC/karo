@@ -346,12 +346,12 @@ parts.1	3	decision 1, shell 2	-	Whether asking agents anew, with a stand-in for 
 parts.2	11	decision 1, program 0.1	launcher 1, shell 1	Whether the suite runner, and its one sweep ahead of a run, remove the scratch folders of dead runs and of a stopped run while keeping live, recent and older-form ones.
 parts.2	9	decision 1	-	Whether a suite's span and slowest cases are recorded rightly, every case of a suite in parts runs or the suite is red, and every suite names its passed cases.
 parts.2	12	decision 1	-	Whether a red suite's whole log is kept and named, a green one keeps none, and only the oldest kept logs past the bound are removed.
-parts.2	1	decision 1	-	Whether the record of what a suite read expands a source root into every path under it.
+parts.2	13	decision 1	-	Whether the record of what a suite read expands a source root into every path under it.
 parts.2	13	-	program 1, shell 1	Whether a running suite gets no git syncing, no ssh, no real Claude and none of the session's feature or escape variables.
 parts.2	8	decision 0.5, program 0.5, shell 0.5	-	Whether a suite's temporary folder is held in memory with the caller's rights and leaks still seen, or stays on disk where that is off or impossible.
 parts.2	7	decision 0.5, program 0.5, shell 0.5	-	Whether a suite can write nothing of the repository around it, is not run where that cannot be held, and gets no scratch folder it should not.
 parts.2	1	program 1, shell 1	-	How many programs the runner starts for an empty suite, which has to stay within its limit.
-parts.2	9	decision 1	-	Whether a split suite is stamped green only when every shard is, and which keys and renderings its stamp keeps.
+parts.2	13	decision 1	-	Whether a split suite is stamped green only when every shard is, and which keys and renderings its stamp keeps.
 parts.2	12	decision 1	-	Which jobs each suite name stands for, and whether a lone shard, a suite beside its shards or a suite on no roster is refused with its fix.
 parts.2	14	decision 0.5, program 0.5, shell 0.5, wait 0.5	-	Whether a hung suite and all its processes are stopped at the bound, with waits for a compiler place not counted and nothing left running.
 parts.2	14	decision 1	-	Whether a suite's or self-test's bound comes from its own recent green runs within the floor and the shared bound, and only green runs are kept.

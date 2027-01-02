@@ -8,9 +8,9 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-pass=0; fail=0
-ok() { pass=$((pass+1)); echo "ok    ${1:-line ${BASH_LINENO[0]}}"; }
-bad() { fail=$((fail+1)); printf 'FAIL: %s\n' "$1"; show_log; }
+PASS=0; FAIL=0 REAL_HOME=$HOME
+ok() { PASS=$((PASS+1)); echo "ok    ${1:-line ${BASH_LINENO[0]}}"; }
+bad() { FAIL=$((FAIL+1)); printf 'FAIL: %s\n' "$1"; show_log; }
 # A RED CHECK SHOWS THE BUILD LOG AS IT STOOD (477 T82): the 26 checks red in the correctness tier only (check-1591..1594, 477 T73)
 # each read build.log, which hookrun.sh's kept log did not hold - each case's target is removed by the next, and the run's by its
 # exit - so the cause could not be read. A failing check prints it under its FAIL line, once a content (26 reds of one log, one copy)
@@ -23,13 +23,16 @@ show_log() {
 check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1: wanted [$3], got [$2]"; fi; }
 
 . "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
-scratch W; trap 'settle_all; rm -rf "$W"' EXIT
+. "$(dirname "${BASH_SOURCE[0]}")/parts.sh"  # the cases side by side, each run of them in a world of its own (534 T31)
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 # settle: wait (30 s at most each) for the builds left running detached past their call's limit (451 T452) to end: each holds its target's
 # guard.lock from before its call returns. 116 looks by pgrep, each through every process of the machine, were 46 s of this suite (535 T05);
-# settle_all, at the exit alone, looks that way for the wrapper's own processes under this tree's path
+# settle_all, at the end of a run of cases alone, looks that way for the wrapper's own processes under this tree's path
 settle() { local l; for l in "$W"/*/guard.lock; do [ ! -e "$l" ] || flock -w 30 "$l" true; done; }
 settle_all() { local n=0; while pgrep -f -- "$W/tree/scripts/hooks/karo-guard.sh" > /dev/null && [ "$n" -lt 600 ]; do sleep 0.05; n=$((n+1)); done; }
+# world: the scratch tree, its fake cargo and what the cases name them by, into the W, T and H of the run of cases that asks; it ends by `gone_world`
+world() {
+scratch W; H="$W/hold" GOOD="$W/target/karo-guard.good" shown=
 T="$W/tree"; mkdir -p "$T/scripts/hooks/lib" "$T/rust/guard/src"
 cp "$ROOT/scripts/hooks/karo-guard.sh" "$T/scripts/hooks/"
 cp "$ROOT/scripts/hooks/lib/guardlog.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/engines.sh" "$ROOT/scripts/hooks/lib/branches.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$T/scripts/hooks/lib/"
@@ -78,12 +81,16 @@ chmod +x "$W/cargo"
 
 # a named slot directory makes the fake cargo too queue for the machine's compiler tokens, minutes under load: past every short limit
 # below, so that other cases failed at each run of a trial that exported it (F532.T92). The cases of the queue name one of their own
-unset KARO_BUILD_SLOT_DIR
+unset KARO_BUILD_SLOT_DIR; export HOME=$REAL_HOME  # (a part's own HOME holds no cargo and no kept gate)
 export KARO_GUARD_TARGET="$W/target" KARO_GUARD_CARGO="$W/cargo" CALLS="$W/cargo.calls" GUARD_LOG_DIR="$W/log"
 # the container setup's stamp (467 T27) read from the scratch tree, never this machine's ~/.cache
 export SETUP_STAMP_DIR="$W/setup"
+}
+gone_world() { settle_all; rm -rf "$W"; }
+
 IN='{"session_id": "s", "cwd": "/c", "tool_name": "Bash", "tool_input": {"command": "ls"}}'
 run() { BUILD=$1 VERSION=$2 "$T/scripts/hooks/karo-guard.sh" PreToolUse < <(printf '%s' "$IN"); }
+hook() { KARO_GUARD_HOOK=1 run "$@"; }
 calls() { wc -l < "$CALLS" 2>/dev/null | tr -d ' ' || echo 0; }
 touch_sources() { sleep 0.01; touch "$T/rust/guard/src/main.rs"; }
 # await_calls <n>: wait (30 s at most) for the fake cargo's n-th call. A build left detached reaches its cargo some time AFTER the call
@@ -91,7 +98,6 @@ touch_sources() { sleep 0.01; touch "$T/rust/guard/src/main.rs"; }
 # got [0]' and the slow heal's count both failed so under load on 2026-11-28 (462 T573)
 # building <target>: a build still holds that target's guard.lock; H, the file a held build (HOLD=$H) ends on
 building() { ! flock -n "$1/guard.lock" true 2>/dev/null; }
-H="$W/hold"
 await_calls() { local n=0; until [ "$(calls)" -ge "$1" ] 2>/dev/null || [ "$n" -ge 600 ]; do sleep 0.05; n=$((n+1)); done; }
 # hold_lock <lock file>: a process of its own holds that lock, as another call's build would, until let_go - or 20 s at most, under the
 # 30 s and 45 s a call would wait, so a call that WAITED on it ends only after it is let go. "No wait" is then read from the lock still
@@ -103,9 +109,10 @@ hold_lock() {
   until [ -e "$W/held" ] || [ "$n" -ge 600 ]; do sleep 0.05; n=$((n+1)); done
 }
 let_go() { touch "$W/letgo"; wait "$holder"; rm -f "$W/letgo" "$W/held"; }
-
 # 0. none built yet and the build is slow or already running elsewhere: through at once, said and logged, nothing stamped failed -
 # and the slow build is NOT CUT (451 T452): left running detached, it finishes, and the next call runs what it built
+case_never_built() {
+local W T H GOOD c k p f w; world
 out=$(HOLD=$H KARO_GUARD_BUILD_SECS=0.3 run slowok v0 2>/dev/null); rc=$?
 building "$W/target" && gone=bounded || gone="waited for its build"
 check "slow: the call returns at its limit, not the build's end" "$gone" bounded
@@ -125,7 +132,7 @@ sid=$(cat "$CALLS.sid" 2>/dev/null); [ -n "$sid" ] && [ "$sid" != "$(ps -o sid= 
 grep -q "^karo-guard: the detached build (pid [0-9]*) began; its stderr is $W/target/build.log (build.log)$" "$W/target/build.log" && ok \
   || bad "detached: where its stderr goes said in build.log [$(cat "$W/target/build.log")]"
 # ...and a red check's output carries the build log as it stood, so the log hookrun.sh keeps of a red run holds it
-red=$(fail=0; shown=; bad "a probe" 2>&1)
+red=$(FAIL=0; shown=; bad "a probe" 2>&1)
 case "$red" in *"build.log as it stood ($W/target/build.log):"*"  | karo-guard: the detached build (pid"*"  | Finished late"*) ok ;;
   *) bad "red: a failing check shows build.log [$red]" ;; esac
 # ...and a detached build whose stderr is not build.log says so in build.log, naming where it goes; the build's own output is there
@@ -212,8 +219,13 @@ for c in "messages store $T" "deps --keys x" "--builder-status t"; do
   check "none built, a command under an open stdin ends: ${c%% *}" "$rc" 1
 done
 exec 9>&-; rm -f "$W/open"
+gone_world
+}
 
 # 2. the sources change and the build passes: built, self-checked, kept and run
+case_rebuilt() {
+local W T H GOOD c k p f w; world
+run broken v0 > /dev/null 2>&1  # none ever built, and one build that failed
 touch_sources
 check "stale: rebuilt and run" "$(run ok v1)" "v1 PreToolUse"
 check "stale: one more build" "$(calls)" 2
@@ -250,7 +262,6 @@ check "lld back: built again" "$(run ok v7)" "v7 PreToolUse"
 # 6d. THE RUN'S FRESH BINARY (feature 449 T205): KARO_GUARD_PRINT_FRESH=1 names the good binary where no source is newer, and a call
 # given that name in KARO_GUARD_FRESH runs it without walking the sources - no build though they changed - writing their roots to the
 # read recorder's log as `c-tree` lines; any other name walks and builds as before
-GOOD="$W/target/karo-guard.good"
 check "print-fresh: the fresh binary named" "$(KARO_GUARD_PRINT_FRESH=1 run ok v7)" "$GOOD"
 touch_sources
 err=$(KARO_GUARD_PRINT_FRESH=1 run broken v8 2>&1 >/dev/null); check "print-fresh: a stale binary whose build failed is not named" "$?" 1
@@ -292,10 +303,14 @@ building "$CT" && gone=fast || gone=waited
 let_go
 check "a good binary, stale, another build running: no wait (returned while the lock was held), the good one runs" "$out:$gone" "vc --scratch-sweep floor:fast"
 grep -Eq '^DISK_FLOOR = .*KARO_GUARD_COLD_SECS=' "$ROOT/Makefile" && ok || bad "the Makefile's DISK_FLOOR passes KARO_GUARD_COLD_SECS to the floor's call"
+gone_world
+}
 
 # 6f. A LINK FAILURE (451 T449): rust-lld's undefined hidden symbol from a crate whose rlib is bad and whose fingerprint is fresh failed every
 # build until the two crates' deps and fingerprints were set aside; the build drops them (and their incremental sessions), keeps every other
 # crate's, and rebuilds once inside the same limit - stamping guard.failed only when the rebuild fails too
+case_link_failure() {
+local W T H GOOD c k p f w; world
 TD="$W/target/tool"
 seed_bad() {
   mkdir -p "$TD/deps" "$TD/.fingerprint/serde-0ok" "$TD/incremental/serde-0ok"
@@ -372,10 +387,14 @@ touch_sources; exec 8> "$NT/guard.lock"; flock 8
 err=$(KARO_GUARD_TARGET="$NT" KARO_GUARD_BUILD_SECS=0.3 KARO_GUARD_PRINT_FRESH=1 run ok v18 2>&1 >/dev/null)
 exec 8>&-
 check "print-fresh: a lock held past the limit said" "$err" "another call's build held the lock past the 0.3 s limit; run again"
+gone_world
+}
 
 # 6g. A BUILD PAST THE LIMIT IS NOT CUT (451 T452): the wrapper's `timeout` cut its own build at the limit, and T336 measured a cut build
 # breaking the next link 16 of 31 times (docs/process/POOL_TREE_PREWARMED/measurements/2026-11-26/prewarm-link/). A call whose build outlasts its limit runs the last
 # good binary at the limit, as before; the build finishes detached under guard.lock, and the next call runs what it built
+case_past_limit() {
+local W T H GOOD c k p f w; world
 touch_sources; check "past the limit: a good binary first" "$(run ok v19)" "v19 PreToolUse"
 # (the build held to an event, HOLD=$H, and each call's return read from the lock it still holds - no clock, 474 T49)
 touch_sources; : > "$CALLS"
@@ -401,9 +420,14 @@ check "edited mid-build, the build failed: the next call builds again" "$(run ok
 # ...the ceiling is never under the call's own limit: a caller that waits longer (`make builder-tree`'s 1800 s) is not cut at it
 touch_sources
 check "a ceiling under the call's limit: the call's limit stands" "$(SLOW_SECS=1 KARO_GUARD_BUILD_SECS=5 KARO_GUARD_DETACHED_SECS=0.3 run slowok v27)" "v27 PreToolUse"
+gone_world
+}
 
 # 6h. ONLY A HUNG BUILD IS CUT (527 T73): the limit counted the wait for a compiler token with the build, so on 2026-12-25 builds that
 # had waited most of 600 s were cut a minute or two into their work, or never started. Catches: a clock that runs while the build waits
+case_hung_build() {
+local W T H GOOD c k p f w; world
+run ok v0 > /dev/null 2>&1
 touch_sources; SL="$W/slots"; mkdir -p "$SL"; : > "$CALLS"
 hold_lock "$SL/token-0"
 KARO_BUILD_SLOT_DIR="$SL" KARO_BUILD_TOKENS=1 KARO_GUARD_BUILD_SECS=0.3 KARO_GUARD_DETACHED_SECS=1 run ok v28 > /dev/null 2>&1
@@ -441,10 +465,15 @@ hung=$(cat "$CALLS.pid" 2>/dev/null)
 grep -q "the build was cut: it wrote no file for 1 s" "$W/target/build.log" && ok || bad "hung limit: said [$(cat "$W/target/build.log")]"
 [ ! -e "$W/target/guard.failed" ] && ok || bad "hung limit: not stamped failed"
 check "hung limit: the next call builds again" "$(run ok v31)" "v31 PreToolUse"
+gone_world
+}
 
 # 6h1. A BUILD ENDS WITH THE RUN IT WAS MADE FOR (527 T01): 522 T33's build still stood in line for a token 22 minutes after its run was
 # dead. A run here is a process of this test's own (`sleep`), named on the call, its two minutes turned down. Catches: a build that
 # watches no run, one ended under a living run or one that took it over, and one a call of no run asked for ended with another's
+case_gone_run() {
+local W T H GOOD c k p f w; world
+SL="$W/slots"; mkdir -p "$SL"; run ok v0 > /dev/null 2>&1
 ended() { local n=0; while building "$W/target" && [ "$n" -lt 600 ]; do sleep 0.05; n=$((n+1)); done; ! building "$W/target"; }
 for_run() { KARO_BUILD_SLOT_DIR="$SL" KARO_BUILD_TOKENS=1 KARO_GUARD_BUILD_SECS=0.3 KARO_GUARD_RUN_GONE_SECS=1 KARO_GUARD_RUN=$1 run "$2" "$3" > /dev/null 2>&1; }
 gone_said() { grep -c "the run it was made for has been gone for 1 s" "$W/target/build.log"; }
@@ -483,14 +512,18 @@ grep -q 'KARO_GUARD_RUN=\$\$ .*deps --check' "$ROOT/scripts/gates/static-run.sh"
 by=$(unset KARO_SUITE_BUILD; TOOLS_REAL=; tools_cargo() { :; }; tools_at() { :; }; tools_clone_of() { TOOLS_CLONE=; }; tools_builder_tree() { false; }; tools_newest() { false; }
   . "$ROOT/scripts/hooks/lib/suite-build.sh"; suite_kept "$W" karo-guard "$W/suite.stamp" "" "$T/rust"; echo "$SUITE_BY")
 case $by in "$$".[0-9]*) ok ;; *) bad "its run: a suite run by hand is named by its pid and start [$by, this one $$]" ;; esac
+gone_world
+}
 
 # 6h. A HOOK'S CALL BESIDE A GOOD BINARY DOES NOT WAIT FOR ITS BUILD (462 T573; the GM 2026-11-28: "Waiting 45 seconds for a 63-second
 # compilation seems like the worst of both worlds"): a hook's call waited 45 s on a 67.9 s build and then ran the last good binary. A call
 # the launcher marks (KARO_GUARD_HOOK=1) with a good binary runs it at once, the build left detached and said so in build.log by the
 # wait the wrapper names (read from it here, never a second copy of the number); with NO good binary, with KARO_GUARD_BUILD_SECS set, as a
 # print-fresh call, or unmarked (a suite, a make target), it waits as before. Judged by WHICH binary answers, never by the clock.
+case_hook_calls() {
+local W T H GOOD c k p f w; world
+run ok v0 > /dev/null 2>&1
 settle; rm -f "$W/target/guard.failed" "$W/target/guard.healed"
-hook() { KARO_GUARD_HOOK=1 run "$@"; }
 stale_secs=$(grep -o 'KARO_GUARD_STALE_SECS:-[0-9.]*' "$ROOT/scripts/hooks/karo-guard.sh" | head -1 | cut -d- -f2)
 slow=$(awk -v s="${stale_secs:-0}" 'BEGIN { print s + 1 }')  # a build one second longer than the hook's wait
 touch_sources; check "hook: a good binary first" "$(run ok h0)" "h0 PreToolUse"
@@ -549,10 +582,15 @@ KARO_GUARD_TARGET="$PT2" run broken p2 > /dev/null 2>&1
 KARO_GUARD_TARGET="$PT2" run ok p3 > /dev/null 2>&1
 check "provision: a build failed after setup finished is not tried again" "$(calls)" 1
 rm -rf "$W/setup"
+gone_world
+}
 
 # 6i. THE TOOLS FROM DEVELOP (feature 464 T62, lib/tool-source.sh): a HOOK's call, with develop's tools on and a good guard there,
 # runs THAT guard and builds nothing here; with the tools off, or no good guard yet, its own as before; a call that asks for this
 # tree's build (unmarked, print-fresh, a build limit set) is never redirected
+case_tools_of_develop() {
+local W T H GOOD c k p f w; world
+run ok v0 > /dev/null 2>&1
 TD="$W/tools"; mkdir -p "$TD/good"
 printf '#!/usr/bin/env bash\ncat > /dev/null; echo "develop $*"\n' > "$TD/good/karo-guard"; chmod +x "$TD/good/karo-guard"
 touch_sources; run ok d0 > /dev/null; : > "$CALLS"
@@ -670,10 +708,16 @@ sockin() { perl -MSocket -e 'socketpair(my $p, my $c, AF_UNIX, SOCK_STREAM, PF_U
 check "develop's guard, its stdin a socket: given the whole input" "$(printf '%s' "$IN" | KARO_TOOLS_DIR="$TD" KARO_GUARD_HOOK=1 BUILD=ok VERSION=j7 sockin "$T/scripts/hooks/karo-guard.sh" PreToolUse 2>/dev/null)" "develop PreToolUse|$IN"
 check "develop's guard, its stdin a socket: nothing said on stderr" "$(printf '%s' "$IN" | KARO_TOOLS_DIR="$TD" KARO_GUARD_HOOK=1 BUILD=ok VERSION=j7 sockin "$T/scripts/hooks/karo-guard.sh" PreToolUse 2>&1 >/dev/null)" ""
 mv "$TD/good" "$TD/none"; settle
+gone_world
+}
+
 # 6g. THE STALENESS WALK IS ONE `find` (451 T439): the bash walk of rust/guard/** (449 paths, 8.8 ms a call in place, 2026-11-27) is
 # one `find -newer -print -quit` (4.1 ms less); a `find` on PATH that records each call and its exit stands in front of the real one.
 # A fresh call asks it once and it succeeds (no start path missing: `.cargo/config.toml` is absent here); an edit of a nested source,
 # a file added and a file removed each still rebuild; a `find` that fails falls back to the bash walk, never to "fresh"
+case_sources_walk() {
+local W T H GOOD c k p f w; world
+run ok v0 > /dev/null 2>&1
 FB="$W/findbin"; mkdir -p "$FB"; REALFIND=$(command -v find)
 printf '#!/bin/sh\n[ -n "$FIND_FAIL" ] && { echo "find: broken" >&2; exit 1; }\n"%s" "$@"; rc=$?\necho "find $rc" >> "%s"\nexit $rc\n' "$REALFIND" "$W/find.calls" > "$FB/find"; chmod +x "$FB/find"
 frun() { : > "$W/find.calls"; PATH="$FB:$PATH" run "$@"; }
@@ -692,12 +736,16 @@ sleep 0.01; printf 'z\n' > "$T/rust/guard/shared/records/src/checks/deep/b.rs"
 check "find fails: the bash walk still sees the edit" "$(FIND_FAIL=1 frun ok v23 2>/dev/null)" "v23 PreToolUse"
 check "find fails: fresh after, no build" "$(FIND_FAIL=1 frun ok v24 2>/dev/null)" "v23 PreToolUse"
 check "find fails: nothing said on stderr" "$(FIND_FAIL=1 frun ok v24 2>&1 >/dev/null)" ""
+gone_world
+}
 
 # 8. THE SETTINGS' HOOK COMMANDS ARE SHORT (feature 451 T169, the GM 2026-11-23 "on hook output length"): the harness prints an
 # entry's command with every block or notice it emits, and the ~245-character commands were 1.66M characters of one session's
 # transcript (6,665 stored occurrences, measured 2026-11-23). Each entry is the launcher `scripts/hooks/karo-hook` and its event; what the
 # commands carried - the mirror-or-tree choice, the escape marker's reasons - is the launcher's. The budget is a knob, GUESS: the
 # longest event's command (`PostToolUseFailure`, 63 characters) and one to spare.
+case_settings_and_real() {
+local W T H GOOD c k p f w; world
 BUDGET=${HOOK_COMMAND_BUDGET:-64}
 S="$ROOT/.claude/settings.json"
 LAUNCH='"$CLAUDE_PROJECT_DIR"/scripts/hooks/karo-hook'
@@ -794,6 +842,13 @@ if [ -n "$CARGO_BIN" ]; then
 else
   bad "real build: no cargo found"
 fi
+gone_world
+}
 
-printf '%s passed, %s failed\n' "$pass" "$fail"
-[ "$fail" -eq 0 ]
+# the seconds of each, at a load of 60 on 22 cores (2027-01-02): the longest is dealt first
+declare -A WEIGHT=([case_never_built]=8 [case_rebuilt]=12 [case_link_failure]=20 [case_past_limit]=7 [case_hung_build]=9 [case_gone_run]=13 [case_hook_calls]=7 [case_tools_of_develop]=12 [case_sources_walk]=4 [case_settings_and_real]=6)
+CASES=(case_never_built case_rebuilt case_link_failure case_past_limit case_hung_build case_gone_run case_hook_calls case_tools_of_develop case_sources_walk case_settings_and_real)
+run_parts 4
+
+printf '%s passed, %s failed\n' "$PASS" "$FAIL"
+[ "$FAIL" -eq 0 ]

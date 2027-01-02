@@ -28,6 +28,13 @@
 
 static __thread int busy;  /* the recorder's own calls are not recorded */
 
+/* A SETTING IS FOUND UNDER A SECOND NAME TOO (534 T31): its own without `KARO_`. A suite that clears every KARO_ variable at its start, as 16 do,
+ * switched the recorder off with them, and was traced to the eight files read before that. Set empty it is off under both. */
+static const char *setting(const char *name) {
+    const char *v = getenv(name);
+    return v ? v : getenv(name + 5);
+}
+
 static void normalize(char *p) {  /* "/a/./b/../c" -> "/a/c", in place */
     char out[PATH_MAX];
     size_t n = 0;
@@ -55,19 +62,21 @@ static void normalize(char *p) {  /* "/a/./b/../c" -> "/a/c", in place */
 
 static void note(int dirfd, const char *path, const char *kind) {  /* kind may be replaced below */
     if (busy || !path || !*path) return;
-    const char *log = getenv("KARO_TEST_DEP_LOG"), *root = getenv("KARO_TEST_DEP_ROOT"), *file = getenv("KARO_TEST_DEP_FILE");
+    const char *log = setting("KARO_TEST_DEP_LOG"), *root = setting("KARO_TEST_DEP_ROOT"), *file = setting("KARO_TEST_DEP_FILE");
     if (!log || !root || !file || !*file) return;
     /* git's own reads of the repository are its answer, which the git question replays (plan D18) - not file reads; but a git
      * that reads the repository's own git directory is noted once as `c-git`: a guard suite that clones the real repository
      * reads its content through git, and is never traced (D27). Programs in KARO_TEST_DEP_SKIP (a suite's `cp` building its
-     * fixture) are not recorded either: copying is not running. */
+     * fixture) are not recorded under KARO_TEST_DEP_MAP either: copying is not running, and the copy that runs is recorded below. What they copy from
+     * anywhere else has no such second look, and is a read (534 T31). */
     const char *prog = program_invocation_short_name;
     int is_git = strcmp(prog, "git") == 0 || strncmp(prog, "git-", 4) == 0;
-    const char *skip = getenv("KARO_TEST_DEP_SKIP");
+    const char *skip = setting("KARO_TEST_DEP_SKIP"), *map = setting("KARO_TEST_DEP_MAP");
+    int copies = 0;
     if (!is_git && skip) {
         size_t pl = strlen(prog);
         for (const char *q = skip; (q = strstr(q, prog)) != NULL; q += pl)
-            if ((q == skip || q[-1] == ' ') && (q[pl] == 0 || q[pl] == ' ')) return;
+            if ((q == skip || q[-1] == ' ') && (q[pl] == 0 || q[pl] == ' ')) copies = 1;
     }
     const char *self = getenv("KARO_TEST_DEP_SELF");  /* the test's own process records itself, in Python */
     if (self && atol(self) == (long)getpid()) return;
@@ -91,7 +100,6 @@ static void note(int dirfd, const char *path, const char *kind) {  /* kind may b
     normalize(abs);
     /* KARO_TEST_DEP_MAP=scripts: a guard suite's fixture holds a COPY of scripts/ under /tmp; a file the suite runs there is the
      * repository's own file of that name (D27) */
-    const char *map = getenv("KARO_TEST_DEP_MAP");
     if (map && *map && strncmp(abs, "/tmp/", 5) == 0) {
         char key[PATH_MAX];
         snprintf(key, sizeof key, "/%s/", map);
@@ -106,6 +114,12 @@ static void note(int dirfd, const char *path, const char *kind) {  /* kind may b
         }
     }
     size_t r = strlen(root);
+    if (copies) {
+        size_t ml = map ? strlen(map) : 0;
+        if (!ml || (strncmp(abs, root, r) == 0 && abs[r] == '/' && strncmp(abs + r + 1, map, ml) == 0 && (abs[r + 1 + ml] == 0 || abs[r + 1 + ml] == '/'))) {
+            errno = saved; busy = 0; return;
+        }
+    }
     if (is_git) {
         char gitdir[PATH_MAX];
         snprintf(gitdir, sizeof gitdir, "%s/.git", root);
@@ -125,6 +139,33 @@ static void note(int dirfd, const char *path, const char *kind) {  /* kind may b
     }
     errno = saved;
     busy = 0;
+}
+
+/* A PROGRAM OF THE TOOLS SAYS THAT IT STARTED (534 T31): `c-prog`, its name and its first three words, whatever it reads or writes, so that a
+ * suite is tied to the sources of each program it ran however it was started (tests/hooks/suite-ties.sh). */
+static void clean(char *to, size_t size, const char *from) {
+    size_t i = 0;
+    for (; from && from[i] && i + 1 < size; i++) to[i] = (from[i] == '\t' || from[i] == '\n') ? ' ' : from[i];
+    to[i] = 0;
+}
+
+__attribute__((constructor)) static void started(int argc, char **argv) {
+    const char *log = setting("KARO_TEST_DEP_LOG"), *file = setting("KARO_TEST_DEP_FILE");
+    const char *name = program_invocation_short_name;
+    if (!log || !*log || !file || !*file || strncmp(name, "karo-", 5) != 0) return;
+    int saved = errno;
+    char words[4][128], line[1024];
+    clean(words[0], sizeof words[0], name);
+    for (int i = 1; i < 4; i++) clean(words[i], sizeof words[i], i < argc ? argv[i] : "");
+    int n = snprintf(line, sizeof line, "%s\tc-prog\t%s\t%s\t%s\t%s\n", file, words[0], words[1], words[2], words[3]);
+    int (*real_open)(const char *, int, ...) = (int (*)(const char *, int, ...))dlsym(RTLD_NEXT, "open");
+    int fd = real_open(log, O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC, 0644);
+    if (fd >= 0) {
+        ssize_t w = write(fd, line, n > 0 && (size_t)n < sizeof line ? (size_t)n : 0);
+        (void)w;
+        close(fd);
+    }
+    errno = saved;
 }
 
 static void note_open(int dirfd, const char *path, int flags) {

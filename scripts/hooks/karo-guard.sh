@@ -57,6 +57,11 @@ HEALED="$TARGET/guard.healed"  # a link failure's heal tried (451 T449), cleared
 LOG="$TARGET/build.log"
 # GUARD_EDIT_OK: S1845 - the files a program compiles in from outside its crates, listed; no refusal changed
 SOURCES=("$TREE/rust/guard" "$TREE/.settings/project/built-in.toml" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml")
+# GUARD_EDIT_OK: 534 T31 - under the read recorder this launcher's own git is logged as no read of the suite's; no refusal changed
+# It only asks which kept build answers, and the suite is tied to that program's sources by the program's own start (tests/hooks/suite-ties.sh).
+# Logged, its look at `.git` made a suite one that cannot be traced, so nearly all of them stood on the key of all the Rust.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green
+[ -z "${KARO_TEST_DEP_LOG:-}" ] || git() { KARO_TEST_DEP_LOG='' command git "$@"; }
 # the container setup's stamp (scripts/container/setup-dev-env.sh --ensure writes it when provisioning ENDS; SETUP_STAMP_DIR is its seam)
 PROVISIONED="${SETUP_STAMP_DIR:-$HOME/.cache}/karo-dev-env.stamp"
 

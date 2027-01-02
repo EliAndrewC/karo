@@ -152,6 +152,70 @@ want=$(printf 'tree.sh\tc-dir\t%s\n' "$S" "$S/sub"; printf 'tree.sh\tc-file\t%s\
 got=$(grep -v "$(printf '\tc-tree\t')" "$H/w/tree.sh.reads" | grep -E "$(printf '\t')($S|$H/gone.toml)" | sort)
 check "a c-tree root expands to every path under it, once" '[ "$got" = "$(printf "%s\n" "$want" | sort)" ]'
 
+# 534 T31: A SUITE IS TIED TO WHAT THE PROGRAMS IT STARTED CAN RUN (suite-ties.sh). Over a small tree of its own, with the launcher's real table of
+# verbs. Catches a crate the program is built on left out (its edit would skip the suite: the harm), and a whole tool held for one guard or verb.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.read_when_green.
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it.
+REPO="$(cd "$(dirname "$P")/../.." && pwd)"; W="$D/ties"; mkdir -p "$W/scripts/gates" "$W/scripts/hooks" "$W/.cargo" "$W/.settings/project"
+cp "$REPO/scripts/gates/karo-gate.sh" "$W/scripts/gates/"; cp -r "$REPO/scripts/hooks/lib" "$W/scripts/hooks/"
+crate() { # <directory under rust/> [<path of a crate it is built on>...]
+  local c="$W/rust/$1" n; mkdir -p "$c/src/guards"; echo '[dependencies]' > "$c/Cargo.toml"; echo x > "$c/src/lib.rs"; echo t > "$c/src/tests.rs"
+  for n in "${@:2}"; do printf 'a%s = { path = "%s" }\n' "${n##*/}" "$n" >> "$c/Cargo.toml"; done
+}
+crate gate programs/land programs/task; crate gate/programs/land ../../crates/filing; crate gate/programs/task ../../crates/tasks; crate gate/crates/filing ../../../guard/shared/base
+crate gate/crates/tasks; crate guard trees talk shared/base; crate guard/trees ../shared/base; crate guard/talk; crate guard/shared/base
+touch "$W/rust/Cargo.toml" "$W/rust/Cargo.lock" "$W/.cargo/config.toml" "$W/.settings/project/built-in.toml" "$W/rust/guard/trees/src/guards/batching_hooks.rs" "$W/rust/guard/talk/src/guards/listed_hooks.rs"
+echo x > "$W/rust/gate/crates/filing/src/words.txt"; echo x > "$W/rust/gate/programs/land/src/main.rs"   # on no list of a kept build
+( cd "$W" && { find rust -name '*.rs' ! -name tests.rs ! -name main.rs; echo rust/gate/crates/filing/src/words.txt; echo .settings/project/built-in.toml; } ) > "$W/compiled"
+# tied <list> <program and words>: the files it is tied to, by their names in the tree, a space between
+tied() { local l=$1; shift; { printf 'x.sh\tc-prog'; printf '\t%s' "$@"; echo; } > "$W/reads"; ( . "$REPO/tests/hooks/suite-ties.sh"; suite_ties "$W" "$W/reads" "$l" ) | cut -f2 | sed "s|^$W/||" | tr '\n' ' '; }
+has() { case " $out" in *" $1 "*) true ;; *) echo "tied to: $out"; false ;; esac; }
+lacks() { ! has "$1" > /dev/null || { echo "tied to: $out"; false; }; }
+out=$(tied "$W/compiled" karo-gate land --x)
+check "a verb's suite is tied to its program's crates, those they are built on and the files compiled in, no verb's else" 'has rust/gate/crates/filing/src/lib.rs && has rust/gate/programs/land/src/main.rs && has rust/gate/crates/filing/src/words.txt && has rust/guard/shared/base/src/lib.rs && has rust/Cargo.lock && has rust/gate/crates/filing/Cargo.toml && lacks rust/gate/crates/tasks/src/lib.rs && lacks rust/guard/talk/src/lib.rs'
+check "... and to no test, which the program does not hold" 'lacks rust/gate/crates/filing/src/tests.rs'
+out=$(tied "$W/compiled" karo-guard --only batching-hooks)
+check "one guard's suite is tied to that guard's crate and the shared ones" 'has rust/guard/trees/src/guards/batching_hooks.rs && has rust/guard/shared/base/src/lib.rs && has rust/guard/src/lib.rs && lacks rust/guard/talk/src/lib.rs && lacks rust/gate/crates/tasks/src/lib.rs'
+for w in "karo-guard PreToolUse" "karo-guard --only no-such-guard"; do out=$(tied "$W/compiled" $w); check "the whole guard is held by: $w" 'has rust/guard/trees/src/lib.rs && has rust/guard/talk/src/lib.rs'; done
+out=$(tied "$W/compiled" karo-gate no-such-verb); check "... and the whole gate by a verb of no area" 'has rust/gate/crates/tasks/src/lib.rs && has rust/gate/crates/filing/src/lib.rs'
+out=$(tied all karo-gate land); check "with no list of what was compiled, each file of those crates is held" 'has rust/gate/crates/filing/src/tests.rs && lacks rust/gate/crates/tasks/src/lib.rs'
+: > "$W/reads"; check "a suite that started no program of the tools is tied to what makes a record alone, so a mended tie makes it anew" \
+  '[ "$(. "$REPO/tests/hooks/suite-ties.sh"; suite_ties "$W" "$W/reads" all)" = "$(printf "c-file\t$W/%s\n" tests/hooks/suite-ties.sh tests/hooks/hookrun.sh scripts/hooks/lib/tool-command.sh scripts/gates/karo-gate.sh)" ]'
+
+# ...AND THE RECORDER SAYS WHAT WAS STARTED, its own library compiled here. Catches the recorder lost to a suite that clears the KARO_ names (13 of
+# karo-gate.sh's shards were traced to 8 files so, 2027-01-02), a file copied from outside scripts/ unsaid, and a launcher's own git logged
+gcc -w -shared -fPIC -O1 -o "$D/log.so" "$REPO/tests/tooling/_deps_site/karo_file_log.c" -ldl; mkdir "$W/tests"; echo x > "$W/tests/a"; cp "$(type -P bash)" "$D/karo-thing"
+logged() { : > "$D/reads"; env -u TEST_DEP_LOG LD_PRELOAD="$D/log.so" "${ROOTED[@]/#/KARO_TEST_DEP_}" "${ROOTED[@]/#/TEST_DEP_}" "$@" > /dev/null 2>&1 < /dev/null; sort -u "$D/reads"; }
+ROOTED=("LOG=$D/reads" "ROOT=$W" FILE=x.sh SKIP=cp MAP=scripts)
+out=$(logged bash -c 'for v in $(compgen -e | grep "^KARO_"); do unset "$v"; done; "$1" -c "read -r l < $2/tests/a" z; cp "$2/tests/a" "$2/scripts/gates/karo-gate.sh" "$3"' _ "$D/karo-thing" "$W" "$D")
+check "a program of the tools says it started, to a suite that cleared every KARO_ name too" 'case $out in *"	c-prog	karo-thing	-c	"*) true ;; *) echo "$out"; false ;; esac'
+check "... what it read is said, and a file copied from outside scripts/" '[ "$(grep -c "c-file	$W/tests/a$" <<< "$out")" = 1 ] && ! grep -q "c-file	$W/scripts/gates/karo-gate.sh$" <<< "$out"'
+out=$(logged env KARO_TEST_DEP_LOG= cat "$W/tests/a"); check "an empty name switches it off under both" '[ -z "$out" ]'
+ROOTED[1]="ROOT=$REPO"
+# (the gate's launcher asks git nothing at a plain verb: the ask for its fresh binary is the start that does, 10 times unhidden, the guard's 13)
+out=$(logged "$REPO/scripts/gates/karo-gate.sh" json-field x; logged env -u KARO_GATE_FRESH -u KARO_SUITE_BUILD KARO_GATE_NO_BUILD=1 KARO_GATE_PRINT_FRESH=1 "$REPO/scripts/gates/karo-gate.sh"
+  logged env -u KARO_GUARD_FRESH -u KARO_SUITE_BUILD "$REPO/scripts/hooks/karo-guard.sh" --only batching-hooks)
+check "the launchers' own git is no read of the suite's, and the programs they start are said" 'grep -q "c-prog	karo-gate	json-field" <<< "$out" && grep -q "c-prog	karo-guard	--only	batching-hooks" <<< "$out" && ! grep "c-git" <<< "$out"'
+
+# 534 T31: A SHARD WHOSE READS ARE UNCHANGED IS NOT RUN, whatever its suite's others do. Catches the whole suite run for one shard, and one held in a
+# tier run, for a suite named to run, or with no rendering kept
+mkdir -p "$H/g/hooks-test/rendered" "$H/g/hooks-test/traces"; echo m1 > "$H/g/hooks-test/rendered/two.sh.1@old.jsonl"; echo '{}' > "$H/g/hooks-test/traces/two.sh.1@old.json"
+for k in 1 2 3; do printf '#!/bin/sh\necho %s >> "%s/two.ran"\n' "$k" "$H" > "$H/test-two.$k.sh"; chmod +x "$H/test-two.$k.sh"; done
+printf 'two.sh.1 old\ntwo.sh.3 old\n' > "$H/traced"
+two() { rm -f "$H/two.ran"; for k in 1 2 3; do env -u HOOKS_SHIM -u HOOKS_TIER -u HOOKS_MESSAGES TMPDIR="$H/tmp" HOOKS_TRACED="$H/traced" "$@" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" two.sh "test-two.$k.sh" new; done; tr '\n' ' ' < "$H/two.ran"; }
+# (a run leaves the shard's rendering at its key: the tier's and the named suite's run go first)
+check "a shard is held neither in a tier run nor where its suite is named to run" '[ "$(two HOOKS_TIER=1)" = "1 2 3 " ] && [ "$(two HOOKS_AFRESH=two.sh)" = "1 2 3 " ]'
+rm -f "$H/g/hooks-test/rendered/two.sh."*@new.jsonl
+check "a shard whose reads are unchanged is not run, its suite's others are, one with no rendering kept among them" '[ "$(two)" = "2 3 " ] && [ "$(cat "$H/w/two.sh.1.rc")" = ok ]'
+check "... its messages and its trace kept on at this run's key" '[ "$(cat "$H/g/hooks-test/rendered/two.sh.1@new.jsonl" "$H/g/hooks-test/messages/two.sh.1.jsonl" | tr "\n" " ")" = "m1 m1 " ] && [ -f "$H/g/hooks-test/traces/two.sh.1@new.json" ]'
+at_of() { ( nl='
+'; traced=$1; . "$REPO/tests/hooks/hooks-pick.sh"; traced_at two.sh test-two.sh "test-two.1.sh test-two.2.sh"; echo "[$at]" ); }
+check "a split suite is held whole only where every shard is traced, at one key" '[ "$(at_of "two.sh.1 k${nl:-
+}two.sh.2 k")$(at_of "two.sh.1 k${nl:-
+}two.sh.2 j")$(at_of "two.sh.1 k")" = "[k][][]" ]'
+
 # feature 462 T568: A SUITE'S GIT DOES NOT FSYNC - the runner gives each suite `core.fsync=none` through GIT_CONFIG_*, as the Rust
 # test runners have it (462 T563), APPENDED to whatever GIT_CONFIG_* the run already carries, on both of its command lines (the read
 # recorder's and the plain one). Each case pins the runner's own GIT_CONFIG_*: under make hooks-test this shard runs inside a runner
