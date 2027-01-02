@@ -492,11 +492,13 @@ shift $((n + 1)); exec unshare --map-user="$u" --map-group="$g" -U -- "$@"' sh "
   # SHARDS SIDE BY SIDE, LONGEST FIRST, as the full run starts them (S3300): one after another the launcher's took 8.3 min
   # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
   read -r -a each <<< "$jobs"
+  cpus=$(nproc 2>/dev/null || echo 8)
   if [ "${#each[@]}" = 1 ]; then
+    # A SUITE BY ITSELF KEEPS ITS OWN PARTS, up to 8 as in the full run (S3748): held to two, it was timed at two beside a bar worked out for eight
     j=${each[0]}; id=$B; ! shard_k "$j" || id=$B.$SK
-    said_while "$say" "$j" "$W/$id.log" "$W/$id.waits" env "${mine[@]}" "$0" "$W" "$GITDIR" "$B" "$j" "$sha"
+    said_while "$say" "$j" "$W/$id.log" "$W/$id.waits" env "${mine[@]}" PARTS_MAX="${PARTS_MAX:-$((cpus < 8 ? cpus : 8))}" "$0" "$W" "$GITDIR" "$B" "$j" "$sha"
   else
-    cpus=$(nproc 2>/dev/null || echo 8); at_once=${HOOKS_JOBS:-$((cpus < 8 ? cpus : 8))}
+    at_once=${HOOKS_JOBS:-$((cpus < 8 ? cpus : 8))}
     [ "$at_once" -le "${#each[@]}" ] || at_once=${#each[@]}
     pm=$((cpus / at_once)); [ "$pm" -le 8 ] || pm=8; [ "$pm" -ge 1 ] || pm=1
     side_by_side() {
@@ -617,7 +619,7 @@ unset CLAUDE_CODE_ENTRYPOINT
 # feature a suite's fixture names, so the arbiter read the fixture's owed trigger as another feature's and its ruling as none -
 # test-checks-hooks.sh 2 of 27 red (2026-12-27), test-pair-hooks.sh 7 (S1176). A case that tests an exported feature sets its own.
 unset SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY KARO_FEATURE_DIRECTORY KARO_EVENTS_DIR
-# GUARD_EDIT_OK: feature 383 amendment 4 - beside other suites a split suite runs in at most PARTS_MAX parts (make hooks-test sets it from the cores and the suites running; two when run without it): eight
+# GUARD_EDIT_OK: feature 383 amendment 4 - beside other suites a split suite runs in at most PARTS_MAX parts (make hooks-test sets it from the cores and the suites running, --suite from the cores; two when run without either): eight
 # suites of eight parts each hit the containers' shared 10 GB memory cap (2026-10-17). A suite run alone keeps its own count.
 export PARTS_MAX=${PARTS_MAX:-2}
 # THE LEAK PIN (feature 449 T101): each suite runs with its own TMPDIR, and anything it leaves there fails it, by name - the checks

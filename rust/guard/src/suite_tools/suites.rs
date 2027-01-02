@@ -30,6 +30,9 @@ pub mod judge;
 // The suites run at once, before any runs alone.
 // PROCESS: GUESS
 const BESIDE: usize = 4;
+// The parts a suite runs its cases in, at most.
+// PROCESS: GUESS
+const PARTS: usize = 8;
 // The answers a tree keeps, the oldest dropped.
 // PROCESS: GUESS
 const KEEP: usize = 200;
@@ -56,7 +59,8 @@ pub struct Ran {
 
 // What a run of the owed suites asks of the machine.
 pub trait Machine: Sync {
-    fn suite(&self, job: &str) -> Ran;
+    // `job` run as one of `at_once` suites
+    fn suite(&self, job: &str, at_once: usize) -> Ran;
     // how many times slower than when it is calm the machine was as `run` ran; none where that is not known
     fn beside(&self, run: &mut dyn FnMut()) -> Option<f64>;
 }
@@ -79,10 +83,16 @@ pub struct Outcome {
     pub named: Vec<String>,
 }
 
-// A run of the suite `job`, and the machine's load as it ran.
-fn timed(job: &str, machine: &dyn Machine) -> (Ran, Option<f64>) {
+// The parts for each of `at_once` suites: an even share of the cores, as `make hooks-test` gives, since many suites of many parts fill the memory
+// that the containers share (`tests/hooks/parts.sh`).
+fn parts(cores: usize, at_once: usize) -> usize {
+    (cores / at_once).clamp(1, PARTS)
+}
+
+// A run of the suite `job` as one of `at_once`, and the machine's load as it ran.
+fn timed(job: &str, at_once: usize, machine: &dyn Machine) -> (Ran, Option<f64>) {
     let mut ran = Vec::new();
-    let ratio = machine.beside(&mut || ran.push(machine.suite(job)));
+    let ratio = machine.beside(&mut || ran.push(machine.suite(job, at_once)));
     (ran.remove(0), ratio)
 }
 
@@ -90,12 +100,13 @@ fn timed(job: &str, machine: &dyn Machine) -> (Ran, Option<f64>) {
 fn first(jobs: &[&Ask], machine: &dyn Machine) -> Vec<(Ran, Option<f64>)> {
     let next = AtomicUsize::new(0);
     let done = Mutex::new(BTreeMap::new());
+    let at_once = BESIDE.min(jobs.len());
     std::thread::scope(|s| {
-        for _ in 0..BESIDE.min(jobs.len()) {
+        for _ in 0..at_once {
             s.spawn(|| loop {
                 let n = next.fetch_add(1, Ordering::Relaxed);
                 let Some(ask) = jobs.get(n) else { break };
-                let ran = timed(&ask.owed.job, machine);
+                let ran = timed(&ask.owed.job, at_once, machine);
                 done.lock()
                     .unwrap_or_else(std::sync::PoisonError::into_inner)
                     .insert(n, ran);
@@ -211,7 +222,7 @@ pub fn run(asks: &[Ask], kept: &str, machine: &dyn Machine) -> Outcome {
             continue;
         }
         let mut alone = || {
-            let (ran, ratio) = timed(&ask.owed.job, machine);
+            let (ran, ratio) = timed(&ask.owed.job, 1, machine);
             ran.green
                 .then_some(Timed {
                     secs: ran.secs,
@@ -274,7 +285,7 @@ const NOT_HANDED: [&str; 13] = [
 ];
 
 impl Machine for Here {
-    fn suite(&self, job: &str) -> Ran {
+    fn suite(&self, job: &str, at_once: usize) -> Ran {
         let mut run = Command::new("bash");
         run.arg(self.root.join("tests/hooks/hookrun.sh"));
         run.arg("--suite").arg(&self.common).arg(&self.store);
@@ -282,6 +293,8 @@ impl Machine for Here {
         for name in NOT_HANDED {
             run.env_remove(name);
         }
+        let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+        run.env("PARTS_MAX", parts(cores, at_once).to_string());
         if std::env::var_os("KARO_SUITE_BUILD").is_none() {
             run.env("KARO_SUITE_BUILD", "kept");
         }

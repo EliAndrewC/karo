@@ -9,6 +9,9 @@ use karo_gate_comments::comment_form::only::work_base;
 
 // The step's name: `karo-gate rust base`.
 pub(super) const STEP: &str = "base";
+const USAGE: &str = "usage: karo-gate rust base [--asks <commit of the karo-gate that answers> <commit of the karo-rust>] - prints the commit the tree's delta is read from: its own start in the builder pool, else develop's merge base with HEAD (490 T43); with --asks also which checks make builder-checks owes the change, and which of them the builds of those commits lack a change of (S3748)\n";
+
+mod asks;
 
 // The commit a held pool tree's work is read from, none for a tree the pool's registry records no start for (the coordinator's, or one
 // outside the pool), which is read from develop's merge base. A tree is often taken on `staging`'s tip, ahead of `develop`; read against develop's
@@ -41,17 +44,26 @@ pub(super) fn base_of(root: &Path) -> String {
     of(root).unwrap_or_else(|| "HEAD".to_owned())
 }
 
-// `rust base`: that commit on stdout, an empty line where there is none; any word after the step is a usage error (exit 2).
+// `rust base`: that commit on stdout, an empty line where there is none; and with `--asks` [`asks`]'s words behind it on the line; any other word is a
+// usage error (exit 2), on which the recipe asks every check.
 pub(super) fn run(root: &Path, args: &[String]) -> crate::Reply {
-    if !args.is_empty() {
-        return crate::Reply {
-            stdout: String::new(),
-            stderr: "usage: karo-gate rust base - prints the commit the tree's delta is read from: its own start in the builder pool, else develop's merge base with HEAD (490 T43)\n".to_owned(),
-            code: 2,
-        };
-    }
+    let base = of(root).unwrap_or_default();
+    let owed = match args {
+        [] => String::new(),
+        [flag, gate, runner] if flag == "--asks" => {
+            let from = if base.is_empty() { "HEAD" } else { &base };
+            format!(" {}", asks::words(root, from, [gate, runner]))
+        }
+        _ => {
+            return crate::Reply {
+                stdout: String::new(),
+                stderr: USAGE.to_owned(),
+                code: 2,
+            }
+        }
+    };
     crate::Reply {
-        stdout: format!("{}\n", of(root).unwrap_or_default()),
+        stdout: format!("{base}{owed}\n"),
         stderr: String::new(),
         code: 0,
     }

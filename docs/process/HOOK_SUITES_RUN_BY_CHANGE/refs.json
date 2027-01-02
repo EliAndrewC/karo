@@ -289,6 +289,7 @@
     "rust/gate/crates/cohort/src/sync_plan.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/whole.rs",
+    "rust/gate/crates/rustc/src/rustc/start/asks/tests.rs",
     "rust/guard/Cargo.toml",
     "rust/guard/builders/src/guards/builder_confine_hooks/estimate.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/estimate.rs",
@@ -377,6 +378,14 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
       "name": "tests/hooks/slow-suites.txt"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "rust/gate/crates/rustc/src/rustc/start/asks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "rust/guard/src/suite_tools/suites.rs"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -489,6 +498,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3749"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3760"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -1349,6 +1362,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "S3720"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "S3748"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -4347,6 +4364,42 @@
       "name": "S3720"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3748-decisions-in-rust/look.sh",
+      "name": "rust/gate/crates/rustc/src/rustc/start/asks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3748-decisions-in-rust/look.sh",
+      "name": "scripts/make/builder-checks.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3748-decisions-in-rust/look.sh",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3748-decisions-in-rust/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc/start/asks.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3748-decisions-in-rust/results.md",
+      "name": "tests/hooks/expected-rates.tsv"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3748-decisions-in-rust/results.md",
+      "name": "tests/hooks/expected-suites.tsv"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3748-decisions-in-rust/results.md",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3748-decisions-in-rust/results.md",
+      "name": "S3748"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3748-decisions-in-rust/results.md",
+      "name": "S3760"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
       "name": "rust/guard/src/suite_tools/deps.rs"
     },
@@ -4699,6 +4752,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/whole.rs",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/start/asks/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
     },
     {
       "file": "rust/guard/Cargo.toml",

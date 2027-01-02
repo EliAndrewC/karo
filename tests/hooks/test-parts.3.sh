@@ -334,8 +334,13 @@ printf '#!/bin/sh\nexit 1\n' > "$A/tests/hooks/test-sx-hooks.2.sh"; printf '#!/b
 out=$(mk "$A" hooks-test SUITE=sx-hooks); rc=$?
 check "... and a red shard is named with the run of it alone" '[ "$rc" != 0 ] && case $out in *"this shard alone: make hooks-test SUITE=sx-hooks.2"*) true ;; *) echo "$out"; false ;; esac'
 cp "$D/sx1" "$A/tests/hooks/test-sx-hooks.1.sh"; cp "$D/sx2" "$A/tests/hooks/test-sx-hooks.2.sh"
-out=$(mk "$A" hooks-test SUITE=sx-hooks.1)
+printf 'echo "$PARTS_MAX" > "%s/parts-given"\n' "$D" >> "$A/tests/hooks/test-sx-hooks.1.sh"
+out=$(unset PARTS_MAX; mk "$A" hooks-test SUITE=sx-hooks.1)
 check "... and a shard asked for by itself is green, no file said to have changed under it" 'case $out in *"changed while it ran"*) echo "$out"; false ;; *"test-sx-hooks.1.sh green"*) true ;; *) echo "$out"; false ;; esac'
+# S3748: would catch a suite run by itself held to two parts, its time then judged by a bar worked out for all of its own
+want=$(nproc); [ "$want" -lt 8 ] || want=8
+check "... and is given the parts the cores allow, eight at most" '[ "$(cat "$D/parts-given")" = "$want" ] || { cat "$D/parts-given"; false; }'
+cp "$D/sx1" "$A/tests/hooks/test-sx-hooks.1.sh"
 stub "$A/scripts/hooks/nr-hooks.sh"; PAD= suite "$A" nr-hooks "a wording never run here"
 out=$(mk "$A" guard-messages SUITE=nr-hooks BUNDLE=1); rc=$?
 check "a bundle of a suite not yet run here is refused with the run to make first" '[ "$rc" != 0 ] && [ "$(runs "$A" nr-hooks)" = 0 ] && case $out in *"fix: make guard-messages SUITE=nr-hooks (BUNDLE=1 after it)"*) true ;; *) echo "$out"; false ;; esac'

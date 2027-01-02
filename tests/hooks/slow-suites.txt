@@ -68,4 +68,3 @@ static-runs-hooks 4.5 standing
 sync-with-main 23.2 standing
 wakeup-hooks 2.0 standing
 workflow-hooks 3.5 standing
-makefile-layout 9.7 its cases are each a real run of make over the real recipes, some 140, dealt into 8 parts (S3678: 23.3 one after another); no wait in it runs out. S3748 moves the decisions to Rust tests and takes this line out

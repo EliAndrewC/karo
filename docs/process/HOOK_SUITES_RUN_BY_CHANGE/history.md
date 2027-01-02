@@ -120,3 +120,15 @@
 - **Taken**: the entry of the ruling (`history/06.md`) corrected where it stands; `builder-brief.md` and `process-decisions/part-2.md` say that the builder runs its changed guard's own suite. The tool's gap is S3749.
 - **Rejected**: a correcting entry alone, the wrong one left: whoever reads the first would still take S3368 for a matter of cost.
 - **Reopens**: a page found that still leaves a changed guard's own suite to promotion.
+
+## What a builder's change owes is decided in Rust on values, and a suite run by itself keeps its own parts (2027-01-01, S3748, `long_suite_refused`)
+
+- **Weighed**: a further attempt after S3678, not enough because left by plan (a step of a job cut into steps): it ran the cases side by side and left the starts of make to this task. **The cause**: the recipe of `make builder-checks` decided in shell which checks a change
+  owes and whose red counts, so each path rule cost the suite a run of make; and `hookrun.sh` held a suite run by itself to 2 parts while its expected time is divided by its 8. every case: 2 found by `make suite-lines SUITE=makefile-layout` and the two ways a suite's parts are set, 2 mended, 0 filed.
+- **Taken**: `rust base --asks` answers with the base, the checks owed and those whose code the answering build lacks (`rust/gate/crates/rustc/src/rustc/start/asks.rs`), tested on values. A build from before the question has every check asked and each red counted, and so has one whose table is older than the tree's or its base's, which would else leave a check out unsaid (found by the plan review). The suite
+  keeps one real run for each thing the recipe does with the answer, 184 checks to 140; its line leaves `tests/hooks/slow-suites.txt`, and its lines in `tests/hooks/expected-suites.tsv` are estimated anew.
+- **Taken**: `hookrun.sh --suite` gives a suite run by itself as many parts as there are cores, 8 at most. Suites that `make builder-checks` runs at once share the cores (`rust/guard/src/suite_tools/suites.rs`), since many suites of eight parts each have filled the containers' shared memory (`tests/hooks/parts.sh`).
+- **Taken**: what S3678 turned down, fewer starts of make since it drops real runs of the recipes: eight faults planted in the recipe one at a time, and four at once, each turned the cut suite red. What it still takes above its work is S3760's.
+- **Rejected**: a line in `tests/hooks/slow-suites.txt` at the new time: it would be held to no bar of its own work.
+- **Measurements**: `measurements/2027-01-01/s3748-decisions-in-rust/results.md`.
+- **Reopens**: `make builder-checks` refusing the suite with no case added to it, since it stands at 1.4 to 1.5 s of 2.55; or a check the recipe asks by a name with no row in Rust.

@@ -276,6 +276,7 @@
     "rust/gate/crates/rustc/src/rustc/comments.rs",
     "rust/gate/crates/rustc/src/rustc/listed.rs",
     "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/start/asks/tests.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
@@ -2034,6 +2035,14 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/start/asks/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/start/asks/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.merge_rules_in_builder"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/changed.rs",

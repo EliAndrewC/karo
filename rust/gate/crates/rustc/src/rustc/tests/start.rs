@@ -55,3 +55,34 @@ fn a_word_after_the_step_is_a_usage_error() {
         reply.stderr
     );
 }
+
+// Would catch a base that changed a check since the build that answers was made read as none, a kept build that holds the change not
+// believed, and a new file that git does not track left out.
+#[test]
+fn what_the_change_owes_is_read_from_its_base_and_what_a_build_lacks_from_its_commit() {
+    let (_dir, root) = repo("s3748-asks");
+    let put = |at: &str| {
+        let at = root.join(at);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, "a\n").unwrap();
+    };
+    let built = git(&root, &["rev-parse", "HEAD"]);
+    put("rust/gate/crates/checks/src/checks/pipe_race.rs");
+    put("rust/gate/crates/rustc/new.rs");
+    commit(&root, "a base that changed a check");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    put("zz.bin");
+    let asked = |gate: &str, runner: &str| {
+        let reply = run(&root, &["--asks", gate, runner].map(str::to_owned));
+        assert_eq!(reply.code, 0);
+        reply.stdout
+    };
+    // with no base the change is read from HEAD
+    assert_eq!(asked(&built, &base), " asks merges lacks idents scans \n");
+    assert_eq!(asked(&base, &built), " asks merges lacks runner \n");
+    git(&root, &["branch", "develop", &built]);
+    let all = "asks merges signals tooling lacks idents scans runner \n";
+    assert_eq!(asked(&built, &built), format!("{built} {all}"));
+    // no commit git knows: every check is asked, and each red counts
+    assert!(asked("no-such", "no-such").ends_with(" asks every lacks \n"));
+}

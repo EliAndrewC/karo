@@ -6,6 +6,8 @@ use super::*;
 struct Told {
     runs: Mutex<BTreeMap<String, Vec<Ran>>>,
     ratio: Option<f64>,
+    // each run's suite, and how many were to run at once
+    asked: Mutex<Vec<(String, usize)>>,
 }
 
 fn green(secs: f64) -> Ran {
@@ -22,11 +24,13 @@ fn told(ratio: Option<f64>, runs: &[(&str, &[Ran])]) -> Told {
     Told {
         runs: Mutex::new(runs.collect()),
         ratio,
+        asked: Mutex::default(),
     }
 }
 
 impl Machine for Told {
-    fn suite(&self, job: &str) -> Ran {
+    fn suite(&self, job: &str, at_once: usize) -> Ran {
+        self.asked.lock().unwrap().push((job.to_owned(), at_once));
         self.runs.lock().unwrap().get_mut(job).unwrap().remove(0)
     }
     fn beside(&self, run: &mut dyn FnMut()) -> Option<f64> {
@@ -45,6 +49,24 @@ fn ask(job: &str, bar: f64) -> Ask {
         expected: Some(bar / 3.0),
         bar: Some(bar),
     }
+}
+
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
+// Would catch each of four suites at once given the parts of one alone (S3748: 32 parts on the memory all share), and a suite run again alone
+// timed in the parts of one beside others.
+#[test]
+fn suites_at_once_share_the_cores_and_one_alone_has_its_own_parts() {
+    let shares = [(22, 1), (22, 4), (2, 4), (4, 1)].map(|(cores, n)| parts(cores, n));
+    assert_eq!(shares, [8, 5, 1, 4]);
+    let machine = told(
+        None,
+        &[("a", &[green(1.0)]), ("b", &[green(90.0), green(5.0)])],
+    );
+    run(&[ask("a", 20.0), ask("b", 20.0)], "", &machine);
+    let mut asked = machine.asked.into_inner().unwrap();
+    asked[..2].sort();
+    let asked: Vec<(&str, usize)> = asked.iter().map(|(job, n)| (job.as_str(), *n)).collect();
+    assert_eq!(asked, [("a", 2), ("b", 2), ("b", 1)]);
 }
 
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
@@ -265,7 +287,7 @@ mod e2e {
         // the runner stands in: it writes down each call, and answers as `answer` says
         put(
             "tests/hooks/hookrun.sh",
-            "echo \"$4 $5 ${KARO_SUITE_BUILD:-} ${CRATE:-}\" >> .git/calls; . .git/answer\n",
+            "echo \"$4 $5 ${KARO_SUITE_BUILD:-} ${CRATE:-}\" >> .git/calls; echo \"$PARTS_MAX\" > .git/parts; . .git/answer\n",
         );
         put("tests/hooks/test-a.sh", "one\n");
         put(LIST, "# none\n");
@@ -292,6 +314,9 @@ mod e2e {
         );
         assert_eq!(suites().code, 0);
         assert_eq!(calls(), "a builder-checks kept \n");
+        let cores = std::thread::available_parallelism().unwrap().get();
+        let given = std::fs::read_to_string(root.join(".git/parts")).unwrap();
+        assert_eq!(given.trim(), parts(cores, 1).to_string());
         let kept = std::fs::read_to_string(root.join(".git/builder-suites")).unwrap();
         let held = kept.starts_with("a ")
             && kept.ends_with(" 3.5 30.0 within\n")
