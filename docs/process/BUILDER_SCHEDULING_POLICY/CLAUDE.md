@@ -14,7 +14,7 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
 - `closing_half_ahead`: a prioritized or run-list task whose build half is in goes ahead of the listed tasks not begun.
 - `perf_by_benefit`: a task's number is the points of what it is - critical bug 400, measurement 350, a saving of time or tokens 300, other bug that happened 200,
   the rest 100, theoretical bug 0 - plus its `[benefit: ...]` in proportion, 20 for each percent of a week's spend (`%/week`),
-  10 for each 100 min/day. No saving is cut off, and one not said keeps the 300. Of two alike the older goes first. By classes: the larger benefit first, one under 5 min/day after bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a `local` task
+  10 for each 100 min/day. No saving is cut off, and one not said keeps the 300. What the task costs is not counted. Of two alike the older goes first. By classes: the larger benefit first, one under 5 min/day after bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a `local` task
   `[blocking]`, `[perf]` or neither. A bug is asked neither: its severity says it (`TASK_IS_ITS_OWN_FILE.severity_said`).
   Any filing, a bug's too, that names a cost in minutes, hours or tokens or a refused step of the builders, or is typed Speed-up or Token-efficiency,
   says what it will save: `BENEFIT=`, a refused step's own minutes standing in the line to run again, or `BENEFIT=no:"<why>"` where it saves nothing and has neither type;

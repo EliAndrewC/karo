@@ -1,6 +1,6 @@
 # The question list for a measurement
 
-The GM signed this list off on 2026-12-22 (495 T43), with the additions to questions 3 and 9 and the lighter way for a quick count. `make
+The GM signed this list off on 2026-12-22 (495 T43). `make
 task-add` writes its questions into each new task of the type Measurement (S1089); `make decide` and the hand-in ask for the answers (S1090).
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
@@ -169,11 +169,11 @@ check? Then propose the change instead.
   difference", and either run as long as the command says or decide on something else, and say on what. Or few cases
   stand near the limit, or it moves when the cases are drawn again: then tell it as a span, with what would narrow it.
 - **What happened**: 12 builders were called no better than 8 on two hours, 18.8 tasks an hour against 18.5. Seven other stretches as
-  long, that same day, ran from 11.8 to 28.9. And one test that hung was 273.5 of 317 minutes, and the wrong cause was named. Another time repairs were said to
-  take more builder time than new work. They took 3%. And a change was let off its plan review under 50 lines because the reviews had been counted in
-  ranges, one of them 50 to 99. That range too was under both bars, with serious faults in 3% against 5% and edge cases in 10% against 20%. It
-  was kept out on an assumption that blocked changes had doubled in size. The GM made it 100 the same day, but whether the line lies at 66,
-  75 or 125 no range can show (S1978 reads it).
+  long, that same day, ran from 11.8 to 28.9. One test that hung was 273.5 of 317 minutes, and the wrong cause was named. Repairs were said to
+  take more builder time than new work: 3%. And changes under 50 lines were let off plan review because reviews were counted in
+  ranges, one 50 to 99. That range too was under both bars: serious faults 3% against 5%, edge cases 10% against 20%. It
+  was kept out on an assumption that blocked changes had doubled in size. The GM made it 100 the same day; whether it lies at 66,
+  75 or 125 no range can show (S1978).
 - **It would have caught**: all four.
 - **From**: RN-021, RN-022, RN-046; the GM, 2026-12-26 (S1861, S1979); declined: rust-compile-levers, build-levers. Answers RN-046.
 
@@ -189,17 +189,20 @@ check? Then propose the change instead.
 - **It would have caught**: the three figures, when they were first relied on.
 - **From**: RN-055, RN-056, RN-062, RN-063, RN-099, RN-100, RN-185. Answers RN-056.
 
+<!-- PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit -->
+
 ## 10. Is everything that was asked answered, and the rest written down?
 
 - **SETTLED BY**: each part of the request, with where its answer is. Anything not answered, with its own task. What was decided,
   including what was turned down, with the deciding figure before and after. A setting is put back on that figure, or on a limit named
   before the start, and on no other.
+  Of ways to save compared, each with its saving and its builder minutes; a big one for little effort is filed at once (RN-204).
 - **DEEPER WHEN**: something was turned down. Then its record also says what would change our mind. Or something will rest on the answer: then it
   goes into `.settings/results.json` with the figures it held under (`SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near`).
 - **What happened**: two tasks were marked done by measurements that had finished neither. Three ideas were measured and
   dropped, with no record until the GM asked.
 - **It would have caught**: all five.
-- **From**: 461 T83 and T148 (the measurement builder's page, since taken out); RN-136; the filing checklist's first and fourth items.
+- **From**: 461 T83 and T148; RN-136; the filing checklist's first and fourth items.
   Answers RN-072.
 
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->

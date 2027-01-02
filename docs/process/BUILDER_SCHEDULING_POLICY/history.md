@@ -111,3 +111,14 @@
 - **Rejected**: every sentence that says `goes first` with no id: 31 messages in six days, nearly all general. A word that puts off or denies counts in its own clause alone.
 - **Measurements**: `measurements/2027-01-01/s3688-named-first/results.md`.
 - **Reopens**: a task of the GM's called first and found off the list, or over 3 passes a week by `make stop-pass RULE=first`.
+
+## A saving is not divided by what its task costs, weighed again (2027-01-02, S974, `perf_by_benefit`)
+
+- **Weighed**: a further attempt after S2456, not enough because its mark was passed: 51 savings stood unstarted, over its 40. The GM, 2026-12-16: "big savings for little effort is inherently a
+  high-priority task" (RN-204, `F489/request.md`). Six ways of counting cost, by the kind's middle and by the true cost, replayed over three windows.
+- **Taken**: the order stays. His aim is met by the 300 points of any saving and its size on top. A measurement that compares ways to save prices each, saving and effort, and files at once what saves much for
+  little (question 10 of `docs/process/question-lists/measurements.md`); so filed it ranks next behind measurements.
+- **Rejected**: an `[effort: ...]` field and an order by benefit for effort: minutes lost move by 1% or less in every window, even with the true cost, and ranking unsaid sizes last loses 181% more tokens in
+  window 2. A field asked of every filing would buy nothing.
+- **Measurements**: `measurements/2027-01-02/s974-saving-by-cost/results.md`.
+- **Reopens**: over 40 savings left unstarted by the replay itself, not by `make queue`, whose count holds work that something other than the order keeps.
