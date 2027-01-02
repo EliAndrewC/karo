@@ -17,6 +17,12 @@ A crate is split where crates use different parts of it and a replay shows the c
   each a program built from its own crates alone, to which `scripts/gates/karo-gate.sh` hands the verb. The shared builds stay one
   whole `karo-gate`, which answers every verb. A new verb goes in one area's arm of `gate_program` and in that program's `VERBS`; a
   test fails where the two differ or two programs hold one verb.
+- `costly_crate_named`: `make crate-costs KEEP=1`, run by the lane's runner beside its four-hourly look, adds up by the build logs of the last 7 days
+  (a GUESS) what the edits of each crate cost: its own compiles, and those of the crates above it on its account. One at 0.45% or more of the minutes
+  our crates compiled (measured: what the least cut built spared) gets one task, which weighs a split by questions 1 and 6 of
+  `docs/process/question-lists/moves.md`. It refuses nothing, and says only that it is time to ask: no cut is owed, and a crate it does not name may have one that pays, as only
+  compiles traced to an edit are counted. Once weighed, cut or not, the crate gets a line in `weighed` of
+  `.settings/crate-costs.json`, which holds for 30 days or until its share has doubled (GUESSES); with no line the task is filed again.
 
-`program_per_area` is held by a test and `answers_named_by_tests` by a check; the others are judged by whoever proposes the cut. None
+`program_per_area` is held by a test and `answers_named_by_tests` by a check; `costly_crate_named` is a tool's; the others are judged by whoever proposes the cut. None
 has an escape.

@@ -26,6 +26,8 @@ never taking the setting as unset.
   much of it a change needs, the limit and its reason, read as the tree has them, with no Rust to change.
   Its place - never moved: a limit says what the work should take, so it changes with that reason, in a task that argues it, and never
   because today's figures stand above it.
+<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.costly_crate_named -->
+- `crate-costs.json` - the share of all compile minutes past which a crate's edits have its split weighed (`make crate-costs`), the days read, and the crates weighed already, each with its task, day and share.
 <!-- PROCESS: PROCESS_REVIEWED_DAILY.wide_gap_flagged -->
 - `step-times.json` - what `make step-times` calls a step of each log, the top of each size an estimate may give, and the limits by which a step is flagged and let off again. All are GUESSES.
   Its place - never moved: a limit changes with its reason, in a task that argues it, and never because today's steps stand past it.

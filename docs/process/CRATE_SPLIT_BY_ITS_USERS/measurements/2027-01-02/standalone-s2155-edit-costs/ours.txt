@@ -1,0 +1,2 @@
+91 9816 6377
+[('karo_os', 7.78), ('karo_project', 5.0), ('karo_records', 4.33), ('karo_lane_facts', 2.79), ('karo_text', 1.97), ('karo_gate_core', 1.69), ('karo_lane', 1.54), ('karo_queue', 1.26), ('karo_gate_measure_usage', 1.08), ('karo_gate_rustc', 0.96), ('karo_tree_walk', 0.84), ('karo_base', 0.76), ('karo_gate_plan', 0.72), ('karo_gate_lane_watch', 0.32), ('karo_gate_lane_dispatch', 0.3), ('karo_gate_measure_where', 0.27), ('karo_check_rounds', 0.26), ('karo_hooks', 0.22), ('karo_gate_process_checks', 0.21), ('karo_gate_checks', 0.2)]

@@ -1,0 +1,21 @@
+{
+  "share": 0.45,
+  "share-why": "percent of the minutes our crates compiled. 0.45 is what the least cut ever built spared (519 T35, of 2026-12-24). What is counted here is only the compiles that trace to an edit in one build, about a third, so a crate under it may still have a cut that pays: karo_gate_lane stood at 0.25 and its cut spared 1.02 (S2237). Past it is a question, under it no answer (measured 2027-01-02, S2155)",
+  "days": 7,
+  "days-why": "a GUESS: windows of 2 to 3 days move a crate's share threefold",
+  "again-days": 30,
+  "again-grown": 2,
+  "again-why": "GUESSES: a crate weighed is named again after so many days, or once its share is so many times what it was",
+  "weighed": [
+    {"crate": "karo_records", "task": "S157", "on": "2026-12-25", "share": 9.04},
+    {"crate": "karo_lane_facts", "task": "S157", "on": "2026-12-25", "share": 2.25},
+    {"crate": "karo_lane", "task": "S157", "on": "2026-12-25", "share": 1.44},
+    {"crate": "karo_tree_walk", "task": "S157", "on": "2026-12-25", "share": 0.98},
+    {"crate": "karo_text", "task": "S164", "on": "2026-12-25", "share": 15.45},
+    {"crate": "karo_os", "task": "S164", "on": "2026-12-25", "share": 3.04},
+    {"crate": "karo_base", "task": "S164", "on": "2026-12-25", "share": 1.39},
+    {"crate": "karo_gate_plan", "task": "S2237", "on": "2026-12-27", "share": 1.67},
+    {"crate": "karo_gate_rustc", "task": "S2237", "on": "2026-12-27", "share": 0.52},
+    {"crate": "karo_held_git", "task": "S2363", "on": "2026-12-28", "share": 1.29}
+  ]
+}

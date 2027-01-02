@@ -2,6 +2,7 @@
   "label": "RULED",
   "summary": "A crate is split where crates use different parts of it and a replay shows the cut pays, never for its line count",
   "triggers": [
+    {"kind": "looks", "task": "S2155", "rule": "costly_crate_named", "past_cases": "caught 1 of 2, stopped 0 of 2", "figures": {"works": {"by_hand": "the look's reader: the standalone tasks since the landing whose header says `watch: the look at finished tasks, the crate <name>`, and the crates that `make crate-costs` ends with TIME TO WEIGH A SPLIT: one that has stood so for a day with no task is a miss", "no_command": "make crate-costs prints what is due now and not for how long", "clock": false}, "unbroken": {"target": "crate-costs", "figure": "[\\s\\S]*NUMBER ([0-9.]+)", "above": 8, "before": 5, "clock": false}, "used": {"by_hand": "the look's reader: lines added to `weighed` in .settings/crate-costs.json since the landing, or open tasks with that header; none of either a week after the landing is a miss", "no_command": "a line is written by whoever weighs, in a task of its own", "clock": false}}},
     {"kind": "looks", "task": "S3791", "rule": "saving_outweighs_cut", "figures": {"works": {"target": "look-script SCRIPT=docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s3791-handed-in/look.py ARGS={start}", "figure": "the crate above compiled on its account: ([0-9.]+)", "above": 0.5, "before": 38.4, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s3791-handed-in/look.py ARGS={start}", "figure": "middle seconds of the two crates above: ([0-9.]+)", "above": 12, "before": 6.09, "clock": true}, "used": {"target": "look-script SCRIPT=docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s3791-handed-in/look.py ARGS={start}", "figure": "compiles of the two lower crates: ([0-9.]+)", "below": 1, "before": 1185, "clock": false}}},
     {
       "kind": "event",
@@ -10,6 +11,10 @@
     {"kind": "looks", "task": "S3789", "rule": "saving_outweighs_cut", "figures": {"works": {"target": "look-script SCRIPT=docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s3789-moved/look.py ARGS={start}", "figure": "lane_batch compiled on its account: ([0-9.]+)", "above": 0.5, "before": 1.7, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s3789-moved/look.py ARGS={start}", "figure": "middle seconds of lane_base: ([0-9.]+)", "above": 7, "before": 3.49, "clock": true}, "used": {"target": "look-script SCRIPT=docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s3789-moved/look.py ARGS={start}", "figure": "builds that compiled lane_tier: ([0-9.]+)", "below": 1, "before": 408, "clock": false}}}
   ],
   "enforcement": [
+    {
+      "kind": "tool",
+      "what": "make crate-costs (rust/gate/crates/pace/src/pace/costly.rs), run with KEEP=1 by make pace KEEP=1, files a task for each crate past the share of .settings/crate-costs.json that nobody has weighed of late"
+    },
     {
       "kind": "tool",
       "what": "rust/gate/src/tests.rs holds each arm of gate_program in scripts/gates/karo-gate.sh equal to its program's VERBS, no verb in two; users_not_lines, saving_outweighs_cut and pieces_named are judged by whoever proposes a cut"

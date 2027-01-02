@@ -30,7 +30,7 @@ pub fn mark(figure: &str) -> String {
 }
 
 // Where the task of a figure stands.
-enum Task {
+pub(super) enum Task {
     // none was ever filed
     None,
     // the filing waits for promotion's runner
@@ -48,7 +48,11 @@ fn caused(answer: &Value) -> bool {
 
 // The newest task for `figure`, by its header on the branch that filings go to.
 fn task(common: &Path, figure: &str) -> Result<Task, String> {
-    let mark = mark(figure);
+    marked(common, &mark(figure))
+}
+
+// The newest task whose header says `mark`, which holds no sign that a pattern reads.
+pub(super) fn marked(common: &Path, mark: &str) -> Result<Task, String> {
     let own = |f: &Filing| f.mark == mark && f.into.is_empty();
     if waiting(common).iter().any(own) {
         return Ok(Task::Waits);

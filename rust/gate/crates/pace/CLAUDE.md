@@ -19,6 +19,7 @@ beyond what each one's change needed, by the logs they left. It builds nothing. 
 | `pace/costs.rs` | what each change of 1 to 10 code lines cost, a row a task, for the daily run alone |
 | `pace/starts.rs` | `make test-starts`: the git starts and the seconds of the two crates that S2301 mended |
 | `pace/crates.rs` | which crate a file is in, and which crates stand on which; `make crate-users` |
+| `pace/costly.rs` | `make crate-costs`: what a week's edits of each crate cost in compiling, its own and the crates above, and the task that says to weigh a split |
 | `pace/lines.rs` | the build lines of the event logs |
 | `pace/turns.rs` | the session's turns an hour, right and needless |
 | `pace/refusals.rs` | the Stops that a hook refused, for every ten messages of the GM's, by rule, which rule refuses in vain, and the most times one spoke in a day |

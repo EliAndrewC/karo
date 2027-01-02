@@ -17,6 +17,10 @@ crate-split-replay:  ## [project] what a commit compiles before and after a crat
 crate-users:     ## [project] how many crates of rust/ are built on each crate named, by their libraries or their tests, at this tree's HEAD: all of them compile again at its every edit   CRATE="<directory or name> ..." (S2393)
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure pace crate-users $(CRATE)
 
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.costly_crate_named
+crate-costs:     ## [project] what the last week's edits of each crate cost in compiling, by the build logs: a line for each crate past the share in .settings/crate-costs.json - its share, its own minutes and those of the crates above it, how many builds compiled an edit of it - and whether its split was weighed of late or it is time to; NUMBER is how many are due. It reads logs and builds nothing. With KEEP=1, as the lane's runner asks it beside its four-hourly look, each one due gets a task (S2155)   [KEEP=1]
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure pace crate-costs "$(KEEP)"
+
 rust-changed:    ## [tests] the correctness tier's Rust tests (461 T188; the GM 2026-11-29: "That feels like something that could come later in develop to main unless we have good reason to believe we're likely to have frequent downstream problems based on real precedent"): make rust-test RUST_OWN=develop, only the crates whose own files (their sources, a workspace manifest, a declared read, a file they compile in) changed since develop, and of the crates built on them those alone that name a public item the change altered (S1991); every crate runs at the develop-to-main promotion
 rust-changed: RUST_OWN = $(BRANCH_DEVELOP)
 rust-changed: rust-test

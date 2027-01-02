@@ -23,6 +23,10 @@ who uses which part, not on how long the crate is.
 - `answers_named_by_tests`: `karo_os` stands under almost every crate and named the git in memory in its test build, so each edit of an
   answer compiled nearly all of them again, though no library reads an answer. Nothing else would fail were it named so again.
   - Four edits of it landed in one morning of 2026-12-28. The questions change far less often, which is why they stand apart.
+- `costly_crate_named`: until 2027-01-02 somebody had to think of looking, and the looks went by line counts first. The GM asked that a check say it
+  (RN-233). Lines are not its measure, since a long crate nobody edits costs nothing. The logs of builds give why each crate was compiled, so what an
+  edit cost the crates above is read and not modeled.
+  - It sees only seconds whose trail ends at an edit within one build, about a third of them. A crate whose tests are what costs, as the lane's flow test was, can pass under it.
 - `program_per_area`: with one program, an edit of any gate crate rebuilt the whole of it before any verb could run. By a replay of
   one day (2026-12-20), programs apart save 2,060 to 3,726 s of the 10,380 s its builds took.
   - The areas share crates low in the graph, so an edit there still rebuilds several programs: each area's crates came to 25% to 89%

@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".settings/CLAUDE.md",
+      "citation": "<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.costly_crate_named -->"
+    },
+    {
       "file": "docs/process/audits/declined-rust-compile-levers.md",
       "citation": "<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.saving_outweighs_cut -->"
     },
@@ -48,6 +52,10 @@
     {
       "file": "rust/gate/crates/lane_flow/Cargo.toml",
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/costly.rs",
+      "citation": "// PROCESS: CRATE_SPLIT_BY_ITS_USERS.costly_crate_named"
     },
     {
       "file": "rust/gate/crates/process_claims/Cargo.toml",
@@ -124,9 +132,14 @@
     {
       "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area"
+    },
+    {
+      "file": "scripts/make/rust.mk",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.costly_crate_named"
     }
   ],
   "named_by": [
+    ".settings/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-21/499-t68-gate-first-trial/results.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
@@ -156,6 +169,8 @@
     "rust/gate/crates/lane_batch/Cargo.toml",
     "rust/gate/crates/lane_flow/Cargo.toml",
     "rust/gate/crates/memory/Cargo.toml",
+    "rust/gate/crates/pace/src/pace/costly.rs",
+    "rust/gate/crates/pace/src/pace/tests/costly_tests.rs",
     "rust/gate/crates/process_claims/Cargo.toml",
     "rust/gate/crates/review_ledger/Cargo.toml",
     "rust/gate/crates/round_marks/Cargo.toml",
@@ -186,9 +201,14 @@
     "rust/guard/tree_rules/Cargo.toml",
     "rust/guard/upkeep/Cargo.toml",
     "scripts/gates/karo-gate.sh",
+    "scripts/make/rust.mk",
     "tests/hooks/test-karo-gate.14.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/CLAUDE.md",
+      "name": ".settings/crate-costs.json"
+    },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/CLAUDE.md",
       "name": "docs/process/audits/declined-rust-compile-levers.md"
@@ -199,19 +219,11 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/CLAUDE.md",
-      "name": "scripts/gates/karo-gate.sh"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
       "name": "docs/process/question-lists/moves.md"
     },
     {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "rust/gate/crates/lane"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "S65"
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/CLAUDE.md",
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
@@ -223,27 +235,15 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "S1594"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
       "name": "S1642"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "S1906"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "S2213"
+      "name": "S2155"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
       "name": "S2237"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "S2263"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
@@ -279,39 +279,7 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "494 T16"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "494 T40"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "494 T97"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "499 T31"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "499 T37"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "499 T38"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
       "name": "499 T91"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "501 T46"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "501 T89"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
@@ -327,18 +295,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "519 T35"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "519 T36"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
-      "name": "528 T15"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
       "name": "530 T16"
     },
     {
@@ -346,8 +302,124 @@
       "name": "532 T77"
     },
     {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "docs/process/question-lists/moves.md"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "S65"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "S157"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "S164"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "S1594"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "S1906"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "S2213"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "S2237"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "S2263"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "S2264"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "494 T16"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "494 T40"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "494 T97"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "499 T31"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "499 T37"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "499 T38"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "499 T91"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "501 T46"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "501 T89"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "501 T90"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "519 T23"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "519 T34"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "519 T35"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "519 T36"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "528 T15"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history/01.md",
+      "name": "530 T16"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
+      "name": ".settings/crate-costs.json"
+    },
+    {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
       "name": "rust/gate/crates/checks/src/checks/guard_deps/held_git.rs"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
+      "name": "rust/gate/crates/pace/src/pace/costly.rs"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
@@ -360,6 +432,10 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
       "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
+      "name": "S2155"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
@@ -5790,6 +5866,42 @@
       "name": "S3791"
     },
     {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s2155-edit-costs/results.md",
+      "name": "S164"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s2155-edit-costs/results.md",
+      "name": "S2155"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s2155-edit-costs/results.md",
+      "name": "S2237"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s2155-edit-costs/results.md",
+      "name": "S2263"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s2155-edit-costs/results.md",
+      "name": "S2264"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s2155-edit-costs/results.md",
+      "name": "S2363"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s2155-edit-costs/results.md",
+      "name": "S3789"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s2155-edit-costs/results.md",
+      "name": "S3791"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s2155-edit-costs/results.md",
+      "name": "519 T35"
+    },
+    {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s3789-moved/look.py",
       "name": "S3789"
     },
@@ -5856,6 +5968,10 @@
   ],
   "rules": [
     {
+      "file": ".settings/CLAUDE.md",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.costly_crate_named"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/04.md",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
@@ -5914,6 +6030,18 @@
     {
       "file": "rust/gate/crates/lane_flow/Cargo.toml",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/costly.rs",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.costly_crate_named"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/costly.rs",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.saving_outweighs_cut"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/costly_tests.rs",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.costly_crate_named"
     },
     {
       "file": "rust/gate/crates/process_claims/Cargo.toml",
@@ -6030,6 +6158,10 @@
     {
       "file": "scripts/gates/karo-gate.sh",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.program_per_area"
+    },
+    {
+      "file": "scripts/make/rust.mk",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.costly_crate_named"
     },
     {
       "file": "tests/hooks/test-karo-gate.14.sh",
