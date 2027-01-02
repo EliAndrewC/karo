@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use karo_gate_core::ci::fixtures::put;
-use karo_lane_facts::program_filing::{self, Words};
+use karo_lane_facts::program_filing::{self, Counted, Words};
 
 use super::asks::laid;
 use super::own_file::file;
@@ -23,20 +23,19 @@ fn filed(root: &Path, args: &[&str], words: &Words) {
 }
 
 // Would catch a field newly asked of a filing that the daily helper's tasks on the question lists, or the task of a test that failed
-// and passed again, or its later note, does not give: each would be refused when the program next ran.
-// Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
-// SLOW: five filings through the real checks, which are what it asks.
+// and passed again, or its later note, or the task of a speed-up's count, does not give: each would be refused when the program next ran.
+// Asserts GM_ESCALATIONS_FILTERED.correction_names_question, HOOK_AND_GUARD_BRANCH.kept_builds_counted.
+// SLOW: seven filings through the real checks, which are what it asks.
 #[test]
 fn each_filing_a_program_makes_is_taken_as_it_stands() {
     let (_dir, root) = laid("program-filings");
-    // the real card of the rule the lists' tasks name, so that a rule renamed is seen too
-    let card = "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md";
+    // the real card of each rule these tasks name, so that a rule renamed is seen too
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    put(
-        &root,
-        card,
-        &std::fs::read_to_string(repo.join(card)).unwrap(),
-    );
+    for ident in ["GM_ESCALATIONS_FILTERED", "HOOK_AND_GUARD_BRANCH"] {
+        let card = format!("docs/process/{ident}/CLAUDE.md");
+        let text = std::fs::read_to_string(repo.join(&card)).unwrap();
+        put(&root, &card, &text);
+    }
     let lists = "docs/process/question-lists";
     filed(
         &root,
@@ -51,6 +50,10 @@ fn each_filing_a_program_makes_is_taken_as_it_stands() {
     );
     for (place, name) in [("no", "a::b"), ("first", "memory::a_slow_time")] {
         let words = program_filing::failed_test("check-1", ("rust/a", name), place);
+        filed(&root, &["--section", "own.md"], &words);
+    }
+    for what in [Counted::NoGain, Counted::Unread] {
+        let words = program_filing::kept_count("F512.T34", what);
         filed(&root, &["--section", "own.md"], &words);
     }
     let line = "it failed and passed again in check-2: at a1b2c3".to_owned();

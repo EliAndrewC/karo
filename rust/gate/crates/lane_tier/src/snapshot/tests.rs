@@ -626,6 +626,7 @@ mod e2e;
 mod edges;
 mod first;
 mod git_tests;
+mod kept_counts;
 mod leftover;
 mod look;
 mod loose;

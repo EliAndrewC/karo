@@ -84,6 +84,47 @@ pub fn failed_test(id: &str, (krate, name): (&str, &str), place: &str) -> Words 
     all
 }
 
+// What the count of a landed speed-up on develop's two kept builds came to, where it owes a task.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Counted {
+    NoGain,
+    Unread,
+}
+
+// The task that the count of `of`'s speed-up owes.
+// PROCESS: HOOK_AND_GUARD_BRANCH.kept_builds_counted
+#[must_use]
+pub fn kept_count(of: &str, what: Counted) -> Words {
+    let (title, about) = match what {
+        Counted::NoGain => (
+            format!("{of}'s speed-up of the tools saved less than it was to, and is taken out again"),
+            format!("{of} landed a change to make a tool faster. Counted on develop's two kept builds, before it and with it, the instructions fell by less than the least it named. Its code is taken out again, or what it saves that no count of instructions sees is shown."),
+        ),
+        Counted::Unread => (
+            format!("{of}'s speed-up of the tools could not be counted, and is counted by hand"),
+            format!("{of} landed a change to make a tool faster, and its count on develop's two kept builds gave no number. What left it unread is mended, and the change is counted by hand, then kept or taken out."),
+        ),
+    };
+    let rest = [
+        ("TASK_KIND", "local/tooling"),
+        (
+            "TASK_RULE",
+            "serves HOOK_AND_GUARD_BRANCH.kept_builds_counted",
+        ),
+        ("TASK_PRIORITY", "no"),
+        ("TASK_BLOCKING", "0"),
+        ("TASK_TYPE", "Measurement"),
+        ("TASK_SORT", "two compared"),
+        ("TASK_ORIGIN", "new"),
+        ("TASK_LANDS_CODE", "the tool, where the change is taken out"),
+        ("TASK_DOCS_MINUTES", "0"),
+        // it speaks of a speed-up that has landed, and is none
+        ("TASK_SPEEDUP", "no: a kept count's own filing"),
+        ("TASK_RESEARCH", "rendering"),
+    ];
+    words(titled(&title), described(&about), &rest)
+}
+
 // A note of one line folded into the open task `into`, whose place becomes `place`.
 #[must_use]
 pub fn note(place: &str, line: String, into: &str) -> Words {
@@ -110,6 +151,10 @@ mod tests {
         assert!(said(&left, "TASK_TITLE").contains("#4"));
         let test = failed_test("check-1", ("rust/a", "x::y"), "no");
         assert_eq!(said(&test, "TASK_FILES"), "rust/a");
+        let none = kept_count("S12", Counted::NoGain);
+        assert!(said(&none, "TASK_TITLE").starts_with("S12's speed-up"));
+        let unread = kept_count("S12", Counted::Unread);
+        assert!(said(&unread, "TASK_DESCRIPTION").contains("counted by hand"));
         assert_eq!(
             said(&note("first", "seen".to_owned(), "S7"), "TASK_FOLD_INTO"),
             "S7"

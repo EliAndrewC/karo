@@ -15,7 +15,8 @@ The guards and gate tools every call runs, and the scripts that start them, are 
   (or `karo-guard`, `karo-rust`), `command <its words, which write nothing>`, `function <name>` for that one's inclusive instructions, which sets
   the change apart from others between the two builds, `least <percent to save>`, and `input <a file beside it>` for stdin. `make kept-counts` says
   SAVED, NO GAIN or UNREAD. It counts instructions alone: a change that saves waits, disk, locks or work side by side lands no such file, and a command
-  over logs that grow names a closed span of time. At NO GAIN the change is taken out again.
+  over logs that grow names a closed span of time. At NO GAIN the change is taken out again: the lane's runner files a task for it, and for each UNREAD one to
+  count it by hand.
 - `left_tests_run_next`: where the command left so is `rust test` itself, `develop` still moves, one owed line tells the session the batch
   and the command, and each later promotion tests from the commit before that move until `develop` moves over a run that did test.
 - `shell_from_develop`: the scripts a hook runs, and the files its guard reads, are the copy kept with that build once it has parsed

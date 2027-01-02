@@ -92,6 +92,7 @@ mod early;
 mod first;
 mod git_tests;
 mod kept;
+mod kept_counts;
 mod leftover;
 mod listed;
 mod look;

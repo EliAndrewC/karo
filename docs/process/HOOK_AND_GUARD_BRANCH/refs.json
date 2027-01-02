@@ -18,6 +18,10 @@
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.failed_build_opens_repair"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/kept_counts.rs",
+      "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.kept_builds_counted"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/untested.rs",
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.left_tests_run_next"
     },
@@ -36,6 +40,10 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/program_filing.rs",
+      "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.kept_builds_counted"
     },
     {
       "file": "rust/guard/shared/os/src/bounded.rs",
@@ -353,13 +361,16 @@
     "rust/gate/crates/lane_runner/src/runner/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/checkout/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/kept_counts.rs",
     "rust/gate/crates/lane_tier/src/snapshot/listed/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/kept_counts.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs",
     "rust/gate/crates/lane_tier/src/snapshot/untested.rs",
     "rust/gate/crates/lane_watch/src/watchdog/restart/tests.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/program_filings.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/own_cargo.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/own_cargo.rs",
     "rust/guard/builders/src/guards/last_run_hooks.rs",
@@ -369,6 +380,7 @@
     "rust/guard/shared/base/src/kept_tree.rs",
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
+    "rust/guard/shared/lane_facts/src/program_filing.rs",
     "rust/guard/shared/os/src/bounded.rs",
     "rust/guard/shared/os/src/kept_build.rs",
     "rust/guard/shared/os/src/listed.rs",
@@ -581,6 +593,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S3793"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S3796"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -828,6 +844,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S3796"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S3797"
     },
     {
@@ -873,6 +893,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3793-tool-compiles/look.sh",
       "name": "S3793"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3796-counts-filed/look.sh",
+      "name": "S3796"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3797-past-both-checks/past.py",
@@ -1193,12 +1217,20 @@
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/kept_counts.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.kept_builds_counted"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/listed/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/kept_counts.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.kept_builds_counted"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs",
@@ -1219,6 +1251,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/program_filings.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.kept_builds_counted"
     },
     {
       "file": "rust/guard/builders/src/guards/builder_confine_hooks/own_cargo.rs",
@@ -1255,6 +1291,10 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/program_filing.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.kept_builds_counted"
     },
     {
       "file": "rust/guard/shared/os/src/bounded.rs",

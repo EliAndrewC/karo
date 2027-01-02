@@ -100,6 +100,9 @@ pub(super) const WATCHDOG: &str = "no: the watchdog's own filing";
 // That of the coordinating session's busy day (`rust/guard/shared/lane_facts/src/busy_day.rs`).
 pub(super) const DAY_COUNT: &str = "no: a count of wakes and commands";
 
+// That of a landed speed-up's count that showed no gain or gave no number (`rust/guard/shared/lane_facts/src/program_filing.rs`).
+pub(super) const KEPT_COUNT: &str = "no: a kept count's own filing";
+
 // What a filing answered, or was not asked.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub(super) enum Answer {
@@ -132,11 +135,11 @@ impl Answer {
 // refuse it: every ask that spares one spares all of them.
 // PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
 pub(super) fn by_program(env: Env) -> bool {
-    speaks(env, &[FAILED_TEST, WATCHDOG, DAY_COUNT])
+    speaks(env, &[FAILED_TEST, WATCHDOG, DAY_COUNT, KEPT_COUNT])
 }
 
 // Is the filing's word on time one of `noes`?
-fn speaks(env: Env, noes: &[&str; 3]) -> bool {
+fn speaks(env: Env, noes: &[&str]) -> bool {
     let given = env(SPOKEN).unwrap_or_default();
     noes.contains(&one_line(&given).trim())
 }

@@ -164,3 +164,14 @@
 - **Rejected**: `SUITE=`: it runs the one suite for its edit loop, and no landing runs it.
 - **Measurements**: `measurements/2027-01-02/f534-t37-alone/look.sh`.
 - **Reopens**: a landing's `make hooks-test` that stamps nothing though a kept build of its tree's code stood.
+
+## The lane's runner files a task for each landed speed-up whose count shows no gain, or gives no number (2027-01-02, S3796, `kept_builds_counted`)
+
+- **Weighed**: a first attempt at this trouble, left aside and said so by S3793, which filed it. **The cause**: the count ended in a file that only
+  `make kept-counts` reads, so the change was taken out again only if somebody asked.
+- **Taken**: `snapshot/kept_counts.rs`, beside a batch's run as a busy day is filed: one result a batch, the id of its task kept beside it as `filed`.
+- **Taken**: a result is filed by the runner of the repository it was counted for, since the tools' folder is every project's.
+- **Rejected**: the counting script filing it: it runs detached under the refresh, where no lane commits what it writes.
+- **Rejected**: the change reverted by the runner itself: a count of instructions may miss what it saves, and a revert may take more than the speed-up.
+- **Measurements**: `measurements/2027-01-02/s3796-counts-filed/look.sh`.
+- **Reopens**: a result with no gain or no number a day old and not filed, or a change taken out for such a count that had its gain elsewhere.
