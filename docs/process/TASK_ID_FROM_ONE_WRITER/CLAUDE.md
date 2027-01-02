@@ -8,7 +8,7 @@ themselves. A feature's own number is `make claim`'s.
   nothing written, the lock's file named. Instead: wait for the other filing to end, or stop it where it hangs (`fuser -v <the lock's
   file>` names its process), and file again.
 - `id_past_every_branch`: the id is one past the highest that stands in the tree, on `main`, `origin/main`, `staging` or `develop` as
-  last fetched, or in the reservations. Open, finished and withdrawn tasks, the plan's sections and the ids `specs/task-map.tsv` says were
+  last fetched, or in the reservations. Open, finished and withdrawn tasks, the plan's sections and the ids the `moved-from` headers say were
   moved out all count; an id that a title only quotes does not.
 - `reserved_before_written`: the id is recorded in `task-ids.txt`, in the git directory the trees share, before the task is written. A
   reservation that cannot be written refuses the filing. Instead: make that file writable and file again.

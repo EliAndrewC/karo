@@ -426,8 +426,7 @@ fn a_moved_task_s_commits_under_its_old_ids_are_its_own() {
     let t02 = words(&["T02"]);
     let map =
         "8001 T622\t8002 T5\t2026-12-17\n8002 T5\t9001 T02\t2026-12-18\nS7\t9001 T01\t2026-12-18\n";
-    assert!(karo_records::features::moved::parse(map).is_ok());
-    put(&root, karo_records::features::moved::MAP, map);
+    karo_os::testkit::tasks::moved(&root, map);
     plan_files(
         &root.join("specs/open/features/9001-x"),
         "### T02 (why)\n\nfilled\n",

@@ -70,7 +70,7 @@ fn open(repo: &Path, feature: &str, task: &str) -> bool {
     })
 }
 
-// A plan review's `feature` (a directory's name) and `task` where the task stands now: where the task map moved it, the directory
+// A plan review's `feature` (a directory's name) and `task` where the task stands now: where it was moved, the directory
 // of the feature it went to and its id there, since a review dispatched before the move names the old ones. As named where nothing
 // moved it, or where not exactly one directory holds the number it moved to.
 pub(super) fn moved(repo: &Path, feature: String, task: String) -> (String, String) {

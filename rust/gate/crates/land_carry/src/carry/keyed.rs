@@ -17,7 +17,6 @@ use karo_gate_core::Reply;
 use karo_gate_process_claims::process::{merge, BLOCKS, INDEX};
 use karo_gate_process_claims::rows::map_of;
 use karo_os::tempdir::TempDir;
-use karo_records::features::moved::MAP;
 use karo_records::features::rulings;
 use karo_text::settings_file::SWITCHES;
 
@@ -40,8 +39,6 @@ enum Kind {
     Rows { heading: bool },
     // The list of the slow unit tests: a row a test under a head of comments and the columns' names, its key the crate and the test.
     SlowTests,
-    // Lines whose order is their own: a map every move appends to.
-    Entries,
     // Cargo's lock file, a `[[package]]` table a package.
     Packages,
     // The list of the steps builders pay for: one list of JSON objects, a row a step.
@@ -103,7 +100,6 @@ fn kind(path: &str) -> Option<Kind> {
         GIT_STARTS => Some(Kind::Modules),
         SLOW_TESTS => Some(Kind::SlowTests),
         "rust/Cargo.lock" => Some(Kind::Packages),
-        MAP => Some(Kind::Entries),
         SWITCHES => Some(Kind::Settings),
         _ if path.starts_with("specs/") => match path.rsplit('/').next() {
             // a feature's figures, which its later tasks add to
@@ -150,7 +146,6 @@ pub fn merged(path: &str, sides: [&str; 3]) -> Option<Result<String, String>> {
             &|_, l| l.starts_with('#') || l.starts_with("crate\t"),
             2,
         ),
-        Kind::Entries => entries(sides),
         Kind::Packages => packages(sides),
         Kind::Steps => steps(sides),
         Kind::Modules => modules(sides),
@@ -471,56 +466,6 @@ fn packages(sides: [&str; 3]) -> Result<String, String> {
     let out = by_key(&sides, said)?;
     let tables = std::iter::once(head).chain(out.into_values());
     Ok(tables.collect::<Vec<_>>().join(PACKAGE))
-}
-
-// The lines both sides leave standing in one side's order, then each line the other side added, laid by [`laid`]: ours' order, or theirs
-// where theirs alone put the lines it kept in another. An entry's key is its first column. It stops where both sides put the lines they
-// kept in two orders, and where both added different lines of one key, as when both changed one entry.
-fn entries([base, ours, theirs]: [&str; 3]) -> Result<String, String> {
-    let [base, ours, theirs] = [base, ours, theirs].map(|t| t.lines().collect::<Vec<&str>>());
-    let held = |side: &[&str]| {
-        side.iter()
-            .map(|l| (*l).to_owned())
-            .collect::<HashSet<String>>()
-    };
-    let [was, mine, yours] = [&base, &ours, &theirs].map(|side| held(side));
-    let stand = |side: &[&str]| -> Vec<String> {
-        let all = |l: &&&str| [&was, &mine, &yours].iter().all(|held| held.contains(**l));
-        side.iter().filter(all).map(|l| (*l).to_owned()).collect()
-    };
-    let (first, mine_now, theirs_now) = (stand(&base), stand(&ours), stand(&theirs));
-    if first != mine_now && first != theirs_now && mine_now != theirs_now {
-        return Err("the two sides put the entries in two orders".to_owned());
-    }
-    // the columns are parted by tabs, the first holding a space
-    let key = |line: &str| line.split('\t').next().unwrap_or_default().to_owned();
-    let added = |line: &str| !was.contains(line);
-    let own: HashSet<String> = ours.iter().filter(|l| added(l)).map(|l| key(l)).collect();
-    let mut stuck: Vec<String> = theirs
-        .iter()
-        .filter(|l| added(l) && !mine.contains(**l))
-        .map(|l| key(l))
-        .filter(|k| own.contains(k))
-        .collect();
-    if !stuck.is_empty() {
-        stuck.sort_unstable();
-        stuck.dedup();
-        return Err(both_changed(&stuck));
-    }
-    let sides = [(&ours, &mine), (&theirs, &yours)];
-    let [frame, other] = if first == mine_now && first != theirs_now {
-        [sides[1], sides[0]]
-    } else {
-        sides
-    };
-    let out: Vec<&str> = frame
-        .0
-        .iter()
-        .copied()
-        .filter(|l| added(l) || other.1.contains(*l))
-        .collect();
-    let out = laid(out, other.0, |l| added(l) && !frame.1.contains(l), added);
-    Ok(out.iter().flat_map(|l| [*l, "\n"]).collect())
 }
 
 // `out`, one side's records in its order, with each of the other's, `theirs`, that is `new` put after the nearest one before it there that

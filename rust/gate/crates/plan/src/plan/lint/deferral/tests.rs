@@ -266,11 +266,7 @@ fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
         "# 476\n\n**Status**: Done - closed into 489\n",
     )
     .unwrap();
-    std::fs::write(
-        root.join(karo_records::features::moved::MAP),
-        "476 T241\t489 T07\t2026-12-16\n",
-    )
-    .unwrap();
+    karo_os::testkit::tasks::moved(&root, "476 T241\t489 T07\t2026-12-16\n");
     let b = boxes(&own);
     let ours = boxes(&next);
     let why = "- The pause leaks. Not fixed here: outside the files.";
@@ -304,7 +300,7 @@ fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
         ),
         (
             "Filed as 476 T5; lands before T750.",
-            "476 T5 is in a closed feature, moved by no line",
+            "476 T5 is in a closed feature, and no task's file says",
         ),
         (
             "Filed as 489 T16; lands before 489 T16.",
@@ -407,7 +403,7 @@ fn a_deferral_filed_as_a_task_now_standalone_is_read_from_its_file() {
     karo_gate_core::ci::fixtures::task_files(&own, "- [ ] T750 the close\n");
     let task = "---\nid: S7\ntitle: x\n---\n\ntext\n";
     std::fs::write(alone.join("S7.md"), task).unwrap();
-    std::fs::write(root.join("specs/task-map.tsv"), "476 T9\tS7\t2026-12-25\n").unwrap();
+    karo_os::testkit::tasks::moved(&root, "476 T9\tS7\t2026-12-25\n");
     let why = "- The pause leaks. Not fixed here: outside the files.";
     let s = sec(&format!("{why} Filed as 476 T9; lands before T750."));
     let got = words(&unformed(&s, &boxes(&own)));

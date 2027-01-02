@@ -371,7 +371,7 @@ impl Question {
         })
     }
 
-    // [`Question::asks`] of the task under each name it has had by the task map `moves` too, so that a question asked before the task moved still
+    // [`Question::asks`] of the task under each name it has had by `moves` too, so that a question asked before the task moved still
     // holds it.
     #[must_use]
     pub fn asks_ever(&self, moves: &[crate::features::moved::Move], key: &str, id: &str) -> bool {

@@ -1,5 +1,7 @@
 use std::collections::BTreeMap;
 
+use karo_records::features::moved::{of_header, Move};
+
 use super::{moves, named, Starts};
 
 // Catches a batch's list read by its batch's number, or a repair or a detail that names no task taken for one.
@@ -50,12 +52,20 @@ fn a_task_starts_once_and_holds_its_tree_until_it_is_freed() {
     assert!((read.first["standalone S9"] - read.first["502 T1"]).abs() < 1e-9);
 }
 
-// Catches a move of a move left at its middle name, and a map that loops never answered.
+// Catches a move of a move left at its middle name, and a loop of moves never answered.
 #[test]
 fn a_moved_task_is_followed_to_its_name_today() {
-    let read = moves(
-        "477 T1\t489 T2\t2026-12-18\n489 T2\tS5\t2026-12-25\n1 T1\t1 T2\td\n1 T2\t1 T1\td\ntorn\n",
-    );
+    let all = [
+        ("F489.T2", "F477.T1"),
+        ("S5", "F489.T2"),
+        ("F1.T2", "F1.T1"),
+        ("F1.T1", "F1.T2"),
+    ];
+    let all: Vec<Move> = all
+        .iter()
+        .flat_map(|(own, old)| of_header(own, old))
+        .collect();
+    let read = moves(&all);
     assert_eq!(read["477 T1"], "standalone S5");
     assert_eq!(read["489 T2"], "standalone S5");
     assert_eq!(read.len(), 4);

@@ -143,3 +143,17 @@
   written in its place would be owed a review all the same.
 - **Measurements**: `measurements/2027-01-01/s3468-plan-rows/results.md`.
 - **Reopens**: a feature's filing held for a block that only a move changed.
+
+## The map of moved tasks is gone, and each task names its old ids itself (2027-01-02, S1521, `old_reference_followed`)
+
+- **Weighed**: a first attempt at this trouble, a second record of each move kept beside the tasks, which the GM named on 2026-12-25: `specs/task-map.tsv`
+  (489 T04) had grown to 959 lines and needed a merge rule of its own, while each new file's header already named the last id.
+- **Taken**: `moved-from:` in the moved task's file names every id it had, the last first, and every reader of a move reads those headers. 145
+  files were given their earlier names from the map. 66 tasks ticked while a task was a line have no file, so the name on their line in the
+  closed feature's list is read too. All 885 old names of tasks that are here lead where the map led.
+- **Rejected**: a list made from the headers and kept beside them: a second record again.
+- **Rejected**: a file written for each of the 66: it would stand beside the line that already says it.
+- **Rejected**: writing the last 74 old names here: of 73 tasks whose files went with the map project (d96f2db62bb). They have no task here, as before, and read as written; their lines
+  are in `git show 0e2777b6d02:specs/task-map.tsv`.
+- **Measurements**: `measurements/2027-01-02/s1521-headers/names.py`.
+- **Reopens**: reading the headers found to cost a command a second or more.

@@ -315,11 +315,7 @@ fn a_decision_cited_by_a_moved_task_s_old_reference_is_read_where_it_stands_now(
     std::fs::write(dir.join("spec.md"), "## Requirements\n").unwrap();
     std::fs::write(dir.join("request.md"), "> words\n").unwrap();
     std::fs::write(other.join("plan.md"), "# Plan\n\n### T300 (moved)\n\n- **D3. Moved here.** x\n\n- **Decisions**:\n\n1. **MOVED ONE.** y\n").unwrap();
-    std::fs::write(
-        root.join(karo_records::features::moved::MAP),
-        "300 T9\t451 T300\t2026-12-17\n",
-    )
-    .unwrap();
+    karo_os::testkit::tasks::moved(&root, "300 T9\t451 T300\t2026-12-17\n");
     let out = scratch("out-moved");
     let body = "### T61 (x)\n\n2. **The constraints.** 300 T9's D3; 300 T9's Decision 1.\n";
     let m = build(
@@ -454,8 +450,7 @@ fn a_decision_cited_by_a_task_now_standalone_is_read_from_its_file() {
     std::fs::write(dir.join("request.md"), "> words\n").unwrap();
     let task = "---\nid: S7\ntitle: x\ntype: Lane\n---\n\n### S7 (moved)\n\n- **D3. Moved here.** x\n\n- **Decisions**:\n\n1. **MOVED ONE.** y\n";
     std::fs::write(alone.join("S7.md"), task).unwrap();
-    let map = root.join(karo_records::features::moved::MAP);
-    std::fs::write(map, "300 T9\tS7\t2026-12-25\n").unwrap();
+    karo_os::testkit::tasks::moved(&root, "300 T9\tS7\t2026-12-25\n");
     let body = "### T61 (x)\n\n2. **The constraints.** 300 T9's D3; 300 T9's Decision 1.\n";
     let sections = under(&[("### T61 (x)", body)]);
     let out = scratch("out-alone");

@@ -461,7 +461,7 @@ mod forms;
 #[cfg(test)]
 mod tests;
 
-// Where task `task` of feature `no` stands now by the task map of the repository holding `spec_dir`: a plan citing a moved task by its old
+// Where task `task` of feature `no` stands now by the moved tasks' headers of the repository holding `spec_dir`: a plan citing a moved task by its old
 // reference reads the section where it was carried; `None` where it never moved.
 pub(super) fn moved_to(spec_dir: &Path, no: &str, task: &str) -> Option<(String, String)> {
     let root = karo_records::features::lookup::place_of(spec_dir).0;

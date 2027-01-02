@@ -13,14 +13,14 @@
 //   each hold carried is read back at the end ([`holds`]);
 // - ITS RULINGS, REVIEWS AND OWED REPAIRS ([`records`]);
 // - ITS ROWS IN THE PLAN IT LEAVES, each naming the new id, and the verdicts on the blocks that hold them ([`rows`]);
-// - A MAP LINE of `specs/task-map.tsv`, old to new with the date, by which a reader follows an old reference. A map that does not read,
-//   or a line that would close a loop, is refused before the feature's files are written.
+// - EVERY NAME IT HAD, in its file's `moved-from`, by which a reader follows an old reference. A move that would close a loop is refused
+//   before the feature's files are written.
 //
 // WHERE THEY GO: one successor takes every task (S3440), since a feature may hold any number. `TO=` names it; else it is the last that the
 // closing spec's `**Successors**:` line names whose own spec is not Closed.
 //
 // TO THE STANDALONE TASKS (`TO=standalone`, 498 T12): a general feature's open tasks become `S<n>.md`. A task that a builder's tree or a waiting hand-in holds stays ([`held`]); and the old file, with its review, is taken out, since the
-// map says where it went.
+// new one says what it was.
 //
 // ONE TASK (`T=<id> F=<feature|standalone> TO=<feature|standalone>`): [`one`]. The rest of its feature stays, and stays open.
 //
@@ -35,7 +35,7 @@ use karo_base::sha256;
 use karo_os::plan_text::{blocks, task_sections};
 use karo_records::features::archive::plan_parts;
 use karo_records::features::archive::stage_paths;
-use karo_records::features::lookup::{is_home_dir, place_of};
+use karo_records::features::lookup::{is_home_dir, place_of, At};
 use karo_records::features::task_view;
 use karo_records::features::tasks::{done_text, id_key};
 use karo_records::features::{moved, review_record, successors};
@@ -59,11 +59,7 @@ use rewrite::Moved;
 
 const USAGE: &str = "usage: make task-move F=<closing feature> [TO=<successor>] - the successor defaults to the last open one of the closing spec's **Successors**: line\n       make task-move T=<task> F=<feature or standalone> TO=<feature or standalone> - that task alone\n";
 
-// The map of moved tasks. It stands outside every feature directory, so that it is read whichever of them close.
-// PROCESS: FEATURE_TASK_CAP.old_reference_followed
-pub const MAP: &str = "specs/task-map.tsv";
-
-// What a move is run with, apart so that a test can set it: the date written on the map and the old files, and the git common
+// What a move is run with, apart so that a test can set it: the date written on the old files, and the git common
 // directory whose `pool-hold.json` is rewritten (none: no run list or hold).
 pub struct Settings {
     pub date: String,
@@ -155,25 +151,26 @@ fn ordered(open: &[String], run: &[String]) -> Vec<String> {
         .collect()
 }
 
-// The map's text with each `(old, new)` added, or why it cannot be. The map is read as it stands, each line is asked whether it would
-// close a loop, and the new text is read again, so that the move never writes a map its readers cannot read.
-fn mapped(map: &str, lines: &[(String, String)], date: &str) -> Result<String, String> {
-    let mut moves = moved::parse(map)?;
-    let mut out = map.to_owned();
-    if !out.is_empty() && !out.ends_with('\n') {
-        out.push('\n');
-    }
-    for (old, new) in lines {
-        let line = format!("{old}\t{new}\t{date}\n");
-        let m = moved::parse(&line)?.remove(0);
-        if moved::would_loop(&moves, &m.from, &m.to) {
-            return Err(format!("{MAP}: {old} -> {new} would close a loop"));
+// Why the move of each `(old, new)` of `taken` from the feature numbered `closing` into the one numbered `to` is refused: by `moves`, a task's
+// new id already leads back to its old one.
+fn straight(
+    moves: &[moved::Move],
+    (closing, to): (&str, &str),
+    taken: &[(String, String)],
+) -> Result<(), String> {
+    let named = |feature: &str, id: &str| {
+        let key = karo_text::names::key_for(feature, id);
+        (key.to_owned(), id.to_owned())
+    };
+    for (old, new) in taken {
+        if moved::would_loop(moves, &named(closing, old), &named(to, new)) {
+            let (old, new) = (rewrite::said(closing, old), rewrite::said(to, new));
+            return Err(format!(
+                "{old} -> {new} would close a loop: {new} was moved to {old} before"
+            ));
         }
-        moves.push(m);
-        out += &line;
     }
-    moved::parse(&out)?;
-    Ok(out)
+    Ok(())
 }
 
 // The digest a block is recorded under: its text without the archive's marker lines.
@@ -263,21 +260,18 @@ fn settle(d: &Path, to: &Path, s: &Settings) -> Result<Settled, String> {
 // `refused` comes before anything is written.
 pub fn run(root: &Path, d: &Path, to: &Path, s: &Settings) -> Result<String, String> {
     let refused = |e: String| format!("task-move: refused, nothing written - {e}");
-    let map = root.join(MAP);
-    let was = std::fs::read_to_string(&map).unwrap_or_default();
-    moved::parse(&was).map_err(refused)?;
     // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
     // a hold that cannot be read could not follow its task to the new id, and would hold nothing once the file is mended
     if let Some(common) = &s.common {
         karo_lane::pool_hold::sound(common).map_err(refused)?;
     }
     let m = settle(d, to, s)?;
-    let map_lines: Vec<(String, String)> = m
-        .taken
-        .iter()
-        .map(|(o, n)| (rewrite::said(&m.closing, o), rewrite::said(&number(to), n)))
-        .collect();
-    let text = mapped(&was, &map_lines, &s.date).map_err(refused)?;
+    straight(
+        &moved::read(At::Tree(root)),
+        (&m.closing, &number(to)),
+        &m.taken,
+    )
+    .map_err(refused)?;
     let plan = plan_parts::full(d);
     let review = review_record::value(d).unwrap_or_default();
     let open = m.found.open.iter().map(|b| (b.id.as_str(), b.id.as_str()));
@@ -309,17 +303,16 @@ pub fn run(root: &Path, d: &Path, to: &Path, s: &Settings) -> Result<String, Str
             new
         })?;
     }
-    write_file(&map, text.as_bytes())?;
     if s.one {
         one::settled(root, d, &m, &mut out)?;
     }
     if let Some(common) = &s.common {
         holds::read_back(common, &kept)?;
     }
-    let n = map_lines.len();
+    let n = m.taken.len();
     let _ = writeln!(
         out,
-        "task-move: {n} tasks moved, {copied} ruling and review lines copied, {repaired} open repairs renamed, {MAP} written - nothing committed, their files staged, old and new"
+        "task-move: {n} tasks moved, {copied} ruling and review lines copied, {repaired} open repairs renamed - nothing committed, their files staged, old and new"
     );
     Ok(out)
 }
@@ -474,7 +467,7 @@ fn reviewed(
 }
 
 // Each moved task's file closed in `d` as moved on the date `how` gives, as `make task-withdraw` closes one; or, where
-// `how` says so, taken out, since the map says where it went.
+// `how` says so, taken out, since its new file's header says where it went.
 fn closed(
     d: &Path,
     found: &gather::Found,

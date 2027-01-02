@@ -704,10 +704,7 @@ fn the_new_layout_s_coordinator_tree_and_common_dir_are_read() {
 #[test]
 fn a_builder_briefed_by_a_moved_task_is_held_where_the_task_stands_now() {
     let w = World::new("moved");
-    put(
-        &w.tree.join(karo_records::features::moved::MAP),
-        "300 T9\t451 T84\t2026-12-17\n",
-    );
+    karo_os::testkit::tasks::moved(&w.tree, "300 T9\t451 T84\t2026-12-17\n");
     w.meta(1, "300 T9: the stop");
     let said = w.judged(&w.input("done"), 1, NOT_DECIDED);
     assert!(matches!(&said, Said::Held(..)), "{said:?}");
@@ -833,9 +830,7 @@ fn the_brief_s_feature_is_found_in_either_layout() {
 #[test]
 fn a_builder_briefed_by_a_task_now_standalone_is_held_on_it() {
     let w = World::new("moved-standalone");
-    let map = w.tree.join(karo_records::features::moved::MAP);
-    put(&map, "300 T9\tS7\t2026-12-25\n");
-    let task = "---\nid: S7\ntitle: the stop\n---\n\ntext\n";
+    let task = "---\nid: S7\ntitle: the stop\nmoved-from: F300.T9\n---\n\ntext\n";
     put(&w.tree.join("specs/open/standalone-tasks/S7.md"), task);
     put(
         &w.common.join("task-starts.jsonl"),

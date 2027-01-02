@@ -439,10 +439,6 @@
     },
     {
       "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/filing-stops.sh",
-      "name": "specs/task-map.tsv"
-    },
-    {
-      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/filing-stops.sh",
       "name": "S3494"
     },
     {

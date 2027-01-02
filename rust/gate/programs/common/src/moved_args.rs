@@ -1,4 +1,4 @@
-// MAKE'S TASK ARGUMENTS READ THROUGH THE TASK MAP: a command naming a task by `F=` and `T=` - the tick, `task-start`, `task-unstart`,
+// MAKE'S TASK ARGUMENTS READ WHERE EACH TASK STANDS NOW: a command naming a task by `F=` and `T=` - the tick, `task-start`, `task-unstart`,
 // `task-withdraw`, `task-tag`, `builder-brief`, `builder-tree take`, the hand-in (`land --hand-in`, `make builder-done`), and `plan
 // section`, `plan decide` and `plan record-task` - may name a task moved out of a closing feature (`make task-move`) by its old
 // reference, and is run on the task it moved to, resolved once here where the binary reads its arguments, before any command looks a
@@ -22,7 +22,7 @@ fn places(args: &[String]) -> Option<(usize, usize)> {
     }
 }
 
-// `args` with a moved task's feature and tasks read where they stand now by the map under `root`, and the line saying so; `None`
+// `args` with a moved task's feature and tasks read where they stand now by the headers under `root`, and the line saying so; `None`
 // where the command takes no task, or nothing it names moved.
 #[must_use]
 pub fn resolved(args: &[String], root: &Path) -> Option<(Vec<String>, String)> {
@@ -30,9 +30,8 @@ pub fn resolved(args: &[String], root: &Path) -> Option<(Vec<String>, String)> {
     let (feature, tasks) = (args.get(f)?, args.get(t)?);
     let (to_feature, to_tasks) = moved::resolve_args(root, feature, tasks)?;
     let said = format!(
-        "{}: F={feature} T={tasks} moved ({}): read as F={to_feature} T={to_tasks}\n",
-        args[0],
-        moved::MAP
+        "{}: F={feature} T={tasks} moved: read as F={to_feature} T={to_tasks}\n",
+        args[0]
     );
     let mut out = args.to_vec();
     out[f] = to_feature;

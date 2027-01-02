@@ -83,7 +83,7 @@ pub fn dones_of(
         .collect())
 }
 
-// The name a [`Done`] of `task` of `feature` has: the task's own feature and id, where it stands now by the task map under `clone`. Whoever
+// The name a [`Done`] of `task` of `feature` has: the task's own feature and id, where it stands now by the moved tasks' headers under `clone`. Whoever
 // compares a task with a `Done` asks this, since the task may be asked, held or logged under the name it had before a move.
 #[must_use]
 pub fn name_now(clone: &Path, feature: &str, task: &str) -> String {

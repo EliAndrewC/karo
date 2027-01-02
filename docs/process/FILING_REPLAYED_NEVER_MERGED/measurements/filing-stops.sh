@@ -14,10 +14,10 @@ for log in "$common"/karo-lane/jobs/*.log; do
 done
 echo "filings stopped on a replay: $stops"
 echo "held filings that left the tree on staging: $placed"
-# an open task file whose closed one, or whose line in the task map, stands beside it
+# an open task file whose closed one, or one whose header names it, stands beside it
 files=$(git ls-tree -r --name-only "$staging" specs/open specs/closed)
 closed=$(grep -E '(^specs/closed/standalone-tasks|/tasks/closed)/[^/]+\.md$' <<<"$files" | sed 's|.*/||' | sort -u)
-moved=$(git show "$staging:specs/task-map.tsv" | cut -f1 | sed -E 's/^([0-9]+) (.*)$/F\1.\2/; s/$/.md/' | sort -u)
+moved=$(git grep -h '^moved-from: ' "$staging" -- specs/open specs/closed | sed 's/^moved-from: //; s/, /\n/g' | sed 's/$/.md/' | sort -u)
 open=$(grep -E '^specs/open/(standalone-tasks|features/[^/]+/tasks)/[^/]+\.md$' <<<"$files" | sed 's|.*/||' | sort -u)
 echo "ended tasks standing open on staging: $(comm -12 <(echo "$open") <(sort -u <<<"$closed"$'\n'"$moved") | wc -l)"
 echo "filings that kept staging's side: $(git log --since="$1" --grep="^Staging's side kept (S3494)" --format=%h "$staging" | wc -l)"

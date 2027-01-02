@@ -84,7 +84,6 @@ impl Asks for Repo {
                     |(at, p, id): &(f64, &str, String)| format!("C {at}\n\n:0 1 0 {id} A\t{p}\n");
                 Some(all.iter().map(line).collect())
             }
-            "show" if last.ends_with("task-map.tsv") => None,
             _ => Some(self.steps.clone()),
         }
     }

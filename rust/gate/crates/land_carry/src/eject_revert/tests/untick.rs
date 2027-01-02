@@ -246,21 +246,23 @@ fn a_write_that_fails_is_named_with_its_path() {
     assert!(why.starts_with("no/such/dir/tasks.md: "), "{why}");
 }
 
-// An ejection that names its task by its old reference, `451 T2`, which the task map moved to `452 T7`, unticks it where it stands
+// An ejection that names its task by its old reference, `451 T2`, which moved to `452 T7`, unticks it where it stands
 // now. Its old feature's directory is gone at the tip.
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn an_eject_naming_a_moved_task_unticks_it_where_it_stands_now() {
-    let (file, text) = (open_at("452-y", "T7"), open("452-y", "T7"));
-    let map = "451 T2\t452 T7\t2026-12-17\n";
-    let w = World::new(
-        "eject-untick-moved",
-        &[(&file, &text), (karo_records::features::moved::MAP, map)],
-    );
+    let (file, closed) = (open_at("452-y", "T7"), closed_at("452-y", "T7"));
+    let moved =
+        |text: String| text.replacen("type: Lane\n", "type: Lane\nmoved-from: F451.T2\n", 1);
+    let text = moved(open("452-y", "T7"));
+    let w = World::new("eject-untick-moved", &[(&file, &text)]);
     let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    tick(&w, "452-y", &["T7"], RULING);
+    let ticked = moved(finished("452-y", "T7"));
+    w.on_staging("452 T7 ticked", &[(&file, ""), (&closed, &ticked)]);
     assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
-    assert!(is_open(&w, &w.staging(), "452-y", "T7"));
+    let tip = w.staging();
+    assert_eq!(w.at(&tip, &file), Some(text));
+    assert!(w.at(&tip, &closed).is_none());
 }
 
 // Would catch: a fix read as settled after its task's work was ejected, its done row standing in the task's own file, which the tick moved.

@@ -211,7 +211,7 @@ fn a_standalone_task_and_each_task_of_a_list_are_traced_from_every_source() {
     for path in ["open/standalone-tasks/S12a", "closed/standalone-tasks/S30"] {
         put(&root, &format!("specs/{path}.md"), "---\n---\n");
     }
-    put(&root, "specs/task-map.tsv", "902 T3\tS30\t2026-12-25\n");
+    karo_os::testkit::tasks::moved(&root, "902 T3\tS30\t2026-12-25\n");
     commit(&root);
     put(&root, "rust/guard/a.rs", &cited(" Held."));
     git(&root, &["add", "-A"]);

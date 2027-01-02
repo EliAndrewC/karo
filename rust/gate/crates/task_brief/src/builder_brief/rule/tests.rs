@@ -219,11 +219,7 @@ fn a_moved_task_is_compared_with_what_stood_when_it_was_first_filed() {
         moved(at_first, by_way);
         moved(by_way, TASK);
         filed(&root, "rule: serves A.one\n");
-        put(
-            &root,
-            "specs/task-map.tsv",
-            "8001 T03\tS5\t2026-12-02\nS5\t9001 T01\t2026-12-03\n",
-        );
+        karo_os::testkit::tasks::moved(&root, "8001 T03\t9001 T01\nS5\t9001 T01\n");
         landed(&root);
         let said = told(&dir, &root);
         let changed = "`A.one` has other words; before: the first rule.";

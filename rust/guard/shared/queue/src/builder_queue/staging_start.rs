@@ -214,7 +214,7 @@ pub fn subject_tasks(subject: &str) -> Vec<(String, String)> {
     tasks
 }
 
-// The feature and task `f` `t` stands under now, by the task map.
+// The feature and task `f` `t` stands under now, by the moved tasks' headers.
 pub(super) fn now(clone: &Path, f: &str, t: &str) -> (String, String) {
     moved::resolve_by(&moved::newest(clone), f, t)
 }

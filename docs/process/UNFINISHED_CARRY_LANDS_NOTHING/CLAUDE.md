@@ -24,7 +24,7 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   item; and an `ident.json`, each of its lists by entry and a look by figure. A passage of any
   other file that both sides changed stops, prose as code, though their words do not meet.
 - `keyed_files_by_key`: a file a tool writes as records under keys (the claims' indexes and their stores, the guard messages' verdicts,
-  the task map, the glossary and its variants, a feature's `measurements.json`,
+  the glossary and its variants, a feature's `measurements.json`,
   `rust/Cargo.lock`, `.settings/switches.toml` and `agent-models.json`, the builders' steps, the names a setting may have, the modules past the cap of tests on the real git, the slow unit tests) is merged record by record in the carry and in every
   `git merge`: a record one side changed is that side's, and one both changed differently stops, its key named and the path left
   unmerged. Of two answers to one claim, the one that leaves it owed a check wins, else the later. Of two entries giving a setting one

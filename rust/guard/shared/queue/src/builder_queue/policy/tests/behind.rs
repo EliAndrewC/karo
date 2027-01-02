@@ -116,7 +116,7 @@ fn a_tree_that_stands_behind_follows_the_settings_rulings_and_moves_of_staging()
         ".settings/task-labels.toml",
         "[[label]]\nname = \"ttt\"\nnames = [\"ttt\"]\n",
     );
-    add("specs/task-map.tsv", "461 T76\tS7\t2026-12-31\n");
+    karo_os::testkit::tasks::moved(&clone, "461 T76\tS7\n");
     crate::testkit::parks(&clone, "printf 'phase: ways\\tit waits\\n'");
     let row = |utc: &str, what: &str| {
         format!("{{\"trigger\": \"ask:set-down-461-x\", \"ruling\": \"accept\", \"utc\": \"{utc}\", \"what\": \"{what}\"}}\n")
@@ -140,7 +140,7 @@ fn a_tree_that_stands_behind_follows_the_settings_rulings_and_moves_of_staging()
         assert_eq!(read.policy.labels.0.len(), 1);
         let now = resolve_by(&newest(&clone), "461", "T76");
         assert_eq!(now, ("standalone".to_owned(), "S7".to_owned()));
-        // a command in the tree goes by the tree's own map, as by its own task files
+        // a command in the tree goes by the tree's own headers, as by its own task files
         assert!(moves(&clone).is_empty());
         let named = |refs: Result<Vec<TaskRef>, String>| refs.unwrap().remove(0).name;
         assert_eq!(named(task_refs::read_newest(&clone)), "standalone-S7");
@@ -289,7 +289,7 @@ fn a_tree_that_stands_behind_sees_a_fix_on_staging_worked() {
     let add = |rel: &str, text: &str| put(&clone.join(rel), text);
     let fix = "---\nid: S7\ntitle: the fix (ask:t30-stuck)\ntype: Lane\n---\n\nWhy.\n";
     add("specs/open/standalone-tasks/S7.md", fix);
-    add("specs/task-map.tsv", "470 T30\t461 T21\t2026-12-31\n");
+    karo_os::testkit::tasks::moved(&clone, "470 T30\t461 T21\n");
     let row = r#"{"trigger": "ask:t30-stuck", "fix": "open", "tooling_fix": "x", "moved_from": {"feature": "470-old"}}"#;
     let rulings = "specs/open/features/461-landing-lane/rulings/t30.jsonl";
     add(rulings, &format!("{row}\n"));

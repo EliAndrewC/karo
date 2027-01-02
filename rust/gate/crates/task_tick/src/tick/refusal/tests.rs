@@ -175,11 +175,12 @@ fn a_landed_note_over_work_off_main_refuses() {
 
 // The done ref a task got before it became a standalone one still names its commit, whatever the subject says: missed, a tick is let
 // through over work that never landed.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_ref_from_before_a_task_became_standalone_keeps_its_unlanded_file_in_sight() {
     let dir = held_repo("landed-moved");
     let root = root_of(&dir);
-    put(&root, "specs/task-map.tsv", "9001 T01\tS12\t2026-12-20\n");
+    karo_os::testkit::tasks::moved(&root, "9001 T01\tS12\t2026-12-20\n");
     put(&root, "scripts/a.py", "x = 2\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "a hand-in"]);

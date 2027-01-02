@@ -168,7 +168,7 @@ fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_w
     let old = on(
         &root,
         &start,
-        &[(S7, &long), (spec, "# F\n"), ("specs/task-map.tsv", "a\n")],
+        &[(S7, &long), (spec, "# F\n"), ("specs/notes.tsv", "a\n")],
     );
     git(&root, &["update-ref", *DEVELOP, &old]);
     let handed = long.replace("The last.", "The last, built.");
@@ -178,7 +178,7 @@ fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_w
         (S7, filed.as_str()),
         (spec, "# F\n\nmore\n"),
         ("specs/open/features/451-x/request.md", "words\n"),
-        ("specs/task-map.tsv", "a\nb\n"),
+        ("specs/notes.tsv", "a\nb\n"),
     ];
     let said = track(&root, &tip, &files);
     assert!(matches!(said, Track::Moved { .. }), "{said:?}");
@@ -190,7 +190,7 @@ fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_w
         format!("M\t{S7}"),
         format!("M\t{spec}"),
         "A\tspecs/open/features/451-x/request.md".to_owned(),
-        "M\tspecs/task-map.tsv".to_owned(),
+        "M\tspecs/notes.tsv".to_owned(),
     ];
     want.sort();
     let mut got: Vec<&str> = got.lines().collect();
@@ -553,15 +553,15 @@ fn the_tier_s_move_over_a_filing_it_cannot_merge_or_whose_swaps_are_lost_is_the_
 }
 
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
-// A snapshot and a filing that each add an entry to the task map merge, with no driver set in the repository; two that change one entry do not.
+// A snapshot and a filing that each add a row to the guard messages' verdicts merge, with no driver set in the repository; two that change one row do not.
 #[test]
-fn a_promotion_merges_a_map_both_sides_added_to_and_stops_on_one_entry_both_changed() {
+fn a_promotion_merges_a_file_of_rows_both_sides_added_to_and_stops_on_one_row_both_changed() {
     let (_d, root) = tiers("fast-track-keyed");
-    let map = "specs/task-map.tsv";
+    let map = ".tooling/logs/guard-messages.tsv";
     let d = git(&root, &["rev-parse", *DEVELOP]);
-    let d = on(&root, &d, &[(map, "T1\tfix\n")]);
-    let green = on(&root, &d, &[(map, "T1\tfix\nT2\tfix\n")]);
-    let now = on(&root, &d, &[(map, "T1\tfix\nT3\tfix\n")]);
+    let d = on(&root, &d, &[(map, "key\tverdict\nT1\tfix\n")]);
+    let green = on(&root, &d, &[(map, "key\tverdict\nT1\tfix\nT2\tfix\n")]);
+    let now = on(&root, &d, &[(map, "key\tverdict\nT1\tfix\nT3\tfix\n")]);
     git(&root, &["update-ref", *DEVELOP, &now]);
     git(&root, &["update-ref", *STAGING, &d]);
     promote(&root, &green, &d, &now).unwrap().unwrap();
@@ -571,12 +571,12 @@ fn a_promotion_merges_a_map_both_sides_added_to_and_stops_on_one_entry_both_chan
     );
     let mut entries: Vec<&str> = held.lines().collect();
     entries.sort_unstable();
-    assert_eq!(entries, ["T1\tfix", "T2\tfix", "T3\tfix"]);
-    let green = on(&root, &d, &[(map, "T1\tbuild\n")]);
-    let now = on(&root, &d, &[(map, "T1\tmeasure\n")]);
+    assert_eq!(entries, ["T1\tfix", "T2\tfix", "T3\tfix", "key\tverdict"]);
+    let green = on(&root, &d, &[(map, "key\tverdict\nT1\tbuild\n")]);
+    let now = on(&root, &d, &[(map, "key\tverdict\nT1\tmeasure\n")]);
     git(&root, &["update-ref", *DEVELOP, &now]);
     let got = promote(&root, &green, &d, &now).unwrap();
-    let why = "specs/task-map.tsv (both sides changed a record differently: T1)";
+    let why = ".tooling/logs/guard-messages.tsv (both sides changed a record differently: T1)";
     let named = matches!(&got, Err(Unmoved::Conflict { why: said, .. }) if said.contains(why));
     assert!(named, "{got:?}");
 }

@@ -33,7 +33,7 @@ fn a_reference_by_path_is_its_number() {
         // no reference of this repository's, or none at all
         ("$W/specs/498-a/spec.md", "$W/specs/498-a/spec.md"),
         ("{root}/specs/498-a", "{root}/specs/498-a"),
-        ("specs/task-map.tsv", "specs/task-map.tsv"),
+        ("specs/notes.tsv", "specs/notes.tsv"),
         ("no path", "no path"),
     ] {
         assert_eq!(human(from), to, "{from}");

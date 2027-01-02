@@ -283,6 +283,7 @@ fn the_standalone_tasks_of_a_branch_are_listed_and_read_once() {
 
 // Would catch: every task file's text kept in the lane's runner for the few that hold a ruling (S3469), a text another reader keeps dropped,
 // a file read again at each asking, one commit's rows given for another's, and the rows kept past the listing that names their file.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_file_s_rows_are_kept_and_not_its_text() {
     let file = "specs/open/features/9-x/tasks/F9.T1.md";
@@ -293,17 +294,17 @@ fn a_file_s_rows_are_kept_and_not_its_text() {
         let [(one, _), (two, second)] = TURNS;
         let _ = read(dir, &whole(two), &many());
         for (rev, held) in [TURNS; 2].concat() {
-            let got = rows(dir, &whole(rev), &paths, &of).unwrap();
+            let got = rows(dir, &whole(rev), &paths, (Rows::Rulings, &of)).unwrap();
             assert_eq!((&*got[0], &*got[1]), (&*format!("{file}: {held}"), ""));
         }
         let texts: Vec<String> = kept(|k| k.texts.values().map(ToString::to_string).collect());
         assert_eq!(texts, [second]);
         let outside = ["docs/a.md".to_owned()];
-        assert!(rows(dir, &whole(one), &outside, &of).is_none());
+        assert!(rows(dir, &whole(one), &outside, (Rows::Rulings, &of)).is_none());
         kept(|k| {
             k.commits = Recent::new();
             k.drop_unnamed();
-            assert!(k.rows.is_empty() && k.texts.is_empty());
+            assert!(k.rows.iter().all(BTreeMap::is_empty) && k.texts.is_empty());
         });
     });
     assert_eq!(asked, (2, 2));
@@ -336,7 +337,7 @@ fn a_file_git_gives_no_text_of_has_no_row() {
         Path::new("/no-such-repository/mute"),
         &whole("1"),
         &paths,
-        &of,
+        (Rows::Rulings, &of),
     );
     karo_os::spawn::answering(before);
     let got = got.unwrap();
@@ -534,7 +535,12 @@ fn a_task_files_rulings_are_taken_at_its_first_read() {
         let taken = |_: &str, text: &str| format!("taken of {text}");
         let first = super::tasks(dir, &whole(one), &paths, &parse, &taken);
         assert_eq!(first.unwrap()[0].path, paths[0]);
-        let rows = rows(dir, &whole(one), &paths, &|_, _| "read again".to_owned());
+        let rows = rows(
+            dir,
+            &whole(one),
+            &paths,
+            (Rows::Rulings, &|_, _| "read again".to_owned()),
+        );
         assert_eq!(&*rows.unwrap()[0], format!("taken of {text}"));
     });
     assert_eq!(asked, (1, 1));

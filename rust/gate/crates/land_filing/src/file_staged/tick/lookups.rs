@@ -10,7 +10,7 @@ use karo_gate_task_tick::tick::leaving::{Leaving, Lookups};
 
 use super::must;
 
-// The move of a feature's last lookups, noting what it wrote for the tick's commit: the standalone tasks, the task map, a ruling copied. They
+// The move of a feature's last lookups, noting what it wrote for the tick's commit: the standalone tasks, a ruling copied. They
 // stand outside the feature's directory, among files the session may have edited.
 pub(super) struct Moving<'a> {
     letting: Letting<'a>,

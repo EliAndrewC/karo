@@ -26,7 +26,7 @@ fn world(tag: &str) -> (Told, PathBuf) {
     put(root, "specs/open/features/9001-x/spec.md", "# X\n");
     put(root, &format!("{HOME}/S1.md"), &own("S1"));
     put(root, "specs/closed/standalone-tasks/S2.md", &own("S2"));
-    put(root, "specs/task-map.tsv", "9001 T03\tS1\t2026-12-25\n");
+    karo_os::testkit::tasks::moved(&root, "9001 T03\tS1\t2026-12-25\n");
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
     let tip = git(root, &["rev-parse", "HEAD"]);

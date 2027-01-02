@@ -102,11 +102,7 @@ fn the_open_task_test_reads_once_a_call_and_its_number_alone() {
 fn a_builder_named_by_a_moved_task_is_read_where_the_task_stands_now() {
     use super::super::stalls::{in_progress, Reads};
     let (_dir, c, _tr) = world("kept-moved", "no");
-    std::fs::write(
-        c.join(karo_records::features::moved::MAP),
-        "300 T9\t385 T02\t2026-12-17\n",
-    )
-    .unwrap();
+    karo_os::testkit::tasks::moved(&c, "300 T9\t385 T02\t2026-12-17\n");
     assert!(in_progress(
         &c,
         "300",
@@ -131,11 +127,7 @@ fn a_builder_of_a_standalone_task_is_read_in_the_standalone_tasks_home() {
     std::fs::create_dir_all(&alone).unwrap();
     let text = "---\nid: S7\ntitle: x\n---\n\ntext\n";
     std::fs::write(alone.join("S7.md"), text).unwrap();
-    std::fs::write(
-        c.join(karo_records::features::moved::MAP),
-        "300 T9\tS7\t2026-12-25\n",
-    )
-    .unwrap();
+    karo_os::testkit::tasks::moved(&c, "300 T9\tS7\t2026-12-25\n");
     let starts = super::common(&c).join("task-starts.jsonl");
     let start =
         "{\"feature\": \"standalone-tasks\", \"task\": \"S7\", \"utc\": \"2026-12-25T10:00:00Z\"}\n";

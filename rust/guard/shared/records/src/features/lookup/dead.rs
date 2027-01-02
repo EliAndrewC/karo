@@ -2,7 +2,7 @@
 // such a task as it holds any wait, since reading the wait as met would start it early, so the fault has to be told: F532.T36 waited
 // a night on S2909, which the split of the projects had left in the other project's queue (S3306).
 //
-// An id is looked for in the tree and on `staging`, where a task is filed before the tree has it, the task map followed. What cannot
+// An id is looked for in the tree and on `staging`, where a task is filed before the tree has it, followed where it moved. What cannot
 // be read is not called dead.
 
 use std::path::Path;

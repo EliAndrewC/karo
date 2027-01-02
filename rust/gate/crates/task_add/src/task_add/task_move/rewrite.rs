@@ -196,7 +196,7 @@ pub(crate) fn crossing(
 
 // The task `old`'s own file `whole` as the successor carries it, as `new`, its feature and id: its `id` the new one; each task of the
 // closing feature in `waits-on` by its new id ([`waited`]), and after them `on`, its waits by [`crossing`]; `touches`, which names paths,
-// as it is; every other field qualified; `moved-from` its old whole id, in place of an earlier one, which the task map keeps; and the text
+// as it is; every other field qualified; `moved-from` its old whole id, then those it had before; and the text
 // renumbered as a plan section is ([`section`]).
 //
 // # Errors
@@ -217,18 +217,27 @@ pub(crate) fn own_file(
         .flat_map(|(_, value)| waited(value, closing, moved))
         .collect();
     waits.extend(on.iter().cloned());
+    let mut names = vec![whole_id(closing, old)];
     let mut out: Vec<(&str, String)> = Vec::new();
     for (key, value) in fields {
         let value = match key {
             "id" => whole_id(to, id),
             "touches" => value.to_owned(),
-            "waits-on" | MOVED_FROM => continue,
+            "waits-on" => continue,
+            MOVED_FROM => {
+                names.extend(
+                    karo_records::features::moved::named(value)
+                        .into_iter()
+                        .map(str::to_owned),
+                );
+                continue;
+            }
             _ => qualify(value, &from, to, closing, moved),
         };
         out.push((key, value));
     }
     out.push(("waits-on", once(waits)));
-    out.push((MOVED_FROM, whole_id(closing, old)));
+    out.push((MOVED_FROM, once(names)));
     let fields: Vec<(&str, &str)> = out.iter().map(|(k, v)| (*k, v.as_str())).collect();
     let text = section(text, old, new, &from, closing, moved);
     Ok(header::written(

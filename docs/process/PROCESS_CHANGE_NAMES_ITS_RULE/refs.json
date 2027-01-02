@@ -1862,10 +1862,6 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
-      "name": "specs/task-map.tsv"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S2066"
     },
     {
@@ -2831,10 +2827,6 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
       "name": "specs/open"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
-      "name": "specs/task-map.tsv"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",

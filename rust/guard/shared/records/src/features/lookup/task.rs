@@ -47,7 +47,7 @@ impl Task {
     }
 }
 
-// The task `reference` names, followed through the task map where it moved.
+// The task `reference` names, followed where it moved.
 //
 // # Errors
 // [`Missed`]: no reference to a task, found nowhere (its feature too), found twice or more, or the revision unreadable.
@@ -62,7 +62,7 @@ pub fn task(at: At, reference: &str) -> Result<Task, Missed<Task>> {
     }
 }
 
-// Task `id` of the feature keyed `key`, where the map has it now.
+// Task `id` of the feature keyed `key`, where it stands now.
 fn stands(at: At, key: &str, id: &str) -> Result<Task, Missed<Task>> {
     let (key, id) = moved_to(at, key, id).unwrap_or_else(|| (key.to_owned(), id.to_owned()));
     if key == STANDALONE {
@@ -72,17 +72,13 @@ fn stands(at: At, key: &str, id: &str) -> Result<Task, Missed<Task>> {
     }
 }
 
-// Where the map, the tree's or the revision's, has the task now; none where it never moved.
+// Where the headers of the tree or the revision have the task now; none where it never moved.
 fn moved_to(at: At, key: &str, id: &str) -> Option<moved::Reference> {
     if let At::Tree(root) = at {
         return moved::moved_to(root, key, id);
     }
-    let moves = at.of_commit("the task map", || {
-        let (dir, name) = moved::MAP.rsplit_once('/')?;
-        let text = at.texts(dir, &[name.to_owned()]).remove(name).flatten()?;
-        moved::parse(&text).ok()
-    });
-    moved::moved_in(moves.as_ref().as_ref()?, key, id)
+    let moves = at.of_commit("the moved tasks", || moved::read(at));
+    moved::moved_in(&moves, key, id)
 }
 
 fn standalone(at: At, id: &str) -> Result<Task, Missed<Task>> {

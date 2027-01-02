@@ -29,8 +29,8 @@ fn filed(tasks: (&str, &str), t: &str) -> bool {
 }
 
 // Why the wait `w` of a line of the feature keyed `key` names no task, if it does not. A bare id is the line's own feature's, so a task
-// of another feature written bare is refused here and not looked for elsewhere; `<feature>:T<n>` is that feature's, read through the
-// task map. `tasks` and `at` are the line's own feature's texts and its list of open tasks ([`list_of`]).
+// of another feature written bare is refused here and not looked for elsewhere; `<feature>:T<n>` is that feature's, read where
+// it stands now. `tasks` and `at` are the line's own feature's texts and its list of open tasks ([`list_of`]).
 fn unfiled(p: &Pool, key: &str, tasks: (&str, &str), at: &str, w: &str) -> Option<String> {
     let Some((f, t)) = w.split_once(':') else {
         return (!filed(tasks, w)).then(|| format!(

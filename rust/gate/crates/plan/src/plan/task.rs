@@ -475,11 +475,10 @@ fn held_row(root: &Path, base: Option<&str>, reference: &str, feature: &str) -> 
     let mut scope = push_scope(&now.tasks, &now.plan, &now.done, was, number);
     // a task whose procedure replaces the plan review is pushed on its close-out record
     scope.procedures = super::procedure::replacing(root, &now.tasks, number);
-    // a task the task map at the reference moves out (`make task-move`) took its section to its successor, whose own review answers for it:
+    // a task that the headers at the reference say moved out (`make task-move`) took its section to its successor, whose own review answers for it:
     // no block of it is this feature's push's
-    let map = show(root, reference, karo_records::features::moved::MAP).unwrap_or_default();
-    let moves =
-        karo_records::features::moved::parse(&String::from_utf8_lossy(&map)).unwrap_or_default();
+    let at = karo_records::features::lookup::At::Rev(root, reference);
+    let moves = karo_records::features::moved::read(at);
     scope
         .tasks
         .retain(|t| karo_records::features::moved::moved_in(&moves, number, t).is_none());

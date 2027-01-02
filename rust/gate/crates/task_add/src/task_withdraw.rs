@@ -64,7 +64,7 @@ struct Read {
     pool: Vec<builder_pool::Tree>,
     // The commits that carry code, newest first: those since `origin/main`, or for a builder's own closing the feature's own.
     commits: Vec<Commit>,
-    // The task map's lines, by which a moved task's earlier ids are known.
+    // The moves, by which a moved task's earlier ids are known.
     moves: Vec<Move>,
     // The builder's own pool tree, whose hold and start are the withdrawer's own (`make builder-done ALREADY_BUILT=`).
     own: Option<PathBuf>,
@@ -369,8 +369,8 @@ fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise
     let plan = plan_parts::full(d);
     // A withdrawal asks the commits not on `develop` yet (`karo_os::work_base`). A builder closing its own task asks every one naming
     // it in the history, by each id it has had, since a commit is what the task was built by whether or not `develop` has it already. A
-    // map that cannot be read moves nothing, as its every reader takes it.
-    let moves = moved::read(root).unwrap_or_default();
+    // header that names no task moves nothing, as every reader takes it.
+    let moves = moved::read(karo_records::features::lookup::At::Tree(root));
     let subjects: Vec<String> = tasks
         .iter()
         .flat_map(|t| ids(&moves, &number, t))

@@ -153,11 +153,7 @@ fn a_moved_task_s_review_is_found_in_its_successor_s_record() {
         &repo.join("specs/open/features/901-flow-2"),
         r#"{"tasks": {"T02": {"reviewed": "2026-12-18"}}}"#,
     );
-    put(
-        &repo,
-        "specs/task-map.tsv",
-        "900 T01\t901 T02\t2026-12-18\n",
-    );
+    karo_os::testkit::tasks::moved(&repo, "900 T01\t901 T02\t2026-12-18\n");
     assert!(in_the_record(&p, &repo).unwrap());
 }
 

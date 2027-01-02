@@ -302,7 +302,7 @@ fn the_readers_remaining_branches() {
     assert_eq!(super::dir_named(&at, "999"), "specs/open/features/999-x/");
     let path = "specs/open/features/999-x/plan/01-a.md";
     assert_eq!(super::spec_dir(path), Some("999-x"));
-    assert_eq!(super::spec_dir("specs/task-map.tsv"), None);
+    assert_eq!(super::spec_dir("specs/notes.tsv"), None);
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_input": {"command": "git commit -m x"}}),
@@ -373,21 +373,6 @@ fn a_spec_agent_commit_of_a_british_spelling_outside_a_quotation_is_refused() {
         &run_as("spec-amend", &cmd, at),
         &format!("{neighbors} -> neighbor\n")
     ));
-}
-
-// The task map `specs/task-map.tsv` lies under no feature's directory: it names no commit's feature and is a spec agent's stray,
-// never its own feature's path, since the move tool writes it and no spec agent does.
-// Asserts WHO_MAY_WRITE_WHERE.spec_commits_own_feature.
-#[test]
-fn the_task_map_file_is_no_feature_s_path() {
-    let paths = vec!["specs/task-map.tsv".to_owned()];
-    let c = Commit {
-        repo: "/w".to_owned(),
-        message: None,
-        args: Vec::new(),
-    };
-    assert_eq!(super::feature_for(&c, &paths), None);
-    assert_eq!(strays(&paths, Some("489"), &[]), paths);
 }
 
 // Asserts WHO_MAY_WRITE_WHERE.spec_commits_own_feature.

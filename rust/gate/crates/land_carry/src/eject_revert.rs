@@ -912,7 +912,7 @@ mod untick;
 #[cfg(test)]
 mod tests;
 
-// The feature key and id that `task` has now, `task` being an id of `feature` or `<key>:<id>` of another: where the task map at the
+// The feature key and id that `task` has now, `task` being an id of `feature` or `<key>:<id>` of another: where the moved tasks' headers at the
 // rev of `texts` moved it, its new place, else as it is written.
 pub(super) fn task_now(
     texts: &mut karo_records::features::tasks::TextsAt,

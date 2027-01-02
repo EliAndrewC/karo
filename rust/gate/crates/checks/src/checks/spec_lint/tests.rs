@@ -826,7 +826,7 @@ fn the_touched_features_are_found_in_either_layout() {
         "specs/open/features/499-y/spec.md",
         "specs/open/features/499-y/plan.md",
         "specs/open/standalone-tasks/S1.md",
-        "specs/task-map.tsv",
+        "specs/notes.tsv",
     ]);
     assert_eq!(
         super::dirs_of(&root, &files),

@@ -54,16 +54,13 @@ fn the_command_line_as_bytes() {
     );
 }
 
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_moved_task_is_read_where_it_moved() {
     let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     let root = karo_os::tempdir::TempDir::new("program-moved");
     std::fs::create_dir_all(root.join("specs")).unwrap();
-    std::fs::write(
-        root.join(karo_records::features::moved::MAP),
-        "477 T241\t489 T7\t2026-12-17\n",
-    )
-    .unwrap();
+    karo_os::testkit::tasks::moved(&root, "477 T241\t489 T7\t2026-12-17\n");
     let echo = |a: &[String]| {
         Some(Reply {
             stdout: a.join(" "),

@@ -24,7 +24,8 @@ An open feature takes any number of tasks; a closed one takes none, and a task m
   work has landed, or into another feature.
 - `one_successor_takes_all`: that move puts every task into one successor, the one `TO=` names or else the last open one on the
   spec's `**Successors**:` line. More than one in `TO=` is refused.
-- `old_reference_followed`: a moved task's old reference goes on working. The move writes old and new in `specs/task-map.tsv`, and what
-  reads a task reference follows it there, through as many moves as it has made.
+- `old_reference_followed`: a moved task's old reference goes on working. The move writes every name the task
+  had in its new file's `moved-from:`, the last first, and what reads a task reference finds the file that names it; a
+  task ticked while a task was a line says its old name on that line. A name that neither has is read as written, and the command that looks it up says there is no such task.
 
 No rule has an escape.

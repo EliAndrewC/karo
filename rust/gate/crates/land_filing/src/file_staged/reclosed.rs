@@ -1,13 +1,16 @@
 // The open file of a task that has ended put back: taken out of the commit `staging` would take. A task added and closed on `staging`
 // since the clone's merge base cancels out there, so a merge that joins the clone's line keeps the clone's open copy beside the closed
 // file, and the runner would brief a builder on finished work. It is so for a standalone task and for a feature's, and for a task moved
-// to another place, whose line stands in the task map (S3494). A closed one is taken only where the closed file has its title, and a moved
+// to another place, whose header names the one it was (S3494). A closed one is taken only where the closed file has its title, and a moved
 // one only where the task it became stands: another task under a used id is left for `taken_ids` to stop, so that none is lost.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use karo_records::features::moved::{follow, parse, Move, Reference, MAP};
+use karo_records::features::{
+    lookup::At,
+    moved::{follow, read, Reference},
+};
 use karo_text::names::STANDALONE;
 
 use super::super::unfinished::{git, lines};
@@ -35,7 +38,7 @@ fn task_of(path: &str) -> Option<(&str, &str, bool)> {
     (!name.contains('/')).then_some((feature, name, closed.is_some()))
 }
 
-// The task a file named `name` holds, as the map names it: `F536.T05.md` is `536 T05`, `S20.md` is `S20`.
+// The task a file named `name` holds, as its readers name it: `F536.T05.md` is `536 T05`, `S20.md` is `S20`.
 fn reference(name: &str) -> Option<Reference> {
     let id = name.strip_suffix(".md")?;
     Some(match id.strip_prefix('F').and_then(|r| r.split_once('.')) {
@@ -53,16 +56,6 @@ fn file_of(of: &Reference) -> String {
     }
 }
 
-// The task map's moves at `rev`, none where it has no map or one that does not read.
-fn moves(tree: &Path, rev: &str) -> Result<Vec<Move>, String> {
-    let (rc, text) = git(tree, &["show", &format!("{rev}:{MAP}")])?;
-    Ok(if rc == 0 {
-        parse(&text).unwrap_or_default()
-    } else {
-        Vec::new()
-    })
-}
-
 // The files of `rev` under `specs/`.
 fn listed(tree: &Path, rev: &str) -> Result<Vec<String>, String> {
     let args = ["ls-tree", "-r", "--name-only", "--full-tree", rev, "--"];
@@ -78,7 +71,7 @@ fn closed(files: &[String]) -> BTreeMap<(&str, &str), &str> {
         .collect()
 }
 
-// The open task files of `of` whose task has ended: closed on `tip` under the same title, or moved by the map of either, the task it became
+// The open task files of `of` whose task has ended: closed on `tip` under the same title, or moved by the headers of either, the task it became
 // standing in one of them. With `reopens`, one whose closed file `of` no longer has is left: the filing opens it again.
 pub(super) fn ended(
     tree: &Path,
@@ -87,8 +80,8 @@ pub(super) fn ended(
     reopens: bool,
 ) -> Result<Vec<String>, String> {
     let (theirs, mine) = (listed(tree, tip)?, listed(tree, of)?);
-    let mut map = moves(tree, tip)?;
-    map.extend(moves(tree, of)?);
+    let mut map = read(At::Rev(tree, tip));
+    map.extend(read(At::Rev(tree, of)));
     let (closed, still) = (closed(&theirs), closed(&mine));
     let named: BTreeSet<&str> = mine
         .iter()

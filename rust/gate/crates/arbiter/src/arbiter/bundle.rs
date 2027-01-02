@@ -237,7 +237,7 @@ fn rounds_section(
 // The feature directory a round trigger names, if it exists (`round:spec-fidelity|413-money-tooltip-on-the-record#1@6`).
 fn trigger_feature_dir(root: &Path, trigger: &str) -> Option<PathBuf> {
     let c = TRIGGER_FEATURE.captures(trigger).ok().flatten()?;
-    // a plan round naming a task that the map moved is read in the feature it moved to
+    // a plan round naming a moved task is read in the feature it moved to
     let number: String = c[1].chars().take_while(char::is_ascii_digit).collect();
     let now = karo_records::features::moved::feature_in(root, &number, trigger);
     if now != number {

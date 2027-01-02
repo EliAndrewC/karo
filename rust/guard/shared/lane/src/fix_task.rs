@@ -59,7 +59,7 @@ fn lines_of(at: At, f: &Feature) -> BTreeMap<String, String> {
         .collect()
 }
 
-// The map of moved tasks that goes with the tasks read at `at`: the tree's own, or beside a revision's tasks the project's newest.
+// The moved tasks that go with the tasks read at `at`: the tree's own, or beside a revision's tasks the project's newest.
 // PROCESS: TASK_TICK_BRANCH.waits_read_develop
 fn moves(at: At) -> Arc<Vec<Move>> {
     match at {

@@ -200,7 +200,11 @@ fn a_last_box_whose_lookups_cannot_go_standalone_is_refused() {
         &["T01 one"],
         &[
             ("specs/open/features/9001-x/tasks/F9001.T08.md", lookup),
-            ("specs/task-map.tsv", "no map line\n"),
+            // a second file of the lookup, which its move refuses
+            (
+                "specs/open/features/9001-x/tasks/F9001.T8.md",
+                &lookup.replace("T08", "T8"),
+            ),
         ],
     );
     handed_out(&root, &tree);

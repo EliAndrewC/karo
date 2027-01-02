@@ -94,7 +94,7 @@ pub fn task_file(name: &str) -> Option<(&str, &str)> {
 }
 
 // What `path`, from the repository's root, names under the spec root; none for any other path. A feature's directory alone must open
-// with a number, so the files that stand beside the features (the task map) are none.
+// with a number, so a file that stands beside the features is none.
 #[must_use]
 pub fn read(path: &str) -> Option<PathRead<'_>> {
     let path = path

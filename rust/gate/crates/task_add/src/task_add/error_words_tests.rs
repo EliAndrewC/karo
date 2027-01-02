@@ -32,9 +32,8 @@ fn a_task_moved_out_of_a_feature_is_not_counted_in_it() {
     let d = dir.join("specs/open/features/9001-x");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("tasks.md"), "- [ ] T01 one\n- [ ] T02 two\n").unwrap();
-    let map = dir.join(karo_records::features::moved::MAP);
     let counted = |lines: &str| {
-        std::fs::write(&map, lines).unwrap();
+        karo_os::testkit::tasks::moved(&dir, lines);
         super::id::count(&d)
     };
     assert_eq!(counted("9002 T01\t9003 T01\t2026-12-01\n"), Ok(2));

@@ -6,8 +6,8 @@ use super::ruled_tasks;
 
 // What `trigger`, its row in feature 490 given `more`, is about.
 fn about(trigger: &str, more: &Value) -> Vec<String> {
-    let map = "485 T24\t490 T7\t2026-12-18\n485 T9\t495 T1\t2026-12-18\n";
-    let moves = karo_records::features::moved::parse(map).unwrap();
+    let of = karo_records::features::moved::of_header;
+    let moves = [of("F490.T7", "F485.T24"), of("F495.T1", "F485.T9")].concat();
     let mut row = json!({"trigger": trigger, "fix": "open", "tooling_fix": "x"});
     for (k, v) in more.as_object().into_iter().flatten() {
         row[k] = v.clone();

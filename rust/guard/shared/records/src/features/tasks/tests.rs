@@ -340,19 +340,18 @@ fn a_rev_s_task_map_and_spec_directories_are_the_rev_s() {
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
     karo_os::testkit::tasks::put(&root.join("specs/open/features/9-x"), "- [ ] T1 a\n");
-    let map = super::super::moved::MAP;
-    put(&root, map, "9 T1\t10 T2\t2026-12-18\n");
+    karo_os::testkit::tasks::moved(&root, "9 T1\t10 T2\n");
     git_at(&root, &["add", "-A"]);
     let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
     let commit = ["-c", "commit.gpgsign=false", "commit", "-qm", "c"];
     git_at(&root, &[&who[..], &commit[..]].concat());
-    put(&root, map, "");
+    std::fs::remove_dir_all(root.join("specs/closed")).unwrap();
     let mut at = TextsAt::new(&root, "HEAD");
     let moves = at.moves();
     assert_eq!(moves.len(), 1);
     assert_eq!(moves[0].to, ("10".to_owned(), "T2".to_owned()));
     assert!(std::sync::Arc::ptr_eq(&moves, &at.moves()));
-    assert!(at.holds("9") && !at.holds("10"));
+    assert!(at.holds("10") && !at.holds("11"));
     assert!(TextsAt::new(&root, "no-such-rev").moves().is_empty());
 }
 
@@ -367,7 +366,12 @@ fn every_task_is_ticked_only_where_each_box_or_its_successor_s_is() {
         "- [x] T1 a\n- [ ] T2 b\n",
     );
     let moved = "8 T1\t9 T1\t2026-12-18\n8 T2\t9 T2\t2026-12-18\nS5\t9 T1\t2026-12-25\n8 T4\tS6\t2026-12-25\n";
-    put(&root, super::super::moved::MAP, moved);
+    put(
+        &root,
+        "specs/open/standalone-tasks/S6.md",
+        "---\nid: S6\n---\n",
+    );
+    karo_os::testkit::tasks::moved(&root, moved);
     // no task's text, so only the folder can say how each stands
     put(&root, "specs/closed/standalone-tasks/S80.md", "no header\n");
     put(&root, "specs/open/standalone-tasks/S81.md", "no header\n");

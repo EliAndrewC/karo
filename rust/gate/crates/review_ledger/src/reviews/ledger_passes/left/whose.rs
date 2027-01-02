@@ -192,8 +192,8 @@ impl<'a, 'b> Clues<'a, 'b> {
         })
     }
 
-    // A source naming its tasks by an old reference, read where they stand now: its feature the one the task map moved its first
-    // task to, each task that the map moved there by its new id. A source whose first task never moved stays as it is.
+    // A source naming its tasks by an old reference, read where they stand now: its feature the one its first
+    // task was moved to, each task moved there by its new id. A source whose first task never moved stays as it is.
     fn moved(&self, n: Named) -> Named {
         let Some(f) = n.feature.as_deref() else {
             return n;

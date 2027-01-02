@@ -17,7 +17,7 @@ static ASKED: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:F?(\d{3})[ .:-])?([ST
 // The tasks of feature `home` (its number) that the ruling `trigger`, its fix open in `rows`, is about, each as [`id_key`] reads it: every
 // task its trigger names (`ask:t92-...`, `round:...#T24@3`), else the first its question names. None where neither names a task of `home`:
 // a ruling on a lane batch or a tool is about no task. A trigger that was copied here with a moved task names that task by its old id,
-// which is read through `moves`, the map of moved tasks.
+// which is read through `moves`, the list of moved tasks.
 #[must_use]
 pub fn ruled_tasks(moves: &[Move], home: &str, rows: &str, trigger: &str) -> Vec<String> {
     let row = rows

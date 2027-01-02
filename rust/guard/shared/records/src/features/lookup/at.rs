@@ -155,7 +155,7 @@ fn listed_features(dir: &Path, rev: &str) -> Result<Vec<Feature>, String> {
 
 impl At<'_> {
     // Every feature, in number order.
-    pub(super) fn listed(self) -> Result<Vec<Feature>, String> {
+    pub(in crate::features) fn listed(self) -> Result<Vec<Feature>, String> {
         match self {
             At::Tree(root) => Ok(tree_features(&root.join(SPECS))),
             At::Rev(dir, rev) => rev_features(dir, rev),

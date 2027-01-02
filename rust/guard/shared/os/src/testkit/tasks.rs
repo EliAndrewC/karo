@@ -38,6 +38,70 @@ pub fn add(d: &Path, list: impl AsRef<str>) {
     }
 }
 
+// Writes under `root` what `make task-move` leaves of each move of `lines`, `<old><tab><new>` and what may follow (`477 T5`, `S9`): the old
+// name in the header of the new task's file, first. A new task with no file is given a closed one.
+//
+// # Panics
+//
+// As [`put`] does, and where a line has no tab.
+pub fn moved(root: &Path, lines: &str) {
+    for line in lines.lines().filter(|l| !l.is_empty()) {
+        let mut cells = line.split('\t');
+        let (old, new) = (cells.next().unwrap(), cells.next().unwrap());
+        let whole = |name: &str| match name.split_once(' ') {
+            Some((feature, id)) => format!("F{feature}.{id}"),
+            None => name.to_owned(),
+        };
+        let (old, own) = (whole(old), whole(new));
+        let at = file_of(root, new, &own);
+        let bare = format!("---\nid: {own}\ntitle: a moved task\nverify: DONE.\n---\n");
+        let text = std::fs::read_to_string(&at).unwrap_or(bare);
+        let (head, rest) = text[4..].split_once("---\n").unwrap();
+        let (head, had) = match head.split_once("moved-from: ") {
+            Some((head, had)) => (head, format!(", {}", had.trim_end())),
+            None => (head, String::new()),
+        };
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(
+            at,
+            format!("---\n{head}moved-from: {old}{had}\n---\n{rest}"),
+        )
+        .unwrap();
+    }
+}
+
+// The file of the task `new` (`489 T7`, `S9`), whose whole id is `own`, under `root`: where it stands, else a closed one's place.
+fn file_of(root: &Path, new: &str, own: &str) -> PathBuf {
+    let number = new.split_once(' ').map(|(number, _)| number);
+    let mut places = Vec::new();
+    for folder in ["open", "closed"] {
+        let home = root.join("specs").join(folder);
+        let Some(number) = number else {
+            places.push(home.join(format!("standalone-tasks/{own}.md")));
+            continue;
+        };
+        for d in std::fs::read_dir(home.join("features"))
+            .into_iter()
+            .flatten()
+        {
+            let d = d.unwrap();
+            if d.file_name()
+                .to_string_lossy()
+                .starts_with(&format!("{number}-"))
+            {
+                let at = |sub: &str| d.path().join(format!("{sub}/{own}.md"));
+                places.extend([at("tasks"), at("tasks/closed")]);
+            }
+        }
+    }
+    let none = || {
+        let d = format!("specs/closed/features/{}-moved", number.unwrap_or_default());
+        root.join(d).join(format!("tasks/closed/{own}.md"))
+    };
+    let there = places.iter().find(|p| p.exists()).or(places.last());
+    there.cloned().unwrap_or_else(none)
+}
+
 // Task `id`'s file in the feature directory `d`, open or finished.
 #[must_use]
 pub fn path(d: &Path, id: &str, open: bool) -> PathBuf {

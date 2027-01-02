@@ -66,10 +66,6 @@
   ],
   "names": [
     {
-      "file": "docs/process/TASK_ID_FROM_ONE_WRITER/CLAUDE.md",
-      "name": "specs/task-map.tsv"
-    },
-    {
       "file": "docs/process/TASK_ID_FROM_ONE_WRITER/history.md",
       "name": "S1522"
     },

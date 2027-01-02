@@ -20,17 +20,13 @@ fn a_rolled_over_plan_is_read_with_its_parts() {
     assert_eq!(text, "# plan\n\n### T4 repair r1 (why)\n### T9 (why)\n");
 }
 
-// The task map `specs/task-map.tsv`, a file beside the feature directories, is no feature's directory.
+// A moved task's closed file, a folder beside the feature directories, is no feature's directory.
 #[test]
 fn the_task_map_file_beside_the_features_is_no_feature_s_directory() {
     let dir = karo_os::tempdir::TempDir::new("spec-reads-task-map");
     std::fs::create_dir_all(dir.join("specs/open/features/489-x")).unwrap();
     karo_os::testkit::tasks::put(&dir.join("specs/open/features/489-x"), "- [ ] T1 open\n");
-    std::fs::write(
-        dir.join("specs/task-map.tsv"),
-        "477 T1\t489 T1\t2026-12-17\n",
-    )
-    .unwrap();
+    karo_os::testkit::tasks::moved(&dir, "477 T1\t489 T1\t2026-12-17\n");
     assert_eq!(
         super::dir_of(&dir, "489"),
         Some(dir.join("specs/open/features/489-x"))

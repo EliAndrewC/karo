@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use karo_records::features::moved::{follow, Move, Reference};
 use karo_text::names::is_key;
 use serde_json::Value;
 
@@ -94,31 +95,11 @@ impl Starts {
     }
 }
 
-// Each task's name today by the one it had, from the text of `specs/task-map.tsv`: a move of a move followed to its end.
-pub fn moves(map: &str) -> BTreeMap<String, String> {
-    let word = |w: &str| {
-        let (key, id) = w
-            .split_once(' ')
-            .unwrap_or((karo_text::names::STANDALONE, w));
-        name(key, id)
-    };
-    let one: BTreeMap<String, String> = map
-        .lines()
-        .filter_map(|l| {
-            let mut cells = l.split('\t');
-            Some((word(cells.next()?), word(cells.next()?)))
-        })
-        .collect();
-    let end = |from: &String| {
-        let mut to = one.get(from)?;
-        // a map that loops ends all the same
-        for _ in 0..one.len() {
-            let Some(next) = one.get(to) else { break };
-            to = next;
-        }
-        Some((from.clone(), to.clone()))
-    };
-    one.keys().filter_map(end).collect()
+// Each task's name today by the one it had, by `moves`: a move of a move followed to its end.
+pub fn moves(moves: &[Move]) -> BTreeMap<String, String> {
+    let word = |(key, id): &Reference| name(key, id);
+    let now = |m: &Move| Some((word(&m.from), word(&follow(moves, &m.from)?)));
+    moves.iter().filter_map(now).collect()
 }
 
 #[cfg(test)]

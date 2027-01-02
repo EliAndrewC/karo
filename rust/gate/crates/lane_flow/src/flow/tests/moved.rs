@@ -102,12 +102,11 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
     git(&w.root, &["update-ref", STAGING, &tip]);
     git(&w.root, &["worktree", "remove", "--force", &at]);
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
-    let (feature, task) =
-        moved::resolve_args(&w.tree, "900", "T01").expect("900 T01 is in the map");
+    let (feature, task) = moved::resolve_args(&w.tree, "900", "T01").expect("900 T01 has moved");
     (feature, task, before)
 }
 
-// The pool tree taken for `F=900 T=T01`, read through the map as `builder-tree take` is (`moved_args.rs`): its registry entry.
+// The pool tree taken for `F=900 T=T01`, read where it stands now, as `builder-tree take` is (`moved_args.rs`): its registry entry.
 fn taken(w: &World, feature: &str, task: &str) {
     let mut trees = builder_pool::read_all(&w.common);
     for t in &mut trees {
@@ -280,8 +279,8 @@ fn a_task_moved_after_its_code_landed_closes_as_already_built() {
 }
 
 // One task moved each way and filed by `make file-staged`: the filing's one commit takes all of the move, the file taken out, the new one,
-// the waits renamed and the map, and the task is found on `staging` under its old id.
-// Catches a wait or the map left behind in the coordinator's tree, uncommitted.
+// the waits renamed, and the task is found on `staging` under its old id.
+// Catches a wait left behind in the coordinator's tree, uncommitted.
 #[test]
 fn one_task_moved_out_and_back_is_filed_whole() {
     use karo_records::features::lookup::{task, At};

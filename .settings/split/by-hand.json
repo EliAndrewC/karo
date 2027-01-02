@@ -6,7 +6,6 @@
   {"path": "specs/*/standalone-tasks/S2035.md", "side": "factory", "reason": "the hourly checkpoint and the time of a task, at a folder that is not there"},
   {"path": "specs/*/standalone-tasks/S1005.md", "side": "factory", "reason": "why the lane blamed main for a red of the batch's; the guard it names is its example"},
   {"path": "tests/CLAUDE.md", "side": "factory", "reason": "the guide to the guards' suites, which are most of the folder"},
-  {"path": "specs/task-map.tsv", "side": "factory", "reason": "the old and new number of each task that moved, which the task tools read"},
   {"path": ".tooling/logs/guard-messages.tsv", "side": "factory", "reason": "the guards' messages and their verdicts"},
   {"path": ".tooling/logs/measurement-ruled-out.jsonl", "side": "factory", "reason": "which make targets report no figure"},
   {"path": ".tooling/logs/setting-trials.jsonl", "side": "factory", "reason": "what each trial of a lane setting showed"},

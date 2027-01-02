@@ -140,7 +140,7 @@ fn a_command_line_in_no_form_prints_the_usage() {
 
 #[test]
 fn changed_paths_are_read_in_both_layouts() {
-    let given = "specs/498-a/plan.md\nrust/x.rs\nspecs/task-map.tsv\nspecs/closed/features/7-b/tasks/closed/F7.T1.md\nspecs/open/standalone-tasks/S7.md\n";
+    let given = "specs/498-a/plan.md\nrust/x.rs\nspecs/notes.tsv\nspecs/closed/features/7-b/tasks/closed/F7.T1.md\nspecs/open/standalone-tasks/S7.md\n";
     let want = "498-a\tspecs/498-a\tplan.md\n7-b\tspecs/closed/features/7-b\ttasks/closed/F7.T1.md\nS7\tspecs/open/standalone-tasks/S7.md\t\n";
     assert_eq!(
         find(Path::new("/"), &["--paths"], given),

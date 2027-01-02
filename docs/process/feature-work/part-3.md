@@ -64,7 +64,7 @@ full doctrine with the GM's rulings and the incidents behind them: `docs/process
   a plan review (a filing checklist, a small change and wording alone owe none, S152), the host's Approach not naming T<n> or leaving an item unanswered (`make decide` asks this too), the host neither in the hand-in nor ticked. `make task-withdraw` still refuses
   a task whose code is carried; `make builder-done ALREADY_BUILT=` closes one whose commit is on `staging`, its box naming the commit (ticked with its section kept where that is filled in),
   unless the newest such commit leaves the task open (`Leaves open:`) (519 T37); a task moved from another
-  feature is asked under each id it had before too, by `specs/task-map.tsv` (493 T52).
+  feature is asked under each id it had before too, by its file's `moved-from:` (493 T52).
 <!-- PROCESS: STATIC_RUNS_PER_TASK.count_from_landing -->
 <!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.cost_is_no_reason_to_leave -->
 - **The two ways back out of a task** (feature 451 T359; 2026-11-26: `make land` refused T322, T323, T356 and T358 for their

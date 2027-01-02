@@ -52,9 +52,8 @@ pub(super) fn next_id(d: &Path) -> Result<String, String> {
     Ok(format!("T{:0width$}", top + 1))
 }
 
-// How many tasks the feature of `d` holds, for the question of its shape: the distinct ids [`next_id`] reads, open, done or withdrawn, less those the task
-// map (`specs/task-map.tsv`) records as moved out of it. A moved task's withdrawn box stays, but the task is its successor's. A map
-// that does not read moves nothing here.
+// How many tasks the feature of `d` holds, for the question of its shape: the distinct ids [`next_id`] reads, open, done or withdrawn, less those that
+// other tasks' `moved-from` names. A moved task's withdrawn box stays, but the task is its successor's.
 pub(super) fn count(d: &Path) -> Result<usize, String> {
     let (digits, reserved) = held(d)?;
     let mut ids: std::collections::BTreeSet<u128> = digits
@@ -65,7 +64,7 @@ pub(super) fn count(d: &Path) -> Result<usize, String> {
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let num = name.split('-').next().unwrap_or_default();
     let (root, _) = lookup::place_of(d);
-    for m in moved::read(&root).unwrap_or_default() {
+    for m in moved::read(lookup::At::Tree(&root)) {
         if m.from.0 == num {
             let digits: String = m.from.1[1..]
                 .chars()
@@ -129,7 +128,7 @@ fn held(d: &Path) -> Result<(Vec<String>, Vec<u128>), String> {
     for id in filed(&root, Some(&name)) {
         let _ = writeln!(text, "- [x] {id}");
     }
-    // ...and from the task map: a task moved alone leaves no file here, and its id given again would send its old reference to the new task
+    // ...and from the headers of the tasks that moved out: a task moved alone leaves no file here, and its id given again would send its old reference to the new task
     for id in left(&root, name.split('-').next().unwrap_or_default()) {
         let _ = writeln!(text, "- [x] {id}");
     }

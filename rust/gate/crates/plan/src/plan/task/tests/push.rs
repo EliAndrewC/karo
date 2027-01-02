@@ -164,19 +164,19 @@ fn a_push_whose_base_is_unread_keeps_the_whole_scope_of_451_t84() {
 }
 
 // The push of a move answers for no moved task's section in the closing feature - the section went with the task to its successor
-// (`make task-move`), whose own review answers for it - where the task map at the reference moves it; a box in the move's form the map does
-// not name still answers for its removed filled section (the form alone exempts nothing).
+// (`make task-move`), whose own review answers for it - where a header at the reference names it; a box in the move's form that none
+// names still answers for its removed filled section (the form alone exempts nothing).
 // Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
 #[test]
 fn the_push_of_a_move_answers_for_no_moved_task_s_section() {
     let moved = |map: &str| {
         let (root, dir, base) = base_of(T05);
-        let ticked = "- [x] T06 [withdrawn: 2026-12-17: moved to 376 T01] the wells";
+        let ticked = "- [x] T06 [withdrawn: 2026-12-17: moved to S9] the wells";
         relist(&dir, "- [ ] T06 the wells", ticked);
         let text = whole_plan(&dir);
         let cut = "\n## T06 the wells\n\n- a well by the kitchen, its depth to be measured\n";
         plan_files(&dir, text.replace(cut, ""));
-        std::fs::write(root.join(karo_records::features::moved::MAP), map).unwrap();
+        karo_os::testkit::tasks::moved(&root, map);
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "the move"]);
         push_owed(&root, &format!("{base}...HEAD"), "HEAD")
@@ -184,9 +184,9 @@ fn the_push_of_a_move_answers_for_no_moved_task_s_section() {
             .map(|(f, rule, reason)| format!("{f} {rule} {reason}"))
             .collect::<Vec<_>>()
     };
-    let found = moved("375 T06\t376 T01\t2026-12-17\n");
+    let found = moved("375 T06\tS9\n");
     assert!(found.is_empty(), "{found:?}");
-    let found = moved("375 T09\t376 T02\t2026-12-17\n");
+    let found = moved("375 T09\tS8\n");
     assert!(found.len() == 1 && found[0].contains("T06"), "{found:?}");
 }
 

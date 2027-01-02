@@ -383,12 +383,12 @@ fn a_conflict_kept_at_the_first_commit_names_the_later_one_in_the_rest() {
 
 // Catches a moved task's done commit missed by its present name, or by the old one still asked, a ref of each name not both carried,
 // and a bundle's task of another feature missed.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_moved_task_s_done_commits_are_found_by_either_name() {
     let (_dir, root) = layout_world("tree-done-moved");
-    put(
+    karo_os::testkit::tasks::moved(
         &root,
-        "specs/task-map.tsv",
         "9001 T01\t9001 T02\t2026-12-25\n9001 T07\tS12\t2026-12-25\n",
     );
     git(&root, &["checkout", "-q", "-b", "side"]);

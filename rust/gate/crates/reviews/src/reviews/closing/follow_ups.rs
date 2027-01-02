@@ -162,11 +162,11 @@ pub fn filed(root: &Path, name: Option<&str>) -> Vec<String> {
     found
 }
 
-// The ids the task map records as moved out of the feature keyed `number`.
+// The ids that the tasks' headers say moved out of the feature keyed `number`.
 // PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch
 #[must_use]
 pub fn left(root: &Path, number: &str) -> Vec<String> {
-    let moves = moved::read(root).unwrap_or_default().into_iter();
+    let moves = moved::read(At::Tree(root)).into_iter();
     moves
         .filter(|m| m.from.0 == number)
         .map(|m| m.from.1)

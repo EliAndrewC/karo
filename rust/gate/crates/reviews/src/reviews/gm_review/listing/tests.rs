@@ -195,18 +195,6 @@ fn a_reversal_s_file_is_named_from_its_tree_and_from_a_dated_row() {
     }
 }
 
-// The task map `specs/task-map.tsv`, a file beside the feature directories, is no feature to the queue's walk.
-#[test]
-fn the_task_map_file_beside_the_features_is_no_feature() {
-    let d = dir("gm-listing-task-map");
-    put(&d, "specs/open/features/520-q/gm-review.jsonl", "");
-    put(&d, "specs/task-map.tsv", "477 T1\t489 T2\t2026-12-17\n");
-    assert_eq!(
-        super::spec_dirs(&d),
-        vec![d.join("specs/open/features/520-q")]
-    );
-}
-
 // A question said is told how often and when last, and one he need only see is closed by his having seen it.
 // Asserts GM_REVIEW_AFTER_LANDING.decisions_listed_first.
 #[test]

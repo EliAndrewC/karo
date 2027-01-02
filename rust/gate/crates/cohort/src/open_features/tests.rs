@@ -500,7 +500,7 @@ fn a_feature_not_begun_is_no_fault_and_one_emptied_by_a_move_is() {
         r.stdout
     );
     assert!(!r.stdout.contains("FAULT"), "{}", r.stdout);
-    put(&dir, "specs/task-map.tsv", "8 T1\tS4\t2026-12-26\n");
+    karo_os::testkit::tasks::moved(&dir, "8 T1\tS4\t2026-12-26\n");
     let r = run(&dir, &args);
     assert!(
         r.stdout.contains("FAULT - NO TASK OPEN AND NOT CLOSED (1)\n  8-emptied  its tasks were moved away and none was done"),

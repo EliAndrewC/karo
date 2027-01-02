@@ -75,6 +75,7 @@ fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
 }
 
 // Catches a task turned back and moved since taken for a light builder's again, by its new name or its old.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_task_moved_since_it_was_turned_back_is_no_light_builder_s() {
     let dir = TempDir::new("queue-light-moved");
@@ -85,11 +86,7 @@ fn a_task_moved_since_it_was_turned_back_is_no_light_builder_s() {
     std::fs::create_dir_all(&spec).unwrap();
     let lines = "# Tasks\n\n- [ ] T1 [kind: docs/tooling] a\n- [ ] T2 [kind: docs/tooling] b\n- [ ] T3 [kind: docs/tooling] c\n";
     karo_os::testkit::tasks::put(&spec, lines);
-    std::fs::write(
-        dir.join("specs/task-map.tsv"),
-        "497 T1\t497 T2\t2026-12-25\n",
-    )
-    .unwrap();
+    karo_os::testkit::tasks::moved(&dir, "497 T1\t497 T2\t2026-12-25\n");
     std::fs::write(
         common.join(karo_text::names::POOL_LOG),
         "{\"event\": \"light-back\", \"feature\": \"497\", \"tasks\": [\"T1\"]}\n",

@@ -189,7 +189,7 @@ pub(super) fn settle_fix(
 }
 
 // The task `LANDING=` names and the feature it names it in: `<feature>:<task>`, or `<task>` with `F=` (`named`), never two different
-// features. A task that the map moved is read where it stands now, and each feature is resolved to its directory before the two are
+// features. A moved task is read where it stands now, and each feature is resolved to its directory before the two are
 // compared, so that a feature named by its number in one and by its directory in the other is one feature.
 fn landing_task(
     root: &Path,

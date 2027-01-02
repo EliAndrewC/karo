@@ -89,18 +89,17 @@ fn a_git_that_did_not_start_or_failed_is_said_never_read_as_none() {
     assert!(commits(&tmp).is_err());
 }
 
-// A task branch or done ref naming a moved task's old reference reads as the task it moved to, by the map under the repository
+// A task branch or done ref naming a moved task's old reference reads as the task it moved to, by the headers under the repository
 // read (`features::moved`), so that every reader of the hand-ins finds the moved task; an unmoved task reads as written.
 #[test]
 fn a_ref_naming_a_moved_task_reads_as_its_new_reference() {
     let tmp = TempDir::new("task-refs-moved");
     let clone = tmp.join("clone");
     std::fs::create_dir_all(clone.join("specs")).unwrap();
-    std::fs::write(
-        clone.join(karo_records::features::moved::MAP),
+    karo_os::testkit::tasks::moved(
+        &clone,
         "477 T5\t489 T7\t2026-12-17\n477 T8\tS12\t2026-12-20\n",
-    )
-    .unwrap();
+    );
     git(&clone, &["init", "-q", "-b", "main"]);
     git(&clone, &["commit", "-q", "--allow-empty", "-m", "a"]);
     let a = git(&clone, &["rev-parse", "HEAD"]);

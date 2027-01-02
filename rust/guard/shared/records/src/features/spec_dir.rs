@@ -186,7 +186,7 @@ pub fn name(d: &Path) -> String {
 }
 
 // The feature a path from the root names and the file inside it (`""` for the directory itself), as it stands now or stood before the move; none for a path
-// outside a feature (a standalone task's, the task map, any other).
+// outside a feature (a standalone task's, any other).
 #[must_use]
 pub fn feature_of(path: &str) -> Option<(&str, &str)> {
     let r = read(path)?;

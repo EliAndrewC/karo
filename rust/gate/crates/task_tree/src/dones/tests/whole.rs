@@ -16,12 +16,13 @@ pub(super) fn held(tag: &str, tasks: &str) -> (Told, PathBuf, Env, PathBuf) {
     held_with(tag, tasks, "")
 }
 
-// [`held`], the task map's text being `map`: written before the take, since a process reads the map once.
+// [`held`], the tasks of `map` moved (`testkit::tasks::moved`): before the take, since a process reads the moves once.
 pub(super) fn held_with(tag: &str, tasks: &str, map: &str) -> (Told, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
     if !map.is_empty() {
-        commit(&root, "specs/task-map.tsv", map);
+        karo_os::testkit::tasks::moved(&root, map);
+        commit(&root, "specs/moved.md", "moved\n");
     }
     crate::world::develops(&root);
     let e = env(&dir);

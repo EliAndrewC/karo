@@ -141,10 +141,6 @@ fn lines() -> TempDir {
                 "specs/open/features/498-tasks/archive/tasks-done/001-T00-T00.md",
                 "- [x] T00 zero\n",
             ),
-            (
-                "specs/task-map.tsv",
-                "042 T3\t498 T06\t2026-12-16\n494 T12\tS118\t2026-12-20\n",
-            ),
         ],
     )
 }
@@ -155,7 +151,10 @@ fn moved() -> TempDir {
         "moved",
         &[
             ("specs/open/features/498-tasks/spec.md", OPEN_SPEC),
-            ("specs/open/features/498-tasks/tasks/F498.T06.md", "---\n"),
+            (
+                "specs/open/features/498-tasks/tasks/F498.T06.md",
+                "---\nmoved-from: F494.T13\n---\n",
+            ),
             ("specs/open/features/498-tasks/tasks/F497.T09.md", "---\n"),
             (
                 "specs/open/features/498-tasks/tasks/closed/F498.T02.md",
@@ -165,14 +164,13 @@ fn moved() -> TempDir {
                 "specs/open/features/498-tasks/tasks/closed/deep/F498.T03.md",
                 "---\n",
             ),
-            ("specs/open/standalone-tasks/S118.md", "---\n"),
+            (
+                "specs/open/standalone-tasks/S118.md",
+                "---\nmoved-from: F494.T12\n---\n",
+            ),
             ("specs/open/standalone-tasks/notes.md", "x\n"),
             ("specs/closed/features/042-old/spec.md", OPEN_SPEC),
             ("specs/closed/standalone-tasks/S7.md", "---\n"),
-            (
-                "specs/task-map.tsv",
-                "494 T12\tS118\t2026-12-20\n494 T13\t498 T06\t2026-12-20\n",
-            ),
         ],
     )
 }
@@ -335,7 +333,7 @@ fn what_is_no_reference_of_the_kind_asked_is_said() {
         "498x",
         "S",
         "docs/x.md",
-        "specs/task-map.tsv",
+        "specs/notes.tsv",
         "specs/notes/a.md",
     ] {
         assert_eq!(word(not), None, "{not}");
@@ -396,18 +394,8 @@ fn a_finished_task_is_found_as_a_line_of_each_list() {
             false,
         ),
         // the old reference of a moved task
-        (
-            "42 T3",
-            ("specs/open/features/498-tasks/tasks.md", 4, "- [x] T06 six"),
-            false,
-        ),
     ] {
         // the map writes its feature as its directory does
-        let reference = if reference == "42 T3" {
-            "042 T3"
-        } else {
-            reference
-        };
         let t = both(&lines, |from| task(from, reference).unwrap());
         assert_eq!((t.path.as_str(), t.open), (at.0, open), "{reference}");
         assert_eq!(t.place, Place::Line(at.1, at.2.to_owned()), "{reference}");
@@ -589,7 +577,7 @@ fn a_path_is_read_by_its_own_words() {
         "specs",
         "specs/",
         "specs//a",
-        "specs/task-map.tsv",
+        "specs/notes.tsv",
         "specs/open",
         "specs/open/features",
         "specs/open/features/",
@@ -697,11 +685,13 @@ fn a_standalone_task_that_moved_is_found_where_it_is_now() {
         "lone-moved",
         &[
             ("specs/open/features/498-tasks/spec.md", OPEN_SPEC),
-            ("specs/open/features/498-tasks/tasks/F498.T06.md", "---\n"),
-            ("specs/open/standalone-tasks/S9.md", "---\n"),
             (
-                "specs/task-map.tsv",
-                "S5\t498 T06\t2026-12-25\nS6\t498 T07\t2026-12-25\n498 T07\tS9\t2026-12-25\n",
+                "specs/open/features/498-tasks/tasks/F498.T06.md",
+                "---\nmoved-from: S5\n---\n",
+            ),
+            (
+                "specs/open/standalone-tasks/S9.md",
+                "---\nmoved-from: F498.T07, S6\n---\n",
             ),
         ],
     );

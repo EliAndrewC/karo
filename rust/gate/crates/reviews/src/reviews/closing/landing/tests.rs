@@ -191,10 +191,9 @@ fn the_clone_s_directories_a_tree_lacks_are_its_held_homes() {
 fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
     let root = clone("landing-task-moved");
     put(&root, "specs/open/features/489-next/tasks.md", "");
-    put(
+    karo_os::testkit::tasks::moved(
         &root,
-        karo_records::features::moved::MAP,
-        "300 T241\t489 T7\t2026-12-17\n301 T1\t777 T1\t2026-12-17\n300 T9\tS7\t2026-12-25\n",
+        "300 T241\t489 T7\t2026-12-17\n300 T9\tS7\t2026-12-25\n",
     );
     let at = |task: &str| task_of(&json!({"task": task}), &root);
     assert_eq!(
@@ -211,8 +210,6 @@ fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
         Some(("standalone-tasks".to_owned(), "S7".to_owned()))
     );
     assert_eq!(at("300 T5"), None);
-    // moved to a number no directory holds: read as no task, not guessed
-    assert_eq!(at("301 T1"), None);
 }
 
 // A fix whose own task a builder's tree holds leaves the feature's other ticks alone. It holds them again once no one works it, and

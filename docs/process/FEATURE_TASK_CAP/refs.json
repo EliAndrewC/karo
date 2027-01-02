@@ -46,10 +46,6 @@
       "citation": "// PROCESS: FEATURE_TASK_CAP.moved_only_at_close"
     },
     {
-      "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
-      "citation": "// PROCESS: FEATURE_TASK_CAP.old_reference_followed"
-    },
-    {
       "file": "rust/gate/crates/task_add/src/task_add/task_move/one.rs",
       "citation": "// PROCESS: FEATURE_TASK_CAP.one_task_moved"
     },
@@ -94,6 +90,7 @@
     "docs/process/feature-work/part-4.md",
     "rust/gate/crates/cohort/src/open_features/report.rs",
     "rust/gate/crates/cohort/src/open_features/tests.rs",
+    "rust/gate/crates/land_carry/src/carry/relaid/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/nothing_left.rs",
     "rust/gate/crates/lane_watch/src/watchdog/nothing_left/tests.rs",
     "rust/gate/crates/task_add/src/task_add/closed.rs",
@@ -107,18 +104,19 @@
     "rust/gate/crates/task_add/src/task_add/task_move/tests/carried.rs",
     "rust/gate/crates/task_add/src/task_add/task_move/tests/one.rs",
     "rust/gate/crates/task_add/src/task_add/tests/closed.rs",
+    "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
+    "rust/gate/crates/task_tree/src/dones/tests/build_on.rs",
+    "rust/gate/programs/common/src/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/later.rs",
     "rust/guard/shared/lane/src/pool_hold/later/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/light/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/repairs/tests/closed_feature.rs",
     "rust/guard/shared/records/src/features/moved.rs",
     "rust/guard/shared/records/src/features/moved/tests.rs",
     "rust/guard/shared/records/src/features/tests.rs",
     "scripts/make/tasks.mk"
   ],
   "names": [
-    {
-      "file": "docs/process/FEATURE_TASK_CAP/CLAUDE.md",
-      "name": "specs/task-map.tsv"
-    },
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
       "name": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md"
@@ -130,6 +128,10 @@
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
       "name": "S21"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/history.md",
+      "name": "S1521"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
@@ -225,6 +227,10 @@
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/ident.json",
+      "name": "S1521"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/ident.json",
       "name": "S3440"
     },
     {
@@ -253,11 +259,15 @@
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3456-late-tasks/late.py",
-      "name": "specs/task-map.tsv"
+      "name": "S9"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3456-late-tasks/late.py",
       "name": "S3456"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3456-late-tasks/late.py",
+      "name": "477 T5"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/measurements/2026-12-31/s3456-late-tasks/results.md",
@@ -293,15 +303,27 @@
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/measurements/2027-01-01/s3468-plan-rows/rows.py",
-      "name": "specs/task-map.tsv"
+      "name": "S9"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/measurements/2027-01-01/s3468-plan-rows/rows.py",
+      "name": "S1521"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/measurements/2027-01-01/s3468-plan-rows/rows.py",
       "name": "S3468"
     },
     {
+      "file": "docs/process/FEATURE_TASK_CAP/measurements/2027-01-01/s3468-plan-rows/rows.py",
+      "name": "477 T5"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/measurements/2027-01-02/s1521-headers/names.py",
+      "name": "S1521"
+    },
+    {
       "file": "docs/process/FEATURE_TASK_CAP/measurements/CLAUDE.md",
-      "name": "specs/task-map.tsv"
+      "name": "S1521"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/measurements/looks.jsonl",
@@ -314,10 +336,6 @@
     {
       "file": "docs/process/FEATURE_TASK_CAP/measurements/looks.jsonl",
       "name": "S3468"
-    },
-    {
-      "file": "docs/process/FEATURE_TASK_CAP/measurements/results/2026-12-25T05-32-40Z/commands.txt",
-      "name": "specs/task-map.tsv"
     }
   ],
   "rules": [
@@ -340,6 +358,10 @@
     {
       "file": "rust/gate/crates/cohort/src/open_features/tests.rs",
       "rule": "FEATURE_TASK_CAP.moved_only_at_close"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/relaid/tests.rs",
+      "rule": "FEATURE_TASK_CAP.old_reference_followed"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/nothing_left.rs",
@@ -380,10 +402,6 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
       "rule": "FEATURE_TASK_CAP.moved_only_at_close"
-    },
-    {
-      "file": "rust/gate/crates/task_add/src/task_add/task_move.rs",
-      "rule": "FEATURE_TASK_CAP.old_reference_followed"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/task_move/one.rs",
@@ -438,6 +456,18 @@
       "rule": "FEATURE_TASK_CAP.task_cap"
     },
     {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
+      "rule": "FEATURE_TASK_CAP.old_reference_followed"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/dones/tests/build_on.rs",
+      "rule": "FEATURE_TASK_CAP.old_reference_followed"
+    },
+    {
+      "file": "rust/gate/programs/common/src/tests.rs",
+      "rule": "FEATURE_TASK_CAP.old_reference_followed"
+    },
+    {
       "file": "rust/guard/shared/lane/src/pool_hold/later.rs",
       "rule": "FEATURE_TASK_CAP.late_task_split_out"
     },
@@ -452,6 +482,14 @@
     {
       "file": "rust/guard/shared/lane/src/pool_hold/later/tests.rs",
       "rule": "FEATURE_TASK_CAP.moved_only_at_close"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/light/tests.rs",
+      "rule": "FEATURE_TASK_CAP.old_reference_followed"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/repairs/tests/closed_feature.rs",
+      "rule": "FEATURE_TASK_CAP.old_reference_followed"
     },
     {
       "file": "rust/guard/shared/records/src/features/moved.rs",

@@ -738,7 +738,7 @@ fn a_pass_naming_a_moved_task_is_left_to_the_task_where_it_stands_now() {
     put(&env.cwd, ".git/task-starts.jsonl", &format!("{start}\n"));
     let map =
         "300 T9\t449 T2\t2026-12-17\n300 T8\t449 T3\t2026-12-17\n301 T1\t777 T1\t2026-12-17\n";
-    put(&env.cwd, karo_records::features::moved::MAP, map);
+    karo_os::testkit::tasks::moved(&env.cwd, map);
     let other = ["--refuse", "--landing", "449-x", "--tasks", "T5"];
     let got = cli(&args(&[&L[..], &other].concat()), &env);
     assert!(got.stdout.contains("left to their own landings and sessions (451 T147, T157), which write their rows: 449-x T2, 449-x T3"), "{}", got.stdout);
@@ -763,7 +763,7 @@ fn a_pass_naming_a_task_now_standalone_is_left_to_it() {
     let task = "---\nid: S7\ntitle: x\n---\n\ntext\n";
     put(&env.cwd, "specs/open/standalone-tasks/S7.md", task);
     let map = "300 T9\tS7\t2026-12-25\n";
-    put(&env.cwd, karo_records::features::moved::MAP, map);
+    karo_os::testkit::tasks::moved(&env.cwd, map);
     let other = ["--refuse", "--landing", "449-x", "--tasks", "T5"];
     let got = cli(&args(&[&L[..], &other].concat()), &env);
     assert!(got.stdout.contains("standalone-tasks S7"), "{}", got.stdout);

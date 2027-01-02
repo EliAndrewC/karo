@@ -59,7 +59,11 @@ fn moved(root: &Path, base: &str) -> String {
     let files = [
         (
             "specs/open/standalone-tasks/S5.md".to_owned(),
-            task("S5", "title: one\ntype: Check", "### T01 (one)\n\nfirst\n"),
+            task(
+                "S5",
+                "title: one\ntype: Check\nmoved-from: F498.T01",
+                "### T01 (one)\n\nfirst\n",
+            ),
         ),
         (format!("{HOME}/tasks/F498.T02.md"), two),
         (
@@ -75,10 +79,6 @@ fn moved(root: &Path, base: &str) -> String {
         (
             "specs/closed/features/312-b/spec.md".to_owned(),
             "# B\n".to_owned(),
-        ),
-        (
-            "specs/task-map.tsv".to_owned(),
-            "498 T01\tS5\t2026-12-24\n".to_owned(),
         ),
         (
             "docs/a.md".to_owned(),
@@ -100,7 +100,7 @@ fn carried(root: &Path, base: &str, work: &[(&str, &str)]) -> String {
     let picked = pick(root, &sha, Lines::Dropped, Rules::Every).unwrap();
     assert!(matches!(picked, Picked::Done { .. }));
     let flat = git(root, &["ls-tree", "--name-only", "HEAD", "specs/"]);
-    assert_eq!(flat, "specs/closed\nspecs/open\nspecs/task-map.tsv");
+    assert_eq!(flat, "specs/closed\nspecs/open");
     assert_eq!(git(root, &["log", "-1", "--format=%s"]), "the work");
     git(
         root,
@@ -132,6 +132,7 @@ fn a_tip_without_the_move_or_work_cut_after_it_is_picked_as_it_is() {
     assert_eq!(said(&laid), said(&sha));
 }
 
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn each_change_of_a_feature_arrives_in_its_file() {
     let (_dir, root, base) = world("relaid-lists");
@@ -180,7 +181,7 @@ fn each_change_of_a_feature_arrives_in_its_file() {
         at(&root, "specs/open/standalone-tasks/S5.md"),
         task(
             "S5",
-            "title: one more\ntype: Check",
+            "title: one more\ntype: Check\nmoved-from: F498.T01",
             "### T01 (one)\n\nfirst\n"
         )
     );
@@ -202,6 +203,7 @@ fn each_change_of_a_feature_arrives_in_its_file() {
     );
 }
 
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_tick_closes_the_task_s_file_and_the_archive_keeps_what_it_held() {
     let (_dir, root, base) = world("relaid-tick");
@@ -237,7 +239,7 @@ fn a_tick_closes_the_task_s_file_and_the_archive_keeps_what_it_held() {
         at(&root, "specs/closed/standalone-tasks/S5.md"),
         task(
             "S5",
-            "title: one\ntype: Check\nverify: DONE. a",
+            "title: one\ntype: Check\nmoved-from: F498.T01\nverify: DONE. a",
             "### T01 (one)\n\nfirst\n"
         )
     );

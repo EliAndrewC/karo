@@ -65,12 +65,19 @@ fn a_lookup_another_builder_has_stays_and_is_said() {
     has(&all, LOOKUP);
 }
 
-// A move that is refused, here for a task map that does not read, does nothing: `staging` unmoved and the tree still held.
+const TWICE: &str =
+    "---\nid: F9001.T8\ntitle: how long a hut ran\ntype: Research\nresearch: physical\n---\n\nWhy.\n";
+
+// A move that is refused, here for a lookup that has two files, does nothing: `staging` unmoved and the tree still held.
 // Asserts FEATURE_CLOSES_WITH_REPORT.lookup_let_go.
 #[test]
 fn a_move_that_is_refused_leaves_nothing_done() {
     let (_dir, root, tree) = looking("built-lookup-refused");
-    commit(&root, "a map", &[("specs/task-map.tsv", "no map line\n")]);
+    commit(
+        &root,
+        "a second file",
+        &[(&LOOKUP.replace("T08", "T8"), TWICE)],
+    );
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
     let said = ran(&tree, "commit 0123abcd holds it");

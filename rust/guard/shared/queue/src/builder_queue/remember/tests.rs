@@ -42,11 +42,10 @@ fn a_moved_task_s_state_names_the_hand_in_its_old_name_keeps() {
     let dir = karo_os::tempdir::TempDir::new("builder-queue-remember-moved");
     let clone = dir.join("c");
     std::fs::create_dir_all(clone.join("specs")).unwrap();
-    std::fs::write(
-        clone.join(karo_records::features::moved::MAP),
+    karo_os::testkit::tasks::moved(
+        &clone,
         "468 T5\t489 T7\t2026-12-17\n468 T8\tS12\t2026-12-20\n",
-    )
-    .unwrap();
+    );
     git(&clone, &["init", "-q", "-b", "main"]);
     git(&clone, &["config", "user.email", "t@t"]);
     git(&clone, &["config", "user.name", "t"]);

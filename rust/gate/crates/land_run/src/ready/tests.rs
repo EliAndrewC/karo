@@ -410,11 +410,7 @@ fn an_edit_logged_under_a_moved_task_s_old_slug_holds_its_file() {
     *fx.answers.holding.borrow_mut() = HELD.to_owned();
     started(&fx, &["T1", "T2"]);
     committed(&fx, "src/t2.rs");
-    put(
-        &fx.root,
-        karo_records::features::moved::MAP,
-        "300 T9\t449 T2\t2026-12-17\n",
-    );
+    karo_os::testkit::tasks::moved(&fx.root, "300 T9\t449 T2\t2026-12-17\n");
     let path = format!("{}/src/t2.rs", fx.root.display());
     let line = format!(
         r#"{{"t":"2099-01-01T00:00:00Z","ev":"PostToolUse","tool":"Edit","cat":"edit","path":"{path}","task":"T9"}}"#

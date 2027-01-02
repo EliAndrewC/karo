@@ -179,11 +179,7 @@ fn a_moved_task_is_found_by_the_commit_that_names_its_old_id() {
     let line = "- [ ] T01 after T05\n- [ ] T05 the moved\n";
     let (_, staging) = three(&root, line);
     std::fs::create_dir_all(root.join("specs/open/features/9001-x")).unwrap();
-    std::fs::write(
-        root.join(karo_records::features::moved::MAP),
-        "8001 T622\t9001 T05\t2026-12-18\n",
-    )
-    .unwrap();
+    karo_os::testkit::tasks::moved(&root, "8001 T622\t9001 T05\t2026-12-18\n");
     let at = || staging_start(&root, "9001", &["T01".to_owned()]);
     let says = |sha: &str| {
         Some(format!(

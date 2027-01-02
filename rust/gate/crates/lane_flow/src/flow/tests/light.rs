@@ -138,7 +138,7 @@ fn a_light_task_turned_back_and_then_moved_is_not_offered_to_a_light_builder() {
     );
     let clone = karo_lane_facts::knobs::clone_of(&w.common);
     let map = "900 T08\t900 T09\t2026-12-25\n";
-    karo_gate_core::ci::fixtures::put(&clone, "specs/task-map.tsv", map);
+    karo_os::testkit::tasks::moved(&clone, map);
     let names = [("900 T09".to_owned(), None)];
     let run = ("the run", "2026-12-19T18:00:00Z");
     karo_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();

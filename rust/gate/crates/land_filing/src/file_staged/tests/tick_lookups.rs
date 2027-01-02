@@ -13,7 +13,7 @@ fn looking(tag: &str, knob: &str, reported: bool) -> World {
     let w = World::new(tag, knob);
     let lookup = "---\nid: F451.T12\ntitle: how long a hut ran\ntype: Research\nresearch: physical\n---\n\nWhy.\n";
     put(&w.root, LOOKUP, lookup);
-    put(&w.root, "specs/task-map.tsv", "");
+    karo_os::testkit::tasks::moved(&w.root, "");
     put(
         &w.root,
         "specs/open/standalone-tasks/S1.md",
@@ -56,8 +56,6 @@ fn a_tick_that_leaves_only_lookups_files_them_as_standalone_in_its_commit() {
     };
     let moved = of("specs/open/standalone-tasks/S2.md");
     assert!(moved.contains("moved-from: F451.T12"), "{moved}");
-    let map = of("specs/task-map.tsv");
-    assert!(map.contains("451 T12"), "{map}");
     assert!(!of(mine).contains("edited"), "{}", of(mine));
     let left = format!("tick: left uncommitted, not the tick's own: {mine}");
     assert!(said.stdout.contains(&left), "{}", said.stdout);

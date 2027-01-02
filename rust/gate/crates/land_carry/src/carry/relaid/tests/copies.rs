@@ -12,7 +12,7 @@ fn copied(root: &Path, sha: &str) -> String {
     assert_eq!(pick_copy(root, sha), Ok(Some(Vec::new())));
     assert_eq!(git(root, &["rev-parse", "HEAD^"]), tip);
     let flat = git(root, &["ls-tree", "--name-only", "HEAD", "specs/"]);
-    assert_eq!(flat, "specs/closed\nspecs/open\nspecs/task-map.tsv");
+    assert_eq!(flat, "specs/closed\nspecs/open");
     let key = |c: &str| git(root, &["show", "-s", "--format=%an%x00%ae%x00%at%x00%s", c]);
     assert_eq!(key("HEAD"), key(sha));
     assert_eq!(git(root, &["status", "--porcelain"]), "");

@@ -63,7 +63,7 @@ fn added(now: &[(String, String)], then: &[(String, String)]) -> Vec<String> {
 }
 
 // Every name of the task whose file is at `rel`, the feature's key and its id, the oldest first: `ids`
-// gives the name it has now and then the others as the map has them, which each move adds to at its end.
+// gives the name it has now and then the others in the order it had them.
 fn names(tree: &Path, rel: &str) -> Vec<Reference> {
     let name = Path::new(rel).file_stem().unwrap_or_default();
     let name = name.to_string_lossy();

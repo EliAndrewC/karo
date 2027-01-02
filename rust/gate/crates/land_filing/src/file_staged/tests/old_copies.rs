@@ -173,10 +173,9 @@ fn a_feature_s_closed_task_and_a_moved_one_do_not_come_back_and_one_opened_again
     let became = "specs/open/standalone-tasks/S30.md";
     w.hand_in(&[
         (&closed, text),
-        (became, "---\nid: S30\ntitle: moved work\n---\n"),
         (
-            "specs/task-map.tsv",
-            "451 T5\tS30\t2027-01-01\n451 T6\tS31\t2027-01-01\n",
+            became,
+            "---\nid: S30\ntitle: moved work\nmoved-from: F451.T5\n---\n",
         ),
     ]);
     git(&w.root, &["checkout", "-q", "--detach", *STAGING]);

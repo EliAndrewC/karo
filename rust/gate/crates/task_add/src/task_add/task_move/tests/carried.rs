@@ -2,14 +2,13 @@
 
 use super::*;
 
-// A map that does not read refuses the move before anything is written; and an id that left a feature is not given in it again.
+// An id that left a feature is not given in it again, and the moved task's file names every id it had.
 // Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
-fn a_map_that_does_not_read_refuses_the_move_and_an_id_that_left_is_not_given_again() {
+fn an_id_that_left_is_not_given_again_and_every_name_a_task_had_goes_with_it() {
     let dir = unborn("task-move-map-refused");
     let (root, d, common) = world(&dir);
     let to = root.join("specs/open/features/9002-y-2");
-    let before = (read(&d.join("tasks.md")), read(&to.join("tasks.md")));
     let s = Settings {
         date: "d".into(),
         common: Some(common),
@@ -17,24 +16,14 @@ fn a_map_that_does_not_read_refuses_the_move_and_an_id_that_left_is_not_given_ag
         stay: std::collections::BTreeSet::new(),
         one: false,
     };
-    put(&root.join(super::super::MAP), "not a map line\n");
-    let err = run(&root, &d, &to, &s).unwrap_err();
-    let refused =
-        err.starts_with("task-move: refused, nothing written - specs/task-map.tsv line 1");
-    assert!(refused, "{err}");
-    assert_eq!(
-        (read(&d.join("tasks.md")), read(&to.join("tasks.md"))),
-        before
-    );
-    // 9002 T03 left for 9001 T05, so 9001 T05 going back takes the id after it and closes no loop ([`the_map_refuses_a_loop`] asks the map)
-    let map = root.join(super::super::MAP);
-    put(&map, "9002 T03\t9001 T05\t2026-12-01\n");
+    // 9002 T03 left for 9001 T05, so 9001 T05 going back takes the id after it and closes no loop
+    karo_os::testkit::tasks::moved(&root, "9002 T03\t9001 T05\n");
     let out = run(&root, &d, &to, &s).unwrap();
     assert!(out.contains("9001 T05 -> 9002 T04"), "{out}");
-    assert!(mapped("x", &[], "d").is_err());
-    assert_eq!(
-        mapped("9002 T03\t9001 T05\td", &[], "d").unwrap(),
-        "9002 T03\t9001 T05\td\n"
+    let back = read(&to.join("tasks/F9002.T04.md"));
+    assert!(
+        back.contains("moved-from: F9001.T05, F9002.T03\n"),
+        "{back}"
     );
 }
 
@@ -305,7 +294,10 @@ fn a_task_s_file_moves_whole() {
     let hold: Value = serde_json::from_str(&read(&common.join("pool-hold.json"))).unwrap();
     let held = json!({"tasks": [{"name": "9002 T09", "was": ["9001 T07"]}], "run": {"tasks": ["9002 T03"]}});
     assert_eq!(hold, held);
-    assert!(read(&root.join(super::super::MAP)).contains("9001 T07\t9002 T09\t2026-12-24\n"));
+    assert!(
+        read(&root.join("specs/open/features/9002-y-2/tasks/F9002.T09.md"))
+            .contains("moved-from: F9001.T07\n")
+    );
     assert!(karo_records::features::rulings::text(&to).contains("9001 T08"));
     // the old files closed, none left open
     let old = task_view::of_dir(&d);
@@ -361,5 +353,7 @@ fn a_general_feature_s_tasks_become_standalone_but_a_held_one() {
     let left: Value =
         serde_json::from_str(&karo_records::features::review_record::text(&d).unwrap()).unwrap();
     assert_eq!(left["tasks"], json!({"T09": {"verdict": "CLEAR"}}));
-    assert!(read(&root.join(super::super::MAP)).contains("9001 T08\tS2\t"));
+    assert!(
+        read(&root.join("specs/open/standalone-tasks/S2.md")).contains("moved-from: F9001.T08\n")
+    );
 }

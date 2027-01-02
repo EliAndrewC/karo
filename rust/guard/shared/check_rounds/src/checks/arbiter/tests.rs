@@ -769,11 +769,10 @@ fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
     ] {
         std::fs::create_dir_all(root.join(d)).unwrap();
     }
-    std::fs::write(
-        root.join(karo_records::features::moved::MAP),
+    karo_os::testkit::tasks::moved(
+        &root,
         "477 T241\t489 T7\t2026-12-17\n478 T2\tS118\t2026-12-25\n",
-    )
-    .unwrap();
+    );
     // Catches a task moved to a standalone one, to which the map gives no feature, read in the active feature.
     let home = Some(root.join("specs/open/standalone-tasks"));
     for t in ["ask:478-T2-x", "round:spec-fidelity|plan:478-other#T2@3"] {

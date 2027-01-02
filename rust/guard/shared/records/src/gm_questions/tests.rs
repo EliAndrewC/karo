@@ -145,7 +145,8 @@ fn a_question_names_its_task_and_is_put_by_a_whole_line() {
     }
     assert!(!whole.asks("479", "T5"));
     // moved since it was asked, the task is held by it still
-    let moves = crate::features::moved::parse("477 T5\tS99\td\nS12\t480 T1\td\n").unwrap();
+    use crate::features::moved::of_header;
+    let moves = [of_header("S99", "F477.T5"), of_header("F480.T1", "S12")].concat();
     assert!(whole.asks_ever(&moves, "standalone", "S99") && whole.asks_ever(&moves, "480", "T1"));
     assert!(!whole.asks_ever(&moves, "480", "T2"));
     assert!(q("477-lane", "T9 too?", "").asks("477", "T9"));

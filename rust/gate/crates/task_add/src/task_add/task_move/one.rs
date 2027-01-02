@@ -6,7 +6,7 @@
 // holds and its owed repairs.
 //
 // WHAT DIFFERS, since the task's old feature goes on:
-// - its old file is taken out and not closed as withdrawn: the map says where it went;
+// - its old file is taken out and not closed as withdrawn: the new one's header says what it was;
 // - what it waited on there is open still, so the wait is kept, by the whole id;
 // - THE WAITS THAT NAME IT are renamed ([`waits_renamed`]): `waits-on:` of every open task; and an
 //   open task that waited on it in words alone (`after T5`) gets the wait in its header, as those words read only its own feature.
@@ -43,7 +43,7 @@ fn absent(root: &Path, d: &Path, task: &str) -> String {
     let name = said(&from, task);
     if let Some((f, t)) = moved::moved_to(root, &from, task) {
         let now = said(&f, &t);
-        return format!("{name} was moved already: it is {now} ({})", super::MAP);
+        return format!("{name} was moved already: it is {now}");
     }
     match task_view::file_of(d, task) {
         Some((_, false)) => format!("{name} is closed"),
@@ -128,7 +128,6 @@ pub(super) fn settled(root: &Path, d: &Path, m: &Settled, out: &mut String) -> R
         let line = format!("task-move: {path}: its waits name the task by its new id\n");
         out.push_str(&line);
     }
-    wrote.push(super::MAP.to_owned());
     let records = ["tasks.md"].into_iter().chain(FILES);
     for name in records {
         for home in [d, &m.dir] {

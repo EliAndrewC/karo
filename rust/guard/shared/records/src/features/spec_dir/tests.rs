@@ -137,7 +137,7 @@ fn a_path_is_read_in_either_layout() {
     );
     assert_eq!(feature_of("specs/open/features/451-x"), Some(("451-x", "")));
     assert_eq!(feature_of("specs/open/standalone-tasks/S12.md"), None);
-    assert_eq!(feature_of("specs/task-map.tsv"), None);
+    assert_eq!(feature_of("specs/notes.tsv"), None);
     assert_eq!(feature_of("docs/x.md"), None);
     assert_eq!(
         feature_in("/r/specs/closed/features/4-x/briefs/b.md"),

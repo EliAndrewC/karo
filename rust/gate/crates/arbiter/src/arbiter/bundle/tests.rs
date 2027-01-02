@@ -535,7 +535,7 @@ fn a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature() {
     assert!(manifest.contains("from specs/open/features/500-f"),);
 }
 
-// A plan round's trigger naming a task that the map moved is read in the feature it moved to, its old directory gone; a spec round's,
+// A plan round's trigger naming a moved task is read in the feature it moved to, its old directory gone; a spec round's,
 // which names no task, in the directory it names.
 #[test]
 fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
@@ -546,10 +546,9 @@ fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
     ] {
         std::fs::create_dir_all(root.join(d)).unwrap();
     }
-    put(
+    karo_os::testkit::tasks::moved(
         &root,
-        karo_records::features::moved::MAP,
-        "477 T241\t489 T7\t2026-12-17\n477 T9\t777 T1\t2026-12-17\n477 T8\tS118\t2026-12-25\n",
+        "477 T241\t489 T7\t2026-12-17\n477 T8\tS118\t2026-12-25\n",
     );
     assert_eq!(
         trigger_feature_dir(&root, "round:plan-review|plan:477-lane#T8@3"),
@@ -565,11 +564,6 @@ fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
     );
     assert_eq!(
         trigger_feature_dir(&root, "round:plan-review|plan:477-lane#T5@3"),
-        None
-    );
-    // moved to a number no directory holds: no directory, not guessed
-    assert_eq!(
-        trigger_feature_dir(&root, "round:plan-review|plan:477-lane#T9@3"),
         None
     );
 }

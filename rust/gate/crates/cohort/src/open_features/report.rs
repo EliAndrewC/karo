@@ -5,8 +5,8 @@ use std::path::Path;
 
 use karo_lane::pool_hold::later;
 use karo_project::listed::LANDING;
-use karo_records::features::moved::{parse, MAP};
 use karo_records::features::{features, vocabulary, Feature, STAGES, STATES};
+use karo_records::features::{lookup::At, moved};
 
 // One feature's line: name, title, its ticks while open, its tags and `extra`.
 fn line(f: &Feature, extra: &str) -> String {
@@ -40,11 +40,10 @@ fn open_why(f: &Feature) -> &str {
 
 // The features of `fs` with no task open that are not closed, each a line with what it owes: a fault, since no task of the feature is left to
 // say it. The state rule gives a why to an in-progress feature only where all else is done; a filed one has never had a task, unless the
-// task map under `root` says that its tasks were moved away.
+// tasks' headers under `root` say that its tasks were moved away.
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.unclosed_said
 fn faults(root: &Path, fs: &[Feature]) -> Vec<String> {
-    let map = std::fs::read_to_string(root.join(MAP)).unwrap_or_default();
-    let moves = parse(&map).unwrap_or_default();
+    let moves = moved::read(At::Tree(root));
     let emptied = |f: &Feature| {
         let number = f.name.split('-').next().unwrap_or_default();
         moves.iter().any(|m| m.from.0 == number)

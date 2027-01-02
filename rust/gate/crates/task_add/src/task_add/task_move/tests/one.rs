@@ -126,7 +126,7 @@ fn a_feature_s_task_becomes_a_standalone_one_and_the_rest_stay() {
     // all of it staged, for the filing
     assert_eq!(git(&root, &["diff", "--name-only"]), "");
     let staged = git(&root, &["diff", "--cached", "--name-only"]);
-    assert!(staged.contains("specs/task-map.tsv") && staged.contains("tasks/F9001.T05.md"));
+    assert!(staged.contains("tasks/F9001.T05.md"));
     // named again by its old id, it is said where it went
     let again = moved(&root, &["T05", "9001", "9002"]);
     assert_eq!(again.code, 2);
@@ -171,7 +171,7 @@ fn a_standalone_task_goes_into_a_feature_and_its_id_is_not_given_again() {
     assert!(read(&home.join("S1.md")).contains("title: one, beside S2\n"));
     assert!(read(&home.join("S1.md")).contains("waits-on: F9001.T05, F9001.T10\n"));
     assert!(karo_records::features::rulings::text(&d).contains("9001 T10 is held, S1 not"));
-    assert!(read(&root.join(super::super::MAP)).contains("S2\t9001 T10\t"));
+    assert!(read(&d.join("tasks/F9001.T10.md")).contains("moved-from: S2\n"));
     assert_eq!(super::super::next_standalone(&root, &home), "S3");
     // from the one feature into the other, and back out of it: an id of each is past the one that left
     assert_eq!(moved(&root, &["T10", "9001", "9002"]).code, 0);

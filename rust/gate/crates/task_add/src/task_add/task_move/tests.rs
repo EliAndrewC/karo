@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use crate::held::unborn;
 
 use super::rewrite::{self, Moved};
-use super::{gather, mapped, ordered, run, Settings};
+use super::{gather, moved as moves_of, ordered, run, straight, At, Settings};
 
 mod carried;
 
@@ -132,23 +132,17 @@ fn a_ruling_in_a_moved_task_s_own_file_is_not_copied() {
     assert!(!copies.contains("T02-own"), "{copies}");
 }
 
-// The map refuses a line that would close a loop.
+// A move back to a name that leads to the task is refused: its references would be followed round for ever.
 // Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
-fn the_map_refuses_a_loop() {
-    let map = "489 T07\t477 T5\t2026-12-16\n";
-    assert!(
-        mapped(map, &[("477 T5".to_owned(), "489 T07".to_owned())], "d")
-            .unwrap_err()
-            .contains("loop")
-    );
-    let ok = mapped(
-        "",
-        &[("477 T5".to_owned(), "489 T07".to_owned())],
-        "2026-12-17",
-    )
-    .unwrap();
-    assert_eq!(ok, "477 T5\t489 T07\t2026-12-17\n");
+fn a_move_that_would_close_a_loop_is_refused() {
+    let taken = [("T5".to_owned(), "T07".to_owned())];
+    let way = ("477", "489");
+    let why = straight(&moves_of::of_header("F477.T5", "F489.T07"), way, &taken).unwrap_err();
+    let held = why.contains("477 T5 -> 489 T07 would close a loop");
+    assert!(held, "{why}");
+    let on = moves_of::of_header("F490.T01", "F489.T08");
+    assert_eq!(straight(&on, way, &taken), Ok(()));
 }
 
 pub(crate) fn put(path: &Path, text: &str) {
@@ -299,9 +293,10 @@ fn a_closing_feature_moves_into_its_successor() {
         json!(["9002 T03:2", "9002 T04", "9002 T02"])
     );
     assert_eq!(hold["run"]["kind"], json!({"9002 T03": "local"}));
-    let map = read(&root.join(super::MAP));
-    assert!(map.starts_with("9001 T05\t9002 T03\t2026-12-17\n"), "{map}");
-    assert_eq!(map.lines().count(), 5);
+    let moves = moves_of::read(At::Tree(&root));
+    let held = moves.contains(&moves_of::of_header("F9002.T03", "F9001.T05")[0]);
+    assert!(held, "{moves:?}");
+    assert_eq!(moves.len(), 5);
 }
 
 // A box the move cannot place refuses the whole move, nothing written.
@@ -322,7 +317,7 @@ fn a_refused_move_writes_nothing() {
     let err = run(&root, &d, &root.join("specs/open/features/9002-y-2"), &s).unwrap_err();
     assert!(err.contains("tasks/09-stale.md - no task's file"), "{err}");
     assert_eq!(read(&d.join("tasks/F9001.T02.md")), before);
-    assert!(!root.join(super::MAP).exists());
+    assert!(moves_of::read(At::Tree(&root)).is_empty());
 }
 
 fn words(a: &[&str]) -> Vec<String> {
@@ -368,7 +363,9 @@ fn the_command_reads_its_successor_from_the_spec() {
     let moved = cli(&["9001"]);
     assert_eq!(moved.code, 0, "{}", moved.stderr);
     assert!(moved.stdout.contains("-> 9002 T01"), "{}", moved.stdout);
-    assert!(read(&root.join(super::MAP)).contains("\t9002 T01\t"));
+    assert!(moves_of::read(At::Tree(&root))
+        .iter()
+        .any(|m| m.to.1 == "T01"));
     put(
         &root.join("specs/closed/features/9001-x/tasks/01-stale.md"),
         "- [ ] T77 a\n- [ ] T77 b\n",
@@ -408,12 +405,6 @@ fn the_edges_of_the_rewrite() {
         "new",
     );
     assert_eq!(r["section_sha256"], "new");
-    let chain = mapped(
-        "489 T07\t490 T01\t2026-12-16\n",
-        &[("477 T5".to_owned(), "489 T07".to_owned())],
-        "d",
-    );
-    assert!(chain.unwrap().ends_with("477 T5\t489 T07\td\n"));
 }
 
 // The references a record or a trigger writes, `477-T5` (an ask's trigger) and `plan:477-x#T5` (a plan unit), are qualified

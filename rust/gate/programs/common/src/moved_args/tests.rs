@@ -2,7 +2,6 @@
 
 use super::resolved;
 use karo_os::tempdir::TempDir;
-use karo_records::features::moved::MAP;
 
 fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
@@ -12,7 +11,7 @@ fn words(w: &[&str]) -> Vec<String> {
 fn each_command_s_feature_and_tasks_are_read_where_the_task_moved() {
     let root = TempDir::new("gate-moved-args");
     std::fs::create_dir_all(root.join("specs")).unwrap();
-    std::fs::write(root.join(MAP), "477 T241\t489 T7\t2026-12-17\n").unwrap();
+    karo_os::testkit::tasks::moved(&root, "477 T241\t489 T7\t2026-12-17\n");
     let got = |w: &[&str]| resolved(&words(w), &root).map(|(a, _)| a);
     let want = |w: &[&str]| Some(words(w));
     for verb in [
@@ -65,10 +64,7 @@ fn each_command_s_feature_and_tasks_are_read_where_the_task_moved() {
         ])
     );
     let (_, said) = resolved(&words(&["plan", "section", "477", "T241"]), &root).unwrap();
-    assert_eq!(
-        said,
-        "plan: F=477 T=T241 moved (specs/task-map.tsv): read as F=489 T=T7\n"
-    );
+    assert_eq!(said, "plan: F=477 T=T241 moved: read as F=489 T=T7\n");
     // a form that names no task, an unmoved task, a missing word: as written
     assert_eq!(got(&["tick", "--land-check", "477", "T241"]), None);
     assert_eq!(got(&["plan", "delta", "477"]), None);

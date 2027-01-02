@@ -321,9 +321,8 @@ fn a_commit_the_history_holds_waits_again_where_the_lane_s_log_names_it_ejected(
 #[test]
 fn a_moved_task_s_lost_build_half_is_kept_again() {
     let (_dir, root, sha) = lost_half("lost-moved", "build-half");
-    let map = root.join("specs/task-map.tsv");
     std::fs::create_dir_all(root.join("specs")).unwrap();
-    std::fs::write(map, "9001 T01\t9001 T02\t2026-12-25\n").unwrap();
+    karo_os::testkit::tasks::moved(&root, "9001 T01\t9001 T02\t2026-12-25\n");
     let said = lost::kept_again(&pool(&root), &["T02".to_owned()], "9001");
     assert!(said.contains(&format!("kept again at {ONE}")), "{said}");
     assert_eq!(git(&root, &["rev-parse", ONE]), sha);

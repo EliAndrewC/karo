@@ -154,8 +154,7 @@ fn a_fix_whose_task_became_a_standalone_one_is_worked_where_a_builder_holds_it()
     std::fs::create_dir_all(&alone).unwrap();
     let text = "---\nid: S7\ntitle: the fix\ntype: Lane\n---\n\ntext\n";
     std::fs::write(alone.join("S7.md"), text).unwrap();
-    let map = root.join(karo_records::features::moved::MAP);
-    std::fs::write(map, "495 T30\tS7\t2026-12-25\n").unwrap();
+    karo_os::testkit::tasks::moved(&root, "495 T30\tS7\t2026-12-25\n");
     let pending = ("495".to_owned(), "T30".to_owned());
     assert!(!worked(fix(root), root, Some(&pending)));
     builder(root, "standalone", "S7");

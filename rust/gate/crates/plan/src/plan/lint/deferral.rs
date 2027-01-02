@@ -110,8 +110,8 @@ impl Boxes {
         name.split_once('-').map_or("", |(n, _)| n)
     }
 
-    // `id` as this feature reads it: a qualified id resolved through the task map (`karo_records::features::moved`, `specs/task-map.tsv`
-    // under the root of `dir`'s tree), so that a moved task's old `477 T241` reads as its `489 T07`; one that then stands
+    // `id` as this feature reads it: a qualified id resolved by the `moved-from` headers (`karo_records::features::moved`) under
+    // the root of `dir`'s tree, so that a moved task's old `477 T241` reads as its `489 T07`; one that then stands
     // in this feature is bare (`477 T16` in feature 477 is `T16`), another feature's keeps its number, its space made one.
     fn canon(&self, id: &str) -> String {
         let Some(c) = QUALIFIED.captures(id).ok().flatten() else {
@@ -135,7 +135,7 @@ impl Boxes {
     // Whether `id` (canonical) is open, where it is filed: a bare id in this feature's boxes, a qualified one in the boxes of the
     // feature of its number, wherever that stands in this one's tree. Not filed: why. A feature in the closed folder, or closed by its
     // Status line (`karo_records::features::closed_by_status`, the read `make task-add`'s refusal makes), has its tasks read no more: an id there that
-    // the map moves nowhere is refused.
+    // no file says it moved from is refused.
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`
     fn state(&self, id: &str) -> Result<bool, &'static str> {
         const NOWHERE: &str = "is no filed task";
@@ -155,7 +155,7 @@ impl Boxes {
         if found.folder == Folder::Closed
             || karo_records::features::closed_by_status(&other).unwrap_or(false)
         {
-            return Err("is in a closed feature, moved by no line of specs/task-map.tsv");
+            return Err("is in a closed feature, and no task's file says `moved-from` it");
         }
         let theirs = boxes(&other);
         if theirs.filed.contains(bare) {

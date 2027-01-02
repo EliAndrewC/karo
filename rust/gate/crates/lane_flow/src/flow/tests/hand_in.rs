@@ -542,11 +542,7 @@ fn a_hand_in_runs_its_world_s_tools_whatever_tree_the_process_names() {
 fn a_half_kept_under_its_task_s_old_name_is_superseded_by_the_hand_in() {
     let w = World::new("flow-halves-moved");
     let clone = karo_lane_facts::knobs::clone_of(&w.common);
-    put(
-        &clone,
-        "specs/task-map.tsv",
-        "900 T05\t900 T01\t2026-12-25\n",
-    );
+    karo_os::testkit::tasks::moved(&clone, "900 T05\t900 T01\t2026-12-25\n");
     let made = ["commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "the half"];
     let half = git(&w.root, &made);
     let old = "refs/karo/done/900-T05";

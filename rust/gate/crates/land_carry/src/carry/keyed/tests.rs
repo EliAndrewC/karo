@@ -1,6 +1,6 @@
 // The files merged by key: each kind's records from three sides, where each stops, git's driver, and the real files read back whole.
 
-use super::{driver, kind, merged, Kind, BLOCKS, INDEX, MAP};
+use super::{driver, kind, merged, Kind, BLOCKS, INDEX};
 
 mod git;
 mod tree;
@@ -27,10 +27,10 @@ fn words(w: &[&str]) -> Vec<String> {
 fn a_file_is_of_its_kind_and_no_other_is_merged_by_key() {
     karo_project::testkit::shop();
     assert_eq!(kind(MESSAGES), Some(Kind::Rows { heading: true }));
-    assert_eq!(kind("specs/task-map.tsv/notes.md"), None);
+    assert_eq!(kind(".tooling/logs/guard-messages.tsv/notes.md"), None);
     let glossary = "ledgers/interactive/assets/glossary.json";
     assert_eq!(kind(glossary), Some(Kind::Object));
-    assert_eq!(merged("task-map.tsv", ["", "", ""]), None);
+    assert_eq!(merged("guard-messages.tsv", ["", "", ""]), None);
 }
 
 // Both claims' indexes go by the claims' own rule, and a store alone is both sides' entries. B6's shape: two sides each add a block at a
@@ -147,53 +147,6 @@ fn a_locks_packages_are_merged_in_cargos_order() {
 
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
-fn a_map_s_lines_keep_their_order_and_both_sides_additions() {
-    let base = "T1\tfix\nT2\tfix\nT3\tfix\n";
-    let ours = "T2\tfix\nT3\tfix\nT4\tfix\n";
-    let theirs = "T1\tfix\nT2\tfix moved\nT3\tfix\nT5\tfix\nT6\tfix\n";
-    let both = "T2\tfix moved\nT3\tfix\nT4\tfix\nT5\tfix\nT6\tfix\n";
-    assert_eq!(done(MAP, [base, ours, theirs]), Ok(both.to_owned()));
-    // an entry both added alike stands once; one put first stays first; one after a line ours dropped keeps its place
-    let same = done(MAP, ["T1\ta\n", "T1\ta\nT2\tb\n", "T0 z\nT1\ta\nT2\tb\n"]);
-    assert_eq!(same, Ok("T0 z\nT1\ta\nT2\tb\n".to_owned()));
-    let gone = done(MAP, ["T1\ta\nT2\tb\n", "T2\tb\n", "T1\ta\nT3\tc\nT2\tb\n"]);
-    assert_eq!(gone, Ok("T3\tc\nT2\tb\n".to_owned()));
-}
-
-// Catches a stop where one side alone put its entries in another order, or that order lost.
-// Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
-#[test]
-fn an_order_one_side_changed_is_taken_with_the_other_sides_additions() {
-    let (base, moved) = ("T1\ta\nT2\tb\n", "T2\tb\nT1\ta\n");
-    let grown = "T1\ta\nT4\td\nT2\tb\nT3\tc\n";
-    let both = Ok("T2\tb\nT3\tc\nT1\ta\nT4\td\n".to_owned());
-    assert_eq!(done(MAP, [base, moved, grown]), both);
-    assert_eq!(done(MAP, [base, grown, moved]), both);
-    assert_eq!(done(MAP, [base, moved, moved]), Ok(moved.to_owned()));
-}
-
-// Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
-#[test]
-fn an_entry_both_changed_and_two_new_orders_stop() {
-    let said = done(MAP, ["T1\ta\n", "T1\tb\n", "T1\tc\n"]);
-    assert_eq!(said, differ("T1"));
-    let three = "T1\ta\nT2\tb\nT3\tc\n";
-    let moved = done(
-        MAP,
-        [three, "T2\tb\nT1\ta\nT3\tc\n", "T3\tc\nT1\ta\nT2\tb\n"],
-    );
-    let why = "the two sides put the entries in two orders";
-    assert_eq!(moved, Err(why.to_owned()));
-    // the map's key is its first column whole, the feature and the task: two tasks of one feature are no one entry
-    let (ours, theirs) = ("477 T1\t489 T1\td\n", "477 T2\t489 T2\td\n");
-    let both = format!("{ours}{theirs}");
-    assert_eq!(done(MAP, ["", ours, theirs]), Ok(both));
-    let other = "477 T1\t490 T9\td\n";
-    assert_eq!(done(MAP, ["", ours, other]), differ("477 T1"));
-}
-
-// Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
-#[test]
 fn the_driver_writes_the_merge_and_leaves_ours_where_it_stops() {
     let dir = karo_os::tempdir::TempDir::new("karo-keyed-driver");
     let at = |name: &str| dir.join(name).to_string_lossy().into_owned();
@@ -209,10 +162,13 @@ fn the_driver_writes_the_merge_and_leaves_ours_where_it_stops() {
             std::fs::read_to_string(&files[1]).unwrap(),
         )
     };
-    let clean = run(MAP, ["", "T1\ta\n", "T2\tb\n"]);
-    assert_eq!(clean, (0, String::new(), "T1\ta\nT2\tb\n".to_owned()));
-    let (code, said, left) = run(MAP, ["T1\ta\n", "T1\tb\n", "T1\tc\n"]);
-    assert_eq!((code, &*left), (1, "T1\tb\n"));
+    let clean = run(MESSAGES, ["k\tv\n", "k\tv\nT1\ta\n", "k\tv\nT2\tb\n"]);
+    assert_eq!(clean, (0, String::new(), "k\tv\nT1\ta\nT2\tb\n".to_owned()));
+    let (code, said, left) = run(
+        MESSAGES,
+        ["k\tv\nT1\ta\n", "k\tv\nT1\tb\n", "k\tv\nT1\tc\n"],
+    );
+    assert_eq!((code, &*left), (1, "k\tv\nT1\tb\n"));
     let why =
         "is left unmerged, our side's text in it - both sides changed a record differently: T1.";
     assert!(said.contains(why), "{said}");
@@ -222,7 +178,7 @@ fn the_driver_writes_the_merge_and_leaves_ours_where_it_stops() {
     let why = "notes.txt is no file merged by key";
     assert!(said.contains(why), "{said}");
     assert_eq!(driver(&words(&["o"])).code, 2);
-    let missing = driver(&words(&[&at("none"), &at("a"), &at("b"), MAP]));
+    let missing = driver(&words(&[&at("none"), &at("a"), &at("b"), MESSAGES]));
     assert_eq!(missing.code, 1);
 }
 

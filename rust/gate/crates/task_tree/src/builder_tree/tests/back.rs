@@ -26,7 +26,7 @@ fn back_with(tag: &str, map: &str) -> (Told, PathBuf, Env, karo_gate_core::Reply
     let (dir, root) = layout_world(tag);
     let p = pool(&root).unwrap();
     task_files(&p.clone.join("specs/open/features/9001-x"), "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] a guide\n");
-    put(&p.clone, "specs/task-map.tsv", map);
+    karo_os::testkit::tasks::moved(&p.clone, map);
     let mut e = Env {
         staged: false,
         ..staged(&dir)

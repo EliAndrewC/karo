@@ -20,6 +20,7 @@ use karo_gate_core::Reply;
 use karo_lane::pool_hold::{self, Held};
 use karo_os::iso;
 use karo_queue::builder_queue::policy::held::Crates;
+use karo_records::features::{lookup::At, moved};
 
 use crate::turns::said;
 use crate::watchdog::reply;
@@ -432,11 +433,7 @@ fn cli_in(common: &Path, asked: (&str, &str), now: &str, asks: &dyn Asks) -> Rep
     let Some(past) = Past::read(asks, s.since, s.until) else {
         return refused(format!("staging could not be read from {} on", s.since));
     };
-    let map = asks.git(&[
-        "show",
-        &format!("{STAGING}:specs/task-map.tsv", STAGING = *STAGING),
-    ]);
-    let moved = starts::moves(&map.unwrap_or_default());
+    let moved = starts::moves(&moved::read(At::Rev(common, *STAGING)));
     let starts = Starts::read(&text, &moved);
     // every task open at any moment of it is weighed before the starts are judged from its beginning
     let mut end = past.clone();

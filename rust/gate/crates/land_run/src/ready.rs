@@ -213,7 +213,7 @@ impl Land {
         let name = name_of(d);
         let mut found = touch::touched(&events, &name, &prefixes, &delta, &wanted);
         // a task moved here from another feature keeps its claims: its edits logged under its old feature's slug and id read as the
-        // moved task's, for each feature the map moved a task of this one's from, by its old ids
+        // moved task's, for each feature that a header moved a task of this one's from, by its old ids
         let number = karo_text::names::key_of(&name);
         let moves = karo_records::features::moved::moves(&self.root);
         for (from, logged) in old_logs(&events, &moves, &number) {
@@ -232,7 +232,7 @@ impl Land {
     }
 }
 
-// Each feature the map `moves` moved a task of feature `number` from, with the slug its event log under `events` is kept by
+// Each feature `moves` moved a task of feature `number` from, with the slug its event log under `events` is kept by
 // (`<from>-<slug>.jsonl`, though its spec directory may be gone): the old logs a moved task's edits stand in.
 fn old_logs(
     events: &Path,

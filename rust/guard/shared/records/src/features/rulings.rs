@@ -137,7 +137,9 @@ fn held(at: At, home: &Feature) -> Vec<(String, String)> {
     for (dir, names) in places(at, home) {
         let paths: Vec<String> = names.iter().map(|n| format!("{dir}/{n}")).collect();
         let kept = match at {
-            At::Rev(repo, rev) => listed::rows(repo, rev, &paths, &rows_of),
+            At::Rev(repo, rev) => {
+                listed::rows(repo, rev, &paths, (listed::Rows::Rulings, &rows_of))
+            }
             At::Tree(_) => None,
         };
         let rows = kept.unwrap_or_else(|| {

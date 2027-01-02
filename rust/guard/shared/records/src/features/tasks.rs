@@ -199,7 +199,7 @@ pub struct TextsAt {
     rev: String,
     listed: Option<Vec<super::lookup::Feature>>,
     texts: std::collections::BTreeMap<String, String>,
-    // The task map as `rev` holds it, read once ([`TextsAt::moves`]).
+    // The moves `rev` holds, read once ([`TextsAt::moves`]).
     moves: Option<std::sync::Arc<Vec<super::moved::Move>>>,
     // The file names of the closed standalone tasks, listed once ([`TextsAt::ticks`]).
     closed: Option<Vec<String>>,
@@ -219,16 +219,12 @@ impl TextsAt {
         }
     }
 
-    // The task map (`features::moved::MAP`) as `rev` holds it, read now unless already read: no move where it is absent, and one
-    // with a malformed line moves nothing, as [`super::moved::resolve`] reads such a map. A reader of `origin/main`'s ticks must
-    // follow that rev's map, never a tree's.
+    // The moves that the headers of `rev`'s task files say, read now unless already read. A reader of `origin/main`'s ticks must follow
+    // that rev's, never a tree's.
     pub fn moves(&mut self) -> std::sync::Arc<Vec<super::moved::Move>> {
         let (dir, rev) = (&self.dir, &self.rev);
-        std::sync::Arc::clone(self.moves.get_or_insert_with(|| {
-            let map = super::moved::MAP.trim_start_matches("specs/");
-            let text = blobs(dir, rev, "specs", &[map]).remove(map).flatten();
-            std::sync::Arc::new(super::moved::parse(&text.unwrap_or_default()).unwrap_or_default())
-        }))
+        let read = || std::sync::Arc::new(super::moved::read(At::Rev(dir, rev)));
+        std::sync::Arc::clone(self.moves.get_or_insert_with(read))
     }
 
     // Whether `rev` holds feature `key`'s one spec directory.
@@ -242,7 +238,7 @@ impl TextsAt {
         self.texts.get(key).map_or("", String::as_str)
     }
 
-    // Whether `rev` holds task `id` of feature `key` ticked, by its own box, the task map left aside. A standalone task is ticked by its
+    // Whether `rev` holds task `id` of feature `key` ticked, by its own box, its moves left aside. A standalone task is ticked by its
     // file's folder, so its folder is listed and no file read: the home's 1,400 files are 11 git runs and 6.6 MB of text.
     pub fn ticks(&mut self, key: &str, id: &str) -> bool {
         if !super::lookup::is_home(key) {
@@ -429,10 +425,10 @@ pub fn ticked_ids(text: &str) -> std::collections::BTreeSet<String> {
 // reads, each feature's tasks text read once. No task is not ticked. The repair queue reads its landed entries by it, and the round
 // arbiter's list the triggers of closed tasks.
 //
-// Each task is read through that rev's task map: `make task-move` renames a closing feature's open entries alone, so an
+// Each task is read through that rev's moves: `make task-move` renames a closing feature's open entries alone, so an
 // answered or landed one keeps the closed key, and once the closed feature's directory is removed its ticks would read as none and
-// a landed entry would open again. A task the map moves is ticked where its successor's box is ticked; one of a closed feature (a
-// feature the map moves tasks out of) that the map leaves, its directory gone, is ticked - the move carries every open task, so one
+// a landed entry would open again. A moved task is ticked where its successor's box is ticked; one of a closed feature (a
+// feature tasks moved out of) that never moved, its directory gone, is ticked - the move carries every open task, so one
 // it left was not open. A feature no move names whose directory the rev lacks (not landed there yet) is not closed.
 #[must_use]
 pub fn all_ticked(ticks: &mut TextsAt, tasks: &[String], key: &str) -> bool {
