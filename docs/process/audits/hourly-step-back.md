@@ -20,7 +20,7 @@ salvaging, then we can decide whether it gets adapted into this new thing").
   good, so it should be deleted. The process reviewer is still being designed/created but is our attempt at a more rigorous version".
 - **Deleted** (S1651): the checkpoint, its bundle and its switch; `make step-back`, `step-back-on` and `step-back-off`; the arbiter's hour
   rulings and their page; the decision `SESSION_STEPS_BACK_HOURLY`. The command `karo-gate reviews checkpoint` is gone too.
-- **Kept**: `make fix-yield`, `make turn-time`, the past `hour:` rulings, and the clock of a feature's time
+- **Kept**: `make fix-yield`, `karo-gate measure turn-time`, the past `hour:` rulings, and the clock of a feature's time
   (`rust/gate/crates/checkpoint/src/feature_clock.rs`), which the map project's glyph checks ask for their hour. The bar a fix must
   meet, with its preference for removing, stands in `.claude/agents/round-arbiter.md`.
 - **For the process reviewer**: `words.rs` with its session gathering, which git keeps at `9ef2403ec2`. What was weighed is in

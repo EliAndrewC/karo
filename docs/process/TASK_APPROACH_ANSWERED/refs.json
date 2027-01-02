@@ -303,11 +303,23 @@
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "docs/process/audits/hourly-step-back.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
       "name": "S1103"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
       "name": "S1589"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "S1647"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "S1651"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
@@ -328,6 +340,14 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
       "name": "S2974"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "385 T02"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "405 T43"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
@@ -508,6 +528,38 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "S1651"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/2027-01-02/s1651-step-back-gone/gone.sh",
+      "name": ".settings/project/projects.toml"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/2027-01-02/s1651-step-back-gone/gone.sh",
+      "name": "docs/instructions"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/2027-01-02/s1651-step-back-gone/gone.sh",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/2027-01-02/s1651-step-back-gone/gone.sh",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/2027-01-02/s1651-step-back-gone/gone.sh",
+      "name": "docs/process/reviewer-notes"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/2027-01-02/s1651-step-back-gone/gone.sh",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/2027-01-02/s1651-step-back-gone/gone.sh",
+      "name": "S1651"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",

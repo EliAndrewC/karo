@@ -3,6 +3,7 @@
   "summary": "A task's approach is answered in its plan before its tick, and again after a trigger",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S1651", "rule": "trigger_owes", "past_cases": "caught 77 of 77, stopped 0 of 0", "figures": {"works": {"target": "look-script SCRIPT=docs/process/TASK_APPROACH_ANSWERED/measurements/2027-01-02/s1651-step-back-gone/gone.sh", "figure": "files that name the step-back: ([0-9.]+)", "above": 0, "before": 45, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/TASK_APPROACH_ANSWERED/measurements/2027-01-02/s1651-step-back-gone/gone.sh", "figure": "names the clock lacks: ([0-9.]+)", "above": 0, "before": 0, "clock": false, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/TASK_APPROACH_ANSWERED/measurements/2027-01-02/s1651-step-back-gone/gone.sh", "figure": "deleted files still deleted: ([0-9.]+)", "below": 4, "before": 0, "clock": false}}},
     {"kind": "event", "case": "a task that answered its Approach spends hours on a constraint nobody researched"},
     {"kind": "event", "case": "a task is refused for a part B it does not owe, or a heading written as asked is refused"}
   ],

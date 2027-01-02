@@ -182,3 +182,9 @@
 - **Taken**: the other scripts that stand undated in a `measurements/` folder, or that a trigger or a make file names, were searched for the old names: `by-tree.sh` of `BUILD_CACHE_OUTLIVES_CONTAINER` alone had one, mended too.
 - **Rejected**: the old names mended in the scripts of past measurements: they are the record of a run, and nothing starts them.
 - **Reopens**: `make call-cost` with no number once more, or a `git log` above 60.
+
+## The step-back is no longer one of the switches read (2027-01-02, S1651, `rule_kept_meanwhile`)
+
+- **Weighed**: whether the rule still has a case, its first one, `step-back.toml`, being deleted with the hourly step-back.
+- **Taken**: it stands, for the research, claims and port switches; the step-back is taken out of its examples and out of what the code falls short in.
+- **Reopens**: no switch left that must answer while its file is missing.

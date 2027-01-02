@@ -67,7 +67,7 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
 
   | reader | reads |
   |---|---|
-  | `make task-files`, the regression list, the step-back bundle, `make task-start`'s refusal, `make ttt`, a filing that is a small mend (`trivial.rs`) | title |
+  | `make task-files`, the regression list, `make task-start`'s refusal, `make ttt`, a filing that is a small mend (`trivial.rs`) | title |
   | the duplicate search at filing (`carried.rs`, `watched.rs`), the words of `make designate`, waits and days read from words, what the GM called out, the questions `speed_up_asked`, `tokens_asked` and `compiler_asked`, a builder's model, a task's side in the split, the look at types, the daily asking | title, description |
   | `purpose_asked`, the question of priority (`PRIORITY=`), the note on a wide task, the plan review's request, the builder (its task's file and `make plan-section`) | title, description, details |
   | the hint of files in common | of the new filing all three and `FILES=`; of the open tasks title, description and header (`touches`) |

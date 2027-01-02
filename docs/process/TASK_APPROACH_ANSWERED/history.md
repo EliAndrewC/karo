@@ -161,3 +161,13 @@
 - **Taken**: the rule off the card and its code out. A filing says its own domain (`no_domain_refused`).
 - **Rejected**: the rule kept for a tool that may file one day: git holds it, and a card says what is so.
 - **Reopens**: a tool that files findings with nobody to say their domain.
+
+## An `hour:` ruling owes nothing, its trigger deleted with the hourly step-back (2027-01-02, S1651, `trigger_owes`, `every_task_in_flight`)
+
+- **Weighed**: a further attempt after 383, 385 T02, 405 amendment 8, 405 T43 and S1647, not enough because of other: 383's hourly look judged one session's hour and not the throughput of all tasks (the GM,
+  2026-11-26), and 405 T43 only suspended it. **The cause**: a look each hour finds something to fix each hour, whatever that is worth.
+- **Taken**: the step-back deleted whole on the GM's word of 2026-12-25, its decision `SESSION_STEPS_BACK_HOURLY` with it; a red gate's ruling and a failing seed still charge part B.
+  A part B that an `hour:` ruling charged before this still holds its task, and `misfiled_withdrawn` no longer excepts one. What went and what stayed: `docs/process/audits/hourly-step-back.md`.
+- **Rejected**: kept switched off until the process reviewer is designed: each dispatch asked it in vain, and git keeps the one part worth copying.
+- **Measurements**: `measurements/2027-01-02/s1651-step-back-gone/gone.sh`, which prints the three figures.
+- **Reopens**: a process reviewer designed to stop a session each hour.

@@ -72,7 +72,7 @@ finding is not a nitpick or an error or questionable one is open (not left by `m
 (`.git/review-scoped/<unit>/prompt.md`: the edit's lines before and after, as T189's later rounds are handed them, against the sheet the
 verdict's review read, kept beside it). One building-review dispatched on it judges adversarially only whether the edit did more than
 the named fixes or made anything wrong, and records `make review-verdict ... SCOPE=change`; a clean one (PASS, findings all minor, gate
-not red) carries the verdict to the sheet as edited, for `make verify`, the checkpoint and the push's review gate alike
+not red) carries the verdict to the sheet as edited, for `make verify` and the push's review gate alike
 (`reviews/prereq/scoped.rs`). Anything else owes the full round.
 
 <!-- PROCESS: GLYPH_CHECK_HOURLY.due_on_hour -->
