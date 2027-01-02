@@ -71,6 +71,7 @@
     "rust/gate/crates/checks/src/checks/spec_paths/tests.rs",
     "rust/gate/crates/cohort/src/open_features.rs",
     "rust/gate/crates/cohort/src/open_features/tests.rs",
+    "rust/gate/crates/plan/src/plan/histories/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change/every_case.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change/every_case/tests.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs",
@@ -392,6 +393,10 @@
     {
       "file": "rust/gate/crates/cohort/src/open_features/tests.rs",
       "rule": "FEATURE_NAMED_BY_NUMBER.wrong_folder_refused"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/histories/tests.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.whole_id_read"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/every_case.rs",
