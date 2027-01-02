@@ -46,6 +46,7 @@ pub mod rule;
 mod rule_first;
 pub mod rule_history;
 pub use rule_first::alone::{answers_now as rule_answers, owed as rule_unjudged};
+pub use rule_first::bundle::CRITERIA_BUNDLED;
 pub use {
     bundle::rounds_of,
     record::{feature_task, task_ids, Accepted},

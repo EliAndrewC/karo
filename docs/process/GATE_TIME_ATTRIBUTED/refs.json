@@ -257,10 +257,6 @@
   "names": [
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
-      "name": "specs/open/features/538-coverage-overhaul/measurements/2026-12-31/t23-unnamed-minutes/results.md"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S1270"
     },
     {
@@ -566,10 +562,6 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "rust/gate/crates/rustc_base/src/why.rs"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "specs/open/features/538-coverage-overhaul/measurements/2026-12-31/t23-unnamed-minutes/unnamed.py"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -1110,10 +1102,6 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
       "name": "rust/guard/builders"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
-      "name": "specs/open/features/538-coverage-overhaul/measurements/2026-12-31/t23-unnamed-minutes/unnamed.py"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",

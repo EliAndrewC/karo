@@ -1,8 +1,9 @@
 {
   "label": "RULED",
-  "summary": "A decision's reviewer criterion stays in the decision's own files and is given to a shared agent in its bundle",
+  "summary": "A decision's reviewer criterion is kept with the decision and reaches a shared agent, by its bundle or its own file",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S10", "rule": "shared_agent_fed_criteria", "past_cases": "caught 1 of 1, stopped 0 of 3", "figures": {"works": {"target": "look-script SCRIPT=docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/2027-01-02/s10-reached/reached.sh", "figure": "REACHING NEITHER ([0-9.]+)", "above": 0, "before": 1, "clock": false}, "unbroken": {"by_hand": "the session: history entries of REVIEWER_CRITERIA_IN_BUNDLE since the landing that tell of a sound criterion refused as not reaching its agent; 0 before the landing, above 0 is a miss", "no_command": "whether a refused criterion was sound is read, not counted", "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/2027-01-02/s10-reached/reached.sh", "figure": "CRITERIA DECLARED ([0-9.]+)", "below": 1, "before": 4, "clock": false}}},
     {
       "kind": "event",
       "case": "a decision declares a reviewer criterion, or an agent is made or its bundle's writer changed"
@@ -11,7 +12,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs, in karo-gate check process-idents, for an entry's agent and criterion"
+      "what": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs, in karo-gate check process-idents, for an entry's agent and criterion, and that the criterion reaches the agent"
     }
   ],
   "self_assessment": [

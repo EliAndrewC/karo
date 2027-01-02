@@ -1,4 +1,4 @@
-A decision's reviewer criterion stays in the decision's own files and is given to a shared agent in its bundle
+A decision's reviewer criterion is kept with the decision and reaches a shared agent, by its bundle or its own file
 
 A criterion here is an entry of kind `reviewer` in the `enforcement` of a decision's `ident.json`: a judgment that carries the decision
 out and that the author cannot make of their own work. A `reviewer` entry of `self_assessment` is the assessor's, and is not held here.
@@ -9,10 +9,12 @@ out and that the author cannot make of their own work. A `reviewer` entry of `se
 - `no_agent_for_one_criterion`: the agent is one that exists. The same check refuses a name with no file `.claude/agents/<agent>.md`.
   Instead: name the shared agent whose work the criterion belongs to. A new agent is made only where the verdicts, the reading or
   the tools differ from every existing one's, which is judged by hand.
-- `shared_agent_fed_criteria`: the criterion reaches its agent in the bundle of the work it judges, never in the agent's own file, and
-  brings no other agent's criterion with it. Today the bundle of `rule-check` alone does this, for one criterion,
-  `PROCESS_CHANGE_NAMES_ITS_RULE`'s; `why.md` says what that leaves out. No check
-  refuses a criterion whose agent's bundle does not carry it. Instead, for such an agent: `criteria.md` points to the place in the agent's
-  own file that asks its question, until the bundle carries it.
+- `shared_agent_fed_criteria`: the criterion reaches the agent it names, and brings no other agent's with it, in one of two ways:
+  - **in the bundle**, where it is for some of the agent's work alone: the bundle's writer prints the decision's `criteria.md`, which holds the
+    whole text, and the file stands in `CRITERIA_BUNDLED` (`rust/gate/crates/plan/src/plan/rule_first/bundle.rs`);
+  - **by the agent's own file**, where the agent asks it of all its work of one kind: that file holds the question with a `PROCESS:` citation of the
+    decision above it, and `criteria.md` names the file under the criterion's heading.
+
+  The same check refuses a criterion that reaches its agent in neither way. Which of the two fits is judged by hand.
 
 No rule has an escape.

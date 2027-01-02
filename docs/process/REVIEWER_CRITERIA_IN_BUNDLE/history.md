@@ -62,3 +62,17 @@
 - **Taken**: both out, and the card's sentence on them. The rule is cited where the plan review's bundle is written.
 - **Rejected**: both kept for a bundle that may want them: none does, and the one that carries a criterion names its file.
 - **Reopens**: a second criterion for an agent that is given a bundle, where which to carry goes by the change.
+
+## A criterion may stand in its agent's own file, and one that reaches nobody is refused (2027-01-02, S10, `shared_agent_fed_criteria`)
+
+- **Weighed**: a further attempt after 479 T11, 529 T03 and F534.T06, not enough because nothing enforced the rule: 479 T11 gave one bundle the
+  criteria and no criterion named its agent, 529 T03 carried one, and F534.T06 took out the code nobody called. **The cause**: the rule
+  allowed the bundle alone, though most criteria are asked by their agent each time, and no check looked at whether one arrived.
+- **Taken**: two ways, by whether the agent asks it of all its work of one kind or of some; the check refuses a criterion that arrives by neither.
+  `process-drift` now cites `DEFECT_IS_WRONG_OUTCOME`, whose question it asked uncited.
+- **Taken**: RN-098's other half, a step pruned once a tool holds it, is asked by question 7 of `question-lists/rule-text.md`, beside which
+  tool, step or reviewer holds a rule.
+- **Rejected**: the three others carried in bundles too: each run of those agents would be sent the same words, and the question would stand twice.
+- **Rejected**: the rule left as it was, its shortfall told in `why.md`: three of four criteria broke it, and a new one that reached nobody would pass.
+- **Measurements**: `measurements/2027-01-02/s10-reached/results.md`.
+- **Reopens**: an agent's own file grown long with questions that only some of its work needs.

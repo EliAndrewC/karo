@@ -1,4 +1,4 @@
-- The reviewer criteria declared in every `ident.json`, the agents they name, the bundle writers that ask for criteria, and the
-  `criteria.md` files that point into an agent's own file. The commands are in a run's commands.txt.
-- The bounds: a bundle writer is counted by its call of `for_agent`, so one that read `criteria.md` another way would be missed. Whether an
-  agent's own file asks the criterion's question well is not measured.
+- How each reviewer criterion declared in an `ident.json` reaches its agent: in a bundle, by the agent's own file, or neither. `make
+  look-script SCRIPT=docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/2027-01-02/s10-reached/reached.sh` counts it.
+- The run of 2026-12-25 counted bundle writers by their call of `for_agent`, which is gone. Its commands are in its commands.txt.
+- The bounds: whether an agent's own file asks the criterion's question well is not measured.

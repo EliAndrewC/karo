@@ -43,6 +43,7 @@ The citation's words are one or more idents, comma-separated, or one of two word
 - **IN-STEP** - the claim is the right kind and true of this code: for an ident, what the unit does (its value, its rule, its
   order, its threshold) is what the decision's `decision.md` (old layout) or `CLAUDE.md` and `why.md` (new layout) decided and
   its `ident.json`'s values hold; for `GUESS`, the unit makes a setting choice and no cited decision answers it; for `NONE`, the unit decides nothing a process decision would.
+<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->
 - **DRIFTED** - the claim is the right kind but the code does not do what the decision says: a value other than the decided one,
   a rule the decision does not make, a step it drops. Name the code (a line or expression) and the decision (quote a short phrase
   of `decision.md` (old layout) or `CLAUDE.md` and `why.md` (new layout), or the `ident.json` value) that disagree. **Every

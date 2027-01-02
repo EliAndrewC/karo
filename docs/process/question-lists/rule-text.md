@@ -121,7 +121,8 @@ This is asked both ways: of the pages when a rule changes, and of the rule when 
   remember it and when. Then the figure or event that would show it is not working, and where someone will look for it.
 - **DEEPER WHEN**: it is kept by hand and has been forgotten before, or breaking it would cost others their work. Then say whether a
   tool could do the thing itself, or a check see it. If one could, that is built or filed. If not, say why the words are enough. A
-  new hook or check answers its own list.
+  new hook or check answers its own list. Where a tool has come to hold it, take out the checklist step or the reviewer's question that
+  asked the same, or say what that one still sees.
 - **What happened**: the session was asked not to push to main while a batch was landing, and did it again. On 2026-11-26, 254 of the
   267 things in force had no record of whether they worked.
 - **It would have caught**: the second push, probably: the rule had only the session's memory to hold it.

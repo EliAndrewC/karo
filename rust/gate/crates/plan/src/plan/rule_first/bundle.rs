@@ -17,6 +17,9 @@ use super::{form, marked, CRITERION, LAST};
 // PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria
 pub(in crate::plan) const KEPT: &str = "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md";
 
+// Every `criteria.md` that a reviewer's bundle carries: `check process-idents` asks any other to point into its agent's own file.
+pub const CRITERIA_BUNDLED: &[&str] = &[KEPT];
+
 // What is judged: each task with its line, or the one fix; what each answered; and what an earlier round's text answered.
 pub(in crate::plan) struct Subject<'s> {
     pub tree: &'s Path,

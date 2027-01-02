@@ -216,7 +216,9 @@ The checker refuses such an entry with no `agent`, an `agent` with no file, and 
 `self_assessment` entry of kind `reviewer` is the assessor's (plan D18) and names no agent.
 
 <!-- PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria -->
-The criterion reaches its reviewer in that reviewer's bundle, never its brief: the GM asked (2026-12-07) whether the shared standard subagents get a detailed structural brief and are then fed each decision's context (`F479/request.md`, "Amendment 1: enforcement and self-assessment (2026-12-07)"), and the session's answer he
-approved was a few shared agents fed each decision's criteria with the work. Today the plan
-review's bundle carries the one criterion that `PROCESS_CHANGE_NAMES_ITS_RULE` declares for it (`plan`'s `rule_first/bundle.rs`). Another
-agent's `criteria.md` points to the place in that agent's own file that asks its question.
+The criterion reaches its reviewer in one of two ways, and the checker refuses one that does in neither. One for some of the reviewer's work
+comes in the bundle, whose writer prints `criteria.md` and lists it in `CRITERIA_BUNDLED` (`plan`'s `rule_first/bundle.rs`), as
+`PROCESS_CHANGE_NAMES_ITS_RULE`'s does. One that the reviewer asks each time stands in its own file, under a citation of the decision, and
+`criteria.md` names that file. The GM asked (2026-12-07) whether the shared standard subagents get a detailed structural brief and are then fed
+each decision's context (`F479/request.md`, "Amendment 1: enforcement and self-assessment (2026-12-07)"); the answer he approved was a few
+shared agents, each decision's criteria fed with the work.

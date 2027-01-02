@@ -16,12 +16,17 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
       "citation": "// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision, REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
+      "citation": "// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
     }
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/process-idents/part-1.md",
@@ -34,6 +39,10 @@
     {
       "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/CLAUDE.md",
       "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/CLAUDE.md",
+      "name": "rust/gate/crates/plan/src/plan/rule_first/bundle.rs"
     },
     {
       "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
@@ -62,6 +71,26 @@
     {
       "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
+      "name": "S10"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/2027-01-02/s10-reached/reached.sh",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/2027-01-02/s10-reached/reached.sh",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/2027-01-02/s10-reached/reached.sh",
+      "name": "rust/gate/crates/plan/src"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/2027-01-02/s10-reached/results.md",
+      "name": "S10"
     },
     {
       "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/measurements/looks.jsonl",
@@ -118,12 +147,20 @@
       "rule": "REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/criteria.rs",
       "rule": "REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/criteria.rs",
       "rule": "REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/criteria.rs",
+      "rule": "REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria"
     }
   ]
 }

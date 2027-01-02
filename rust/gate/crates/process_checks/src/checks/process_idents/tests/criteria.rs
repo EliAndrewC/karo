@@ -1,10 +1,11 @@
 // An ident's reviewer criteria: the check of an enforcement `reviewer` entry against its ident's `criteria.md` and its agent's file.
 
+use super::super::criteria::reaches;
 use super::super::DIR;
 use super::{ident, refused, run, with};
 use crate::checks::tests::{held as repo, put};
 
-const CRITERIA: &str = "# The reviewer criteria\n\n## No count above the measured\n\nA change that sets the builder count above the last measured capacity is a finding.\n";
+const CRITERIA: &str = "# The reviewer criteria\n\n## No count above the measured\n\nA change that sets the builder count above the last measured capacity is a finding, as `.claude/agents/spec-fidelity.md` asks.\n";
 
 fn reviewer(entries: &str) -> String {
     with(
@@ -22,7 +23,7 @@ fn tree(tag: &str, json: &str, criteria: Option<&str>) -> karo_os::tempdir::Temp
     put(
         &root,
         ".claude/agents/spec-fidelity.md",
-        "---\nname: spec-fidelity\n---\n",
+        "---\nname: spec-fidelity\n---\n<!-- PROCESS: SOME_RULE.count_measured -->\nIs a count above the measured?\n",
     );
     if let Some(text) = criteria {
         put(&root, &format!("{DIR}/SOME_RULE/criteria.md"), text);
@@ -91,4 +92,24 @@ fn an_enforcement_reviewer_entry_names_an_agent_with_a_file_and_a_criterion_crit
     let out = run(&root, &[]);
     refused(&out, "SOME_RULE's enforcement entry 2 says not what");
     assert!(!out.stderr.contains("lacks"), "{}", out.stderr);
+}
+
+// Would catch a criterion that no bundle carries and no agent's own file asks; a pointer under another criterion's heading, or to a file
+// that does not cite the decision, taken for one that reaches; and a bundled criterion asked for a pointer.
+// Asserts REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria.
+#[test]
+fn a_criterion_reaches_its_agent_in_a_bundle_or_by_the_agent_s_own_file() {
+    let short = "does not reach its agent";
+    let elsewhere = "## No count above the measured\n\nA finding.\n\n## Another\n\nAs `.claude/agents/spec-fidelity.md` asks.\n";
+    let root = tree("pi-crit-nopoint", &reviewer(ENTRY), Some(elsewhere));
+    refused(&run(&root, &[]), short);
+
+    let root = tree("pi-crit-nocite", &reviewer(ENTRY), Some(CRITERIA));
+    let brief = "<!-- PROCESS: SOME_RULE_ELSE.one -->\n";
+    put(&root, ".claude/agents/spec-fidelity.md", brief);
+    refused(&run(&root, &[]), short);
+
+    let file = karo_gate_plan::plan::CRITERIA_BUNDLED[0];
+    let (own, path) = ("Judge it.", ".claude/agents/rule-check.md");
+    assert!(reaches("ANY", file, own, path, ""));
 }
