@@ -116,6 +116,30 @@ pub fn rows_kept(file: &Path, common: &Path, tokens: &[&str]) -> Arc<Rows> {
     Arc::new(lines_kept(file, common, tokens).into())
 }
 
+// How much a log grows before the old lines of its trimmed index are told again: a day or two of the lane's log. Telling them reads both
+// logs whole, some seconds of a processor.
+// PROCESS: GUESS
+const TRIM_AFTER: u64 = 2 << 20;
+
+// [`rows_kept`] for a ranking, which a command makes as the lane's runner does: without the old lines that the runner's kept rows lack, of
+// finished checks and of settled tasks, repairs, batches and holds ([`super::tail::old_lines`]). For a reader that the runner's rows serve
+// too. WHY: those were most of what every `make builder-next` parsed (S3818).
+// PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
+#[must_use]
+pub fn rows_trimmed(file: &Path, common: &Path, tokens: &[&str]) -> Arc<Rows> {
+    if super::tail::on() {
+        return super::tail::rows(file);
+    }
+    super::note_parsed(file);
+    let trim = karo_base::kept_file::Trim {
+        name: &super::tail::old_lines_rule(),
+        after: TRIM_AFTER,
+        of: &|| super::tail::old_lines(file),
+    };
+    let text = karo_base::kept_file::text_trimmed(file, common, tokens, &trim);
+    Arc::new(super::parse_lines(&text).into())
+}
+
 // The fields of the lane's lines that [`lines_slim`] leaves out: words for a session and paths, long, that neither a hand-in's state nor a
 // repair's is read from.
 const UNREAD: [&str; 4] = ["line", "appended", "cmd", "report"];

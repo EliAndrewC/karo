@@ -22,7 +22,7 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
-use karo_lane::lane_log::tail::Rows;
+use karo_lane::lane_log::{kept::rows_trimmed, tail::Rows};
 use karo_text::builder_pool::Tree;
 
 use crate::builder_queue::memo;
@@ -249,9 +249,18 @@ fn read_idle<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&'a Tree
 }
 
 // The lines of the lane's and the pool's logs under `common` that a hold is asked of. In the lane's runner they are the rows it keeps, every
-// other line among them: a copy of these alone, kept beside the rows, was 25 MB of it (S3469).
-fn logs(common: &Path) -> [Arc<Rows>; 2] {
-    let lane = karo_lane::lane_log::kept::rows_kept(
+// other line among them: a copy of these alone, kept beside the rows, was 25 MB of it (S3469). A command's lack the old lines of settled
+// tasks and holds, and are read once a ranking for all that ask; the runner asks its rows anew, since its own steps add to them.
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
+pub fn logs(common: &Path) -> [Arc<Rows>; 2] {
+    if karo_lane::lane_log::tail::on() {
+        return read_logs(common);
+    }
+    memo::kept("the holds' logs", common, || read_logs(common))
+}
+
+fn read_logs(common: &Path) -> [Arc<Rows>; 2] {
+    let lane = rows_trimmed(
         &karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG),
         common,
         &[
@@ -263,7 +272,7 @@ fn logs(common: &Path) -> [Arc<Rows>; 2] {
             "\"restart-brief\"",
         ],
     );
-    let pool = karo_lane::lane_log::kept::rows_kept(
+    let pool = rows_trimmed(
         &common.join(karo_text::names::POOL_LOG),
         common,
         &["\"brief\"", "\"builder-ended\""],

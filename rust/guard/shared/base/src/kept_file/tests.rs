@@ -263,3 +263,39 @@ fn an_unended_line_that_names_a_token_is_read_back() {
     let got = text_kept_back(&log, &common, &TOKENS, 1, |_| false);
     assert_eq!(got, "{\"batch\":\"00\"}\n{\"batch\":\"01\"}");
 }
+
+// Would catch: an old line read at each reading still, a new one lost, the old lines told again at every reading or never again, or a
+// trimmed index served to a reader of every line.
+#[test]
+fn old_lines_are_left_out_and_told_again_once_the_log_has_grown() {
+    use super::{text_trimmed, Out, Trim};
+    let t = TempDir::new("kept-trim");
+    let (log, common) = setup(&t);
+    let text = "{\"batch\":\"a\"}\n{\"event\":\"knob\"}\n{\"batch\":\"b\"}\n";
+    std::fs::write(&log, text).unwrap();
+    let asked = std::cell::Cell::new(0);
+    let read = |old: &'static str, after: u64| {
+        let of = || {
+            asked.set(asked.get() + 1);
+            Box::new(move |l: &[u8]| l == old.as_bytes()) as Out
+        };
+        let (name, of) = ("rule", &of);
+        text_trimmed(&log, &common, &TOKENS, &Trim { name, after, of })
+    };
+    let (a, b, c) = (
+        "{\"batch\":\"a\"}",
+        "{\"batch\":\"b\"}",
+        "{\"batch\":\"c\"}",
+    );
+    assert_eq!(read(a, 20), format!("{b}\n"));
+    assert_eq!(read(b, 20), format!("{b}\n"));
+    std::fs::write(&log, format!("{text}{c}\n")).unwrap();
+    assert_eq!((read(b, 20), asked.get()), (format!("{b}\n{c}\n"), 1));
+    // grown by 14 bytes since: told again
+    assert_eq!((read(b, 14), asked.get()), (format!("{a}\n{c}\n"), 2));
+    assert_eq!(kept(&log, &common), ["a", "b", "c"]);
+    // a log with nothing to leave out is read whole, and that too is kept
+    std::fs::write(&log, format!("{text}{c}\n{c}\n")).unwrap();
+    assert_eq!(read("", 14).lines().count(), 4);
+    assert_eq!((read(a, 14).lines().count(), asked.get()), (4, 3));
+}

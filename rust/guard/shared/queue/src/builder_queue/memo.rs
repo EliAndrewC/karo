@@ -97,7 +97,7 @@ pub fn afresh<T>(read: impl FnOnce() -> T) -> T {
 #[must_use]
 pub fn reading(common: &Path) -> Rc<karo_lane::lane_wake::Reading> {
     kept("the lane's reading", common, || {
-        Rc::new(karo_lane::lane_wake::Reading::new(common.to_path_buf()))
+        Rc::new(karo_lane::lane_wake::Reading::ranking(common.to_path_buf()))
     })
 }
 

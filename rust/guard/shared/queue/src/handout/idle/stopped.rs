@@ -224,7 +224,7 @@ pub fn empty(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let ended: Vec<_> = ends.iter().map(|(t, _)| t.clone()).collect();
     let working = at_work::at_work(common, (&at_work::dirs(proc), now), &held, &ended);
     let runs = own_work::runs(proc);
-    let pool = karo_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
+    let [_, pool] = super::logs(common);
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let secs = secs.unwrap_or_default().as_secs_f64();
     let mut out: Vec<Stopped> = held
@@ -267,7 +267,7 @@ fn dispatched(common: &Path) -> Arc<BTreeSet<String>> {
     let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
     let print = || Some(lasting::stats(&[&log]));
     SENT.get((common, lasting::held()), print, || {
-        let logged = karo_lane::lane_log::kept::rows_kept(&log, common, &["\"run-dispatch\""]);
+        let [logged, _] = super::logs(common);
         let sent = logged.iter().filter(|d| d["move"] == "run-dispatch");
         let logs = sent.map(|d| d["agent_log"].as_str().unwrap_or_default().to_owned());
         Arc::new(logs.collect())
@@ -313,7 +313,7 @@ pub const UNSTARTED: &str = "unstarted";
 fn left_over(common: &Path, s: &Stopped) -> bool {
     let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
     [PUT_OFF, UNSTARTED].iter().any(|field| {
-        let ends = karo_lane::lane_log::lines_with(&log, &[&format!("\"{field}\"")]);
+        let ends = karo_lane::lane_log::kept::lines_kept(&log, common, &[&format!("\"{field}\"")]);
         ends.iter()
             .any(|l| l[*field] == true && l["task"] == s.name().as_str() && at(l) >= at(&s.brief))
     })

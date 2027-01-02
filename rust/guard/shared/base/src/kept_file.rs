@@ -44,6 +44,21 @@ struct Index {
     len: u64,
     tail: u64,
     spans: Vec<(u64, u64)>,
+    // The offset scanned to when its old lines were last left out ([`Trim`]); 0 for an index that leaves none out.
+    trimmed: u64,
+}
+
+// Whether a line, without its `\n`, is left out; asked of the kept lines in order.
+pub type Out = Box<dyn FnMut(&[u8]) -> bool>;
+
+// Old lines a reader can do without, left out of its index. They are told as the log is scanned from its start, and again once it has
+// grown by `after` bytes since: a line appended stays till then.
+pub struct Trim<'a> {
+    // The rule's name and version, part of the index's stamp: another rule's index is another file.
+    pub name: &'a str,
+    pub after: u64,
+    // What tells the old lines of the log as it is now.
+    pub of: &'a dyn Fn() -> Out,
 }
 
 // The text of the lines of `file` that hold one of `tokens`, in order; their index is kept under `common`'s [`CACHE`] and
@@ -62,7 +77,24 @@ pub fn text_kept_without(
     tokens: &[&str],
     field: Option<&str>,
 ) -> String {
-    let Some((f, index, unended)) = indexed(file, common, tokens, field) else {
+    text_by(file, common, tokens, field, None)
+}
+
+// [`text_kept`] less the old lines that `trim` leaves out.
+#[must_use]
+pub fn text_trimmed(file: &Path, common: &Path, tokens: &[&str], trim: &Trim) -> String {
+    text_by(file, common, tokens, None, Some(trim))
+}
+
+// [`text_kept_without`] and [`text_trimmed`] in one.
+fn text_by(
+    file: &Path,
+    common: &Path,
+    tokens: &[&str],
+    field: Option<&str>,
+    trim: Option<&Trim>,
+) -> String {
+    let Some((f, index, unended)) = indexed(file, common, tokens, field, trim) else {
         return String::new();
     };
     let mut text = bytes_of(&f, &index.spans);
@@ -83,7 +115,7 @@ pub fn text_kept_back(
     least: u64,
     holds: impl Fn(&str) -> bool,
 ) -> String {
-    let Some((f, index, unended)) = indexed(file, common, tokens, None) else {
+    let Some((f, index, unended)) = indexed(file, common, tokens, None, None) else {
         return String::new();
     };
     let len = index.len + unended.len() as u64;
@@ -125,7 +157,7 @@ fn bytes_of(f: &File, spans: &[(u64, u64)]) -> Vec<u8> {
 // once it ends. Empty for a missing file.
 #[must_use]
 pub fn mark(file: &Path, common: &Path, tokens: &[&str], field: Option<&str>) -> String {
-    let Some((f, index, _)) = indexed(file, common, tokens, field) else {
+    let Some((f, index, _)) = indexed(file, common, tokens, field, None) else {
         return String::new();
     };
     let end = index.spans.last().map_or(0, |(_, e)| *e);
@@ -139,17 +171,24 @@ fn indexed(
     common: &Path,
     tokens: &[&str],
     field: Option<&str>,
+    trim: Option<&Trim>,
 ) -> Option<(File, Index, Vec<u8>)> {
     let opened = File::open(file).and_then(|f| f.metadata().map(|m| (f, m)));
     let (mut f, meta) = opened.ok()?;
-    // the list left out is a token of the stamp's alone, so each form keeps an index of its own
+    // the list left out is a token of the stamp's alone, and so is the trim's name, so each form keeps an index of its own
     let key = field.map(|f| format!("\"{f}\":"));
-    let of: Vec<&str> = tokens.iter().copied().chain(field).collect();
+    let of: Vec<&str> = tokens
+        .iter()
+        .copied()
+        .chain(field)
+        .chain(trim.map(|t| t.name))
+        .collect();
     let stamp = stamp(&of);
     let at = index_path(file, common, &stamp);
     let old = read_index(&at, &stamp)
         .filter(|i| i.dev == meta.dev() && i.ino == meta.ino() && i.len <= meta.len())
-        .filter(|i| tail_of(&f, i.len) == i.tail);
+        .filter(|i| tail_of(&f, i.len) == i.tail)
+        .filter(|i| trim.is_none_or(|t| meta.len() < i.trimmed + t.after));
     let fresh = old.is_none();
     let mut index = old.unwrap_or_else(|| Index {
         dev: meta.dev(),
@@ -170,6 +209,14 @@ fn indexed(
         cut(&appended, tokens, key.as_deref()).map(|(s, e)| (grown + s as u64, grown + e as u64)),
     );
     index.len = grown + whole as u64;
+    if let Some(trim) = trim.filter(|_| fresh) {
+        let mut out = (trim.of)();
+        // read from the start, so a span is its place in `appended`
+        let at = |n: u64| usize::try_from(n).unwrap_or_default();
+        let mut old = |s, e| out(appended[at(s)..at(e)].trim_ascii_end());
+        index.spans.retain(|&(s, e)| !old(s, e));
+        index.trimmed = index.len;
+    }
     if fresh || index.len != grown {
         index.tail = tail_of(&f, index.len);
         write_index(&at, &stamp, &index);
@@ -338,7 +385,8 @@ pub fn fnv(bytes: &[u8]) -> u64 {
     })
 }
 
-// The index at `at` if it is whole and of `stamp`: a first line `<stamp> <dev> <ino> <len> <tail>`, then a line `<start> <end>`
+// The index at `at` if it is whole and of `stamp`: a first line `<stamp> <dev> <ino> <len> <tail> <trimmed>` (an older build's
+// lacks the last, and passes over it here), then a line `<start> <end>`
 // a span, and a last line `end`.
 fn read_index(at: &Path, stamp: &str) -> Option<Index> {
     let text = std::fs::read_to_string(at).ok()?;
@@ -358,6 +406,7 @@ fn read_index(at: &Path, stamp: &str) -> Option<Index> {
                 len,
                 tail,
                 spans,
+                trimmed: num().unwrap_or(0),
             });
         }
         let (s, e) = l.split_once(' ')?;
@@ -371,8 +420,8 @@ fn read_index(at: &Path, stamp: &str) -> Option<Index> {
 fn write_index(at: &Path, stamp: &str, index: &Index) {
     use std::fmt::Write as _;
     let mut text = format!(
-        "{stamp} {} {} {} {}\n",
-        index.dev, index.ino, index.len, index.tail
+        "{stamp} {} {} {} {} {}\n",
+        index.dev, index.ino, index.len, index.tail, index.trimmed
     );
     for (s, e) in &index.spans {
         let _ = writeln!(text, "{s} {e}");

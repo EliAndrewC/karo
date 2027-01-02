@@ -15,7 +15,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::POOL_LOG;
-use crate::lane_log::kept::{lines_slim, rows_kept};
+use crate::lane_log::kept::{lines_slim, rows_kept, rows_trimmed};
 use crate::lane_log::DoneLines;
 use crate::repair_type::Repair;
 use karo_text::names::{lane_dir, LANE_LOG};
@@ -29,6 +29,8 @@ pub struct Reading {
     common: PathBuf,
     // Whether the lane's lines are read without the fields only a session's words need ([`Reading::slim`]).
     slim: bool,
+    // What reads the lane's lines: every one a reader asks for, or less the old settled ones ([`Reading::ranking`]).
+    rows: fn(&Path, &Path, &[&str]) -> Arc<Rows>,
     lane: OnceCell<Arc<Rows>>,
     pool: OnceCell<Arc<Rows>>,
     waiting: OnceCell<Vec<HandIn>>,
@@ -50,6 +52,7 @@ impl Reading {
         Self {
             common,
             slim: false,
+            rows: rows_kept,
             lane: OnceCell::new(),
             pool: OnceCell::new(),
             waiting: OnceCell::new(),
@@ -71,6 +74,15 @@ impl Reading {
     pub fn slim(common: PathBuf) -> Self {
         Self {
             slim: true,
+            ..Self::new(common)
+        }
+    }
+
+    // [`Reading::new`] for a ranking, whose lane's lines lack what the lane's runner's do ([`crate::lane_log::kept::rows_trimmed`]).
+    #[must_use]
+    pub fn ranking(common: PathBuf) -> Self {
+        Self {
+            rows: rows_trimmed,
             ..Self::new(common)
         }
     }
@@ -106,7 +118,7 @@ impl Reading {
             if self.slim {
                 return Arc::new(lines_slim(&log, &self.common, LANE_READ).into());
             }
-            rows_kept(&log, &self.common, LANE_READ)
+            (self.rows)(&log, &self.common, LANE_READ)
         })
     }
 

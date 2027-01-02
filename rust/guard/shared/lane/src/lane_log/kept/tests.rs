@@ -148,3 +148,24 @@ fn a_log_s_mark_moves_with_the_lines_its_readers_read() {
     assert_ne!(before.0, after.0);
     assert_ne!(before.1, after.1);
 }
+
+// Would catch: a command's ranking parsing the old lines that the runner's rows lack, or reading the log otherwise than the runner does; and
+// a reader of every line given fewer.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_ranking_s_lines_are_the_runner_s() {
+    use crate::lane_log::{tail, write};
+    use crate::lane_wake::Reading;
+    let t = TempDir::new("kept-trimmed");
+    let log = write::path(t.path());
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let old = "{\"utc\":\"2026-12-01T00:00:00Z\",\"event\":\"snapshot\",\"tier\":\"check\",\"changes\":[\"a\"]}\n";
+    let stays = "{\"utc\":\"2026-12-20T00:00:00Z\",\"event\":\"snapshot\",\"tier\":\"check\",\"changes\":[\"b\"]}\n{\"utc\":\"2026-12-20T00:00:01Z\",\"event\":\"moved\",\"tier\":\"check\",\"changes\":[\"b\"]}\n";
+    std::fs::write(&log, format!("{old}{stays}")).unwrap();
+    let common = || t.path().to_path_buf();
+    let command = Reading::ranking(common()).lane().to_vec();
+    assert_eq!(Reading::new(common()).lane().len(), 3);
+    tail::enable();
+    assert_eq!(Reading::ranking(common()).lane(), command);
+    assert_eq!(command.len(), 2);
+}

@@ -394,6 +394,24 @@ fn whole(file: &Path) -> Arc<Rows> {
     })
 }
 
+// What tells the old lines of `file` that a runner's rows lack ([`slim`]), by the log as it is now.
+pub(super) fn old_lines(file: &Path) -> karo_base::kept_file::Out {
+    let mut cut = slim::Cut::of(file);
+    Box::new(move |line: &[u8]| {
+        let old = |v| cut.as_mut().is_some_and(|c| c.out(&v));
+        serde_json::from_slice(line).is_ok_and(old)
+    })
+}
+
+// The name of the rule [`old_lines`] goes by, a hash of its text: a changed rule is told of a log afresh.
+pub(super) fn old_lines_rule() -> String {
+    let text = concat!(
+        include_str!("tail/slim.rs"),
+        include_str!("tail/slim/settled.rs")
+    );
+    format!("old-lines-{}", karo_base::kept_file::fnv(text.as_bytes()))
+}
+
 // While on, [`super::lines_of`]'s reading of `file`: its objects in order, copied out of the kept rows; None while off.
 pub(super) fn lines(file: &Path) -> Option<Vec<Value>> {
     kept_here(file).then(|| {

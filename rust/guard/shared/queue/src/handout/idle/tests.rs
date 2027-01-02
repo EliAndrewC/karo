@@ -372,3 +372,22 @@ fn a_test_with_a_builder_of_its_own_hands_over_a_table() {
     assert_eq!(super::with_proc("/proc", super::proc), Path::new("/proc"));
     assert_eq!(super::proc(), none);
 }
+
+// Would catch: the logs parsed again for each asker of one ranking, or an older ranking's lines served to the next.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_holds_lines_are_read_once_a_ranking() {
+    let t = TempDir::new("idle-rows");
+    let log = t.path().join(karo_text::names::POOL_LOG);
+    let line = format!("{}\n", brief("2026-12-17T12:00:00Z", "b1"));
+    std::fs::write(&log, &line).unwrap();
+    let ranking = memo::Scope::begin();
+    let [lane, first] = logs(t.path());
+    std::fs::write(&log, line.repeat(2)).unwrap();
+    assert!(Arc::ptr_eq(&first, &logs(t.path())[1]));
+    drop(ranking);
+    assert_eq!(
+        (lane.len(), first.len(), logs(t.path())[1].len()),
+        (0, 1, 2)
+    );
+}

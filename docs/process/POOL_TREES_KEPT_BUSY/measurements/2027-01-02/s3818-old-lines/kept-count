@@ -1,0 +1,5 @@
+task S3818
+program karo-gate
+command builder-next standalone-tasks
+function karo_lane::lane_log::parsed
+least 30

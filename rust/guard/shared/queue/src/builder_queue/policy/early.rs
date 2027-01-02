@@ -159,8 +159,7 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<Lapsing> {
     let moved = moves(lines);
     let briefed = |m: &Value, name: &str| {
         let read = || {
-            let log = common.join(karo_text::names::POOL_LOG);
-            let rows = karo_lane::lane_log::kept::rows_kept(&log, &common, &["\"brief\""]);
+            let [_, rows] = crate::handout::idle::logs(&common);
             static BRIEFED: Grown<Briefed> = Grown::new();
             BRIEFED.of(&rows, add_brief)
         };
