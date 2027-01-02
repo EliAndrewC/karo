@@ -67,6 +67,7 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s3622-limits-lowered/results.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/audits/time-limits-listed.md",
     "docs/process/for-other-projects.md",
     "docs/process/hand-edit-checklist.md",
     "docs/process/question-lists/aim.md",
@@ -397,6 +398,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
       "rule": "FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended"
+    },
+    {
+      "file": "docs/process/audits/time-limits-listed.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised"
     },
     {
       "file": "docs/process/hand-edit-checklist.md",

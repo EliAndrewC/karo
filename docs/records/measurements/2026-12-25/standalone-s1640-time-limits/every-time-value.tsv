@@ -1,0 +1,395 @@
+rust	Duration::from_secs(90)	rust/browser/src/cdp.rs:19	ANSWER	none
+rust	Duration::from_secs(5)	rust/browser/src/cdp.rs:29	CLOSE_WAIT	none
+rust	Duration::from_secs(60)	rust/browser/src/cdp.rs:35	CLOSE_WAIT	none
+rust	Duration::from_millis(1)	rust/browser/src/cdp.rs:37	REAP_STEP	none
+rust	Duration::from_secs(60)	rust/browser/src/lit.rs:58	READY_WAIT	none
+rust	Duration::from_millis(120)	rust/browser/src/lit.rs:61	SETTLE	none
+rust	Duration::from_millis(1)	rust/browser/src/lit.rs:63	SETTLE	none
+rust	Duration::from_secs(30)	rust/browser/src/serve.rs:19	BODY_WAIT	none
+rust	Duration::from_secs(10)	rust/embed/src/host.rs:35	QUIET	GUESS
+rust	Duration::from_millis(20)	rust/embed/src/host.rs:39	LOOK	GUESS
+rust	Duration::from_secs(2)	rust/embed/src/host.rs:45	YIELD	GUESS
+rust	Duration::from_millis(500)	rust/embed/src/places.rs:26	POLL	GUESS
+rust	Duration::from_secs(60)	rust/embed/src/places.rs:29	NOTICE	GUESS
+rust	Duration::from_secs(3)	rust/embed/src/places.rs:32	FRESH	GUESS
+rust	Duration::from_secs(60)	rust/embed/src/relay.rs:17	START	GUESS
+rust	Duration::from_millis(20)	rust/embed/src/relay.rs:21	LOOK	GUESS
+rust	Duration::from_secs(1)	rust/gate/crates/archive/src/client.rs:20	HOST_GAP	none
+rust	Duration::from_secs(30)	rust/gate/crates/archive/src/client.rs:21	RETRY_WAIT	none
+rust	Duration::from_secs(1_800)	rust/gate/crates/archive/src/client.rs:25	WHOLE	GUESS
+rust	365.0 * 100.0	rust/gate/crates/archive/src/manifest.rs:24	CACHE_ANY_AGE_DAYS	none
+rust	600.0	rust/gate/crates/archive/src/manifest.rs:28	LOCK_WAIT	none
+rust	Duration::from_secs(180)	rust/gate/crates/bundle/src/record/bundle/depiction.rs:30	CROP_TIMEOUT	none
+rust	Duration::from_secs(30)	rust/gate/crates/bundle/src/record/bundle/depiction.rs:35	CROP_TIMEOUT	none
+rust	Duration::from_millis(50)	rust/gate/crates/bundle/src/record/bundle/depiction.rs:38	CROP_POLL	none
+rust	Duration::from_millis(1)	rust/gate/crates/bundle/src/record/bundle/depiction.rs:42	CROP_POLL	none
+rust	10.0	rust/gate/crates/checks/src/checks/builder_steps/cost.rs:31	SAMPLED_S	cited
+rust	1200.0	rust/gate/crates/claims/src/claims/flight.rs:15	MAX_AGE_S	cited
+rust	60	rust/gate/crates/core/src/word_origin.rs:26	LIMIT_S	GUESS
+rust	50.0	rust/gate/crates/core/src/word_origin.rs:30	WAIT_S	GUESS
+rust	Duration::from_secs(1)	rust/gate/crates/diffrun/src/run.rs:111	SECOND	none
+rust	Duration::from_millis(50)	rust/gate/crates/diffrun/src/run.rs:113	SECOND	none
+rust	3600	rust/gate/crates/land_base/src/backup.rs:41	STAGE_BACKUP_S	GUESS
+rust	1.0	rust/gate/crates/land_base/src/backup.rs:56	LOCK_WAIT_S	GUESS
+rust	10_000	rust/gate/crates/land_base/src/branches.rs:34	REF_LOCK_WAIT_MS	GUESS
+rust	2_000	rust/gate/crates/land_base/src/branches.rs:39	WAITED_IN_TESTS_MS	cited
+rust	1	rust/gate/crates/land_filing/src/file_staged/own_passes.rs:21	FILING_WAIT_DAYS	GUESS
+rust	Duration::from_secs(60)	rust/gate/crates/land_filing/src/file_staged/steps.rs:12	EVERY	GUESS
+rust	1200.0	rust/gate/crates/land_run/src/lib.rs:75	CLAIMS_WAIT_S	cited
+rust	15.0	rust/gate/crates/land_run/src/lib.rs:76	CLAIMS_POLL_S	none
+rust	std::time::Duration::from_millis(10)	rust/gate/crates/land_run/src/long_runs.rs:286	GROUP_PAUSE	GUESS
+rust	900.0	rust/gate/crates/land_run/src/memory.rs:18	MEMWATCH_FRESH_S	none
+rust	std::time::Duration::from_secs(10)	rust/gate/crates/land_run/src/stop.rs:135	STOP_WAIT	GUESS
+rust	24 * 3600	rust/gate/crates/land_run/src/writers.rs:26	HANDOFF_FRESH_S	measured
+rust	15.0 * 60.0	rust/gate/crates/lane/src/segment/active.rs:77	ASKING_S	GUESS
+rust	Duration::from_secs(10)	rust/gate/crates/lane/src/segment/kept.rs:37	FRESH	GUESS
+rust	Duration::from_secs(120)	rust/gate/crates/lane/src/segment/kept.rs:41	STALE	GUESS
+rust	Duration::from_millis(200)	rust/gate/crates/lane/src/segment/kept.rs:45	WAIT	GUESS
+rust	Duration::from_secs(5)	rust/gate/crates/lane/src/segment/tree_hold.rs:22	ORDINARY_HOLD	GUESS
+rust	30.0	rust/gate/crates/lane_base/src/clone_of.rs:19	WAIT_S	GUESS
+rust	3600.0	rust/gate/crates/lane_base/src/locks.rs:25	LANE_IDLE_S	GUESS
+rust	5.0	rust/gate/crates/lane_base/src/locks.rs:29	POLL_S	GUESS
+rust	5.0	rust/gate/crates/lane_base/src/locks.rs:33	START_WAIT_S	GUESS
+rust	30.0	rust/gate/crates/lane_base/src/locks.rs:38	DEAD_GRACE_S	GUESS
+rust	10.0	rust/gate/crates/lane_base/src/locks.rs:41	STOP_WAIT_S	GUESS
+rust	120.0	rust/gate/crates/lane_batch/src/lock_wait.rs:23	SAID_S	cited
+rust	5.0	rust/gate/crates/lane_batch/src/lock_wait.rs:26	LOOK_S	GUESS
+rust	15.0	rust/gate/crates/lane_batch/src/lock_wait.rs:30	UNSEEN_S	GUESS
+rust	1.0	rust/gate/crates/lane_batch/src/run/bring.rs:13	GATE_POLL_S	GUESS
+rust	15.0 * 60.0	rust/gate/crates/lane_batch/src/run/declines.rs:27	OWED_S	GUESS
+rust	45.0 * 60.0	rust/gate/crates/lane_batch/src/run/fixup/stuck.rs:45	FIXUP_UNBUILT_S	GUESS
+rust	1.0	rust/gate/crates/lane_batch/src/run/gate_lock.rs:28	GATE_LOCK_POLL_S	GUESS
+rust	30.0	rust/gate/crates/lane_batch/src/run/gate_lock.rs:32	GIT_DIR_WAIT_S	GUESS
+rust	90.0	rust/gate/crates/lane_batch/src/run/repeat.rs:39	MINUTES	GUESS
+rust	300.0	rust/gate/crates/lane_batch/src/run/snapshot_base.rs:67	HOLD_RECHECK_S	GUESS
+rust	5.0	rust/gate/crates/lane_batch/src/run/stream.rs:68	EVERY_S	GUESS
+rust	90.0	rust/gate/crates/lane_batch/src/run/stream.rs:73	WAKE_S	GUESS
+rust	30.0	rust/gate/crates/lane_batch/src/run/stream.rs:78	MAIN_S	GUESS
+rust	Duration::from_millis(100)	rust/gate/crates/lane_batch/src/run/stream.rs:80	TICK	none
+rust	std::time::Duration::from_secs(2)	rust/gate/crates/lane_dispatch/src/dispatch.rs:318	SETTLE	GUESS
+rust	600.0	rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs:27	WITHIN_S	cited
+rust	10_000	rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs:432	ENDED_MS	GUESS
+rust	60.0	rust/gate/crates/lane_dispatch/src/dispatch/disk.rs:20	CHECK_S	GUESS
+rust	3600.0	rust/gate/crates/lane_dispatch/src/dispatch/disk.rs:23	EVERY_S	GUESS
+rust	600.0	rust/gate/crates/lane_dispatch/src/dispatch/disk.rs:32	AGAIN_S	GUESS
+rust	30.0	rust/gate/crates/lane_dispatch/src/dispatch/finished.rs:34	FINAL_S	GUESS
+rust	15.0 * 60.0	rust/gate/crates/lane_dispatch/src/dispatch/reap.rs:45	REAP_S	GUESS
+rust	60.0	rust/gate/crates/lane_dispatch/src/dispatch/reap.rs:48	KILL_S	GUESS
+rust	60.0	rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs:32	CHECK_S	GUESS
+rust	600.0	rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs:35	QUIET_S	GUESS
+rust	Duration::from_secs(60)	rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs:38	LIMIT	GUESS
+rust	60.0	rust/gate/crates/lane_dispatch/src/dispatch/run.rs:93	RETRY_S	GUESS
+rust	600.0	rust/gate/crates/lane_dispatch/src/dispatch/run.rs:225	BACK_MAX_S	GUESS
+rust	0.1	rust/gate/crates/lane_dispatch/src/dispatch/run/beside.rs:42	POLL_MIN_S	GUESS
+rust	120.0	rust/gate/crates/lane_dispatch/src/dispatch/run/one_path.rs:40	WAIT_S	GUESS
+rust	600.0	rust/gate/crates/lane_dispatch/src/dispatch/run/refused.rs:20	FREE_S	GUESS
+rust	5400.0	rust/gate/crates/lane_dispatch/src/dispatch/run/report.rs:29	CHECKING_S	GUESS
+rust	1800.0	rust/gate/crates/lane_dispatch/src/dispatch/run/restart.rs:57	REVIEW_S	GUESS
+rust	10.0	rust/gate/crates/lane_dispatch/src/dispatch/run/restart.rs:61	QUIET_S	GUESS
+rust	Duration::from_millis(100)	rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs:27	LOOK	cited
+rust	7.0 * 86_400.0	rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs:60	WEEK_S	cited
+rust	10.0	rust/gate/crates/lane_dispatch/src/dispatch/run/stop.rs:41	TERM_S	GUESS
+rust	std::time::Duration::from_secs(600)	rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs:40	AGAIN	GUESS
+rust	1800.0	rust/gate/crates/lane_dispatch/src/dispatch/silent.rs:43	HANDING_IN_S	GUESS
+rust	10.0 * 60.0	rust/gate/crates/lane_dispatch/src/offer.rs:27	GRACE_S	GUESS
+rust	600.0	rust/gate/crates/lane_dispatch/src/research/start.rs:44	RETRY_S	GUESS
+rust	1.0	rust/gate/crates/lane_runner/src/runner.rs:74	TAKE_S	GUESS
+rust	10.0	rust/gate/crates/lane_runner/src/runner.rs:464	KILL_WAIT_S	GUESS
+rust	30.0	rust/gate/crates/lane_runner/src/runner/check/revive.rs:31	GRACE_S	GUESS
+rust	120.0	rust/gate/crates/lane_runner/src/runner/check/revive.rs:38	ERROR_WAIT_S	GUESS
+rust	2.0	rust/gate/crates/lane_runner/src/runner/settle.rs:9	SETTLE_S	GUESS
+rust	3600.0	rust/gate/crates/lane_snapshot/src/run/snapshot.rs:91	HOLD_WAIT_S	GUESS
+rust	"600"	rust/gate/crates/lane_tier/src/snapshot/again.rs:44	LIMIT_S	GUESS
+rust	7.0 * 86_400.0	rust/gate/crates/lane_tier/src/snapshot/again.rs:48	SOON_S	GUESS
+rust	60.0 * 60.0	rust/gate/crates/lane_tier/src/snapshot/reverts.rs:240	AGAIN_S	GUESS
+rust	30.0	rust/gate/crates/lane_watch/src/turns.rs:41	WAIT_S	GUESS
+rust	5.0	rust/gate/crates/lane_watch/src/wake.rs:67	WAIT_POLL_S	GUESS
+rust	45.0 * 60.0	rust/gate/crates/lane_watch/src/wake.rs:71	STALL_S	GUESS
+rust	3.0 * 60.0 * 60.0	rust/gate/crates/lane_watch/src/wake.rs:76	FIXUP_STALL_S	GUESS
+rust	30.0	rust/gate/crates/lane_watch/src/wake.rs:81	SETTLE_S	GUESS
+rust	15.0 * 60.0	rust/gate/crates/lane_watch/src/wake/promotion.rs:24	UNHELD_S	GUESS
+rust	60.0	rust/gate/crates/lane_watch/src/wake/promotion.rs:30	ASK_S	GUESS
+rust	60.0	rust/gate/crates/lane_watch/src/watchdog.rs:66	EVERY_S	GUESS
+rust	60.0	rust/gate/crates/lane_watch/src/watchdog.rs:72	IDLE_S	GUESS
+rust	600.0	rust/gate/crates/lane_watch/src/watchdog.rs:77	ACT_S	GUESS
+rust	30.0	rust/gate/crates/lane_watch/src/watchdog.rs:82	HANDOVER_S	GUESS
+rust	10_800.0	rust/gate/crates/lane_watch/src/watchdog/disk.rs:17	STALE_S	GUESS
+rust	3.0	rust/gate/crates/lane_watch/src/watchdog/hooks.rs:29	SLOW_S	GUESS
+rust	86_400.0	rust/gate/crates/lane_watch/src/watchdog/hooks.rs:33	QUIET_S	GUESS
+rust	30.0	rust/gate/crates/lane_watch/src/watchdog/hooks.rs:37	WORTH_S	GUESS
+rust	10.0	rust/gate/crates/lane_watch/src/watchdog/hooks.rs:40	PROMPT_S	GUESS
+rust	60.0	rust/gate/crates/lane_watch/src/watchdog/hooks.rs:47	LATE_S	GUESS
+rust	3.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/idle.rs:31	IDLE_S	GUESS
+rust	10.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/idle.rs:35	AGAIN_S	GUESS
+rust	600.0	rust/gate/crates/lane_watch/src/watchdog/line.rs:34	LINE_S	cited
+rust	3600.0	rust/gate/crates/lane_watch/src/watchdog/line.rs:39	PRIORITY_S	cited
+rust	300.0	rust/gate/crates/lane_watch/src/watchdog/line.rs:44	GAP_S	GUESS
+rust	600.0	rust/gate/crates/lane_watch/src/watchdog/orphan.rs:19	ORPHAN_S	GUESS
+rust	3600.0	rust/gate/crates/lane_watch/src/watchdog/pick.rs:26	LIGHT_S	cited
+rust	30.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/progress.rs:32	SLOW_S	GUESS
+rust	60.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/progress.rs:37	UNMOVED_S	GUESS
+rust	90.0	rust/gate/crates/lane_watch/src/watchdog/restart.rs:31	WAIT_S	GUESS
+rust	1.0	rust/gate/crates/lane_watch/src/watchdog/restart.rs:33	POLL_S	cited
+rust	20.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/stall.rs:29	TIER_RED_S	GUESS
+rust	60.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/stall.rs:33	HAND_IN_S	GUESS
+rust	30.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/stall.rs:38	QUEUED_S	GUESS
+rust	60.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/stall.rs:42	AGAIN_S	GUESS
+rust	1200.0	rust/gate/crates/lane_watch/src/watchdog/still.rs:32	STILL_S	GUESS
+rust	12.0 * 60.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/stray.rs:32	BEHIND_S	GUESS
+rust	60.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/stray.rs:41	BUILDS_S	GUESS
+rust	"900"	rust/gate/crates/measure/src/preflight.rs:27	RECORD_WAIT_S	cited
+rust	4.0 * 3600.0	rust/gate/crates/measure_lane/src/measure/census.rs:27	MAX_S	GUESS
+rust	2.0	rust/gate/crates/measure_lane/src/measure/census.rs:29	EVERY_S	none
+rust	3.0 * 86_400.0	rust/gate/crates/measure_lane/src/measure/check_changes.rs:37	DEFAULT_SECS	cited
+rust	86_400.0	rust/gate/crates/measure_lane/src/measure/fixup_builders.rs:42	DAY_S	none
+rust	300.0	rust/gate/crates/measure_lane/src/measure/fixup_builders/transcript.rs:12	LAUNCH_S	measured
+rust	2.0 * 86_400.0	rust/gate/crates/measure_lane/src/measure/holders.rs:38	DEFAULT_SECS	none
+rust	20.0	rust/gate/crates/measure_lane/src/measure/holders/report.rs:10	SHORTEST_S	none
+rust	30.0	rust/gate/crates/measure_lane/src/measure/holders/report.rs:12	BASE_S	none
+rust	2.0 * 86_400.0	rust/gate/crates/measure_lane/src/measure/pool_count.rs:26	DEFAULT_SECS	none
+rust	86_400.0	rust/gate/crates/measure_lane/src/measure/pool_count.rs:28	LEAD_SECS	none
+rust	1.5	rust/gate/crates/measure_lane/src/measure/tool_builds/count.rs:25	WAIT_BEFORE	cited
+rust	5.0	rust/gate/crates/measure_lane/src/measure/tool_builds/count.rs:28	WAIT_AFTER	cited
+rust	7 * 86_400	rust/gate/crates/measure_sampler/src/measure/sampler.rs:61	KEEP_S	cited
+rust	10	rust/gate/crates/measure_sampler/src/measure/sampler.rs:66	EVERY_S	none
+rust	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs:68	SLOT_RATE_S	GUESS
+rust	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs:70	SLOT_DOWN_S	GUESS
+rust	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs:72	SLOT_UP_S	GUESS
+rust	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs:76	PIDS_UP_S	GUESS
+rust	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs:80	MEM_UP_S	GUESS
+rust	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs:15	HOST_DOWN_S	GUESS
+rust	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs:20	HOST_UP_S	cited
+rust	300	rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs:23	QUIET_S	cited
+rust	300	rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs:26	STEP_GAP_S	cited
+rust	5000	rust/gate/crates/measure_sampler/src/measure/sampler/others.rs:37	TIMEOUT_MS	GUESS
+rust	120.0	rust/gate/crates/measure_sampler/src/measure/sampler/report.rs:41	GAP_S	GUESS
+rust	1.0	rust/gate/crates/measure_session/src/measure/event_log/refile/by_tools.rs:24	BESIDE_S	GUESS
+rust	168.0	rust/gate/crates/measure_session/src/measure/pre_review.rs:51	HOURS	cited
+rust	7.0	rust/gate/crates/measure_session/src/measure/tool_yield.rs:27	TOO_NEW_DAYS	none
+rust	1200.0	rust/gate/crates/measure_session/src/measure/turn_time.rs:24	CEILING	none
+rust	3600.0	rust/gate/crates/measure_time/src/measure/task_time/lints.rs:33	CAP_S	GUESS
+rust	600.0	rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:28	QUIET_S	GUESS
+rust	2.0 * 86_400.0	rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:32	SWEEP_S	GUESS
+rust	300	rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:35	EVERY_S	cited
+rust	1.0	rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:207	SWEEP_LOCK_S	GUESS
+rust	60.0	rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:210	LOCK_S	cited
+rust	1800.0	rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:222	HAND_IN_S	GUESS
+rust	3600.0	rust/gate/crates/measure_where/src/measure/events.rs:28	IDLE_CAP_S	none
+rust	3600.0	rust/gate/crates/measure_where/src/measure/where_time/columns.rs:204	SLACK_S	GUESS
+rust	1.0	rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs:35	NOOP_BELOW_S	GUESS
+rust	900.0	rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs:217	SPELL_S	GUESS
+rust	60	rust/gate/crates/memory/src/mem_limit.rs:59	FRESH_S	GUESS
+rust	60	rust/gate/crates/memory/src/memuse.rs:34	FRESH_S	GUESS
+rust	600.0	rust/gate/crates/owed/src/record/owed/ruled.rs:106	ROUND_GAP_S	GUESS
+rust	2.0	rust/gate/crates/pages/src/research_claims/moving.rs:35	HOLD_WAIT_S	GUESS
+rust	10.0	rust/gate/crates/pages/src/taken.rs:25	LOCK_S	GUESS
+rust	Duration::from_secs(300)	rust/gate/crates/plan/src/plan/history.rs:49	LIMIT	GUESS
+rust	Duration::from_secs(1)	rust/gate/crates/record/src/record/places.rs:62	POLL	GUESS
+rust	Duration::from_secs(60)	rust/gate/crates/record/src/record/places.rs:65	NOTICE	GUESS
+rust	7.0	rust/gate/crates/research/src/pages.rs:23	MAX_AGE_DAYS	none
+rust	7	rust/gate/crates/research/src/record/archive.rs:30	PENDING_DAYS	none
+rust	20	rust/gate/crates/research/src/verbatim/fetch.rs:370	TIMEOUT	none
+rust	20.0 * 60.0	rust/gate/crates/review_owed/src/reviews/checkpoint.rs:29	IDLE_S	cited
+rust	5.0	rust/gate/crates/review_owed/src/reviews/checkpoint.rs:32	SAME_MESSAGE_S	cited
+rust	std::time::Duration::from_secs(10)	rust/gate/crates/review_owed/src/reviews/checkpoint.rs:520	OWN_BUILD_LIMIT	GUESS
+rust	3600.0	rust/gate/crates/review_owed/src/reviews/glyph.rs:17	GLYPH_HOUR_S	cited
+rust	300.0	rust/gate/crates/reviews/src/reviews/clone_lock.rs:19	WAIT	cited
+rust	120.0	rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs:40	LOCK_WAIT_S	cited
+rust	30.0	rust/gate/crates/reviews/src/reviews/tier_review/carrying.rs:27	WAIT	none
+rust	Duration::from_secs(30)	rust/gate/crates/rustc/src/rustc/alive.rs:32	AFTER	GUESS
+rust	Duration::from_secs(15 * 60)	rust/gate/crates/rustc/src/rustc/alive.rs:40	CEILING	GUESS
+rust	Duration::from_millis(250)	rust/gate/crates/rustc/src/rustc/drain.rs:23	DRAIN	GUESS
+rust	Duration::from_millis(50)	rust/gate/crates/rustc/src/rustc/drain.rs:29	AGAIN	GUESS
+rust	Duration::from_secs(1)	rust/gate/crates/rustc/src/rustc/left.rs:21	GRACE	GUESS
+rust	std::time::Duration::from_millis(110)	rust/gate/crates/rustc/src/rustc/nice.rs:48	AGAIN	GUESS
+rust	Duration::from_secs(1)	rust/gate/crates/rustc/src/rustc/phase.rs:47	UNSAID	GUESS
+rust	1800	rust/gate/crates/rustc/src/rustc/runlock.rs:25	CEILING_S	GUESS
+rust	Duration::from_secs(30)	rust/gate/crates/rustc/src/rustc/runlock.rs:28	SAY_EVERY	GUESS
+rust	Duration::from_millis(500)	rust/gate/crates/rustc/src/rustc/runlock.rs:30	POLL	GUESS
+rust	10.0	rust/gate/crates/rustc/src/rustc/runlock.rs:32	MUTEX_S	GUESS
+rust	900	rust/gate/crates/rustc/src/rustc/slot.rs:129	CEILING_S	GUESS
+rust	Duration::from_secs(60)	rust/gate/crates/rustc/src/rustc/slot.rs:131	NOTICE	none
+rust	Duration::from_millis(500)	rust/gate/crates/rustc/src/rustc/slot.rs:133	POLL	GUESS
+rust	Duration::from_secs(10)	rust/gate/crates/rustc/src/rustc/slot/policy.rs:46	LEND_DEFAULT	GUESS
+rust	Duration::from_millis(25)	rust/gate/crates/rustc/src/rustc/slot/pool.rs:141	TICK	GUESS
+rust	Duration::from_millis(250)	rust/gate/crates/rustc/src/rustc/slot/pool.rs:144	QUIET	GUESS
+rust	Duration::from_secs(30)	rust/gate/crates/rustc/src/rustc/slot/ticket.rs:25	STALE	GUESS
+rust	120.0	rust/gate/crates/rustc/src/rustc/stale.rs:38	LOCK_S	GUESS
+rust	60.0	rust/gate/crates/rustc/src/rustc/under_load.rs:45	MAX_MINUTES_CAP	GUESS
+rust	10.0	rust/gate/crates/rustc/src/rustc/under_load.rs:52	GRACE_S	GUESS
+rust	1	rust/gate/crates/semantic/src/search.rs:34	SEEN_DAYS	none
+rust	120.0	rust/gate/crates/task_add/src/task_add.rs:668	LOCK_WAIT_S	GUESS
+rust	86_400	rust/gate/crates/task_add/src/task_add/close_out.rs:21	HELD_S	GUESS
+rust	900.0	rust/gate/crates/task_add/src/task_add/in_flight.rs:26	WAIT_S	GUESS
+rust	5.0	rust/gate/crates/task_base/src/run_held.rs:86	BRIEFING_WAIT_S	GUESS
+rust	120.0	rust/gate/crates/task_base/src/run_held.rs:171	TURN_WAIT_S	GUESS
+rust	0.1	rust/gate/crates/task_base/src/run_held.rs:315	CLOCK_SLACK_S	GUESS
+rust	10	rust/gate/crates/task_tick/src/phase_sources.rs:31	ALLOW_MINUTES	none
+rust	1800	rust/gate/crates/task_tree/src/builder_tree/env.rs:222	FILING_S	GUESS
+rust	std::time::Duration::from_secs(5)	rust/gate/crates/trials/src/measure/model_trial/runs.rs:20	POLL	none
+rust	std::time::Duration::from_millis(5)	rust/gate/crates/trials/src/measure/model_trial/runs.rs:22	POLL	none
+rust	300.0	rust/gate/crates/trials/src/measure/subagent_cache.rs:20	WINDOW_S	none
+rust	Duration::from_secs(160)	rust/gate/crates/wait_reply/src/wait_reply.rs:25	WAIT	GUESS
+rust	Duration::from_secs(2)	rust/gate/crates/wait_reply/src/wait_reply.rs:28	STEP	GUESS
+rust	600_000	rust/guard/builders/src/guards/builder_confine_hooks/background.rs:34	TIMEOUT_MS	none
+rust	Duration::from_secs(40)	rust/guard/builders/src/guards/builder_stop_hooks.rs:67	ASK_LIMIT	GUESS
+rust	170	rust/guard/builders/src/guards/builder_stop_hooks/background.rs:40	WAIT_S	cited
+rust	3_600	rust/guard/builders/src/guards/pool_idle_hooks/amending.rs:52	WINDOW_S	GUESS
+rust	60.0	rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs:67	STANDBY_S	GUESS
+rust	std::time::Duration::from_millis(100)	rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs:80	STANDBY_POLL	cited
+rust	std::time::Duration::from_secs(1)	rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs:112	RESTART_WAIT	GUESS
+rust	60	rust/guard/builders/src/guards/pool_idle_hooks/launched.rs:111	GONE_S	GUESS
+rust	0.0	rust/guard/builders/src/guards/pool_idle_hooks/starting.rs:25	START_WAIT_S	cited
+rust	Duration::from_millis(50)	rust/guard/builders/src/guards/pool_idle_hooks/starting.rs:28	POLL	GUESS
+rust	5.0	rust/guard/builders/src/guards/pool_idle_hooks/watchdog_guard.rs:25	HANDOVER_S	cited
+rust	340_000	rust/guard/command_rules/src/guards/context_cap_hooks/band.rs:29	CEILING_TOKENS	GUESS
+rust	3600.0	rust/guard/command_rules/src/guards/guard_file_hooks.rs:36	PERMIT_SECONDS	cited
+rust	60	rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs:42	POLL_CHECK_S	GUESS
+rust	Duration::from_secs(10)	rust/guard/command_rules/src/guards/shell_check_hooks.rs:50	PARSE_LIMIT	GUESS
+rust	Duration::from_secs(60)	rust/guard/questions/src/guards/escalation_hooks/lapse.rs:45	LIMIT	GUESS
+rust	60	rust/guard/questions/src/guards/escalation_hooks/owed.rs:40	HOLD_MINUTES	GUESS
+rust	10	rust/guard/questions/src/guards/escalation_hooks/owed.rs:45	WAIT_MINUTES	GUESS
+rust	600	rust/guard/questions/src/guards/escalation_hooks/owed/reads.rs:34	LOST_S	GUESS
+rust	std::time::Duration::from_secs(5)	rust/guard/run_state/src/guards/finished_run_hooks.rs:339	SINCE_SLACK	GUESS
+rust	7 * 24 * 3600	rust/guard/run_state/src/guards/finished_run_hooks/background.rs:33	KEPT_S	GUESS
+rust	60	rust/guard/run_state/src/guards/pair_hooks/state.rs:69	PARALLEL_SPAN_S	cited
+rust	10.0	rust/guard/session/src/guards/agent_prefix_hooks.rs:52	WAVE_S	none
+rust	600.0	rust/guard/session/src/guards/coordinator_hooks.rs:96	PERMIT_SECONDS	GUESS
+rust	50	rust/guard/shared/base/src/spawn.rs:18	SPAWN_PAUSE_MS	GUESS
+rust	90 * 60	rust/guard/shared/base/src/wait.rs:129	WAIT_CEILING_S	cited
+rust	6.0 * 3600.0	rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs:14	ENDED_S	GUESS
+rust	7200.0	rust/guard/shared/check_rounds/src/checks/handle.rs:591	BATCHES_FRESH_S	none
+rust	1800.0	rust/guard/shared/check_rounds/src/checks/planhold.rs:19	HOLD_MAX_S	cited
+rust	60.0	rust/guard/shared/check_rounds/src/checks/planhold.rs:21	PENDING_S	cited
+rust	90.0 * 60.0	rust/guard/shared/check_rounds/src/checks/rounds.rs:40	STALE_S	cited
+rust	120.0	rust/guard/shared/check_rounds/src/checks/rounds.rs:43	PENDING_S	cited
+rust	30.0 * 60.0	rust/guard/shared/check_rounds/src/checks/rounds.rs:48	WAVE_PENDING_S	GUESS
+rust	6.0 * 3600.0	rust/guard/shared/check_rounds/src/checks/rounds.rs:54	WAVE_WAIT_S	GUESS
+rust	0.05	rust/guard/shared/check_rounds/src/checks/rounds/freeze.rs:216	COUNT_WAIT_S	cited
+rust	2.0 * 86400.0	rust/guard/shared/check_rounds/src/checks/store.rs:27	KEPT_S	GUESS
+rust	300.0	rust/guard/shared/event_log/src/guards/event_log_hooks/dispatches.rs:32	WINDOW_S	GUESS
+rust	Duration::from_millis(1000)	rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs:350	REPLY_WAIT	none
+rust	Duration::from_millis(5)	rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs:352	REPLY_POLL	none
+rust	72.0 * 3600.0	rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs:62	STALE_START_S	GUESS
+rust	24 * 3600	rust/guard/shared/event_log/src/guards/event_log_hooks/launch.rs:14	FRESH_SECS	GUESS
+rust	std::time::Duration::from_secs(3600)	rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs:59	SWEEP_AGE	GUESS
+rust	1.0	rust/guard/shared/hooks/src/protocol/timing.rs:30	SLOW_SECS	GUESS
+rust	0.1	rust/guard/shared/hooks/src/protocol/timing.rs:35	ROW_SECS	GUESS
+rust	1.0	rust/guard/shared/hooks/src/protocol/timing.rs:81	STOP_BUDGET_SECS	cited
+rust	2.0 * 60.0 * 60.0	rust/guard/shared/lane/src/deliberate.rs:32	REMIND_S	GUESS
+rust	24.0 * 60.0 * 60.0	rust/guard/shared/lane/src/deliberate.rs:132	SAID_AGAIN_S	cited
+rust	30.0 * 60.0	rust/guard/shared/lane/src/lane_hold.rs:36	STALE_S	GUESS
+rust	30.0	rust/guard/shared/lane/src/lane_log/write.rs:216	REPAIRS_LOCK_S	GUESS
+rust	5.0	rust/guard/shared/lane/src/lane_wake.rs:30	LOCK_S	GUESS
+rust	60.0 * 60.0	rust/guard/shared/lane/src/lane_wake/heartbeat.rs:45	HEARTBEAT_S	GUESS
+rust	600.0	rust/guard/shared/lane/src/lane_wake/silent.rs:24	SILENT_S	GUESS
+rust	600.0	rust/guard/shared/lane/src/lane_wake/silent.rs:30	MAKING_S	GUESS
+rust	600.0	rust/guard/shared/lane/src/lane_wake/watchdog.rs:35	DOWN_S	cited
+rust	3600.0	rust/guard/shared/lane/src/lane_wake/watchdog.rs:38	AGAIN_S	cited
+rust	60.0	rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs:37	POLL_S	cited
+rust	180.0	rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs:41	DOWN_S	cited
+rust	600.0	rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs:45	AGAIN_S	cited
+rust	15	rust/guard/shared/lane/src/wait_for.rs:33	POLL_S	GUESS
+rust	5400	rust/guard/shared/lane/src/wait_for.rs:40	CEILING_S	GUESS
+rust	600	rust/guard/shared/lane_facts/src/builder_brief/live.rs:18	LIVE_SECS	GUESS
+rust	5	rust/guard/shared/lane_facts/src/knobs.rs:56	FOREGROUND_S	GUESS
+rust	1.0	rust/guard/shared/queue/src/builder_queue/policy/benefit.rs:18	MINUTES_PER_TURN	GUESS
+rust	300.0	rust/guard/shared/queue/src/builder_queue/policy/count.rs:19	COUNT_KEPT_S	GUESS
+rust	4.0 * 3600.0	rust/guard/shared/queue/src/builder_queue/policy/early.rs:23	EARLY_S	GUESS
+rust	2	rust/guard/shared/queue/src/builder_queue/policy/kept.rs:50	RACY_SECS	GUESS
+rust	60	rust/guard/shared/queue/src/builder_queue/policy/kept.rs:56	HELD_SECS	GUESS
+rust	900	rust/guard/shared/queue/src/handout/idle/at_work.rs:20	LIVE_S	GUESS
+rust	30.0	rust/guard/shared/queue/src/handout/idle/hand.rs:31	MOVED_S	GUESS
+rust	300.0	rust/guard/shared/queue/src/handout/idle/stopped.rs:33	GRACE_S	GUESS
+rust	4 * 3600	rust/guard/shared/queue/src/sched_pass.rs:27	LAPSE_SECS	GUESS
+rust	3600	rust/guard/shared/queue/src/sched_pass.rs:31	STALE_SECS	GUESS
+rust	Duration::from_secs(2)	rust/guard/shared/records/src/attempts/uncited.rs:21	SETTLED	cited
+rust	30.0	rust/guard/shared/records/src/features/review_record.rs:28	WAIT	GUESS
+rust	30.0	rust/guard/shared/records/src/features/rulings.rs:34	WAIT	GUESS
+rust	3.0 * 3600.0	rust/guard/shared/records/src/gm_questions/due.rs:9	BACK_S	GUESS
+rust	3600.0	rust/guard/shared/records/src/gm_questions/due.rs:12	URGENT_S	GUESS
+rust	300	rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:47	IDLE_SECS	GUESS
+rust	1_800	rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:56	MONITOR_SECS	none
+rust	60	rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:69	RECHECK_SECS	GUESS
+rust	600	rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs:31	STALL_SECS	GUESS
+rust	Duration::from_secs(3600)	rust/guard/tree_rules/src/guards/ledger_hooks.rs:45	KEPT_FOR	GUESS
+rust	Duration::from_secs(1)	rust/guard/tree_rules/src/guards/ledger_hooks.rs:48	WAIT	GUESS
+rust	Duration::from_secs(600)	rust/guard/tree_rules/src/guards/spec_commit_hooks/swept.rs:174	GRACE	GUESS
+rust	25	rust/guard/upkeep/src/guards/clone_sync_hooks.rs:345	SYNC_BOUND_S	GUESS
+rust	12.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:42	IDLE_HOURS	GUESS
+rust	48.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:50	STALE_HOURS	GUESS
+rust	24.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:54	TMP_HOURS	GUESS
+rust	7.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:63	SNAPSHOT_DAYS	GUESS
+rust	Duration::from_secs(3600)	rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low.rs:22	EVERY	GUESS
+rust	Duration::from_secs(600)	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs:57	RETRY	GUESS
+rust	1.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs:62	WAIT	cited
+rust	6.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:42	INCREMENTAL_HOURS	GUESS
+rust	24.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:45	OLD_HOURS	GUESS
+rust	6.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:49	SCRATCH_HOURS	GUESS
+rust	3.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:52	KEPT_DAYS	GUESS
+rust	900.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:55	SECS	GUESS
+rust	600.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:59	LOCK_SECS	GUESS
+rust	300.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:63	SLACK_SECS	GUESS
+rust	500.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:66	PAUSE_MS	GUESS
+rust	120.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly/passed.rs:15	SIZING_SECS	GUESS
+rust	Duration::from_secs(86_400)	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs:29	SAME_NUMBER	cited
+shell	600	Makefile:620	L7R_GUARD_COLD_SECS	not read
+shell	360	scripts/gates/closing-checks.sh:57	CLOSING_CHECKS_KEEP_MIN	not read
+shell	30	scripts/gates/last-run.sh:71	L7R_LAST_RUN_WATCH_S	not read
+shell	2	scripts/gates/last-run.sh:72	L7R_LAST_RUN_LOOK_S	not read
+shell	5400	scripts/gates/verify_wait.sh:27	VERIFY_WAIT_S	not read
+shell	15	scripts/gates/verify_wait.sh:33	VERIFY_WAIT_STEP_S	not read
+shell	45	scripts/hooks/l7r-guard.sh:231	L7R_GUARD_BUILD_SECS	not read
+shell	0	scripts/hooks/l7r-guard.sh:232	L7R_GUARD_STALE_SECS	not read
+shell	120	scripts/hooks/l7r-guard.sh:317	L7R_GUARD_RUN_GONE_SECS	not read
+shell	600	scripts/hooks/l7r-guard.sh:334	L7R_GUARD_DETACHED_SECS	not read
+shell	45	scripts/hooks/l7r-guard.sh:494	L7R_GUARD_BUILD_SECS	not read
+shell	45	scripts/hooks/l7r-guard.sh:500	L7R_GUARD_BUILD_SECS	not read
+shell	45	scripts/hooks/l7r-guard.sh:502	L7R_GUARD_BUILD_SECS	not read
+shell	60000000	scripts/hooks/lib/build-slot-pool.sh:38	L7R_BUILD_SLOT_NOTICE	not read
+shell	0	scripts/hooks/lib/build-slot-pool.sh:113	_BUILD_SLOT_FIFO_N	not read
+shell	0	scripts/hooks/lib/build-slot.sh:206	_BUILD_SLOT_WAITS_N	not read
+shell	900	scripts/hooks/lib/build-slot.sh:212	L7R_BUILD_SLOT_CEILING	not read
+shell	2	scripts/hooks/lib/build-slot.sh:214	L7R_BUILD_SLOTS_SMALL	not read
+shell	1	scripts/hooks/lib/build-slot.sh:243	L7R_BUILD_SLOTS_CRITICAL	not read
+shell	1800	scripts/hooks/lib/tool-refresh.sh:26	L7R_TOOLS_WAIT_SECS	not read
+shell	1	scripts/hooks/lib/tool-refresh.sh:91	L7R_TOOLS_LOOK_SECS	not read
+shell	30	scripts/hooks/lib/tool-refresh.sh:175	L7R_TOOLS_SHELL_SECS	not read
+shell	1800	scripts/hooks/lib/tool-refresh.sh:485	L7R_TOOLS_WAIT_SECS	not read
+shell	1800	scripts/hooks/lib/tool-source.sh:319	L7R_TOOLS_WAIT_SECS	not read
+shell	1800	scripts/hooks/lib/tool-source.sh:932	L7R_TOOLS_WAIT_SECS	not read
+shell	1800	scripts/hooks/lib/tool-store.sh:127	L7R_TOOLS_WAIT_SECS	not read
+shell	6	scripts/hooks/lib/tool-store.sh:321	L7R_TOOLS_STORE_KEEP	not read
+shell	8	scripts/hooks/lib/tool-store.sh:321	L7R_TOOLS_STORE_HOURS	not read
+shell	64	scripts/hooks/lib/tool-store.sh:321	L7R_TOOLS_STORE_MOST	not read
+shell	30	scripts/sync-with-main.sh:81	SYNC_LOCK_WAIT	not read
+shell	5	scripts/sync-with-main.sh:86	SYNC_HOOK_LOCK_WAIT	not read
+shell	10	scripts/sync-with-main.sh:91	SYNC_FETCH_SECS	not read
+shell	120	scripts/sync-with-main.sh:782	SYNC_BACKUP_SECS	not read
+shell	120	scripts/sync-with-main.sh:783	SYNC_BACKUP_SECS	not read
+shell	6	tests/hooks/hookrun.sh:86	HOOKS_STAMP_KEEP	not read
+shell	1200	tests/hooks/hookrun.sh:158	HOOKS_SUITE_TIMEOUT_S	not read
+hook entry	900	.claude/settings.json	SessionStart setup	not read
+hook entry	60	.claude/settings.json	SessionStart SessionStart	not read
+hook entry	86400	.claude/settings.json	SessionStart Watchdog	not read
+hook entry	86400	.claude/settings.json	SessionStart WatchdogGuard	not read
+hook entry	60	.claude/settings.json	UserPromptSubmit UserPromptSubmit	not read
+hook entry	600	.claude/settings.json	PreToolUse PreToolUse	not read
+hook entry	60	.claude/settings.json	SubagentStart SubagentStart	not read
+hook entry	60	.claude/settings.json	SubagentStop SubagentStop	not read
+hook entry	60	.claude/settings.json	PostToolUseFailure PostToolUseFailure	not read
+hook entry	60	.claude/settings.json	PostToolUse PostToolUse	not read
+hook entry	60	.claude/settings.json	Stop Stop	not read
+hook entry	2760	.claude/settings.json	Stop Idle	not read
+hook entry	86400	.claude/settings.json	Stop Watchdog	not read
+hook entry	86400	.claude/settings.json	Stop WatchdogGuard	not read
+knob	0	docs/settings/knobs.json	check-tier-wait-s	none
+knob	0	docs/settings/knobs.json	land-tier-wait-s	none
+knob	300	docs/settings/knobs.json	restart-s	none
+knob	3600	docs/settings/knobs.json	restart-window-s	none
+knob	5	docs/settings/knobs.json	coordinator-foreground-s	none
+knob	10	docs/settings/knobs.json	docs-apart-min	GUESS
+knob	300	docs/settings/knobs.json	other-quiet-s	none
+knob	300	docs/settings/knobs.json	step-gap-s	none
+knob	600	docs/settings/knobs.json	host-io-up-s	none
+knob	600	docs/settings/knobs.json	host-io-down-s	GUESS

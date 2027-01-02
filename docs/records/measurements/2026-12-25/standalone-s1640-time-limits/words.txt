@@ -1,0 +1,22 @@
+Command timed out after [0-9a-z ]{1,20}
+at its ceiling of [0-9]+ ms, killed
+is still held after [0-9]+ s
+rust-checks: waited [0-9]+ s (on a|for every) build slot, the ceiling
+still holds [^ ]{1,80} after [0-9]+ s
+is held past [0-9]+ s by
+was still running after [0-9]+ s and was killed
+no answer within [0-9]+s
+timed out after 180 seconds
+did not finish in [0-9]+ min - nothing landed
+TIMED OUT after [0-9]+ min
+was not answered in [0-9]+ s
+wait-reply: no final reply yet in [0-9a-z ]{1,12}
+the check goes on|its check goes on
+the hand-in goes on
+another call's build held the lock past the [0-9]+ s limit
+did not finish inside the [0-9]+ s limit
+no answer in [0-9]+ s \(SYNC_BACKUP_SECS\)
+TIMEOUT: [^ ]{1,60} timed out after [0-9]+
+WAIT TIMED OUT on
+"content":"Exit code (124|143|137)
+moved to the background|was moved to background|running in the background with ID|running in background with ID

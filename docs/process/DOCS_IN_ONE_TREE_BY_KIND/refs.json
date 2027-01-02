@@ -64,6 +64,14 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
+      "name": "docs/records/measurements"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
       "name": "specs/open/standalone-tasks"
     },
     {
@@ -73,6 +81,14 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": "docs/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "docs/records/measurements"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
@@ -171,6 +187,10 @@
       "name": "docs/process/process-idents/part-1.md"
     },
     {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/CLAUDE.md",
+      "name": "docs/records"
+    },
+    {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
       "name": ".settings/CLAUDE.md"
     },
@@ -205,6 +225,10 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
       "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "docs/records"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
@@ -249,6 +273,10 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/units.py",
       "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/units.py",
+      "name": "docs/records"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/why.md",

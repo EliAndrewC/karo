@@ -6,7 +6,8 @@
     ".tooling/logs/work-budget/"
   ],
   "a frozen record": [
-    ".tooling/logs/review-ledger-r0.json"
+    ".tooling/logs/review-ledger-r0.json",
+    "docs/records/measurements/2026-12-25/standalone-s1640-time-limits/"
   ],
   "written once, on 2026-12-30: its writer refuses a second time": [
     "docs/process/claims-written-off.txt"

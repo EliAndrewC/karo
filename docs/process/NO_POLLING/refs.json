@@ -316,6 +316,10 @@
     },
     {
       "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
+      "name": "docs/records/measurements"
+    },
+    {
+      "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
       "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests/sleep.rs"
     },
     {
