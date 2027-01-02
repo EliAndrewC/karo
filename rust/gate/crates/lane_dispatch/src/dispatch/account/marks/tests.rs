@@ -63,6 +63,6 @@ fn a_key_refused_in_one_of_two_projects_is_marked_in_both() {
     }
     let at = "2027-01-15T10:00:00Z";
     mark(&o, "eli", at).unwrap();
-    assert_eq!(standing(&f, "eli", at).as_deref(), Some(at));
-    assert_eq!(standing(&f, "julie", at), None);
+    assert_eq!(standing(&f, "eli", at, &|_| false).as_deref(), Some(at));
+    assert_eq!(standing(&f, "julie", at, &|_| true), None);
 }
