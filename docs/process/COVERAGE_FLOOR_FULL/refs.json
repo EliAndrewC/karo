@@ -98,6 +98,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/yaml_errors.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/folded.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -338,6 +342,7 @@
     "rust/gate/crates/measure_time/src/measure/task_time/tiers.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/covers.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/tasks.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/yaml_errors.rs",
     "rust/gate/crates/plan/src/plan/folded.rs",
     "rust/gate/crates/plan/src/plan/folded/tests.rs",
     "rust/gate/crates/process_claims/src/process/each.rs",
@@ -402,6 +407,10 @@
     "tests/hooks/test-static-run.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "489 T69"
+    },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T03"
@@ -1858,6 +1867,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/tasks.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/yaml_errors.rs",
       "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {

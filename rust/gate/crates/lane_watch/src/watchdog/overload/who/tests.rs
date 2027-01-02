@@ -172,3 +172,23 @@ fn this_machine_s_own_table_reads() {
     let _host = crate::real::described::host(|_| {});
     assert!(live(d.path()).starts_with("WHO USES IT, over 10 s. By kind: . "));
 }
+
+// Would catch a process listed that ended before it was read, or one ended twice, taken for one that used something.
+// Asserts COORDINATOR_KEPT_AWAKE.overload_answered.
+#[test]
+fn a_process_gone_before_it_is_read_is_not_counted() {
+    let d = TempDir::new("overload-gone");
+    std::fs::create_dir_all(d.join("7")).unwrap();
+    let world = World {
+        proc: d.path(),
+        cgroup: d.path(),
+        trees: &[],
+        pause: &std::thread::yield_now,
+        clock: &crate::real::now,
+        looks: 1,
+    };
+    let mut watch = super::Watch::default();
+    watch.look(&world, true);
+    watch.end(7);
+    assert!(watch.live.is_empty() && watch.ended.is_empty());
+}

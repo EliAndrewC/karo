@@ -231,6 +231,13 @@ struct Found {
     unknown: Vec<String>,
 }
 
+// The text that git gave of the page at `path`.
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+fn given<'a>(text: Option<&'a Option<String>>, path: &str) -> Result<&'a str, String> {
+    let text = text.and_then(Option::as_deref);
+    text.ok_or_else(|| format!("git gave no text of {SPECS}/{path}"))
+}
+
 fn find(root: &Path, (lo, hi): (f64, f64)) -> Result<Found, String> {
     let develop = karo_project::text("{branches.develop}");
     let at = |when: f64| {
@@ -270,8 +277,7 @@ fn find(root: &Path, (lo, hi): (f64, f64)) -> Result<Found, String> {
     let paths: Vec<&String> = read.iter().map(|(_, path)| *path).collect();
     let texts = blobs(root, &end, SPECS, &paths);
     for (id, path) in read {
-        let text = texts.get(path).and_then(Option::as_deref);
-        let text = text.ok_or_else(|| format!("git gave no text of {SPECS}/{path}"))?;
+        let text = given(texts.get(path), path)?;
         let fault = fault(text);
         if closed(path) {
             out.closed.0.insert(id.clone(), fault.clone());

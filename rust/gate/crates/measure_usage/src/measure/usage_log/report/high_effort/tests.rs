@@ -214,7 +214,7 @@ fn the_map_projects_own_runs_are_in_no_figure() {
     };
     let told = |run: Run| {
         let span = (MAPS_AT.1 - 9.0, MAPS_AT.1 + 9.0);
-        render(&Kinds::new(), (&[run], &[]), &|_| String::new(), span)
+        render(&Kinds::new(), (&[run], &[]), &str::to_owned, span)
     };
     let (out, number) = told(of("-diagram--worktrees-b1", MAPS_AT.1));
     assert_eq!(number, "NUMBER 0 WORK 0\n");

@@ -362,3 +362,90 @@ fn a_day_after_a_landing_counts_and_a_wait_on_one_left_out_is_not_known() {
     let held = out.contains("behind standalone S1, which the line does not count");
     assert!(held, "{out}");
 }
+
+// `staging` with one change after the stretch's start.
+struct Moved(Open, u32);
+
+impl Asks for Moved {
+    fn git(&self, args: &[&str]) -> Option<String> {
+        if args[0] == "log" {
+            let path = format!("specs/open/{}.md", file(self.1));
+            return Some(format!(
+                "C 100\n:100644 000000 aa {} D\t{path}\n",
+                "0".repeat(40)
+            ));
+        }
+        self.0.git(args)
+    }
+    fn batch(&self, names: String) -> Option<Vec<u8>> {
+        self.0.batch(names)
+    }
+}
+
+// Catches a task closed during the stretch read as open past it, a move of a later report or a wait it names passed over, a hold not seen, a
+// landing no log tells read as a wait, and a feature waited on whole read as free.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn the_records_tell_a_hold_a_move_and_a_landing_not_logged() {
+    let now = karo_os::iso::epoch(SINCE);
+    let open = vec![
+        (1, ""),
+        (2, ""),
+        (3, ""),
+        (4, "F502"),
+        (902, "(waits: a full day after T901 lands)"),
+    ];
+    let past = Past::read(&Moved(Open(open), 1), SINCE, UNTIL).unwrap();
+    assert_eq!(past.times(), [100.0]);
+    let later = early(2, "2027-01-05T00:00:00Z", "standalone S3", "data");
+    let mut first = early(2, "2027-01-02T00:00:00Z", "", "data");
+    first["utc"] = json!("2026-12-31T22:00:00Z");
+    let designated = json!({"utc": SINCE, "event": "designated", "detail": "S1, standalone S1"});
+    let held = karo_lane::pool_hold::Held {
+        name: "standalone S3".to_owned(),
+        utc: SINCE.to_owned(),
+        ..Default::default()
+    };
+    let mut r = super::Records::new(
+        past,
+        &designated.to_string(),
+        &lines(&[first, later]),
+        vec![held],
+    );
+    r.go_to(now);
+    assert!(!r.members().contains(&"standalone S1".to_owned()));
+    assert!(r.held("standalone S3", now));
+    assert!(r.designated.contains("S1"));
+    let stood = |r: &super::Records, task: &str| format!("{:?}", r.stood(task, now, &[], None));
+    assert!(stood(&r, "standalone S2").contains("held off until 2027-01-05"));
+    let early_on = r.stood("standalone S2", now - 5400.0, &[], None);
+    assert!(format!("{early_on:?}").contains("HeldOff"), "{early_on:?}");
+    assert!(stood(&r, "502 T902").contains("a landing no log tells"));
+    assert!(stood(&r, "standalone S4").contains("waits on the whole of F502"));
+    let done =
+        json!({"utc": "2026-12-01T00:00:00Z", "event": "done", "tree": "/b", "detail": "502 T901"});
+    let two = vec![(901, ""), (902, "(waits: a full day after T901 lands)")];
+    let past = Past::read(&Moved(Open(two), 901), SINCE, UNTIL);
+    let mut r = super::Records::new(past.unwrap(), &done.to_string(), "", Vec::new());
+    r.go_to(now);
+    assert!(stood(&r, "502 T902").starts_with("Can"));
+}
+
+// Catches a task held off before there was a log counted as one that a hold lifted since may have left out.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn worked_out_says_of_a_task_with_no_hold_only_why_it_is_held_off() {
+    let past = Past::read(&Open(vec![(1, "")]), SINCE, UNTIL).unwrap();
+    let designated = json!({"utc": SINCE, "event": "designated", "detail": "standalone S1"});
+    let moved = early(1, "2027-01-05T00:00:00Z", "", "data");
+    let now = karo_os::iso::epoch(SINCE);
+    let mut r = super::Records::new(
+        past,
+        &designated.to_string(),
+        &moved.to_string(),
+        Vec::new(),
+    );
+    r.go_to(now);
+    let why = &super::worked_out(&r, now).bad["standalone S1"].1;
+    assert!(why.ends_with("(data)"), "{why}");
+}

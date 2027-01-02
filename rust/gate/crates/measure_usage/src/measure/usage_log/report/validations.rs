@@ -199,6 +199,11 @@ fn practice(
     Ok(told)
 }
 
+// What git has of a batch of the made-up logs: nothing.
+fn unread(_: &[String], _: &str) -> weeks::Seen {
+    None
+}
+
 // Made-up logs whose answers are known, for the check of the templates and the tests.
 const LANE: &str = include_str!("validations/sample-lane.jsonl");
 const LANE_STEPS: &str = include_str!("validations/sample-lane-steps.jsonl");
@@ -219,12 +224,7 @@ fn samples() -> Vec<Value> {
     let run = read::practice_of(LEGS, &mut |see| see(LEG_STEPS)).unwrap_or_default();
     let mut window = report(&what("window", ""), &all, &mut steps, span, &nobody);
     window["processor"] = machine();
-    window["weeks"] = json!(weeks::table(
-        LANE,
-        &all,
-        span.1,
-        (&|_, _| None, &|_| String::new())
-    ));
+    window["weeks"] = json!(weeks::table(LANE, &all, span.1, (&unread, &str::to_owned)));
     let fault =
         json!({"batch": "lane-1", "crate": "rust/a", "of": "below", "at": lo, "mend": 60.0});
     let mut last = fault.clone();

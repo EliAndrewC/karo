@@ -451,6 +451,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/sides.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/steps.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/bullets.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/coverage.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/early.rs",
@@ -2204,6 +2205,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {

@@ -119,3 +119,13 @@
   `task_origins/tests.rs`, `verdict` in `main_tree_hooks/tests.rs`). No code outside tests changes.
 - **Rejected**: testing here lines these crates gain after `F538.T31`'s list: the next validation lists them, and this task would not end.
 - **Reopens**: the next validation lists more than 10 lines of these four crates that no later task brought in.
+
+## The lines of `lane_watch` and `measure_usage` that landed after a piece's list was read are tested as a task of their own (2027-01-01, 538 T46, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T04, not enough because left by plan (a step of a job cut into steps): its list was read before
+  `queued_shown`, `ttt/repeats.rs`, `yaml_errors.rs` and others landed. **The cause**: new code lands in crates whose pieces are done, and only the batch
+  gate's coverage asks its lines.
+- **Taken**: each line `make rust-recheck STEP=cover` listed on 2027-01-02 for the two crates is run by a test of its crate. Closures no test
+  could call gave way to functions (`given` in `yaml_errors.rs`, `unread` in `validations.rs`) or, in tests, to functions of the standard library.
+- **Rejected**: a change to the gate that asks a builder for coverage: the GM ruled it the landing's alone (489 T69).
+- **Reopens**: the next validation lists more than 10 lines of these two crates that no later task brought in.

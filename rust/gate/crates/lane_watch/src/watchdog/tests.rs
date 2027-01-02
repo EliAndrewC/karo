@@ -518,3 +518,33 @@ fn each_report_s_command_refuses_a_stretch_that_is_no_time() {
 fn as_given(_: f64, found: Vec<Finding>) -> Result<Vec<Finding>, String> {
     Ok(found)
 }
+
+// Catches an overload that the watch's check of the lane never says, or says without asking who uses the machine.
+// Asserts COORDINATOR_KEPT_AWAKE.overload_answered.
+// SLOW: the lane's whole check over a made clone, which alone asks who uses the machine
+#[test]
+fn the_lane_s_check_says_an_overloaded_machine_and_who_uses_it() {
+    let dir = karo_os::tempdir::TempDir::new("watchdog-lane-overload");
+    let _host = described::host(|_| {});
+    let now = 1_798_776_000.0;
+    let waits = json!({"cpu_some": [99.0, 99.0, 90.0], "io_full": [0.0, 0.0, 0.0], "mem_full": [0.0, 0.0, 0.0]});
+    let all: String = (0..65)
+        .rev()
+        .map(|n| {
+            let utc = super::stamp(now - 10.0 * f64::from(n));
+            format!("{}\n", json!({"utc": utc, "host": waits, "own": waits}))
+        })
+        .collect();
+    let file = dir.join(karo_gate_memory::memuse::SAMPLES);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(file, all).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(dir.path())).unwrap();
+    let stalled = super::stall::Bounds::of(&|_| None).unwrap();
+    let moved = super::progress::Bounds::of(&|_| None, stalled.again_s).unwrap();
+    let found = super::lane_stalls(dir.path(), &|_| None, now, &stalled, &moved);
+    let said = found
+        .iter()
+        .find(|f| f.kind == super::overload::KIND)
+        .unwrap();
+    assert!(said.line.contains("WHO USES IT"), "{}", said.line);
+}

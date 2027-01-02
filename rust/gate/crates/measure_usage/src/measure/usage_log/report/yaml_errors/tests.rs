@@ -265,3 +265,13 @@ fn a_finished_task_with_no_file_is_not_known() {
     assert!(why.contains("1 of 2 finished tasks have no file"), "{why}");
     assert_eq!(said.code, 1);
 }
+
+// Catches a page that git gave no text of read as a sound one, and a stretch before `develop` began read for files.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn what_git_does_not_give_is_told() {
+    assert!(files(Path::new("/nowhere"), "").unwrap().is_empty());
+    let why = given(Some(&None), "a.md").unwrap_err();
+    assert!(why.starts_with("git gave no text of "), "{why}");
+    assert_eq!(given(Some(&Some("x".to_owned())), "a.md"), Ok("x"));
+}

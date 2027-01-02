@@ -46,7 +46,7 @@ fn saw(_: &[String], _: &str) -> Seen {
 }
 
 fn rows(log: &str, hi: f64) -> Vec<Value> {
-    table(log, &batches(log), hi, (&saw, &|_| String::new()))
+    table(log, &batches(log), hi, (&saw, &str::to_owned))
 }
 
 // Would catch a week's figures taken from another week, a batch that never reached main counted in the runs to land, and a log's first short week
@@ -129,7 +129,7 @@ fn a_fault_is_told_by_where_its_crate_stands() {
         &log,
         &batches(&log),
         t + DAY,
-        (&|_, _| None, &|_| String::new()),
+        (&|_, _| None, &str::to_owned),
     );
     assert_eq!(gone[0]["faults"]["unread"], 4);
 }

@@ -480,3 +480,32 @@ fn the_processor_is_told_over_what_the_report_covers() {
     let kept = ask(&["--root", &root, "--text", &name], home).stdout;
     assert!(kept.contains("<1.1 h 25.0 W"), "{kept}");
 }
+
+// Catches the weeks of a stretch made with no look at what git has of a batch, or at the log of a run beside its review.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation.
+#[test]
+fn the_weeks_of_a_stretch_read_the_kept_logs_and_ask_git() {
+    // the made-up logs' batches are read from no git
+    assert_eq!(unread(&[], ""), None);
+    let tmp = karo_os::tempdir::TempDir::new("validation-weeks");
+    let lane = [
+        r#"{"utc":"2026-12-30T00:00:00Z","event":"batch","batch":"a","changes":["c"]}"#,
+        r#"{"utc":"2026-12-30T00:10:00Z","event":"beside","batch":"a","done":1,"attempt":"x/one.log"}"#,
+    ]
+    .join("\n");
+    let put = |at: &str, text: &str| {
+        let at = tmp.join(at);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    };
+    put("karo-lane/lane.jsonl", &lane);
+    put(
+        "karo-lane/attempts/one.log",
+        "the coverage run's TESTS failed on mid\ncover FAILED on rust/mid\n",
+    );
+    let to = ts("2026-12-31T00:00:00Z").unwrap();
+    let again = |_: &Path, _: Option<&Path>, _: (f64, f64)| Ok(Default::default());
+    let home = tmp.path();
+    let out = batches(home, (home, home), ("", (to - 86_400.0 * 2.0, to)), &again).unwrap();
+    assert_eq!(out["weeks"][0]["faults"]["unread"], 1, "{}", out["weeks"]);
+}

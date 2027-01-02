@@ -31,6 +31,7 @@ fn a_task_s_transcripts_are_found_by_either_name_of_the_project_and_once() {
 // Would catch every transcript begun since a stretch long over opened and read for it (534 T12: 778 MB of them), one of the stretch written on
 // after it left out, and one whose time cannot be read passed over.
 // Asserts TASK_USAGE_LOGGED.spend_by_rule.
+// SLOW: waits out the file system's clock tick, which alone tells two files' births apart
 #[test]
 fn of_a_past_stretch_no_transcript_begun_later_is_kept() {
     let dir = TempDir::new("usage-read-between");
@@ -40,9 +41,9 @@ fn of_a_past_stretch_no_transcript_begun_later_is_kept() {
         life(&at).unwrap().0
     };
     let until = put("in");
-    while put("late") <= until {
-        std::fs::remove_file(dir.join("-karo/late.jsonl")).unwrap();
-    }
+    // past the file system's clock tick
+    std::thread::sleep(Duration::from_millis(50));
+    assert!(put("late") > until);
     put("in");
     let index = Index::between(&[dir.to_path_buf()], &[(0.0, until)]);
     let all: Vec<_> = index.all.iter().collect();
@@ -220,7 +221,8 @@ fn a_transcript_gives_its_turns_and_its_calls_with_their_ends() {
             NOW + 40,
             json!({"type": "user", "message": {"content": [
             {"type": "tool_result", "tool_use_id": "c3", "content": [{"type": "text", "text": "builder-done: /t/b2 committed as 1a2b (\"x\")"}]},
-            {"type": "tool_result", "tool_use_id": "far", "content": []}]}}),
+            {"type": "tool_result", "tool_use_id": "far", "content": []},
+            {"type": "text", "text": "a block that is no result"}]}}),
         ),
         turn_at(
             (NOW + 50, "m3"),

@@ -289,3 +289,35 @@ fn a_task_of_several_hours_is_held_by_all_of_them() {
     assert_eq!(took(&[hour(3, 1), hour(2, 1), hour(1, 1), long.clone()]), 1);
     assert_eq!(took(&[hour(1, 1), long]), 0);
 }
+
+// Catches a number given, with nothing said, where the commits of a recorded saving cannot be read.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_saving_whose_commits_cannot_be_read_is_told() {
+    let dir = TempDir::new("usage-seen-saving");
+    let saved = json!({"savings": [{"task": "400 T1", "landed": utc(NOW - HOUR_S)}]});
+    put(
+        &dir.join(".settings/usage-savings.json"),
+        &saved.to_string(),
+    );
+    let at = Place {
+        root: &dir,
+        common: &dir,
+    };
+    let rows: Vec<Row> = day(700_000, 800_000)
+        .iter()
+        .map(|r| r.as_object().unwrap().clone())
+        .collect();
+    let own = |_: &Path, _: &str, tasks: &[Key]| -> Commits {
+        if tasks[0].0 == "400" {
+            return Err("git: gone".to_owned());
+        }
+        Ok(vec![Some(Vec::new()); tasks.len()])
+    };
+    let span = (secs(NOW - HOURS * HOUR_S), secs(NOW));
+    let (told, why) = unseen(at, &rows, &own, span);
+    assert!(told.is_empty(), "{told}");
+    let why = why.unwrap();
+    let held = why.contains("the commits of the savings cannot be read: git: gone");
+    assert!(held, "{why}");
+}

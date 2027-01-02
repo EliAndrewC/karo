@@ -466,3 +466,13 @@ fn the_guard_log_is_found_as_the_guards_find_it() {
     let named = |n: &str| (n == "GUARD_LOG_DIR").then(|| "/g".to_owned());
     assert_eq!(log_dir(&named), std::path::Path::new("/g"));
 }
+
+// Catches a cause kept before there were bars read as unreadable, or as past a bar of nothing.
+// Asserts STOP_HOOKS_TIME_BUDGET.slow_hook_said.
+#[test]
+fn a_cause_kept_with_no_bar_was_past_the_flat_one() {
+    let mut kept = serde_json::to_value(super::Cause::default()).unwrap();
+    kept.as_object_mut().unwrap().remove("bar");
+    let read: super::Cause = serde_json::from_value(kept).unwrap();
+    assert!((read.bar - SLOW_S).abs() < f64::EPSILON);
+}

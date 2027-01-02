@@ -239,3 +239,28 @@ fn the_most_of_one_task_is_not_lost_among_the_others() {
     assert_eq!(last(&found, false), "NUMBER 0.12 WORK 100");
     assert_eq!(last(&Found::default(), true), "NUMBER 0.00 WORK 0");
 }
+
+// `rust` with T3 one that changed no Rust code.
+#[expect(clippy::unnecessary_wraps, reason = "the signature its caller takes")]
+fn not_t3(_: &Path, _: &str, tasks: &[(String, Vec<String>)]) -> Result<Vec<Option<bool>>, String> {
+    Ok(tasks.iter().map(|t| Some(t.1[0] != "T3")).collect())
+}
+
+// Catches a task of no line of its tokens and no Rust code told as not known, and tasks counted in no order.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: the report whole, from a repository, transcripts and logs to its last line, which no smaller form tries
+#[test]
+fn a_task_of_no_rust_code_with_no_line_is_in_neither_figure() {
+    let logged = [
+        ran("s-T1", 1, "builder-done", "format", "wrote"),
+        ran("s-T2", 1, "builder-done", "format", "wrote"),
+    ];
+    let w = world(&["T1", "T2", "T3"], &[DONE], &logged);
+    let args = [
+        "--root".to_owned(),
+        w.dir.join("root").display().to_string(),
+    ];
+    let said = cli(&args, NOW, &w.dir.join("home"), &not_t3).stdout;
+    assert!(said.contains("in neither figure: 1 F494.T3\n"), "{said}");
+    assert!(said.ends_with("NUMBER 0.00 WORK 2\n"), "{said}");
+}

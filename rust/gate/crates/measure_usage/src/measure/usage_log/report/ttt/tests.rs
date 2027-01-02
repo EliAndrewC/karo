@@ -497,3 +497,19 @@ fn cli_of(words: &[&str]) -> Reply {
     let (sizes, again) = (&no_sizes, &recompiled);
     cli(&args, NOW, Path::new("/no/home"), Asked { sizes, again })
 }
+
+// Catches a hook's line with no time at its head read for nothing, and a call's beginning, which the logs hold, lost.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_call_s_beginning_is_read_from_the_logs() {
+    assert_eq!(super::held("{\"ev\":\"Phase\"}", "\"ev\":"), Some("Phase"));
+    let dir = TempDir::new("ttt-logged");
+    let line = format!(
+        "{{\"t\":\"{}\",\"sid\":\"abc\",\"ev\":\"PreToolUse\",\"id\":\"c1\"}}\n",
+        utc(T0)
+    );
+    put(&dir.join("karo-events/494.jsonl"), &line);
+    let found = [PathBuf::from("/gone/abc.jsonl")];
+    let ((_, calls), _) = super::logged(dir.path(), 0.0, found.iter(), &[]);
+    assert!(calls.starts.contains_key("c1"));
+}

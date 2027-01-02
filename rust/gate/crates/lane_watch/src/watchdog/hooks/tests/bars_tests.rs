@@ -98,3 +98,16 @@ fn the_tracked_estimates_are_the_bars() {
     assert!(got.own.keys().all(|k| !k.contains(':')));
     assert_eq!(Bars::read(&TempDir::new("bars-none"), SLOW_S), bars(&[]));
 }
+
+// Would catch two guards both past their bars told as the lesser of them.
+// Asserts STOP_HOOKS_TIME_BUDGET.slow_hook_said.
+#[test]
+fn of_two_guards_past_their_bars_the_slower_is_named() {
+    let own = [("quick-hooks", 0.1), ("y-hooks", 0.1)];
+    let line = said(
+        "PreToolUse",
+        &[("quick-hooks", 1.2), ("y-hooks", 1.4)],
+        &own,
+    );
+    assert!(line.contains("PreToolUse y-hooks, past 1.1 s"), "{line}");
+}

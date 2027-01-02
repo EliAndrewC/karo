@@ -176,3 +176,18 @@ fn the_marks_are_counted_and_due_at_the_tenth_flag() {
     );
     assert_eq!(found(&log, 3.0), []);
 }
+
+// Catches a builder's own run, which is of no tier, looked for in the lane's attempt logs: a tree that kept nothing gives no output.
+// Asserts COORDINATOR_KEPT_AWAKE.slow_run_answered.
+#[test]
+fn a_run_of_no_tier_is_read_from_what_its_tree_keeps() {
+    let dir = karo_os::tempdir::TempDir::new("flag-output");
+    let named = super::super::twice::Named {
+        run: "x".to_owned(),
+        tier: None,
+    };
+    assert_eq!(
+        figures::output(dir.path(), &named, &dir.join("none").to_string_lossy(), 0.0),
+        None
+    );
+}
