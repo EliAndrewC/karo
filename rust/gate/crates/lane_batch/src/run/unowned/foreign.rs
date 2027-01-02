@@ -81,8 +81,8 @@ fn added(tree: &Path, sha: &str, file: &str) -> String {
 
 // Whether a red read as `sure` is bisected as any other: it is not surely foreign, or it names a file and the batch is formed again
 // (`rebuilt`) after such an end already.
-fn bisected(sure: Option<Wrote>, rebuilt: &dyn Fn() -> bool) -> bool {
-    sure.is_none_or(|w| w == Wrote::File && rebuilt())
+fn bisected(sure: Option<Wrote>, rebuilt: bool) -> bool {
+    sure.is_none_or(|w| w == Wrote::File && rebuilt)
 }
 
 // Reads batch `id`'s red `r` before its bisection. It gives the batch's end line where its whole set is red on content no change wrote
@@ -107,7 +107,7 @@ pub fn ended(
     let each = by_files(tree, &commits);
     let said = preflight::refusals(&output);
     let sure = foreign(tree, &said, &each, &|sha, f| added(tree, sha, f));
-    if bisected(sure, &|| develop::rebuilt(&lines, id)) {
+    if bisected(sure, develop::rebuilt(&lines, id)) {
         return Ok(None);
     }
     let rows = [preflight::red_in(&[], &output)];

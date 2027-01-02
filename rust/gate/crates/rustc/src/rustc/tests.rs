@@ -97,6 +97,7 @@ mod times;
 mod tmpfs;
 mod twice;
 mod under_load;
+mod unreached;
 mod untested;
 mod waiting;
 mod way;
@@ -743,6 +744,8 @@ fn the_real_cargo_tests_a_real_crate() {
         shared: super::shared::Shared::default(),
         formats: crate::rustc::formats::Formats::default(),
     };
+    (world.at_once)("");
+    assert!((world.beat)(0).is_some());
     let got = answer(&world, "test", &[], false);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
     assert!(got.stdout.contains("test result: ok"), "{}", got.stdout);

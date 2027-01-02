@@ -159,3 +159,14 @@ fn what_a_path_leads_to_is_named_as_the_compiler_names_it() {
     assert_eq!(of("bin/t.rs", "", up), [said("kid.rs", "a::b")]);
     assert_eq!(of("w.rs", "w", "mod near;\n"), []);
 }
+
+// Catches a word that only looks like a path's or an include's taken for one.
+// Asserts COVERAGE_FLOOR_FULL.every_file_named.
+#[test]
+fn a_path_or_an_include_used_as_a_name_names_no_file() {
+    let lib = "fn f(path: u8, include: u8) -> u8 { path + include }\n";
+    assert_eq!(
+        found(&[("a/src/lib.rs", lib), ("a/src/x.rs", "")]),
+        ["a/src/x.rs"]
+    );
+}

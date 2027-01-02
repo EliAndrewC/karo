@@ -226,12 +226,9 @@ pub fn file(
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let lock = common.join(format!("task-add-{name}.lock"));
-    let _held = karo_os::tool::flock_within(&lock, LOCK_WAIT_S)
-        .map_err(|e| format!("{}: {e}", lock.display()))?
-        .ok_or_else(|| {
-            let at = lock.display();
-            format!("another filing still holds {at} after {LOCK_WAIT_S} s: run this again")
-        })?;
+    let got = karo_os::tool::flock_within(&lock, LOCK_WAIT_S)
+        .map_err(|e| format!("{}: {e}", lock.display()))?;
+    let _held = locked(got, &lock)?;
     let id = next_standalone(root, &dir);
     let text = written(&id, kind, (title, about), call, items);
     task_file::read(&id, &text).map_err(|faults| faults.join("; "))?;
@@ -245,6 +242,17 @@ pub fn file(
     let mut git = Command::new("git");
     let _ = karo_os::spawn::output(git.arg("-C").arg(root).args(["add", "--"]).arg(&path));
     Ok(id)
+}
+
+// The filing lock `got`, taken at `lock`, or that another filing holds it still.
+fn locked<T>(got: Option<T>, lock: &Path) -> Result<T, String> {
+    match got {
+        Some(held) => Ok(held),
+        None => Err(format!(
+            "another filing still holds {} after {LOCK_WAIT_S} s: run this again",
+            lock.display()
+        )),
+    }
 }
 
 // The task's file.
@@ -310,19 +318,18 @@ fn sessions_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String, 
     let about = karo_project::text("The claims citing the questions the feature changed are owed their {checks.code-agrees} check, the session's own work and no builder's.");
     let call = format!("Feature {feature} closed with the claims that cite these questions not yet checked against our code. Nothing is left to write: what is owed is the claims round (`make claims-owed`, `make claims-bundle`, {code_agrees}, `make claims-checked`), which the session dispatches and a builder is refused. It is done when `make impl-check F={number}` names none of these questions as owed. A DRIFTED verdict's fix is a task of its own, and never reopens the feature.", code_agrees = karo_project::text("{checks.code-agrees}"));
     let id = file(root, Kind::Documentation, (&title, about), &call, items)?;
-    if let Some(common) = karo_text::layout::common_dir(root) {
-        let name = format!("{} {id}", karo_text::names::STANDALONE);
-        let why = "a claims round, which no builder may run";
-        #[expect(
-            clippy::cast_possible_truncation,
-            clippy::cast_sign_loss,
-            reason = "the clock's whole seconds, positive"
-        )]
-        let utc = karo_os::iso::utc(karo_os::iso::now() as u64);
-        let on = [on::SESSION.to_owned()];
-        pool_hold::set_as(&common, std::slice::from_ref(&name), (why, &utc), (None, &on))
-            .map_err(|e| format!("{id} is filed and not held from the builders ({e}): make pool-hold TASKS=\"{name}\" ON=session REASON=\"{why}\""))?;
-    }
+    let common = karo_text::layout::common_git_dir(root);
+    let name = format!("{} {id}", karo_text::names::STANDALONE);
+    let why = "a claims round, which no builder may run";
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "the clock's whole seconds, positive"
+    )]
+    let utc = karo_os::iso::utc(karo_os::iso::now() as u64);
+    let on = [on::SESSION.to_owned()];
+    pool_hold::set_as(&common, std::slice::from_ref(&name), (why, &utc), (None, &on))
+        .map_err(|e| format!("{id} is filed and not held from the builders ({e}): make pool-hold TASKS=\"{name}\" ON=session REASON=\"{why}\""))?;
     Ok(format!("{id} filed for the session, held from the builders: it holds the claims round on {n} question(s) that {feature} closes without"))
 }
 

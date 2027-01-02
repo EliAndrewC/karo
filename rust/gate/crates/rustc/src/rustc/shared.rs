@@ -575,10 +575,11 @@ impl Cache {
         }
         let held = TempDir::new("shared-build");
         let made = std::fs::metadata(held.path()).and_then(|m| m.modified());
+        let now = SystemTime::now();
         let server = Server {
             dir: held.path().to_owned(),
             held: Some(held),
-            began: karo_os::cpu::began_at(made.unwrap_or_else(|_| SystemTime::now())),
+            began: karo_os::cpu::began_at(made.unwrap_or(now)),
         };
         let ran = cache_servers::started(&self.proc, &self.exe, &self.settings(&server), SOCKET);
         if ran.code == 0 {

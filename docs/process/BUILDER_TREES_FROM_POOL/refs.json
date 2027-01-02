@@ -223,6 +223,7 @@
     "rust/gate/crates/lane_watch/src/watchdog/heal.rs",
     "rust/gate/crates/lane_watch/src/watchdog/heal/tests.rs",
     "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/same_code/tests.rs",
     "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
     "rust/gate/crates/task_add/src/task_tag/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
@@ -1976,6 +1977,14 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
       "rule": "BUILDER_TREES_FROM_POOL.same_bytes_keep_time"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/same_code/tests.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.comments_compile_nothing"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/same_code/tests.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.put_back_file_compiled"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",

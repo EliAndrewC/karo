@@ -118,16 +118,7 @@ fn turn() -> (f64, f64) {
     }
     black_box(x);
     let used = spent::thread() - used;
-    #[cfg_attr(
-        test,
-        expect(
-            clippy::reversed_empty_ranges,
-            reason = "a test's loops start no program"
-        )
-    )]
-    for _ in 0..STARTS {
-        let _ = karo_os::spawn::output(&mut karo_os::tool::command("true"));
-    }
+    (0..STARTS).for_each(started);
     (began.elapsed().as_secs_f64(), used)
 }
 
@@ -306,3 +297,11 @@ pub(super) fn tests(lines: &[String]) -> impl Iterator<Item = (f64, &str)> {
     let all = alive::timed(lines).into_iter();
     all.map(|(t, n)| (t, n.strip_suffix(" - should panic").unwrap_or(n)))
 }
+
+// One program that does nothing, started and waited for.
+fn started(_: u32) {
+    let _ = karo_os::spawn::output(&mut karo_os::tool::command("true"));
+}
+
+#[cfg(test)]
+mod tests;

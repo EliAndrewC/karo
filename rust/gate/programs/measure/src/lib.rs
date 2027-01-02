@@ -109,14 +109,18 @@ fn paced(rest: &[String]) -> Reply {
 
 // `measure step-times` in this tree's clone, by its settings.
 fn step_times(rest: &[String]) -> Reply {
-    let tree = top();
+    stepping(top(), |place| steps::cli(rest, karo_os::iso::now(), place))
+}
+
+// `go` given where the steps of `tree` are read from, `git` asked there.
+fn stepping<T>(tree: PathBuf, go: impl FnOnce(&steps::Place<'_>) -> T) -> T {
     let place = steps::Place {
         common: karo_text::layout::common_git_dir(&tree),
         hooks: karo_os::log::dir(),
         git: &|words| pace::git(&tree, words),
         tree: tree.clone(),
     };
-    steps::cli(rest, karo_os::iso::now(), &place)
+    go(&place)
 }
 
 // `program` with `words` in `tree`, told nothing of the make this runs under: that make's flags and its settings (`KEEP=1`), which make puts in the
@@ -130,29 +134,40 @@ fn command(program: &str, words: &[&str], tree: &Path) -> Command {
     c
 }
 
+// What `program` with `words` printed in `tree` ([`command`]), or the last line it said in refusing.
+fn asked(tree: &Path, program: &str, words: &[&str]) -> Result<String, String> {
+    let mut c = command(program, words, tree);
+    let out = karo_os::spawn::output(&mut c).map_err(|e| format!("{program}: {e}"))?;
+    if out.status.success() {
+        return Ok(String::from_utf8_lossy(&out.stdout).into_owned());
+    }
+    let why = String::from_utf8_lossy(&out.stderr);
+    Err(last_said(&why).to_owned())
+}
+
+// The last line of `why` that says something.
+fn last_said(why: &str) -> &str {
+    why.lines()
+        .rfind(|l| !l.trim().is_empty())
+        .unwrap_or("it said nothing")
+}
+
 // `measure process-review` in this tree, `make` and `git` asked there.
 fn reviewed(rest: &[String]) -> Reply {
-    let tree = top();
-    let asked = |program: &str, words: &[&str]| {
-        let mut c = command(program, words, &tree);
-        let out = karo_os::spawn::output(&mut c).map_err(|e| format!("{program}: {e}"))?;
-        if out.status.success() {
-            return Ok(String::from_utf8_lossy(&out.stdout).into_owned());
-        }
-        let why = String::from_utf8_lossy(&out.stderr);
-        let why = why.lines().rfind(|l| !l.trim().is_empty());
-        Err(why.unwrap_or("it said nothing").to_owned())
-    };
-    let make = |words: &[&str]| asked("make", &[&["-s"], words].concat());
-    let git = |words: &[&str]| asked("git", words);
-    let common = karo_text::layout::common_git_dir(&tree);
+    reviewing(top(), |place| run::cli(rest, place))
+}
+
+// `go` given the tree `tree` and how `make` and `git` are asked there.
+fn reviewing<T>(tree: PathBuf, go: impl FnOnce(&run::Place<'_>) -> T) -> T {
+    let make = |words: &[&str]| asked(&tree, "make", &[&["-s"], words].concat());
+    let git = |words: &[&str]| asked(&tree, "git", words);
     let place = run::Place {
-        common,
+        common: karo_text::layout::common_git_dir(&tree),
         tree: tree.clone(),
         make: &make,
         git: &git,
     };
-    run::cli(rest, &place)
+    go(&place)
 }
 
 // the git in memory its tests ask through `karo_git_seam` (S2363)

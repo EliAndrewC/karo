@@ -255,3 +255,6 @@ pub(super) fn lints(
     }
     done
 }
+
+#[cfg(test)]
+mod tests;

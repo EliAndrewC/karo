@@ -143,11 +143,7 @@ pub(super) fn once(
     let (failed_again, held): (Vec<String>, Vec<String>) =
         names.into_iter().partition(|n| failed_again.contains(n));
     let krate = shown(world, manifest);
-    let left: Vec<&str> = first
-        .stderr
-        .lines()
-        .filter(|l| l.starts_with(LEFT))
-        .collect();
+    let left = left_of(&first.stderr);
     let at = |p: Option<PathBuf>| p.map(|p| p.display().to_string());
     let load: Vec<&str> = load.split_whitespace().take(3).collect();
     let said = json!({"crate": krate, "passed": held, "failed": failed_again, "first": at(first_at), "second": at(second_at), "load": load.join(" "), "left": left});
@@ -168,3 +164,11 @@ pub(super) fn to_stdout(line: &str) {
     use std::io::Write as _;
     let _ = writeln!(std::io::stdout().lock(), "{line}");
 }
+
+// The lines of a red run's `stderr` that name a program it left running.
+fn left_of(stderr: &str) -> Vec<&str> {
+    stderr.lines().filter(|l| l.starts_with(LEFT)).collect()
+}
+
+#[cfg(test)]
+mod tests;

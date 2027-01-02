@@ -8,7 +8,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Mutex, PoisonError};
 
 use karo_gate_rustc_base::{built::built_from, crates};
 
@@ -71,7 +71,7 @@ impl Broken {
     fn keep(&self, named: BTreeSet<String>) {
         self.0
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .extend(named);
     }
 
@@ -104,7 +104,7 @@ impl Broken {
         if let Some(own) = package_name(manifest) {
             self.0
                 .lock()
-                .unwrap_or_else(|e| e.into_inner())
+                .unwrap_or_else(PoisonError::into_inner)
                 .remove(&own);
         }
     }
@@ -117,7 +117,7 @@ impl Broken {
     }
 
     fn say(&self, named: impl IntoIterator<Item = String>) {
-        let mut said = self.1.lock().unwrap_or_else(|e| e.into_inner());
+        let mut said = self.1.lock().unwrap_or_else(PoisonError::into_inner);
         said.extend(named);
     }
 
@@ -126,7 +126,7 @@ impl Broken {
     pub(super) fn repeated(&self, world: &World, manifest: &Path, ran: &Ran) -> Option<Ran> {
         let others = others(manifest, &ran.stderr);
         let told = {
-            let said = self.1.lock().unwrap_or_else(|e| e.into_inner());
+            let said = self.1.lock().unwrap_or_else(PoisonError::into_inner);
             !others.is_empty() && others.is_subset(&said)
         };
         if told {
@@ -139,7 +139,7 @@ impl Broken {
     // The red of the crate `manifest` where it is built on a broken library, which no build of its own could better.
     // PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family
     pub(super) fn waits(&self, world: &World, manifest: &Path) -> Option<Ran> {
-        let broken = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let broken = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         if broken.is_empty() {
             return None;
         }

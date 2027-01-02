@@ -93,6 +93,15 @@ fn the_tests_a_count_wants_are_those_that_could_take_their_module_past_its_numbe
 #[test]
 fn a_run_that_started_no_git_asks_nothing_more() {
     let dir = karo_os::tempdir::TempDir::new("git-starts-none");
-    let none = |words: &[String]| -> Ran { panic!("asked {words:?}") };
-    others((dir.path(), "rust/a"), &dir.path().join("git"), &[], &none);
+    let asked = std::cell::Cell::new(0);
+    let count = |_: &[String]| -> Ran {
+        asked.set(asked.get() + 1);
+        Ran {
+            code: 0,
+            stdout: String::new(),
+            stderr: String::new(),
+        }
+    };
+    others((dir.path(), "rust/a"), &dir.path().join("git"), &[], &count);
+    assert_eq!((asked.get(), count(&[]).code), (0, 0));
 }

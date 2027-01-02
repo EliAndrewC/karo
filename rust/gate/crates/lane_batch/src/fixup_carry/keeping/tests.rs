@@ -18,3 +18,16 @@ fn only_a_ref_that_git_did_not_write_is_said() {
         format!("; BUT refs/k was NOT written (git gave no reason{by_hand}")
     );
 }
+
+// Would catch a ref git did not write being reported as kept.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch.
+#[test]
+fn a_ref_kept_where_there_is_no_repository_is_said_after_the_words() {
+    let dir = karo_gate_core::ci::fixtures::no_repo("lane-keeping");
+    let said = super::keeping(dir.path(), |at| {
+        (at.keep)("refs/k", "c0ffee");
+        "kept".to_owned()
+    });
+    let held = said.starts_with("kept; BUT refs/k was NOT written");
+    assert!(held, "{said}");
+}

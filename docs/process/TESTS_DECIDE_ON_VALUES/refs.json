@@ -340,6 +340,7 @@
     "rust/gate/crates/rustc/src/rustc/git_starts/tests.rs",
     "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt",
     "rust/gate/crates/rustc/src/rustc/lone.rs",
+    "rust/gate/crates/rustc/src/rustc/lone/tests.rs",
     "rust/gate/crates/rustc/src/rustc/new_slow.rs",
     "rust/gate/crates/rustc/src/rustc/new_slow/excuse.rs",
     "rust/gate/crates/rustc/src/rustc/new_slow/whose.rs",
@@ -350,6 +351,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/side.rs",
     "rust/gate/crates/rustc/src/rustc/tests/times.rs",
     "rust/gate/crates/rustc/src/rustc/tests/times/list.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/unreached.rs",
     "rust/gate/crates/rustc/src/rustc/times/list.rs",
     "rust/gate/crates/task_add/src/task_add/could.rs",
     "rust/gate/crates/task_add/src/task_add/setting_trial.rs",
@@ -4547,6 +4549,10 @@
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/lone/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/new_slow.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
@@ -4585,6 +4591,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/times/list.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/unreached.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/times/list.rs",

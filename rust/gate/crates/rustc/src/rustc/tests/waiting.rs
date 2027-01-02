@@ -472,3 +472,23 @@ fn a_library_whose_breaking_fix_is_put_back_holds_no_crate_above_it() {
         assert!(done.stdout.contains(&guard), "{breaks} {}", done.stderr);
     }
 }
+
+// Catches a crate whose green stands said to wait on a library broken since under another check.
+// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
+// SLOW: runs the tests of a scratch crate twice by the stand-in cargo
+#[test]
+fn a_crate_whose_result_stands_waits_on_no_broken_library() {
+    let (root, world) = shape();
+    let asked = own(&["rust/guard"]);
+    assert_eq!(answer(&world, "test", &asked, false).code, 0);
+    world.broken.noted(BROKEN);
+    let done = answer(&world, "test", &asked, false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    std::fs::write(root.join("rust/guard/src/lib.rs"), "pub fn moved() {}\n").unwrap();
+    let done = answer(&world, "test", &asked, false);
+    assert!(
+        done.stderr.contains("not built: it waits on"),
+        "{}",
+        done.stderr
+    );
+}

@@ -211,3 +211,13 @@ fn make_lane_says_each_standing_wait_of_a_live_runner() {
     let want = format!("lane: validation's runner (pid {me}) waits on /t/lock, 121.0 s at T, whose holder was not found\n");
     assert_eq!(line(&[none]), want);
 }
+
+// Would catch a line a look found that never reaches the lane's log, or one written without its runner's tier.
+#[test]
+fn each_line_a_look_found_is_written_with_its_tier() {
+    let dir = scratch("lane-lock-wait-said");
+    std::fs::create_dir_all(dir.path().join(log::DIR)).unwrap();
+    let found = vec![("lock-wait", json!({"lock": "/a"}))];
+    said(dir.path(), Some("owed"), found);
+    assert_eq!(log::read(dir.path())[0]["tier"], "owed");
+}

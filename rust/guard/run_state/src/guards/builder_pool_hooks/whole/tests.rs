@@ -140,3 +140,13 @@ fn the_guard_refuses_it_and_takes_no_escape() {
         assert!(refused, "{cmd}");
     }
 }
+
+// Catches a word built past the longest kept that is held whole, or a script read however deep it is nested.
+// Asserts CONTAINER_KILL_REFUSED.one_target.
+#[test]
+fn a_word_too_long_is_unknown_and_a_script_too_deep_is_not_read() {
+    assert_eq!(super::cut("x".repeat(super::LONGEST + 1)), super::OTHER);
+    assert!(reaches_all("eval kill 1"));
+    let deep = format!("{}kill 1", "eval ".repeat(super::DEEPEST + 1));
+    assert!(!reaches_all(&deep));
+}

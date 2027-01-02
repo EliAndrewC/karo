@@ -31,3 +31,19 @@ fn a_failing_file_is_left_with_its_last_writer_alone_and_with_none_where_a_filin
     assert_eq!(blamed("a pick's", false), [1]);
     assert_eq!(blamed("", false), [1]);
 }
+
+// A file no commit of the batch wrote, as where there is no repository to ask, is left with the last change that holds it.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change.
+#[test]
+fn a_writer_git_cannot_name_leaves_the_file_with_its_last_holder() {
+    let dir = karo_gate_core::ci::fixtures::no_repo("lane-last-wrote");
+    let change = |other: &str| Change {
+        files: strings(&["a/x.md", other]),
+        tasks: Vec::new(),
+    };
+    let changes = [change("a/one.md"), change("a/two.md")];
+    let read = reds(&[], &row("push-checks: a/x.md:3: found wrong"));
+    let out = narrowed(dir.path(), &read, &changes, &["c1", "c2"]);
+    assert!(!out[0].files.contains(&"a/x.md".to_owned()));
+    assert!(out[1].files.contains(&"a/x.md".to_owned()));
+}

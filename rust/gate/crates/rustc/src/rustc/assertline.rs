@@ -353,3 +353,6 @@ pub(super) fn format_crate(world: &World, manifest: &Path) -> Ran {
     }
     ran
 }
+
+#[cfg(test)]
+mod tests;

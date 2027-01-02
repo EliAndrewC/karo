@@ -105,10 +105,8 @@ fn a_build_of_another_commit_whose_program_is_the_running_one_is_taken_as_the_ru
     put(tree, "tool", "another program");
     put(tree, "tool.build.json", THEIRS);
     let why = asked().unwrap().unwrap().why;
-    assert!(
-        why.contains("same-progr, the tree's tool now of bbbbbbbbbb"),
-        "{why}"
-    );
+    let moved = why.contains("same-progr, the tree\'s tool now of bbbbbbbbbb");
+    assert!(moved, "{why}");
     assert_eq!(own_id(own), next);
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
     // a project's runner, whose tree has no launcher, follows the running build

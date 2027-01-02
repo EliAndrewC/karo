@@ -157,10 +157,15 @@ fn looks(common: &Path, tier: Option<&str>, every: Duration) {
     let t0 = std::time::Instant::now();
     while common.is_dir() {
         let now = t0.elapsed().as_secs_f64();
-        for (event, fields) in look(&mut waits, Path::new("/proc"), me, now) {
-            say(common, tier, event, fields);
-        }
+        said(common, tier, look(&mut waits, Path::new("/proc"), me, now));
         std::thread::sleep(every);
+    }
+}
+
+// Each line a look found, written ([`say`]).
+fn said(common: &Path, tier: Option<&str>, found: Vec<(&'static str, Value)>) {
+    for (event, fields) in found {
+        say(common, tier, event, fields);
     }
 }
 

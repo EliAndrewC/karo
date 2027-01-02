@@ -439,6 +439,7 @@
     "rust/gate/crates/rustc/src/rustc/lint/wide.rs",
     "rust/gate/crates/rustc/src/rustc/nice.rs",
     "rust/gate/crates/rustc/src/rustc/once.rs",
+    "rust/gate/crates/rustc/src/rustc/once/tests.rs",
     "rust/gate/crates/rustc/src/rustc/run.rs",
     "rust/gate/crates/rustc/src/rustc/slot.rs",
     "rust/gate/crates/rustc/src/rustc/slot/ahead.rs",
@@ -4177,6 +4178,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/once.rs",
       "rule": "COMPILER_PLACES_SHARED.one_wait_a_run"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/once/tests.rs",
+      "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/run.rs",

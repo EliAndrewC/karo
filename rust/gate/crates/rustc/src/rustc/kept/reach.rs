@@ -653,3 +653,6 @@ pub(in super::super) fn own(root: &Path, named: &[PathBuf], base: &str) -> Resul
         .collect();
     Ok((changed.into_keys().collect(), each))
 }
+
+#[cfg(test)]
+mod tests;

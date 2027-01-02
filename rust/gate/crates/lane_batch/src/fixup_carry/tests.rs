@@ -299,3 +299,20 @@ mod carried;
 mod put;
 mod stands;
 mod tasks;
+
+// A stopped carry that files its repair says so, and that the fix-up's own entry is answered moot by that filing.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch.
+#[test]
+fn a_stopped_carry_filed_answers_its_fix_up_s_entry_moot() {
+    let common = no_repo("lane-end-carry-filed");
+    let fix = Ended {
+        repair: crate::run::fixup::tests::entry(common.path(), &["x lint"]),
+        ..fix()
+    };
+    let (said, _) = recorded(|at| {
+        super::kept_or_filed(common.path(), at, &fix, "de17a", "lane-9", "it stops", true)
+    });
+    assert!(said.contains("filed as integrate repair"), "{said}");
+    let moot = format!("; its fix-up {} answered moot by that filing", fix.repair);
+    assert!(said.ends_with(&moot), "{said}");
+}

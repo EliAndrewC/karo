@@ -210,6 +210,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
     "rust/gate/crates/rustc/src/rustc/tests/new_slow.rs",
     "rust/gate/crates/rustc/src/rustc/tests/phases.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/unreached.rs",
     "rust/gate/crates/rustc_base/src/why.rs",
     "rust/gate/crates/rustc_base/src/why/tests.rs",
     "rust/gate/crates/split/src/count/tests.rs",
@@ -1416,6 +1417,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/phases.rs",
       "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/unreached.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.suspend_told"
     },
     {
       "file": "rust/gate/crates/rustc_base/src/why.rs",

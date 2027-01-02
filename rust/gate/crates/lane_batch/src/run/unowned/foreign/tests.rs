@@ -106,8 +106,8 @@ fn a_red_naming_its_units_is_not_read_as_foreign() {
 // Asserts FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms.
 #[test]
 fn a_foreign_file_s_red_is_bisected_once_its_batch_was_formed_again() {
-    assert!(bisected(None, &|| false));
-    assert!(!bisected(Some(Wrote::File), &|| false));
-    assert!(bisected(Some(Wrote::File), &|| true));
-    assert!(!bisected(Some(Wrote::Row), &|| true));
+    assert!(bisected(None, false));
+    assert!(!bisected(Some(Wrote::File), false));
+    assert!(bisected(Some(Wrote::File), true));
+    assert!(!bisected(Some(Wrote::Row), true));
 }

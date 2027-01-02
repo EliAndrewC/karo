@@ -20,7 +20,7 @@ pub(super) mod instrument;
 mod order;
 pub(super) mod part;
 mod past;
-mod red;
+pub(super) mod red;
 pub(super) mod tries;
 pub(super) use past::{errors, WORDS as PAST_RED};
 use red::Step;

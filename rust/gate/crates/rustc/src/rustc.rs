@@ -1002,9 +1002,12 @@ fn cli_in(tree: &dyn Fn() -> PathBuf, args: &[String]) -> Reply {
         "{}",
         drive::placed(&tree(), &target, &karo_project::builds::or_tools(&own))
     );
-    drive::run(&target, &run, &|line| {
-        eprint!("{line}");
-    })
+    drive::run(&target, &run, &to_stderr)
+}
+
+// A line of the drive watch, said as it comes.
+fn to_stderr(line: &str) {
+    eprint!("{line}");
 }
 
 // A run of the checks over the world `here` reads (`cli`'s, from the environment; a test's, a scratch tree).

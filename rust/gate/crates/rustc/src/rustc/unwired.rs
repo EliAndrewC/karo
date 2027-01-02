@@ -169,15 +169,16 @@ impl Walk {
         let mut within = vec![Some(place)];
         // the paths the attributes above the next item give it, and whether one of them holds under a condition only
         let (mut paths, mut maybe) = (Vec::new(), false);
-        while let Some(word) = words.next() {
-            let here = || within.iter().rev().flatten().next().cloned();
-            match word {
-                "cfg_attr" => maybe = true,
-                "path" if words.takes("=") => {
+        loop {
+            match words.next() {
+                None => break,
+                Some("cfg_attr") => maybe = true,
+                Some("path") if words.takes("=") => {
                     paths.extend(literal(&text[words.at..]).map(str::to_owned));
                 }
-                "mod" => {
-                    let Some((name, here)) = words.next().zip(here()) else {
+                Some("mod") => {
+                    let here = within.iter().rev().flatten().next().cloned();
+                    let Some((name, here)) = words.next().zip(here) else {
                         break;
                     };
                     let name = if name == "r" && words.takes("#") {
@@ -196,7 +197,7 @@ impl Walk {
                     }
                     maybe = false;
                 }
-                "include" | "include_str" | "include_bytes" if words.takes("!") => {
+                Some(word @ ("include" | "include_str" | "include_bytes")) if words.takes("!") => {
                     // its bracket, which is left to the walk: an `include!{` is a block that ends
                     let body = text[words.at..].trim_start().get(1..).unwrap_or_default();
                     match literal(body).map(|path| beside.dir.join(path)) {
@@ -205,7 +206,7 @@ impl Walk {
                         None => {}
                     }
                 }
-                "{" | "}" | ";" => {
+                Some(word @ ("{" | "}" | ";")) => {
                     if word == "{" {
                         within.push(None);
                     } else if word == "}" {
@@ -214,7 +215,7 @@ impl Walk {
                     paths.clear();
                     maybe = false;
                 }
-                _ => {}
+                Some(_) => {}
             }
         }
     }

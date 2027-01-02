@@ -18,3 +18,18 @@ mod whole_run {
     #[path = "../../../lane_batch/src/tests/unowned.rs"]
     mod unowned;
 }
+
+// SLOW: starts a detached shell that takes a lock and sleeps, and ends it
+#[test]
+fn the_stand_in_runner_holds_its_lock_under_its_pid() {
+    let dir = karo_gate_core::ci::fixtures::no_repo("lane-bare-fake");
+    crate::run::bare::fake(dir.path(), "a.lock");
+    let at = dir.path().join(crate::log::DIR).join("a.lock");
+    let pid = karo_lane_facts::runner::holder_at(&at).unwrap();
+    // its own child, by its own pid
+    let ended = std::process::Command::new("kill")
+        .arg(pid.to_string())
+        .status()
+        .unwrap();
+    assert!(ended.success());
+}

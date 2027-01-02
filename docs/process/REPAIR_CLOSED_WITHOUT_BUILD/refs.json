@@ -83,6 +83,8 @@
     "rust/gate/crates/lane/src/end/fixup_tree/tests/e2e.rs",
     "rust/gate/crates/lane_batch/src/fixup_carry/keeping.rs",
     "rust/gate/crates/lane_batch/src/fixup_carry/keeping/tests.rs",
+    "rust/gate/crates/lane_batch/src/fixup_carry/tests.rs",
+    "rust/gate/crates/lane_batch/src/fixup_carry/tests/carried.rs",
     "rust/gate/crates/lane_dispatch/src/moot.rs",
     "rust/gate/crates/lane_dispatch/src/moot/carried.rs",
     "rust/gate/crates/lane_dispatch/src/moot/carried/tests.rs",
@@ -243,6 +245,14 @@
     },
     {
       "file": "rust/gate/crates/lane_batch/src/fixup_carry/keeping/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/fixup_carry/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/fixup_carry/tests/carried.rs",
       "rule": "REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch"
     },
     {

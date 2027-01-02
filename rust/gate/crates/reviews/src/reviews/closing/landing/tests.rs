@@ -239,3 +239,16 @@ fn a_fix_whose_task_is_worked_holds_no_other_tick() {
     let hold = fix_hold_landing(&a, &root, &mine(&["T25"]), &ticks);
     assert!(hold.contains("t1: one"), "{hold}");
 }
+
+// A tick of another task is told what would let it through; the closing and a ruling cited by its pending row's open task are not.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+#[test]
+fn a_fix_no_open_task_cites_names_the_citation_to_add() {
+    let root = clone("landing-uncited");
+    let a = root.join("specs/open/features/200-a");
+    let rows = [pending_row("ask:x", "477 T187")];
+    let ticks = ["T25".to_owned()];
+    let said = super::uncited(&a, &root, "ask:x", &rows, &ticks).unwrap();
+    assert!(said.contains("add (ask:x) to the line"), "{said}");
+    assert_eq!(super::uncited(&a, &root, "ask:x", &rows, &[]), None);
+}

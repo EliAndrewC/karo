@@ -237,3 +237,18 @@ fn a_pace_that_is_no_finite_number_is_the_default() {
     };
     assert!((seconds(&l, KNOB, 5.0) - 5.0).abs() < f64::EPSILON);
 }
+
+// A gate that still runs is asked again until the second due.
+// SLOW: starts a real `sleep` and asks it for 5 ms
+#[test]
+fn a_gate_still_running_is_asked_until_its_second_is_due() {
+    let mut gate = std::process::Command::new("sleep")
+        .arg("30")
+        .spawn()
+        .unwrap();
+    let began = std::time::Instant::now();
+    let seen = watched(&mut gate, began, 0.005, Duration::from_millis(1));
+    assert!(matches!(seen, Ok(What::Due)));
+    gate.kill().unwrap();
+    gate.wait().unwrap();
+}

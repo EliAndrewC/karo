@@ -17,6 +17,11 @@ fn a_commit_is_kept_by_ref_until_it_is_let_go() {
     let sha = name.strip_prefix(PREFIX).unwrap();
     assert!(stands(&d, &name));
     assert_eq!(every(&d), [sha]);
+    // two kept are read oldest first
+    gits(&d, "git commit -q --allow-empty -m second");
+    let second = keep(&d, "HEAD").unwrap();
+    assert_eq!(every(&d).len(), 2);
+    let_go(&d, second.strip_prefix(PREFIX).unwrap());
     assert_eq!(keep(&d, "no-such-commit"), None);
     let_go(&d, sha);
     assert!(!stands(&d, &name) && every(&d).is_empty());

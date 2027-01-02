@@ -287,3 +287,15 @@ fn an_old_question_row_is_left_to_the_list() {
     assert_eq!(kept, old);
     assert_eq!(listed(&d)[0].id, "520#0");
 }
+
+// A tree that cannot be resolved holds no answer, though the file named stands.
+// Asserts GM_REVIEW_AFTER_LANDING.answer_closes.
+#[test]
+fn an_answer_in_a_tree_that_cannot_be_resolved_is_refused() {
+    let d = world("gm-answered-nowhere");
+    put(&d, "a.md", "his words\n");
+    let place = d.join("a.md");
+    let gone = d.join("no-such-tree");
+    let got = super::answered_in(&gone, "his words", place.to_str().unwrap());
+    assert!(got.is_err());
+}

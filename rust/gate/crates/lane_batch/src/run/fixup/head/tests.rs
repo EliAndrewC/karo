@@ -152,3 +152,46 @@ fn a_head_start_its_ref_would_not_keep_is_none() {
     let at = git(t.path(), &["rev-parse", &name]);
     assert_eq!(made, Outcome::Committed(Some(at)));
 }
+
+// A held head start whose gate has ended is put at the batch's ref and named taken.
+// SLOW: makes two commits in a repository and moves its ref
+#[test]
+fn a_held_head_start_whose_gate_ended_is_taken_at_the_batch_s_ref() {
+    let t = repo("lane-head-take-held");
+    let common = t.path().join(".git");
+    let l = lane(&common);
+    let base = git(t.path(), &["rev-parse", "HEAD"]);
+    let name = format!("{}lane-9", super::super::REF);
+    git(t.path(), &["update-ref", &name, &base]);
+    put(t.path(), "map-data/m.py", "x = 2\n");
+    git(t.path(), &["commit", "-qam", "the lint"]);
+    let commit = git(t.path(), &["rev-parse", "HEAD"]);
+    let r = entry(&common, &["x lint"]);
+    let early = json!({"batch": "lane-9", "repair": r, "early": true, "attempt": "/a/1.log"});
+    l.append(super::super::KIND, &early).unwrap();
+    let kept = json!({"batch": "lane-9", "repair": r, "held": true, "units": ["x lint"], "commit": commit, "base": base});
+    l.append(EVENT, &kept).unwrap();
+    l.append("run", &json!({"batch": "lane-9", "attempt": "/a/1.log"}))
+        .unwrap();
+    assert_eq!(held(&l, &batch()), Ok(true));
+    assert_eq!(git(t.path(), &["rev-parse", &name]), commit);
+}
+
+// A lint fix that `make` fails is not said fixed.
+// SLOW: runs `make` where there is no makefile, and once more
+#[test]
+fn a_lint_fix_make_cannot_run_is_not_fixed() {
+    let t = no_repo("lane-head-fix");
+    let l = lane(t.path());
+    let d = desc();
+    let mut making = Making {
+        l: &l,
+        desc: &d,
+        tree: t.path(),
+        log: t.path().join("head.log").to_string_lossy().into_owned(),
+        said: String::new(),
+    };
+    let fixed = making.act(Do::Fix("lib".to_owned()));
+    assert_eq!(fixed, Outcome::Fixed("lib".to_owned(), false));
+    assert!(making.said.contains("make lint-fix CRATE=lib: exit"));
+}

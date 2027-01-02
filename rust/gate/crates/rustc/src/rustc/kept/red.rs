@@ -83,15 +83,13 @@ impl Red {
     // Lines no test reaches, kept; line 0 is a run that failed (`cover::missed`), which is not.
     pub(in crate::rustc) fn keep_cover(&self, missed: &Missed) {
         let failed = missed.values().any(|lines| lines.contains(&0));
-        if let Ok(said) = serde_json::to_string(missed) {
-            if !missed.is_empty() && !failed {
-                // what the last run over this key left, a fresh run's too
-                let before = std::fs::read_to_string(&self.at).unwrap_or_default();
-                let again =
-                    before.starts_with(&format!("{}\n", self.key)) && before.ends_with(&said);
-                let mark = if again { TWICE } else { "once\n" };
-                self.write(&format!("{mark}{said}"));
-            }
+        if !missed.is_empty() && !failed {
+            let said = serde_json::json!(missed).to_string();
+            // what the last run over this key left, a fresh run's too
+            let before = std::fs::read_to_string(&self.at).unwrap_or_default();
+            let again = before.starts_with(&format!("{}\n", self.key)) && before.ends_with(&said);
+            let mark = if again { TWICE } else { "once\n" };
+            self.write(&format!("{mark}{said}"));
         }
     }
 }

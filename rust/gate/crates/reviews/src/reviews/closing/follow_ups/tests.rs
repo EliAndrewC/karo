@@ -161,3 +161,43 @@ fn a_claims_round_is_the_session_s_task_and_is_held_from_the_builders() {
     let way = "make pool-hold TASKS=\"standalone S4\" ON=session";
     assert!(why.contains(way), "{why}");
 }
+
+// Would catch a standalone task of a ref or of a named feature that is not counted, and a lock, a text or a record that fails
+// without saying so.
+// Asserts FEATURE_CLOSES_WITH_REPORT.follow_up_held.
+#[test]
+fn a_feature_s_tasks_are_listed_and_a_filing_that_cannot_be_made_says_why() {
+    use super::{filed, locked, reserve};
+    let r = dir("follow-ups-named");
+    put(
+        &r,
+        "specs/open/features/200-a/tasks/F200.T01.md",
+        &task("F200.T01", "", "x"),
+    );
+    assert_eq!(filed(&r, Some("200-a")), ["T01"]);
+    // no repository above it: nothing is recorded
+    assert_eq!(reserve(&r, "S1"), Ok(()));
+    // a folder where the lock's file would stand
+    std::fs::create_dir_all(r.join(".git/task-add-standalone-tasks.lock")).unwrap();
+    let why = file(&r, Kind::Research, ("t", "about"), "why", &[]).unwrap_err();
+    assert!(why.contains("task-add-standalone-tasks.lock"), "{why}");
+    std::fs::remove_dir(r.join(".git/task-add-standalone-tasks.lock")).unwrap();
+    assert!(file(&r, Kind::Research, ("", "about"), "why", &[]).is_err());
+    let lock = std::path::Path::new("/a/lock");
+    assert_eq!(locked(Some(1), lock), Ok(1));
+    assert!(locked(None::<()>, lock)
+        .unwrap_err()
+        .contains("still holds /a/lock"));
+}
+
+// A record that cannot be written names its file.
+// Asserts TASK_ID_FROM_ONE_WRITER.reserved_before_written.
+#[test]
+fn a_reservation_that_cannot_be_written_names_its_file() {
+    let r = dir("follow-ups-reserve");
+    sh(&r, "git init -q");
+    let path = karo_records::features::tasks::reserved_path(&r).unwrap();
+    std::fs::create_dir_all(&path).unwrap();
+    let why = super::reserve(&r, "S1").unwrap_err();
+    assert!(why.contains(&path.display().to_string()), "{why}");
+}

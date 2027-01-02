@@ -83,9 +83,10 @@ const ITSELF: &str = "path = \".\"";
 const NAMED: usize = 3;
 
 // What a build will compile, as told before it starts.
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, Default, PartialEq)]
 enum Work {
     // Nothing: no slot.
+    #[default]
     Nothing,
     // Its crate alone: the small lane.
     Alone,
@@ -145,7 +146,7 @@ impl Record {
 }
 
 // What a crate's build was told before it started.
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub(in crate::rustc) struct Told {
     // Where its key is kept; none for a build nothing told.
     at: Option<PathBuf>,

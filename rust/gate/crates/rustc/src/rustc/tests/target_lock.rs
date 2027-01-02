@@ -256,6 +256,7 @@ fn the_lock_is_the_profile_s_build_directory_s() {
 // the tree may hold the directory, by cargo's lock or by the turn of a call whose cargo has not locked yet. It gives the token back, so
 // that another tree's build may start on it, stands in no line meanwhile, and joins once the directory is free, holding its turn.
 // Asserts COMPILER_PLACES_SHARED.no_place_held_idle.
+// SLOW: a call on a thread of its own stands in two lines, for each way a directory is held
 #[test]
 fn a_call_given_a_token_while_its_target_is_held_gives_it_back_and_waits() {
     // (looked at until so: a child another test forks may hold a copy of a lock just let go, as `let_go` says)
@@ -287,10 +288,13 @@ fn a_call_given_a_token_while_its_target_is_held_gives_it_back_and_waits() {
                 other.is_some()
             }));
             assert!(soon(&mut || !pool.wanted()));
-            drop((other, own));
+            drop(own);
             if let Some(cargo) = cargo {
                 let_go(cargo);
             }
+            // the directory is free and the token another's: it stands in the line a second time
+            assert!(soon(&mut || pool.wanted()));
+            drop(other);
             call.join().unwrap()
         });
         assert!(joined.is_some());

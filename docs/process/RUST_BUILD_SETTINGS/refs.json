@@ -196,6 +196,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/given_back.rs",
     "rust/gate/crates/rustc/src/rustc/tests/shared.rs",
     "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/unreached.rs",
     "rust/guard/shared/held_git/src/lib.rs",
     "rust/guard/shared/project/src/push_rows.rs",
     "rust/guard/shared/project/src/testkit.rs",
@@ -2170,6 +2171,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/unreached.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
       "file": "rust/guard/shared/held_git/src/lib.rs",

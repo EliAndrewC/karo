@@ -175,3 +175,6 @@ pub(super) fn cut(found: &Files, cuts: BTreeMap<PathBuf, Vec<(usize, usize)>>) -
     }
     count
 }
+
+#[cfg(test)]
+mod tests;

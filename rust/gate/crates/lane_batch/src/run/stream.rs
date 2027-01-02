@@ -114,7 +114,7 @@ fn described(l: &Lane, w: &Watch) -> Desc {
 // outcome, for the decider to read; only a failed wait on the gate is an error.
 fn act(l: &Lane, w: &Watch, (child, began): (&mut Child, Instant), a: Do) -> Result<What, String> {
     Ok(match a {
-        Do::Watch(until) => watched(child, began, until)?,
+        Do::Watch(until) => watched(child, began, until, TICK)?,
         Do::Say(held) => What::Said(say(l, w, &held).is_ok()),
         Do::Early => early(l, w).map_or(What::Failed, What::Owed),
         Do::Later => later(l, w).map_or(What::Failed, |(r, added)| What::Added(r, added)),
@@ -130,13 +130,13 @@ fn words(e: std::io::Error) -> String {
     e.to_string()
 }
 
-// Waits on the gate `child` until it ends or the clock begun at `began` reads `until`, asking it every [`TICK`].
-fn watched(child: &mut Child, began: Instant, until: f64) -> Result<What, String> {
+// Waits on the gate `child` until it ends or the clock begun at `began` reads `until`, asking it every `tick`.
+fn watched(child: &mut Child, began: Instant, until: f64, tick: Duration) -> Result<What, String> {
     loop {
         if child.try_wait().map_err(words)?.is_some() {
             return Ok(What::Ended);
         }
-        std::thread::sleep(TICK);
+        std::thread::sleep(tick);
         if began.elapsed().as_secs_f64() >= until {
             return Ok(What::Due);
         }

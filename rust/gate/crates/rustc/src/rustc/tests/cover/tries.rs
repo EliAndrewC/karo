@@ -292,4 +292,10 @@ fn a_coverage_task_takes_its_lowest_crate_first() {
     assert!(matches!(begin(&world, &both, ""), Ok(false)));
     std::fs::write(a.with_file_name("src").join("lib.rs"), "// edited\n").unwrap();
     assert!(begin(&world, std::slice::from_ref(&b), "").is_err());
+    // asked again it is clean as it stands, and what was kept of its run before goes
+    assert_eq!(cover(&world).code, 0);
+    assert!(matches!(
+        begin(&world, std::slice::from_ref(&b), ""),
+        Ok(false)
+    ));
 }

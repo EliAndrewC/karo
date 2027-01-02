@@ -325,3 +325,14 @@ fn another_batch_s_ask_of_the_change_does_not_refuse_this_batch_s() {
     assert_eq!(r.code, 0, "{r:?}");
     assert_eq!(s.lane().last().unwrap()["batch"], "lane-292");
 }
+
+// Would catch the command's own entry asking git for its trees before the words of the ask stand.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone.
+#[test]
+fn the_command_refuses_an_empty_ask_with_its_usage() {
+    let nowhere = std::path::Path::new("/nonexistent");
+    assert_eq!(eject(nowhere, nowhere, None, None, None).code, 2);
+    // words that stand go on to the trees' rulings, where none holds the trigger
+    let asked = eject(nowhere, nowhere, Some("lane-1"), Some("c1"), Some(REASON));
+    assert!(asked.stderr.contains("no ruling"), "{asked:?}");
+}

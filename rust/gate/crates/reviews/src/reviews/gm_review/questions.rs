@@ -173,7 +173,7 @@ fn answered_in(root: &Path, words: &str, place: &str) -> R<String> {
     };
     let top = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
     let file = file_of(root, place).ok_or_else(why)?;
-    let file = file.canonicalize().map_err(|_| why())?;
+    let file = file.canonicalize().ok().ok_or_else(why)?;
     let rel = file.strip_prefix(&top).map_err(|_| why())?;
     let rel = rel.to_string_lossy().into_owned();
     if git_out(root, &["check-ignore", "--no-index", "-q", "--", &rel]).is_some()

@@ -194,7 +194,7 @@ fn a_carry_that_stops_drops_the_fix_up_and_one_on_the_lane_s_own_tree_stops_the_
 }
 
 // Repair r1 over T01 of batch lane-9, its units `units`: its id.
-pub(in crate::run) fn entry(common: &Path, units: &[&str]) -> String {
+pub(crate) fn entry(common: &Path, units: &[&str]) -> String {
     let entry = repairs::Entry {
         feature: "461-x".to_owned(),
         tasks: strings(&["T01"]),
@@ -268,26 +268,28 @@ impl Dispatching {
 
 mod wake;
 
+// A first pass's spec-lint row, as its output cuts it.
+const SPEC_LINT: &str = "push-checks:  that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)` | spec-lint: 1 finding(s). Each is a thing a review round would otherwise spend itself on (feature 236, the GM: mistakes caught early and cheaply). | audit-register: 77 entries well formed; the delta's 0 mechanism(s) each named by one | conflict-markers: none in 22343 tracked file(s) | record: builds cleanly (4426 page(s)) | money-candidates: 0 amount(s) owed a decision | glossary: in sync (2889 terms) | sync-with-main: spec-lint found something a review round would otherwise spend itself on (above) - feature 236, the GM: mistakes caught early and cheaply - it said: ot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)` | spec-lint: 1 finding(s). Each is a thing a review round would otherwise spend itself on (feature 236, the GM: mistakes caught early and cheaply).";
+
 // A first pass refused on spec-lint, its row cut so it names no path: the batch's one fix-up's while it is not spent, and its
 // entry's text the row whole, which the unit cuts. A row of the attempt that is not among the units is left out.
 #[test]
 fn a_cut_spec_lint_row_is_the_one_fix_up_s_and_its_entry_takes_it_whole() {
     let t = no_repo("lane-fixup-refused");
     let l = lane(t.path());
-    let spec_lint = "push-checks:  that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)` | spec-lint: 1 finding(s). Each is a thing a review round would otherwise spend itself on (feature 236, the GM: mistakes caught early and cheaply). | audit-register: 77 entries well formed; the delta's 0 mechanism(s) each named by one | conflict-markers: none in 22343 tracked file(s) | record: builds cleanly (4426 page(s)) | money-candidates: 0 amount(s) owed a decision | glossary: in sync (2889 terms) | sync-with-main: spec-lint found something a review round would otherwise spend itself on (above) - feature 236, the GM: mistakes caught early and cheaply - it said: ot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)` | spec-lint: 1 finding(s). Each is a thing a review round would otherwise spend itself on (feature 236, the GM: mistakes caught early and cheaply).";
-    let text = row(&format!("{spec_lint}\n  entry-gate.sh: another row"));
-    let red = reds(&[], &row(spec_lint));
+    let text = row(&format!("{SPEC_LINT}\n  entry-gate.sh: another row"));
+    let red = reds(&[], &row(SPEC_LINT));
     let out = redden(&red, &changes(&["a.txt", "b.txt"]));
-    let attribute::Refusal::Unnamed(rows) = attribute::refusal(&red, &changes(&["a.txt"])) else {
-        panic!("a row that names a change");
-    };
-    assert!(refused(&l, ID, &rows, &out));
+    let named = attribute::refusal(&red, &changes(&["a.txt"]));
+    let rows = &out.units;
+    assert!(matches!(named, attribute::Refusal::Unnamed(r) if r == *rows));
+    assert!(refused(&l, ID, rows, &out));
     let attempt = t.path().join("lane-9-1.log");
     std::fs::write(&attempt, text).unwrap();
-    let whole = rows_whole(t.path(), &attempt.to_string_lossy(), &out.units);
-    assert_eq!(whole, spec_lint);
+    let whole = rows_whole(t.path(), &attempt.to_string_lossy(), rows);
+    assert_eq!(whole, SPEC_LINT);
     recorded(&l);
-    assert!(!refused(&l, ID, &rows, &out));
+    assert!(!refused(&l, ID, rows, &out));
 }
 
 // Only this batch's own line of this same commit says the arrival is recorded.
@@ -348,4 +350,43 @@ fn the_early_line_read_is_its_own_batch_s_attempt_s_and_file_s() {
     any["repair"] = json!("r3");
     l.append(KIND, &any).unwrap();
     assert_eq!(read(), Some(json!("r3")));
+}
+
+// Would catch later reds that never reach the fix-up's entry, or an entry woken with nothing added.
+#[test]
+fn later_reds_join_the_one_fix_up_s_entry_and_are_said_once() {
+    let t = no_repo("lane-fixup-append");
+    let l = lane(t.path());
+    let asked = json!({"batch": ID, "repair": entry(t.path(), &["x lint"])});
+    let more = strings(&["y lint"]);
+    assert_eq!(
+        append(&l, ID, &asked, &more, "its gate still running"),
+        Ok(more.clone())
+    );
+    assert_eq!(
+        append(&l, ID, &asked, &more, "its gate still running"),
+        Ok(Vec::new())
+    );
+    assert_eq!(of(t.path(), "owed").len(), 1);
+}
+
+// A first-pass refusal naming no change, which a fix-up can fix, is the fix-up's red.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.lint_at_validation.
+#[test]
+fn a_refusal_naming_no_change_that_a_fix_up_can_fix_is_its_red() {
+    use super::super::{attempt::read_refusal, Attempt};
+    let t = no_repo("lane-attempt-fixable");
+    let l = lane(t.path());
+    let red = reds(&[], &row(SPEC_LINT));
+    let out = redden(&red, &changes(&["a.txt", "b.txt"]));
+    let refused = attribute::refusal(&red, &changes(&["a.txt"]));
+    let read = read_refusal(
+        &l,
+        (ID, t.path()),
+        (1, false),
+        &row(SPEC_LINT),
+        refused,
+        out,
+    );
+    assert!(matches!(read, Ok(Attempt::Red(_))));
 }

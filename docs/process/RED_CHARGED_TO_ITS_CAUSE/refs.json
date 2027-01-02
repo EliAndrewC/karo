@@ -202,6 +202,7 @@
     "rust/gate/crates/pace/src/pace/stood.rs",
     "rust/gate/crates/pace/src/pace/tests/stood_tests.rs",
     "rust/gate/crates/rustc/src/rustc/again.rs",
+    "rust/gate/crates/rustc/src/rustc/again/tests.rs",
     "rust/gate/crates/rustc/src/rustc/git_starts.rs",
     "rust/gate/crates/rustc/src/rustc/tests/again.rs",
     "rust/gate/crates/rustc/src/rustc/tests/only.rs",
@@ -1164,6 +1165,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/again.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/again/tests.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone"
     },
     {

@@ -575,3 +575,23 @@ fn an_error_is_told_from_another_of_the_same_words_by_its_place() {
         "a failure with no error of its own is said"
     );
 }
+
+// Catches the crates compiled beside a promotion's tests left out of what the run answers.
+// Asserts GATE_PREFLIGHT_FIRST.promotion_cheap_first.
+// SLOW: compiles a family of a scratch tree by the stand-in cargo
+#[test]
+fn the_crates_compiled_beside_a_promotion_s_tests_are_answered_with_them() {
+    use crate::rustc::{once::Part, side::family_by_family};
+    let (root, mut world) = two_families();
+    world.critical = super::critical::criticals(&root.join(".git/slots"), 1);
+    let beside = [root.join("rust/guard/Cargo.toml")];
+    let of = |cmd, found| Part {
+        cmd,
+        found,
+        inputs: None,
+    };
+    let (tests, compiled) =
+        family_by_family(&world, of("test", &[]), Some(of("check", &beside))).unwrap();
+    assert!(tests.asked.is_empty());
+    assert_eq!(compiled.unwrap().asked[0].0, &beside[0]);
+}

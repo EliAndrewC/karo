@@ -171,3 +171,39 @@ fn a_carry_takes_head_s_side_of_a_conflict_and_leaves_a_path_as_it_was() {
     assert_eq!(read("own.txt"), "fix\n");
     assert_eq!(run(&["status", "--porcelain"]), "");
 }
+
+// A carry that is undone leaves the tree at its commit; a path it lacks is removed, whether it was to be left or HEAD dropped it.
+#[test]
+fn the_actor_removes_a_path_head_lacks_and_undoes_a_carry() {
+    let dir = karo_gate_core::ci::fixtures::held_repo("lane-hunks-act");
+    let d = dir.path();
+    let run = |args: &[&str]| karo_gate_core::ci::fixtures::git(d, args);
+    karo_gate_core::ci::fixtures::commit(d, "f.txt", "base\n");
+    let base = run(&["rev-parse", "HEAD"]);
+    karo_gate_core::ci::fixtures::commit(d, "f.txt", "fix\n");
+    let fix = run(&["rev-parse", "HEAD"]);
+    run(&["checkout", "-q", "--detach", &base]);
+    run(&["rm", "-q", "f.txt"]);
+    run(&["commit", "-qm", "gone"]);
+    let at = run(&["rev-parse", "HEAD"]);
+    let left = ["never.txt".to_owned()];
+    let on = (d, fix.as_str(), at.as_str(), &left[..]);
+    act(on, Do::Pick);
+    assert_eq!(act(on, Do::Ours("f.txt".to_owned())), Outcome::Done(true));
+    assert!(!d.join("f.txt").exists());
+    assert!(leave(d, &at, "never.txt"));
+    assert_eq!(act(on, Do::Undo), Outcome::Done(true));
+    assert_eq!(run(&["rev-parse", "HEAD"]), at);
+}
+
+// A tree with no program to ask compiles nothing.
+// SLOW: asks for the tool's launcher where there is none
+#[test]
+fn a_tree_without_a_launcher_does_not_compile() {
+    let dir = karo_gate_core::ci::fixtures::no_repo("lane-hunks-compiles");
+    assert!(!rust_compiles(
+        dir.path(),
+        &["rust/c".to_owned()],
+        dir.path()
+    ));
+}

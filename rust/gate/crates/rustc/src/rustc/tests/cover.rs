@@ -734,3 +734,22 @@ fn a_red_says_what_stands_at_each_line_and_which_closure_was_never_called() {
         format!("  ~ {path}\n  ~ in f:\n  ~ 2 [closure never called] v.map(|x| x);\n  ~ 3 [not run] left();\n")
     );
 }
+
+// Asserts COVERAGE_FLOOR_FULL.cut_profile_rerun.
+#[test]
+fn a_red_run_shows_a_failing_test_s_words_alone_and_a_file_gone_is_told_by_its_numbers_only() {
+    use super::super::cover::{red, told};
+    let done = says(101, "running 2 tests\n---- m::one stdout ----\nboom\n");
+    let said = red::said(
+        red::Step::Tests,
+        ("a", "rust/a"),
+        &done,
+        std::path::Path::new("/kept"),
+    );
+    assert!(
+        said.contains("boom") && !said.contains("running 2 tests"),
+        "{said}"
+    );
+    let missed = BTreeMap::from([("/no/such/file.rs".to_owned(), vec![1])]);
+    assert_eq!(told(&missed, ""), "");
+}

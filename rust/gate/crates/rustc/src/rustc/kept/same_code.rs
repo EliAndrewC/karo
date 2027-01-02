@@ -232,9 +232,7 @@ impl Record {
             }
         }
         let ids: Vec<&str> = asked.iter().map(|p| self.files[*p].id.as_str()).collect();
-        for (path, text) in asked.into_iter().zip(blobs(root, &ids)) {
-            known.extend(text.map(|t| (path.clone(), compiled(&t))));
-        }
+        gave(&mut known, asked, blobs(root, &ids));
         known
     }
 }
@@ -244,8 +242,12 @@ fn blobs(root: &Path, ids: &[&str]) -> Vec<Option<String>> {
     let mut git = Command::new("git");
     git.arg("-C").arg(root).args(["cat-file", "--batch"]);
     let done = karo_os::spawn::fed(&mut git, ids.join("\n") + "\n");
-    let out = done.map(|o| o.stdout).unwrap_or_default();
-    let mut rest = out.as_slice();
+    batched(&done.map(|o| o.stdout).unwrap_or_default(), ids.len())
+}
+
+// The texts of the `count` blobs that `git cat-file --batch` wrote `out` for, in turn.
+fn batched(out: &[u8], count: usize) -> Vec<Option<String>> {
+    let mut rest = out;
     let mut next = || {
         let end = rest.iter().position(|&b| b == b'\n')?;
         let head = String::from_utf8_lossy(&rest[..end]).into_owned();
@@ -256,7 +258,7 @@ fn blobs(root: &Path, ids: &[&str]) -> Vec<Option<String>> {
         rest = rest.get(size + 1..)?;
         text
     };
-    ids.iter().map(|_| next()).collect()
+    (0..count).map(|_| next()).collect()
 }
 
 // Git's id of the text of each of `paths` as it stands; one that is gone has none.
@@ -570,3 +572,13 @@ pub(in crate::rustc) fn lines_said(old: &[String]) -> String {
     let named = old[..old.len().min(NAMED)].join(", ");
     format!("rust-checks: only comments or spacing changed in {named}{more}, so they were not compiled again: a line number given there may be off by that change (`make rust-test CRATE=<dir> FRESH=1 REASON=\"<why>\"` compiles them)\n")
 }
+
+// What each of `paths` gave the compiler, by its text among `texts`, into `known`; one with no text is not known.
+fn gave(known: &mut BTreeMap<String, String>, paths: Vec<&String>, texts: Vec<Option<String>>) {
+    for (path, text) in paths.into_iter().zip(texts) {
+        known.extend(text.map(|t| (path.clone(), compiled(&t))));
+    }
+}
+
+#[cfg(test)]
+mod tests;

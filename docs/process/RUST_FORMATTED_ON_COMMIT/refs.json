@@ -138,6 +138,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/fmtfile.rs",
     "rust/gate/crates/rustc/src/rustc/tests/fmtfile/hook_e2e.rs",
     "rust/gate/crates/rustc/src/rustc/tests/fmtfile/known.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/unreached.rs",
     "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/hooks_path.rs",
     "scripts/CLAUDE.md",
@@ -426,6 +427,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/fmtfile/known.rs",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/unreached.rs",
       "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
     },
     {

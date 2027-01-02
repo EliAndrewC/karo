@@ -189,3 +189,23 @@ fn what_could_not_be_timed_is_told_and_keeps_its_row() {
     assert_eq!((done.code, rows(&root).len()), (1, 1));
     assert!(done.stderr.contains("rust/a: the tests did not build"));
 }
+
+// Catches a program of quick tests run through once more for each screen.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn a_program_of_quick_tests_alone_is_run_through_once() {
+    let (root, world) = listed_world("");
+    fakes::give(&world.target.join("a-lib"), |c| {
+        fakes::noted(c.beside, "quick", &c.words.join(" "));
+        let listed = c.words[0] == "--list";
+        let said = if listed {
+            "m::quick: test\n"
+        } else {
+            "test m::quick ... ok <0.002s>\n"
+        };
+        fakes::says(0, said)
+    });
+    let done = dispatch(&world, &["test-times".to_owned(), "--list".to_owned()]);
+    assert_eq!((done.code, rows(&root).len()), (0, 0), "{}", done.stderr);
+    assert_eq!(runs_of(&world.target, "quick").len(), 2);
+}

@@ -44,7 +44,7 @@ pub(in crate::rustc) fn bound(
     let Some(p) = slots.pool.as_ref().filter(|_| slots.count > 0) else {
         return (None, None);
     };
-    let say = |line: &str| eprint!("{line}");
+    let say = crate::rustc::to_stderr;
     let w = Wait {
         ceiling: Duration::MAX,
         notice: slots.notice,
@@ -67,7 +67,7 @@ pub(in crate::rustc) fn bound(
             locked(&token, LOCK_UN);
         }
         stood = Some(stood.unwrap_or_default().left());
-        target_lock::wait_within(slots, Duration::MAX, lock, &mut |line| say(line));
+        target_lock::wait_within(slots, Duration::MAX, lock, &mut { say });
     }
 }
 

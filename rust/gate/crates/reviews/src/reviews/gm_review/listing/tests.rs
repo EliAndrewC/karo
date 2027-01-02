@@ -206,3 +206,35 @@ fn the_task_map_file_beside_the_features_is_no_feature() {
         vec![d.join("specs/open/features/520-q")]
     );
 }
+
+// A question said is told how often and when last, and one he need only see is closed by his having seen it.
+// Asserts GM_REVIEW_AFTER_LANDING.decisions_listed_first.
+#[test]
+fn a_question_to_be_seen_says_how_and_how_often_it_was_said() {
+    use karo_records::gm_questions::{ask, keep, read, say, Level, New};
+    let d = dir("gm-listing-know");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let common = karo_text::layout::common_dir(&d).unwrap();
+    let new = New {
+        question: "It was decided so.",
+        source: "s",
+        level: Level::Know,
+        about: "",
+        waits: "",
+    };
+    let id = ask(&common, &new, "2026-12-01T10:00:00Z").unwrap();
+    keep(&common, &id, "it is his", None, "2026-12-01T10:01:00Z").unwrap();
+    say(
+        &common,
+        std::slice::from_ref(&id),
+        "m1",
+        "2026-12-02T11:22:33Z",
+    )
+    .unwrap();
+    assert_eq!(
+        super::said(&read(&common)[0]),
+        "said 1 time(s), last 2026-12-02 11:22 UTC"
+    );
+    let told = super::needs_you(&d, 100).unwrap();
+    assert!(told.contains("Seen: make gm-seen IDS=Q1"), "{told}");
+}

@@ -501,3 +501,29 @@ fn a_carry_is_compiled_by_the_program_its_project_lists() {
         assert_eq!(*asked.borrow(), ["rust", "check", "--crate", "till"]);
     }
 }
+
+// Asks git because the carry is made on `staging` itself.
+//
+// A fix-up that can be carried is, and the new tip is what is returned.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch.
+#[test]
+fn a_fix_up_carried_to_staging_gives_the_new_tip() {
+    let (dir, fix) = world("lane-end-to-staging");
+    let p: &Path = dir.path();
+    let to = super::super::to_staging(p, &fix, &fix.commit, false, "lane-9", "t");
+    assert_eq!(to.ok(), Some(git(p, &["rev-parse", *STAGING])));
+}
+
+// Asks git because the narrowing reads the delta's own commit.
+//
+// A delta that names no commit is not carried, and `staging` does not move.
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch.
+#[test]
+fn a_delta_git_cannot_read_leaves_staging_where_it_was() {
+    let (dir, fix) = world("lane-end-bad-delta");
+    let p: &Path = dir.path();
+    let tip = git(p, &["rev-parse", *STAGING]);
+    let to = super::super::to_staging(p, &fix, "no-such-commit", false, "lane-9", "t");
+    assert!(matches!(to, Err((_, true))), "a carry was tried");
+    assert_eq!(git(p, &["rev-parse", *STAGING]), tip);
+}

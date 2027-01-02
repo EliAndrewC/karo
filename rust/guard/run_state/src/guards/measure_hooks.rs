@@ -56,7 +56,7 @@ fn number<T: std::str::FromStr>(k: &str) -> Option<T> {
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let env = |k: &str| std::env::var(k).ok();
+    let env = |k: &str| karo_text::env::opt(k);
     let seams = Seams {
         streak: session_file(
             &event.input,

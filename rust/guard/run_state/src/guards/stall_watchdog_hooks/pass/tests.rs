@@ -49,12 +49,12 @@ fn world(tag: &str) -> World {
             0,
             &std::fs::read_to_string(base.join("screen")).unwrap_or_default(),
         ),
-        ["send-keys", ..] => {
+        _ => {
+            assert_eq!(words[0], "send-keys", "an unknown tmux call: {words:?}");
             let sent = std::fs::read_to_string(base.join("sent")).unwrap_or_default();
             std::fs::write(base.join("sent"), format!("{sent}{}\n", words.join(" "))).unwrap();
             says(0, "")
         }
-        _ => panic!("a tmux call this stand-in does not know: {words:?}"),
     });
     let mut p = Paths::from_env(&|_| None);
     // most passes here read the real `/proc`: no process of this machine is to be named as left behind
@@ -920,4 +920,24 @@ fn a_headless_session_is_never_marked_on_the_pane_it_inherited() {
         && said[0].contains("no tab, logged only; resume: ");
     assert!(logged, "{said:?}");
     assert!(!w.root.join("tty-%0").exists() && w.sent().is_empty());
+}
+
+// Catches the lane's wake-up read as a hung command by the guards that exempt it, and another verb of the gate taken for it.
+// Asserts STALLED_SESSION_MARKED.retry_wait_exempt.
+#[test]
+fn the_lane_s_wait_alone_is_its_wake_up() {
+    let argv = |words: &[&str]| -> Vec<String> { words.iter().map(|w| (*w).to_owned()).collect() };
+    for yes in [
+        &["/t/karo-gate", "lane", "wait"][..],
+        &["/t/karo-gate", "lane", "wait", ""],
+    ] {
+        assert!(super::waits_on_lane(&argv(yes)), "{yes:?}");
+    }
+    for no in [
+        &["/t/karo-gate", "lane", "run"][..],
+        &["/t/other", "lane", "wait"],
+        &[],
+    ] {
+        assert!(!super::waits_on_lane(&argv(no)), "{no:?}");
+    }
 }

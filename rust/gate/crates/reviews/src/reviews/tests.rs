@@ -59,3 +59,15 @@ fn a_linked_worktree_finds_the_clones_git_dir() {
     std::fs::create_dir_all(wt.join("sub")).unwrap();
     assert_eq!(top_of(&wt.join("sub")), Some(wt));
 }
+
+// Would catch a command's output lost, or one git refuses read as a value.
+#[test]
+fn git_gives_what_it_prints_or_nothing() {
+    let d = dir("helpers-git");
+    assert_eq!(git(&d, &["rev-parse", "HEAD"]), None);
+    sh(&d, "git init -q");
+    assert_eq!(
+        git(&d, &["rev-parse", "--is-inside-work-tree"]).as_deref(),
+        Some("true")
+    );
+}

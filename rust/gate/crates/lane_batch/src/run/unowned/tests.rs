@@ -454,7 +454,7 @@ fn a_file_one_change_holds_is_not_shared_and_a_red_that_is_no_row_is_not_said_be
         each: &[change("c1")],
         written: &|_| String::new(),
         subject: &|_| "461 T01: one".to_owned(),
-        past: &|_| Ok(None),
+        past: &not_past,
     };
     let said = beside(&grown, &reads, &[]);
     assert!(said.contains("docs/shared.md md-size names the batch's c1"));
@@ -524,6 +524,12 @@ fn a_file_only_the_batch_s_own_commits_wrote_is_said_to_be_the_last_one_s() {
     assert_eq!(said(""), format!("feature 461-x's spec: {file}"));
 }
 
+// The answer of a `develop` that stands where the batch took it.
+#[expect(clippy::unnecessary_wraps, reason = "what `Reads` asks may fail")]
+fn not_past(_: &str) -> Result<Option<String>, String> {
+    Ok(None)
+}
+
 // Would catch a batch ended on a file its own fix-up wrote last with that fix-up named the session's filing, which would send the
 // session to mend a commit it never made; and one whose dropped fix-up is still passed over.
 // Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
@@ -544,8 +550,8 @@ fn a_batch_s_own_fix_up_is_not_the_owner_of_a_file_a_filing_wrote() {
         let reads = Reads {
             each: &[],
             written: &|_| format!("{fix}\tlane-1 fix-up\n{FILED}\tc\n"),
-            subject: &|_| String::new(),
-            past: &|_| Ok(None),
+            subject: &str::to_owned,
+            past: &not_past,
         };
         let at = ("lane-1", l.common);
         refused(&l, at, (1, false), &units, (&text, "at"), &reads).unwrap();

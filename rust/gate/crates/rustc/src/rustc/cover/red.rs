@@ -163,7 +163,12 @@ fn errors(stderr: &str) -> String {
 
 // What a red coverage run of the crate `name` (its directory `dir`, from the tree's root) says: which step failed, that step's own
 // words, its fix, and the file its whole output is kept in.
-pub(super) fn said(step: Step, (name, dir): (&str, &str), done: &Ran, kept: &Path) -> String {
+pub(in crate::rustc) fn said(
+    step: Step,
+    (name, dir): (&str, &str),
+    done: &Ran,
+    kept: &Path,
+) -> String {
     let (out, err) = (tail(&done.stdout), tail(&done.stderr));
     let mut said = match step {
         Step::Build => format!(

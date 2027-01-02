@@ -275,6 +275,7 @@
     "rust/gate/crates/rustc/src/rustc/side.rs",
     "rust/gate/crates/rustc/src/rustc/tests/built_first.rs",
     "rust/gate/crates/rustc/src/rustc/tests/given_back.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/joined.rs",
     "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
     "rust/gate/crates/rustc/src/rustc/tests/readers.rs",
     "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
@@ -1276,6 +1277,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/given_back.rs",
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/joined.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",

@@ -418,6 +418,8 @@ fn the_command_reads_as_the_shells_sed_and_the_tree_as_git_does() {
     assert_eq!(tree_of(&wt).1, PathBuf::from("/abs/g"));
     assert_eq!(tree_of(Path::new("/")).0, PathBuf::from("/"));
     assert!(last_gate(Path::new("/nonexistent")).is_none());
+    // the entry's own tree is the directory it stands in where none is named
+    karo_text::env::unset("KARO_GUARD_TREE");
     assert!(
         super::decide(
             &Event {
@@ -628,4 +630,24 @@ fn only_a_reason_lifts_the_hold_of_a_green_gate() {
         .set_modified(old)
         .unwrap();
     assert!(held(&run(&bash("make done", &a), &s)));
+}
+
+// Catches an older run read as the last gate where a later file holds an earlier end.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded.
+#[test]
+fn the_last_gate_is_the_one_that_ended_latest() {
+    let (d, _s) = tree("two-gates");
+    let at = karo_records::records::log_dir(&d, karo_records::records::RUN);
+    std::fs::create_dir_all(&at).unwrap();
+    let month = at.join("2026-01");
+    std::fs::create_dir_all(&month).unwrap();
+    let tree = std::fs::canonicalize(d.path()).unwrap();
+    for (name, utc, result) in [
+        ("a", "2026-01-02T00:00:00Z", "green"),
+        ("b", "2026-01-01T00:00:00Z", "red"),
+    ] {
+        let row = json!({"target": "done", "utc": utc, "seconds": 1, "result": result, "tree": tree.to_string_lossy()});
+        std::fs::write(month.join(format!("{name}.json")), row.to_string()).unwrap();
+    }
+    assert_eq!(last_gate(&d).unwrap().1, "green");
 }
