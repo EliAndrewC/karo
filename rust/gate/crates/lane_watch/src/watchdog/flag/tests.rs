@@ -165,7 +165,7 @@ fn the_marks_are_counted_and_due_at_the_tenth_flag() {
     }
     let nine =
         "9 flag(s), 9 with no answer; 1 marked right, 1 false alarm(s), 7 not marked; 1 miss(es)";
-    assert_eq!(tally(&log), nine);
+    assert_eq!(tally(&log, false), nine);
     assert_eq!(found(&log, 2.0), []);
     log.push(wake(1.0, "slow-run", "c9", true));
     let due = found(&log, 2.0);

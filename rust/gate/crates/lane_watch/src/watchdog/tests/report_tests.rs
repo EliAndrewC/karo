@@ -99,7 +99,9 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     let empty = told::dir("lane-watchdog-judge-none");
     let none = super::super::judge::report(empty.path(), 600.0, (0.0, base));
     let flags = "watchdog: slow runs: 0 flag(s), 0 with no answer; 0 marked right, 0 false alarm(s), 0 not marked; 0 miss(es)";
+    let builders = flags.replace("slow runs", "long builders");
     assert!(none.iter().any(|l| l == flags), "{none:?}");
+    assert!(none.contains(&builders), "{none:?}");
     let zero = none[0].starts_with("watchdog: 0 wake(s) judged, 0 correct (0%)");
     assert!(zero, "{none:?}");
 }

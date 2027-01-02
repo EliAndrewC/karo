@@ -213,7 +213,9 @@ pub fn cli(common: &Path, events: &Path, env: &dyn Fn(&str) -> Option<String>, n
         tiers.map(|r| r.named.run.clone())
     };
     let open = |f: &&super::Flag| f.answer.is_none();
-    let raised = flags(&read.watch);
+    // a builder's flag is asked for by its name alone
+    let mut raised = flags(&read.watch);
+    raised.retain(|f| !super::builder(&f.run));
     let newest = || raised.iter().rev().find(open).or_else(|| raised.last());
     let id = given(RUN).or_else(|| newest().map(|f| f.run.clone()));
     let Some(id) = id.or_else(last) else {
@@ -241,7 +243,7 @@ pub fn cli(common: &Path, events: &Path, env: &dyn Fn(&str) -> Option<String>, n
                 Ok(()) => reply(
                     format!(
                         "slow-run: {id} recorded - {}\n",
-                        super::tally(&lines(common))
+                        super::tally(&lines(common), super::builder(&id))
                     ),
                     String::new(),
                     0,
@@ -256,12 +258,31 @@ pub fn cli(common: &Path, events: &Path, env: &dyn Fn(&str) -> Option<String>, n
             String::new(),
             0,
         ),
+        None if super::builder(&id) && super::known(&read.watch, &id) => {
+            reply(builder_figures(&read.watch, &id), String::new(), 0)
+        }
         None => reply(
             String::new(),
             format!("slow-run: no build of {id} in the last day's event logs\n"),
             1,
         ),
     }
+}
+
+// What the flags of the builder's run `id` said, and how one is answered.
+fn builder_figures(watch: &[Value], id: &str) -> String {
+    let all = watch.iter().filter_map(|l| l["found"].as_array()).flatten();
+    let said = all.filter(|f| f["evidence"]["flag"] == id);
+    let mut out: String = said
+        .filter_map(|f| f["line"].as_str())
+        .flat_map(|l| [l, "\n"])
+        .collect();
+    out += &format!(
+        "Its compile and wait minutes: make builders-table SINCE=12h. The questions: docs/process/question-lists/slow-run.md, \"A builder\".\n\
+         Answer: make slow-run RUN={id} CAUSE=<waited|failed|other> WHY=\"<what was judged, and what was done>\" TASK=<id> or \
+         NO_TASK=\"<why none>\". Later: MARK=<right|false-alarm|miss> WHY=\"<how it was seen>\"\n"
+    );
+    out
 }
 
 // The count an answer is held to: the rows' own, or, where they are gone or cut short, what the flag's wake said.

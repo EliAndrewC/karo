@@ -1,3 +1,18 @@
+## A builder at work far past its usual time is said, to be judged and not ended (2027-01-02, S1645, `long_builder_said`)
+
+- **Weighed**: a further attempt after S3623, not enough because a case was left: it weighed an alarm for each other kind of run and named those for a command, a builder's check and a
+  hand-in, but not a builder's whole time at work, nor a task's over several builders. 468 T213 had compiled for 103 minutes on 2026-12-05 when chance showed it, and the GM asked that such
+  a builder, and a task likely to become one, be brought to the session to judge. **The cause**: 501 T34, S1639 and S3623 each began from one run of a command. Answers RN-084 with `long_builder_said`.
+- **Taken**: a finding at the 95th in 100 of the builder's kind of brief, up to the next half hour, and at each further such time; one at the start of a run whose task has already taken
+  that long. Every kind the runner starts is read: tasks, fix-ups, promotion's repairs. Each is said once, to the desk's helper, who sends up only one to be stopped. It is a flag
+  of `make slow-run`, so that a false alarm or a miss can be marked, counted apart from the runs of a check.
+- **Rejected**: 2 hours for every kind, which 77 of 4,288 runs passed: it would not have told of 468 T213.
+- **Rejected**: the flag said each 10 minutes till answered, as a slow run's is: for one builder that is six asks an hour, the trouble of RN-085.
+- **Rejected**: the builder ended at a bound, or measurement tasks put last: the GM asked for a judgment, and for no such rule.
+- **Rejected**: a word to the builder at work to cut its task: nothing it reads while it works brings it one.
+- **Measurements**: `measurements/2027-01-02/s1645-long-builders/results.md`.
+- **Reopens**: more than half of the first ten marked a false alarm, or a builder of over 2 hours that the GM hears of first.
+
 ## A desk helper's work and a stopped filing are told once, not held again (2027-01-01, S3521, `wait_for_conditions`)
 
 - **Weighed**: a further attempt after S3125, not enough because a case was left: it says the same lines once, and a helper's lines change as it works.

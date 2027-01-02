@@ -56,6 +56,7 @@ pub mod jobs;
 pub mod judge;
 pub mod kept;
 pub mod line;
+pub mod long_builder;
 pub mod looks;
 pub mod low_cap;
 pub mod needless;
@@ -374,6 +375,7 @@ fn lane_stalls(
     };
     found.extend(overload::found(&reads, at));
     found.extend(low_cap::found(common, env, at));
+    found.extend(long_builder::found((common, &real::proc()), &log, at));
     found.extend(needless::found(&events_dir(common), &log, at));
     found.extend(served::found(&events_dir(common), &log, at));
     found.extend(effort::found(common, env("HOME").as_deref(), &log));

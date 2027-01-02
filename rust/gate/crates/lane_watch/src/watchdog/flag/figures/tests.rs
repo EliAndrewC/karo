@@ -200,3 +200,28 @@ fn a_run_s_change_is_read_between_its_two_commits() {
     );
     assert_eq!(change(repo, &log, tier, "check-2"), None);
 }
+
+// Catches a builder's flag that `make slow-run` cannot show, or that stands in for the run of a check when none is named.
+// Asserts COORDINATOR_KEPT_AWAKE.long_builder_said.
+#[test]
+fn a_builders_flag_is_shown_by_its_name_and_marked_apart() {
+    let t = told::dir("slow-run-builder");
+    let (common, events) = (t.path(), t.path().join("none"));
+    std::fs::create_dir_all(karo_text::names::lane_dir(common)).unwrap();
+    let id = "run-standalone-S1-2027-01-02T020000Z";
+    let found = json!([{"kind": "long-builder", "line": "the builder of S1", "evidence": {"flag": id, "one_off": true}}]);
+    record(common, &json!({"event": "wake", "t": 1.0, "found": found})).unwrap();
+    let shown = ask((common, &events), &[(RUN, id)], at(NOW)).stdout;
+    let held = shown.starts_with("the builder of S1\nIts compile");
+    assert!(held, "{shown}");
+    let unnamed = ask((common, &events), &[], at(NOW)).stderr;
+    assert_eq!(unnamed, "slow-run: no run in the last day\n");
+    let words = [
+        (RUN, id),
+        ("MARK", "false-alarm"),
+        ("WHY", "worth its time"),
+    ];
+    let marked = ask((common, &events), &words, at(NOW)).stdout;
+    let want = "1 flag(s), 1 with no answer; 0 marked right, 1 false";
+    assert!(marked.contains(want), "{marked}");
+}

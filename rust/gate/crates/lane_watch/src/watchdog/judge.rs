@@ -159,7 +159,14 @@ pub fn report(common: &Path, act_s: f64, (since, now): (f64, f64)) -> Vec<String
     out.push(idle_rate(idle, now - from));
     out.extend(super::kept::tally(common, &all, since, now));
     out.push("watchdog: correct = the session acted within the window (LANE_WATCHDOG_ACT_S) - an owed item closed, a builder briefed, or a filing".to_owned());
-    out.push(format!("watchdog: slow runs: {}", super::flag::tally(&all)));
+    out.push(format!(
+        "watchdog: slow runs: {}",
+        super::flag::tally(&all, false)
+    ));
+    out.push(format!(
+        "watchdog: long builders: {}",
+        super::flag::tally(&all, true)
+    ));
     out.push(format!(
         "watchdog: stalls of the machine: {}",
         super::hooks::stall::tally(common, now)

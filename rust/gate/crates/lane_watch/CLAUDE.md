@@ -16,6 +16,7 @@
 |  | `watchdog/progress.rs`: a run too slow, a branch that does not move; `progress/stuck.rs` a standstill of `develop`, its helper's and then the session's; `progress/live.rs` their readers |  |
 |  | `watchdog/twice.rs`: what a run compiled twice, by the event logs' rows; `twice/live.rs` its readers |  |
 |  | `watchdog/flag.rs`: a slow run's flag, open until answered; `flag/figures.rs` `make slow-run` |  |
+|  | `watchdog/long_builder.rs`: a builder at work for hours, or likely to be |  |
 |  | `watchdog/idle.rs`: promotion with work waiting and nothing in test; `idle/live.rs` its readers |  |
 |  | `watchdog/urgent.rs`: an urgent question of the GM's left unsaid |  |
 |  | `watchdog/line.rs`: the status line against the settings and the GM's priorities; `line/live.rs` its readers; `line/gone.rs` a priority whose box moved, closed or is lost |  |

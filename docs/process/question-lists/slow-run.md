@@ -26,6 +26,26 @@ Then answer, or the watchdog says the flag again every 10 minutes (GUESS):
 
     make slow-run RUN=<the run> CAUSE=<compiled-twice|big-change|mixed|waited|failed|other> WHY="<what the figures show>" TASK=<id>
 
+# A builder
+
+<!-- PROCESS: COORDINATOR_KEPT_AWAKE.long_builder_said -->
+For a flag named `run-<task>-<time>`: a builder past the time in which 95 in 100 of its kind end, or one more on a task that has taken
+as long. Time alone is no fault.
+`make builders-table SINCE=12h` has its minutes of compiling and waiting.
+
+1. **What has the time gone to?** Its work, waits for a compiler place, a red it keeps running into, or the same measurement again.
+   - **DEEPER WHEN**: compiling is half its time or more: it holds places that every other builder waits for.
+2. **Is that called for by what the task is to achieve?** A measurement needs as many runs as its decision turns on, and no more.
+   - **DEEPER WHEN**: fewer runs, a smaller sample or one part of the task would settle it.
+3. **If it has had builders before, why did they not finish?** Their handoff notes and reports say.
+   - **DEEPER WHEN**: two stopped for the same reason: the task wants splitting, not one more builder.
+4. **Leave it, or stop it to be briefed again with less?** Leaving it is a sound answer. Nothing it reads while at work can tell it to cut: write what to
+   cut in its handoff notes, which its next builder's brief names, then `make run-stop`. That stop is the session's alone, so a helper that
+   would stop it writes a `SESSION:` line with these figures.
+   A batch's fix-up and a promotion's repair have no such stop, and their work is owed whatever it takes: find what holds the builder up, and mend or file that.
+
+Nothing repeats the flag. `make slow-run RUN=<its name>` shows it and takes an answer or a mark.
+
 # Making it stricter or looser
 
 Once you know whether a flag was right, mark it: `make slow-run RUN=<the run> MARK=<right|false-alarm|miss> WHY="<how it was seen>"`. A

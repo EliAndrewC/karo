@@ -100,6 +100,13 @@ pub fn flags(log: &[Value]) -> Vec<Flag> {
     out
 }
 
+// Whether `run` is a builder's whole time ([`super::long_builder`]) and no run of a check, by the time its name ends with:
+// counted apart, since its bar is another.
+#[must_use]
+pub fn builder(run: &str) -> bool {
+    super::long_builder::begun(run).is_some()
+}
+
 // The flag of `run`, where `log` holds one.
 #[must_use]
 pub fn of(log: &[Value], run: &str) -> Option<Flag> {
@@ -128,7 +135,8 @@ pub fn may(log: &[Value], run: &str, now: f64, again_s: f64, one_off: bool) -> b
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.slow_run_answered`
 pub fn found(log: &[Value], now: f64) -> Vec<Finding> {
-    let all = flags(log);
+    let mut all = flags(log);
+    all.retain(|f| !builder(&f.run));
     let mut out: Vec<Finding> = all
         .iter()
         .filter(|f| f.answer.is_none() && !f.one_off && now - f.said >= AGAIN_S)
@@ -157,7 +165,7 @@ pub fn found(log: &[Value], now: f64) -> Vec<Finding> {
                  for a looser bar or fewer questions, more misses for a stricter one (LANE_WATCHDOG_TWICE_S; \
                  docs/process/question-lists/slow-run.md; docs/process/audits/slow-run-flags.md)",
                 all.len(),
-                tally(log)
+                tally(log, false)
             ),
             evidence: json!({"flags": all.len()}),
         });
@@ -165,14 +173,16 @@ pub fn found(log: &[Value], now: f64) -> Vec<Finding> {
     out
 }
 
-// The flags counted by what became of them, for the report. A run's last mark is the one that counts.
+// The flags of builders, or of runs of a check, counted by what became of them, for the report. A run's last mark is the one that counts.
 #[must_use]
-pub fn tally(log: &[Value]) -> String {
-    let all = flags(log);
+pub fn tally(log: &[Value], builders: bool) -> String {
+    let mut all = flags(log);
+    all.retain(|f| builder(&f.run) == builders);
     let open = all.iter().filter(|f| f.answer.is_none()).count();
     let mut marks: std::collections::BTreeMap<&str, &str> = std::collections::BTreeMap::new();
     for l in log.iter().filter(|l| l["event"] == MARK) {
-        if let Some((run, mark)) = l["flag"].as_str().zip(l["mark"].as_str()) {
+        let of = l["flag"].as_str().filter(|r| builder(r) == builders);
+        if let Some((run, mark)) = of.zip(l["mark"].as_str()) {
             marks.insert(run, mark);
         }
     }

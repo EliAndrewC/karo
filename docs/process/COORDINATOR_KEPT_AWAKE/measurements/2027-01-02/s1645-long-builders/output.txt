@@ -1,0 +1,31 @@
+RUNS, by kind of brief: count, median, 95th in 100, longest (minutes), past its bound
+build-half 52 27 127 161 1
+closing-half 34 13 88 146 1
+fix 4004 17 81 437 156
+fixup 22 15 63 76 0
+measurement 45 18 74 162 2
+none 131 20 81 287 5
+BY DAY: runs, past the bound, past 2 hours, past 3, started on a task whose earlier builders took the bound, and notices (each bound passed, and those starts)
+2026-12-13 81 4 1 1 0 6
+2026-12-14 47 1 0 0 1 2
+2026-12-15 96 0 0 0 1 1
+2026-12-16 107 4 2 0 0 4
+2026-12-17 76 23 12 2 3 28
+2026-12-18 87 10 7 2 1 13
+2026-12-19 169 16 10 2 6 26
+2026-12-20 140 6 4 0 5 11
+2026-12-23 26 0 0 0 0 0
+2026-12-24 192 34 14 3 16 53
+2026-12-25 577 16 5 2 4 22
+2026-12-26 573 20 9 1 13 34
+2026-12-27 179 0 0 0 0 0
+2026-12-28 508 7 1 0 2 9
+2026-12-29 276 4 1 0 2 6
+2026-12-30 133 0 0 0 1 1
+2026-12-31 336 5 3 1 4 10
+2027-01-01 519 11 4 0 8 19
+2027-01-02 166 4 4 1 6 11
+BY WHAT THE TASK'S EARLIER BUILDERS TOOK: runs, past the bound, past 2 hours
+the bound or more: 73, 25, 17
+less: 4215, 140, 60
+TASKS: 3495, all their builders together past 2 hours 124, past 4 hours 22

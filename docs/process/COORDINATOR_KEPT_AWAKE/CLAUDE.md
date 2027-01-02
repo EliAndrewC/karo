@@ -81,6 +81,10 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   `NO_TASK=` answers it, from `docs/process/question-lists/slow-run.md`. `CAUSE=big-change` is refused while a crate was compiled twice.
   A run that its change alone explains is said once. `MARK=` says later whether a flag was right, a false alarm or a miss, and the counts
   are due to be read at the tenth flag (GUESS). No escape: a wrong flag is answered too.
+- `long_builder_said`: the watchdog also says, once each, that a builder the runner started has been at work 90 minutes, 150 for a build half (95 in 100
+  of its kind end sooner), again at each further such time, and, as it starts, that a task whose earlier builders took as long has one more. Judge
+  whether the work is worth it, by "A builder" in `docs/process/question-lists/slow-run.md`: leave it, or `make run-stop` it, to be briefed again
+  with less; a repair's has no stop, so find what holds it up. A helper sends up only one to be stopped. No answer is waited for; no escape.
 - `lane_stall_said`: the watchdog also says, then hourly, a promotion check red for 20 minutes with no repair filed; a
   hand-in an hour short of `develop`; and hand-ins queued with no batch open and the lane's work unmoved for 30 minutes (each a GUESS).
   A red that a later snapshot has replaced, or that an open task or a recorded ruling of the arbiter's names, is not said, nor one of a

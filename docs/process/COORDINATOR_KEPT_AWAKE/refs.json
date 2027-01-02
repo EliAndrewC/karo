@@ -35,6 +35,10 @@
     },
     {
       "file": "docs/process/question-lists/slow-run.md",
+      "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.long_builder_said -->"
+    },
+    {
+      "file": "docs/process/question-lists/slow-run.md",
       "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.slow_run_answered -->"
     },
     {
@@ -372,6 +376,18 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/line/live.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/long_builder.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.long_builder_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/long_builder.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.long_builder_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/long_builder.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.long_builder_said"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/low_cap.rs",
@@ -1180,6 +1196,7 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/coordinator-watchdog.md",
     "docs/process/audits/lane-promotion-heartbeat.md",
+    "docs/process/audits/long-builders.md",
     "docs/process/audits/run-dispatch.md",
     "docs/process/audits/session-desk.md",
     "docs/process/audits/slow-run-flags.md",
@@ -1270,6 +1287,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/line/live.rs",
     "rust/gate/crates/lane_watch/src/watchdog/line/live/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/line/tests.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/long_builder.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/long_builder/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/low_cap.rs",
     "rust/gate/crates/lane_watch/src/watchdog/low_cap/tests.rs",
@@ -1442,6 +1461,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1645"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1828"
     },
     {
@@ -1571,6 +1594,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S3729"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "468 T213"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2794,6 +2821,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S1645"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S2316"
     },
     {
@@ -3139,6 +3170,14 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3729-one-event/results.md",
       "name": "S3729"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-02/s1645-long-builders/results.md",
+      "name": "S1645"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-02/s1645-long-builders/results.md",
+      "name": "468 T213"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-02/s3225-jobs-to-the-reader/results.md",
@@ -4100,6 +4139,10 @@
     },
     {
       "file": "docs/process/question-lists/slow-run.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.long_builder_said"
+    },
+    {
+      "file": "docs/process/question-lists/slow-run.md",
       "rule": "COORDINATOR_KEPT_AWAKE.slow_run_answered"
     },
     {
@@ -4408,6 +4451,10 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/flag/figures/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.long_builder_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/flag/figures/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.slow_run_answered"
     },
     {
@@ -4497,6 +4544,14 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/line/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/long_builder.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.long_builder_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/long_builder/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.long_builder_said"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs",
