@@ -174,6 +174,14 @@ fn a_narrower_repeat_is_held_too() {
     let narrow = cover(&world);
     assert!(narrow.stderr.contains("cover not run"), "{}", narrow.stderr);
     assert!(begin(&world, std::slice::from_ref(&a), "").is_err());
+    // the words given let it go
+    karo_text::env::set("COVER_OK", "a reason");
+    let passed = cover(&world);
+    assert!(
+        !passed.stderr.contains("cover not run"),
+        "{}",
+        passed.stderr
+    );
 }
 
 // Where a coverage run of this hold took the crate, its named tests run on a build in the coverage folder and free the next coverage

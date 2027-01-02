@@ -1,0 +1,60 @@
+# Lines no test reached in the closing run at eb34105af98, over the 61 crates of still-owed/owed.txt: 106 lines, 16 crates. None is listed there by number;
+# three stand where a listed line stood (land_carry 609 and 631, queue tests.rs 164) and are mended in F538.T16; rustc had three red tests.
+## rust/gate/crates/core
+  rust/gate/crates/core/src/record/repo.rs (1): 197
+  rust/gate/crates/core/src/regresses.rs (1): 65
+## rust/gate/crates/land_carry
+  rust/gate/crates/land_carry/src/eject_revert/tests.rs (2): 609, 631
+## rust/gate/crates/lane_dispatch
+  rust/gate/crates/lane_dispatch/src/dispatch/account/marks/tests.rs (3): 38, 66, 67
+  rust/gate/crates/lane_dispatch/src/dispatch/account/refused/tests.rs (1): 116
+  rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs (1): 154
+## rust/gate/crates/lane_tier
+  rust/gate/crates/lane_tier/src/snapshot/watched.rs (1): 65
+## rust/gate/crates/measure
+  rust/gate/crates/measure/src/measure/task_origins.rs (2): 151, 506
+  rust/gate/crates/measure/src/measure/task_origins/read.rs (3): 125, 129, 411
+## rust/gate/crates/measure_time
+  rust/gate/crates/measure_time/src/measure/figures.rs (1): 235
+## rust/gate/crates/rustc
+  rust/gate/crates/rustc/src/rustc.rs (1): 628
+  rust/gate/crates/rustc/src/rustc/cover/tries.rs (13): 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 375, 376
+## rust/gate/crates/step_times
+  rust/gate/crates/step_times/src/steps/day.rs (1): 338
+## rust/gate/crates/task
+  rust/gate/crates/task/src/lib.rs (1): 52
+## rust/gate/crates/task_brief
+  rust/gate/crates/task_brief/src/builder_brief/coverage_list.rs (3): 121, 165, 178
+  rust/gate/crates/task_brief/src/pool_hold/run.rs (5): 137, 138, 139, 140, 141
+  rust/gate/crates/task_brief/src/pool_hold/run/prioritize.rs (1): 380
+## rust/guard/builders
+  rust/guard/builders/src/guards/builder_confine_hooks/trial.rs (1): 422
+  rust/guard/builders/src/guards/builder_confine_hooks/trial/repeat.rs (1): 79
+  rust/guard/builders/src/guards/builder_memory_hooks/own_script.rs (1): 58
+  rust/guard/builders/src/guards/pool_idle_hooks/watchdog_guard.rs (1): 55
+## rust/guard/shared/lane
+  rust/guard/shared/lane/src/owed_due/news.rs (1): 145
+  rust/guard/shared/lane/src/pool_hold.rs (5): 204, 442, 443, 444, 445
+  rust/guard/shared/lane/src/pool_hold/category.rs (1): 222
+  rust/guard/shared/lane/src/pool_hold/named.rs (5): 36, 37, 38, 39, 40
+## rust/guard/shared/os
+  rust/guard/shared/os/src/calm.rs (3): 20, 21, 22
+  rust/guard/shared/os/src/cpu.rs (2): 105, 115
+  rust/guard/shared/os/src/known.rs (1): 431
+  rust/guard/shared/os/src/newest/tests.rs (1): 11
+  rust/guard/shared/os/src/ref_tips.rs (3): 39, 40, 41
+  rust/guard/shared/os/src/tool.rs (1): 623
+  rust/guard/shared/os/src/tool/tests.rs (4): 260, 293, 294, 295
+  rust/guard/shared/os/src/waited.rs (22): 130, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220
+## rust/guard/shared/queue
+  rust/guard/shared/queue/src/builder_queue/policy/held/changed.rs (1): 76
+  rust/guard/shared/queue/src/builder_queue/repairs/sorted.rs (1): 99
+  rust/guard/shared/queue/src/builder_queue/tests.rs (1): 164
+## rust/guard/shared/records
+  rust/guard/shared/records/src/features/lookup/dead.rs (3): 100, 101, 102
+  rust/guard/shared/records/src/features/lookup/round.rs (1): 112
+  rust/guard/shared/records/src/features/task_file.rs (1): 368
+  rust/guard/shared/records/src/features/task_view.rs (1): 585
+  rust/guard/shared/records/src/features/tasks/listed.rs (1): 423
+## rust/guard/tree_rules
+  rust/guard/tree_rules/src/guards/source_block_hooks/by_dir.rs (2): 73, 76

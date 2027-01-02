@@ -145,4 +145,5 @@ How to answer: docs/process/question-lists/answering.md. Asked: 5, 6, 7, 8, 9.
 How to answer: docs/process/question-lists/answering.md. Asked: 10.
 
 10. **Is the old form gone everywhere?**
-   - **Answer**: <one or two sentences naming what you saw>
+   - **Answer**: Yes: the closing run over the 61 listed crates found three of the 2,924 lines untested, mended in F538.T16, and after that none; 89 lines newer than the list are
+     F538.T53's. The rollout's eight pieces took 25 minutes at the mean beside S3324's 101, none its expected time (`measurements/2027-01-01/closing-run/results.md`).

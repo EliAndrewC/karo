@@ -440,6 +440,10 @@
   "names": [
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "specs/open/features/538-coverage-overhaul/measurements/2027-01-01/closing-run/results.md"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "489 T69"
     },
     {
@@ -460,19 +464,7 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "538 T07"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T08"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "538 T09"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "538 T10"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -488,23 +480,15 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T16"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T27"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T31"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "538 T33"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "538 T41"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "538 T43"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -917,6 +901,66 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/05.md",
       "name": "538 T42"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T03"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T04"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T05"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T06"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T07"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T09"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T10"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T11"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T12"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T33"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T41"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T43"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T46"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T47"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/06.md",
+      "name": "538 T48"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -1377,6 +1421,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T13"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T16"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",

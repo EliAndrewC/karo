@@ -20,9 +20,10 @@ use super::{cover_dir, kept_as, order, red};
 use crate::rustc::{crates, own_writes, shown, World};
 use crate::Reply;
 
-// The words after which a run is run although it would be held: two words or more.
+// The words after which a run is run although it would be held: two words or more. A test's are its own, or the words given to a coverage
+// run of this crate would pass the runs its tests hold (538 T16).
 pub(in crate::rustc) fn escape() -> String {
-    std::env::var("COVER_OK").unwrap_or_default()
+    karo_text::env::var("COVER_OK")
 }
 
 // PROCESS: GUESS

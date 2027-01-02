@@ -605,10 +605,8 @@ fn a_later_hand_in_that_cannot_come_back_is_held_with_a_held_change() {
     let mut e = w.ejection(&c);
     e.hold = Some("ask:lane-T2".to_owned());
     let got = eject(&w.tree, NOW, &e).unwrap();
-    let Ejected::Held { with, .. } = got else {
-        panic!()
-    };
-    assert_eq!(resting(&with), std::slice::from_ref(&l));
+    let rests = |with: &[Back]| resting(with) == std::slice::from_ref(&l);
+    assert!(matches!(&got, Ejected::Held { with, .. } if rests(with)));
     assert!(w.repairs().is_empty());
     let line = &w.log()[2];
     assert_eq!(line["change"], l.as_str());
@@ -627,15 +625,14 @@ fn later_hand_ins_are_reverted_with_it_newest_first_passing_one_that_touches_no_
     // Both are carried back oldest first, and each stops on the failing change's line: the one repair has all the changes in order
     let revert = w.staging();
     assert_eq!(w.at(&revert, "docs/x.md").as_deref(), Some("a\n"));
-    let Ejected::Reverted { repair, with, .. } = got else {
-        panic!()
-    };
-    assert_eq!(resting(&with), [l1.clone(), l2.clone()]);
+    let rests = |with: &[Back]| resting(with) == [l1.clone(), l2.clone()];
+    assert!(matches!(&got, Ejected::Reverted { with, .. } if rests(with)));
     assert_eq!(w.log()[0]["with"], serde_json::json!([l1, l2]));
     let under: Vec<Value> = w.log()[1..].to_vec();
     let changes: Vec<&str> = under.iter().filter_map(|x| x["change"].as_str()).collect();
     assert_eq!(changes, [&c, &l1, &l2]);
-    assert!(under.iter().all(|x| x["repair"] == repair.as_str()));
+    let filed = |id: &str| under.iter().all(|x| x["repair"] == id);
+    assert!(matches!(&got, Ejected::Reverted { repair, .. } if filed(repair)));
     assert_eq!(w.repairs().len(), 1);
 }
 

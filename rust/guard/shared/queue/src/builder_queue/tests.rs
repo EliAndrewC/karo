@@ -160,10 +160,8 @@ fn a_free_tree_with_an_open_task_under_the_count_is_idle() {
     assert_eq!(idle(&clone, 1), Verdict::Quiet);
     // the free tree gone from disk: a new one while the trees named are fewer than the count, none at it
     std::fs::remove_dir(clone.join(".worktrees/b1")).unwrap();
-    let Verdict::Idle(made) = idle(&clone, 3) else {
-        panic!()
-    };
-    assert_eq!(made.tree, std::path::PathBuf::new());
+    let at_none = std::path::Path::new("");
+    assert!(matches!(idle(&clone, 3), Verdict::Idle(made) if made.tree == at_none));
     assert_eq!(idle(&clone, 2), Verdict::Quiet);
 }
 
