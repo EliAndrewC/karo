@@ -66,6 +66,10 @@ share token-want-critical; rm -f "$SLOTS/mem-used"
 is "critical first: a short build takes no first token while a critical one waits" none "$(KARO_TOOL_BUILD_SLOT=small asks first)"
 freed
 is "critical first: and one once none does" token-4 "$(KARO_TOOL_BUILD_SLOT=small asks first)"
+# S2489: catches a look at the mark, which holds its file alone for an instant, read as a critical build that waits
+release; hold token-want-critical
+is "critical first: another call's look at the mark is no waiter" token-4 "$(KARO_TOOL_BUILD_SLOT=small asks first)"
+release
 # A CRITICAL BUILD GROWS FIRST (497 T91): short of a token it holds `token-want-more`, no other build growing meanwhile; the first one
 # freed is its own. Catches develop's refresh left on its first token while builders' builds took each one freed
 fresh; : > "$JOBSLOG"; hold token-1 token-2 token-3 token-4 token-5 token-6 token-7
@@ -190,8 +194,8 @@ regains() { ( . "$C/scripts/hooks/lib/build-slot.sh"; _build_slot_regained "$SLO
 is "one place lent: no common one is taken past a waiter with place 0 free" none "$(regains)"
 hold token-0
 is "one place lent: one is, a critical build on place 0" token-4 "$(regains)"
-hold token-want-critical
-is "one place lent: none past a critical build that waits for its first" none "$(regains)"; release
+share token-want-critical
+is "one place lent: none past a critical build that waits for its first" none "$(regains)"; release; freed
 rm -f "$SLOTS/lend-idle" "$SLOTS/mem-used" "$SLOTS/lend.fifo.lent"
 release
 # ANY TOOL BUILD OF A PRIORITIZED TREE GOES FIRST TOO (511 T22, `slot/first.rs`): develop's `karo-rust first` answers for the tree, by the

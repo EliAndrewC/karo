@@ -12,7 +12,7 @@ use karo_base::poll::until;
 use super::borrow::none;
 use super::pool::pool_at;
 use crate::checks::scratch;
-use crate::rustc::slot::pool::{Pool, Wait};
+use crate::rustc::slot::pool::{locked, Pool, Wait, LOCK_EX, LOCK_NB, LOCK_SH};
 use crate::rustc::slot::ticket::{Ticket, STALE};
 
 fn wait(poll: u64) -> Wait<'static> {
@@ -24,7 +24,8 @@ fn wait(poll: u64) -> Wait<'static> {
     }
 }
 
-// `wait` given up after a minute, so that a test that goes wrong ends.
+// `wait` given up at the bound of a hang. A test lets go what such a waiter waits for when it fails, by holding it inside the scope that
+// the waiter runs in: else a failed assertion stands for the whole bound, ten minutes of a promotion (S2489).
 fn brief(poll: u64) -> Wait<'static> {
     Wait {
         ceiling: karo_base::poll::HUNG,
@@ -185,7 +186,7 @@ fn a_waiter_reads_the_count_again_and_keeps_its_place_in_line() {
             .unwrap()
             .following(&none, false)
     };
-    let mut held: Vec<File> = (0..9)
+    let held: Vec<File> = (0..9)
         .map(|i| pool_at(&dir, i + 1, i).take_free().unwrap())
         .collect();
     let stands = |kind: &str, n: usize| {
@@ -197,7 +198,8 @@ fn a_waiter_reads_the_count_again_and_keeps_its_place_in_line() {
     };
     let (tell, told) = mpsc::channel();
     lay("5");
-    std::thread::scope(|s| {
+    let _held = std::thread::scope(|s| {
+        let mut held = held;
         let start = |who: &'static str, poll: u64| {
             let (p, tell) = (long(), tell.clone());
             s.spawn(move || {
@@ -232,6 +234,7 @@ fn a_waiter_reads_the_count_again_and_keeps_its_place_in_line() {
             .collect();
         assert_eq!(line["places"], 5);
         assert_eq!(line["ticket_end"], "0-4-2-9-011");
+        held
     });
     let second = told.recv().unwrap();
     assert_eq!(second, ("younger", Some("token-8".to_owned())));
@@ -242,7 +245,7 @@ fn a_waiter_reads_the_count_again_and_keeps_its_place_in_line() {
 fn a_waiter_starts_on_no_token_past_a_lowered_count_and_marks_its_wait_anew() {
     let dir = scratch("ticket-count-cut");
     let lay = |n: &str| std::fs::write(dir.join("compiler-places"), n).unwrap();
-    let mut held: Vec<File> = (0..8)
+    let held: Vec<File> = (0..8)
         .map(|i| pool_at(&dir, i + 1, i).take_free().unwrap())
         .collect();
     let long = Pool::of(&none, &dir, false)
@@ -253,7 +256,8 @@ fn a_waiter_starts_on_no_token_past_a_lowered_count_and_marks_its_wait_anew() {
     let set = set.following(&by_hand, false);
     let comes =
         |look: &dyn Fn() -> bool| until(karo_base::poll::HUNG, Duration::from_millis(1), look);
-    std::thread::scope(|s| {
+    let _held = std::thread::scope(|s| {
+        let mut held = held;
         let waiter = s.spawn(|| long.take_first(Some(&brief(1))).0);
         assert!(comes(&|| standing(&dir).len() == 1));
         assert!(!long.critical_wanted());
@@ -268,9 +272,33 @@ fn a_waiter_starts_on_no_token_past_a_lowered_count_and_marks_its_wait_anew() {
         let got = waiter.join().unwrap().unwrap();
         let name = crate::rustc::slot::mark::token_name(&got);
         assert_eq!(name.as_deref(), Some("token-0"));
+        held
     });
     // a run's own count stands over the one laid; waited for, as another test's child may still hold a copy of the waiter's marks
     let own = set.take_first(Some(&brief(1))).0.unwrap();
     let name = crate::rustc::slot::mark::token_name(&own).unwrap();
     assert!(["token-6", "token-7"].contains(&name.as_str()), "{name}");
+}
+
+// Of two looks at one mark in the same instant one took the other for a waiter: a build gave way where nobody waited, and a waiter's own
+// looks said that a critical build waited (check-5347, 2027-01-02, S3829).
+// Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
+#[test]
+fn another_call_s_look_at_a_mark_is_no_waiter_and_a_waiter_s_shared_lock_is() {
+    let dir = scratch("ticket-look");
+    let p = pool_at(&dir, 1, 0);
+    assert!(!p.critical_wanted());
+    let mark = || {
+        File::options()
+            .read(true)
+            .write(true)
+            .open(dir.join("token-want-critical"))
+    };
+    let look = mark().unwrap();
+    assert!(locked(&look, LOCK_EX | LOCK_NB));
+    assert!(!p.critical_wanted(), "a look was read as a waiter");
+    drop(look);
+    let waiter = mark().unwrap();
+    assert!(locked(&waiter, LOCK_SH | LOCK_NB));
+    assert!(p.critical_wanted());
 }

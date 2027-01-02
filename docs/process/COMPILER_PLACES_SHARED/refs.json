@@ -207,6 +207,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.longest_waiter_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.one_pool"
     },
     {
@@ -546,6 +550,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S2244"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S2489"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -1026,6 +1034,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "S2124"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "S2489"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
@@ -4078,6 +4090,18 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2027-01-01/standalone-s3489-wrapper/wrapper.py",
       "name": "scripts/gates/rustc-placed.sh"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2027-01-02/s2489-look-no-waiter/look.py",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2027-01-02/s2489-look-no-waiter/results.md",
+      "name": "S2489"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2027-01-02/s2489-look-no-waiter/results.md",
+      "name": "S2505"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/looks.jsonl",

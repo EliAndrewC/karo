@@ -130,6 +130,9 @@ pub(in crate::rustc) const FLAGS: [&str; 2] = ["CARGO_MAKEFLAGS", "MAKEFLAGS"];
 // (a lane or critical build's) and the critical path's. `build-slot-pool.sh` names the same.
 // PROCESS: COMPILER_PLACES_SHARED.critical_first
 const WANTS: [&str; 3] = ["token-want", "token-want-lane", "token-want-critical"];
+// How often a look at a waiter's mark asks before it says that one waits (`Pool::waited_on`).
+// PROCESS: NONE - a GUESS: that another look ends between two asks is rare, and three times running rarer
+const LOOKS: usize = 3;
 // The file a critical build that is building holds a shared lock on while it is short of a token.
 // PROCESS: COMPILER_PLACES_SHARED.critical_first
 const MORE: &str = "token-want-more";
@@ -501,13 +504,18 @@ impl Pool {
         self.waited_on(WANTS[CRITICAL])
     }
 
+    // Whether a waiter's shared lock on `want` stands. The look asks for the file alone, which another call's look may hold at this
+    // instant: no waiter holds it then, since a shared lock would be refused too. A shared lock given says a waiter stands, or that
+    // such a look has just ended, so the file is asked for again, `LOOKS` times in all.
+    // PROCESS: COMPILER_PLACES_SHARED.longest_waiter_first
     fn waited_on(&self, want: &str) -> bool {
         self.open(want).is_some_and(|f| {
-            let free = locked(&f, LOCK_EX | LOCK_NB);
-            if free {
+            (0..LOOKS).all(|_| {
+                let beside_a_waiter =
+                    !locked(&f, LOCK_EX | LOCK_NB) && locked(&f, LOCK_SH | LOCK_NB);
                 locked(&f, LOCK_UN);
-            }
-            !free
+                beside_a_waiter
+            })
         })
     }
 

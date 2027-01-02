@@ -376,11 +376,15 @@ _build_slot_behind() {
 }
 
 # _build_slot_wanted <dir> [<mark>]: true where a call waits for its first token - a waiter's shared lock on <mark>, `token-want` where
-# none is named, stands (`pool.rs`' `waited_on`); no file is none
+# none is named, stands (`pool.rs`' `waited_on`); no file is none. Another call's look holds the file alone for an instant: it refuses a
+# shared lock too, so it is told from a waiter, and one that ends between the two asks by asking again
 _build_slot_wanted() {
-  local f=$1/${2:-token-want}
+  local _ f=$1/${2:-token-want}
   [ -e "$f" ] || return 1
-  ! flock -n "$f" true 2>/dev/null
+  for _ in 1 2 3; do
+    flock -n "$f" true 2>/dev/null && return 1
+    flock -n -s "$f" true 2>/dev/null || return 1
+  done
 }
 
 # _build_slot_grown <dir> <from> <count> [<own> <common> [<gate>]]: a further token for a running build taken, its descriptor in

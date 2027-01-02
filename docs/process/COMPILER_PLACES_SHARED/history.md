@@ -91,3 +91,14 @@
   by the Rust broker 5, one a build, from 10 s on.
 - **Reopens**: over 5 compilers in more than 5% of the samples taken a minute or more into a lowered limit (`look.py` there), or a build seen to
   stand still under one.
+
+## A look at a waiter's mark is told from the waiter (2027-01-02, S2489, `longest_waiter_first`)
+
+- **Weighed**: a first attempt at this trouble: a look asks for the mark's file alone, and another look at the same instant was read as a
+  waiting build. A build then gave way where none waited, and a test of the line failed on it in check-5347 and stood 600 s. **The cause**:
+  a refused exclusive lock was taken to mean a waiter, and a look holds one too.
+- **Taken**: where the exclusive lock is refused, a shared one is asked for: a look refuses it, a waiter does not. Asked three times, since a
+  look may end between the two (a GUESS). The gate's builds and the shell's do the same.
+- **Rejected**: looks by a shared lock alone, as at `ahead`: the waiters of these marks hold a shared lock themselves, so none would be seen.
+- **Measurements**: `measurements/2027-01-02/s2489-look-no-waiter/results.md`.
+- **Reopens**: a test of the line failing and passing again in promotion.
