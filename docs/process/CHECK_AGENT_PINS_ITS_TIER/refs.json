@@ -42,6 +42,10 @@
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s3779-desk-after-mend/results.md",
+      "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
+    },
+    {
       "file": "docs/process/feature-work/part-2.md",
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
     },
@@ -588,6 +592,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S3466"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S3779"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2560-low-first-look/look.py",
@@ -2124,6 +2132,46 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/words.txt",
       "name": "S2868"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s3779-desk-after-mend/read-by-another.md",
+      "name": "S974"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s3779-desk-after-mend/read-by-another.md",
+      "name": "S2783"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s3779-desk-after-mend/read-by-another.md",
+      "name": "S3790"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s3779-desk-after-mend/read-by-another.md",
+      "name": "S3808"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s3779-desk-after-mend/results.md",
+      "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s3779-desk-after-mend/results.md",
+      "name": "S2782"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s3779-desk-after-mend/results.md",
+      "name": "S2783"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s3779-desk-after-mend/results.md",
+      "name": "S3050"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s3779-desk-after-mend/results.md",
+      "name": "S3779"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s3779-desk-after-mend/results.md",
+      "name": "S3783"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",

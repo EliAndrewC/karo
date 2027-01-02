@@ -87,3 +87,14 @@
 - **Rejected**: the plan review dropped for marked tasks: it found all three serious faults. Small ones, and a script's batches, have none, on either model.
 - **Measurements**: `measurements/2027-01-02/s2868-ten-built-again/results.md`.
 - **Reopens**: S3007's figures: a serious fault that got past the plan review, or a place left behind in 20% of marked tasks told the words.
+
+## `session-desk` stays at low after its mend (2027-01-02, S3779, `downgrade_after_trial`)
+
+- **Weighed**: a further attempt after S2783, not enough because left by plan: one serious fault in twenty, so ten runs after the mend were owed. **The cause**: a run told only
+  of a `SESSION:` line in its last reply went on past a refused step.
+- **Taken**: low stands. No serious fault in ten runs of nineteen begun since the mend, and runs 02 and 12 told a refused step and ended.
+  Run 01 told of a held step 9 minutes late, after its next ask: an edge case, as it was told and told rightly.
+- **Rejected**: medium put back: the rule asks it only on a further serious fault, and none was found.
+- **Rejected**: ten more runs: the GM asks ten, and the live runs settle a rare fault.
+- **Measurements**: `measurements/2027-01-02/s3779-desk-after-mend/results.md`.
+- **Reopens**: a serious fault found later in a run of `session-desk` at low.
