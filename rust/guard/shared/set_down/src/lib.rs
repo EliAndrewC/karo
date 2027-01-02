@@ -9,3 +9,14 @@ pub mod guards {
 // the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
 use karo_held_git as _;
+
+#[cfg(test)]
+mod tests {
+    // Catches a test of a crate built on the queue reading the machine's own process table.
+    // Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+    #[test]
+    fn a_dependent_s_test_looks_where_no_process_is() {
+        let at = karo_queue::handout::idle::proc();
+        assert_eq!(at, std::path::Path::new("/proc/no-processes"));
+    }
+}

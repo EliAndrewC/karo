@@ -540,7 +540,7 @@ pub(crate) fn offer_in(held: &[Tree], read: &karo_lane::lane_wake::Reading) -> O
     for r in open {
         let owns = owned.iter().find(|(o, _)| *o == r.id).map(|(_, w)| *w);
         let holds = |t: &&Tree| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x));
-        let taken = |t: &&Tree| !idle::left::left_by_run_list(common, Path::new(idle::PROC), t);
+        let taken = |t: &&Tree| !idle::left::left_by_run_list(common, idle::proc(), t);
         let why = if let Some(t) = held.iter().find(holds).filter(taken) {
             Some(format!(
                 "in flight ({} holds {})",

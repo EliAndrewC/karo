@@ -88,3 +88,11 @@
 - **Rejected**: the refusal left on the whole ratio: it let a new test of 0.2 s by in 5 of 14 passes, the limit on the waiting in 1, and neither refused a fast one in 692 tries.
 - **Measurements**: `measurements/2027-01-01/f536-t12-waiting/results.md`.
 - **Reopens**: a run of `make test-times LIST=1` that leaves over a tenth of its tests unread; or two sound tests refused in a week.
+
+## A dependent crate's test looks where no process is, by asking what program runs (2027-01-01, S3619, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after S3590, not enough because it was left by plan: it filed this. **The cause**: `handout::idle::PROC` chose by `cfg(test)`,
+  which holds in `karo_queue`'s own test build alone.
+- **Taken**: `idle::proc()` asks `karo_os::own_program::exe()`, which gives none in a test binary. `task_brief`'s three literal `/proc` readings use it too.
+- **Rejected**: a switch on `karo_os`'s `testkit`: `scripts/hooks/karo-guard.sh` builds a used guard with `--examples`, which turns it on.
+- **Reopens**: a used program that counts no live builder, or over 5 tests of `lane_dispatch` at 100 ms by `make test-times`.

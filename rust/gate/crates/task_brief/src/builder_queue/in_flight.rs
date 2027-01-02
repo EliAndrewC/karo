@@ -32,7 +32,7 @@ pub fn in_flight(common: &Path, trees: &[builder_pool::Tree], builders: usize) -
             named.join(", ")
         )
     };
-    let proc = Path::new("/proc");
+    let proc = karo_queue::handout::idle::proc();
     let idle = karo_queue::handout::idle::held_idle_in(common, proc, trees);
     if !idle.is_empty() {
         let said = karo_queue::handout::idle::said(&idle);

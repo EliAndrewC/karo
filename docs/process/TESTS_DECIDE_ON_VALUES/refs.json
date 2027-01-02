@@ -262,6 +262,10 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
+      "file": "rust/guard/shared/queue/src/handout/idle.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "scripts/make/measure.mk",
       "citation": "# PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     }
@@ -389,6 +393,8 @@
     "rust/guard/shared/queue/src/builder_queue/called_out/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/sweep/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/held.rs",
+    "rust/guard/shared/queue/src/handout/idle.rs",
+    "rust/guard/shared/set_down/src/lib.rs",
     "scripts/make/measure.mk",
     "scripts/make/rust.mk"
   ],
@@ -431,6 +437,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "scripts/hooks/karo-guard.sh"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S1638"
     },
     {
@@ -444,6 +454,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S3590"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S3619"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -979,6 +993,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/lane_snapshot"
     },
     {
@@ -1016,6 +1034,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/task_brief"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -1124,6 +1146,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S3590"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S3619"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -4761,6 +4787,14 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/sweep/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/handout/idle.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/guard/shared/set_down/src/lib.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {

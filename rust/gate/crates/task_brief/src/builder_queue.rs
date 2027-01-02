@@ -171,7 +171,8 @@ fn walked<'a>(
     let read = queue::memo::reading(&p.common);
     let pool = handout::Pool {
         common: &p.common,
-        counted: builder_tree::count::held(&p.common, Path::new("/proc"), &trees).len(),
+        counted: builder_tree::count::held(&p.common, karo_queue::handout::idle::proc(), &trees)
+            .len(),
         held: &held,
         builders,
         read: Some(&read),
@@ -406,7 +407,7 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
     // tasks left out are said, with F= naming no feature too
     let (mut out, left) = if verb == "builder-next" {
         (
-            stopped_first(&p.common, Path::new("/proc")),
+            stopped_first(&p.common, karo_queue::handout::idle::proc()),
             crate::pool_hold::run::first_lines(verb, &policy::run::priority_over(&r)),
         )
     } else {

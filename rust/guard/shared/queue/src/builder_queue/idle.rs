@@ -304,7 +304,7 @@ fn held_idle(
     trees: &[karo_text::builder_pool::Tree],
     theirs: &[&karo_text::builder_pool::Tree],
 ) -> usize {
-    crate::handout::idle::held_idle_in(read.common(), Path::new(crate::handout::idle::PROC), trees)
+    crate::handout::idle::held_idle_in(read.common(), crate::handout::idle::proc(), trees)
         .into_iter()
         .filter(|(t, _)| !theirs.contains(t))
         .count()
@@ -316,12 +316,12 @@ fn outside_in(
     trees: &[karo_text::builder_pool::Tree],
     theirs: &[&karo_text::builder_pool::Tree],
 ) -> usize {
-    use crate::handout::idle::{held_idle_in, outside, PROC};
-    let left = outside::trees(read.common(), Path::new(PROC));
+    use crate::handout::idle::{held_idle_in, outside, proc};
+    let left = outside::trees(read.common(), proc());
     if left.is_empty() {
         return 0;
     }
-    let idle = held_idle_in(read.common(), Path::new(PROC), trees);
+    let idle = held_idle_in(read.common(), proc(), trees);
     let counted = |t: &&karo_text::builder_pool::Tree| {
         left.contains(&t.tree) && !theirs.contains(t) && !idle.iter().any(|(i, _)| i == t)
     };

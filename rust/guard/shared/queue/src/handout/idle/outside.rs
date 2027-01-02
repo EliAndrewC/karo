@@ -10,8 +10,8 @@ use std::time::SystemTime;
 use karo_text::builder_pool::Tree;
 use karo_text::layout::Layout;
 
+use super::proc;
 use super::stopped::{briefs_of, empty, Stopped};
-use super::PROC;
 use crate::builder_queue::lasting::{self, Lasting};
 use crate::builder_queue::memo;
 use crate::builder_queue::policy::designated::{self, Set};
@@ -63,11 +63,7 @@ pub fn vacant(g: &Ground, all: Option<&Set>) -> Vec<PathBuf> {
         return Vec::new();
     }
     kept::lapses_at(karo_os::iso::now_secs() + AGAIN_S);
-    left(
-        &crate::builder_queue::common_of(g.clone),
-        Path::new(PROC),
-        all,
-    )
+    left(&crate::builder_queue::common_of(g.clone), proc(), all)
 }
 
 // The trees left, the set being `all`, read once a command.
