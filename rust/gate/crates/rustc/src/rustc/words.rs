@@ -73,7 +73,7 @@ pub(super) fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
 pub(super) fn fix_for(cmd: &str) -> &'static str {
     match cmd {
         "lint" => "fix what clippy names (an exception is `#[expect(lint, reason = \"...\")]`)",
-        "format" => "run `make format CRATE=<dir>` (or `FILE=<path>`, one file alone; bare `make format` rewrites every crate); where it names an assert's message on a line of its own, bind the values to locals first so the assert fits one line",
+        "format" => "run `make lint-fix CRATE=<dir>`, which formats (outside a builder's tree `make format CRATE=<dir>` or `FILE=<path>` too); where it names an assert's message on a line of its own, bind the values to locals first so the assert fits one line",
         "test" => "fix the failing test cargo names",
         "cover" => "test the lines llvm-cov names, from the crate's tests; a crate whose build, tests or report failed says its own fix on its line above",
         "dead" => "delete the pub fn it names, or call it",

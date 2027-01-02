@@ -197,3 +197,24 @@ fn the_kept_file_is_cut_to_its_newest_lines() {
     assert_eq!(format(&world).code, 0);
     assert_eq!(count(&world, "formats"), 1);
 }
+
+// A hand-in run again over unchanged code: the file its first run wrote is not given to rustfmt a third time, and no format step is logged
+// for the run that formatted nothing. Would catch a repeated hand-in counted as a second format.
+// Asserts RUST_FORMATTED_ON_COMMIT.once_at_commit.
+#[test]
+fn a_run_again_over_a_file_it_wrote_starts_no_rustfmt_and_logs_no_format() {
+    tree!(root, world, kept);
+    write(&root, "rust/a/src/t.rs", "fn  t() {}\n");
+    let words = naming(&["rust/a/src/t.rs".to_owned()]);
+    let logged = || {
+        let lines = crate::rustc::tests::phases::phases(&root);
+        lines.iter().filter(|l| l["step"] == "format").count()
+    };
+    assert_eq!(dispatch(&world, &words).code, 0);
+    assert_eq!(read(&root, "rust/a/src/t.rs"), TIDY);
+    // the file, then what was written of it
+    assert_eq!((count(&world, "formats"), logged()), (2, 1));
+    assert_eq!(dispatch(&world, &words).code, 0);
+    assert_eq!((count(&world, "formats"), logged()), (2, 1));
+    assert!(kept.is_file());
+}

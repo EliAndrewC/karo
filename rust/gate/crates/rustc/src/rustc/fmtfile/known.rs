@@ -5,12 +5,13 @@
 // file's directory, and the version it says there. It names no path and no tree, so one file serves every tree. rustup chooses the
 // toolchain, by the `rust-toolchain.toml` above a file, so the version is asked of rustfmt itself, once a run for each such file met.
 //
-// Only a text rustfmt was given and left as it was is kept: it does not promise that its own output stands. What cannot be read or
+// Only a text rustfmt was given and left as it was is kept: it does not promise that its own output stands, so a file written is asked again. What cannot be read or
 // written here only has a text formatted again.
 
 use std::collections::{BTreeMap, HashSet};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
 
 use karo_base::sha256;
@@ -41,6 +42,8 @@ pub(super) struct Known {
     stood: HashSet<String>,
     places: Mutex<Places>,
     new: Mutex<Vec<String>>,
+    // whether a rustfmt was started over a text of this run
+    started: AtomicBool,
 }
 
 // The nearest file of `names` in `dir` or above it.
@@ -81,6 +84,7 @@ impl Known {
             at,
             places: Mutex::default(),
             new: Mutex::default(),
+            started: AtomicBool::default(),
         })
     }
 
@@ -117,6 +121,14 @@ impl Known {
         let mut line = sha256::hex([&place, edition, text].join("\0").as_bytes());
         line.truncate(32);
         Some(line)
+    }
+
+    pub(super) fn starts(&self) {
+        self.started.store(true, Ordering::Relaxed);
+    }
+
+    pub(super) fn started(&self) -> bool {
+        self.started.load(Ordering::Relaxed)
     }
 
     // Whether `line` was kept before this run.

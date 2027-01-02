@@ -3,7 +3,7 @@ Every commit's staged Rust files are formatted as it is made, by a git pre-commi
 - `staged_formatted`: `git commit` runs `scripts/git-hooks/pre-commit`, which puts each staged `.rs` file that a crate owns through
   rustfmt with that crate's edition, stages the result and names the file. A file no crate owns is left, nothing said.
 - `once_at_commit`: a task's code is formatted once, by its hand-in as it commits, which then skips the hook. The hand-in mends an assert's
-  message too, and refuses one it cannot mend. `make builder-checks` has no format step, neither a write nor a question. Instead, for a file wanted formatted sooner: `make format FILE=<path>`.
+  message too, and refuses one it cannot mend. `make builder-checks` has no format step, neither a write nor a question. `make format` in a tree a builder holds does nothing and says so. No escape; instead the hand-in.
 - `known_text_skipped`: a staged text that `make format FILE=`, a hand-in's too, keeps as one rustfmt left unchanged is committed as it is, with no
   rustfmt started. The text, the edition, the rustfmt configuration and rustfmt's version must all be the kept one's.
 - `staged_text_only`: what is formatted is the staged text, alone: an unstaged edit stays unstaged, and a file's `mod` children

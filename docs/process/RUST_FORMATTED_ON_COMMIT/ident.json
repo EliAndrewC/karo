@@ -3,6 +3,7 @@
   "summary": "Every commit's staged Rust files are formatted as it is made, by a git pre-commit hook no one has to remember",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S3731", "rule": "once_at_commit", "figures": {"works": {"target": "format-repeats SINCE={start}", "figure": "NUMBER ([0-9.]+) WORK", "below": 0.05, "before": 0.19}, "unbroken": {"by_hand": "the session: gate runs since the landing red at rust format --check; 0 looked for, above 0 is a miss", "no_command": "no make target counts the gate's reds by step", "clock": false, "ongoing": true}, "used": {"by_hand": "the session: builder transcripts since the landing with the answer `nothing formatted`, or none with a make format at all; either is read as met", "no_command": "no log holds a format that ran nothing", "clock": false}}},
     {
       "kind": "event",
       "case": "the gate's rust format --check red on a commit of more than 0 of the last 50 landed tasks (a GUESS; 1 of 259 measured 2026-12-20, the hook having found no rustfmt on the PATH), or a commit found made with the hook skipped"

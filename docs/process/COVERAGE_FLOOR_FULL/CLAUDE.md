@@ -21,5 +21,5 @@ Main takes a batch only when each Rust crate's own tests run 100% of its lines
 - `direct_route_unasked`: a `[blocking]` change taken straight to main runs none; the next batch's gate does.
 - `unrun_message_named`: the hand-in's format mends a new assert message that it leaves on a line of its own: words alone go into a comment above
   the assert, and an `assert!`'s condition is bound to a local so that a value fits beside it. It refuses the hand-in on any other, naming it.
-  `make format FILE=<path>` does both sooner.
+  `make format FILE=<path>` does both sooner, outside a builder's tree.
 - `documents_tell_floor`: a test fails where a document a session acts on tells of a floor the gate does not have.

@@ -952,6 +952,10 @@ fn cli_in(tree: &dyn Fn() -> PathBuf, args: &[String]) -> Reply {
     if let Some(said) = light::unbuilt(tree, cmd, args.get(1..).unwrap_or_default()) {
         return said;
     }
+    let args = &match fmtfile::by_hand(&tree(), args) {
+        Ok(words) => words,
+        Err(reply) => return reply,
+    };
     // another project's own program for the step, where its settings list one
     if let Some(said) = listed::run(&tree(), args) {
         return said;

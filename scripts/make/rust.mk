@@ -96,8 +96,8 @@ test-times:      ## [project] a crate's tests run once together, those near the 
 	@if [ -z "$(CRATE)$(LIST)" ]; then printf 'make test-times: CRATE=<crate dir> is required - e.g. make test-times CRATE=rust/building_maps\n' >&2; exit 2; fi
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust test-times $(if $(GIT),--git) $(if $(LIST),$(if $(filter counts,$(LIST)),--counts,--list)) $(foreach c,$(CRATE),--crate "$(c)")
 
-format:         ## [static] rustfmt over the Rust phases' crates (feature 444 T17), or over CRATE=<dir>'s alone, or FILE=<path>'s alone - that file, not its mod children, with its crate's edition (451 T34)   [CRATE=<dir>] [FILE="<path> ..."]
-	"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust format $(foreach c,$(CRATE),--crate "$(c)") $(foreach f,$(FILE),--file "$(f)")
+format:         ## [static] rustfmt over the Rust phases' crates (feature 444 T17), or over CRATE=<dir>'s alone, or FILE=<path>'s alone - that file, not its mod children, with its crate's edition (451 T34); in a tree a builder holds it does nothing, the hand-in formats (S3731)   [CRATE=<dir>] [FILE="<path> ..."]
+	"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust format --by-hand $(foreach c,$(CRATE),--crate "$(c)") $(foreach f,$(FILE),--file "$(f)")
 
 # PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender
 lint-fix:       ## [static] clippy's machine fixes, then the format, then the strict lint, over CRATE=<dir>'s crates one after another (468 T73, T93): exit 0 says they now lint clean, and that a held tree holds no function refused as too long, nor one split from it, past the lower bar (rust fn-length --held, asked first with no compile; a tree no builder holds, the lane's, is not asked: 497 T37); the lane runs it in a red batch's own tree, a crate a call, before it asks a fix-up builder for lint, and commits what it changed as that builder's head start - or, every tooling crate clean, as the fix-up itself, no builder - builders do not lint   CRATE=<dir>

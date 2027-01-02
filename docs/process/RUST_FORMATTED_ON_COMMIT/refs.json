@@ -18,6 +18,10 @@
       "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/fmtfile.rs",
+      "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
       "citation": "// PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
     },
@@ -127,6 +131,7 @@
     "rust/gate/crates/rustc/src/rustc/fmtfile.rs",
     "rust/gate/crates/rustc/src/rustc/tests/fmtfile.rs",
     "rust/gate/crates/rustc/src/rustc/tests/fmtfile/hook_e2e.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/fmtfile/known.rs",
     "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/hooks_path.rs",
     "scripts/CLAUDE.md",
@@ -177,6 +182,10 @@
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
       "name": "S3103"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "S3731"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
@@ -233,6 +242,10 @@
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
       "name": "scripts/git-hooks/pre-commit"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
+      "name": "S3731"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-16/477-t658-format-reds/record.md",
@@ -371,6 +384,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/fmtfile/hook_e2e.rs",
       "rule": "RUST_FORMATTED_ON_COMMIT.known_text_skipped"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/fmtfile/known.rs",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",

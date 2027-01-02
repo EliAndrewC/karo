@@ -79,3 +79,12 @@
   check. The mend made in the commit hook: a commit made by hand would wait for a gate program or have its code changed unsaid.
 - **Measurements**: `docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-30/s3103-one-format/results.md`.
 - **Reopens**: a mend at the hand-in breaks a build or a test, once; or more than 10 hand-ins a day are refused by the format (a GUESS).
+
+## 2027-01-01: a format asked by hand, or of unchanged files, formats nothing (S3731)
+
+- **Weighed**: a further attempt after S2904, S3103, not enough because both took out formats that the tooling asked for, and left a builder's own `make format` (`once_at_commit` advised it) and a
+  repeated hand-in's logged step. 39 of 250 tasks ran the step more than once since 2027-01-01T05:00Z, one 13 times.
+- **Taken**: `make format` in a tree a builder holds runs nothing and exits 0. A file the format wrote is asked again and kept (`known_text_skipped`), and a run that
+  starts no rustfmt over a text logs no step.
+- **Rejected**: refusing the command: builders chain it before a test run, and the whole call would be lost. Skipping the second ask of a written file: rustfmt does not promise that its output stands.
+- **Reopens**: `make format-repeats` at 0.05 or more a task (a GUESS; 0.19 on 2027-01-01 before this change).

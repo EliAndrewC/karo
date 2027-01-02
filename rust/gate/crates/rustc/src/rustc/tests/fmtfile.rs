@@ -7,7 +7,7 @@ use std::time::{Duration, SystemTime};
 
 use super::fakes::{commit, give, held, reads, rustfmt, says};
 use super::{dispatch, two_crates, world_with};
-use crate::rustc::fmtfile::written;
+use crate::rustc::fmtfile::{by_hand, written};
 use crate::rustc::World;
 
 pub(super) mod e2e;
@@ -414,4 +414,30 @@ fn an_edit_made_while_a_file_is_formatted_is_kept() {
     assert_eq!(read(&root, "rust/a/src/lib.rs"), "fn edited() {}\n");
     written(&file, "fn edited() {}\n", "fn f() {}\n").unwrap();
     assert_eq!(read(&root, "rust/a/src/lib.rs"), "fn f() {}\n");
+}
+
+// `make format` in a builder's tree does nothing; the coordinator's tree, a `--check` and a hand-in's own run go on as before.
+// Asserts RUST_FORMATTED_ON_COMMIT.once_at_commit.
+#[test]
+fn a_format_asked_by_hand_in_a_held_tree_formats_nothing() {
+    let (root, ..) = two_crates();
+    held(&root);
+    commit(&root, "base");
+    let asked = words(&["format", "--by-hand", "--crate", "rust/a"]);
+    let on = words(&["format", "--crate", "rust/a"]);
+    assert_eq!(by_hand(&root, &asked).ok(), Some(on.clone()));
+    let head = crate::plan::git_line(&root, &["rev-parse", "HEAD"]);
+    let pool = serde_json::json!({"trees": [{"tree": root.to_path_buf(), "feature": "9001", "tasks": ["T1"], "since": "t1",
+        "start": "develop", "base": head}]});
+    let at = root.join(".git").join(karo_text::builder_pool::FILE);
+    std::fs::write(at, pool.to_string()).unwrap();
+    let reply = by_hand(&root, &asked).err().unwrap();
+    assert_eq!(reply.code, 0);
+    assert!(reply.stdout.contains("by its hand-in"), "{}", reply.stdout);
+    let check = words(&["format", "--by-hand", "--check"]);
+    assert_eq!(
+        by_hand(&root, &check).ok(),
+        Some(words(&["format", "--check"]))
+    );
+    assert_eq!(by_hand(&root, &on).ok(), Some(on.clone()));
 }

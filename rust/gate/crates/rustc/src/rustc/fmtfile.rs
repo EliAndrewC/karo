@@ -35,6 +35,25 @@ fn usage(why: &str) -> Reply {
     }
 }
 
+// The word `make format` adds: this run was asked for by hand, not by a hand-in.
+pub(super) const BY_HAND: &str = "--by-hand";
+
+// PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit
+// `make format` in a tree a builder holds does nothing, whatever it names: the hand-in formats that code, once. It answers green, since a
+// builder chains it before a test run. `--check` writes nothing and is asked as ever. `Ok` is the words to go on with.
+pub(super) fn by_hand(tree: &Path, args: &[String]) -> Result<Vec<String>, Reply> {
+    let words: Vec<String> = args.iter().filter(|w| *w != BY_HAND).cloned().collect();
+    let writes = !words.iter().any(|w| w == "--check");
+    if words.len() < args.len() && writes && super::start::own_start(tree).is_some() {
+        return Err(Reply {
+            stdout: "rust-checks: nothing formatted - a builder's code is formatted once, by its hand-in (make builder-done)\n".to_owned(),
+            stderr: String::new(),
+            code: 0,
+        });
+    }
+    Ok(words)
+}
+
 // The words of a run naming `--file`: the files and `--check`, or the usage where they are not a format's alone.
 fn parse(args: &[String]) -> Result<(Vec<String>, bool), Reply> {
     if args.first().map(String::as_str) != Some("format") {
@@ -150,6 +169,9 @@ fn answer(
     let line = known.and_then(|k| Some((k, k.line(world, dir, edition, text)?)));
     if line.as_ref().is_some_and(|(k, line)| k.has(line)) {
         return Ok(text.to_owned());
+    }
+    if let Some(k) = known {
+        k.starts();
     }
     let got = rustfmt(world, dir, &["--edition", edition], text);
     if let (Some((k, line)), true) = (line, got.as_ref().is_ok_and(|g| g == text)) {
@@ -271,8 +293,17 @@ fn one(
             true,
         ),
         Ok(formatted) => match written(&source.file, text, &formatted) {
-            Ok(()) if made.is_empty() => (format!("{moved}rust-checks: format on {shown}: formatted\n"), false),
-            Ok(()) => (moved + &assertline::listing(&[(shown, made)]), true),
+            Ok(()) => {
+                // asked of its own output too, which is kept where it stands, so that a hand-in run again starts no rustfmt for it
+                if known.is_some() {
+                    let _ = source.answer(world, known, &formatted);
+                }
+                if made.is_empty() {
+                    (format!("{moved}rust-checks: format on {shown}: formatted\n"), false)
+                } else {
+                    (moved + &assertline::listing(&[(shown, made)]), true)
+                }
+            }
             Err(e) => (format!("rust-checks: format FAILED on {shown}: {e}\n"), true),
         },
     };
@@ -310,7 +341,7 @@ fn at_once<T: Send, R: Send>(jobs: Vec<T>, format: impl Fn(T) -> R + Sync) -> Ve
 // PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit
 // `karo-gate rust format --file PATH... [--check]`: each file named, alone, and once however often it is named. A hand-in asks it of the
 // files it is about to commit, a task's one format. A text rustfmt has left as it was is not given to it again (`fmtfile/known.rs`).
-// ONE PHASE LINE A RUN, from the program's start to its answer.
+// ONE PHASE LINE A RUN THAT STARTED A RUSTFMT, from the program's start to its answer: one that knew every text formatted nothing.
 pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
     let (files, check) = match parse(args) {
         Ok(parsed) => parsed,
@@ -334,6 +365,7 @@ pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
     let ran = at_once(jobs, |(named, head): (&String, String)| {
         one(world, named, check, &head, known.as_ref())
     });
+    let started = known.as_ref().is_none_or(Known::started);
     known.into_iter().for_each(Known::close);
     let mut manifests = BTreeSet::new();
     for ran in ran {
@@ -350,7 +382,9 @@ pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
         }
     }
     let (code, manifests) = (i32::from(bad > 0), Vec::from_iter(manifests));
-    phase::wrote_format(world, "format", &manifests, (world.began, code), check);
+    if started {
+        phase::wrote_format(world, "format", &manifests, (world.began, code), check);
+    }
     Reply {
         stdout,
         stderr,
