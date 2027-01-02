@@ -35,16 +35,16 @@ fn usage(why: &str) -> Reply {
     }
 }
 
-// The word `make format` adds: this run was asked for by hand, not by a hand-in.
+// The word `make format` and `make static` add: this run was asked for by hand, not by a hand-in or the lane.
 pub(super) const BY_HAND: &str = "--by-hand";
 
 // PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit
-// `make format` in a tree a builder holds does nothing, whatever it names: the hand-in formats that code, once. It answers green, since a
-// builder chains it before a test run. `--check` writes nothing and is asked as ever. `Ok` is the words to go on with.
+// `make format` and `make static`'s format check in a tree a builder holds do nothing, whatever they name: the hand-in formats that code,
+// once. Either answers green, since a builder chains `make format` before a test run, and unformatted code there is no fault yet. In a tree
+// no builder holds, the lane's among them, the check is asked as ever. `Ok` is the words to go on with.
 pub(super) fn by_hand(tree: &Path, args: &[String]) -> Result<Vec<String>, Reply> {
     let words: Vec<String> = args.iter().filter(|w| *w != BY_HAND).cloned().collect();
-    let writes = !words.iter().any(|w| w == "--check");
-    if words.len() < args.len() && writes && super::start::own_start(tree).is_some() {
+    if words.len() < args.len() && super::start::own_start(tree).is_some() {
         return Err(Reply {
             stdout: "rust-checks: nothing formatted - a builder's code is formatted once, by its hand-in (make builder-done)\n".to_owned(),
             stderr: String::new(),

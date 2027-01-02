@@ -416,7 +416,8 @@ fn an_edit_made_while_a_file_is_formatted_is_kept() {
     assert_eq!(read(&root, "rust/a/src/lib.rs"), "fn f() {}\n");
 }
 
-// `make format` in a builder's tree does nothing; the coordinator's tree, a `--check` and a hand-in's own run go on as before.
+// `make format` and `make static`'s check in a builder's tree do nothing; the coordinator's tree and a run not asked by hand (a hand-in's,
+// the lane's) go on as before.
 // Asserts RUST_FORMATTED_ON_COMMIT.once_at_commit.
 #[test]
 fn a_format_asked_by_hand_in_a_held_tree_formats_nothing() {
@@ -434,10 +435,9 @@ fn a_format_asked_by_hand_in_a_held_tree_formats_nothing() {
     let reply = by_hand(&root, &asked).err().unwrap();
     assert_eq!(reply.code, 0);
     assert!(reply.stdout.contains("by its hand-in"), "{}", reply.stdout);
-    let check = words(&["format", "--by-hand", "--check"]);
-    assert_eq!(
-        by_hand(&root, &check).ok(),
-        Some(words(&["format", "--check"]))
-    );
+    let check = words(&["format", "--check", "--by-hand"]);
+    assert_eq!(by_hand(&root, &check).err().map(|r| r.code), Some(0));
+    let unmarked = words(&["format", "--check"]);
+    assert_eq!(by_hand(&root, &unmarked).ok(), Some(unmarked.clone()));
     assert_eq!(by_hand(&root, &on).ok(), Some(on.clone()));
 }

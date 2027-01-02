@@ -42,6 +42,10 @@
       "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.gate_check_kept"
     },
     {
+      "file": "scripts/gates/static-run.sh",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
       "file": "scripts/git-hooks/pre-commit",
       "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT"
     },
@@ -140,7 +144,8 @@
     "scripts/git-hooks/pre-commit",
     "scripts/make/builder-checks.mk",
     "tests/hooks/test-makefile-layout.sh",
-    "tests/hooks/test-pre-commit.sh"
+    "tests/hooks/test-pre-commit.sh",
+    "tests/hooks/test-static-run.sh"
   ],
   "names": [
     {
@@ -169,6 +174,10 @@
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "scripts/gates/static-run.sh"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
       "name": "S1795"
     },
     {
@@ -186,6 +195,10 @@
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
       "name": "S3731"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "S3755"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
@@ -246,6 +259,10 @@
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
       "name": "S3731"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/ident.json",
+      "name": "S3755"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/2026-12-16/477-t658-format-reds/record.md",
@@ -406,6 +423,10 @@
       "rule": "RUST_FORMATTED_ON_COMMIT.gate_check_kept"
     },
     {
+      "file": "scripts/gates/static-run.sh",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
       "file": "scripts/git-hooks/pre-commit",
       "rule": "RUST_FORMATTED_ON_COMMIT.known_text_skipped"
     },
@@ -448,6 +469,10 @@
     {
       "file": "tests/hooks/test-pre-commit.sh",
       "rule": "RUST_FORMATTED_ON_COMMIT.staged_text_only"
+    },
+    {
+      "file": "tests/hooks/test-static-run.sh",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
     }
   ]
 }

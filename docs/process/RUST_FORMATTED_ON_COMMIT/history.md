@@ -88,3 +88,11 @@
   starts no rustfmt over a text logs no step.
 - **Rejected**: refusing the command: builders chain it before a test run, and the whole call would be lost. Skipping the second ask of a written file: rustfmt does not promise that its output stands.
 - **Reopens**: `make format-repeats` at 0.05 or more a task (a GUESS; 0.19 on 2027-01-01 before this change).
+
+## 2027-01-01: a builder's `make static` asks nothing of the format (S3755, `once_at_commit`)
+
+- **Weighed**: a further attempt after S3731, not enough because a case was left: `scripts/gates/static-run.sh` ran `rust format --check`, which
+  `make format-repeats` counted in a builder's tree (3 runs in S3731's count). **The cause**: S3731 made only a writing `make format` do nothing there.
+- **Taken**: the step passes `--by-hand`, so in a tree a builder holds it answers green and starts no rustfmt; the lane's tree checks as ever (`gate_check_kept`).
+- **Rejected**: leaving `asked` runs out of `make format-repeats`: S3103 took questions out of `make builder-checks` because they were seen as formats, question 2.
+- **Reopens**: the gate's `rust format --check` red on a landed task, as the event trigger in `ident.json` counts it.

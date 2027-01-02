@@ -68,7 +68,9 @@ else
   step "rust lint"                    "$G" rust lint --wide
 fi
 # PROCESS: RUST_FORMATTED_ON_COMMIT.gate_check_kept
-step "rust format --check"            "$G" rust format --check
+# PROCESS: RUST_FORMATTED_ON_COMMIT.once_at_commit
+# `--by-hand`: in a tree a builder holds the step asks nothing (S3755), its hand-in formats; in every other tree it checks as ever
+step "rust format --check"            "$G" rust format --check --by-hand
 # PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full
 step "rust cover"                     "$G" rust cover
 step "rust dead"                      "$G" rust dead

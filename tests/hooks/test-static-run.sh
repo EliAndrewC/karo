@@ -84,6 +84,9 @@ out=$(cd "$T/b" && make --no-print-directory static 2>&1); rc=$?
 seen out -q 'static: all 21 steps green' && ok "the green line" || no "the green line" "$(tail -2 <<< "$out")"
 seen out -q '== static: rust dead ==.* green [0-9.]* s' && ok "a step's header" || no "a step's header"
 seen out -q '^ran rust dead$' && ok "a step's output shown" || no "a step's output shown"
+# Asserts RUST_FORMATTED_ON_COMMIT.once_at_commit: the word by which a builder's tree asks no format
+grep -qx 'rust format --check --by-hand' "$T/b/scripts/gates/calls" && ok "the format check is marked by hand" \
+  || no "the format check is marked by hand" "$(grep format "$T/b/scripts/gates/calls")"
 grep -qx 'log usage --tool static-run --kind check --outcome passed' "$T/b/scripts/gates/usage" 2>/dev/null \
   && ok "the green run is recorded passed" || no "the green run is recorded passed" "$(cat "$T/b/scripts/gates/usage" 2>/dev/null)"
 
