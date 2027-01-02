@@ -240,3 +240,14 @@ fn a_wait_for_the_gm_s_word_ends_only_once_the_text_lets_the_task_start() {
     assert!(gm_held(&json!({"utc": AT}), &read("")).is_none());
     assert!(gm_held(&json!({"utc": AT, "task": "standalone S1"}), &read("")).is_none());
 }
+
+// Catches a move whose reason says it waits for the GM's word dropped from the holds, or held only for the bound.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_move_that_waits_for_the_gm_is_among_the_holds() {
+    let dir = karo_os::tempdir::TempDir::new("early-gm");
+    std::fs::create_dir_all(dir.join(".git")).unwrap();
+    let m = json!({"utc": AT, "event": "move", "move": EARLY, "task": "standalone S1", "why": "it needs the GM's yes"});
+    let held = standing_in(std::slice::from_ref(&m), &dir, at("2027-06-01T00:00:00Z"));
+    assert!(held.len() == 1 && held[0].0.gm);
+}

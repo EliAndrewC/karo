@@ -226,6 +226,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/clear_way.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/task_view/tests.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -397,6 +401,7 @@
     "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs",
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/shared/lane_facts/src/builds_outside.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/clear_way.rs",
     "rust/guard/shared/records/src/features/task_view/tests.rs",
     "rust/guard/src/lib.rs",
     "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
@@ -2123,6 +2128,10 @@
     },
     {
       "file": "rust/guard/shared/lane_facts/src/builds_outside.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/clear_way.rs",
       "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {

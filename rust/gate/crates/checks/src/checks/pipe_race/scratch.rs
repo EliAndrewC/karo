@@ -47,10 +47,9 @@ fn value(text: &str) -> &str {
 
 // Whether the line declares a name and then sets it from itself.
 fn reads_unset(line: &str) -> bool {
-    LOCAL.captures_iter(line).map_while(Result::ok).any(|c| {
-        let (Some(whole), Some(names)) = (c.get(0), c.get(1)) else {
-            return false;
-        };
+    let found = LOCAL.captures_iter(line).map_while(Result::ok);
+    let mut declared = found.filter_map(|c| Some((c.get(0)?, c.get(1)?)));
+    declared.any(|(whole, names)| {
         let rest = &line[whole.end()..];
         names
             .as_str()

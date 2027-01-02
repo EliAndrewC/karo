@@ -664,3 +664,18 @@ fn a_repair_briefed_by_hand_is_outside_the_count_in_the_tree_its_brief_holds() {
     pool(&[&brief("/b3", "461 T17", "r4")]);
     assert!(outside().is_empty());
 }
+
+// Catches the lane's runner, which keeps this answer, owning another set of repairs than a command reads.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_kept_answer_of_the_runner_is_the_one_read() {
+    use crate::builder_queue::lasting::RUNNER;
+    let (_dir, common) = world("runner-kept");
+    runner(&common, "runner");
+    lane_with(&common, &[OWED_MOVED]);
+    let read = ready(&common);
+    RUNNER.set(true);
+    let kept = ready(&common);
+    RUNNER.set(false);
+    assert_eq!(kept, read);
+}

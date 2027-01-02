@@ -33,6 +33,7 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
     assert_eq!(on("F999"), None);
     assert_eq!(on("session").as_deref(), Some("session"));
     assert_eq!(on("price").as_deref(), Some("a new price"));
+    assert_eq!(on("GM").as_deref(), Some("the GM's word"));
     // what a filing is held under
     assert_eq!((on("run"), on("pause"), on("filings")), (None, None, None));
     karo_lane::pool_hold::pause(&common, "the GM stopped it", "t").unwrap();

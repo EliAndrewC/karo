@@ -130,3 +130,24 @@ fn no_way_is_kept_clear_for_a_ranked_task_that_stands_still() {
     );
     assert_eq!(offered(&r, &["T22", "T25"]), [true, true]);
 }
+
+// Catches a way kept clear for a ranked task that is not designated, and so would not be handed out when its wait ends.
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
+// SLOW: builds a repository and ranks its whole queue with git, which is what it proves
+#[test]
+fn no_way_is_kept_clear_for_a_task_the_designated_work_leaves_out() {
+    use karo_lane::pool_hold::designated;
+    let (_dir, clone) = first_world("clear-way-designated");
+    let common = clone.join(".git");
+    designated::change(&common, |d| {
+        let names = ["9101 T1", "9101 T6", "462 T21", "462 T22", "462 T26"];
+        *d = Some(designated::Designated {
+            names: names.map(str::to_owned).to_vec(),
+            ..Default::default()
+        });
+    })
+    .unwrap();
+    // 9101 T2 starts once T5 is in, but is not designated
+    let r = ranked(&clone, "");
+    assert_eq!(offered(&r, &["T21", "T22"]), [false, true]);
+}

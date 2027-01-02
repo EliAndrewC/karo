@@ -79,6 +79,13 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
 mod tests {
     use super::*;
 
+    // Catches a root that cannot be resolved ending the scan in place of finding nothing there.
+    // Asserts DOCUMENT_LINKS_RESOLVE.relative_link_checked.
+    #[test]
+    fn a_root_that_is_not_there_holds_no_broken_link() {
+        assert!(scan(Path::new("/no/such/root")).is_empty());
+    }
+
     // Asserts DOCUMENT_LINKS_RESOLVE.relative_link_checked.
     #[test]
     fn a_link_one_level_off_or_to_a_deleted_file_is_caught() {

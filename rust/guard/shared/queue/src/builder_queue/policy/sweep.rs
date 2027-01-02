@@ -26,7 +26,7 @@ use std::time::Instant;
 use karo_lane::lane_wake::Reading;
 use karo_lane::pool_hold::designated::{self, Designated};
 use karo_lane::pool_hold::run::PRIORITY_FILE;
-use karo_records::features::lookup::{self, task_file, Unit};
+use karo_records::features::lookup::{self, task_file};
 use karo_text::py_text::is_standalone;
 
 use super::{cover, held, Ranking, Tree};
@@ -259,9 +259,8 @@ fn changes(said: &str) -> Option<Moved> {
     ruled.retain(|t| !out.closed.contains(t));
     out.anew.extend(ruled);
     for (p, file) in pages {
-        let Unit::Feature(name) = lookup::read(p)?.unit else {
-            return None;
-        };
+        // a standalone task's page is named for its task, so none is here
+        let name = lookup::read(p)?.unit.name();
         let key = karo_text::names::key_of(name);
         // a feature's task closed, and its section with it
         let ours = out

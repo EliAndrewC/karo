@@ -43,6 +43,7 @@ fn commit(clone: &Path) {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.wishes_outside_said.
+// SLOW: builds a repository and ranks its whole queue with git, which is what it proves
 #[test]
 fn a_wish_outside_the_designated_work_stands_after_two_days() {
     let dir = TempDir::new("wishes");
@@ -98,6 +99,14 @@ fn a_wish_outside_the_designated_work_stands_after_two_days() {
     })
     .unwrap();
     assert_eq!(after(3.0).unwrap(), ["standalone S4"]);
+    // every wish designated: no age is asked
+    designated::change(&common, |d| {
+        d.as_mut().unwrap().names = ["S1", "S2", "S4"]
+            .map(|s| format!("standalone {s}"))
+            .to_vec();
+    })
+    .unwrap();
+    assert_eq!(after(3.0), Some(vec![]));
 }
 
 // The words of S2510 and of S1222, which lay unseen, are among them.
@@ -172,4 +181,17 @@ fn the_words_are_the_gm_s_own_where_the_task_quotes_them() {
         wished(String::new(), "a", Some("to see it"), "").map(|w| (w.words, w.quoted)),
         ours("to see it")
     );
+}
+
+// Catches a line that counts wishes where none stands, or that puts the GM's quoted words as ours.
+// Asserts POOL_TREES_KEPT_BUSY.wishes_outside_said.
+#[test]
+fn the_line_says_none_or_quotes_the_gm() {
+    assert!(said(&[]).starts_with("0 task(s)"));
+    let wish = super::Wish {
+        name: "standalone S1".to_owned(),
+        words: "go".to_owned(),
+        quoted: true,
+    };
+    assert!(said(&[wish]).contains("standalone S1 \"go\""));
 }

@@ -37,13 +37,18 @@ const SEARCHED: &[&str] = &[
 const AUDITS: &str = "docs/process/audits/";
 const MARK: &str = "removed-name-ok";
 
+// A `git grep` that could not be started, said.
+fn not_run(e: impl std::fmt::Display) -> String {
+    format!("git grep: {e}")
+}
+
 // `git grep` of the tree, its new files too: the lines found, none where nothing matched.
 fn grep(root: &Path, args: &[&str]) -> Result<String, String> {
     let mut git = Command::new("git");
     git.arg("-C").arg(root);
     git.args(["grep", "-I", "--untracked", "--no-color"])
         .args(args);
-    let done = karo_os::spawn::output(&mut git).map_err(|e| format!("git grep: {e}"))?;
+    let done = karo_os::spawn::output(&mut git).map_err(not_run)?;
     match done.status.code() {
         Some(0 | 1) => Ok(String::from_utf8_lossy(&done.stdout).into_owned()),
         _ => Err(format!(
@@ -147,11 +152,12 @@ pub(super) fn named(root: &Path, taken: &BTreeSet<String>) -> Result<Vec<String>
     args.push("--");
     args.extend(SEARCHED);
     let mut out = Vec::new();
-    for row in grep(root, &args)?.lines() {
+    let rows = grep(root, &args)?;
+    let found = rows.lines().filter_map(|row| {
         let mut parts = row.splitn(3, ':');
-        let (Some(path), Some(at), Some(line)) = (parts.next(), parts.next(), parts.next()) else {
-            continue;
-        };
+        Some((parts.next()?, parts.next()?, parts.next()?))
+    });
+    for (path, at, line) in found {
         if line.contains(MARK) || path.starts_with(AUDITS) && !line.starts_with("command:") {
             continue;
         }

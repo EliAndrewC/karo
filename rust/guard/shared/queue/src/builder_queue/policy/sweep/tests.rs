@@ -345,7 +345,7 @@ fn stage(clone: &Path, message: &str) -> String {
 // The work of the sweep's next pick of `clone`, ranked into its kept ranking, which says all that a whole one says.
 fn same_as_whole(clone: &Path) -> Vec<String> {
     let logs = || Reading::new(clone.join(".git"));
-    let mut got = ranked(clone, &logs(), || panic!("ranked whole"));
+    let mut got = ranked(clone, &logs(), Ranking::default);
     let mut want = super::super::ranked_in(clone, "", &logs());
     for r in [&mut got, &mut want] {
         r.passed.sort_by(|a, b| a.name.cmp(&b.name));
@@ -490,7 +490,7 @@ fn a_draft_feature_never_started_is_not_offered_once_its_tasks_move() {
     promoted("the draft edited");
     // the kept ranking says why it leaves them out, a whole one does not name them: the work alone is compared
     let logs = Reading::new(clone.join(".git"));
-    let got = ranked(&clone, &logs, || panic!("ranked whole"));
+    let got = ranked(&clone, &logs, Ranking::default);
     let want = super::super::ranked_in(&clone, "", &logs);
     assert!(got.work == want.work && !drafted(&names(&got.work)));
 }
@@ -625,6 +625,7 @@ fn a_task_filed_holds_the_others_it_names_and_lets_them_go() {
 // Catches a task filed into the designated work that ends the kept ranking, or that stays out of it until a whole one is made; a severe bug
 // left out, or a mild one let in; and what `make designate` names anew missed by the picks.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// SLOW: builds a repository and ranks its whole queue with git, which is what it proves
 #[test]
 fn a_task_the_designated_work_takes_in_is_ranked_into_the_kept_ranking() {
     let (_dir, clone) = sweep_world();
@@ -652,7 +653,7 @@ fn a_task_the_designated_work_takes_in_is_ranked_into_the_kept_ranking() {
         designated::filed(&common, name, &[], Some(designated::BUG)).unwrap();
     }
     let logs = Reading::new(common.clone());
-    let got = ranked(&clone, &logs, || panic!("ranked whole"));
+    let got = ranked(&clone, &logs, Ranking::default);
     assert_eq!(got.work, whole().work);
     assert_eq!((&got.run, &got.set), (&whole().run, &whole().set));
     assert_eq!(got.work.len(), 5);
@@ -901,4 +902,32 @@ fn what_the_runner_keeps_gives_the_ranking_a_command_makes_after_every_move() {
     let entry = r#"{"repair": "r1", "feature": "462-efficiency-backlog", "tasks": ["T7"], "kind": "fix", "batch": "462-1", "why": "unplaced", "units": [], "attempt": "a.log"}"#;
     std::fs::write(common.join("karo-lane/repairs.jsonl"), format!("{entry}\n")).unwrap();
     moved("a repair");
+}
+
+// Catches a ranking taken in after a move that loses a task set aside for its size, or that ends on a moved task which is no longer open,
+// or that reads a task of another feature as naming a moved one by its number alone.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// SLOW: builds a repository and ranks its whole queue with git, which is what it proves
+#[test]
+fn a_move_of_a_task_not_open_keeps_the_set_aside_ones() {
+    let (_dir, clone) = sweep_world();
+    let common = clone.join(".git");
+    let t3 = clone.join("specs/open/features/462-efficiency-backlog/tasks/F462.T3.md");
+    let text = std::fs::read_to_string(&t3).unwrap();
+    std::fs::write(&t3, text.replace("another", "another, as T99 was")).unwrap();
+    stage(&clone, "T3 names T99");
+    let logs = Reading::new(common);
+    let mut r = super::super::ranked_in(&clone, "", &logs);
+    let aside = super::super::Unsized {
+        name: "462 T98".to_owned(),
+        command: String::new(),
+        why: String::new(),
+    };
+    r.oversized = vec![aside.clone()];
+    let moved = Moved {
+        anew: BTreeSet::from(["461 T99".to_owned()]),
+        ..Moved::default()
+    };
+    let got = super::super::ranked::anew(r, &moved, &clone, &logs);
+    assert_eq!(got.oversized, [aside]);
 }

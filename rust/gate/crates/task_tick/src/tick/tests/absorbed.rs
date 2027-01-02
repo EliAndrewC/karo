@@ -217,3 +217,18 @@ fn a_task_built_inside_a_host_that_owes_no_review_is_not_refused_for_its_verdict
         "{owed}"
     );
 }
+
+// Catches a hand-in told nothing ahead of what its tick will refuse, of a task built inside another's section as of any other.
+// Asserts TASK_APPROACH_ANSWERED.where_section_owed.
+#[test]
+fn what_the_tick_will_refuse_is_told_ahead_of_the_hand_in() {
+    let (_dir, root, _) = absorbed("built-inside-foreseen");
+    let d = root.join("specs/open/features/9001-x");
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
+    let (tasks, changed) = (words(&["T05"]), words(&["a.rs"]));
+    let told = super::super::foreseen((&root, &d), &tasks, &changed, (&env, None));
+    assert!(
+        told.concat().contains("T05 is named built inside"),
+        "{told:?}"
+    );
+}

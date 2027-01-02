@@ -116,35 +116,10 @@ fn next(
         let (key, id) = p.name.split_once(' ')?;
         first(key).then_some((key, id, p.why.as_str()))
     }) {
-        let (on, lands_on) = match awaits(key, why) {
-            Awaits::Tasks(on) => (on, None),
-            Awaits::Landing(on) => {
-                needed.extend(on.iter().cloned());
-                let Some(names) = why.strip_prefix(ON) else {
-                    continue;
-                };
-                (on, Some(names.split(", ").count()))
-            }
-            _ => continue,
-        };
-        // a wait on something that is no task is not among them
-        let ends = |t: &String| {
-            under.contains(t) || lands_on.is_some() && run::mark(g.clone, t) == run::Mark::Ticked
-        };
-        if lands_on.is_some_and(|n| n != on.len()) || !on.iter().all(ends) {
-            continue;
-        }
-        let Some(dir) = super::dir_of(g.clone, key) else {
-            continue;
-        };
-        let open = super::open_boxes(&dir, g.reads);
-        let Some((k, (id, title))) = open.iter().enumerate().find(|(_, (i, _))| i == id) else {
-            continue;
-        };
-        let feature = karo_records::features::spec_dir::name(&dir);
-        if lands_on.is_none() || readings::tasks_alone(g.clone, &feature, (id, title), &mut lands) {
-            soon.push(super::unlisted_work(g, key, (k, id, title), false));
-            after.push((format!("{key} {id}"), on.join(", ")));
+        let passed = (key, id, why);
+        if let Some((w, on)) = after_under_way(g, passed, &under, &mut needed, &mut lands) {
+            soon.push(w);
+            after.push((format!("{key} {id}"), on));
         }
     }
     // every tree is asked, since a reason names the first alone: one that stands still keeps its task from starting soon, whatever else ends
@@ -166,6 +141,46 @@ fn next(
         (w, on)
     }));
     (out, needed)
+}
+
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+// The task `id` of the feature `key`, passed over for `why`, where it starts once work under way ends, with what it starts after; every task
+// it waits on to land is written into `needed`.
+fn after_under_way(
+    g: &Ground,
+    (key, id, why): (&str, &str, &str),
+    under: &BTreeSet<String>,
+    needed: &mut BTreeSet<String>,
+    lands: &mut readings::Lands,
+) -> Option<(Work, String)> {
+    let (on, lands_on) = match awaits(key, why) {
+        Awaits::Tasks(on) => (on, None),
+        Awaits::Landing(on) => {
+            needed.extend(on.iter().cloned());
+            let names = why.strip_prefix(ON)?;
+            (on, Some(names.split(", ").count()))
+        }
+        _ => return None,
+    };
+    // a wait on something that is no task is not among them
+    let ends = |t: &String| {
+        under.contains(t) || lands_on.is_some() && run::mark(g.clone, t) == run::Mark::Ticked
+    };
+    if lands_on.is_some_and(|n| n != on.len()) || !on.iter().all(ends) {
+        return None;
+    }
+    let dir = super::dir_of(g.clone, key)?;
+    let open = super::open_boxes(&dir, g.reads);
+    let (k, (id, title)) = open.iter().enumerate().find(|(_, (i, _))| i == id)?;
+    let feature = karo_records::features::spec_dir::name(&dir);
+    (lands_on.is_none() || readings::tasks_alone(g.clone, &feature, (id, title), lands)).then(
+        || {
+            (
+                super::unlisted_work(g, key, (k, id, title), false),
+                on.join(", "),
+            )
+        },
+    )
 }
 
 // The tasks at work in a held tree; not one that is held, or stands till others land or a time comes.

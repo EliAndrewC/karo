@@ -932,6 +932,7 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
 }
 
 // An entry a later ejection joined (two eject lines, two tasks) is answered task by task: a hand-in naming one task leaves it open
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 // for the other, its brief that task alone; the second closes it; a done line naming no task answers it whole.
 #[test]
 fn a_joined_repair_is_answered_task_by_task() {
@@ -956,7 +957,8 @@ fn a_joined_repair_is_answered_task_by_task() {
     put(&common.join("karo-lane/lane.jsonl"), lane);
     let log = common.join("builder-pool.log");
     let first = r#"{"utc": "2026-12-05T04:00:00Z", "event": "done", "detail": "462 T621", "commit": "f1", "repair_of": "r9", "handed_in": true}"#;
-    put(&log, &format!("{dones}{first}\n"));
+    let brief = r#"{"utc": "2026-12-05T03:00:00Z", "event": "brief", "repair_of": "r9"}"#;
+    put(&log, &format!("{dones}{brief}\n{first}\n"));
     let all = open(&common);
     assert_eq!(ids(&all), ["r9"]);
     assert_eq!(all[0].tasks, ["464:T82"]);
@@ -966,6 +968,10 @@ fn a_joined_repair_is_answered_task_by_task() {
     );
     let second = r#"{"utc": "2026-12-05T04:10:00Z", "event": "done", "detail": "462 464:T82", "commit": "f2", "repair_of": "r9", "handed_in": true}"#;
     put(&log, &format!("{dones}{first}\n{second}\n"));
+    assert!(open(&common).is_empty());
+    // the entry's own task named under its own feature answers it too
+    let own = second.replace("462 464:T82", "464 T82");
+    put(&log, &format!("{dones}{first}\n{own}\n"));
     assert!(open(&common).is_empty());
     // a done line naming no task answers the entry whole
     let bare =

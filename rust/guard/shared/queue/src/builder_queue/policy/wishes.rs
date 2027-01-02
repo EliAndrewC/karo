@@ -148,15 +148,14 @@ pub fn waiting(clone: &Path, set: &Set, now: f64) -> Vec<Wish> {
         "specs/open",
     ];
     // one whose age cannot be read is not said
-    let Some(young) = karo_os::newest::git(clone, &added) else {
-        return Vec::new();
-    };
-    let young: Vec<&str> = young
-        .lines()
-        .filter_map(|l| Path::new(l).file_stem()?.to_str())
-        .collect();
-    out.retain(|(id, _)| !young.contains(&id.as_str()));
-    out.into_iter().map(|(_, w)| w).collect()
+    karo_os::newest::git(clone, &added).map_or_else(Vec::new, |young| {
+        let young: Vec<&str> = young
+            .lines()
+            .filter_map(|l| Path::new(l).file_stem()?.to_str())
+            .collect();
+        out.retain(|(id, _)| !young.contains(&id.as_str()));
+        out.into_iter().map(|(_, w)| w).collect()
+    })
 }
 
 // [`waiting`] under the git common directory `common`; none where nothing is designated, and the whole queue is handed out.

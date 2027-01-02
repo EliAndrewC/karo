@@ -81,3 +81,19 @@ impl<'a> Edits<'a> {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::builder_queue::policy::tests::tree;
+
+    // Catches a file of a tree whose commit git cannot tell read as a change the tree holds.
+    // Asserts POOL_TREES_KEPT_BUSY.overlap_by_decision.
+    #[test]
+    fn a_tree_with_no_commit_holds_no_change() {
+        let dir = karo_os::tempdir::TempDir::new("changed-no-head");
+        std::fs::write(dir.join("a.md"), "a").unwrap();
+        let held = tree(&dir.join("gone").to_string_lossy(), "462", &["T1"]);
+        assert!(!Edits::of(&dir).holds(&held, "a.md"));
+    }
+}

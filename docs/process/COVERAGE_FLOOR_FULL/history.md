@@ -129,3 +129,11 @@
   could call gave way to functions (`given` in `yaml_errors.rs`, `unread` in `validations.rs`) or, in tests, to functions of the standard library.
 - **Rejected**: a change to the gate that asks a builder for coverage: the GM ruled it the landing's alone (489 T69).
 - **Reopens**: the next validation lists more than 10 lines of these two crates that no later task brought in.
+
+## The lines that came into three crates after piece 5's list was read are tested (2027-01-01, 538 T47, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T05, not enough because left by plan (a step of a job cut into steps): lines landed in `karo_queue`,
+  `karo_gate_checks` and `task_tick` after its list was read. **The cause**: a branch or closure that only a failure or an unusual state runs.
+- **Taken**: each line is run by a test of its crate; a branch no test could reach became plain code, as `after_under_way` of `clear_way.rs` is.
+- **Rejected**: leaving the unreachable `continue` lines and closures: the floor has no escape but to test or delete them.
+- **Reopens**: the next validation lists more than 5 of the lines `F538.T47.md` names.

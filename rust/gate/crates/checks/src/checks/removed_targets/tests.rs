@@ -97,3 +97,15 @@ fn a_search_git_cannot_make_is_said() {
     let said = grep(&dir, &["-e", "x", "--", ":(nonsense)x"]).unwrap_err();
     assert!(said.starts_with("git grep: "), "{said}");
 }
+
+// Catches a target taken from one make file and held by another read as gone, and a search that never ran said without its reason.
+// Asserts DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected.
+#[test]
+fn a_target_still_made_is_not_gone_and_a_search_that_could_not_start_says_why() {
+    let dir = repo("removed-targets-moved");
+    put(&dir, "Makefile", "moved-run: x\n");
+    commit(&dir);
+    let taken = BTreeSet::from(["moved-run".to_owned()]);
+    assert_eq!(named(&dir, &taken), Ok(Vec::new()));
+    assert_eq!(not_run("no git"), "git grep: no git");
+}
