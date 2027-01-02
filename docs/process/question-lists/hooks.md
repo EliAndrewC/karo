@@ -100,15 +100,17 @@ A hook is the safety net, not the normal way the work gets done. A stop is neede
 alone can make.
 
 - **SETTLED BY**: how many times it stepped in last week and how often its way round was used (`make guard-log`), with five of the
-  firings read: what did each change? Also how often it stopped the same thing more than once in one session. For a new hook, how often it
-  would have fired over last week's work. For a new hook or a new stop, also the decision it asks for, in one sentence, and the name
-  of the test in which that decision is not open and it says nothing.
+  firings read, each with the messages before it and what the session had running: what did each change, and was what it asked for already said
+  or under way? Also how often it stopped one thing twice in a session, and whether a pass line written to get by stands where a mend should. For a new hook, how often it
+  would have fired last week. For a new hook or stop, also the decision it asks for, in one sentence, and the test in which that decision
+  is not open and it says nothing.
 - **DEEPER WHEN**: it steps in more than ten times a day (GUESS), its way round is used for more than one firing in ten (GUESS),
-  or one of the five asked for no decision. Then read 20 of them, or all if fewer.
+  or one of the five asked for no decision, however seldom it fires. Then read 20 of them, or all if fewer.
 - **What happened**: 37 turns were forced in one morning, and about 14 of them needed no decision. The idle-builder hook later
-  stopped most of the session's turns for two days.
-- **It would have caught**: both, from the first day's log.
-- **From**: RN-001, RN-009, RN-028, RN-032, RN-070, RN-091; reversed: plan-gate-escape, check-tier-checks. Answers RN-070. Answers RN-086.
+  stopped most of the session's turns for two days. Of hooks nobody looked at, as they fired
+  one to six times, one was wrong all six. Others missed what the message before had said, or the session's own script at work.
+- **It would have caught**: the first two, from the first day's log; the others, once five firings were read with what stood before them.
+- **From**: rows 57 and 103 of `make question-misses`; RN-001, RN-009, RN-028, RN-032, RN-070, RN-091; reversed: plan-gate-escape, check-tier-checks. Answers RN-070. Answers RN-086.
   Answers RN-091. Answers RN-128. Answers RN-198.
 
 ## 6. Can whoever it stops do what it asks, and does one answer clear it?

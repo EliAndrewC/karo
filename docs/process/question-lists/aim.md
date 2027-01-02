@@ -81,19 +81,21 @@ It is asked with no task too, of a mend proposed in a message, and of a pile cle
 
 It is for what somebody wants to be able to see or do with the result, never for a number reached. A limit is any "at most", smallest size,
 share, cut-off or shorter form, a condition for acting ("at the second time", "only where the GM says so"), or exact words that a test holds: the
-title's, the plan's own, and one that stood before and is kept. Asked of a plan told in a message too. A number is the GM's only where their words give it.
+title's, the plan's own, and one that stood before and is kept. Asked of a plan told in a message too, before it is sent: what you
+would pause, skip or leave out, and the most valuable thing among it. A number is the GM's only where their words give it.
 
 - **SETTLED BY**: the purpose in one sentence, from the GM's words or the task's `purpose` where it has them; and for each limit whose it is, and one
   concrete thing it would hide or stop, as it would happen: "twenty pointless 5-second steps in a row would vanish". "Nothing is hidden" names no such
-  thing and is no answer. Under 100 code lines one sentence does; work with no limit in it says so in a few words.
+  thing and is no answer, and neither is what the limit saves: a count set to hold a cost says what the next one past it would have been. Under 100 code lines one sentence does; work with no limit in it says so in a few words.
   A limit or target laid over many things that do different work also says where each one's own estimate stands, or why one figure is right for
   all (question 12 of [speed-ups.md](speed-ups.md)). A number the GM named in a comparison or as a reaction is ours, not theirs: quote its whole sentence.
 - **DEEPER WHEN**: what a limit of ours would hide or stop is what the purpose wants. Then the limit goes, or is moved to where it does not, though the
   title names it. Or the limit is the GM's own: then put that one example to them, as a question.
 - **What happened**: the GM, 2026-12-30: "the whole point is to be able to see where the time goes, and seeing a bunch of 5 second tasks which are all
-  pointless and waste time, turns, and tokens wouldn't happen if we suppressed things!" And twice more (rows 77 and 86 of `make question-misses`): a plan
-  to reword questions only where the GM had corrected something left out every bug found without them; and tests that held a template's exact words
-  would have turned promotion red at a change of wording.
+  pointless and waste time, turns, and tokens wouldn't happen if we suppressed things!" And four times more (rows 77, 86, 108 and 109 of `make question-misses`): a plan
+  to reword questions only where the GM had corrected something left out every bug found without them; tests that held a template's exact words
+  would have turned promotion red at a change of wording; a pause of all work but five features' would have held up a fix that speeds up everything;
+  and a daily review asked the cause of eight wrong findings, to hold its cost, and dropped 13.
 
 # The fourth tried on nine past cases
 

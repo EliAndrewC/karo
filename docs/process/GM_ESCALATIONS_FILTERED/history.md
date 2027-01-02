@@ -132,3 +132,11 @@
 - **Rejected**: the older pages in the percent: work of weeks ago would hide what today's pages do.
 - **Measurements**: `measurements/2027-01-02/s3762-withdrawn/results.md`.
 - **Reopens**: a way found to lower the figure with the error still on the pages, or the GM raising it again while it stands within its bar.
+
+## The daily helper gave new words to question 5 of `hooks.md`, question 11 of `lane.md`, question 4 of `aim.md` (2027-01-02, S3201, `correction_names_question`)
+
+- **Weighed**: a light edit of question 5 of `hooks.md`, after rows #57, #103 of `make question-misses`. **The cause**: when these checks were built nobody read the message before the one refused, or what the session had running at that moment
+- **Weighed**: a light edit of question 11 of `lane.md`, after rows #76, #102 of `make question-misses`. **The cause**: it was asked of each filing's words alone, not of a caller that reads a good exit as filed; the tests of a tree left behind by a held filing catch the rest
+- **Weighed**: a light edit of question 4 of `aim.md`, after rows #108, #109 of `make question-misses`. **The cause**: the counts of eight and three were set to hold the cost without naming what they would drop.
+- **Taken**: the words on its page, with no task and no plan review, by the count of its misses.
+- **Reopens**: a later row of `make question-misses` that names one of them.

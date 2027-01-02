@@ -176,17 +176,19 @@ It may not need to be stopped at all: a small finding can be a task of its own. 
 <!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
 ## 11. What would someone who sees only its words take to be so?
 
-This is about any words a tool shows a person: the status line, a notice, a report.
+This is about any words a tool shows a person: the status line, a notice, a report. So too its answer to a program that calls it: a good exit
+says "done". Asked also of words that stood before, where the change alters what they tell of.
 
 - **SETTLED BY**: the words as they come out, quoted, for each state they are shown in, a stop and a wait among them. For each, one sentence:
   what someone who sees only these words would take to be the case, and whether it is so. Where something is wrong, also whether they say
-  what it is, and whether the reader has to do anything. Work that shows nobody any words says so, and that is all.
+  what it is, and whether the reader has to do anything. For a step that can hold back or do a part only: what its caller then reads, and says. Work that shows nobody any words says so, and that is all.
 - **DEEPER WHEN**: a reader would take something that is not so, two states read the same, or they would have to ask. Then mend the words,
   and lay them beside each state again. A report for the GM is also held to [the rules for reports](../REPORT_TO_GM_READS_ALONE/CLAUDE.md).
 - **What happened**: on 2026-12-29 the status line said that builder place b7 was empty, which read as a free place. It held a task whose
-  builder had stopped to wait for another landing, and the GM asked what the line was telling them (S2848 mended it).
-- **It would have caught**: that line, if a builder that stops to wait was among the states looked at.
-- **From**: row 46 of `make question-misses` (S3015), after the trial.
+  builder had stopped to wait for another landing, and the GM asked what the line was telling them (S2848 mended it). Later it said "stuck - promotion red"
+  while a repair was under way: words for an older way of mending. And a filing that held a task back ended well, so its caller said "filed".
+- **It would have caught**: the first, if a builder that stops to wait was among the states; the others, if asked of the old words and of the caller.
+- **From**: rows 46 (S3015), 76 and 102 of `make question-misses`, after the trial.
 
 # Tried on five past cases
 
