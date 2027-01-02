@@ -1,6 +1,7 @@
 // The modules read some names (`reply`, `median`, `task_time`) as `super::...`; the two re-exports at the end bring them in from the crates
 // that hold them.
 
+pub mod build_lengths;
 pub mod census;
 pub mod check_changes;
 pub mod cover_builds;

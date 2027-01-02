@@ -14,6 +14,7 @@ Load this file when: you set `builders`, or judge a value of it.
 | anonymous memory, memory stall and kills | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | processor stall, its "cpu stall s" and "cpu some avg60", with its line "cores in use" (this container and the whole host) and the speed and the sustained power limit of its processor line; never the load | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, the speed and limit for hours since 2026-12-28T07:42Z, the cores in use since S2941 landed | not measured |
 | seconds one fixed compile takes, and the builders over that time, the work a minute can carry: both sides, with the part of the wait and of the speed | explains | `make fixed-compile BEFORE=<before> AFTER=<after>` | not measured |
+| the builds by length, which of their minutes held a task up, and how many builds waited for a place at once, both sides | explains | `make build-lengths BEFORE=<before> AFTER=<after>` | not measured |
 | waits on the disk, its "io full avg60" and "io full avg300" | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | minutes waited for a first compiler place, its slot-wait minutes a tree-hour | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | minutes a started build had no further place to take, at most | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, for hours since 529 T10 landed | not measured |
@@ -25,6 +26,16 @@ and all it holds is paid for again after such a wait. `life.py` in `docs/process
 2 of 91 with 6 builders, 8 of 48 with 12, 84 of 254 in the slow hours of 2026-12-28. Past one in four the cache goes back to an hour, or the builders down.
 
 How the seven are read together, and what a kind put first changes: [CLAUDE.md](CLAUDE.md), "How a value is judged".
+
+## Read first: which builds held work up
+<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.held_minutes_read_first -->
+
+Before a value is judged, or a count of places set, read `make build-lengths BEFORE=<from>..<to> AFTER=<from>..<to>`:
+
+- **Fast builds or slow ones**: where one class alone grew or waited, the trouble is that class's, and what mends it is not what mends the other.
+- **Held a task up, or ran beside other work**: a gain in minutes that nothing waited on counts only by the load it takes off.
+- **The queue**: how many builds waited for a first place at once, and how many places more would have left nobody waiting 90% of the time. That is
+  a least figure: with more compilers at once each is slower. The line `first` is the long builds of prioritized tasks.
 
 A longer wait for a compiler place is no fault of the count by itself: a builder past the places reads and writes while another compiles
 (RN-252). A longer middle task takes no count back by itself either, but it is told, as a squeeze or a possible one. A count that is never reached while tasks wait has not been tried.
@@ -48,6 +59,13 @@ hours: with two hours a side the minutes show a difference of 60 and no less. As
 - `validation`: it runs the whole gate beside the builders, many compilers and test processes for hours; what was best with it off may be too many with it
   on (the GM, 2026-12-31). Turned between a trial's two sides, by its setting or by `make lane-hold`, it spoils it; an answer taken under the other
   state is OWED AGAIN.
+- `short-places`: the places that only a build of one crate, or a critical one, starts on. One more is one fewer for the long builds.
+- `critical-places`: the places that only what promotion or a landing waits for starts on, taken from the same count.
+- `build-wide`: how many builds of more than one crate hold a counted slot. It matters where a lowered memory limit scales it.
+
+TRIED TOGETHER, not one after another by habit: `builders`, `compiler-places` ([its sheet](compiler-places.md)), `short-places`, `critical-places` and `build-wide` share out the same compilers, so weigh as rival next trials more
+builders with the places as they are, more places alone, and more short places alone, by which class of builds and which line waited above. Each trial moves
+one: two moved at once show neither.
 
 Looked at and left off: `research-trees`, whose one move showed no more processor or memory for the builders than the evening explains.
 

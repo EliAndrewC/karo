@@ -30,6 +30,10 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   one is told, a possible one beside BETTER alone.
   On a sheet with no tasks landed the price judges instead, and the minutes and the reds stand beside it (a model or an effort).
   The trial's look applies it from the setting's sheet (`.settings/sheets/CLAUDE.md`); `make tasks-landed` prints the figures.
+- `held_minutes_read_first`: before a count of builders or of compiler places is judged, `make build-lengths BEFORE= AFTER=` is read: the builds by
+  length, which of their minutes held a task up and which ran beside other work, and how many builds waited for a place at once. A gain in minutes
+  nothing waited on counts only by the load it takes off. Both sheets say so and run the command, so the look keeps its table; no tool refuses a
+  value judged without it.
 - `trial_looked_at`: every command that sets a setting opens a trial of the value and never holds the set. It starts the sheet's commands
   over the hours before, and shows whoever sets it each trial running on another setting, with the command that says whether the change
   spoils it (`make trials SET= CHANGE= IS=<spoils|goes-on> WHY=`); unanswered, the sheet's own answer stands. `FIRST="<kinds>"` on the

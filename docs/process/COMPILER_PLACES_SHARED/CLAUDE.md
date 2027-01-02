@@ -29,8 +29,8 @@ A place is one compiler running at once (a `token` in the code). A build starts 
 - `grown_place_given_back`: while a build waits for its first place, each build that has grown, a critical one too, gives back a common place
   between two crates, one a second at most (a GUESS). The compile that gave it waits, and has the next place its build gets. A build's
   first place is never given.
-- `further_wait_logged`: a build that has started writes at its end how long it had no further place to take, from a second up; `make
-  sampler-report` sums it. It is at most what the build waited, since one with nothing ready to compile asks for no place. The shell's own
+- `further_wait_logged`: a build that has started writes at its end how long it had no further place to take, and when, from a second up; `make
+  sampler-report` sums it, and `make build-lengths` counts the builds short of one at once. It is at most what the build waited, since one with nothing ready to compile asks for no place. The shell's own
   tool builds write none.
 - `builds_joined_by_family`: the builds a run owes, and each fix pass of a lint fix, are made by one cargo call a family - the gate's
   crates, or the guard's. Up to 8 crates (a GUESS), each told to compile alone, are built in turn in the short lane instead. A crate

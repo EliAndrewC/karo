@@ -1,127 +1,3 @@
-## The compiler cache's servers hold fewer threads (2026-12-28, S2265)
-
-- **Weighed**: a further attempt after S2151, which measured that these servers fill the process slots and changed nothing: the step down kept as
-  before; the server's threads limited; or the servers nobody can reach ended.
-- **Taken**: the last two, in `action_throttled_not_workers`. A server starts on four cores, so with 22 threads and not 46, then gets all; a run that starts one ends each
-  whose run was stopped by a signal: 7 of 10 were such.
-- **Rejected**: `TOKIO_WORKER_THREADS`: the server does not read it.
-- **Rejected**: a shorter idle time: a launcher's build may ask its server nothing for minutes.
-- **Measurements**: `measurements/2026-12-28/s2265-cache-servers/results.md`.
-- **Reopens**: these servers over 200 threads at one sample in ten of a day.
-
-## An answer is kept with what it held under (2026-12-28, S2518)
-
-- **Weighed**: a further attempt after 479 T05, 529 T10, 529 T11 and 530 T13, not enough because nothing enforced the rule: 479 T05 gave each decision a
-  trigger, but not each answer; the sheets and the look keep what a trial showed, and nothing says when it stops being true; 530 T13 named an event that no
-  tool sees. 470 T118 found on 2026-12-04, at 5 builders or fewer, that the disk's wait slows nobody; it was relied on at 12 until the GM asked on 2026-12-28.
-  The choices: a date by which each answer lapses; an answer that lapses as what it rests on moves; or a person who reads the old trials.
-- **Taken**: the second, in `result_stands_while_near`: `.settings/results.json` and the looks' own lines, read by `make settled`. The GM: "looking at
-  the history and seeing that things have changed", and "I don't want to be constantly doing experiments".
-- **Taken**: the figures are read only while something compiles: over a whole day the idle hours hide the load.
-- **Taken**: how far a figure may move, from a replay of neighboring days, 2026-12-20 to 28. At 40% of the compile minutes and 5 points of disk wait an answer
-  lapsed within a day in 6 of 8; at twice or half and 8 points in 3 of 8, each a day when compiles or the disk truly moved (14.5 to 46.8 minutes a task).
-- **Rejected**: a date: it asks for a trial where nothing changed, and none where all did a day later.
-- **Rejected**: a refusal of a set that no trial supports: `trial_looked_at` never holds a set, and a guess is often cheaper to try.
-- **Reopens**: an answer relied on that `make settled` calls SETTLED and that proves false, or more than one line a day to the session of answers moved.
-
-## What must not get worse stands beside the tasks landed (2026-12-28, S2626)
-
-- **Weighed**: a further attempt after 529 T10, not enough because the rule was too loose: it asked for tasks and minutes, so a value that landed more
-  at a higher price each, or with more put out for a red, read BETTER. S2622 found it, reading the open trials by `NO_SINGLE_MEASURE_IS_THE_AIM`.
-- **Taken**: the price of a finished task and the reds of a hundred handed in, on each sheet as `must not get worse`, reckoned by `make how-sure` and the
-  look. They choose no value; one that rose is written after the word, as a squeeze is.
-- **Taken**: a research session's price from its own transcripts: `research-trees` moves the number of just those tasks, and without it more of them at a
-  higher price would read plain BETTER still.
-- **Taken**: the mean price, which the week pays and which moves less from one stretch to the next than the middle one.
-- **Rejected**: every possible rise told. By chance alone the price gives one in 7 of 35 pairs of 4 hours; told beside BETTER alone, none of six past trials
-  would have been told of wrongly.
-- **Rejected**: the reds an hour: more tasks landed bring more of them. The price against the usual one of each kind: no steadier.
-- **Rejected**: a value set back by itself on either: what a trade is worth is a judgment.
-- **Measurements**: `measurements/2026-12-28/s2626-price-and-reds/results.md`.
-- **Reopens**: a value kept on BETTER that is found to have cost more a task or put more out, with nothing said of it; or three possible rises told that a
-  longer run does not bear out.
-
-## A choice in words is a setting too: the agents' models (2026-12-28, S2635, the GM)
-
-- **Weighed**: a further attempt after 499 T83 and 519 T27, not enough because the rule was too loose: it spoke of a number or a switch, so the sweep of
-  the code took counts, and the table of the agents' models stayed a constant. The GM found it: "it is not just a setting that we can tweak".
-- **Taken**: `set_without_a_task` says a choice, a model's name too.
-- **Taken**: the agents stand outside the card's other rules. Claude Code reads an agent's model from its file in the tree a session stands in, so no
-  record of the coordinator's tree can hold it, and an agent's move is judged by reading its runs, not by tasks an hour.
-- **Taken**: a second command, which 499 T83 rejected as two ways to set one record. This is another record: `make tiers` sets none of its rows, and
-  `make agent-model` refuses the builder, whose model and effort `make tiers` sets.
-- **Reopens**: another choice found in the code by whoever wanted it moved.
-
-## Settings judged alike share a sheet, and a sheet may be judged by the price (2026-12-28, S2647)
-
-- **Weighed**: after 529 T09 (`placed_when_added`), a page a setting, which would hold the same questions twice for `builder-model` and `builder-effort`
-  and leave the agents' rows with none; against a row that names its page.
-- **Taken**: `sheet: <page>`. A page that no setting names is refused, which nothing did before.
-- **Taken**: a sheet with no tasks landed on it is judged by the price (`judged_by_kind`): the count of builders moves the tasks landed, not a model.
-- **Reopens**: a shared sheet on which the settings need different figures to judge.
-
-## Three more models and efforts made settings (2026-12-28, S2655)
-
-- **Weighed**: a further attempt after 499 T83 and S2635, not enough because nothing enforced the rule: the sweeps were read by hand, 499 T83's
-  for counts, S2635's for the agents' table, and the constants beside the readers stayed until a `git grep` found them. The check that would refuse one is S2662.
-- **Taken**: rows `sonnet-builder-effort`, `lapse-small-model`, `lapse-large-model` and `bug-reader-model`, each defaulting to the constant it
-  replaces.
-- **Taken**: two literals stay, each with a comment saying why no one would move it: the lapse readings' `--effort medium`, part of what was
-  measured with their prompts, and the model of the session in `model_trial/runs.rs` that only dispatches the check on trial.
-- **Reopens**: another choice found in the code by whoever wanted it moved.
-
-## A model or an effort written as a constant is refused (2026-12-28, S2662)
-
-- **Weighed**: a further attempt after 499 T83, S2635 and S2655, not enough because nothing enforced the rule: each sweep was read by
-  hand and left more. The cause: a constant is the easiest way to write a choice, and nothing said no.
-- **Taken**: the scan `constant_tiers.rs`, a step of `make static`, over a `const` or `static` holding such a word, in a table too, and such a word after
-  `--model`, `--effort` or `--fallback-model`, with `// no setting: <why>` to let one stand.
-- **Rejected**: every such literal in any position: a setting's own values and fallbacks are written so, and each would owe a comment.
-- **Reopens**: a choice found written in another form, or by 2027-02-28 no red of it but on lines that name no choice.
-
-## A trial with no hours before it is closed unjudged (2026-12-28, S2673)
-
-- **Weighed**: a first attempt at a look that never ended: a setting set twice in 8 minutes left its second trial 0 hours to compare with, and the known
-  scatter was stepped through by 0, until the memory guard killed the look at 4.2 GB.
-- **Taken**: a trial with a side under a block of half an hour is closed NOT JUDGED, saying so. Under three blocks a side no word but CANNOT TELL is given.
-- **Rejected**: the hours before the earlier set in its place: they ran at another value than the one the trial moves from.
-- **Rejected**: CANNOT TELL as its word: `make settled` would keep it as an answer, and nothing was compared.
-- **Reopens**: a look over 500 MB, or one still running after an hour.
-
-## The look at compiler places names the next value (2026-12-29, S2933, the GM)
-
-- **Weighed**: a first attempt at a look that says which way to go. The GM asked for "some kind of specific look back scheduled ... to see whether the
-  number should increase or decrease", and the look had only the word of tasks landed: at 9 places it said CANNOT TELL and no more, while 13 of 40 builders waited over a minute.
-- **Taken**: UP, DOWN or STAYS beside the word, by four lines of the sheet, all GUESSES: each builder's wait for a first place, and the memory stall. It is told each time.
-- **Taken**: hours in which the runner or the builders stood still are left out of both sides, and the look is put off by as much (`stood.rs`), on
-  the three sheets judged by tasks landed under a count of builders.
-- **Rejected**: the wait as a figure that judges: more places always lower it, whatever they cost in compile time.
-- **Rejected**: the logs alone for the hours stood still: in the move of 2026-12-29 they show 18:51Z to 19:21Z of 17:55Z to 19:24Z, so the rest is given by hand.
-- **Reopens**: an UP followed by a trial called WORSE, or builders that wait while the look says STAYS with memory at rest.
-
-## The processor is read by its stall, not by the load (2026-12-29, S2891)
-
-- **Weighed**: a first attempt: the sheets of `builders`, `builders-light`, `compiler-places` and `research-trees` had one row, "processor stall and load against the
-  cores", and the text of `compiler-places` called the processor its bound on load 44 alone. Load counts what waits on the disk too.
-- **Taken**: `judged_by_kind`, as it stands: the row is the stall, with the speed and the sustained power limit, and each old trial that rests on
-  load alone says so (`.settings/sheets/CLAUDE.md`, "How a value is judged").
-- **Rejected**: the share of the cores in use named now: the sampler does not keep it (S2941).
-- **Rejected**: the old trials' figures filled in from the samples: those of 2026-12-21 are gone, and a figure not taken is never filled in afterwards.
-- **Reopens**: a value of a setting kept or taken back on load alone.
-
-## The share of the cores in use is sampled, and named beside the stall (2026-12-29, S2941)
-
-- **Weighed**: a first attempt at this figure; S2891 left it aside because the sampler did not keep it. `make sampler-report` gave the cores of the trees' own
-  processes alone, without the compilers that sccache's server starts.
-- **Taken**: `judged_by_kind`, as it stands. Each sample holds the container's processor time (its `cpu.stat`) and the host's busy and idle time
-  (`/proc/stat`), and the report has one line for both, "cores in use" (`sampler/cores.rs`); the four sheets name it beside the stall.
-- **Taken**: the time between two samples is the host's own, busy and idle together. A sample's `utc` is taken before its slower reads: two reads by the
-  shell on the loaded machine, 10.07 s apart by their clock, gave 30 of 22 cores in use; read at one moment, four spans of 10 s gave 21.5 to 21.8 for
-  the host and 19.5 to 20.3 for the container.
-- **Rejected**: the disk's wait counted as use: it is what makes the load mislead.
-- **Rejected**: the share as a figure that judges: it explains, as the stall does.
-- **Reopens**: a share over the whole, or a container's above its host's.
-
 ## A view on a setting told to the GM comes from its page (2026-12-29, S2892)
 
 - **Weighed**: a further attempt after 529 T11 and S2518, not enough because nothing enforced the rule: the page and `make settled` were there, and the session told the
@@ -198,3 +74,17 @@
 - **Rejected**: the trial taken out of the log: the value did move, and the looks of other settings have to see it.
 - **Measurements**: `measurements/2027-01-01/standalone-s3725-nobodys-move/results.md`.
 - **Reopens**: a trial closed so whose set was somebody's decision, or whose figures were unwelcome.
+
+## Before a count is judged, which builds held a task up is read, by their length (2027-01-01, S2659, `held_minutes_read_first`)
+
+- **Weighed**: a first attempt at this trouble: 529 T10 put the waits and the compile minutes on the two sheets, each as one sum. The GM, 2026-12-28: fast and slow builds may be "a categorically
+  different type of problem", and speeding up what runs beside a slower thing "probably does not help us very much". **The cause**: no table parted builds by length, or the minutes that hold a task up from the rest.
+- **Taken**: `make build-lengths`, on the sheets of `builders` and `compiler-places`, so the look keeps it; four lengths, each past the build's own wait, since a log line holds both and a fast
+  build that waited would count as a slow one.
+- **Taken**: a build holds its task up while its session waits for it in a call, and nothing of its make beside it ends later. Such a call names its make, or was open when the build began, or names no make and
+  lasts 10 s: the plan review found that builders wait in scripts, which name none. The queue's length is from the waits already logged, as the GM asked.
+- **Taken**: each of the two sheets names the other's count, `short-places`, `critical-places` and `build-wide` as settings that spoil its trial, and as rival next trials of one move each.
+- **Rejected**: `make task-time`'s booking read for it: it books whole runs to categories and keeps no build's length.
+- **Rejected**: a value refused where the table was not read: a reading cannot be told from a run.
+- **Measurements**: `measurements/2027-01-01/s2659-build-lengths/results.md`.
+- **Reopens**: a count moved on a class whose minutes held no task up, or a class whose edge parts builds that behave alike.

@@ -147,6 +147,14 @@ pub const REPORTS: &[Report] = &[
         )],
     ),
     (
+        "build-lengths",
+        &[
+            (Waited, "what held a task up, of the waits and of the builds' minutes"),
+            (Beside, "what ran beside other work, the last column of its first table"),
+            (Unmeasured, "a build's minutes and its waits in all, and how many builds waited at once"),
+        ],
+    ),
+    (
         "slot-tell",
         &[(
             Unmeasured,

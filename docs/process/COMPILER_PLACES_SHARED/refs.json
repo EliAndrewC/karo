@@ -171,6 +171,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.further_wait_logged"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.gate_build_first"
     },
     {
@@ -507,6 +511,10 @@
   "names": [
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s2659-build-lengths/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "scripts/gates/rustc-placed.sh"
     },
     {
@@ -528,6 +536,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S2518"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S2659"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -588,6 +600,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "527 T75"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "529 T10"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -899,6 +915,10 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s2659-build-lengths/looks.py"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "rust/gate/crates/memory/src/mem_limit.rs"
     },
     {
@@ -948,6 +968,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "S2124"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "S2659"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",

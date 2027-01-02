@@ -5,6 +5,7 @@ Paths are under `src/`.
 
 | file | look here when |
 |---|---|
+| `build_lengths.rs`, `build_lengths/` | the builders' builds by length, which of their minutes held a task up, the queue for a place (`make build-lengths`) |
 | `census.rs` | the compiler processes running now (`make census`) |
 | `holders.rs`, `holders/` | the memory each kind of build holds; `marks.rs` a build killed (`make holder-peaks`) |
 | `cover_builds.rs` | coverage builds, their peak memory, the kills (`make cover-builds`) |

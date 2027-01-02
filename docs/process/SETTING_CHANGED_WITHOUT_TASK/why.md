@@ -26,6 +26,9 @@ session can turn it when asked.
     the disk are the closest of three tried on nine days (`history.md`). Only samples with a compiler at work count.
   - Where it falls short: a figure that no record held then (the speed before 2026-12-27, compile minutes before 2026-12-09) is named as not compared, and
     so is one the sampler does not give now. A trial looked at before 2026-12-28 kept no figures and is no answer here.
+- `held_minutes_read_first`: the GM, 2026-12-28: "if the fast builds do not have that problem at all and the slow builds do, then that is a categorically different type of problem", and
+  "if we have two things that are running in parallel and one of them pretty much always is slower than the other, then speeding up the one that is already fast probably does not help us very much".
+  - A build's log line begins before its wait for a place, so a count by the line's length calls a fast build that waited a slow one: 352 minutes an hour over 3 minutes by that count, 99 past the wait and each build counted once.
 - `read_from_the_record`: a variable reaches the one process it was given to, so two readers of one count can hold different values
   with neither knowing. A pool tree's own copy of the file is as old as the commit the tree stands on.
   - The builds read `compiler-places` from a file that the set writes beside the compiler tokens, since a build knows where its tokens are and

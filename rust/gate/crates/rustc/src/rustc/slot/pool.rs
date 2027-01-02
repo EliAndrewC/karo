@@ -601,7 +601,7 @@ pub(in crate::rustc) struct Joined {
     // The fifo and its broker; none for a token held alone (`alone`).
     fifo: Option<PathBuf>,
     stop: Arc<AtomicBool>,
-    broker: Option<JoinHandle<(Duration, usize)>>,
+    broker: Option<JoinHandle<Ended>>,
     // The turn of the build directory it compiles in (`target_lock.rs`), let go with the tokens.
     turn: Option<Turn>,
 }
@@ -639,8 +639,8 @@ impl Drop for Joined {
         });
         if let Some(f) = &self.fifo {
             let _ = std::fs::remove_file(f);
-            let (lacked, gave) = ended.unwrap_or_default();
-            mark::lacked(f, lacked, gave);
+            let (lacked, spans, gave) = ended.unwrap_or_default();
+            mark::lacked(f, lacked, &spans, gave);
         }
     }
 }
@@ -727,9 +727,11 @@ pub(in crate::rustc) struct Broker {
     way: Option<Way>,
     quiet: Duration,
     next: Duration,
-    // Since when no token could be offered to a cargo that has left none unread, and how long that has been in all.
+    // Since when no token could be offered to a cargo that has left none unread, how long that has been in all, and each such stretch that
+    // ended.
     lacks: Option<Duration>,
     lacked: Duration,
+    stretches: Vec<(Duration, Duration)>,
 }
 
 impl Broker {
@@ -747,6 +749,7 @@ impl Broker {
             next: Duration::ZERO,
             lacks: None,
             lacked: Duration::ZERO,
+            stretches: Vec::new(),
         }
     }
 
@@ -758,6 +761,25 @@ impl Broker {
             + self
                 .lacks
                 .map_or(Duration::ZERO, |since| now.saturating_sub(since))
+    }
+
+    // When, to `now`, the call had no further token to take, each stretch of a second or more as the seconds before `now` at which it began
+    // and the seconds it took: whoever reads the line knows only when the call ended.
+    // PROCESS: COMPILER_PLACES_SHARED.further_wait_logged
+    pub(in crate::rustc) fn spans(&self, now: Duration) -> Vec<(u64, u64)> {
+        let open = self.lacks.map(|since| (since, now));
+        self.stretches
+            .iter()
+            .copied()
+            .chain(open)
+            .map(|(a, b)| {
+                (
+                    now.saturating_sub(a).as_secs(),
+                    b.saturating_sub(a).as_secs(),
+                )
+            })
+            .filter(|(_, long)| *long > 0)
+            .collect()
     }
 
     // This broker for a call that started on `first`.
@@ -815,7 +837,8 @@ impl Broker {
     // The call wants no further token, or has one offered.
     fn served(&mut self, now: Duration) {
         self.lacked = self.lacked(now);
-        self.lacks = None;
+        self.stretches
+            .extend(self.lacks.take().map(|since| (since, now)));
     }
 
     // One look, `now` since the broker began.
@@ -851,13 +874,16 @@ impl Broker {
     }
 }
 
-// A broker's looks, one a [`TICK`], until `stop`, which wakes it; how long the call had no further token to take, and
-// how many it gave back.
-fn broke(mut broker: Broker, stop: &AtomicBool) -> (Duration, usize) {
+// What a broker tells at its end: how long its call had no further token, when ([`Broker::spans`]), and how many it gave back.
+type Ended = (Duration, Vec<(u64, u64)>, usize);
+
+// A broker's looks, one a [`TICK`], until `stop`, which wakes it.
+fn broke(mut broker: Broker, stop: &AtomicBool) -> Ended {
     let began = Instant::now();
     while !stop.load(Ordering::Relaxed) {
         broker.look(began.elapsed());
         std::thread::park_timeout(TICK);
     }
-    (broker.lacked(began.elapsed()), broker.gave())
+    let now = began.elapsed();
+    (broker.lacked(now), broker.spans(now), broker.gave())
 }

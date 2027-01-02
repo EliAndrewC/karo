@@ -23,8 +23,9 @@
 //
 // THE WAIT OF A BUILD THAT HAS STARTED: a `slot-wait` `Phase` line is the wait for a call's slot or first token, and says nothing of one
 // that runs on one token while the rest are held. So a call that had no further token to take for a second or more writes a third line
-// at its end, `{"ev": "Lack", "src", "t0", "pid", "s", "gave"}`: `t0` the end, `s` the seconds (`pool.rs`'s `Broker::lacked`, at most what it
-// waited). `make sampler-report` sums them. The shell's tool builds write none.
+// at its end, `{"ev": "Lack", "src", "t0", "pid", "s", "at", "gave"}`: `t0` the end, `s` the seconds (`pool.rs`'s `Broker::lacked`, at most what it
+// waited), `at` each stretch of them as `[seconds before the end it began, seconds it took]` (S2659). `make sampler-report` sums them, and
+// `make build-lengths` counts how many builds were short of a token at once. The shell's tool builds write none.
 //
 // THE FILE'S SIZE (GUESS, a knob in this constant): past 4 MiB, about 20,000 lines of about 200 bytes, the writer moves it aside to
 // `holds.1.jsonl` over the last such file and begins again. A hold writes two lines, its mark and its token's, so at 4,000 holds a
@@ -102,8 +103,9 @@ pub(in crate::rustc) fn token(world: &World, dir: &Path, first: &File) {
 }
 
 // How long the call whose fifo was `fifo`, in the tokens' directory, had no further token to take, as one `Lack` line in that directory's
-// `FILE`, with how many tokens it `gave` back to calls that waited (`way.rs`); none under a second with none given.
-pub(in crate::rustc) fn lacked(fifo: &Path, lacked: Duration, gave: usize) {
+// `FILE`, with each stretch of it (`Broker::spans`) and how many tokens it `gave` back to calls that waited (`way.rs`); none under a second
+// with none given.
+pub(in crate::rustc) fn lacked(fifo: &Path, lacked: Duration, at: &[(u64, u64)], gave: usize) {
     if let Some(dir) = fifo.parent().filter(|_| lacked.as_secs() > 0 || gave > 0) {
         let row = json!({
             "ev": "Lack",
@@ -111,6 +113,7 @@ pub(in crate::rustc) fn lacked(fifo: &Path, lacked: Duration, gave: usize) {
             "t0": now_stamp(SystemTime::now()),
             "pid": std::process::id(),
             "s": lacked.as_secs(),
+            "at": at,
             "gave": gave,
         });
         append(dir, &format!("{row}\n"));

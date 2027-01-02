@@ -166,3 +166,13 @@
 - **Taken**: nothing yet. What is mended after the practice run is the GM's to choose (534 FR-013).
 - **Measurements**: `specs/open/features/534-validation-back-on/measurements/2027-01-01/t25-practice-run/results.md`, with `steps.tsv` beside it.
 - **Reopens**: the talk with the GM.
+
+## A started build's line says when it was short of a place, not only how long (2027-01-01, S2659, `further_wait_logged`)
+
+- **Weighed**: a further attempt after 529 T10, not enough because a case was left: its line gives one sum at the build's end, so how many builds were short at the same moment cannot be worked out.
+  The GM, 2026-12-28, asked for the queue of builds that "do end up waiting for one to compile some of our crates". **The cause**: the stretches were added up as they ended and not kept.
+- **Taken**: each stretch of a second or more kept and written on that same line, `at`; no further write. `make build-lengths` counts the builds short at once.
+- **Rejected**: a line as each shortage begins and ends: a write at each, for what one line at the end holds as well. A build that is killed writes none, as before.
+- **Rejected**: how many places one build could have used: cargo does not say, and only an offer it leaves unread shows that it wants none.
+- **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s2659-build-lengths/results.md`.
+- **Reopens**: a line past 2,000 bytes, or the line's writing seen to slow a build.
