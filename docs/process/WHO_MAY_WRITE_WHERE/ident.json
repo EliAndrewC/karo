@@ -146,6 +146,7 @@
       "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs::a_background_call_the_rule_does_not_name_passes",
       "why": "the same guard's background rewrite (background.rs), a builder's long make run in the foreground, CHECK_OUTLIVES_ITS_CALL.long_make_foreground's"
     },
+    {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests/capture.rs", "why": "the same guard's refusal of a terminal capture with no bound (capture.rs), BUILDER_MEMORY_WARNED.endless_capture_refused's"},
     {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests/light.rs", "why": "the same guard's build refusal (light.rs, 497 T09), nothing compiled in a light builder's tree, which no rule of this card holds"},
     {
       "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests/sleep.rs",

@@ -1,6 +1,6 @@
 {
   "label": "MEASURED",
-  "summary": "A builder whose tree passes the memory one builder may take is told so in time to change course; nothing is stopped",
+  "summary": "A builder past its memory cap is told in time, nothing killed; its terminal capture with no bound is refused",
   "values": [
     {"name": "CAP_GIB_UNREAD", "value": 3, "date": "2026-12-24", "measurement": 1, "at": "rust/guard/shared/lane_facts/src/tree_memory.rs:CAP_GIB_UNREAD"}
   ],
@@ -19,6 +19,10 @@
     {
       "kind": "tool",
       "what": "rust/guard/builders/src/guards/builder_memory_hooks.rs prints the warning once, to the tree's own builder"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/builders/src/guards/builder_confine_hooks/capture.rs refuses a builder's terminal capture with no bound on its time, its output or its input"
     }
   ],
   "self_assessment": [

@@ -156,6 +156,7 @@
     "docs/instructions/builder-brief.md",
     "docs/process/BUILDER_CONTEXT_CAP/history/02.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/BUILDER_MEMORY_WARNED/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/CLAUDE.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
@@ -454,6 +455,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests/capture.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",

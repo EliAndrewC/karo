@@ -34,6 +34,10 @@
       "citation": "// PROCESS: BUILDER_MEMORY_WARNED.tree_sum_judged"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/capture.rs",
+      "citation": "// PROCESS: BUILDER_MEMORY_WARNED.endless_capture_refused"
+    },
+    {
       "file": "rust/guard/builders/src/guards/builder_memory_hooks.rs",
       "citation": "// PROCESS: BUILDER_MEMORY_WARNED.once_a_crossing"
     },
@@ -67,20 +71,29 @@
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/why.md",
+    "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/builder-memory-cap.md",
     "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/pss.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/tests/over.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/tests/pss.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/capture.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/tests/capture.rs",
     "rust/guard/builders/src/guards/builder_memory_hooks.rs",
     "rust/guard/builders/src/guards/builder_memory_hooks/tests.rs",
     "rust/guard/shared/lane_facts/src/tree_memory.rs",
+    "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-builder-memory-hooks.sh"
   ],
   "names": [
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
       "name": "docs/process/audits/builder-memory-cap.md"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
+      "name": "S1070"
     },
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
@@ -97,6 +110,10 @@
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/ident.json",
       "name": "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/capture.rs"
     },
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/ident.json",
@@ -345,6 +362,10 @@
       "rule": "BUILDER_MEMORY_WARNED.warned_at_next_call"
     },
     {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "rule": "BUILDER_MEMORY_WARNED.endless_capture_refused"
+    },
+    {
       "file": "docs/process/audits/builder-memory-cap.md",
       "rule": "BUILDER_MEMORY_WARNED.cap_is_a_setting"
     },
@@ -397,6 +418,14 @@
       "rule": "BUILDER_MEMORY_WARNED.tree_sum_judged"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/capture.rs",
+      "rule": "BUILDER_MEMORY_WARNED.endless_capture_refused"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests/capture.rs",
+      "rule": "BUILDER_MEMORY_WARNED.endless_capture_refused"
+    },
+    {
       "file": "rust/guard/builders/src/guards/builder_memory_hooks.rs",
       "rule": "BUILDER_MEMORY_WARNED.once_a_crossing"
     },
@@ -427,6 +456,10 @@
     {
       "file": "rust/guard/shared/lane_facts/src/tree_memory.rs",
       "rule": "BUILDER_MEMORY_WARNED.own_builder_alone"
+    },
+    {
+      "file": "tests/hooks/test-builder-confine-hooks.sh",
+      "rule": "BUILDER_MEMORY_WARNED.endless_capture_refused"
     },
     {
       "file": "tests/hooks/test-builder-memory-hooks.sh",

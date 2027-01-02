@@ -46,6 +46,7 @@
 // - `trial.rs`: a speed-up's timed trials, and any task's replays over past cases, take 10 minutes in all, the escape `TRIAL_OK`.
 // - `light.rs`: in a light tree (`light<N>`) it runs nothing that compiles.
 // - `estimate.rs`: it starts no estimate of a guard suite, the escape `BUILDER_CONFINE_OK`.
+// - `capture.rs`: its terminal captures are bounded in time, size and input, the escape `BUILDER_CONFINE_OK`.
 // - `background.rs`: its long make runs in the foreground.
 
 use std::fmt::Write as _;
@@ -74,6 +75,7 @@ pub const GUARD: Guard = Guard {
 };
 
 mod background;
+mod capture;
 mod estimate;
 mod light;
 mod plan;
@@ -343,6 +345,12 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
             return refused;
         }
     }
+    // a terminal capture with no bound, which fills the memory every container shares
+    if said.is_empty() && event.tool() == "Bash" {
+        if let Some(refused) = capture_verdict(event, session, field(input, "command")) {
+            return refused;
+        }
+    }
     // a call that only sleeps while its plan review is unanswered waits on the reply instead
     if said.is_empty() && event.tool() == "Bash" && sleep::only_sleeps(field(input, "command")) {
         if let Some(refused) = sleep_verdict(event, session, field(input, "command")) {
@@ -444,6 +452,19 @@ fn estimate_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<A
         "suite-estimate",
     ];
     let text = estimate::refusal(&suites);
+    unless_escaped(event, session, (cmd, TOKEN), rules, text)
+}
+
+// The refusal of a builder's call `cmd` that captures a terminal with no bound; None passes it.
+fn capture_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answer>> {
+    let what = capture::unbounded(cmd)?;
+    caller(&event.input)?;
+    let rules = [
+        "capture-ok",
+        "BUILDER_CONFINE_OK-no-reason",
+        "unbounded-capture",
+    ];
+    let text = capture::refusal(&what);
     unless_escaped(event, session, (cmd, TOKEN), rules, text)
 }
 

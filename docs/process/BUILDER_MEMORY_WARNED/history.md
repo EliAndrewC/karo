@@ -29,3 +29,14 @@
   - `measurements/results/2026-12-25T05-08-00Z/` - about two hours after the warning landed: no crossing and no warning yet; over the
     740 tasks sampled since 2026-12-22 a peak of 3.14 GiB at the 99th percentile, the same eight tasks past 3 GiB.
 - **Reopens**: a rule about one builder's memory found in the code that this card does not hold.
+
+## An endless capture refused, and no warning in mid-call (2027-01-02, S1070)
+
+- **Weighed**: refusing a terminal capture with no bound on its time and its output, as asked; a bound on its input too; and a warning to a
+  builder while its one foreground call's memory still grows.
+- **Rejected**: time and output alone: the capture memguard killed on 2026-12-21 at 4.7 GB was fed `/dev/zero`, and `script` queues its input.
+  Measured 2027-01-02, by the resident size of `script` under a 1.5 GB cap: 1,498 MB within 4 s with a `timeout` and all output thrown away, 2 MB with `/dev/null` as input.
+- **Rejected**: a warning in mid-call: a hook speaks to a builder only before a call or as it ends, so nothing could carry it. Ending the call
+  instead would be the kill that 501 T24 rejected.
+- **Taken**: `endless_capture_refused`, for a builder alone. Answers RN-225 and RN-226 with `endless_capture_refused`.
+- **Reopens**: a runaway capture the guard let through, or a refusal of one that was bounded.

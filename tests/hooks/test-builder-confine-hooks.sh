@@ -72,6 +72,10 @@ rm -f "$W/s.jsonl"
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
 expect_block a1 Bash "$(b "cd $T && make expected-suites SUITE=discard-hooks")" 'make expected-suites READ="discard-hooks"'
 
+# --- S1070: a builder's terminal capture with no bound is refused with a bounded form; which bounds are read is the guard's Rust tests'
+# Asserts BUILDER_MEMORY_WARNED.endless_capture_refused.
+expect_block a1 Bash "$(b 'script -qfc "claude attach e2d96d1a" /dev/null < /dev/zero')" 'timeout 20 script -qfc'
+
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
 [ $? -eq 0 ] && { pass=$((pass+1)); echo ok line $LINENO; } || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
 
