@@ -195,6 +195,9 @@ check "no run stamps on older tools than the tree's code, nor over a file change
 # F532.T67: THE PORT IS ANSWERED BY THE PROJECT'S OWN PROGRAM. One that gives no answer is said, and never read as rust-only: the reference step
 # was then skipped with a word that the switch stood there. The seed roll, which only an answer of integrated leaves out, runs too. The phase is
 # named here: karo has no `seeds` target, and a project with none runs no such phase (S2936). One run serves a case of each kind (535 T35).
+# The run takes its tools first (534 T28): a stand-in writes the file each step reads, naming none, so the launcher here answers
+# (the real one: test-karo-gate.26.sh).
+printf '#!/bin/sh\n: > "$2"\n' > "$C/scripts/gates/gate-tools.sh"; chmod +x "$C/scripts/gates/gate-tools.sh"
 gate() { # <the port switch's answer, in sh> <make's words>...
   printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/stamp-calls"\ncase "$1 $2 $3" in "switches state port") %s ;; "state verified-done "*) [ -e "%s/verified" ] ;; "state kept-for "*) cat "%s/verified" ;; esac\n' "$D" "$1" "$D" "$D" > "$C/scripts/gates/karo-gate.sh"
   : > "$D/stamp-calls"; out=$(mk "$C" done MAKE=true IDLE_CTX=0 "${@:2}")
