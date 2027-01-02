@@ -996,3 +996,44 @@ fn a_call_s_end_owes_a_restore_for_its_own_snapshot_and_none_with_no_tree() {
     assert!(owes_restore(&state, None, "c"));
     assert!(!owes_restore(&state, None, "d"));
 }
+
+// A pool tree handed to another task takes no write-back from the review dispatched in it before. Would catch a hold that knows its tree by
+// path alone, which puts the earlier task's text into the new holder's files and refuses the call that did nothing (S3784).
+// Asserts CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped.
+#[test]
+fn a_tree_handed_on_takes_no_write_back() {
+    use karo_text::builder_pool::{write, Tree};
+    let root = clone_at("hold-handed-on");
+    feature(&root);
+    let bundle = root.join("plan-900-a-T01");
+    std::fs::create_dir_all(&bundle).unwrap();
+    let built = format!("Built from the tree `{}`", root.display());
+    std::fs::write(bundle.join("MANIFEST.md"), built).unwrap();
+    let pool = crate::checks::common_dir(&root);
+    std::fs::create_dir_all(&pool).unwrap();
+    let held = |task: &str, since: &str| {
+        let tree = Tree {
+            tree: root.to_path_buf(),
+            feature: "900-a".to_owned(),
+            tasks: vec![task.to_owned()],
+            since: since.to_owned(),
+        };
+        write(&pool, &[tree]).unwrap();
+    };
+    held("T01", "2027-01-01T00:00:00Z");
+    let mut state = json!({});
+    let prompt = format!("Read {}/MANIFEST.md", bundle.display());
+    hold(&mut state, "t1", &prompt, 1.0, None);
+    launched(&mut state, "t1", "ag", true, "");
+    snapshot(&mut state, Some(&root), 2.0);
+    let plan = root.join("specs/open/features/900-a/plan.md");
+    let parked = PLAN.replace("held body", "parked body");
+    std::fs::write(&plan, &parked).unwrap();
+    assert!(owes_restore(&state, Some(&root), "call"));
+    held("T02", "2027-01-02T00:00:00Z");
+    assert!(!owes_restore(&state, Some(&root), "call"));
+    assert_eq!(restore(&mut state, Some(&root), "call"), "");
+    assert_eq!(std::fs::read_to_string(&plan).unwrap(), parked);
+    purge(&mut state, 3.0);
+    assert_eq!(state["plan_holds"], json!({}));
+}

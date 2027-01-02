@@ -100,8 +100,34 @@ pub fn hold(state: &mut Value, tid: &str, prompt: &str, now: f64, root: Option<&
         if !own.is_empty() {
             h["own"] = json!(own);
         }
+        let pool = super::common_dir(&r);
+        if let Some(since) = held_since(&pool, &r) {
+            h["pool"] = json!(pool.to_string_lossy());
+            h["since"] = json!(since);
+        }
     }
     map_mut(state, "plan_holds").insert(tid.to_owned(), h);
+}
+
+// When the pool registry at `pool` says `tree` was last handed out or released; None where it lists no such tree.
+fn held_since(pool: &Path, tree: &Path) -> Option<String> {
+    let tree = resolved(tree);
+    let mut all = karo_text::builder_pool::read_all(pool).into_iter();
+    all.find(|t| resolved(&t.tree) == tree).map(|t| t.since)
+}
+
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped
+// Whether the hold's pool tree has been released or handed to another holder since the hold was taken: the text in it is then no longer
+// the reviewed plan's, and writing the held text back would put one task's work into another's tree.
+fn handed_on(h: &Value) -> bool {
+    let (pool, root) = (text(h, "pool"), text(h, "root"));
+    !pool.is_empty()
+        && held_since(Path::new(pool), Path::new(root)).is_some_and(|s| s != text(h, "since"))
+}
+
+// Whether nothing is left for the hold to keep: its agent ended, or its tree moved on.
+fn over(h: &Value) -> bool {
+    finished(h) || handed_on(h)
 }
 
 // The tree hold `h` was taken in, or None for a hold that recorded none.
@@ -180,7 +206,7 @@ fn t_of(h: &Value) -> f64 {
 fn dead(h: &Value, now: f64) -> bool {
     (text(h, "state") == "pending" && now - t_of(h) > PENDING_S)
         || now - t_of(h) > HOLD_MAX_S
-        || finished(h)
+        || over(h)
 }
 
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped
@@ -303,8 +329,8 @@ pub fn reviewer(
 
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped
 // A dead hold goes, and the text kept for a hold gone, so that an empty state costs a call nothing: a pending one past `PENDING_S` never
-// launched and never will, a running one past `HOLD_MAX_S` lost its return (a session killed), and one whose agent has [`finished`] had a
-// return that no hook booked. Purged, a hold puts
+// launched and never will, a running one past `HOLD_MAX_S` lost its return (a session killed), one whose agent has [`finished`] had a
+// return that no hook booked, and one whose tree was [`handed_on`] holds another task's files. Purged, a hold puts
 // nothing back: `prune_snaps` drops its kept text, so a call begun under it writes nothing back at its end, and its review's late return
 // names no hold or dispatch and is booked by nothing.
 pub fn purge(state: &mut Value, now: f64) {
@@ -550,7 +576,7 @@ pub(crate) fn owes_restore(state: &Value, root: Option<&Path>, tid: &str) -> boo
     kept.into_iter().flatten().any(|(hid, before)| {
         let h = state.get("plan_holds").and_then(|m| m.get(hid));
         h.is_some_and(|h| {
-            reaches(h, root) && moved(&held_places(root, h), &texts(before)) && !finished(h)
+            reaches(h, root) && !over(h) && moved(&held_places(root, h), &texts(before))
         })
     })
 }
@@ -595,7 +621,7 @@ pub fn restore(state: &mut Value, root: Option<&Path>, tid: &str) -> String {
         // a snapshot under a call's id is its own tree's; one under no id (a test's call) is any tree's, so the tree is asked here too
         let Some(h) = holds
             .get(hid)
-            .filter(|h| !h.is_null() && reaches(h, root) && !finished(h))
+            .filter(|h| !h.is_null() && reaches(h, root) && !over(h))
         else {
             continue;
         };

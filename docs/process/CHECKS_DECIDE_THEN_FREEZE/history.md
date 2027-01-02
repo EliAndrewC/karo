@@ -180,3 +180,12 @@
   refusals left, one call tried twice, are of that kind.
 - **Rejected**: leaving all to the write-back: a review not yet launched and a call in the background have none.
 - **Reopens**: a held section changed by a call whose only naming of its file is in a reading command.
+
+## 2027-01-02: a hold ends when its pool tree changes hands (S3784)
+
+- **Weighed**: a further attempt after 526 T40 and 451 T387, not enough because each asks whether the review has ended, and a pool tree
+  was handed to another task while its hold lived: the held text was written into the new holder's tree and its read-only call refused.
+- **Taken**: `plan_text_held`: a hold records the registry entry's `since` of its tree and is dead once that differs.
+- **Rejected**: the handout dropping the tree's holds: each path that restamps a tree would have to remember to.
+- **Reopens**: a write-back into a tree after it changed hands, or a hold dropped while its holder still had the tree.
+- **Measurements**: none of its own; the incident's times are in the task's file.

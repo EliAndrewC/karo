@@ -59,6 +59,10 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/planhold.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/planhold.rs",
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
     },
     {
@@ -238,6 +242,10 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "S3784"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "375 T13"
     },
     {
@@ -247,6 +255,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "449 T258"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "451 T387"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
@@ -395,6 +407,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "S3044"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "S3784"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t387-hold-writes/results.md",
