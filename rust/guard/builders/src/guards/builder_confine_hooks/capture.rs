@@ -10,12 +10,15 @@
 // - In size: `script -o <size>` ends the session at the limit. Without it, its files and its own output each go to `/dev/null`, or the
 //   output through `head -c`. `claude attach` keeps no file, so its output alone is asked.
 //
-// Not read: a capture inside a shell's `-c` string or a script file, a redirect on the brackets around one (refused as unbounded, or its
-// endless input unseen), and how large a limit is. The escape, recorded: `BUILDER_CONFINE_OK`.
+// Not read: a capture inside a shell's `-c` string or a script file, a redirect on the brackets or the loop around one (refused as unbounded,
+// or its endless input unseen), an endless input made by a group (`(sleep 1; yes) |`) or a `<(...)`, and how large a limit is. The escape,
+// recorded: `BUILDER_CONFINE_OK`.
 
 use karo_text::shape::shlex;
 use karo_text::spelled::{command_at, name_of, names, options};
 use karo_tree_walk::tree::{fed, shown};
+
+use super::whole::keywords;
 
 // The files that never end when read.
 const ENDLESS: [&str; 4] = ["/dev/zero", "/dev/urandom", "/dev/random", "/dev/full"];
@@ -130,7 +133,9 @@ impl Call {
                 _ => {}
             }
         }
-        let at = command_at(&words);
+        // `do`, `then` or `!` before it
+        let own = keywords(&words);
+        let at = own + command_at(&words[own..]);
         Some(Call {
             words,
             at,
@@ -244,7 +249,7 @@ impl Script {
     }
 }
 
-// The refusal of a capture that leaves `what` unbounded, with the bounded form of each program.
+// The refusal of a capture that leaves `what` unbounded, with a bounded form that gives its program the terminal `claude attach` wants.
 pub(crate) fn refusal(what: &Unbounded) -> String {
     let lacks: Vec<&str> = [
         (what.time, "no `timeout`"),
@@ -259,8 +264,7 @@ pub(crate) fn refusal(what: &Unbounded) -> String {
     .collect();
     format!(
         "BLOCKED (builder-confine): this terminal capture has {}, and one left so fills the memory every container shares. Bounded: \
-         `sleep 20 | timeout 20 script -qfc \"<command>\" -o 1M <file> > /dev/null`, or `sleep 20 | timeout 20 claude attach <id> | head -c 1M > \
-         <file>`; the `sleep` holds its input open, which `/dev/zero` never may. Another need: {}=\"<reason: 2+ words, 8+ characters>\" in \
+         `sleep 20 | timeout 20 script -qfc \"<command>\" -o 1M <file> > /dev/null`, `claude attach <id>` being such a command; the `sleep` holds its input open, which `/dev/zero` never may. Another need: {}=\"<reason: 2+ words, 8+ characters>\" in \
          the command.",
         lacks.join(", "),
         super::TOKEN

@@ -84,7 +84,17 @@ pub(crate) fn read(tool: &str, input: &Value, cwd: &str) -> Vec<(PathBuf, Part)>
 }
 
 // The shell's words a command may stand after.
-const KEYWORDS: [&str; 7] = ["do", "then", "else", "if", "while", "!", "{"];
+const KEYWORDS: [&str; 9] = [
+    "do", "then", "else", "elif", "if", "while", "until", "!", "{",
+];
+
+// How many of `words` stand before the command as a loop's or a condition's own.
+pub(super) fn keywords(words: &[String]) -> usize {
+    words
+        .iter()
+        .take_while(|w| KEYWORDS.contains(&w.as_str()))
+        .count()
+}
 
 // The reads every `cat`, `nl`, `sed`, `head` and `tail` in `cmd` shows the call, each file resolved from where the shell stands
 // after the `cd`s before it, a variable the command sets (`D=src`, `for f in a b`) read as each of its words.
@@ -111,11 +121,7 @@ fn printed(cmd: &str, cwd: &str) -> Vec<(PathBuf, Part)> {
                 continue;
             }
         }
-        // a loop's or a condition's own words stand before its command's
-        let own = words
-            .iter()
-            .take_while(|w| KEYWORDS.contains(&w.as_str()))
-            .count();
+        let own = keywords(&words);
         let at = own + command_at(&words[own..]);
         let Some(program) = words.get(at).map(|w| name_of(w)) else {
             for (name, value) in words.iter().filter_map(|w| w.split_once('=')) {

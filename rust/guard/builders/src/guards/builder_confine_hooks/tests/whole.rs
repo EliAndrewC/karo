@@ -261,6 +261,11 @@ fn one_calls_reads_are_counted_together() {
         ("for i in {1..3}; do cat num/$i.txt; done", 9_000),
         ("for f in a b c; do echo $f; cat src/$f.rs; done", 15_000),
         ("D=src; if true; then cat ${D}/a.rs $D/b.rs; fi", 10_000),
+        (
+            "if x; then y; elif cat src/a.rs src/b.rs; then z; fi",
+            10_000,
+        ),
+        ("until cat src/a.rs src/b.rs; do z; done", 10_000),
         ("D=src && cd $D && cat a.rs b.rs", 10_000),
         ("cat rules.md src/a.rs src/b.rs", 10_000),
         // a sed counts its lines on over its files

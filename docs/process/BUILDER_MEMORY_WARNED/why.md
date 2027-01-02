@@ -24,4 +24,5 @@ what its work needs has usually not seen what its command costs the others on th
 - `endless_capture_refused`: a warning comes as the call ends, too late for a command that fills gigabytes in seconds. `script` queues its input
   in memory for the program it runs: fed `/dev/zero`, it reached the 1.5 GB it was allowed within 4 s, with a `timeout` set and its output
   and file both `/dev/null`; fed nothing, it held 2 MB. So a bound on time and size alone is not enough.
-  - What the guard does not see: a capture inside a shell's `-c` string or a script file, and how large a limit is.
+  - What the guard does not see: a capture inside a shell's `-c` string or a script file, an endless input made by a
+    group of commands or a `<(...)`, and how large a limit is.

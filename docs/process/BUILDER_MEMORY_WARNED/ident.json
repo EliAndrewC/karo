@@ -5,6 +5,7 @@
     {"name": "CAP_GIB_UNREAD", "value": 3, "date": "2026-12-24", "measurement": 1, "at": "rust/guard/shared/lane_facts/src/tree_memory.rs:CAP_GIB_UNREAD"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1070", "rule": "endless_capture_refused", "past_cases": "caught 1 of 1, stopped 0 of 6053", "figures": {"works": {"target": "look-script SCRIPT=docs/process/BUILDER_MEMORY_WARNED/measurements/2027-01-02/s1070-endless-capture/capture-held.py ARGS={start}", "figure": "a terminal capture past 1 GiB in ([0-9.]+)", "above": 0, "before": 0, "clock": false, "ongoing": true}, "unbroken": {"target": "guard-log GUARD=builder-confine COUNT=capture-ok SINCE={start}", "figure": "([0-9.]+) firing", "above": 2, "before": 0, "clock": false}, "used": {"target": "guard-log GUARD=builder-confine COUNT=unbounded-capture SINCE={start}", "figure": "([0-9.]+) firing", "above": 10, "before": 0, "clock": false}}},
     {"kind": "date", "due": "2027-01-01"},
     {
       "kind": "event",

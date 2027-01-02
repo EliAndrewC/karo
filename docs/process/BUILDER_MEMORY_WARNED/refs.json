@@ -97,6 +97,10 @@
     },
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
+      "name": "S2177"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
       "name": "501 T12"
     },
     {
@@ -126,6 +130,10 @@
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/ident.json",
       "name": "tests/hooks/test-builder-memory-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/ident.json",
+      "name": "S1070"
     },
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",
@@ -350,6 +358,14 @@
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/results.md",
       "name": "503 T37"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2027-01-02/s1070-endless-capture/results.md",
+      "name": "S1070"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2027-01-02/s1070-endless-capture/results.md",
+      "name": "499 T25"
     }
   ],
   "rules": [

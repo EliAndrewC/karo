@@ -23,18 +23,12 @@ fn a_builder_s_unbounded_capture_is_refused_naming_forms_that_pass() {
     for part in ["no `timeout`", "no limit on", "never ends"] {
         assert!(text.contains(part), "{text}");
     }
-    let forms: Vec<&str> = text
-        .split('`')
-        .filter(|s| s.starts_with("sleep 20 |"))
-        .collect();
-    assert_eq!(forms.len(), 2, "{text}");
-    for form in forms {
-        let typed = form
-            .replace("<command>", "claude attach e2d96d1a")
-            .replace("<id>", "e2d96d1a")
-            .replace("<file>", "/tmp/470-t06-screen");
-        assert_eq!(refusal(&w.bash(&typed)), None, "{typed}");
-    }
+    let form = text.split('`').find(|s| s.starts_with("sleep 20 |"));
+    let typed = form
+        .unwrap()
+        .replace("<command>", "claude attach e2d96d1a")
+        .replace("<file>", "/tmp/470-t06-screen");
+    assert_eq!(refusal(&w.bash(&typed)), None, "{typed}");
     let input = json!({ "command": RAN_AWAY });
     // the main session, and an agent with no brief
     for who in ["", "a9"] {
@@ -106,6 +100,29 @@ fn each_missing_bound_is_found() {
             lacks(false, true, false),
         ),
         ("/usr/bin/script -o 1M f", lacks(true, false, false)),
+        // after a loop's or a condition's own words
+        (
+            "for i in 1 2; do claude attach x; sleep 5; done",
+            lacks(true, true, false),
+        ),
+        (
+            "while true; do script -qfc 'claude attach x' f < /dev/zero; done",
+            lacks(true, true, true),
+        ),
+        (
+            "if true; then timeout 9 script -qfc top /dev/null > /dev/null < /dev/zero; fi",
+            lacks(false, false, true),
+        ),
+        (
+            "if a; then b; elif claude attach x; then c; else d; fi",
+            lacks(true, true, false),
+        ),
+        (
+            "until ! script -o 1M f; do a; done",
+            lacks(true, false, false),
+        ),
+        ("if a; then b; else script; fi", lacks(true, true, false)),
+        ("f() { script; }; f", lacks(true, true, false)),
         // the first capture is bounded and the second is not
         (
             "timeout 9 script -o 1M f; script -o 1M f",
@@ -129,6 +146,7 @@ fn a_bounded_capture_and_a_mention_pass() {
         // `script` ends with the command it runs
         "script -qfc 'timeout 20 claude attach x' /dev/null > /dev/null",
         "timeout $T claude attach x | head --bytes=1M",
+        "while true; do timeout 9 script -o 1M f; done",
         "script --version",
         "script --help",
         "script -V",

@@ -30,13 +30,15 @@
     740 tasks sampled since 2026-12-22 a peak of 3.14 GiB at the 99th percentile, the same eight tasks past 3 GiB.
 - **Reopens**: a rule about one builder's memory found in the code that this card does not hold.
 
-## An endless capture refused, and no warning in mid-call (2027-01-02, S1070)
+## An endless capture refused, and no warning in mid-call (2027-01-02, S1070, `endless_capture_refused`)
 
-- **Weighed**: refusing a terminal capture with no bound on its time and its output, as asked; a bound on its input too; and a warning to a
-  builder while its one foreground call's memory still grows.
-- **Rejected**: time and output alone: the capture memguard killed on 2026-12-21 at 4.7 GB was fed `/dev/zero`, and `script` queues its input.
-  Measured 2027-01-02, by the resident size of `script` under a 1.5 GB cap: 1,498 MB within 4 s with a `timeout` and all output thrown away, 2 MB with `/dev/null` as input.
-- **Rejected**: a warning in mid-call: a hook speaks to a builder only before a call or as it ends, so nothing could carry it. Ending the call
-  instead would be the kill that 501 T24 rejected.
-- **Taken**: `endless_capture_refused`, for a builder alone. Answers RN-225 and RN-226 with `endless_capture_refused`.
+- **Weighed**: a further attempt after 501 T12 and 501 T24, not enough because other: their log and their warning, made after the same capture, tell a
+  builder as its call ends, too late for a command that fills gigabytes in seconds. The choice: a bound on time and output, as asked; a bound on the input too; and a warning while a builder's one call still grows.
+  **The cause**: `script` queues its input in memory for the program it runs, and the builder fed it `/dev/zero` to hold that input open.
+- **Taken**: `endless_capture_refused`, all three bounds, for a builder alone: of 6,054 past commands it refuses that one. Answers RN-225 with
+  `endless_capture_refused`. Answers RN-226 with `endless_capture_refused`.
+- **Rejected**: time and output alone: with both bounded and `/dev/zero` as its input, `script` held 1,498 MB within 4 s; with `/dev/null`, 2 MB.
+- **Rejected**: a warning in mid-call (RN-225, RN-226, S2177): a hook speaks to a builder only before a call or as it ends, so nothing could
+  carry it. Ending the call instead would be the kill that 501 T24 rejected.
+- **Measurements**: `measurements/2027-01-02/s1070-endless-capture/results.md`.
 - **Reopens**: a runaway capture the guard let through, or a refusal of one that was bounded.

@@ -15,6 +15,6 @@ A builder past its memory cap is told in time, nothing killed; its terminal capt
   page split among the processes that map it. It is sampled about every 10 s and kept.
 - `endless_capture_refused`: a builder's `script` or `claude attach` is refused unless its command bounds it three ways: a `timeout`; a
   limit on what it writes (`script -o <size>`, `/dev/null`, `| head -c <size>`); and an input that ends, so never `/dev/zero`, `yes` or their
-  like. The refusal names a bounded form of each program. Escape: `BUILDER_CONFINE_OK="<reason>"` in the command.
+  like. The refusal names a bounded form. Escape: `BUILDER_CONFINE_OK="<reason>"` in the command.
 
 The warning has no escape, since it refuses nothing.
