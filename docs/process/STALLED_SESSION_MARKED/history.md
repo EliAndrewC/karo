@@ -134,3 +134,18 @@
 - **Taken**: the text stands, decided before the conversion ("a HEAD the mirror's `main` does not hold"; a `make` running over 30 minutes in a session's tree, whatever the session is doing, is told to that session the same way, once per make), and the code is to follow for `long_run` alone (527 T38). 526 T61 is an open question, whether `stall_shape` should ask `develop` too; the rule stands until it is decided.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a silent session whose commits are on staging but not on main, with nothing else unfinished, is not marked or nudged (`unfinished` asks `staging` since commit 6a439af962, 2026-12-24; 526 T61's line describes the code before it, which asked `main`); a stuck make beside an older, already told one is not reported until the older one ends.
 - **Reopens**: a session whose commits are all on staging, only awaiting promotion to main, is marked stalled and nudged with nothing left for it to do (526 T61); a session is told of a second long make in its tree and that make proves to be only a child of the one it was already told of (527 T38).
+
+## A process nobody watches is told by what it costs (2027-01-02, S1264, `unwatched_told`)
+
+- **Weighed**: a further attempt after `leak_named` (477 T397), `NO_POLLING.leaking_waits` (2026-12-23) and S3481, not enough because a case was left: the first
+  looks under live sessions and at 6 hours, the second refuses one typed form, and the third ends what still writes to an ended call. **The cause**: nothing asked what the
+  processes with no one above them cost. Under which decision: this one, `COORDINATOR_KEPT_AWAKE`, `LANE_AGENT_ENDED_BY_RUNNER` and `SHELL_COMMAND_CHECKED_FIRST`.
+- **Taken**: a look of promotion's runner each minute. It is weighed together with `leak_named`: moving either bound asks what the other still names. The summary is widened.
+- **Rejected**: the lane's watchdog or its rules (`COORDINATOR_KEPT_AWAKE`): `make watchdog-stop` ends it, and RN-247 asks for a runner that always runs.
+- **Rejected**: the memory sampler: it starts with a builder's tree, and had 27 gaps over 2 minutes in nine days (S3481).
+- **Rejected**: this decision's own loop: a prompt starts it, and its lines are read by nobody.
+- **Rejected**: the other two decisions: one ends the lane's own agents, the other judges commands by what they are, not by what they cost.
+- **Rejected**: ending every such process past the bar: of the kinds seen on 2027-01-02, builders' own timing scripts were the costliest.
+- **Measurements**:
+  - `measurements/results/2027-01-02-s1264/`: a look a minute at what stands alone: 23 to 57 groups, two of them builders' scripts past half a core and not by design, neither for its bound.
+- **Reopens**: a process found by hand that took half a core with nobody above it and was not told, a line over work somebody waited for, or one ended that was waited for.

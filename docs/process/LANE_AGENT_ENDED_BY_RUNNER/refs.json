@@ -101,6 +101,7 @@
     "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/why.md",
+    "docs/process/STALLED_SESSION_MARKED/history.md",
     "docs/process/STALLED_SESSION_MARKED/refs.json",
     "docs/process/audits/lane-agent-reap.md",
     "docs/process/audits/silent-builder.md",

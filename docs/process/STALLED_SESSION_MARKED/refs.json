@@ -2,6 +2,42 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs",
+      "citation": "// PROCESS: STALLED_SESSION_MARKED.unwatched_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs",
+      "citation": "// PROCESS: STALLED_SESSION_MARKED.unwatched_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs",
+      "citation": "// PROCESS: STALLED_SESSION_MARKED.unwatched_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs",
+      "citation": "// PROCESS: STALLED_SESSION_MARKED.unwatched_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs",
+      "citation": "// PROCESS: STALLED_SESSION_MARKED.unwatched_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs",
+      "citation": "// PROCESS: STALLED_SESSION_MARKED.unwatched_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs",
+      "citation": "// PROCESS: STALLED_SESSION_MARKED.unwatched_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs",
+      "citation": "// PROCESS: STALLED_SESSION_MARKED.unwatched_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs",
+      "citation": "// PROCESS: STALLED_SESSION_MARKED.unwatched_told"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs",
       "citation": "// PROCESS: `STALLED_SESSION_MARKED.loop_outside_sessions`"
     },
@@ -130,10 +166,14 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
     "docs/process/LANE_AGENT_ENDED_BY_RUNNER/history.md",
     "docs/process/LANE_AGENT_ENDED_BY_RUNNER/refs.json",
+    "docs/process/NO_POLLING/refs.json",
     "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/output.txt",
     "docs/process/RED_BATCH_SEARCH/refs.json",
+    "docs/process/SHELL_COMMAND_CHECKED_FIRST/refs.json",
     "docs/process/audits/citation-trials/526-T49.md",
     "docs/process/claims-index.json",
+    "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/unwatched/tests.rs",
     "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs",
     "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
     "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
@@ -151,7 +191,15 @@
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "S1264"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "name": "S1432"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "S3481"
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
@@ -215,6 +263,14 @@
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched/tests.rs"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
       "name": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs"
     },
     {
@@ -232,6 +288,10 @@
     {
       "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
       "name": "rust/guard/run_state/src/guards/stall_watchdog_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
+      "name": "S1264"
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/measurements.jsonl",
@@ -268,6 +328,70 @@
     {
       "file": "docs/process/STALLED_SESSION_MARKED/measurements/looks.jsonl",
       "name": "532 T33"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "rust/gate/crates/lane_watch"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "rust/guard/session"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "rust/guard/shared/base"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "rust/guard/upkeep"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "S1202"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/looks.txt",
+      "name": "S3818"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/results.md",
+      "name": "S1264"
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/why.md",
@@ -318,6 +442,14 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "STALLED_SESSION_MARKED.tab_marked"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs",
+      "rule": "STALLED_SESSION_MARKED.unwatched_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched/tests.rs",
+      "rule": "STALLED_SESSION_MARKED.unwatched_told"
     },
     {
       "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs",

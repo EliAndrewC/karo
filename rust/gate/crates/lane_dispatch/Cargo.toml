@@ -35,6 +35,7 @@ karo_lane = { path = "../../../guard/shared/lane" }
 karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
 karo_records = { path = "../../../guard/shared/records" }
 karo_queue = { path = "../../../guard/shared/queue" }
+serde = { workspace = true }
 serde_json = { workspace = true }
 karo_gate_land_base = { path = "../land_base" }
 karo_gate_land_carry = { path = "../land_carry" }

@@ -1,4 +1,4 @@
-A stalled session is seen and marked from outside every session
+A stalled session, and a process nobody watches, are seen from outside every session
 
 No rule here refuses anything, so none has an escape.
 
@@ -23,3 +23,9 @@ No rule here refuses anything, so none has an escape.
 - `lane_watchdog_watched`: each pass asks whether the lane's watchdog runs, and acts when it has been down over 10 minutes while a
   runner of the lane lives: an `owed` line of the lane's log and a line of this loop's log say so, once and then hourly, and a
   stand-in is started. Over a `make watchdog-stop` that stands nothing is started, and the line names the stop and its time.
+- `unwatched_told`: promotion's runner looks each minute at the processes with no live session, builder or runner above them. One kind of
+  them, its copies summed, past half a core or 1 GiB of its own memory (GUESSES) for 10 minutes (GUESS), or 30 where every session that started it lives (GUESS), is
+  told once to the coordinating session, with the oldest one's command, age and starter, and the `kill`. Copies that hold no work (`sleep`, `tail`, `yes` alone) and
+  whose session is gone are ended, and that is told once too. What stands alone by design is on the list `BY_DESIGN` of `dispatch/unwatched.rs`; a check
+  or a hand-in that goes on without its call is passed over for 2 hours. End what nobody waits for, file what leaves such processes running,
+  or add to that list what is meant to stand.

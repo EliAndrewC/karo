@@ -1,25 +1,35 @@
 {
   "label": "CONVENTION",
-  "summary": "A stalled session is seen and marked from outside every session",
+  "summary": "A stalled session, and a process nobody watches, are seen from outside every session",
   "values": [
     {"name": "STALL_AFTER", "value": 3600, "date": "2026-09-30", "measurement": null, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs:Paths.from_env"},
     {"name": "STALL_PERIOD", "value": 300, "date": "2026-09-30", "measurement": null, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs:Config.from_env"},
     {"name": "RETRY_SLACK", "value": 300, "date": "2026-09-30", "measurement": null, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs:RETRY_SLACK"},
     {"name": "STALL_LONG_RUN", "value": 1800, "date": "2026-11-09", "measurement": 1, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs:LONG_RUN"},
     {"name": "STALL_BUILDER_RUN", "value": 7200, "date": "2026-12-28", "measurement": 2, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs:BUILDER_RUN"},
-    {"name": "STALL_LEAK_AGE", "value": 21600, "date": "2026-12-17", "measurement": null, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs:LEAK_AGE"}
+    {"name": "STALL_LEAK_AGE", "value": 21600, "date": "2026-12-17", "measurement": null, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs:LEAK_AGE"},
+    {"name": "CORES", "value": 0.5, "date": "2027-01-02", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs:CORES"},
+    {"name": "MEM_MB", "value": 1024, "date": "2027-01-02", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs:MEM_MB"},
+    {"name": "BOUND_S", "value": 600, "date": "2027-01-02", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs:BOUND_S"},
+    {"name": "STARTER_S", "value": 1800, "date": "2027-01-02", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs:STARTER_S"},
+    {"name": "AGAIN_S", "value": 3600, "date": "2027-01-02", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs:AGAIN_S"},
+    {"name": "RUN_S", "value": 7200, "date": "2027-01-02", "measurement": 2, "at": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs:RUN_S"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1264", "rule": "unwatched_told", "past_cases": "caught 1 of 1, stopped 0 of 42", "figures": {"works": {"target": "look-script SCRIPT=docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/count.py ARGS={start}", "figure": "LONGEST ([0-9]+)", "above": 32, "before": 60, "clock": false}, "unbroken": {"by_hand": "the session: owed lines of karo-lane/lane.jsonl with \"why\": \"unwatched\" whose ended or named processes somebody waited for, by their session's transcript; line: none ended, at most 1 in 5 named", "no_command": "whether somebody waited is told by reading a transcript", "clock": false, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/STALLED_SESSION_MARKED/measurements/results/2027-01-02-s1264/count.py ARGS={start}", "figure": "LOOKED ([0-9]+)", "below": 1, "clock": false}}},
     {"kind": "event", "case": "a stall found by hand that the loop did not mark"},
     {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 10% told of a long make that needed nothing, each telling taken as a task of its own: a bound from above, since the log names no task (a GUESS)"}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs starts the loop at a prompt; each pass is rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs"}
+    {"kind": "tool", "what": "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs starts the loop at a prompt; each pass is rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs"},
+    {"kind": "tool", "what": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched.rs, run beside promotion's step: processes nobody watches told by their cost, and those that hold no work ended"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the stall watchdog's log since the last run: its stalls grouped by session and start and each judged from the session's transcript, its long makes counted by target, its leaked processes counted; recorded under measurements/results/"}
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched/tests.rs::a_process_without_a_command_line_goes_by_its_name_and_one_that_is_gone_is_none", "why": "it is the reading of /proc"},
+    {"tests": "rust/gate/crates/lane_dispatch/src/dispatch/unwatched/tests.rs::a_test_harness_looks_at_nothing", "why": "it keeps the tests off the machine's processes, which no rule states"},
     {"tests": "rust/guard/run_state/src/guards/stall_watchdog_hooks/tests.rs::the_environment_sets_the_paths_and_the_pace", "why": "it reads the settings from the environment, which no rule states"},
     {"tests": "rust/guard/run_state/src/guards/stall_watchdog_hooks/tests.rs::the_command_line_answers_each_mode", "why": "it is the command line's plumbing"},
     {"tests": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/tests.rs::the_paths_come_from_the_environment", "why": "it reads the settings from the environment, which no rule states"}

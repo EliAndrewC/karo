@@ -140,6 +140,15 @@ pub fn with_beside_as<T>(
             );
         });
         sweeps.push(disk.thread().clone());
+        let unwatched = s.spawn(|| {
+            let every = crate::dispatch::unwatched::CHECK_S;
+            beside((common, "unwatched"), every, (&stop, &never), &|now| {
+                if starts() {
+                    crate::dispatch::unwatched::sweep(common, now);
+                }
+            });
+        });
+        sweeps.push(unwatched.thread().clone());
         // promotion's repairs have a thread of their own: its step leaves their builders' starts to it, and behind the handouts one would
         // wait for every brief of a sweep, up to 9 minutes for four trees
         let _beside = (which == Which::Check).then(|| {

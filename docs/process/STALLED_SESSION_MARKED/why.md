@@ -62,3 +62,12 @@ Nothing inside a session can report that the session has stopped, so the watch s
   that stands is said because one forgotten while the lane runs is as silent as an outage. The stand-in has no session to wake: it
   writes what it finds as the lane's owed lines, read at the next prompt or by the session's own watchdog, which takes its lock
   over. Its limit: an idle session is not woken by one. What the watchdog itself watches is `COORDINATOR_KEPT_AWAKE`'s.
+- **`unwatched_told`: a process with nobody above it costs the same as any other, and no one is told of it.** On 2026-12-23, 42 `tail -f /dev/null` took
+  3.3 cores for up to an hour, and the Host found them.
+  - The copies of a kind are summed, since each of the 42 took under a tenth of a core. A kind is a program, with the script it runs where it is a shell or the like.
+  - It is in promotion's runner, which runs when validation is held (RN-247), and not in the lane's watchdog, which `make watchdog-stop` ends. While that runner is
+    down nothing looks.
+  - Only what holds no work is ended, and only with its session gone: what a script does for somebody is not told from outside.
+  - A check that spins has nothing else to end it, so its 2 hours are those of `long_make_told`, past the longest of 15,827 runs.
+  - A live session may wait for a script it started apart, so that is told later; the 42 had stood longer.
+  - `leak_named` names what is old under a live session, whatever it costs; this names what costs, under none.

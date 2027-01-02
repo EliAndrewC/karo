@@ -1,0 +1,727 @@
+2027-01-02T08:52:27Z
+33 groups under no claude process; 9.1 cores, 3693 MB
+5.05 cores  1237 MB     1 min pid 3987722 n11 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+1.79 cores   624 MB    10 min pid 3386543 n63 978495b2 bash /karo/.worktrees/b2/scripts/gates/last-run/../last-run.sh promotion-fix MSG=r844: the crate table of
+0.76 cores   487 MB     1 min pid 4004899 n7 f3cb9a4c bash /karo/.worktrees/b1/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/trials 
+0.64 cores    29 MB     2 min pid 3915019 n1 490972ba /usr/bin/python3 -I -W ignore /tmp/standalone-s1202-beside.py 2026-12-18T00:00Z 2027-01-02T12:00Z /tmp/sta
+0.61 cores   789 MB     1 min pid 3982991 n7 0402725e bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/shared/base
+0.11 cores   157 MB     2 min pid 3886825 n7 dee7e504 make -s process-looks 
+0.05 cores    99 MB     4 min pid 3737911 n20 780a5c29 bash turns2.sh /ext/builds/scratch/534-t41-old-light1 /ext/builds/scratch/534-t41-new-light1 3 4 karo-hoo
+0.04 cores    29 MB   585 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.01 cores     2 MB  5135 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores     3 MB  5135 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.00 cores    34 MB  2167 min pid 2251746 n2 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.00 cores    34 MB    21 min pid 2659520 n8 780a5c29 bash all.sh 
+0.00 cores     3 MB  5135 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    36 MB    84 min pid 3368541 n4 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.00 cores    21 MB    26 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    13 MB     0 min pid 4025587 n2 473be5fb bash loop.sh 
+0.00 cores    11 MB   942 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores    10 MB  2038 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores     8 MB     0 min pid 4016803 n1 978495b2 sleep 15 
+0.00 cores     8 MB     0 min pid 4020429 n1 780a5c29 sleep 15 
+0.00 cores     8 MB     0 min pid 4020507 n1 780a5c29 sleep 15 
+0.00 cores     8 MB     0 min pid 4015122 n1 978495b2 sleep 15 
+0.00 cores     8 MB     0 min pid 4025820 n1 780a5c29 sleep 15 
+0.00 cores     7 MB     0 min pid 4026313 n1 780a5c29 sleep 15 
+0.00 cores     7 MB     0 min pid 4023022 n1 780a5c29 sleep 15 
+0.00 cores     5 MB    19 min pid 2773604 n1 d5e0e2b1 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5128 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB     1 min pid 3990810 n1 0402725e /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     7 min pid 3548407 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     0 min pid 4009999 n1 f3cb9a4c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5137 min pid 2 n1  sleep infinity 
+0.00 cores     1 MB  5137 min pid 1 n1  tini -- sleep infinity 
+0.00 cores     1 MB  5131 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+2027-01-02T08:53:28Z
+26 groups under no claude process; 9.2 cores, 2923 MB
+5.60 cores  1943 MB     2 min pid 3987722 n13 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+2.22 cores   442 MB    11 min pid 3386543 n41 978495b2 bash /karo/.worktrees/b2/scripts/gates/last-run/../last-run.sh promotion-fix MSG=r844: the crate table of
+0.58 cores    97 MB     3 min pid 3886825 n7 dee7e504 make -s process-looks 
+0.50 cores    34 MB     3 min pid 3915019 n1 490972ba /usr/bin/python3 -I -W ignore /tmp/standalone-s1202-beside.py 2026-12-18T00:00Z 2027-01-02T12:00Z /tmp/sta
+0.12 cores    46 MB    85 min pid 3368541 n6 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.07 cores    44 MB     2 min pid 4004899 n5 f3cb9a4c bash /karo/.worktrees/b1/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/trials 
+0.04 cores    66 MB     2 min pid 3982991 n6 0402725e bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/shared/base
+0.03 cores     2 MB  5136 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores     3 MB  5136 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores   100 MB  2168 min pid 2251746 n4 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.01 cores    19 MB    22 min pid 2659520 n5 780a5c29 bash all.sh 
+0.01 cores    12 MB     1 min pid 4025587 n3 473be5fb bash loop.sh 
+0.01 cores     3 MB  5136 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores     8 MB  5132 min pid 18909 n2 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+0.00 cores    10 MB     5 min pid 3737911 n3 780a5c29 bash turns2.sh /ext/builds/scratch/534-t41-old-light1 /ext/builds/scratch/534-t41-new-light1 3 4 karo-hook
+0.00 cores    22 MB    27 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    10 MB  2039 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores     1 MB  5138 min pid 1 n1  tini -- sleep infinity 
+0.00 cores    29 MB   586 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.00 cores    11 MB   943 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores     5 MB    20 min pid 2773604 n1 d5e0e2b1 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5129 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB     2 min pid 3990810 n1 0402725e /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     9 min pid 3548407 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     1 min pid 4009999 n1 f3cb9a4c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5138 min pid 2 n1  sleep infinity 
+2027-01-02T08:54:28Z
+35 groups under no claude process; 9.4 cores, 3597 MB
+5.88 cores  1756 MB     3 min pid 3987722 n15 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.76 cores   484 MB     0 min pid 4085574 n8 f3cb9a4c bash /karo/.worktrees/b1/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/guard/builders 
+0.72 cores    61 MB    12 min pid 3386543 n8 978495b2 bash /karo/.worktrees/b2/scripts/gates/last-run/../last-run.sh promotion-fix MSG=r844: the crate table of 
+0.56 cores    38 MB     4 min pid 3915019 n1 490972ba /usr/bin/python3 -I -W ignore /tmp/standalone-s1202-beside.py 2026-12-18T00:00Z 2027-01-02T12:00Z /tmp/sta
+0.50 cores   161 MB     0 min pid 4102092 n2 dee7e504 /home/agent/.cache/l7r-tools/running/karo-gate lane segment --refresh 
+0.37 cores   567 MB     0 min pid 4088042 n8 3e16d1f7 bash /karo/.worktrees/b10/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_disp
+0.31 cores   223 MB     1 min pid 4083048 n7 0402725e bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/shared/base
+0.10 cores    53 MB    23 min pid 2659520 n12 780a5c29 bash all.sh 
+0.06 cores    37 MB   587 min pid 2549070 n2 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.04 cores    17 MB     0 min pid 4094804 n5 dee7e504 bash /karo/.worktrees/coordinator/scripts/gates/karo-gate.sh land --file-beside c441c3019e98dfdf31a92ebd4a
+0.04 cores    13 MB     6 min pid 3737911 n5 780a5c29 bash turns2.sh /ext/builds/scratch/534-t41-old-light1 /ext/builds/scratch/534-t41-new-light1 3 4 karo-hook
+0.03 cores     2 MB  5137 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.02 cores    23 MB  2169 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.01 cores     3 MB  5137 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores     3 MB  5137 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    13 MB     2 min pid 4025587 n2 473be5fb bash loop.sh 
+0.00 cores     3 MB  2040 min pid 3730339 n1 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores    22 MB    28 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    36 MB    86 min pid 3368541 n4 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.00 cores    11 MB   944 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores    11 MB     1 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores     8 MB     0 min pid 4095774 n1 780a5c29 sleep 15 
+0.00 cores     8 MB     0 min pid 4092721 n1 780a5c29 sleep 15 
+0.00 cores     8 MB     0 min pid 4093607 n1 780a5c29 sleep 15 
+0.00 cores     8 MB     0 min pid 4098192 n1 780a5c29 sleep 15 
+0.00 cores     8 MB     0 min pid 4099145 n1 780a5c29 sleep 15 
+0.00 cores     4 MB  5130 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB     0 min pid 4091403 n1 3e16d1f7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     0 min pid 4103600 n1 0402725e /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB    21 min pid 2773604 n1 d5e0e2b1 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     0 min pid 4093247 n1 f3cb9a4c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5139 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5133 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+0.00 cores     1 MB    10 min pid 3548407 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     1 MB  5139 min pid 1 n1  tini -- sleep infinity 
+2027-01-02T08:55:29Z
+28 groups under no claude process; 10.6 cores, 2479 MB
+7.21 cores  1119 MB     4 min pid 3987722 n9 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.76 cores    47 MB     5 min pid 3915019 n1 490972ba /usr/bin/python3 -I -W ignore /tmp/standalone-s1202-beside.py 2026-12-18T00:00Z 2027-01-02T12:00Z /tmp/sta
+0.71 cores   286 MB   588 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.68 cores   369 MB     0 min pid 4135561 n8 3e16d1f7 bash /karo/.worktrees/b10/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane
+0.54 cores    20 MB     1 min pid 4129335 n1 aa8a80d5 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now 
+0.41 cores    43 MB     0 min pid 4137588 n6 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+0.14 cores    46 MB     0 min pid 4137708 n6 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/guard/command_rules ON
+0.05 cores    60 MB     1 min pid 4113615 n6 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.02 cores    13 MB    24 min pid 2659520 n4 780a5c29 bash all.sh 
+0.02 cores     2 MB  5138 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores   303 MB     2 min pid 4083048 n7 0402725e bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/shared/base
+0.01 cores     3 MB  5138 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores    23 MB  2170 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.00 cores    44 MB    87 min pid 3368541 n4 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.00 cores     3 MB  5138 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    10 MB     7 min pid 3737911 n3 780a5c29 bash turns2.sh /ext/builds/scratch/534-t41-old-light1 /ext/builds/scratch/534-t41-new-light1 3 4 karo-hook
+0.00 cores    13 MB     3 min pid 4025587 n2 473be5fb bash loop.sh 
+0.00 cores    22 MB    29 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    11 MB   945 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores    11 MB     2 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores    10 MB  2041 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores     4 MB  5131 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     4 MB     0 min pid 4141161 n1 3e16d1f7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     1 min pid 4103600 n1 0402725e /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB    22 min pid 2773604 n1 d5e0e2b1 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5140 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5134 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+0.00 cores     1 MB  5140 min pid 1 n1  tini -- sleep infinity 
+2027-01-02T08:56:29Z
+42 groups under no claude process; 5.0 cores, 2173 MB
+0.99 cores   474 MB     5 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.88 cores   329 MB     1 min pid 4137588 n8 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+0.58 cores   387 MB     1 min pid 4135561 n7 3e16d1f7 bash /karo/.worktrees/b10/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane
+0.58 cores    51 MB     6 min pid 3915019 n1 490972ba /usr/bin/python3 -I -W ignore /tmp/standalone-s1202-beside.py 2026-12-18T00:00Z 2027-01-02T12:00Z /tmp/sta
+0.55 cores   306 MB     1 min pid 4137708 n8 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/guard/command_rules ON
+0.49 cores    66 MB    88 min pid 3368541 n7 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.34 cores    28 MB     2 min pid 4129335 n1 aa8a80d5 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now 
+0.20 cores    69 MB     0 min pid 25629 n7 0402725e bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/shared/base r
+0.14 cores    31 MB   589 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.06 cores    60 MB     2 min pid 4113615 n6 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.04 cores    10 MB     0 min pid 31634 n3 ca7cde0c bash /tmp/karo-hooks-suite-karo-gate.sh-p4153046.e80v17/tmp.ztMIcwBK5u/tmp.B5Qa96FA3d/main/.worktrees/check/
+0.04 cores    17 MB     0 min pid 35525 n5 ca7cde0c bash /karo/.worktrees/check/scripts/hooks/lib/tool-source.sh check /tmp/karo-hooks-suite-project-tools.sh-p4
+0.03 cores    83 MB     8 min pid 3737911 n20 780a5c29 bash turns2.sh /ext/builds/scratch/534-t41-old-light1 /ext/builds/scratch/534-t41-new-light1 3 4 karo-hoo
+0.03 cores     2 MB  5139 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.02 cores    23 MB  2171 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.02 cores     3 MB  5139 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores    13 MB     4 min pid 4025587 n3 473be5fb bash loop.sh 
+0.01 cores     7 MB     1 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores    50 MB    25 min pid 2659520 n13 780a5c29 bash all.sh 
+0.00 cores     3 MB  5139 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    11 MB  2042 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores    22 MB    30 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    11 MB   946 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores     9 MB     0 min pid 39097 n3 ca7cde0c bash /tmp/karo-hooks-suite-karo-gate.sh-p4153030.mGvfjF/tmp.X3dkknihvD/main/.worktrees/light1/scripts/gates/
+0.00 cores     8 MB     1 min pid 4164118 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     8 MB     0 min pid 33790 n1 ca7cde0c sleep 15 
+0.00 cores     8 MB     0 min pid 34627 n1 780a5c29 sleep 15 
+0.00 cores     8 MB     0 min pid 35417 n1 ca7cde0c sleep 15 
+0.00 cores     8 MB     0 min pid 28470 n1 ca7cde0c sleep 15 
+0.00 cores     8 MB     0 min pid 30897 n1 ca7cde0c sleep 15 
+0.00 cores     8 MB     0 min pid 39458 n1 ca7cde0c sleep 15 
+0.00 cores     7 MB     0 min pid 30834 n1 ca7cde0c sleep 15 
+0.00 cores     7 MB     0 min pid 38841 n1 780a5c29 sleep 15 
+0.00 cores     7 MB     1 min pid 4141161 n1 3e16d1f7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     1 min pid 4157982 n1 51dc674d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     3 min pid 4067116 n3 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores     4 MB  5132 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB     1 min pid 4157267 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB    23 min pid 2773604 n1 d5e0e2b1 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5141 min pid 2 n1  sleep infinity 
+2027-01-02T08:57:29Z
+39 groups under no claude process; 5.9 cores, 3249 MB
+1.02 cores   455 MB     6 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.82 cores   569 MB     2 min pid 4137708 n8 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/guard/command_rules ON
+0.79 cores   730 MB     1 min pid 25629 n7 0402725e bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/shared/base r
+0.70 cores   318 MB     2 min pid 4135561 n8 3e16d1f7 bash /karo/.worktrees/b10/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane
+0.68 cores   214 MB     0 min pid 129453 n3 dee7e504 /home/agent/.cache/l7r-tools/running/karo-gate lane segment --refresh 
+0.51 cores    61 MB    89 min pid 3368541 n6 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.48 cores   444 MB     2 min pid 4137588 n8 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+0.40 cores    28 MB     3 min pid 4129335 n1 aa8a80d5 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now 
+0.16 cores   107 MB     0 min pid 111008 n8 0ed24c8b bash /karo/.worktrees/b6/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/land_h
+0.12 cores     5 MB     0 min pid 127803 n1 0ed24c8b /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.08 cores    60 MB     3 min pid 4113615 n6 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.07 cores    31 MB   590 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.03 cores     2 MB  5140 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores     3 MB  5140 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores    23 MB  2172 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.01 cores    14 MB    26 min pid 2659520 n4 780a5c29 bash all.sh 
+0.01 cores    13 MB     5 min pid 4025587 n2 473be5fb bash loop.sh 
+0.01 cores     9 MB     9 min pid 3737911 n3 780a5c29 bash turns2.sh /ext/builds/scratch/534-t41-old-light1 /ext/builds/scratch/534-t41-new-light1 3 4 karo-hook
+0.00 cores    22 MB    31 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    10 MB  2043 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores     3 MB  5140 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores     1 MB  5142 min pid 1 n1  tini -- sleep infinity 
+0.00 cores    15 MB     0 min pid 136349 n4 ca7cde0c bash -c bash "$1/tests/hooks/test-fake.sh" > "$2/out" 2>&1; echo > "$2/done" - /tmp/karo-hooks-suite-karo-g
+0.00 cores    13 MB     0 min pid 136464 n3 ca7cde0c bash /karo/.worktrees/check/tests/hooks/test-finished-run-hooks.sh 
+0.00 cores    13 MB     0 min pid 136698 n4 780a5c29 bash /tmp/tmp.uTibvsSprO/t/tmp.PthRVqgt1r/tree/scripts/hooks/lib/tool-source.sh check /tmp/tmp.uTibvsSprO/t
+0.00 cores    11 MB   947 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores    11 MB     4 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores     8 MB     2 min pid 4164118 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     8 MB     0 min pid 125091 n1 ca7cde0c sleep 15 
+0.00 cores     7 MB     2 min pid 4157982 n1 51dc674d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     2 min pid 4141161 n1 3e16d1f7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     0 min pid 137578 n1 ca7cde0c sleep 15 
+0.00 cores     7 MB     2 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5133 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB     2 min pid 4157267 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     1 min pid 41033 n1 0402725e /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB    24 min pid 2773604 n1 d5e0e2b1 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5142 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5136 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+2027-01-02T08:58:30Z
+57 groups under no claude process; 1.8 cores, 2708 MB
+0.98 cores   449 MB     7 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.40 cores    28 MB     4 min pid 4129335 n1 aa8a80d5 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now 
+0.16 cores   381 MB     0 min pid 202333 n8 0402725e bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/shared/base 
+0.07 cores    60 MB     4 min pid 4113615 n6 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.02 cores     2 MB  5141 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.02 cores    31 MB    27 min pid 2659520 n8 780a5c29 bash all.sh 
+0.01 cores   227 MB     3 min pid 4137708 n8 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/guard/command_rules ON
+0.01 cores    23 MB  2173 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.01 cores   279 MB     1 min pid 159783 n7 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.01 cores     3 MB  5141 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores   144 MB     1 min pid 111008 n8 0ed24c8b bash /karo/.worktrees/b6/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/land_h
+0.01 cores    19 MB    10 min pid 3737911 n5 780a5c29 bash turns2.sh /ext/builds/scratch/534-t41-old-light1 /ext/builds/scratch/534-t41-new-light1 3 4 karo-hook
+0.01 cores   300 MB     3 min pid 4137588 n8 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+0.01 cores   309 MB     3 min pid 4135561 n7 3e16d1f7 bash /karo/.worktrees/b10/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane
+0.00 cores    21 MB    32 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores     7 MB     3 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores    13 MB     6 min pid 4025587 n2 473be5fb bash loop.sh 
+0.00 cores     3 MB  5141 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores     1 MB  5143 min pid 1 n1  tini -- sleep infinity 
+0.00 cores     7 MB     1 min pid 127803 n1 0ed24c8b /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores    10 MB  2044 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores    59 MB    90 min pid 3368541 n6 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.00 cores    30 MB   591 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.00 cores    11 MB   948 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores    11 MB     0 min pid 219228 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh check f
+0.00 cores    11 MB     0 min pid 219247 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh rust fo
+0.00 cores    11 MB     0 min pid 219248 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh claims 
+0.00 cores    11 MB     0 min pid 219238 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh check q
+0.00 cores    11 MB     0 min pid 219236 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh check f
+0.00 cores    11 MB     0 min pid 219265 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh rust co
+0.00 cores    11 MB     0 min pid 219297 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh check t
+0.00 cores    11 MB     0 min pid 219290 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh check a
+0.00 cores    11 MB     5 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores    11 MB     0 min pid 219246 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh check m
+0.00 cores    11 MB     0 min pid 219244 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh rust li
+0.00 cores    11 MB     0 min pid 219264 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh check s
+0.00 cores    11 MB     0 min pid 219260 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh rust de
+0.00 cores    11 MB     0 min pid 219292 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh check c
+0.00 cores    11 MB     0 min pid 219289 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh check c
+0.00 cores    11 MB     0 min pid 219288 n2 ca7cde0c bash /tmp/karo-hooks-suite-static-run.sh-p208315.mx9zhy/tmp.DnszQjRyRp/g/scripts/gates/karo-gate.sh check g
+2027-01-02T08:59:30Z
+35 groups under no claude process; 3.3 cores, 2240 MB
+0.92 cores   289 MB     5 min pid 4113615 n7 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.76 cores   370 MB     2 min pid 111008 n8 0ed24c8b bash /karo/.worktrees/b6/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/land_h
+0.49 cores   447 MB     4 min pid 4137588 n8 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+0.41 cores    69 MB     0 min pid 280178 n6 f3cb9a4c bash /karo/.worktrees/b1/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/shared/tree_
+0.37 cores    28 MB     5 min pid 4129335 n1 aa8a80d5 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now 
+0.16 cores    68 MB    91 min pid 3368541 n7 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.05 cores    67 MB    28 min pid 2659520 n18 780a5c29 bash all.sh 
+0.03 cores    59 MB     8 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.03 cores     9 MB    11 min pid 3737911 n3 780a5c29 bash turns2.sh /ext/builds/scratch/534-t41-old-light1 /ext/builds/scratch/534-t41-new-light1 3 4 karo-hook
+0.02 cores     2 MB  5142 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores    13 MB     7 min pid 4025587 n2 473be5fb bash loop.sh 
+0.01 cores   262 MB     2 min pid 159783 n7 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.01 cores     3 MB  5142 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores   325 MB     4 min pid 4135561 n7 3e16d1f7 bash /karo/.worktrees/b10/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane
+0.00 cores    23 MB  2174 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.00 cores     3 MB  5142 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores     1 MB  5144 min pid 1 n1  tini -- sleep infinity 
+0.00 cores    21 MB    33 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores     3 MB  2045 min pid 3730339 n1 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores    54 MB     0 min pid 286099 n10 490972ba bash /karo/.worktrees/b7/scripts/gates/last-run/../last-run.sh builder-checks CRATE= 
+0.00 cores    28 MB   592 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.00 cores    13 MB     0 min pid 291591 n6 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/guard/command_rules ONL
+0.00 cores    11 MB   949 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores    11 MB     6 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores     8 MB     4 min pid 4164118 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     8 MB     4 min pid 4141161 n1 3e16d1f7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     0 min pid 275924 n1 780a5c29 sleep 15 
+0.00 cores     7 MB     4 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     1 min pid 190908 n1 0f963d2d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     2 min pid 127803 n1 0ed24c8b /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5135 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     4 MB    26 min pid 2773604 n1 d5e0e2b1 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     4 min pid 4157267 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5144 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5138 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+2027-01-02T09:00:31Z
+36 groups under no claude process; 3.6 cores, 3551 MB
+1.02 cores   576 MB     6 min pid 4113615 n7 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+1.01 cores   587 MB     3 min pid 159783 n8 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.62 cores    28 MB     6 min pid 4129335 n1 aa8a80d5 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now 
+0.60 cores    38 MB    92 min pid 3368541 n4 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.20 cores   141 MB     0 min pid 330095 n4 dee7e504 make -s process-looks 
+0.02 cores    47 MB     9 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.02 cores    14 MB     0 min pid 323222 n4 780a5c29 /usr/bin/time -o /tmp/tmp.uTibvsSprO/tm -f %e %U %S tests/hooks/hookrun.sh --held bash tests/hooks/test-kar
+0.01 cores     2 MB  5143 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores   626 MB     0 min pid 329998 n8 0402725e bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/guard/shared/queue ONLY
+0.01 cores     3 MB  5143 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores   224 MB     3 min pid 111008 n8 0ed24c8b bash /karo/.worktrees/b6/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/land_h
+0.01 cores   305 MB     5 min pid 4135561 n7 3e16d1f7 bash /karo/.worktrees/b10/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane
+0.00 cores   396 MB     1 min pid 291591 n7 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/guard/command_rules ONL
+0.00 cores    80 MB     0 min pid 326371 n6 f3cb9a4c bash /karo/.worktrees/b1/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/shared/tree_
+0.00 cores   297 MB     5 min pid 4137588 n8 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+0.00 cores    23 MB  2175 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.00 cores     7 MB     3 min pid 127803 n1 0ed24c8b /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores    21 MB    34 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores     3 MB  5143 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    34 MB   593 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.00 cores    13 MB     8 min pid 4025587 n3 473be5fb bash loop.sh 
+0.00 cores    11 MB   950 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores    11 MB     7 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores    10 MB  2046 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores     8 MB     5 min pid 4164118 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     8 MB     5 min pid 4141161 n1 3e16d1f7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     5 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     2 min pid 190908 n1 0f963d2d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5136 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     4 MB    27 min pid 2773604 n1 d5e0e2b1 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     5 min pid 4157267 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     1 min pid 305802 n1 51dc674d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     0 min pid 336437 n1 0402725e /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5145 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5139 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+0.00 cores     1 MB  5145 min pid 1 n1  tini -- sleep infinity 
+2027-01-02T09:01:31Z
+36 groups under no claude process; 3.3 cores, 3227 MB
+1.05 cores   528 MB     7 min pid 4113615 n7 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.94 cores   411 MB     1 min pid 326371 n10 f3cb9a4c bash /karo/.worktrees/b1/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/shared/tree
+0.56 cores    37 MB    93 min pid 3368541 n4 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.50 cores    28 MB     7 min pid 4129335 n1 aa8a80d5 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now 
+0.14 cores   106 MB     1 min pid 330095 n4 dee7e504 make -s process-looks 
+0.05 cores    47 MB    10 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.02 cores     2 MB  5144 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores    23 MB  2176 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.01 cores   322 MB     6 min pid 4137588 n8 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+0.01 cores     3 MB  5144 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores   404 MB     6 min pid 4135561 n7 3e16d1f7 bash /karo/.worktrees/b10/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane
+0.01 cores   425 MB     4 min pid 159783 n7 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.01 cores   245 MB     1 min pid 357808 n7 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/measure_sam
+0.01 cores   296 MB     4 min pid 111008 n8 0ed24c8b bash /karo/.worktrees/b6/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/land_h
+0.00 cores     3 MB  5144 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    22 MB    35 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores     7 MB     6 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores    12 MB     9 min pid 4025587 n3 473be5fb bash loop.sh 
+0.00 cores     7 MB     4 min pid 127803 n1 0ed24c8b /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     0 min pid 366998 n1 51dc674d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     8 MB     6 min pid 4164118 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores   108 MB     0 min pid 376847 n6 490972ba bash /karo/.worktrees/b7/scripts/gates/last-run/../last-run.sh builder-done T=S1202 F=standalone MSG=S1202:
+0.00 cores    76 MB     0 min pid 367046 n7 780a5c29 bash /karo/.worktrees/light1/scripts/gates/last-run/../last-run.sh builder-done T=T41 F=534 MSG=The split o
+0.00 cores    34 MB   594 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.00 cores    11 MB   951 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores    11 MB     8 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores    10 MB  2047 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores     8 MB     6 min pid 4141161 n1 3e16d1f7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     3 min pid 190908 n1 0f963d2d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5137 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     4 MB    28 min pid 2773604 n1 d5e0e2b1 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     6 min pid 4157267 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     1 min pid 347284 n1 f3cb9a4c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5146 min pid 2 n1  sleep infinity 
+0.00 cores     1 MB  5146 min pid 1 n1  tini -- sleep infinity 
+0.00 cores     1 MB  5140 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+2027-01-02T09:02:31Z
+32 groups under no claude process; 5.0 cores, 3399 MB
+1.13 cores   481 MB     8 min pid 4113615 n7 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.95 cores   777 MB     2 min pid 357808 n7 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/measure_sam
+0.92 cores   770 MB     7 min pid 4135561 n7 3e16d1f7 bash /karo/.worktrees/b10/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane
+0.56 cores    37 MB    94 min pid 3368541 n4 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.56 cores   183 MB     0 min pid 406975 n6 0402725e bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh builder-done T=S3818 F=standalone MSG=S3818:
+0.54 cores    27 MB     8 min pid 4129335 n1 aa8a80d5 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now 
+0.12 cores    33 MB   595 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.08 cores    47 MB    11 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.03 cores     2 MB  5145 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.02 cores   326 MB     7 min pid 4137588 n8 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+0.01 cores   382 MB     5 min pid 159783 n7 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.01 cores   178 MB     5 min pid 111008 n8 0ed24c8b bash /karo/.worktrees/b6/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/land_h
+0.01 cores    23 MB  2177 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.01 cores     3 MB  5145 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores     6 MB     5 min pid 127803 n1 0ed24c8b /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.01 cores     3 MB  5145 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    13 MB    10 min pid 4025587 n2 473be5fb bash loop.sh 
+0.00 cores    22 MB    36 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    10 MB  2048 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores    11 MB     9 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores    11 MB   952 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores     8 MB     7 min pid 4164118 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     8 MB     7 min pid 4141161 n1 3e16d1f7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     7 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     4 min pid 190908 n1 0f963d2d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     1 min pid 366998 n1 51dc674d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5138 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     4 MB    29 min pid 2773604 n1 d5e0e2b1 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     7 min pid 4157267 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5147 min pid 2 n1  sleep infinity 
+0.00 cores     1 MB  5147 min pid 1 n1  tini -- sleep infinity 
+0.00 cores     1 MB  5141 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+2027-01-02T09:03:31Z
+31 groups under no claude process; 6.1 cores, 2899 MB
+1.06 cores   456 MB     9 min pid 4113615 n7 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.97 cores   554 MB     8 min pid 4137588 n8 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+0.96 cores   392 MB     6 min pid 159783 n7 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.95 cores   477 MB     6 min pid 111008 n8 0ed24c8b bash /karo/.worktrees/b6/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/land_h
+0.73 cores   287 MB    37 min pid 2436426 n12 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 202
+0.65 cores    27 MB     9 min pid 4129335 n1 aa8a80d5 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now 
+0.61 cores    38 MB    95 min pid 3368541 n4 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.06 cores    45 MB    12 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.04 cores    72 MB     0 min pid 439429 n8 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/guard/command_rules ONL
+0.02 cores     2 MB  5146 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores    75 MB  2178 min pid 2251746 n4 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.01 cores     3 MB  5146 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores   338 MB     8 min pid 4135561 n7 3e16d1f7 bash /karo/.worktrees/b10/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane
+0.00 cores    12 MB    11 min pid 4025587 n3 473be5fb bash loop.sh 
+0.00 cores     7 MB     8 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores    10 MB  2049 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores     3 MB  5146 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    32 MB   596 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.00 cores    11 MB   953 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores     8 MB     8 min pid 4164118 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     8 MB     8 min pid 4141161 n1 3e16d1f7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB    10 min pid 4067116 n3 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores     7 MB     5 min pid 190908 n1 0f963d2d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     6 min pid 127803 n1 0ed24c8b /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5139 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     4 MB    30 min pid 2773604 n1 d5e0e2b1 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     8 min pid 4157267 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     0 min pid 442400 n1 51dc674d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5148 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5142 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+0.00 cores     1 MB  5148 min pid 1 n1  tini -- sleep infinity 
+2027-01-02T09:04:32Z
+27 groups under no claude process; 10.1 cores, 3296 MB
+5.09 cores   998 MB    10 min pid 4113615 n11 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+1.02 cores   472 MB     9 min pid 4137588 n8 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+1.01 cores   383 MB     7 min pid 111008 n7 0ed24c8b bash /karo/.worktrees/b6/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/land_h
+1.01 cores   489 MB     7 min pid 159783 n7 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+1.00 cores   697 MB     9 min pid 4135561 n7 3e16d1f7 bash /karo/.worktrees/b10/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane
+0.74 cores    37 MB    96 min pid 3368541 n4 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.10 cores    32 MB   597 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.07 cores    45 MB    13 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.03 cores     2 MB  5147 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores     3 MB  5147 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores    23 MB  2179 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.00 cores    12 MB    12 min pid 4025587 n2 473be5fb bash loop.sh 
+0.00 cores     3 MB  5147 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    21 MB    38 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    10 MB  2050 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores    11 MB   954 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores     8 MB     9 min pid 4164118 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     8 MB     9 min pid 4141161 n1 3e16d1f7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB    11 min pid 4067116 n3 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores     7 MB     6 min pid 190908 n1 0f963d2d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     9 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     7 min pid 127803 n1 0ed24c8b /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5140 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB     9 min pid 4157267 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5149 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5143 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+0.00 cores     1 MB  5149 min pid 1 n1  tini -- sleep infinity 
+2027-01-02T09:05:32Z
+25 groups under no claude process; 3.3 cores, 3194 MB
+2.58 cores  2380 MB    11 min pid 4113615 n13 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.41 cores   285 MB   598 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.06 cores    68 MB    97 min pid 3368541 n7 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.06 cores   231 MB    10 min pid 4137588 n8 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+0.04 cores    42 MB     8 min pid 159783 n5 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.04 cores    47 MB    14 min pid 3987722 n7 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.03 cores     2 MB  5148 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.02 cores     9 MB    12 min pid 4067116 n5 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.01 cores     3 MB  5148 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores    23 MB  2180 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.01 cores     3 MB  5148 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    13 MB    13 min pid 4025587 n2 473be5fb bash loop.sh 
+0.00 cores    21 MB    39 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    10 MB  2051 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores    11 MB   955 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores     7 MB    10 min pid 4164118 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     7 min pid 190908 n1 0f963d2d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB    10 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     6 MB     0 min pid 511714 n1 a855f0e1 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now -
+0.00 cores     6 MB     0 min pid 511743 n1 a855f0e1 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep dead 
+0.00 cores     4 MB  5141 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB    10 min pid 4157267 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5150 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5144 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+0.00 cores     1 MB  5150 min pid 1 n1  tini -- sleep infinity 
+2027-01-02T09:06:33Z
+29 groups under no claude process; 5.4 cores, 4038 MB
+3.53 cores  2362 MB    12 min pid 4113615 n13 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.56 cores   555 MB    11 min pid 4137588 n7 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+0.41 cores   291 MB     0 min pid 567170 n3 dee7e504 /home/agent/.cache/l7r-tools/running/karo-gate lane segment --refresh 
+0.30 cores   420 MB     9 min pid 159783 n7 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.29 cores    10 MB     1 min pid 511714 n1 a855f0e1 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now -
+0.13 cores    55 MB    40 min pid 2436426 n7 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.06 cores    55 MB    98 min pid 3368541 n7 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.06 cores    43 MB     0 min pid 563649 n6 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/measure_sam
+0.03 cores    45 MB    15 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.02 cores     2 MB  5149 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores    34 MB   599 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.01 cores    23 MB  2181 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.01 cores     3 MB  5149 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.00 cores     3 MB  5149 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    13 MB    14 min pid 4025587 n3 473be5fb bash loop.sh 
+0.00 cores    10 MB  2052 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores    42 MB     1 min pid 522231 n5 78be1df7 bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh -C ../.. rust-test CRATE=rust/guard/upkeep O
+0.00 cores    11 MB    13 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores    11 MB   957 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores     8 MB     0 min pid 585257 n1 ca7cde0c sleep 30 
+0.00 cores     8 MB     0 min pid 585380 n1 ca7cde0c sleep 30 
+0.00 cores     7 MB    11 min pid 4164118 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB    11 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     8 min pid 190908 n1 0f963d2d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5142 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB    11 min pid 4157267 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5151 min pid 2 n1  sleep infinity 
+0.00 cores     1 MB  5151 min pid 1 n1  tini -- sleep infinity 
+0.00 cores     1 MB  5145 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+2027-01-02T09:07:34Z
+25 groups under no claude process; 5.8 cores, 2656 MB
+4.05 cores  1810 MB    13 min pid 4113615 n13 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+1.00 cores   471 MB     0 min pid 632894 n8 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.51 cores    14 MB     2 min pid 511714 n1 a855f0e1 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now -
+0.09 cores    83 MB    12 min pid 4137588 n9 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispa
+0.04 cores    45 MB    16 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.03 cores    34 MB   600 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.02 cores     2 MB  5150 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores     3 MB  5150 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores    23 MB  2182 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.00 cores    21 MB    41 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    13 MB    15 min pid 4025587 n2 473be5fb bash loop.sh 
+0.00 cores    10 MB  2053 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores     3 MB  5150 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    39 MB    99 min pid 3368541 n4 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.00 cores    34 MB     2 min pid 522231 n6 78be1df7 bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh -C ../.. rust-test CRATE=rust/guard/upkeep O
+0.00 cores    11 MB    14 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores    11 MB   958 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores     7 MB    12 min pid 4164118 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB    12 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5143 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB    12 min pid 4157267 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     0 min pid 635089 n1 0f963d2d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5152 min pid 2 n1  sleep infinity 
+0.00 cores     1 MB  5152 min pid 1 n1  tini -- sleep infinity 
+0.00 cores     1 MB  5146 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+2027-01-02T09:08:34Z
+23 groups under no claude process; 9.3 cores, 2915 MB
+7.65 cores  2508 MB    14 min pid 4113615 n14 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.87 cores    80 MB     0 min pid 656653 n6 feecd334 bash /karo/.worktrees/b6/scripts/gates/last-run/../last-run.sh task-time SINCE=24h 
+0.41 cores    14 MB     3 min pid 511714 n1 a855f0e1 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now -
+0.20 cores    87 MB   100 min pid 3368541 n6 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.09 cores    45 MB    17 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.03 cores     2 MB  5151 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.02 cores    31 MB   601 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.01 cores     3 MB  5151 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores    23 MB  2183 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.01 cores     3 MB  5151 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    13 MB    16 min pid 4025587 n2 473be5fb bash loop.sh 
+0.00 cores    10 MB  2054 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores    21 MB    42 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    29 MB     0 min pid 663590 n8 69aac66e bash /karo/.worktrees/b7/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/cohort ONLY
+0.00 cores    11 MB   959 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores     7 MB    15 min pid 4067116 n3 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores     7 MB    13 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     0 min pid 664493 n2 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_dispat
+0.00 cores     4 MB  5144 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB     0 min pid 657247 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5153 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5147 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+0.00 cores     1 MB  5153 min pid 1 n1  tini -- sleep infinity 
+2027-01-02T09:09:34Z
+28 groups under no claude process; 10.2 cores, 3341 MB
+7.80 cores  2333 MB    15 min pid 4113615 n14 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.85 cores   265 MB     1 min pid 656653 n5 feecd334 bash /karo/.worktrees/b6/scripts/gates/last-run/../last-run.sh task-time SINCE=24h 
+0.77 cores    89 MB   101 min pid 3368541 n6 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.55 cores    14 MB     4 min pid 511714 n1 a855f0e1 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now -
+0.11 cores   223 MB     1 min pid 684643 n7 78be1df7 bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh -C ../.. rust-test CRATE=rust/guard/upkeep O
+0.05 cores   109 MB     1 min pid 679823 n8 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane_d
+0.03 cores    31 MB   602 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.02 cores    45 MB    18 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.01 cores     2 MB  5152 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores    22 MB     1 min pid 674244 n6 a7cdb2c2 bash /karo/.worktrees/b1/scripts/gates/last-run/../last-run.sh -s scratch-build DIR=/ext/builds/scratch/534
+0.01 cores     3 MB  5152 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.00 cores    23 MB  2184 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.00 cores     1 MB  5154 min pid 1 n1  tini -- sleep infinity 
+0.00 cores    13 MB    17 min pid 4025587 n3 473be5fb bash loop.sh 
+0.00 cores    43 MB     1 min pid 663590 n5 69aac66e bash /karo/.worktrees/b7/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/cohort ONLY
+0.00 cores    10 MB  2055 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores     3 MB  5152 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    42 MB     1 min pid 680120 n5 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.00 cores    21 MB    43 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    11 MB   960 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores    11 MB    16 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores     7 MB    14 min pid 4150585 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5145 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB     0 min pid 689442 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     1 min pid 657247 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     0 min pid 693604 n1 78be1df7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5154 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5148 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+2027-01-02T09:10:34Z
+26 groups under no claude process; 11.0 cores, 4049 MB
+7.36 cores  2445 MB    16 min pid 4113615 n13 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.89 cores   388 MB     2 min pid 680120 n7 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.78 cores   655 MB     1 min pid 708708 n7 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane_d
+0.59 cores   283 MB   603 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.44 cores    40 MB     0 min pid 711301 n6 78be1df7 bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh -C ../.. rust-test CRATE=rust/guard/upkeep O
+0.43 cores    41 MB   102 min pid 3368541 n4 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.39 cores    14 MB     5 min pid 511714 n1 a855f0e1 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now -
+0.06 cores    45 MB    19 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.03 cores    22 MB     0 min pid 720772 n7 a7cdb2c2 bash /karo/.worktrees/b1/scripts/gates/last-run/../last-run.sh -s scratch-build DIR=/ext/builds/scratch/534
+0.03 cores     2 MB  5153 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores     3 MB  5153 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores    23 MB  2185 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.01 cores    13 MB    18 min pid 4025587 n2 473be5fb bash loop.sh 
+0.01 cores     3 MB  5153 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    10 MB  2056 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores    16 MB    44 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    11 MB    17 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores    11 MB   961 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores     4 MB  5146 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB     0 min pid 715242 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     0 min pid 715567 n1 78be1df7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     1 min pid 700428 n1 0f963d2d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     2 min pid 657247 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5155 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5149 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+0.00 cores     1 MB  5155 min pid 1 n1  tini -- sleep infinity 
+2027-01-02T09:11:34Z
+25 groups under no claude process; 10.7 cores, 2263 MB
+7.98 cores  1446 MB    17 min pid 4113615 n10 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.98 cores   433 MB     1 min pid 733180 n7 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/command_rule
+0.65 cores    55 MB   103 min pid 3368541 n6 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.61 cores    14 MB     6 min pid 511714 n1 a855f0e1 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now -
+0.35 cores    43 MB     0 min pid 758020 n6 78be1df7 bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh -C ../.. rust-test CRATE=rust/guard/session 
+0.05 cores    45 MB    20 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.03 cores     2 MB  5154 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores     3 MB  5154 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores     3 MB  5154 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    22 MB    45 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores     7 MB     0 min pid 752073 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores    23 MB  2186 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.00 cores    10 MB  2057 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores    43 MB     0 min pid 754203 n6 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.00 cores    34 MB   604 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.00 cores    30 MB     0 min pid 759952 n3 dee7e504 make -s process-looks 
+0.00 cores    13 MB    19 min pid 4025587 n2 473be5fb bash loop.sh 
+0.00 cores    11 MB   962 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores     9 MB    18 min pid 4067116 n5 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores     4 MB  5147 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB     1 min pid 747439 n1 51dc674d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     3 min pid 657247 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5156 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5150 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+0.00 cores     1 MB  5156 min pid 1 n1  tini -- sleep infinity 
+2027-01-02T09:12:34Z
+31 groups under no claude process; 4.4 cores, 2509 MB
+1.03 cores   399 MB    18 min pid 4113615 n6 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.99 cores   443 MB     2 min pid 733180 n7 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/command_rule
+0.99 cores   797 MB     1 min pid 754203 n7 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.58 cores    36 MB   104 min pid 3368541 n4 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.47 cores    14 MB     7 min pid 511714 n1 a855f0e1 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now -
+0.25 cores   111 MB     1 min pid 759952 n6 dee7e504 make -s process-looks 
+0.04 cores    34 MB   605 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.04 cores    45 MB    21 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.01 cores     2 MB  5155 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores     7 MB     1 min pid 752073 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.01 cores   205 MB     0 min pid 777096 n8 feecd334 bash /karo/.worktrees/b6/scripts/gates/last-run/../last-run.sh rust-test CRATE=measure_usage ONLY=measure::
+0.01 cores   242 MB     0 min pid 780530 n9 a7cdb2c2 bash /karo/.worktrees/b1/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/rustc ONLY=
+0.00 cores     3 MB  5155 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores    23 MB  2187 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.00 cores     3 MB  5155 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.00 cores    22 MB    46 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores    40 MB     0 min pid 790571 n6 78be1df7 bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh -C ../.. rust-test CRATE=rust/guard/question
+0.00 cores    13 MB    20 min pid 4025587 n3 473be5fb bash loop.sh 
+0.00 cores    11 MB    19 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores    11 MB   963 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores    11 MB  2058 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores     7 MB     1 min pid 771998 n1 69aac66e /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     0 min pid 786953 n1 a7cdb2c2 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     6 MB     0 min pid 781741 n1 feecd334 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5148 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB     2 min pid 747439 n1 51dc674d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     1 min pid 771832 n1 0f963d2d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     4 min pid 657247 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5158 min pid 2 n1  sleep infinity 
+0.00 cores     2 MB  5151 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+0.00 cores     1 MB  5158 min pid 1 n1  tini -- sleep infinity 
+2027-01-02T09:13:34Z
+33 groups under no claude process; 5.5 cores, 3631 MB
+1.07 cores   332 MB    19 min pid 4113615 n6 978495b2 bash /karo/.worktrees/coordinator/scripts/hooks/lib/tool-source.sh check /karo/.worktrees/coordinator 
+0.99 cores   360 MB     3 min pid 733180 n7 51dc674d bash /karo/.worktrees/b5/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/guard/command_rule
+0.97 cores   640 MB     1 min pid 780530 n7 a7cdb2c2 bash /karo/.worktrees/b1/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/rustc ONLY=
+0.95 cores   709 MB     1 min pid 777096 n7 feecd334 bash /karo/.worktrees/b6/scripts/gates/last-run/../last-run.sh rust-test CRATE=measure_usage ONLY=measure::
+0.65 cores    36 MB   105 min pid 3368541 n4 4ba465d4 bash /ext/builds/scratch/536-t13-probe/list.sh /ext/builds/scratch/536-t13-probe/order3.txt /ext/builds/sc
+0.60 cores    14 MB     8 min pid 511714 n1 a855f0e1 /home/agent/.cache/l7r-tools/good.86c11e2f189efd90aa6c3a1f46d2b22dcb0797dc/karo-guard --scratch-sweep now -
+0.09 cores    45 MB    22 min pid 3987722 n6 0ed24c8b bash scripts/gates/karo-gate.sh check process-idents --refresh-work HEAD /karo/.worktrees/b6 
+0.04 cores   974 MB     1 min pid 799089 n10 473be5fb bash /karo/.worktrees/b4/scripts/gates/last-run/../last-run.sh builder-checks CRATE=rust/gate/crates/lane_
+0.03 cores     2 MB  5156 min pid 18328 n1  pulseaudio -n --daemonize=yes --exit-idle-time=-1 --log-target=file:/tmp/container-audio/pulseaudio.log -L module-na
+0.01 cores     3 MB  5156 min pid 18348 n2  sh -c while :; do parec -s unix:/tmp/container-audio/native -d hostmic --raw --format=s16le --rate=8000 --channels=1
+0.01 cores   193 MB     1 min pid 790571 n8 78be1df7 bash /karo/.worktrees/b9/scripts/gates/last-run/../last-run.sh -C ../.. rust-test CRATE=rust/guard/question
+0.01 cores    23 MB  2188 min pid 2251746 n1 dee7e504 python3 /karo/.git/karo-queue-page/snapshot.py 
+0.01 cores     7 MB     2 min pid 752073 n1 ca7cde0c /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.01 cores    10 MB  2059 min pid 3730339 n2 dee7e504 bash /home/agent/.claude/hooks/tab-title.sh __watch 352880 /dev/pts/2 352880 
+0.00 cores    13 MB    21 min pid 4025587 n2 473be5fb bash loop.sh 
+0.00 cores     7 MB     1 min pid 793025 n1 78be1df7 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5156 min pid 18344 n2  sh -c while :; do cat "/host-scripts/container-audio/pipes/claude-karo.fifo" > "/tmp/container-audio/mic.fifo"; slee
+0.00 cores     2 MB  5152 min pid 18909 n1 dee7e504 /home/agent/.cache/l7r-tools/good.a058242a851077da72bc6eb2c6e3cd0b43ffff79/karo-guard --stall-watchdog run 
+0.00 cores    16 MB    47 min pid 2436426 n3 dee7e504 /home/agent/.cache/l7r-tools/good.519c4faafde7ca89e53a0083c296ca1b1ef76215/karo-gate lane --quiet-job 2027
+0.00 cores   108 MB     2 min pid 759952 n10 dee7e504 make -s process-looks 
+0.00 cores    40 MB     0 min pid 816927 n6 0f963d2d bash /karo/.worktrees/b8/scripts/gates/last-run/../last-run.sh rust-test CRATE=rust/gate/crates/lane_watch 
+0.00 cores    32 MB   606 min pid 2549070 n1 ca7cde0c /home/agent/.cache/l7r-tools/running/karo-gate measure sampler run --common /karo/.git --first 1798844876 
+0.00 cores    11 MB   964 min pid 1348315 n2  /bin/bash /ext/builds/scratch/536-t09-run/collect.sh 
+0.00 cores    11 MB    20 min pid 4067116 n2 51dc674d bash /ext/builds/scratch/standalone-s1121-g/watch.sh 330 /ext/builds/scratch/standalone-s1121-g/watch.txt 
+0.00 cores     7 MB     1 min pid 786953 n1 a7cdb2c2 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     7 MB     2 min pid 771998 n1 69aac66e /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     6 MB     1 min pid 781741 n1 feecd334 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     4 MB  5149 min pid 102340 n1  tmux -u attach -d -t =0 
+0.00 cores     3 MB     3 min pid 747439 n1 51dc674d /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     0 min pid 812073 n1 473be5fb /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB     5 min pid 657247 n1 4ba465d4 /home/agent/.cache/karo-sccache/0.23.0/sccache 
+0.00 cores     3 MB  5159 min pid 2 n1  sleep infinity 
+0.00 cores     1 MB  5159 min pid 1 n1  tini -- sleep infinity 

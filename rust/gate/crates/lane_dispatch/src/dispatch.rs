@@ -31,6 +31,7 @@ pub mod reap;
 pub mod respawn;
 pub mod run;
 pub mod silent;
+pub mod unwatched;
 
 // The environment variable naming the program the runner starts in `claude`'s place: a test's stand-in.
 pub const PROGRAM: &str = "KARO_LANE_CLAUDE";
