@@ -42,3 +42,12 @@
   carry it. Ending the call instead would be the kill that 501 T24 rejected.
 - **Measurements**: `measurements/2027-01-02/s1070-endless-capture/results.md`.
 - **Reopens**: a runaway capture the guard let through, or a refusal of one that was bounded.
+
+## The call that still grows is ended, not warned (2027-01-02, S2177)
+
+- **Weighed**: whether the warning in mid-call, rejected above, is still owed for RN-225 and RN-226, now that S1121 ends a Bash call past 2,048 MiB
+  (`MEMORY_BOUGHT_WITH_TIME.call_bounded`).
+- **Taken**: nothing further. 501 T24 rejected killing because seven of its eight tasks past 3 GiB were the checks' own compiles; S1121 leaves those
+  out of its sum, so its end of a call is not the kill rejected there. The agent is told at its next hook, and no other session loses work.
+- **Rejected**: a warning beside it: still no hook speaks while a call runs.
+- **Reopens**: a hook or a tool that can speak to a builder while its call runs.

@@ -442,6 +442,10 @@
       "rule": "MEMORY_BOUGHT_WITH_TIME.own_script_bounded"
     },
     {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/history.md",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.call_bounded"
+    },
+    {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history/05.md",
       "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
