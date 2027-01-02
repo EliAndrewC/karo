@@ -292,12 +292,6 @@ fn row<'a>(rows: &'a [(String, Tally<String>)], task: &str) -> Option<&'a Tally<
     rows.iter().find(|(k, _)| k == task).map(|(_, t)| t)
 }
 
-// The seconds before the window's first line from which the tasks' commits are looked for: a repair inside the window of a task handed in before it
-// must not be told as the whole of its change. The subjects of 30 days take git 0.9 s and those of 2 days 0.2 s (measured 2027-01-02, one `git
-// log` each), and only the commits of the report's tasks are diffed.
-// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
-const BACK_S: f64 = 30.0 * 86_400.0;
-
 // The time of the first of `events`, none where there is none.
 fn first_at(events: &[Event]) -> Result<Option<f64>, Raised> {
     let mut first: Option<f64> = None;
@@ -309,7 +303,7 @@ fn first_at(events: &[Event]) -> Result<Option<f64>, Raised> {
 }
 
 // The size of the change of each of the rows `order` of the feature `name` that has one, as `make task-time` reads it, git asked for the
-// commits since [`BACK_S`] before `first`, the time of the window's first line. A tick window's row (`T96+T98`) has that of its tasks' commits together; an `S<n>` worked on in
+// commits since [`sized::BACK_S`] before `first`, the time of the window's first line. A tick window's row (`T96+T98`) has that of its tasks' commits together; an `S<n>` worked on in
 // a feature's session is the standalone tasks' own, its time booked here; `-`, the time of no task, has none.
 // PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
 fn sizes(root: &Path, name: &str, order: &[String], first: f64) -> HashMap<String, Size> {
@@ -322,7 +316,7 @@ fn sizes(root: &Path, name: &str, order: &[String], first: f64) -> HashMap<Strin
         .iter()
         .map(|k| k.split('+').map(key).collect())
         .collect();
-    let of = sized::of_rows(root, &iso_of(first - BACK_S), &rows);
+    let of = sized::of_rows(root, &iso_of(first - sized::BACK_S), &rows);
     let each = tasks.into_iter().zip(of);
     each.filter_map(|(k, s)| Some((k.clone(), s?))).collect()
 }

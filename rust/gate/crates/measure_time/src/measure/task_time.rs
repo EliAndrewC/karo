@@ -849,7 +849,7 @@ fn extra(
         }),
     };
     let (turns, unbooked, models) = turns::of(&got.stream, agents, &read, (&ends, lo));
-    let sizes = sized::sizes(root, &iso_of(got.window.0), &keys, done);
+    let sizes = sized::sizes(root, &iso_of(got.window.0 - sized::BACK_S), &keys, done);
     beside::Extra {
         bundles: beside::bundles(holds, landed, (&sizes, &turns)),
         sizes,

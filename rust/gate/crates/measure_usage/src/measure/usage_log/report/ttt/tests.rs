@@ -338,12 +338,14 @@ fn known() -> World {
     w
 }
 
+// Catches a task repaired in the stretch whose commits from before it are not asked for.
 #[expect(clippy::unnecessary_wraps, reason = "the signature its caller takes")]
 fn some_sizes(
     _: &Path,
-    _: &str,
+    since: &str,
     tasks: &[(String, Vec<String>)],
 ) -> Result<Vec<Option<[usize; 6]>>, String> {
+    assert!(ts(since).unwrap() <= secs(NOW) - sized::BACK_S, "{since}");
     Ok(tasks
         .iter()
         .map(|t| (t.1 == ["T1"]).then_some([2, 30, 40, 5, 3, 4]))

@@ -151,3 +151,16 @@
 - **Rejected**: the lane's log read for the reverts: git's history holds them already, the older ones too.
 - **Measurements**: `measurements/2027-01-02/s3795-taken-out/results.md`.
 - **Reopens**: a revert in words that `taken_out.rs` does not read, or a task's size smaller than the change that stands.
+
+## Every report of sizes looks for a task's commits from 30 days before its stretch, so a task repaired in it is told whole (2027-01-02, S3803, `size_beside_time`)
+
+- **Weighed**: a further attempt after S3785, not enough because a case was left: it reached back 30 days in its own two reports alone.
+  S1839 over the hours of its second change (2026-12-30T05:00Z to 08:00Z) read 227 / 106 lines in `make task-time-turns-and-tokens`, its
+  hand-in of 2026-12-26 missing; the whole is 593 / 301. **The cause**: each report chose for itself how far back to look.
+- **Taken**: one reach, `BACK_S` in `karo_gate_core`'s `measure/sized.rs`, taken by `make task-time`, `make task-time-turns-and-tokens`,
+  `make ttt`, which had the fault too, `make where-time` and `make feature-report`. Of 6,722 tasks in all of history no two code commits stood
+  over 10.9 days apart, and 10 tasks' stood over two.
+- **Taken**: the usage report's two days stay for its log's lines, where a task opened again is told by what came since.
+- **Rejected**: a hand-in's commit added back from the pool's log, whatever its age: a commit that is no hand-in would still be missed, and no task needs over 30 days.
+- **Rejected**: the same reach in `make busy-spend`'s lines an hour, and in `make format-repeats`: they count what was done in a stretch, not a task's size.
+- **Reopens**: a task repaired over 30 days after its hand-in, or a task's size that differs between two reports of one stretch.

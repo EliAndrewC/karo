@@ -13,6 +13,12 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+// How long before its stretch a report looks for the commits of a task it tells: one handed in before the stretch and repaired in it would else be told by
+// the repair's lines alone. Every report of sizes takes this one, so that two never differ in a task's. Of 6,722 tasks no two code commits stood over 10.9
+// days apart, 10 tasks' over two (2027-01-02, S3803); 30 days of git's subjects take 0.5 to 1.2 s, and only the asked tasks' commits are diffed.
+// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
+pub const BACK_S: f64 = 30.0 * 86_400.0;
+
 // Lines added and deleted.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Lines {

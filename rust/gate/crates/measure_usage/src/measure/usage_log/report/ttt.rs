@@ -36,6 +36,7 @@ use super::{
 use crate::Reply;
 use brief::Briefs;
 use calls::Kind;
+use karo_gate_core::measure::sized;
 use karo_gate_core::record::args::{parse_with, Spec};
 use karo_lane_facts::machine_load::{processor, ran::merged};
 use karo_lane_facts::transcripts::life;
@@ -622,7 +623,7 @@ fn run(
     let keys: Vec<(String, Vec<String>)> = known.iter().map(|t| key(t)).collect();
     // every builder of the stretch is told by its brief, a task's or not
     let whole_of = [(lo - brief::LONG_S, hi + brief::LONG_S)];
-    let back = iso_of(lo - BACK_S);
+    let back = iso_of(lo - sized::BACK_S);
     let (index, logs, account, of_builds) = std::thread::scope(|s| {
         // what the tasks changed and compiled again is asked of git and the build lines, and waits for nothing that the transcripts say
         let of_builds = (!known.is_empty()).then(|| {

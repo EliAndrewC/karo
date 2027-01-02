@@ -40,9 +40,11 @@ fn with(mut row: Value, key: &str, v: Value) -> Value {
 // The change of [`kept`], as it is told under a task.
 const CHANGE: &str = "Its change, non-test / test: 30 / 9 lines, 2 / 1 files; crates: 1.";
 
-// The size of a row that holds `494` T1, 30 lines of two files and 9 of a test; the earliest commit asked for is from two days before the window.
+// The size of a row that holds `494` T1, 30 lines of two files and 9 of a test. Catches a task repaired in the window whose commits from before it are not
+// asked for.
 fn kept(_: &std::path::Path, since: &str, rows: &[Vec<(String, String)>]) -> Vec<Option<Size>> {
-    assert!(ts(since).unwrap() <= secs(NOW - 700) - BACK_S, "{since}");
+    let held = ts(since).unwrap() <= secs(NOW - 700) - sized::BACK_S;
+    assert!(held, "{since}");
     let files = [
         ("rust/a/src/x.rs", 20, 4),
         ("rust/a/src/y.rs", 6, 0),
@@ -74,7 +76,7 @@ fn a_bundle_has_its_change_s_size_and_a_fix_up_none() {
     sized(
         &mut got,
         std::path::Path::new("/nonexistent"),
-        secs(NOW) - 2.0 * BACK_S,
+        secs(NOW - 700),
         &kept,
     );
     let all = got.tasks.iter().chain(&got.mends);

@@ -224,6 +224,11 @@ fn a_landed_task_carries_its_size_counts_turns_and_tokens_with_their_shares() {
     let (d, root) = world();
     let r = Path::new(&root);
     karo_gate_core::ci::fixtures::held(r, &[]);
+    // handed in 20 days before the window, repaired in it
+    let before = "2026-11-05T10:00:00Z";
+    put(r, "src/d.rs", "d\n");
+    git(r, before, &["add", "src/d.rs"]);
+    git(r, before, &["commit", "-q", "-m", "449 T1: a change"]);
     commit(
         r,
         "451 T1: a source and its test",
@@ -299,9 +304,9 @@ fn a_landed_task_carries_its_size_counts_turns_and_tokens_with_their_shares() {
     for want in [
         // 9 changed lines: test 2, non-test 6 (the inline block's among them), prose 1; the tick left out, the bundle shared
         "| 451-x T1 (bundle T1 T9: its counts, turns and tokens the bundle's, whole) | 2 (shared with T9) | +2 -0 | +6 -0 | +1 -0 | 1 | 2 | 0 | 2, 0.1 min each | 0 | 1 (1 that compiled), 0.3 min each | 0 | 2 | 2 | 1 | 1 | 0.3k (10.9%) | 0.0k (0.4%) | 2.4k (87.3%) | 0.0k (1.5%) | 80.4% / 17.8% / 1.8% |",
-        // the other feature's T1: its repair only
+        // the other feature's T1: its repair and what it was handed in with
         "Their sizes: 0 as the hand-in kept them, 2 read from git, 0 not found.\n",
-        "| 449-z T1 | 1 | +2 -0 | +0 -0 | +0 -0 | 1 | 0 | 0 |",
+        "| 449-z T1 | 2 | +2 -0 | +1 -0 | +0 -0 | 1 | 1 | 0 |",
         "and not landed by its end, and their size\n\nNone.\n",
         "The main session's calls booked to no task: 2, their tokens 0.0k (output 0.0k, cache read 0.0k); 2 replies with no tool \
          call, 0 whose tool calls name no task, 0 naming a task with no line of theirs, 0 after their task's carry (the second tier's).",

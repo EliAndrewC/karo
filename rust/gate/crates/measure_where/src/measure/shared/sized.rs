@@ -36,7 +36,7 @@ use karo_text::names::{is_key, own, STANDALONE};
 use karo_text::py_text::{is_standalone, is_task};
 
 pub use karo_gate_core::measure::sized::{
-    class_of, files_of, inline_tests, of_files, renamed_to, Class, File, Lines, Size,
+    class_of, files_of, inline_tests, of_files, renamed_to, Class, File, Lines, Size, BACK_S,
 };
 
 use karo_gate_core::measure::taken_out::{TakenOut, ASK};

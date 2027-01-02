@@ -29,7 +29,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::change_kind;
-use karo_gate_core::measure::sized::{Size, HEADS};
+use karo_gate_core::measure::sized::{self, Size, HEADS};
 use karo_gate_core::record::args::{parse_with, Spec};
 use karo_gate_core::scatter;
 use karo_records::features::tasks::id_key;
@@ -710,7 +710,7 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
 }
 
 // Gives each of `read`'s rows but a fix-up's the size of its change, a bundle's that of all its tasks together. `since`: when the
-// earliest commit looked for was made.
+// stretch told begins, a task's commits being looked for from [`sized::BACK_S`] before it.
 // PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
 fn sized(read: &mut Read, root: &Path, since: f64, sizes: Sizes) {
     let keys = |t: &Task| {
@@ -721,7 +721,7 @@ fn sized(read: &mut Read, root: &Path, since: f64, sizes: Sizes) {
     let mut all: Vec<&mut Task> = read.tasks.iter_mut().chain(&mut read.mends).collect();
     all.retain(|t| !keys(t).is_empty());
     let asked: Vec<_> = all.iter().map(|t| keys(t)).collect();
-    let of = sizes(root, &iso_of(since), &asked);
+    let of = sizes(root, &iso_of(since - sized::BACK_S), &asked);
     all.into_iter().zip(of).for_each(|(t, size)| t.size = size);
 }
 
@@ -761,7 +761,7 @@ fn run(
         let mut got = read(&own, std::slice::from_ref(&of), f64::MIN, &mut kind);
         let first = own.iter().filter_map(|r| ts(text(r, "utc")).ok());
         if let Some(first) = first.reduce(f64::min) {
-            sized(&mut got, root, first - BACK_S, sizes);
+            sized(&mut got, root, first, sizes);
         }
         return held::of_task(&got, &of);
     }
@@ -783,7 +783,7 @@ fn run(
         .map(|(_, k)| k)
         .collect();
     let mut got = read(&rows, &done, lo - BACK_S, &mut kind);
-    sized(&mut got, root, lo - BACK_S, sizes);
+    sized(&mut got, root, lo, sizes);
     let mem = memory::read(&common);
     let all = got.tasks.iter_mut().chain(&mut got.mends);
     all.for_each(|t| t.mem = mem.get(&t.key).copied());

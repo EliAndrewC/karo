@@ -22,6 +22,10 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
+      "file": "rust/gate/crates/core/src/measure/sized.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/core/src/measure/taken_out.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
     },
@@ -92,10 +96,6 @@
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.between_turns_apart"
-    },
-    {
-      "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
-      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
@@ -317,6 +317,10 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S2093"
     },
     {
@@ -386,6 +390,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S3795"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S3803"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -649,6 +657,10 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S2403"
     },
     {
@@ -670,6 +682,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S3795"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S3803"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
