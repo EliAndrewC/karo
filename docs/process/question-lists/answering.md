@@ -25,7 +25,7 @@ An answer has to name something that can be looked up: a decision, a test, a lin
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked -->
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted -->
 In a task's file each question has a place for its answer, and `make plan-section` prints the two lines above under it; of a list nobody has begun
-to answer it prints the name alone, and with `LISTS=1` the task's lists and nothing else, the empty places left out and their form said once at the top. `make decide`
+to answer it prints the name alone, and with `LISTS=1` the task's lists and nothing else, the empty places and the **DEEPER WHEN** lines left out, which the top says with where to read them. `make decide`
 wants the answers due before the work, and the hand-in wants all of them; neither asks any of a change under ten
 code lines (S1839), nor more than the aims, in one paragraph, of one under 100 whose section says `**Small change.**` (S1912). A speed-up of any size is
 asked for the sum of what its work should take, in one line where it answers no list (S2303). The

@@ -371,7 +371,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool, lists: bool) -> String {
     out += &super::questions::form_told(&out);
     let seen = super::questions::shown(&root, &out);
     if lists && !cite {
-        return super::questions::trialed(&seen);
+        return super::questions::without_deeper(&seen);
     }
     seen
 }
@@ -404,7 +404,7 @@ fn show_task(
         // asked for as the answers are written, by a reader who has the section and the earlier attempts from the plain call
         let held = own.as_ref().map(|(_, text)| super::questions::alone(text));
         if let Some((held, left_out)) = held.filter(|(h, _)| !h.is_empty()) {
-            let told = super::questions::trial_told(task);
+            let told = super::questions::DEEPER_TOLD;
             let label = format!(
                 "{task}, its question lists alone, the rest being printed without LISTS=1{left_out}{told}"
             );

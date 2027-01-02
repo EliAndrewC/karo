@@ -667,6 +667,10 @@
       "name": "S3152"
     },
     {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "S3157"
+    },
+    {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements.jsonl",
       "name": "472 T01"
     },
@@ -3413,6 +3417,26 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-30/s3154-lists-without-deeper/results.md",
       "name": "S3157"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2027-01-02/s3157-trial-read/look.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2027-01-02/s3157-trial-read/look.py",
+      "name": "S3157"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2027-01-02/s3157-trial-read/results.md",
+      "name": "S3154"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2027-01-02/s3157-trial-read/results.md",
+      "name": "S3157"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2027-01-02/s3157-trial-read/results.md",
+      "name": "S3222"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/looks.jsonl",

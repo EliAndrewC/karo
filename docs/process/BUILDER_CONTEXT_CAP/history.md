@@ -114,3 +114,15 @@
   the cap, and S2211's looks ended (`history/03.md`, "the bar at 16,000 bytes").
 - **Rejected**: a second change to the bar for the one reading.
 - **Reopens**: what reopens S2538's entry.
+
+## The `LISTS=1` print leaves DEEPER WHEN out for every task, S3154's trial read (2027-01-02, S3157, `call_reads_barred`)
+
+- **Weighed**: a further attempt after S3154, not enough because of left by plan (a step of a job cut into steps): it started the trial and left the
+  choice to this task. **The cause**: the print gave every line of a page to a reader who needs few.
+- **Taken**: the lines go from the lists printed alone, whose head says where they stand; the trial's code is gone. The rule set beforehand held on
+  all three: thin answers 4 points above the other half's (line 10), BLOCKED reviews 1 point below (line 10), a list's page opened by 25% (line 50).
+  The middle print falls from 19,661 to 14,393 characters.
+- **Rejected**: the lines put back: no figure of the 437 builders was worse without them by more than chance gives. The lines taken off the pages
+  or out of the reviewer's bundle: the trial tried neither.
+- **Reopens**: a plan review that blocks an answer for a reason a line left out would have given; or a list's page opened by half the builders that ask.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2027-01-02/s3157-trial-read/results.md`.
