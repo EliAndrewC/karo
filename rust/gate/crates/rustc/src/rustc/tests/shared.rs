@@ -14,7 +14,9 @@ use crate::rustc::fill::{self, BOOK};
 use crate::rustc::given_back::{self, ASKED};
 use crate::rustc::kept::alone;
 use crate::rustc::run::cargo_call;
-use crate::rustc::shared::{own_crates, tool, version, Shared, FILE, ONE_PATH, STEP, WRAPPER};
+use crate::rustc::shared::{
+    one_path, own_crates, tool, version, Shared, FILE, ONE_PATH, STEP, WRAPPER,
+};
 
 pub(super) const SERVED: &str =
     r#"{"stats":{"cache_hits":{"counts":{"Rust":7}},"cache_misses":{"counts":{"Rust":2}}}}"#;
@@ -443,6 +445,61 @@ fn a_crate_s_mark_says_the_cache_served_it_until_its_compiler_compiles() {
     std::fs::remove_file(&mark).unwrap();
     assert_eq!(asked("true", "a", &compile), (true, false));
     assert_eq!(asked("", "", &compile), (true, false));
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a test program whose compiler begins from nothing once a manifest below it changed (S3776), two programs that write over each
+// other's kept state (a crate's library and program, one with other features, a lint), a library renamed, and a word lost or split.
+#[test]
+fn a_test_program_keeps_its_name_when_cargo_s_moves_and_no_other_crate_does() {
+    let built = TempDir::new("one-name");
+    let tree = Path::new("/the tree");
+    let wrapper = one_path(tree, built.path()).unwrap();
+    // the compiler's words as the wrapper hands them on, for cargo's name `hash` of the package `a`
+    let handed = |file: &str, emit: &str, hash: &str, more: &[&str]| {
+        let mut call = std::process::Command::new(&wrapper);
+        call.env("KARO_COMPILE_CACHE", "")
+            .env("CARGO_PKG_NAME", "a");
+        call.args(["printf", "%s\n", "--crate-name", "a", file, emit]);
+        call.args(["-C", &format!("metadata={hash}"), "-C"]);
+        call.arg(format!("extra-filename=-{hash}"));
+        let out = call.args(more).output().unwrap();
+        let said = String::from_utf8(out.stdout).unwrap();
+        said.lines().map(str::to_owned).collect::<Vec<_>>()
+    };
+    let (lib, link) = ("a/src/lib.rs", "--emit=dep-info,link");
+    let of = |words: &[String]| words[5].clone();
+    let feature = ["--test", "--cfg", "feature=\"x y\""];
+    let first = handed(lib, link, "11", &feature);
+    assert_eq!(
+        first[..10],
+        [
+            "--crate-name",
+            "a",
+            lib,
+            link,
+            "-C",
+            "metadata=tests of a a/src/lib.rs feature=\"x y\"",
+            "-C",
+            "extra-filename=-11",
+            "--test",
+            "--cfg"
+        ]
+    );
+    assert_eq!(first[10], feature[2], "a word with a space in it stays one");
+    let moved = handed(lib, link, "22", &feature);
+    assert_eq!(of(&moved), of(&first));
+    assert_eq!(moved[7], "extra-filename=-22");
+    // other features, and another file of the package, are other programs
+    assert_ne!(of(&handed(lib, link, "11", &["--test"])), of(&first));
+    assert_ne!(
+        of(&handed("a/src/main.rs", link, "11", &feature)),
+        of(&first)
+    );
+    // a library, and a lint of the tests, go by cargo's name
+    assert_eq!(of(&handed(lib, link, "11", &[])), "metadata=11");
+    let lint = handed(lib, "--emit=dep-info,metadata", "11", &["--test"]);
+    assert_eq!(of(&lint), "metadata=11");
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.

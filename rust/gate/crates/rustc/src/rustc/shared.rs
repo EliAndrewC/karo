@@ -23,6 +23,12 @@
 // (`CARGO_PRIMARY_PACKAGE`, `CARGO_SBOM_PATH`), so a library filled by its name was missed by each build that only depends on it: 35 of
 // 76 served, every library the same bytes (S1947's trial). The wrapper takes those of the call out ([`UNKEYED`]) where the cache is asked.
 //
+// A TEST PROGRAM KEEPS ITS COMPILER'S STATE WHEN A MANIFEST CHANGES (S3776): cargo's name for a crate (`-C metadata`) is made from its
+// dependencies' names, so a line added to one `Cargo.toml` renames every crate above it, and the compiler looks for the state it kept
+// (`incremental/`) under the new name and begins from nothing. No crate is built on a test program, so the wrapper gives one a name of
+// its own, of the package, the file and the features, that no manifest moves. Its file keeps cargo's name (`extra-filename`). A lint,
+// which links nothing, keeps cargo's: under one name the two would write over each other's state.
+//
 // A TOOL A BUILDER BUILDS READS IT TOO ([`TOOL`]): the two launchers ask this step for the settings of their one cargo call before it,
 // and for its end after it. 121 such builds took 213 minutes in the builders' trees on 2026-12-26 from 08:00Z to 15:30Z, most of it on
 // libraries another tree had compiled.
@@ -433,6 +439,24 @@ if [ -n "$CARGO_CRATE_NAME" ] && [ -e "$f.yield" ]; then
   [ -d "/proc/${{p%%-*}}" ] && rm "$f.yield" 2>/dev/null && read -r p < "$f.go"
 fi
 case " ${OWN} " in *" $CARGO_PKG_NAME "*) {CACHE}= ;; esac
+test= linked= of= was=
+for a; do
+  case "$was $a" in
+    *" --test") test=1 ;;
+    *" --emit="*link*) linked=1 ;;
+    "--cfg "* | *" "*.rs) of="$of $a" ;;
+  esac
+  was=$a
+done
+if [ "$test$linked" = 11 ]; then
+  n=$#
+  while [ "$n" -gt 0 ]; do
+    a=$1 n=$((n - 1))
+    shift
+    case "$a" in metadata=*) a="metadata=tests of $CARGO_PKG_NAME$of" ;; esac
+    set -- "$@" "$a"
+  done
+fi
 if [ -n "${CACHE}" ]; then
   unset {UNKEYED}
   out= unit= was=

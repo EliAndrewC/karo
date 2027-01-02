@@ -26,6 +26,7 @@ changed on a timed trial of both sides, the compile and the run.
   failed test, takes every crate from it. Every compile of such a tree writes one path for the tree and its target directory, so that trees' libraries are the same.
   A library a task compiled for itself is given up, as a later run begins, once the task no longer changes it and promotion has noted that its text stands in the cache.
   It is kept to 20 GiB, over a day of what is stored, and drops first what was read longest ago.
+  In such a tree a test program's name for the compiler is of its package, file and features alone, so a changed manifest leaves it its kept state.
   A crate outside its tests names no path of its own tree (`env!("CARGO_MANIFEST_DIR")` and its like), which would part it, and all built on it, tree by tree:
   a scan of `karo-gate check tree-scans` refuses one. The watchdog files a task where builders' trees were served under a quarter (a GUESS) of 100 or more asked in an hour,
   a batch under repair left out, which promotion has not yet put there. A package that compiles in a file the task changed is the task's own too, and
