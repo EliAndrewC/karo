@@ -138,6 +138,10 @@
       "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/record.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.split_into_directory"
+    },
+    {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: FILE_LINE_CAP.over_bar_refused"
     },
@@ -193,6 +197,7 @@
     "rust/guard/session/src/guards/review_round_hooks/caps.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/returned.rs",
     "rust/guard/shared/held_git/src/state.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/record.rs",
     "scripts/gates/static-run.sh",
     "scripts/make/gate.mk",
     "scripts/make/upkeep.mk"
@@ -319,6 +324,18 @@
       "name": "522 T85"
     },
     {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "534 T26"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "534 T43"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "536 T13"
+    },
+    {
       "file": "docs/process/FILE_LINE_CAP/ident.json",
       "name": "rust/gate/crates/checks/src/checks/file_scale.rs"
     },
@@ -349,6 +366,10 @@
     {
       "file": "docs/process/FILE_LINE_CAP/ident.json",
       "name": "S3772"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/ident.json",
+      "name": "534 T26"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3271-rounds-split/results.md",
@@ -393,6 +414,46 @@
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3772-bar-titles/results.md",
       "name": "S3772"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-02/534-t26-splits/results.md",
+      "name": "534 T26"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-02/534-t26-splits/results.md",
+      "name": "534 T43"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-02/534-t26-splits/results.md",
+      "name": "536 T13"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-02/534-t26-splits/splits.sh",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/story"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-02/534-t26-splits/splits.sh",
+      "name": "rust/gate/crates/trials/src/measure/model_trial/tests"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-02/534-t26-splits/splits.sh",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-02/534-t26-splits/splits.sh",
+      "name": "rust/guard/shared/check_rounds/src/checks/planhold/tests"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-02/534-t26-splits/splits.sh",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-02/534-t26-splits/splits.sh",
+      "name": "rust/guard/shared/tree_walk/src/tree"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-02/534-t26-splits/splits.sh",
+      "name": "534 T26"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
@@ -691,6 +752,10 @@
     {
       "file": "rust/guard/shared/held_git/src/state.rs",
       "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/record.rs",
+      "rule": "FILE_LINE_CAP.split_into_directory"
     },
     {
       "file": "scripts/gates/static-run.sh",

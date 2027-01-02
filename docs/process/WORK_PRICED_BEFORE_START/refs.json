@@ -86,7 +86,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/spend/tests.rs",
     "rust/gate/crates/task_add/src/task_add/designated.rs",
     "rust/gate/crates/trials/src/measure/model_trial/price.rs",
-    "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
+    "rust/gate/crates/trials/src/measure/model_trial/tests/runs.rs",
     "rust/gate/crates/trials/src/measure/reviewer_step.rs",
     "rust/guard/shared/lane/src/pool_hold.rs",
     "rust/guard/shared/lane/src/pool_hold/came_of.rs",
@@ -343,7 +343,7 @@
       "rule": "WORK_PRICED_BEFORE_START.replay_trial_priced"
     },
     {
-      "file": "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
+      "file": "rust/gate/crates/trials/src/measure/model_trial/tests/runs.rs",
       "rule": "WORK_PRICED_BEFORE_START.replay_trial_priced"
     },
     {

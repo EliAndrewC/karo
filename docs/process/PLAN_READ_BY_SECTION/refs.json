@@ -72,7 +72,6 @@
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
     "docs/process/SPEC_WORKING_FILES_WHOLE/refs.json",
-    "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/citation-trials/523-T78.md",
     "docs/process/claims-index.json",
@@ -88,7 +87,8 @@
     "rust/gate/crates/task_tick/src/tick/tests.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/plan.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/plan/tests.rs",
-    "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/tests/background.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/tests/plan.rs",
     "rust/guard/shared/records/src/features/archive.rs",
     "rust/guard/shared/records/src/features/archive/merge.rs",
     "rust/guard/shared/records/src/features/archive/merge/tests.rs",
@@ -987,10 +987,6 @@
       "rule": "PLAN_READ_BY_SECTION.direct_read_refused"
     },
     {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
-      "rule": "PLAN_READ_BY_SECTION.direct_read_refused"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "PLAN_READ_BY_SECTION.cut_when"
     },
@@ -1047,7 +1043,11 @@
       "rule": "PLAN_READ_BY_SECTION.direct_read_refused"
     },
     {
-      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs",
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests/background.rs",
+      "rule": "PLAN_READ_BY_SECTION.direct_read_refused"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests/plan.rs",
       "rule": "PLAN_READ_BY_SECTION.direct_read_refused"
     },
     {

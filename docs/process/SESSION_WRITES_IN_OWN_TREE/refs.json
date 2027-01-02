@@ -10,10 +10,6 @@
       "citation": "<!-- PROCESS: SESSION_WRITES_IN_OWN_TREE.reads_unheld -->"
     },
     {
-      "file": "rust/guard/shared/tree_walk/src/tree.rs",
-      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
-    },
-    {
       "file": "rust/guard/shared/tree_walk/src/tree/bind.rs",
       "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.text_resolved"
     },
@@ -36,6 +32,10 @@
     {
       "file": "rust/guard/shared/tree_walk/src/tree/git.rs",
       "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.git_forms_read"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/known.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/options.rs",
@@ -122,11 +122,11 @@
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-4.md",
-    "rust/guard/shared/tree_walk/src/tree.rs",
     "rust/guard/shared/tree_walk/src/tree/bind.rs",
     "rust/guard/shared/tree_walk/src/tree/bind/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/class.rs",
     "rust/guard/shared/tree_walk/src/tree/git.rs",
+    "rust/guard/shared/tree_walk/src/tree/known.rs",
     "rust/guard/shared/tree_walk/src/tree/options.rs",
     "rust/guard/shared/tree_walk/src/tree/py_c.rs",
     "rust/guard/shared/tree_walk/src/tree/py_c/tests.rs",
@@ -300,14 +300,6 @@
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
-      "name": "rust/guard/shared/tree_walk/src/tree/tests"
-    },
-    {
-      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
-      "name": "rust/guard/shared/tree_walk/src/tree/tests.rs"
-    },
-    {
-      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
       "name": "rust/guard/tree_rules/src/guards/main_tree_hooks.rs"
     },
     {
@@ -397,10 +389,6 @@
       "rule": "SESSION_WRITES_IN_OWN_TREE.reads_unheld"
     },
     {
-      "file": "rust/guard/shared/tree_walk/src/tree.rs",
-      "rule": "SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
-    },
-    {
       "file": "rust/guard/shared/tree_walk/src/tree/bind.rs",
       "rule": "SESSION_WRITES_IN_OWN_TREE.text_resolved"
     },
@@ -419,6 +407,10 @@
     {
       "file": "rust/guard/shared/tree_walk/src/tree/git.rs",
       "rule": "SESSION_WRITES_IN_OWN_TREE.git_forms_read"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/known.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.unknown_last_known"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/options.rs",

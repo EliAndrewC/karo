@@ -225,6 +225,7 @@
     "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
     "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
     "rust/gate/crates/trials/src/measure/model_trial/tests/fair.rs",
+    "rust/gate/crates/trials/src/measure/model_trial/tests/runs.rs",
     "rust/guard/shared/lane_facts/src/row_effort.rs",
     "scripts/make/switches.mk"
   ],
@@ -2816,12 +2817,12 @@
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
-      "file": "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
-      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
-    },
-    {
       "file": "rust/gate/crates/trials/src/measure/model_trial/tests/fair.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/tests/runs.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/row_effort.rs",

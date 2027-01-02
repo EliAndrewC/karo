@@ -190,7 +190,7 @@
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
     },
     {
-      "file": "rust/guard/shared/queue/src/builder_queue/policy.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/gather.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
     },
     {
@@ -293,7 +293,7 @@
     "rust/guard/session/src/guards/workflow_hooks/tests.rs",
     "rust/guard/shared/lane_facts/src/builder_brief.rs",
     "rust/guard/shared/queue/src/builder_queue.rs",
-    "rust/guard/shared/queue/src/builder_queue/policy.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/gather.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/sized.rs",
@@ -612,106 +612,6 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
       "name": "rust/guard/shared/lane_facts/src/builder_brief.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/benefit.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/bugfix_rank.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/closed.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/count.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/designated.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/early.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/first.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/fix_wait.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/held.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/layout.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/moved.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/single.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/tick_only.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/unqueued.rs"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
@@ -3832,7 +3732,7 @@
       "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
     },
     {
-      "file": "rust/guard/shared/queue/src/builder_queue/policy.rs",
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/gather.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
     },
     {

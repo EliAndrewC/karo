@@ -699,7 +699,6 @@
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
-    "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -5200,10 +5199,6 @@
       "rule": "POOL_TREES_KEPT_BUSY.mode_of_work_said"
     },
     {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
-      "rule": "POOL_TREES_KEPT_BUSY.designated_only"
-    },
-    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
@@ -5301,15 +5296,7 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "rule": "POOL_TREES_KEPT_BUSY.designated_only"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "POOL_TREES_KEPT_BUSY.next_named"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
     {
       "file": "docs/process/claims-blocks.json",

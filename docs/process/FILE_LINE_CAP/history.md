@@ -188,3 +188,14 @@
 - **Rejected**: the field `rule` alone, which S3424 and most older splits do not fill with the rule; rewriting the two closed titles.
 - **Measurements**: `measurements/2027-01-01/s3772-bar-titles/results.md`.
 - **Reopens**: a split of a long file filed as a bug whose title names the bar in a third way.
+
+## Six files past the bar are split at once, shortly before validation is turned on (2027-01-02, 534 T26, `split_into_directory`)
+
+- **Weighed**: a further attempt after S3068, S3145, S3146, S3148, S3149, S3150 and S3271, not enough because a case was left: each split the files past the bar on its day, and seven stood past the
+  bar on 2027-01-02 by `check file-scale`. **The cause**: a file is left near the bar and the next tasks add to it; since S3615 the bar is asked at validation alone, on purpose.
+- **Taken**: whole items moved by what they are of into child modules, the names callers use kept by the parent's `use`; a guard's or a tool's tests by what they test.
+  Each parent is left at 483 to 690 lines, so that the next tasks have room. The parts are indexed in their crate's `CLAUDE.md` or the guard's guide, as the other modules there are.
+- **Rejected**: a `CLAUDE.md` in each new folder, a second index beside the crate's own; the files at 930 to 998 lines split too, since they pass and other trees have some open;
+  `rustc.rs` now, which 536 T13's tree has open (534 T43 waits on it).
+- **Measurements**: `measurements/2027-01-02/534-t26-splits/results.md`.
+- **Reopens**: more files past the bar than one task can split before validation.

@@ -176,7 +176,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
     "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
-    "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
+    "rust/gate/crates/trials/src/measure/model_trial/tests/runs.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/wait.rs",
@@ -601,7 +601,7 @@
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
     },
     {
-      "file": "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
+      "file": "rust/gate/crates/trials/src/measure/model_trial/tests/runs.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
     },
     {

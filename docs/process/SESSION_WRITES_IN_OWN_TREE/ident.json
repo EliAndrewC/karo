@@ -45,14 +45,6 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/guard/shared/tree_walk/src/tree/tests/",
-      "why": "how the shared walk reads the shell's text for every guard that asks it: a parser's corner, a scan held equal to its pattern, a time bound; the tests here of what a write's place decides name their rules"
-    },
-    {
-      "tests": "rust/guard/shared/tree_walk/src/tree/tests.rs",
-      "why": "how the shared walk reads the shell's text for every guard that asks it: a parser's corner, a scan held equal to its pattern, a time bound; the tests here of what a write's place decides name their rules"
-    },
-    {
       "tests": "rust/guard/shared/tree_walk/src/tree/bind/tests.rs",
       "why": "how the shared walk reads the shell's text for every guard that asks it: a parser's corner, a scan held equal to its pattern, a time bound; the tests here of what a write's place decides name their rules"
     },
