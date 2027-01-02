@@ -80,6 +80,10 @@ bare() { bash -c 'set -u; PASS=0 FAIL=0; . "$1"; case_a() { PASS=$((PASS+1)); };
 check "a set -u suite with no WEIGHT runs every case" '[ "$(bare "CASES=(case_a case_b); run_parts 2")" = "end 2 0" ]'
 check "a suite that names no case is red, in parts or one shell" '[ "$(bare "CASES=(); run_parts 2" | tail -n1)" = "end 0 1" ] && [ "$(bare "CASES=(); run_parts 1" | tail -n1)" = "end 0 1" ]'
 check "a dealing that loses a case is red" '[ "$(bare "sort() { head -n1; }; CASES=(case_a case_b); run_parts 2" | tail -n1)" = "end 1 1" ]'
+# r843: 44 checks of test-parts.3.sh went uncounted, a red among them would have been green: a case of it set `k`. Catches a case's variables reaching
+# where its part writes its count, and a count that is lost with every case reported
+check "a case that sets the runner's own names has its checks counted, a red one too" '[ "$(bare "case_a() { k=7 c=x W=/nowhere; FAIL=\$((FAIL+1)); }; CASES=(case_a case_b); run_parts 2" | tail -n1)" = "end 1 1" ]'
+check "a part that leaves no count is red, its cases all reported" '[ "$(bare "case_a() { parts_count=/dev/null; }; CASES=(case_a case_b); run_parts 2" | tail -n1)" = "end 1 1" ]'
 # a suite whose passes are silent has no case to time
 unsaid=$(for f in "$(dirname "$P")"/test-*.sh; do grep -qE "(echo|printf) .{0,3}(ok |ok  *%s)|^run_parts " "$f" || echo "${f##*/}"; done)
 check "every suite says each case that passed (silent: $unsaid)" '[ -z "$unsaid" ]'

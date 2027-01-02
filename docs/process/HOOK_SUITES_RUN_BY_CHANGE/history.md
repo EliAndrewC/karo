@@ -84,3 +84,13 @@
 - **Measurements**: none saved; the figures are in this entry, and F534.T41 reads them by turns. Not settled: whether the split costs more processor time. Traced in one part after it, at higher loads, they took 46.9, 56.9, 92.3 and 51.7 s, three of them longer than before; each case now makes its own world. Processor time was not read.
 - **Rejected**: new shard files: each is a suite of its own, which needs an expected time from agents that a builder cannot start.
 - **Reopens**: one of the four red beside others and green alone, `make builder-checks` refusing one as past its bar, or F534.T41 reading more processor time than before.
+
+## A case cannot lose its part's count of checks (2027-01-02, r843, `suites_in_parallel`)
+
+- **Weighed**: a further attempt after S3746, not enough because a case was left: it made a dealing that lost a case red, and not a part whose count was lost. **The cause**: a case runs in its part's own shell, and
+  `run_parts` named the count's file by `k` and `W` after the cases had run. Cases of `test-parts.3.sh` set `k`: 44 of its 123 checks went uncounted in four parts, and a red among them would have been green.
+- **Taken**: `tests/hooks/parts.sh` holds the count's path and the case's name in names no case uses, and a part that leaves no count is red. Every suite that calls `run_parts` was run on it: none had a hidden red.
+  The fixture of `test-parts.3.sh` also has a home of its own, with a stub self-test: a part's home is empty, which made promotion red (check-5340).
+- **Rejected**: `local` names in each case of each suite: the next case would lose the count again.
+- **Measurements**: none saved; the figures are in this entry.
+- **Reopens**: a suite's printed total is below the number of its `ok` lines.

@@ -76,7 +76,9 @@ r=$(cd "$(dirname "$0")/../.." && pwd)'
 for g in $GATES $OTHERS karo-guard parts; do suite "$A" "$g" "the wording of $g"; done
 suite "$A" fx-hooks "the old wording of fx"
 printf 'key\tverdict\tchars\tguard\tkind\tby\tover\thead\n' > "$A/.tooling/logs/guard-messages.tsv"
-# the user-level self-test is not this fixture's: stamped as run, at the key the recipe computes
+# the user-level self-test is a stub in the fixture's own home, stamped as run, at the key the recipe computes: a part of `run_parts` has an empty home, and
+# a run of one part the user's, so the count of suites held turned on how many parts ran (r843)
+export HOME="$D/home"; mkdir -p "$HOME/.claude/hooks"; stub "$HOME/.claude/hooks/test-missing-program-hook.sh"; stub "$HOME/.claude/hooks/missing-program-hook.sh"
 uk=$(cat "$HOME/.claude/hooks/test-missing-program-hook.sh" "$HOME/.claude/hooks/missing-program-hook.sh" 2>/dev/null | sha256sum | cut -c1-16)
 mkdir -p "$A/.git/hooks-test" && printf '%s' "$uk" > "$A/.git/hooks-test/missing-program-hook"
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
