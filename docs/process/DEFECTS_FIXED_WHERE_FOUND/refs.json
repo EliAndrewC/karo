@@ -184,6 +184,10 @@
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/measurements/looks.jsonl",
+      "name": "docs/process/reviewer-notes/small-fixes.md"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/measurements/looks.jsonl",
       "name": "specs/closed/standalone-tasks"
     },
     {
@@ -201,6 +205,10 @@
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/measurements/looks.jsonl",
       "name": "S3335"
+    },
+    {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/measurements/looks.jsonl",
+      "name": "S3428"
     },
     {
       "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/measurements/looks.jsonl",

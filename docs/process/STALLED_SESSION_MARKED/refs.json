@@ -315,6 +315,10 @@
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/measurements/looks.jsonl",
+      "name": "S1264"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/looks.jsonl",
       "name": "S1432"
     },
     {
