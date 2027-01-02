@@ -149,3 +149,9 @@ pool's builders, turned down because a repair would wait behind their briefs.
 **Followed**: a repair the thread has started no builder for in 15 minutes wakes the session (`COORDINATOR_KEPT_AWAKE.unheld_repair_said`).
 **Reopens** if that wakes the session at all, or if a repair's filing to its owed line is a median over 2 seconds (GUESS) once 20 more are filed.
 It is looked at then, or on 2027-01-26.
+
+### What each step of validation should cost (534, for the talk with the GM, 2027-01-02)
+
+**Decided**: nothing is changed yet; the sums wait for the talk (owed #897) and validation stays off. The GM asked on 2027-01-02 whether each step had been estimated from first principles.
+**Why**: `F534/measurements/2027-01-02/expected-times.md`: a first batch should take about 13 minutes and took about 4 h 12 min in the practice run, an ordinary one about 4 minutes. Every sum there is a GUESS.
+**Reopens** at the talk, or at the first real batch, whose times are set beside the sums.
