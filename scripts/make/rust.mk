@@ -50,7 +50,8 @@ under-load:      ## [tests] run CMD in COPIES copies at once, each LOOPS times, 
 # said once, where it named four commands a crate and reached builders at up to 7,909 characters; each step runs every crate at once.
 # FASTEST RED FIRST (468 T230): lane-217's fix-up ran it 11.7 min, coverage green, then red on rustfmt alone, and the day's 11 fix-ups'
 # reruns came from rustfmt, clippy or a test, never coverage - so `make lint-fix`'s step (clippy's machine fixes, the format, the
-# strict lint) runs first, then the tests, then coverage, and the first red ends it. Before them all, with no compile, the functions too
+# strict lint) runs first, then the tests, then coverage, and the first red ends it, but that a red test step runs coverage too
+# (538 T27). Before them all, with no compile, the functions too
 # long of a held tree (`rust fn-length --held`, 497 T37): a fix-up's, split by its steps and not trimmed to just under the bar.
 # PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender
 crate-checks:    ## [static] a task's crate-scoped checks while iterating - in a held tree first the functions refused as too long, with no compile (rust fn-length --held, 497 T37), then `make lint-fix`'s step (clippy's machine fixes, the format, the strict lint), then test, then cover, each over every crate CRATE= names, stopping at the first red, but that a red test step runs cover too, so that one reply holds the failures and the lines (538 T27) - the edit loop in place of a third make static (451 FR-007, T170; the order 468 T230)   CRATE="<dir> ..."

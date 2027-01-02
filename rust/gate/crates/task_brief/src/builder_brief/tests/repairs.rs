@@ -21,7 +21,7 @@ fn the_fix_up_s_brief_says(
     assert!(r.stdout.contains(&line), "{}", r.stdout);
     assert!(r.stdout.contains("\nSTOP POINT (fix-up): fix EVERY red"));
     assert!(r.stdout.contains(
-        "\nCHECKS: `make crate-checks CRATE=\"rust/x\"` - lint-fix, test, then COVERAGE, to the first red. Long runs: repeat `timeout 170 make ...` till done, no turn end.\n"
+        "\nCHECKS: `make crate-checks CRATE=\"rust/x\"` - lint-fix, test, then COVERAGE, to the first red (a red test runs it too). Long runs: repeat `timeout 170 make ...` till done, no turn end.\n"
     ));
     let hand = format!("\nHAND IN last, every check clean: `make builder-done T={tasks} F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit and moves {at} onto it. A refusal: answer, rerun.\n");
     assert!(r.stdout.contains(&hand), "{}", r.stdout);
@@ -433,7 +433,7 @@ fn a_lint_only_fix_up_runs_the_lint_and_format_not_the_crate_checks() {
     // `lint-fix` goes on without its call too, so either is waited on by asking it again
     let wait = " Long runs: repeat `timeout 170 make ...` till done, no turn end.\n";
     let lint = format!("\nCHECKS (lint and format reds only): `make lint-fix CRATE=\"rust/x rust/y\"` - clippy's fixes, the format, the strict lint; exit 0 is clean. Tests and coverage are kept across a lint fix-up (468 T19): run neither.{wait}");
-    let full = "\nCHECKS: `make crate-checks CRATE=\"rust/x rust/y\"` - lint-fix, test, then COVERAGE, to the first red.".to_owned() + wait;
+    let full = "\nCHECKS: `make crate-checks CRATE=\"rust/x rust/y\"` - lint-fix, test, then COVERAGE, to the first red (a red test runs it too).".to_owned() + wait;
     let linted = at(&["rust/x lint", "rust/y format"], "");
     assert!(linted.contains(&lint), "{linted}");
     assert!(!linted.contains("crate-checks"), "{linted}");

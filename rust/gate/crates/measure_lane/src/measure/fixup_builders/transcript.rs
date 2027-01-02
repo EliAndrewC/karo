@@ -348,7 +348,7 @@ pub struct Steps {
 // last two ran no pass, so that line is their only trace.
 //
 // A crate with none is spanned from its first `slot-small` line to the end of its last turn, and is clean where the run's first build began
-// (`make crate-checks` stops at its first red step, so its whole lint step was green), where the run itself ended green, or where its
+// (a red lint step ends `make crate-checks`, so its whole lint step was green), where the run itself ended green, or where its
 // result names the crate clean. Without one of these a red lint-only run tells no crate clean: its output mostly does not reach the
 // transcript, a builder sending it to a file. A `slot-small` line's code is no help, since it says which slot the pass took and not whether
 // the lint was red.

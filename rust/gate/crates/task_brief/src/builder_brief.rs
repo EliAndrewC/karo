@@ -344,8 +344,8 @@ fn block(
             format!("STOP POINT (closing half): read {} first. Then {}", handoff.display(), beside("the tests it lists as owed")),
             first_tier,
         ),
-        // crate-checks' own order - `make lint-fix`'s step, then the tests, then coverage, ending at the first red - said in few
-        // words, this block being near its 2,000 characters
+        // crate-checks' own order - `make lint-fix`'s step, then tests, then coverage, to the first
+        // red (a red test runs coverage) - said in few words, this block being near its 2,000 characters
         repairs::FIXUP => (
             FIXUP_STOP.to_owned(),
             repair_lines::fixup_checks(fixing, crates),
