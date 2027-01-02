@@ -312,6 +312,10 @@
       "name": "S856"
     },
     {
+      "file": "docs/process/AGENT_STALL_REPORTED/measurements/looks.jsonl",
+      "name": "S856"
+    },
+    {
       "file": "docs/process/AGENT_STALL_REPORTED/why.md",
       "name": ".claude/settings.json"
     }
