@@ -21,7 +21,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
     let (dir, root, tree) = pool(tag);
     let log = dir.join("asked");
     let script = r#"#!/bin/sh
-echo "$KARO_GATE_AS_BUILT $*" >> LOG
+echo "$KARO_GATE_AS_BUILT $KARO_GATE_NO_BUILD $*" >> LOG
 [ "$1 $2" = "rust format" ] || exit 0
 for f; do case $f in *.rs)
   ! grep -q NONE "$f" || exit 2
@@ -70,7 +70,7 @@ fn at_staging(root: &Path, file: &str) -> String {
     git(root, &["show", &format!("refs/heads/staging:{file}")])
 }
 
-// Would catch the hand-in leaving the messages for the landing's coverage, formatting a file twice, once here and once in the hook, or
+// Would catch the hand-in compiling the program where there is none, leaving the messages for the landing's coverage, formatting a file twice, once here and once in the hook, or
 // naming a file no crate owns, at which the program refuses them all.
 // Asserts RUST_FORMATTED_ON_COMMIT.once_at_commit.
 // Asserts COVERAGE_FLOOR_FULL.unrun_message_named.
@@ -82,7 +82,7 @@ fn the_files_of_the_commit_are_formatted_once_and_the_hook_is_skipped() {
     let seen = commits();
     let said = handed(&tree, &clear);
     landed(&said);
-    assert_eq!(asked(&log), [format!("1 rust format --file {WORK}")]);
+    assert_eq!(asked(&log), [format!("1 1 rust format --file {WORK}")]);
     assert_eq!(seen.borrow().last(), Some(&true));
     assert_eq!(at_staging(&root, WORK).trim(), TIDY.trim());
     has(&at_staging(&root, "docs/loose.rs"), "fn  loose");
@@ -108,7 +108,7 @@ fn another_language_s_code_is_formatted_by_the_same_program() {
     put(&tree, "shop/till.py", "x  = 1\n");
     put(&tree, "docs/a.md", "a\n");
     landed(&handed(&tree, &clear));
-    assert_eq!(asked(&log), ["1 rust format --file shop/till.py"]);
+    assert_eq!(asked(&log), ["1 1 rust format --file shop/till.py"]);
 }
 
 // Would catch a message no mend reaches let through to the landing, or a refusal that does not say what to mend.

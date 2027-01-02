@@ -42,7 +42,7 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/CHEAPER_CHECK_PROVED/history.md",
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
-    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
@@ -261,7 +261,7 @@
   ],
   "rules": [
     {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
     {

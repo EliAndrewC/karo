@@ -145,8 +145,12 @@ fn owed(tree: &Path, base: &str, at: &str, work: &Change) -> Result<Owed, String
     })
 }
 
+// What the launcher says where there is no build and it may make none.
+const UNBUILT: &str = "KARO_GATE_NO_BUILD builds none";
+
+// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 // The lists written by `land`'s own tools (`check process-idents --refresh-work`), each file its [`WRITTEN`] lines name; a run that
-// fails is the error, never an empty list.
+// fails is the error, never an empty list. A hand-in compiles nothing, so where the tree has no build to run, the error names what makes one.
 fn by_own(land: &Land, base: &str, root: &str) -> Result<Vec<String>, String> {
     let gate = land.gate();
     let cmd = [
@@ -161,8 +165,13 @@ fn by_own(land: &Land, base: &str, root: &str) -> Result<Vec<String>, String> {
         format!("the tree's own build could not be run to write the lists: {why}")
     })?;
     if code != 0 {
+        let first = if said.contains(UNBUILT) {
+            "\nA hand-in compiles nothing: run `make builder-checks CRATE=\"<the crates you changed>\"`, which builds it, then run this again"
+        } else {
+            ""
+        };
         return Err(format!(
-            "the tree's own build could not write the lists (exit {code}): {}",
+            "the tree's own build could not write the lists (exit {code}): {}{first}",
             said.trim()
         ));
     }
@@ -235,7 +244,7 @@ mod tests {
         std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
         karo_gate_core::write_executable(
             &root.join("scripts/gates/karo-gate.sh"),
-            &format!("#!/bin/sh\nlog={}\n[ \"$KARO_GATE_AS_BUILT\" = 1 ] || echo builds >> $log\necho \"$*\" >> $log\nprintf '%s' '{said}'\nexit {code}\n", root.join(ASKED).display()),
+            &format!("#!/bin/sh\nlog={}\n[ \"$KARO_GATE_AS_BUILT$KARO_GATE_NO_BUILD\" = 11 ] || echo builds >> $log\necho \"$*\" >> $log\nprintf '%s' '{said}'\nexit {code}\n", root.join(ASKED).display()),
         );
     }
 
@@ -243,6 +252,7 @@ mod tests {
     // process-idents --refresh-work`, and the hand-in takes the files it says it wrote. A tool that fails
     // or cannot be run is the hand-in's error, never an empty list.
     // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
+    // Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
     #[test]
     fn a_work_that_changes_the_writer_has_its_lists_written_by_the_tree_s_own_build() {
         let fx = fx("hand-in-generated-own");
@@ -279,6 +289,19 @@ mod tests {
             why,
             "the tree's own build could not write the lists (exit 2): no such mode"
         );
+        // no build of any kind: refused, and told what to run first
+        own_gate(
+            &fx.root,
+            &format!("karo-gate: not built, and {}", super::UNBUILT),
+            1,
+        );
+        let why = super::written(&fx.root, &base, "", None).unwrap_err();
+        assert!(why.contains("run `make builder-checks CRATE="), "{why}");
+        // the launcher still says it in these words
+        let launcher = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../../scripts/gates/karo-gate.sh");
+        let launcher = std::fs::read_to_string(launcher).unwrap();
+        assert!(launcher.contains(super::UNBUILT));
     }
 
     // A rekey that fails is said with its exit and its reply, whichever program ran it, and the hand-in goes on; one that goes

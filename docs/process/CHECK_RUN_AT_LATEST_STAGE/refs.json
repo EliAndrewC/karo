@@ -74,6 +74,10 @@
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
@@ -259,6 +263,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/whole.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/corners.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/integrate.rs",
@@ -332,10 +337,6 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": ".settings/project/build.toml"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "docs/process/audits/builder-dependents-tests.md"
     },
     {
@@ -348,19 +349,7 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S862"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S1260"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S1686"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S1747"
+      "name": "S1279"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -376,15 +365,7 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S2035"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S2092"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S2186"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -400,18 +381,6 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S3099"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S3111"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S3297"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S3298"
     },
     {
@@ -420,31 +389,11 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S3315"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S3317"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S3339"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S3407"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S3436"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S3611"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S3612"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -468,15 +417,7 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "491 T30"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "516 T01"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "516 T03"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -484,27 +425,11 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "532 T13"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "532 T35"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "532 T49"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "532 T88"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "535 T02"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "535 T07"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -513,10 +438,6 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "535 T18"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "537 T09"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
@@ -711,6 +632,130 @@
       "name": "525 T02"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": ".settings/project/build.toml"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S862"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S1260"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S1686"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S1747"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S1991"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S2035"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S2092"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S2186"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S2357"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S2882"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S3099"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S3111"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S3297"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S3298"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S3314"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S3315"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S3339"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S3407"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S3611"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "S3612"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "491 T30"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "516 T03"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "532 T13"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "532 T35"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "532 T49"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "532 T88"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "535 T02"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "535 T07"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
+      "name": "537 T09"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": ".settings/switches.toml"
     },
@@ -757,6 +802,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S862"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S1279"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
@@ -1619,6 +1668,14 @@
       "name": "534 T03"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-02/s1279-hand-in-builds/results.md",
+      "name": "S1279"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-02/s1279-hand-in-builds/results.md",
+      "name": "516 T01"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": ".settings/switches.toml"
     },
@@ -2030,6 +2087,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/whole.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {

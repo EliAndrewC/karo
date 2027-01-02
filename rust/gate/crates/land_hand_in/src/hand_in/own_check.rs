@@ -2,7 +2,8 @@
 // that changes the lists' writer would have them written by the code it replaces. The tree's own launcher writes them then, by the build
 // there is (`KARO_GATE_AS_BUILT`): the tree's own where it was built from the work's writer, else the one the launcher takes. A hand-in
 // builds nothing (the GM, 2026-12-23: "we *never* recompile or retest our tooling unless there's a strong reason. And certainly not at
-// builder hand-in"). Of a list written by an older build, promotion's fresh process-idents refuses the `names` alone, so the hand-in says
+// builder hand-in"): where no build of any kind exists the launcher is told to make none (`KARO_GATE_NO_BUILD`), and the hand-in refuses,
+// naming what to run first. Of a list written by an older build, promotion's fresh process-idents refuses the `names` alone, so the hand-in says
 // what wrote it.
 //
 // The tree's own build is told by what its sources held, never by their times: the apply onto `staging` writes anew each file `staging`
@@ -43,6 +44,7 @@ pub fn writer(tree: &Path, base: &str, work: &[String], cache: Option<&Path>) ->
         ),
     };
     own.export("KARO_GATE_AS_BUILT", build);
+    own.export("KARO_GATE_NO_BUILD", "1");
     own.warn(&format!("hand-in: the work changes what its refs.json lists are written by ({source}), so they are written by {by}"));
     Some(own)
 }
@@ -144,7 +146,9 @@ mod tests {
             let own = writer(&tree, "HEAD", None).expect("the tree's own program");
             // it is run as it stands, never built
             let (_, said) = own.run(&["env"], &[]).unwrap();
-            assert!(said.lines().any(|l| l == "KARO_GATE_AS_BUILT=1"), "{said}");
+            for told in ["KARO_GATE_AS_BUILT=1", "KARO_GATE_NO_BUILD=1"] {
+                assert!(said.lines().any(|l| l == told), "{said}");
+            }
             std::fs::remove_file(tree.join(held)).unwrap();
         }
     }

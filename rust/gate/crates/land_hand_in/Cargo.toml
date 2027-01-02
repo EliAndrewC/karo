@@ -40,8 +40,8 @@ serde_json = { workspace = true }
 
 # `confirmed`'s tests keep their greens with the script `make builder-checks` runs
 [package.metadata.karo]
-reads = ["scripts/gates/builder-green.sh", "scripts/gates/last-run.sh"]
-readers = ["hand_in::confirmed::tests::"]
+reads = ["scripts/gates/builder-green.sh", "scripts/gates/last-run.sh", "scripts/gates/karo-gate.sh"]
+readers = ["hand_in::confirmed::tests::", "hand_in::generated::tests::a_work_that_changes_the_writer_has_its_lists_written_by_the_tree_s_own_build"]
 
 [dev-dependencies]
 karo_gate_core = { path = "../core", features = ["testkit"] }

@@ -314,7 +314,7 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "Makefile",
     "docs/generated/make-targets.html",
-    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/CLAUDE.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
@@ -1097,7 +1097,7 @@
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/03.md",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
