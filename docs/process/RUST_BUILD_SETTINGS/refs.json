@@ -243,6 +243,10 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "specs/open/features/534-validation-back-on/measurements/2027-01-02/t30-coverage-build/results.md"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S1527"
     },
     {
@@ -308,6 +312,14 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "534 T04"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "534 T30"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "534 T45"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -671,6 +683,10 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "specs/open/features/534-validation-back-on/measurements/2027-01-02/t30-coverage-build/look.sh"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S1906"
     },
     {
@@ -708,6 +724,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S3776"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "534 T30"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",

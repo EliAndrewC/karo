@@ -226,16 +226,18 @@ fn a_run_s_line_says_what_its_own_server_used() {
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
-// Catches either of promotion's trees left out: the first fills the cache, and the second compiled 41 crates that stood in it (S2216).
+// Catches either of promotion's trees left out: the first fills the cache, and the second compiled 41 crates that stood in it (S2216). And
+// validation's, the lane's, whose coverage compiled every library promotion had compiled before it (534 T30).
 #[test]
-fn a_task_s_tree_and_promotion_s_have_the_cache_and_no_other_nor_one_turned_off_or_not_installed() {
+fn a_task_s_tree_promotion_s_and_validation_s_have_the_cache_and_no_other_nor_one_turned_off_or_not_installed(
+) {
     let place = Place::new(0, SERVED);
     let world = place.world();
-    for tasks in [&[][..], &["lane"]] {
+    for tasks in [&[][..], &["coordinator"]] {
         place.held(tasks, "t1");
         assert!(!place.has(&world), "{tasks:?}");
     }
-    for tasks in [["check"], ["check-develop"], ["S1"]] {
+    for tasks in [["check"], ["check-develop"], ["lane"], ["S1"]] {
         place.held(&tasks, "t1");
         assert!(place.has(&world), "{tasks:?}");
     }

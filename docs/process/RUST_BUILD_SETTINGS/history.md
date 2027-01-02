@@ -95,3 +95,13 @@
 - **Rejected**: a fixed name for our libraries too, here: it saves more (22% on a real move), but changes the key of each in the shared cache for every tree: S3792.
 - **Measurements**: `measurements/2027-01-02/standalone-s3776-moved-names/results.md`.
 - **Reopens**: moved names at 125 or more of 100 of the same crates' other first compiles over a day, or a link healed, by its `look.js`.
+
+## Validation's tree reads the shared cache too (2027-01-02, 534 T30, `unchanged_from_cache`)
+
+- **Weighed**: a further attempt after 538 T41, not enough because a case was left: it let coverage take its libraries from the cache in the trees that have one, and validation's
+  had none. **The cause**: the cache was given to builders' trees and promotion's, while validation was off. Libraries were 40% of the compiling of a first batch's coverage.
+- **Taken**: the lane's tree is asked of the cache as promotion's second tree is, every crate, since what it checks has been promoted.
+- **Rejected**: lint and coverage sharing what they compile: 11 of lint's 258 units were coverage's too, build scripts and macros.
+- **Rejected**: lint's three places sharing through the cache: it is paid once in a tree, and cargo does not tell a dependency's check from a crate's own lint (F534.T45).
+- **Measurements**: `specs/open/features/534-validation-back-on/measurements/2027-01-02/t30-coverage-build/results.md`.
+- **Reopens**: a validation whose coverage build serves under 80 of 100 libraries (a GUESS), by `look.sh` there.

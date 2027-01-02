@@ -10,7 +10,9 @@
 // CPU (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/results.md`), so the crates the task
 // changed, and those built on them, are compiled past it ([`own_crates`]): no other tree has them. A changed test file is no change of
 // its library. A build that runs its tests has no wrapper, which they would read as theirs; nor has a tree no task holds, but for
-// promotion's second tree, where `develop` is asked a failed test (S2216): it changes no crate, so all of it is asked of the cache.
+// promotion's second tree, where `develop` is asked a failed test (S2216), and validation's, the lane's (534 T30): neither changes a crate
+// for a task, so all of it is asked of the cache. What validation checks has been through promotion, so its libraries stand there. Left
+// out, its coverage compiled each again: 112 libraries of a first batch, 40% of that build's compiling, 2027-01-01.
 //
 // ONE PATH IN EVERY TREE'S LIBRARIES (S1572): the key of a crate holds the bytes of the libraries it is built on, and a library names
 // the files it came from, so two trees' libraries differed. Every compile of such a tree goes through [`WRAPPER`], which has the compiler
@@ -106,7 +108,7 @@ const FULL: u64 = 18 << 30;
 // started before the asking goes on dropping by the older times.
 const AHEAD: Duration = Duration::from_secs(2 * 3600);
 
-// A run's use of the shared cache: none; or a task's, or one of promotion's two trees'.
+// A run's use of the shared cache: none; or a task's, one of promotion's two trees' or validation's.
 #[derive(Default)]
 pub(super) struct Shared {
     cache: Option<Cache>,
@@ -119,7 +121,7 @@ struct Cache {
     dir: PathBuf,
     // Whether the tree is promotion's, which fills it.
     promotion: bool,
-    // The task whose change the tree holds, and since when; neither of promotion's trees holds one.
+    // The task whose change the tree holds, and since when; neither promotion's trees nor validation's holds one.
     task: Option<String>,
     own: OnceLock<String>,
     server: OnceLock<Option<Server>>,
@@ -180,9 +182,10 @@ pub(super) fn version(text: &str) -> &str {
         .unwrap_or_default()
 }
 
-// Who holds `tree`, by the registry under `common`, where its builds have the cache: a task, or promotion, of either of its trees.
+// Who holds `tree`, by the registry under `common`, where its builds have the cache: a task, promotion, of either of its trees, or
+// validation.
 fn holder(common: &Path, tree: &Path) -> Option<builder_pool::Tree> {
-    let has = |t: &builder_pool::Tree| t.check() || t.check_develop() || !t.reserved();
+    let has = |t: &builder_pool::Tree| t.check() || t.check_develop() || t.lane() || !t.reserved();
     builder_pool::read_all(common)
         .into_iter()
         .find(|t| t.tree == tree && !t.free() && has(t))
@@ -552,7 +555,7 @@ impl Cache {
     }
 
     // The names of the crates of `world`'s tree that are its task's own ([`own_crates`]), read once a run and only where something asks, of
-    // the tree as the checks before this run read it, where they did; promotion's trees have none.
+    // the tree as the checks before this run read it, where they did; promotion's trees and validation's have none.
     fn own(&self, world: &World) -> &str {
         let read = || {
             untracked::given(&world.root.var(super::reaching::TREE), || {
