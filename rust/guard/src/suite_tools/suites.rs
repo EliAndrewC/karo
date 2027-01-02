@@ -305,10 +305,7 @@ impl Machine for Here {
         let of = format!("/test-{job}.sh");
         let done = run.spawn().and_then(|c| karo_os::waited::output(c, &of));
         let ended = done.as_ref().is_ok_and(|(d, _)| d.status.success());
-        let (said, waited) = done.map_or_else(
-            |e| (format!("  bash did not start: {e}"), 0.0),
-            |(d, waited)| (String::from_utf8_lossy(&d.stdout).into_owned(), waited),
-        );
+        let (said, waited) = said_of(done);
         let secs = seconds(&said);
         Ran {
             green: ended && secs.is_some(),
@@ -324,6 +321,36 @@ impl Machine for Here {
         let after = karo_os::calm::piece();
         karo_os::calm::ratio(&self.common.join("hooks-test/calm"), before, after)
     }
+}
+
+// What the suite's run said and how long it waited; where bash did not start, why.
+fn said_of(done: std::io::Result<(std::process::Output, f64)>) -> (String, f64) {
+    match done {
+        Ok((d, waited)) => (String::from_utf8_lossy(&d.stdout).into_owned(), waited),
+        Err(e) => (format!("  bash did not start: {e}"), 0.0),
+    }
+}
+
+// Why the script of the expected seconds did not run.
+fn unstarted(e: std::io::Error) -> String {
+    format!("{EXPECTED} did not start: {e}")
+}
+
+// The run from `from`, its end and what it named, as a line of the file of the step's times, where the step has one.
+fn spanned(from: f64, red: bool, named: &[String]) {
+    let Some(spans) = karo_text::env::opt("KARO_STEP_SPANS").filter(|s| !s.is_empty()) else {
+        return;
+    };
+    let line = format!(
+        "suites:{from:.6}:{:.6}:{}:{}:cpu={:.3},wrote={}\n",
+        seconds_now(),
+        i32::from(red),
+        named.join(","),
+        karo_os::cpu::used(),
+        karo_os::cpu::wrote()
+    );
+    let put = std::fs::OpenOptions::new().append(true).open(spans);
+    let _ = put.and_then(|mut f| std::io::Write::write_all(&mut f, line.as_bytes()));
 }
 
 fn seconds_now() -> f64 {
@@ -354,7 +381,7 @@ fn expected(root: &Path, owed: &[Owed]) -> Result<(BTreeMap<String, f64>, (f64, 
         .args(words)
         .env_remove("KARO_EXPECTED_DIR")
         .output()
-        .map_err(|e| format!("{EXPECTED} did not start: {e}"))?;
+        .map_err(unstarted)?;
     if !done.status.success() {
         let why = String::from_utf8_lossy(&done.stderr);
         return Err(format!("{EXPECTED} sums failed: {}", why.trim()));
@@ -447,18 +474,7 @@ pub fn cli(root: &Path, args: &[String]) -> Reply {
         let from = lines.len().saturating_sub(KEEP);
         let _ = karo_os::file_swap::put(&file, (lines[from..].join("\n") + "\n").as_bytes());
     }
-    if let Some(spans) = std::env::var_os("KARO_STEP_SPANS").filter(|s| !s.is_empty()) {
-        let line = format!(
-            "suites:{from:.6}:{:.6}:{}:{}:cpu={:.3},wrote={}\n",
-            seconds_now(),
-            i32::from(out.red),
-            out.named.join(","),
-            karo_os::cpu::used(),
-            karo_os::cpu::wrote()
-        );
-        let put = std::fs::OpenOptions::new().append(true).open(spans);
-        let _ = put.and_then(|mut f| std::io::Write::write_all(&mut f, line.as_bytes()));
-    }
+    spanned(from, out.red, &out.named);
     if out.red {
         out.said += "  fix: mend the suite or the guard, then run make builder-checks again\n";
     }

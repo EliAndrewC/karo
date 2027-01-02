@@ -218,3 +218,25 @@ fn filed(root: &Path, dir: &Path, moved: &[String], msg: &str) -> Result<Reply, 
     }
     Ok(reply)
 }
+
+#[cfg(test)]
+mod nothing_staged {
+    use super::super::tests::{World, UNSET};
+
+    // Catches an empty commit made, or the tick refused, where it wrote nothing new.
+    // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
+    #[test]
+    // SLOW: a clone and its filing
+    fn a_tick_that_wrote_nothing_commits_nothing() {
+        let w = World::new("tick-nothing", UNSET);
+        let head = w.rev("HEAD");
+        let said = super::filed(
+            &w.root,
+            &w.root.join(super::super::tests::HOME),
+            &[],
+            "none",
+        )
+        .unwrap();
+        assert_eq!((said.code, w.rev("HEAD")), (0, head), "{}", said.stderr);
+    }
+}

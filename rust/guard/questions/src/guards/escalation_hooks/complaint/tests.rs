@@ -752,7 +752,21 @@ fn a_number_that_waits_on_a_counter_names_it_till_it_lands() {
     right(&d, "complaint-waits", ["ID=1", "TASK=S7"]);
     assert_eq!(row(&d)["waits"], "S7");
     assert!(karo_lane::pool_hold::read(&common).is_empty());
-    assert_eq!(karo_lane::pool_hold::awaited::tasks(&common), [name]);
+    assert_eq!(
+        karo_lane::pool_hold::awaited::tasks(&common),
+        std::slice::from_ref(&name)
+    );
+    // a hold that waits for the GM stays
+    let gm = ["GM".to_owned()];
+    karo_lane::pool_hold::set_as(
+        &common,
+        std::slice::from_ref(&name),
+        ("his to say", SAID),
+        (None, &gm),
+    )
+    .unwrap();
+    right(&d, "complaint-waits", ["ID=1", "TASK=S7"]);
+    assert_eq!(karo_lane::pool_hold::read(&common).len(), 1);
     let _ = said(&common);
     clock("2026-12-27T13:00:00Z");
     right(&d, "complaint-tick", []);

@@ -48,13 +48,12 @@ pub(super) fn judged(
     if alone.len() < 2 {
         return Ok(alone.pop()); // the one part that stands was laid by itself already
     }
-    match fit(tree, at, rest.as_deref(), &stand)? {
-        Ok(f) => Ok(Some(f)),
-        Err(no) => {
-            held.push(no.why);
-            Ok(None)
-        }
-    }
+    Ok(stood(fit(tree, at, rest.as_deref(), &stand)?, held))
+}
+
+// The commit laid, or none with why it was not added to `held`.
+fn stood(laid: Result<String, Unfit>, held: &mut Vec<String>) -> Option<String> {
+    laid.map_err(|no| held.push(no.why)).ok()
 }
 
 // What came of the parts laid together ([`together`]).
@@ -142,4 +141,26 @@ fn fit(
             Vec::new()
         },
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{stood, Unfit};
+
+    // Catches the parts refused only together laid all the same, or held with no reason said.
+    // Asserts FILING_STRAIGHT_TO_DEVELOP.move_laid_whole.
+    #[test]
+    fn a_refusal_of_the_parts_together_is_held_with_its_reason() {
+        let mut held = Vec::new();
+        assert_eq!(
+            stood(Ok("abc".to_owned()), &mut held),
+            Some("abc".to_owned())
+        );
+        let no = Unfit {
+            why: "they clash".to_owned(),
+            of: Vec::new(),
+        };
+        assert_eq!(stood(Err(no), &mut held), None);
+        assert_eq!(held, ["they clash"]);
+    }
 }

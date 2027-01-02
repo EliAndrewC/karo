@@ -526,7 +526,8 @@ pub(super) fn changed(root: &Path, base: &str, files: &[String]) -> Vec<Exit> {
 pub(super) fn work(root: &Path) -> (Vec<Exit>, Vec<String>) {
     let base = delta_base(root);
     // a renamed file by both its paths, or its lines would stand as new
-    let files = changed_since(root, &base).map_or_else(|_| Vec::new(), |(all, _)| all);
+    let files = changed_since(root, &base).map(|(all, _)| all);
+    let files = files.unwrap_or_default();
     (changed(root, &base, &files), files)
 }
 
@@ -671,5 +672,26 @@ mod tests {
     fn an_exit_under_no_condition_has_none() {
         let lines = ["fn f() {", "    let a = 1;", "    return a;", "}"];
         assert_eq!(super::condition(&lines, 0, 2), None);
+    }
+}
+
+#[cfg(test)]
+mod unreached {
+    // Would catch a condition lost above a line at its `then`'s indent that opens nothing, and a struct read as a function.
+    // Asserts DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule.
+    #[test]
+    fn a_shell_condition_is_walked_past_a_plain_line_and_a_struct_holds_no_exit() {
+        let lines = ["if x", "a=1", "then", "  exit 1"];
+        assert_eq!(super::shell_condition(&lines, 0, 3), Some(0..=2));
+        let text = "struct Refused;\nfn f() {\n    process::exit(1);\n}\n";
+        let source = super::Source {
+            root: std::path::Path::new("/"),
+            file: "a.rs",
+            lines: text.lines().collect(),
+            cited: Vec::new(),
+        };
+        let mut out = Vec::new();
+        source.functions(text, &[3], &mut out);
+        assert!(out.is_empty());
     }
 }

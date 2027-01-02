@@ -328,7 +328,7 @@ pub(crate) fn rule(
     let common = layout::common_dir(clone)?;
     let standing = run::standing_priority(&common);
     let mut listed = standing.clone();
-    listed.extend(run::read(&common).into_iter().flat_map(|r| r.tasks));
+    listed.extend(run::read(&common).unwrap_or_default().tasks);
     let texts = puts(event, &common);
     let lacking = lacking(named, &listed, &|name| {
         let id = name.split_once(' ').map_or("", |(_, id)| id);

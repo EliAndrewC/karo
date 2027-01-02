@@ -548,11 +548,25 @@ fn tests_near(root: &Path, changed: &[String]) -> Vec<String> {
 
 // [`delta`], of the files `changed` against `base`, `placed` those of them added or deleted.
 fn delta_of(root: &Path, base: &str, changed: &[String], placed: &[String]) -> Outcome {
+    match delta_judged(root, base, changed, placed) {
+        Ok(said) | Err(said) => said,
+    }
+}
+
+// What a delta that could not be judged says.
+fn refused(why: String) -> Outcome {
+    Outcome::refuse(format!("check-process-idents: {why}\n"))
+}
+
+// [`delta_of`], ending at the first file that could not be written.
+fn delta_judged(
+    root: &Path,
+    base: &str,
+    changed: &[String],
+    placed: &[String],
+) -> Result<Outcome, Outcome> {
     // written before anything is judged, so that every reader below meets the file as it now stands
-    let bared = match own_rules::settle(root, changed) {
-        Ok(done) => done,
-        Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
-    };
+    let bared = own_rules::settle(root, changed).map_err(refused)?;
     let alone = specs_alone::judged(root, changed, placed);
     let moves = LazyLock::new(|| refs::moves(root, base, changed, placed));
     let verdict = alone.unwrap_or_else(|| {
@@ -567,10 +581,7 @@ fn delta_of(root: &Path, base: &str, changed: &[String], placed: &[String]) -> O
         [] => Vec::new(),
         unwritten => moves.moved(unwritten),
     };
-    let wrote = match refs::settle_since(root, base, own.clone(), changed) {
-        Ok(done) => done,
-        Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
-    };
+    let wrote = refs::settle_since(root, base, own.clone(), changed).map_err(refused)?;
     let left = verdict.problems.iter().filter(|p| {
         let written = refs::rewritten(p).is_some_and(|n| own.iter().any(|o| o == n));
         !written
@@ -589,11 +600,11 @@ fn delta_of(root: &Path, base: &str, changed: &[String], placed: &[String]) -> O
         changed.len()
     );
     if mine.is_empty() {
-        return Outcome::out(format!(
+        return Ok(Outcome::out(format!(
             "{wrote}check-process-idents: no problem {counts}\n{}{}",
             exits::notice(root, changed, &exits),
             foretold::notice(root, changed)
-        ));
+        )));
     }
     let mut refused: Vec<String> = mine
         .iter()
@@ -603,7 +614,7 @@ fn delta_of(root: &Path, base: &str, changed: &[String], placed: &[String]) -> O
         "check-process-idents: {} problem(s) {counts}",
         mine.len()
     ));
-    Outcome::refuse(wrote + &refused.join("\n") + "\n")
+    Ok(Outcome::refuse(wrote + &refused.join("\n") + "\n"))
 }
 
 // What a clean run too says of `lists`, the idents whose stored `refs.json` is not what the whole tree writes; none where all are. No
@@ -740,6 +751,14 @@ fn undecided(root: &Path) -> Option<Outcome> {
     (!root.join(DIR).is_dir()).then(|| Outcome::out(none))
 }
 
+// What the check says of the event `e`: a change's looks, or a trigger that never comes due.
+fn event_line(e: &str) -> String {
+    match e.strip_prefix(owed::LOOKS) {
+        Some(looks) => format!("check-process-idents: looks: {looks}"),
+        None => format!("check-process-idents: never due: {e}"),
+    }
+}
+
 // The check itself: what is owed and never due said, each problem refused; `owed_flag` runs the figure triggers' targets too.
 fn judged(root: &Path, owed_flag: bool) -> Outcome {
     if let Some(none) = undecided(root) {
@@ -762,15 +781,7 @@ fn judged(root: &Path, owed_flag: bool) -> Outcome {
         .owed
         .iter()
         .map(|o| format!("check-process-idents: owed: {o}"))
-        .chain(
-            verdict
-                .events
-                .iter()
-                .map(|e| match e.strip_prefix(owed::LOOKS) {
-                    Some(looks) => format!("check-process-idents: looks: {looks}"),
-                    None => format!("check-process-idents: never due: {e}"),
-                }),
-        )
+        .chain(verdict.events.iter().map(|e| event_line(e)))
         .collect();
     let owed = if !verdict.owed_read {
         "what is owed not read".to_owned()

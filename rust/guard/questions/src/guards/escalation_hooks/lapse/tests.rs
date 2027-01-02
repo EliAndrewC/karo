@@ -612,3 +612,13 @@ fn a_message_is_not_taken_where_its_reading_cannot_be_kept() {
     let bare = karo_os::tempdir::TempDir::new("lapse-no-repository");
     assert!(!super::taken(bare.path(), "s", "key"));
 }
+
+// Catches a sentence that names a question the filter kept asked about again, and every sentence passed where it kept none.
+// Asserts GM_ESCALATIONS_FILTERED.question_filtered.
+#[test]
+fn a_kept_question_or_a_read_turn_settles_a_sentence() {
+    let kept = ["Q12".to_owned()];
+    assert!(super::settling(false, &kept)("Q12: which color?"));
+    assert!(!super::settling(false, &kept)("Which color?"));
+    assert!(super::settling(true, &[])("Which color?"));
+}

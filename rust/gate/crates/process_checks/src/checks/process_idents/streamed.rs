@@ -26,12 +26,13 @@ pub(super) fn git_each(root: &Path, args: &[&str], each: &mut dyn FnMut(&str)) -
         said.map(|mut said| std::io::copy(&mut said, &mut std::io::sink()))
     });
     let mut line = Vec::new();
-    if let Some(mut out) = child.stdout.take().map(BufReader::new) {
+    child.stdout.take().into_iter().for_each(|out| {
+        let mut out = BufReader::new(out);
         while out.read_until(b'\n', &mut line).unwrap_or(0) > 0 {
             String::from_utf8_lossy(&line).lines().for_each(&mut *each);
             line.clear();
         }
-    }
+    });
     let _ = said.join();
     child.wait().is_ok_and(|status| status.success())
 }

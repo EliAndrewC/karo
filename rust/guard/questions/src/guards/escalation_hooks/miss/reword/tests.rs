@@ -378,3 +378,66 @@ fn a_rewording_keeps_the_question_s_marking_comment() {
     let why = super::text::faulty(old, "## A question\nNew words.\n").unwrap();
     assert!(why.contains("it lost `<!-- MARK: kept -->`"), "{why}");
 }
+
+// `make`, every target answering but `failing`.
+fn make_but(failing: &'static str) {
+    testkit::program("make", move |_, args| match args[0] {
+        a if a == failing => testkit::says(2, "the lane is held"),
+        "task-add" => testkit::says(0, "S90 filed"),
+        _ => testkit::says(0, ""),
+    });
+}
+
+// Catches a record that could not be written passed over in silence, at the edits and at a task filed in their place.
+// Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
+#[test]
+fn a_record_that_cannot_be_written_is_said_on_the_day_s_page() {
+    let locked = |w: &World| std::fs::create_dir(file(&w.d).with_extension("jsonl.tmp")).unwrap();
+    let w = World::new(&[HIS, HIS], true, "");
+    assert_eq!(w.reword("hooks", "2", SECOND).code, 0);
+    locked(&w);
+    let day = w.close();
+    let held = day.contains("These edits: the record could not be written");
+    assert!(held, "{day}");
+    let w = World::new(&[HIS, HIS], true, "");
+    locked(&w);
+    let day = w.close();
+    let held_2 = day.contains("for #1, #2, but the record could not be written");
+    assert!(held_2, "{day}");
+}
+
+// Catches a task done that stays open with nothing said, a question nobody can be given said to have words, and a sent row sent again.
+// Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
+#[test]
+fn what_make_refuses_is_said_and_a_question_already_sent_is_left() {
+    let w = World::new(&[(false, "2", "S7")], true, "");
+    assert_eq!(w.reword("hooks", "2", SECOND).code, 0);
+    make_but("task-withdraw");
+    let day = w.close();
+    let held_2 = day.contains("S7, now done, could not be withdrawn: the lane is held");
+    assert!(held_2, "{day}");
+    let w = World::new(&[HIS, HIS], true, "");
+    make_but("task-add");
+    let day = w.close();
+    assert!(day.contains("its task could not be filed"), "{day}");
+    let w = World::new(&[(false, "2", "S7"), (false, "2", "S7")], true, "");
+    w.close();
+    assert_eq!(w.sent(), ["S7", "S7"]);
+}
+
+// Catches the parts of a history rolled over left out of the commit that holds the history.
+// Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
+#[test]
+fn a_history_rolled_over_goes_in_with_its_parts() {
+    let w = World::new(&[HIS, HIS], true, "");
+    let entry = format!(
+        "## An entry (2026-01-01, S1, `x`)\n\n{}\n\n",
+        "Why it was. ".repeat(80)
+    );
+    w.put(HISTORY, &entry.repeat(40));
+    assert_eq!(w.reword("hooks", "2", SECOND).code, 0);
+    w.close();
+    let made = w.made.borrow().clone();
+    let held = made[0].contains("GM_ESCALATIONS_FILTERED/history/01.md");
+    assert!(held, "{made:?}");
+}

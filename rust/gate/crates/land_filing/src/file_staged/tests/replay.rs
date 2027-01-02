@@ -224,6 +224,9 @@ fn a_filing_the_tip_does_not_hold_whole_is_not_held() {
         &["T12", "T16"],
     );
     assert!(filing_held(&w.root, &sha, &w.rev(*STAGING)).unwrap());
+    // and so not filed on it a second time
+    let again = super::super::kept_commits::alone(&w.root, &sha);
+    assert!(matches!(again, Ok(Ok(None))));
     // its stub not on the tip
     let (w, sha) = filed_beside("file-staged-held-plan", &base, &["T12", "T16"], &["T12"]);
     assert!(!filing_held(&w.root, &sha, &w.rev(*STAGING)).unwrap());

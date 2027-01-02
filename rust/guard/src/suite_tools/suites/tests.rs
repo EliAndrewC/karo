@@ -348,3 +348,25 @@ mod e2e {
         assert_eq!(suites().code, 1);
     }
 }
+
+// Would catch a suite that never started read as one that said nothing, a tree with no rates failed, and a step's times lost.
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
+#[test]
+fn what_did_not_start_is_said_and_a_run_s_times_are_kept() {
+    let none = || std::io::Error::other("no bash");
+    assert_eq!(
+        said_of(Err(none())),
+        ("  bash did not start: no bash".to_owned(), 0.0)
+    );
+    assert!(unstarted(none()).ends_with("did not start: no bash"));
+    let dir = karo_os::tempdir::TempDir::new("guard-suites-spans");
+    let bare = expected(dir.path(), &[]).unwrap();
+    assert!(bare.0.is_empty());
+    let spans = dir.path().join("spans");
+    karo_text::env::set("KARO_STEP_SPANS", spans.display().to_string());
+    std::fs::write(&spans, "").unwrap();
+    spanned(1.0, true, &["a".to_owned(), "b".to_owned()]);
+    let line = std::fs::read_to_string(&spans).unwrap();
+    let held = line.starts_with("suites:1.000000:") && line.contains(":1:a,b:cpu=");
+    assert!(held, "{line}");
+}

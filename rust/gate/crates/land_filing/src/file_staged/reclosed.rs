@@ -137,3 +137,15 @@ pub(super) fn dropped(aside: &Path, tip: &str, to: &str) -> Result<(String, Stri
     must(aside, &["commit", "-q", "-m", &said])?;
     Ok((must(aside, &["rev-parse", "HEAD"])?, format!("{said}\n")))
 }
+
+#[cfg(test)]
+mod tests {
+    // Would catch a feature's moved task looked for under a standalone task's file name, and the reverse.
+    // Asserts FILING_REPLAYED_NEVER_MERGED.end_verified.
+    #[test]
+    fn a_task_s_file_is_named_by_whether_it_has_a_feature() {
+        let of = |f: &str, t: &str| super::file_of(&(f.to_owned(), t.to_owned()));
+        assert_eq!(of("451", "T05"), "F451.T05.md");
+        assert_eq!(of(super::STANDALONE, "S20"), "S20.md");
+    }
+}

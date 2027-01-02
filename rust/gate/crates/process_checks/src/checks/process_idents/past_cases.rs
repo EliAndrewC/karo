@@ -75,11 +75,15 @@ fn answer<T>(
 ) -> Option<T> {
     let own = file.id().rsplit('.').next().unwrap_or_default();
     let read = |f: &Listed, whose| said_of(&f.task.as_ref().ok()?.text, whose);
-    let home = |f: &Listed| f.id().split_once('.').map(|(h, _)| h.to_owned());
     read(file, None).or_else(|| {
-        let mut hosts = all.iter().filter(|f| home(f) == home(file));
+        let mut hosts = all.iter().filter(|f| home_of(f.id()) == home_of(file.id()));
         hosts.find_map(|f| read(f, Some(own)))
     })
+}
+
+// The feature in a task's id, none of a standalone task's.
+fn home_of(id: &str) -> Option<&str> {
+    Some(id.split_once('.')?.0)
 }
 
 // The report on `develop` as `root` sees it, its figures alone with `count`.

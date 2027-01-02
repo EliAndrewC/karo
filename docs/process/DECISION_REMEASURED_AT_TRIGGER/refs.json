@@ -474,6 +474,7 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/looks.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/own_rules.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/rules.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/unreached.rs",
     "rust/gate/crates/process_review/src/run/page.rs",
     "rust/gate/crates/process_review/src/run/tests.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
@@ -5220,6 +5221,10 @@
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.owed_not_refused"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
@@ -5293,6 +5298,14 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/rules.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/unreached.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.owed_not_refused"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/unreached.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/page.rs",

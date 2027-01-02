@@ -280,11 +280,10 @@ fn waits(clone: &Path, given: &Given) -> Result<String, String> {
         ));
     }
     let common = dir(clone);
-    if let Some(name) = awaited::name(task) {
-        let held = pool_hold::read(&common);
-        if pool_hold::waits_for_gm(&held, &name).is_none() {
-            pool_hold::clear(&common, &[name], "make complaint-waits")?;
-        }
+    let held = pool_hold::read(&common);
+    let free = awaited::name(task).filter(|n| pool_hold::waits_for_gm(&held, n).is_none());
+    if let Some(name) = free {
+        pool_hold::clear(&common, &[name], "make complaint-waits")?;
     }
     change(clone, id, |row| {
         row["waits"] = json!(task);

@@ -366,3 +366,29 @@ fn an_asking_that_fails_leaves_the_looks_taken_and_is_no_good_end() {
         .contains("2 change(s) to be asked about"));
     assert!(lane.join("looks.json").exists());
 }
+
+// Would catch a filing or an answer's row lost with nothing said, why an agent ended lost, and a hand fix with no verdict never counted.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily.
+#[test]
+// SLOW: two clones with their looks taken
+fn what_could_not_be_kept_is_said_and_an_old_fix_is_counted() {
+    assert_eq!(why(&json!({"why": "cut short"})), "cut short");
+    let c = Clone::plain("asking-unkept");
+    std::fs::remove_dir_all(c.common()).unwrap();
+    std::fs::write(c.common(), "x").unwrap();
+    let said = c.pass(1.0, &|w| keep(w, &failing("k", "the mark", "n")));
+    assert!(said.unwrap_err().starts_with("the filing of the mark: "));
+    let c = looked(Clone::held("asking-unappended"));
+    c.step(3.1).unwrap();
+    let answer = json!({"task": "T1", "rule": "SOME_RULE.one", "nothing": "all counted"});
+    c.end(DAY, 3.2, &answer.to_string());
+    std::fs::create_dir_all(karo_text::names::lane_dir(&c.common()).join(ANSWERS)).unwrap();
+    let said = c.step(3.3).unwrap_err();
+    assert!(said.contains(ANSWERS), "{said}");
+    let c = Clone::held("asking-counted");
+    c.fix("aaaaaaaaaa", &json!({"fits": true}));
+    c.fix(&c.head(), &Value::Null);
+    let count = counted(c.dir.path());
+    let held_2 = count.starts_with("ASKED 1 ") && count.contains(" UNJUDGED 1 ");
+    assert!(held_2, "{count}");
+}

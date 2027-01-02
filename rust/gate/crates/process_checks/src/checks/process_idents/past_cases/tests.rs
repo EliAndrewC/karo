@@ -169,3 +169,14 @@ fn the_changes_since_the_question_stood_are_counted_by_what_they_say() {
         assert!(all.starts_with(head) && all.contains(row), "{all}");
     }
 }
+
+// Would catch a task built inside one of another feature, and a tree with no clone's directory read as a failure.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted.
+#[test]
+fn a_task_id_names_its_feature_and_no_clone_holds_no_question() {
+    assert_eq!(super::home_of("F901.T01"), Some("F901"));
+    assert_eq!(super::home_of("S7"), None);
+    let plain = karo_os::tempdir::TempDir::new("past-cases-plain");
+    let said = super::report(plain.path(), true).stdout;
+    assert!(said.contains("does not hold the question yet"), "{said}");
+}

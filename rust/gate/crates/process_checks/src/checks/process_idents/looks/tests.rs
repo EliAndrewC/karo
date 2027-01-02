@@ -178,6 +178,8 @@ fn a_malformed_trigger_says_what_it_wants() {
     let mut t = trigger("T1");
     t["landed"] = json!("soon");
     assert!(form(&t, false).unwrap().starts_with("landed:"));
+    t["landed"] = json!("abcdef1");
+    assert_eq!(form(&t, false), None);
 }
 
 // Would catch a figure written `make queue` run as `make make queue`, which fails and gives no number at every look, or a word of a
@@ -412,7 +414,7 @@ fn the_command_stamps_its_end_and_the_listing_names_the_trigger() {
     drop(held);
     assert!(ask("--looks-count").stdout.starts_with("TAKEN 0 LATE 0"));
     let mut events = Vec::new();
-    let read: super::super::Figure<'_> = &|_| None;
+    let read: super::super::Figure<'_> = &super::take::unrun;
     let main = super::super::owed::Main::new(&dir);
     super::super::owed::due(
         &main,
@@ -535,4 +537,15 @@ fn a_figure_passed_uncompiled_compiles_and_holds_a_group() {
             && !super::holds_a_group("(")
             && !super::holds_a_group("N")
     );
+}
+
+// Would catch an asking not kept told as kept.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+#[test]
+fn an_asking_that_cannot_be_written_says_which() {
+    let dir = TempDir::new("looks-unkept");
+    let file = dir.join("file");
+    std::fs::write(&file, "x").unwrap();
+    let said = super::kept::write(&file, "looks-read.json", &json!({}));
+    assert!(said.unwrap_err().starts_with("looks-read.json: "));
 }

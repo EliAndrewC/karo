@@ -98,15 +98,10 @@ fn guard_note(changed: &[String]) -> String {
 fn told_of(root: &Path, changed: &[String], hold: &builder_pool::Tree) -> String {
     let dirs = capture::features(root);
     // of over a thousand standalone tasks, those these name: each reader below asks for them all, once a run of the checks
-    if let Some((_, home)) = dirs.iter().find(|(f, _)| f == STANDALONE) {
-        if hold
-            .tasks
-            .iter()
-            .all(|t| own(&hold.feature, t).1.starts_with('S'))
-        {
-            let ids: Vec<&str> = hold.tasks.iter().map(|t| own(&hold.feature, t).1).collect();
-            task_view::hold_named(&root.join(home), &ids);
-        }
+    let ids: Vec<&str> = hold.tasks.iter().map(|t| own(&hold.feature, t).1).collect();
+    if ids.iter().all(|id| id.starts_with('S')) {
+        let home = karo_records::features::spec_dir::rel(root, STANDALONE);
+        task_view::hold_named(&root.join(home), &ids);
     }
     // a section that says small change is told its size and not its form again
     let mut said = false;

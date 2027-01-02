@@ -873,3 +873,35 @@ fn a_coverage_or_scale_stop_says_its_own_lines() {
         assert_eq!(stop(vec!["a line".to_owned()]).said(), ["a line"]);
     }
 }
+
+// Catches an old copy of a task that ended, and of a text staging has changed since, brought back by the clone's filing.
+// Asserts FILING_REPLAYED_NEVER_MERGED.old_copy_gives_way.
+#[test]
+// SLOW: a clone and its filings
+fn a_head_of_old_copies_alone_gives_staging_s_side_and_no_commit() {
+    let w = World::new("old-copies-alone", UNSET);
+    let commit = |msg: &str| {
+        git(&w.root, &["add", "-A"]);
+        git(&w.root, &["commit", "-qm", msg]);
+        w.rev("HEAD")
+    };
+    put(&w.root, "docs/c.md", "one\n");
+    let base = commit("the base");
+    let (open, closed) = (
+        task_file(HOME, "T9"),
+        format!("{HOME}/tasks/closed/F451.T9.md"),
+    );
+    let was = std::fs::read_to_string(w.root.join(&open)).unwrap();
+    put(&w.root, &closed, &was);
+    std::fs::remove_file(w.root.join(&open)).unwrap();
+    put(&w.root, "docs/c.md", "two\n");
+    commit("T9 closed");
+    put(&w.root, "docs/c.md", "three\n");
+    let tip = commit("changed again");
+    git(&w.root, &["checkout", "-q", "--detach", &base]);
+    put(&w.root, "docs/c.md", "two\n");
+    let head = commit("the old copies");
+    let side = super::own_merge::staging_side(&w.root, &head, &tip, "s").unwrap();
+    let side = side.unwrap().0;
+    assert_eq!(side, tip);
+}

@@ -58,9 +58,8 @@ fn a_stop_is_held_over_a_task_no_list_holds() {
     let d = world("said");
     let e = event(&d, "Please do 494 T04 now.", SAID, &json!([]));
     let got = judge(&e, &Session::from_input(&e.input), &d);
-    let [Answer::Refuse(got)] = &got[..] else {
-        panic!("{got:?}")
-    };
+    assert!(matches!(got[..], [Answer::Refuse(_)]), "{got:?}");
+    let got = format!("{got:?}");
     for words in [
         "SAID TO GO FIRST",
         "494 T01: It's still first in line.",

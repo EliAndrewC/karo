@@ -641,3 +641,5 @@ fn an_entry_naming_a_file_that_is_gone_is_refused() {
         out.stderr
     );
 }
+
+mod unreached;

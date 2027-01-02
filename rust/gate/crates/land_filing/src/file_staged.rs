@@ -757,9 +757,7 @@ fn clone_moved(
                 None => Some(place),
                 Some(_) => d.clone_at.as_ref(),
             };
-            if let Some(at) = at {
-                kept_ref::set(tree, Some(at))?;
-            }
+            at.map_or(Ok(()), |at| kept_ref::set(tree, Some(at)))?;
         } else if let Some(at) = &d.clone_at {
             *note = replay::moved_plain(tree, head, at, *STAGING)?;
             kept_ref::set(tree, None)?;

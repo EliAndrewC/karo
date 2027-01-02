@@ -116,3 +116,20 @@ fn a_miss_worth_a_task_says_what_it_costs() {
     let held = filed[0].note.contains("; what it costs: 1 minute a week");
     assert!(held, "{}", filed[0].note);
 }
+
+// Would catch a line under the figure not put right, and a word taken for a line's new number.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+#[test]
+fn a_strict_line_is_put_right_on_its_own_side() {
+    let trigger = json!({"kind": "looks", "task": "T1", "rule": "one", "figures": {
+        "works": {"target": "t", "below": 5}, "unbroken": {"target": "t", "above": 1}}});
+    let ident = format!("{{\"triggers\": [\n {trigger}\n]}}\n");
+    let look = json!({"look": 1, "figures": {
+        "works": {"stands": "small", "worth": {"line_to": 2}},
+        "unbroken": {"stands": "small", "worth": {"line_to": "lower"}}}});
+    let got = super::lines_put_right(ident, &look, ("T1", "one"));
+    let got: Value = serde_json::from_str(&got).unwrap();
+    let figures = &got["triggers"][0]["figures"];
+    assert_eq!(figures["works"]["below"], 2);
+    assert_eq!(figures["unbroken"]["above"], 1);
+}

@@ -556,13 +556,18 @@ fn imported(tree: &Path, stream: &str) -> Result<(), String> {
     git.arg("-C")
         .arg(tree)
         .args(["fast-import", "--quiet", "--force"]);
-    let done = karo_os::spawn::fed_bytes(&mut git, stream.as_bytes().to_vec())
-        .map_err(|e| format!("git fast-import: {e}"))?;
+    let done =
+        karo_os::spawn::fed_bytes(&mut git, stream.as_bytes().to_vec()).map_err(unstarted)?;
     if done.status.success() {
         return Ok(());
     }
     let why = String::from_utf8_lossy(&done.stderr);
     Err(format!("git fast-import made no commit: {}", why.trim()))
+}
+
+// Why `git fast-import` did not run at all.
+fn unstarted(e: std::io::Error) -> String {
+    format!("git fast-import: {e}")
 }
 
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
@@ -761,24 +766,8 @@ pub fn cli(root: &Path) -> Outcome {
     );
     let common = Path::new(common.trim());
     let tree = karo_text::layout::Layout::from_common(common).coordinator();
-    let make = |target: &str| {
-        let words = format!("make -s {target}");
-        let mut c = kept(Command::new("timeout"));
-        c.args(["-k", "10", COMMAND_S, "bash", "-c", &words])
-            .current_dir(&tree);
-        karo_os::kept_build::under_make(&mut c, &tree);
-        let done = karo_gate_core::spawn::output(&mut c)
-            .ok()
-            .filter(|o| o.status.success())?;
-        Some(String::from_utf8_lossy(&done.stdout).into_owned())
-    };
-    let file = |sha: &str| {
-        let mut c = kept(karo_os::kept_build::start(&tree));
-        c.args(["land", "--file-beside", sha]).current_dir(&tree);
-        let done = karo_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
-        let said = String::from_utf8_lossy(&done.stderr).trim().to_owned();
-        done.status.success().then_some(()).ok_or(said)
-    };
+    let make = maker(&tree);
+    let file = filer(&tree, karo_os::kept_build::start);
     let last =
         std::fs::read_to_string(karo_text::names::lane_dir(common).join(DONE)).unwrap_or_default();
     let before = serde_json::from_str::<Value>(&last)
@@ -793,6 +782,52 @@ pub fn cli(root: &Path) -> Outcome {
         run: &make,
         file: &file,
     })
+}
+
+// What `make <target>` prints in `tree`; nothing where it did not end well.
+fn maker(tree: &Path) -> impl Fn(&str) -> Option<String> + '_ {
+    move |target| {
+        let words = format!("make -s {target}");
+        let mut c = kept(Command::new("timeout"));
+        c.args(["-k", "10", COMMAND_S, "bash", "-c", &words])
+            .current_dir(tree);
+        karo_os::kept_build::under_make(&mut c, tree);
+        let done = karo_gate_core::spawn::output(&mut c)
+            .ok()
+            .filter(|o| o.status.success())?;
+        Some(String::from_utf8_lossy(&done.stdout).into_owned())
+    }
+}
+
+// The commit it is given filed onto `staging` by the gate's program, which `start` asks for in `tree`.
+fn filer(tree: &Path, start: fn(&Path) -> Command) -> impl Fn(&str) -> Result<(), String> + '_ {
+    move |sha| {
+        let mut c = kept(start(tree));
+        c.args(["land", "--file-beside", sha]).current_dir(tree);
+        let done = karo_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
+        let said = String::from_utf8_lossy(&done.stderr).trim().to_owned();
+        done.status.success().then_some(()).ok_or(said)
+    }
+}
+
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+// The `make` of a look that runs none.
+pub(super) fn unrun(_: &str) -> Option<String> {
+    None
+}
+
+// The filing of a look that writes no commit.
+pub(super) fn unfiled(_: &str) -> Result<(), String> {
+    Ok(())
+}
+
+// What the looks and the asking after them came to, each done whatever became of the other.
+fn both(looks: Result<String, String>, asked: Result<String, String>) -> Result<String, String> {
+    match (looks, asked) {
+        (Ok(looks), Ok(asked)) => Ok(looks + &asked),
+        (Err(a), Err(b)) => Err(format!("{a}; {b}")),
+        (Err(e), _) | (_, Err(e)) => Err(e),
+    }
 }
 
 // `c` with the kept tools and nothing built.
@@ -810,12 +845,7 @@ pub(super) fn guarded(w: &World) -> Outcome {
         Err(e) => return Outcome::refuse(format!("process-looks: {e}\n")),
     };
     let stamp = |_: &String| std::fs::write(dir.join(DONE), json!({"done": w.now}).to_string());
-    // each is done whatever becomes of the other
-    let both = match (take(w), asking::step(w)) {
-        (Ok(looks), Ok(asked)) => Ok(looks + &asked),
-        (Err(a), Err(b)) => Err(format!("{a}; {b}")),
-        (Err(e), _) | (_, Err(e)) => Err(e),
-    };
+    let both = both(take(w), asking::step(w));
     let done = both.and_then(|said| stamp(&said).map(|()| said).map_err(|e| e.to_string()));
     // let go for every copy of it: a child another thread starts may still hold one
     karo_os::tool::flock_released(&lock);
@@ -824,5 +854,116 @@ pub(super) fn guarded(w: &World) -> Outcome {
         Err(e) => Outcome::refuse(format!(
             "process-looks: {e} - run make process-looks again\n"
         )),
+    }
+}
+
+#[cfg(test)]
+mod unreached {
+    use std::path::Path;
+    use std::process::Command;
+
+    use karo_lane_facts::watch_filing::waiting;
+    use karo_os::tempdir::TempDir;
+    use serde_json::json;
+
+    use super::*;
+    use crate::checks::tests::{held, put};
+
+    fn world<'a>(tree: &'a Path, common: &'a Path) -> World<'a> {
+        World {
+            tree,
+            common,
+            now: 1_796_083_200.0,
+            before: None,
+            run: &unrun,
+            file: &unfiled,
+        }
+    }
+
+    // Would catch a miss told without what else was to move its figure, its past cases or its load, and a filing or a line of damage
+    // lost with nothing said.
+    // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+    #[test]
+    fn a_miss_says_all_that_is_known_of_it_and_what_could_not_be_kept() {
+        assert_eq!((unrun("x"), unfiled("x")), (None, Ok(())));
+        let of = json!({"task": "T1", "rule": "SOME_RULE.one", "past_cases": "caught 1 of 2"});
+        let row = json!({"value": 9, "above": 3, "figure": "N", "ran": "count", "beside": ["T2 (one)"], "load": {"said": "the machine was busy."}});
+        let dir = TempDir::new("take-missed");
+        let common = dir.join("common");
+        world(&dir, &common)
+            .missed(&of, (1, "works"), &row, false)
+            .unwrap();
+        let note = waiting(&common)[0].note.clone();
+        for part in [
+            "T2 (one) too",
+            "it was to have caught 1 of 2",
+            ". the machine was busy",
+        ] {
+            assert!(note.contains(part), "{part}: {note}");
+        }
+        let file = dir.join("file");
+        std::fs::write(&file, "x").unwrap();
+        let said = world(&dir, &file).missed(&of, (1, "works"), &row, false);
+        assert!(said.unwrap_err().starts_with("the filing of look T1"));
+        let damage = karo_text::names::lane_dir(&common).join(DAMAGE);
+        std::fs::create_dir_all(&damage).unwrap();
+        let said = world(&dir, &common).missed(&of, (2, "works"), &row, true);
+        assert!(said.unwrap_err().contains(DAMAGE));
+    }
+
+    // Would catch a commit git did not make taken for one made.
+    // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+    #[test]
+    fn a_stream_git_cannot_read_and_a_git_that_did_not_start_are_said() {
+        let dir = karo_gate_core::checks::scratch("take-imported");
+        let said = imported(&dir, "no stream\n").unwrap_err();
+        let held = said.starts_with("git fast-import made no commit:");
+        assert!(held, "{said}");
+        let none = std::io::Error::other("no git");
+        assert_eq!(unstarted(none), "git fast-import: no git");
+    }
+
+    // Would catch a failed `make` read as a figure, and a refused filing read as filed.
+    // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+    #[test]
+    // SLOW: it starts `make` and two small programs
+    fn a_target_is_run_and_a_commit_filed_by_their_programs() {
+        let dir = TempDir::new("take-programs");
+        put(&dir, "Makefile", "a:\n\t@echo N 5\n");
+        let make = maker(&dir);
+        assert_eq!(make("a"), Some("N 5\n".to_owned()));
+        assert_eq!(make("none"), None);
+        let good: fn(&Path) -> Command = |_| Command::new("true");
+        let bad: fn(&Path) -> Command = |_| Command::new("false");
+        assert_eq!(filer(&dir, good)("abc"), Ok(()));
+        assert_eq!(filer(&dir, bad)("abc"), Err(String::new()));
+        let gone: fn(&Path) -> Command = |_| Command::new("/no/such/program");
+        assert!(filer(&dir, gone)("abc").is_err());
+    }
+
+    // Would catch one failure hiding the other, and a run that could not lock or stamp its end told as a good one.
+    // Asserts DECISION_REMEASURED_AT_TRIGGER.owed_not_refused.
+    #[test]
+    // SLOW: a whole run over a repository in memory
+    fn a_run_says_every_failure_and_that_its_end_was_not_kept() {
+        let ok = |s: &str| Ok::<_, String>(s.to_owned());
+        let err = |s: &str| Err::<String, _>(s.to_owned());
+        assert_eq!(both(ok("a"), ok("b")), ok("ab"));
+        assert_eq!(both(err("a"), err("b")), err("a; b"));
+        assert_eq!(both(ok("a"), err("b")), err("b"));
+        let dir = super::super::tests::world_in(held("take-guarded"), &[]);
+        let common = dir.join(".git");
+        let lane = karo_text::names::lane_dir(&common);
+        std::fs::create_dir_all(lane.join(DONE)).unwrap();
+        let said = guarded(&world(&dir, &common));
+        assert!(
+            said.stderr.contains("run make process-looks again"),
+            "{}",
+            said.stderr
+        );
+        std::fs::remove_file(lane.join(LOCK)).ok();
+        std::fs::create_dir_all(lane.join(LOCK)).unwrap();
+        let said = guarded(&world(&dir, &common));
+        assert!(said.code != 0 && said.stderr.starts_with("process-looks: "));
     }
 }

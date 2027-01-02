@@ -55,9 +55,31 @@ pub(super) fn beside(
     if wrote && done.code != 0 && open(&dir, task) {
         let report = dir.join("report.md");
         crate::named(&report.display(), std::fs::remove_file(&report))?;
-        if !had_parts && parts.is_dir() {
-            crate::named(&parts.display(), std::fs::remove_dir_all(&parts))?;
-        }
+        taken_back(&parts, had_parts)?;
     }
     Ok(done)
+}
+
+// The folder of a report's parts taken away, where this tick made it.
+fn taken_back(parts: &Path, had_parts: bool) -> Result<(), String> {
+    if !had_parts && parts.is_dir() {
+        crate::named(&parts.display(), std::fs::remove_dir_all(parts))?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    // Would catch a refused tick leaving the parts of a report it made, or taking ones that stood before it.
+    // Asserts FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report.
+    #[test]
+    fn a_report_s_parts_are_taken_back_where_the_tick_made_them() {
+        let dir = karo_os::tempdir::TempDir::new("report-parts");
+        let parts = dir.join("report");
+        std::fs::create_dir_all(&parts).unwrap();
+        super::taken_back(&parts, true).unwrap();
+        assert!(parts.is_dir());
+        super::taken_back(&parts, false).unwrap();
+        assert!(!parts.exists());
+    }
 }

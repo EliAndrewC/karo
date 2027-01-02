@@ -110,6 +110,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/process_claims/src/process/each.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -358,6 +362,7 @@
     "rust/gate/crates/pace/src/pace.rs",
     "rust/gate/crates/plan/src/plan/folded.rs",
     "rust/gate/crates/plan/src/plan/folded/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",
     "rust/gate/crates/process_claims/src/process/each.rs",
     "rust/gate/crates/rustc/src/rustc.rs",
     "rust/gate/crates/rustc/src/rustc/assertline.rs",
@@ -1914,6 +1919,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/folded/tests.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",
       "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {

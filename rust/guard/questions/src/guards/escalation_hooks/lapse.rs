@@ -301,6 +301,12 @@ fn told(flags: &[Flag], views: &[setting::View]) -> Option<String> {
     Some(parts.join("\n\n"))
 }
 
+// Whether the sentence asked about has been put to the filter: every one where it read this turn's questions, else one that names a
+// question of `kept`.
+fn settling(filtered: bool, kept: &[String]) -> impl Fn(&str) -> bool + '_ {
+    move |s| filtered || kept.iter().any(|k| gm_questions::holds(s, k))
+}
+
 // Whether the session's message `key` is taken to be read now, once each: the last is kept in `<git common dir>/lapse-read/<session>`.
 // Where it cannot be kept the message is not read, since it could then be held at every Stop.
 fn taken(clone: &Path, session: &str, key: &str) -> bool {
@@ -355,7 +361,7 @@ pub fn unmended(input: &Value) -> Option<String> {
     // `escalation-check` has read this turn's questions, or kept the one a sentence names
     let filtered = filtered_since_gm(field(input, "transcript_path"));
     let kept = kept_ids(input, &clone);
-    let settled = |s: &str| filtered || kept.iter().any(|k| gm_questions::holds(s, k));
+    let settled = settling(filtered, &kept);
     let mut flags = Vec::new();
     if asked {
         if let Err(why) = judge(&message, &read, &settled, &mut flags) {

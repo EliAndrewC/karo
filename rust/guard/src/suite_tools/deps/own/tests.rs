@@ -538,3 +538,14 @@ fn the_case_tables_wake_with_what_their_guards_are_made_of() {
     // which one: `karo-guard deps --own <a list of sources> <guard>.sh`
     assert!(!super::readers::read_by(root, &entries, &left));
 }
+
+// Would catch a change that names no shared module taken to be read by every entry.
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
+#[test]
+fn no_module_named_is_read_by_none() {
+    assert!(!super::readers::read_by(
+        std::path::Path::new("/"),
+        &[],
+        &[]
+    ));
+}

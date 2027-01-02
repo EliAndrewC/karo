@@ -312,8 +312,8 @@ pub fn counted(root: &Path) -> String {
         common,
         now,
         before: None,
-        run: &|_| None,
-        file: &|_| Ok(()),
+        run: &super::take::unrun,
+        file: &super::take::unfiled,
     };
     let late = |s: &Option<(f64, String)>| s.as_ref().is_some_and(|(t, _)| now - t > hand::DAY_S);
     let missed = hand::unjudged(&w, hand::any_waits)

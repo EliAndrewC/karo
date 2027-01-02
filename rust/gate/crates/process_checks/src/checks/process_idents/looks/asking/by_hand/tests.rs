@@ -416,3 +416,17 @@ fn a_figure_left_to_a_person_is_read_with_the_later_changes_to_its_rule() {
     assert!(page.contains(&want), "{page}");
     assert!(page.contains("count from the time the last such change reached `develop`"));
 }
+
+// Would catch a page that could not be written told to an agent all the same, and a command's error left off the page.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+#[test]
+// SLOW: a clone with its looks taken
+fn a_page_not_written_is_said_and_an_error_stands_on_the_page() {
+    let row = json!({"value": null, "figure": "N", "error": "boom", "target": "t"});
+    assert!(asked(&row).contains("; its standard error is \"boom\""));
+    let c = looked("by-hand-unwritten", &[by_hand("T1", true)], 72.0);
+    let page = karo_text::names::lane_dir(&c.common()).join("looks-read.md");
+    std::fs::create_dir_all(&page).unwrap();
+    let said = c.pass(72.1, &pass).unwrap_err();
+    assert!(said.contains("looks-read.md"), "{said}");
+}

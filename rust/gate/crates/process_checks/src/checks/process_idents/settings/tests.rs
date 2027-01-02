@@ -770,3 +770,20 @@ fn the_baseline_is_judged_from_by_each_of_its_names() {
     assert!(names.len() == 3 && names.iter().all(|n| super::is_baseline(n)));
     assert!(!super::is_baseline(".settings/knobs.json"));
 }
+
+// Would catch a new uncited setting taking the baseline line of one moved long before it, where two could.
+// Asserts SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks.
+#[test]
+// SLOW: each setting's age is asked of git
+fn a_prune_asks_the_age_where_two_settings_could_take_one_line() {
+    let root = repo("pi-two");
+    put(&root, "rust/gate/a.rs", "const A: u32 = 4;\n");
+    assert_eq!(run(&root, &["--seed"]).code, 0);
+    commit(&root);
+    based(&root);
+    std::fs::remove_file(root.join("rust/gate/a.rs")).unwrap();
+    put(&root, "rust/gate/b.rs", "const A: u32 = 4;\n");
+    put(&root, "rust/gate/c.rs", "const A: u32 = 4;\n");
+    let pruned = run(&root, &["--prune"]);
+    assert!(pruned.stdout.contains("1 line(s)"), "{}", pruned.stdout);
+}

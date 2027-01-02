@@ -156,3 +156,12 @@
   `unwrap_or_default` before the assertion that already catches it.
 - **Rejected**: new code to make `committed` or `based` fail: a directory where the note is written and an index lock bring both about.
 - **Reopens**: the next validation lists more than 5 of the lines `F538.T50.md` names.
+
+## The lines of piece 13 that its first hand-in left are tested, with closures no test could call made named functions (2027-01-02, 538 T51, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T13, not enough because left by plan (a step of a job cut into steps): it filed the lines of `process_checks`,
+  the daily helper's reworder and a few filing lines as F538.T51. **The cause**: these lines stand in failure branches and closures that no test gave.
+- **Taken**: each listed line of `process_checks`, `land_filing`, `questions` and `guard` is run by a test of its crate. Where a test could not call a
+  closure it became a named function (`maker`, `filer`, `stood`, `settling`, `spanned`), and `foretold.rs`'s branch that nothing could miss became a plain line.
+- **Rejected**: leaving `guard`'s and `questions`'s later lines to another task: they were few, in crates already open.
+- **Reopens**: the next validation lists more than 10 lines of these four crates that no later task brought in.
