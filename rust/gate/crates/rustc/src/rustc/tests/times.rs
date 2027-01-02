@@ -209,7 +209,7 @@ fn the_time_told_is_the_least_calm_one_with_its_load() {
     let out = &done.stdout;
     // `m::slow` is over in its first run (0.250 s, load 1.0) and under in its second, at load 2.5
     assert!(
-        out.contains("       0.100 s  m::slow (load 2.5)\n"),
+        out.contains("       0.100 s  m::slow (load 2.5, waiting 2.5)\n"),
         "{out}"
     );
 }

@@ -52,7 +52,8 @@ A test timed beside others on a busy machine read up to 8.0 times too long (the 
   repeated. For a signed test it is ten times its own bar (FR-012), raised too, where that is longer.
 - **FR-008**: The machine's load is taken out of the lone time too, since other builders' work goes on beside it. A fixed piece of work, whose time on a calm machine is
   recorded, is timed just before and just after each lone run. Where it runs slower than its calm time, both bars, and a signed test's own bar (FR-012), rise by the same ratio, the larger of the two.
-- **FR-009**: Where that ratio is over 3 (GUESS), a test is refused only if its lone time is over twice (GUESS) its bar as raised by the ratio. Where
+- **FR-009**: Part of that ratio is the processor's own slowness, which draws the loop and the test out alike; the rest is waiting for other work. The **waiting** is the ratio over
+  that of the loop's processor time alone, the larger of the two loops'. Where the waiting is over 3 (GUESS), a test is refused only if its lone time is over twice (GUESS) its bar as raised by the ratio. Where
   the ratio cannot be had, only if it is over ten times (GUESS) its bar. Any other is named with its time, recorded, and counted by Point 5.
 - **FR-010**: What the check adds to a builder's run is measured and weighed under `BUILDER_STEP_WEIGHED` before it can turn a run red.
 
@@ -93,7 +94,7 @@ make it fast" (2026-12-31).
   checklist loses its row. The list is timed again by the same command on FR-018's day. A test found slow then, with no tag or signed
   checklist that passes it, is added with that date, the one way a row is added, and the growth is reported with FR-018's figure.
 - **FR-016**: A listed test that is changed is named, not refused, unless the change made it slower: it passes a bar it was not past before, or its lone
-  time is over twice (GUESS) the time its row holds, that time raised by FR-008's ratio as the bars are. Where the ratio is over 3 or cannot be had, a
+  time is over twice (GUESS) the time its row holds, that time raised by FR-008's ratio as the bars are. Where the waiting (FR-009) is over 3 or the ratio cannot be had, a
   listed test is named only. Otherwise Point 1 holds a listed test that the change made slower.
 
 ## Point 5: when the heavier step would be needed
@@ -113,7 +114,7 @@ The GM named an adversarial review by an agent as a later step, "if it turns out
 - **SC-003** (FR-010): the step's row holds the measured time that the check adds to a run, and its reader's verdict.
 - **SC-004** (FR-014 to FR-016): the list stands with its two counts, the tests marked as having a reason in it and in neither count; a change that adds a row is
   refused; a listed test changed but no slower is named and passes, on a loaded machine too; and one that the change made slower is refused, unless
-  its tag or signed checklist passes it, or is named only where the ratio is over 3 or cannot be had.
+  its tag or signed checklist passes it, or is named only where the waiting is over 3 or the ratio cannot be had.
 - **SC-005** (FR-015, FR-018): the count and the list's second timing are a filed task with its date, and their results are recorded; the second timing adds no
   test that its tag or signed checklist passes.
 

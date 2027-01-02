@@ -18,7 +18,7 @@ A test costs no more than its proof needs: a unit test of the Rust tooling hands
   first four, passes nothing. The seventh is the time the test should take and the counts that give it, worked out from what it proves and not from its time
   (`docs/process/question-lists/expected-times.md`): a signed test over 3 times that (a GUESS), and 10 ms or more, is refused all the same. A test that a change alters is only named; one only moved is neither. The rows of `F491/kept-slow/` pass no new test and take no new row.
   - A test slow in that run is timed again alone, at most three times, each between two runs of a fixed loop that shows the load, which is divided out, but never below the test's own
-    processor time; it is past a bar where every run was. Past three times the calm load it must be twice past its bar, or past it by its processor time, and with the load not known ten times past: one between is named as unsure.
+    processor time; it is past a bar where every run was. Where the loop waited for other work past three times over, its processor's own slowness taken out, it must be twice past its bar, or past it by its processor time, and with the load not known ten times past: one between is named as unsure.
 - `cheaper_form_sought`: of any slow test it is asked what takes its time, and whether a cheaper form gives nearly all its value: one case
   and not a sweep, two directions and not four, one axis of a table and not the product.
 - `property_still_proved`: the smaller form drops size and repetition, never what the test asserts.

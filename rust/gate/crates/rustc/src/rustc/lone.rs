@@ -20,10 +20,15 @@
 //
 // THE PROCESSOR'S SECONDS ARE A FLOOR. The larger of two loops and the least of the runs both pull the calm time down: at a load of 47 to 98 a test of 0.8 s
 // read a quarter of the truth and was refused in none of 22 runs. Other work makes a test wait, which costs it no processor time, so a calm time is never told under the
-// processor seconds of its run (`spent.rs`), less `START` for the program's own start and divided by how much slower the processor went: the loops' own
+// processor seconds of its run (`spent.rs`), divided by how much slower the processor went and then less `START` for the program's own start: the loops' own
 // processor time over its least, since a busy core is shared and some cores are slower. Here it is the SMALLER of the two loops: the least of the three runs errs low by itself, and with
 // the larger a test of 0.65 s was refused by 30 of 58 such readings, with the smaller by 49, while none refused a test of half its time. What that floor puts past a bar is surely past it. It is never
 // over the time read, which a test of several threads could otherwise be.
+//
+// ONLY WAITING MAKES THE MACHINE BUSY. The ratio has two parts: the processor went slower, which draws the loop and the test out alike, and both waited for other work, which
+// comes in lumps that one may meet and the other not. The second is the ratio over the loop's own processor ratio, and the limit `BUSY` is held against that alone. Held against the
+// whole, it left 1474 of 1731 tests unread: at 0.6 GHz the processor alone was 5 to 12 times slower than in its best burst, however calm the machine. The division itself holds there: 53
+// known tests read again at 0.6 to 0.7 GHz came to 0.99 of their listed times in the median (`measurements/2027-01-01/f536-t12-waiting/results.md`).
 //
 // NOT SEEN: a slow disk, which the loop does not wait for, and under load a test that mostly waits, which has no such floor.
 // PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
@@ -39,17 +44,18 @@ use super::{alive, own, spent, Ran};
 
 // How many times a test is timed alone at most. A GUESS.
 pub(super) const RUNS: usize = 3;
-// The ratio past which a reading is little to go by. A GUESS.
+// The waiting past which a reading is little to go by: the ratio, less what of it is the processor's slowness. A GUESS.
 // PROCESS: GUESS
 const BUSY: f64 = 3.0;
-// How many times its bar a test must take where the ratio is past `BUSY`. A GUESS.
+// How many times its bar a test must take where the waiting is past `BUSY`. A GUESS.
 // PROCESS: GUESS
 const BUSY_BY: f64 = 2.0;
 // And where there is no ratio, which is also how many times a bar, raised by the ratio, ends a run. A GUESS.
 // PROCESS: GUESS
 pub(super) const FAR: f64 = 10.0;
 
-// The processor seconds taken off a run for the start of its program, in the namespaces' wrap. A GUESS.
+// The processor seconds taken off a run for the start of its program, in the namespaces' wrap, at the processor's full speed: a slow one draws the start out as it does the test, so it
+// comes off after the division. Taken off before it, it left the most of a start in, and those 53 read 1.39 times their listed times. Half of 475 starts took 7 ms, the longest 20. A GUESS.
 // PROCESS: GUESS
 const START: f64 = 0.02;
 
@@ -89,6 +95,13 @@ const FILE: &str = "karo-cache/calm-loop.json";
 pub(super) struct Load {
     pub(super) ratio: f64,
     pub(super) slower: f64,
+}
+
+impl Load {
+    // How many times longer the loop took for waiting its turn, the processor's own slowness taken out.
+    fn wait(self) -> f64 {
+        (self.ratio / self.slower).max(1.0)
+    }
 }
 
 // Times that many loops now: the load they met, or none while their least is not known.
@@ -186,11 +199,12 @@ pub(super) fn load(
     })
 }
 
-// One run of a test alone: the seconds it took, the ratio of its moment, the calm seconds that its processor time alone shows, whether it was ended for its length and whether it passed.
+// One run of a test alone: the seconds it took, the ratio of its moment and the part of it that was waiting, the calm seconds that its processor time alone shows, whether it was ended for its length and whether it passed.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Took {
     pub(super) seconds: f64,
     pub(super) ratio: Option<f64>,
+    pub(super) wait: Option<f64>,
     pub(super) floor: f64,
     pub(super) ended: bool,
     pub(super) passed: bool,
@@ -208,25 +222,27 @@ impl Took {
         self.ended || self.calm() >= bar
     }
 
-    // Whether it surely is past `bar`: the busier the machine, the further off it must be, but for what its processor time shows.
+    // Whether it surely is past `bar`: where the run waited much, it must be further off, but for what its processor time shows.
     pub(super) fn over(&self, bar: f64) -> bool {
-        let by = match self.ratio {
+        let by = match self.wait {
             None => FAR,
-            Some(r) if r > BUSY => BUSY_BY,
+            Some(w) if w > BUSY => BUSY_BY,
             Some(_) => 1.0,
         };
         self.past(by * bar) || self.floor >= bar
     }
 
-    // Whether its calm time can be written down: the load is known, and no more than `BUSY`.
+    // Whether its calm time can be written down: the load is known, and no more than `BUSY` of it was waiting.
     pub(super) fn steady(&self) -> bool {
-        self.ratio.is_some_and(|r| r <= BUSY)
+        self.wait.is_some_and(|w| w <= BUSY)
     }
 
     // The machine's part in it, for whoever reads the time.
     pub(super) fn load(&self) -> String {
-        self.ratio
-            .map_or("load unknown".to_owned(), |r| format!("load {r:.1}"))
+        let known = self.ratio.zip(self.wait);
+        known.map_or("load unknown".to_owned(), |(r, w)| {
+            format!("load {r:.1}, waiting {w:.1}")
+        })
     }
 }
 
@@ -277,7 +293,8 @@ impl<'a> Timer<'a> {
         Some(Took {
             seconds,
             ratio: met.map(|(a, b)| a.ratio.max(b.ratio)),
-            floor: slower.map_or(0.0, |s| ((used - START) / s).clamp(0.0, seconds)),
+            wait: met.map(|(a, b)| a.wait().max(b.wait())),
+            floor: slower.map_or(0.0, |s| (used / s - START).clamp(0.0, seconds)),
             ended,
             passed: ran.code == 0,
         })

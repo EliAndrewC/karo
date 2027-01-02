@@ -108,13 +108,14 @@ fn took(seconds: f64, ratio: Option<f64>) -> Took {
     Took {
         seconds,
         ratio,
+        wait: ratio,
         floor: 0.0,
         ended: false,
         passed: true,
     }
 }
 
-// Catches a bar not raised by the ratio, or not held further off where the ratio is large or not known.
+// Catches a bar not raised by the ratio, or not held further off where much of it was waiting or it is not known.
 // Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
 fn a_reading_is_past_a_bar_by_its_calm_time_and_further_the_busier_the_machine() {
@@ -130,6 +131,48 @@ fn a_reading_is_past_a_bar_by_its_calm_time_and_further_the_busier_the_machine()
     }
 }
 
+// Catches a limit held against the whole ratio, which a processor held slow is past at any hour, one that lets a long wait by, and a reading of unknown load taken for a calm one.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn a_slow_processor_makes_no_machine_busy_and_waiting_does() {
+    let read = |loops: Option<[(f64, f64); 2]>| {
+        let loops = RefCell::new(loops.map(Vec::from));
+        let beat = |_| {
+            let (ratio, slower) = loops.borrow_mut().as_mut()?.pop()?;
+            Some(Load { ratio, slower })
+        };
+        let alone = |_: &[String], _: Option<Duration>| fakes::says(0, "test a ... ok <0.100s>\n");
+        let took = Timer::new(&beat).run(("a", 0.0), None, &alone).unwrap();
+        // a bar that its time is at, and one that it is past twice over
+        let bar = took.calm();
+        (
+            took.steady(),
+            took.over(bar),
+            took.over(bar / 2.0),
+            took.load(),
+        )
+    };
+    let said = |load: &str| load.to_owned();
+    assert_eq!(
+        read(Some([(10.0, 10.0), (7.0, 7.0)])),
+        (true, true, true, said("load 10.0, waiting 1.0"))
+    );
+    assert_eq!(
+        read(Some([(10.0, 8.0), (9.0, 3.0)])),
+        (true, true, true, said("load 10.0, waiting 3.0"))
+    );
+    // the larger wait of the two loops counts, whichever of them it was
+    for loops in [[(4.0, 1.0), (10.0, 8.0)], [(10.0, 8.0), (4.0, 1.0)]] {
+        let busy = (false, false, true, said("load 10.0, waiting 4.0"));
+        assert_eq!(read(Some(loops)), busy);
+    }
+    // a loop that used more of the processor than its time over the least says waited for nothing
+    assert!(read(Some([(2.0, 4.0), (2.0, 4.0)]))
+        .3
+        .ends_with("waiting 1.0"));
+    assert_eq!(read(None), (false, false, false, said("load unknown")));
+}
+
 // Catches a floor that is not told, one that a busy machine still holds in doubt, and one that no run reached.
 // Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
@@ -142,7 +185,7 @@ fn what_the_processor_time_shows_is_sure_at_any_load() {
     assert!(at(0.5).over(0.5) && !at(0.49).over(0.5));
 }
 
-// Catches a floor with the program's own start in it, one not divided by how slow the processor went, one of the slower of the two loops, one over the time read, one
+// Catches a floor with the program's own start in it, or with what a slow processor added to that start, one not divided by how slow the processor went, one of the slower of the two loops, one over the time read, one
 // under 0, and one told where no load is known.
 // Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
 #[test]
@@ -164,8 +207,10 @@ fn the_floor_is_the_run_s_own_processor_time_at_the_processor_s_speed() {
             .floor
     };
     let near = |a: f64, b: f64| (a - b).abs() < 1e-9;
-    assert!(near(floor(0.32, Some([2.0, 3.0])), 0.15));
-    assert!(near(floor(0.32, Some([3.0, 2.0])), 0.15));
+    assert!(near(floor(0.32, Some([2.0, 3.0])), 0.14));
+    assert!(near(floor(0.32, Some([3.0, 2.0])), 0.14));
+    // a fast test on a processor ten times slower, its start drawn out as much: 5 ms, not 23
+    assert!(near(floor(0.25, Some([10.0, 10.0])), 0.005));
     assert!(near(floor(3.0, Some([1.0, 1.0])), 0.4));
     assert!(near(floor(0.01, Some([1.0, 1.0])), 0.0));
     assert!(near(floor(0.32, None), 0.0));

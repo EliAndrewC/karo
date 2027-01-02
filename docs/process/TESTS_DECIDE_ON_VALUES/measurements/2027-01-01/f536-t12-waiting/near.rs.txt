@@ -1,0 +1,52 @@
+// The new tests that loaded.sh tries the check on: 40 that take at most half of 10 ms on a calm machine, 14 of them of the processor alone, 13
+// that write and read files and 13 that start programs, and one slow one of the processor's, which is to be refused in every run.
+use std::hint::black_box;
+
+fn work(turns: u32) {
+    let mut x = 1u64;
+    for i in 0..turns {
+        x = black_box(x.wrapping_mul(6_364_136_223_846_793_005)).wrapping_add(u64::from(i));
+    }
+    black_box(x);
+}
+
+fn files(n: usize) {
+    let dir = std::env::temp_dir().join(format!("fast-new-{n}-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for i in 0..n {
+        let at = dir.join(i.to_string());
+        std::fs::write(&at, vec![b'x'; 4096]).unwrap();
+        assert_eq!(std::fs::read(&at).unwrap().len(), 4096);
+        std::fs::rename(&at, dir.join(format!("{i}.done"))).unwrap();
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+fn programs(n: usize) {
+    for _ in 0..n {
+        assert!(std::process::Command::new("true").status().unwrap().success());
+    }
+}
+
+#[test]
+fn fast_near5_work() { work(559900); }
+#[test]
+fn fast_near6_work() { work(671800); }
+#[test]
+fn fast_near7_work() { work(783800); }
+#[test]
+fn fast_near8_work() { work(895800); }
+#[test]
+fn fast_near9_work() { work(1007800); }
+#[test]
+fn fast_near_programs_6() { programs(6); }
+#[test]
+fn fast_near_programs_9() { programs(9); }
+#[test]
+fn fast_near_programs_12() { programs(12); }
+#[test]
+fn fast_near_files_60() { files(60); }
+#[test]
+fn fast_near_files_90() { files(90); }
+#[test]
+fn fast_near_files_120() { files(120); }

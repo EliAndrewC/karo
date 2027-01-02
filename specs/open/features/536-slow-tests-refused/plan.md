@@ -32,13 +32,13 @@ some 20 ms (GUESS) is timed in the gate's own process just before and just after
 The test's time divided by the ratio is its **calm time**. Holding that against 10 and 100 ms is the same as raising both bars by the ratio, and it is the one figure
 that the check, the list and the count all use.
 
-| the ratio | a run is over where its calm time is |
+| the waiting: the ratio over the loop's own processor ratio, the larger of the two loops' | a run is over where its calm time is |
 |---|---|
 | up to 3 | at its bar or more |
 | over 3 | over twice its bar |
-| cannot be had: no calm time is recorded for this machine and build | over ten times its bar, nothing divided |
+| no ratio can be had: no calm time is recorded for this machine and build | over ten times its bar, nothing divided |
 
-A listed test is over only where its calm time passes a bar that its row was not past, or is over twice its row's time. Where the ratio is over 3 or cannot be had, it
+A listed test is over only where its calm time passes a bar that its row was not past, or is over twice its row's time. Where the waiting is over 3 or the ratio cannot be had, it
 is named only (FR-016).
 
 - Up to three runs, ending at the first that is not over; a test is refused only where every run was. One let through by the lower two rows is named, and written
@@ -112,7 +112,7 @@ once. Promotion and validation never ask. A refused run is not kept as green.
 
 `docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv`: crate, test, calm time, bar, whether feature 491 holds its reason, and the date it was found. It stands outside the
 crates, so that a row taken out makes no crate's tests run again. `make test-times LIST=1` writes it, for T03 and again for T05: each crate's tests one at a time once, then
-those of 10 ms or more as in D1. A test whose ratio is over 3 is taken again later, never written from such a reading.
+those of 10 ms or more as in D1. A test whose waiting is over 3 in each run is taken again later, never written from such a reading.
 
 - The counts are of rows with no reason marked: those of 10 ms or more, and of these those of 100 ms or more. They are reckoned when asked, not stored: a stored
   number would conflict between any two changes that each take a row out. Counted so, a test brought from 300 to 50 ms raises neither.

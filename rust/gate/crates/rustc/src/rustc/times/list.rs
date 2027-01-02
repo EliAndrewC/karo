@@ -2,7 +2,7 @@
 // that no such run showed under it, or that gave no time, is then timed alone with the machine's load taken out (`lone.rs`), up to `RUNS` times while it stays at that bar. The least of
 // those times is its own. A test of 10 ms or more is a row of the file, those of `e2e` modules too; an ignored one is not run.
 //
-// A TIME READ ON A BUSY MACHINE IS NEVER WRITTEN, for the calm time reckoned from it errs low: a test none of whose runs met a load of three or less is
+// A TIME READ WHILE THE MACHINE WAS BUSY IS NEVER WRITTEN: a test that waited its turn for over two thirds of each of its runs, by the loops beside them, is
 // taken again once the other crates are done, in rounds some time apart. What is still unread after the last is named, its row left as it stood, and the
 // run is red.
 //

@@ -77,3 +77,14 @@
 - **Rejected**: bars for instrumented times: of `karo_records`' tests 18 under 10 ms plain were over it instrumented (T33's review, 2027-01-01).
 - **Rejected**: a plain run from inside the coverage run: it adds a build to every `make coverage`, where `make builder-checks` already follows.
 - **Reopens**: a new unit test past a bar handed in from coverage work that no run named.
+
+## Only waiting for other work makes the timer call the machine busy, so a test is read on slow cores too (2027-01-02, F536.T12, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after 536 T01 and F536.T03, not enough because of a plain bug: both held the limit of 3 against the whole ratio, and at 0.6 GHz the loop's own processor time
+  is 5 to 12 times its least, so 1474 of 1731 tests were left unread. **The cause**: the ratio holds two things, the processor's slowness, which the division takes out, and the waiting, which it takes out badly; the limit is for the second.
+- **Taken**: the limit is held against the ratio over the loop's own processor ratio, for a time written to the list and for a new test refused alike. One pass over `land_carry` at 0.6 to 0.7 GHz left 0 of 194 unread.
+- **Taken**: the start of the program comes off the processor floor after the division by the processor's slowness. Before it, most of a start stayed in and 53 known tests read 1.39 times their listed times; now 0.99.
+- **Rejected**: the middle of three times, or the smaller loop: on 48 known tests neither came clearly nearer to the listed times than the least with the larger.
+- **Rejected**: the refusal left on the whole ratio: it let a new test of 0.2 s by in 5 of 14 passes, the limit on the waiting in 1, and neither refused a fast one in 692 tries.
+- **Measurements**: `measurements/2027-01-01/f536-t12-waiting/results.md`.
+- **Reopens**: a run of `make test-times LIST=1` that leaves over a tenth of its tests unread; or two sound tests refused in a week.

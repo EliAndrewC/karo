@@ -128,8 +128,8 @@ fn a_new_test_slow_alone_too_is_refused_by_its_bar_and_no_other_is() {
     let head = "rust-checks: SLOW NEW TESTS of rust/a, ";
     let named: Vec<&str> = said.lines().filter_map(|l| l.strip_prefix(head)).collect();
     let want = [
-        "REFUSED at 100 ms or more: e2e::real 0.500 s (load 1.0), high 0.100 s (load 1.0) - rewrite",
-        "REFUSED at 10 ms or more: mid 0.099 s (load 1.0), listed 0.010 s (load 1.0) - rewrite",
+        "REFUSED at 100 ms or more: e2e::real 0.500 s (load 1.0, waiting 1.0), high 0.100 s (load 1.0, waiting 1.0) - rewrite",
+        "REFUSED at 10 ms or more: mid 0.099 s (load 1.0, waiting 1.0), listed 0.010 s (load 1.0, waiting 1.0) - rewrite",
     ];
     assert_eq!(named.len(), 2, "{said}");
     assert!(
@@ -203,24 +203,23 @@ fn a_loaded_machine_raises_the_bars_and_a_doubtful_test_is_said_and_written() {
     // a time of 0.29 s where the loop took three times its least is one of 0.097, and refused at the lower bar alone
     let (said, _, slow) = read(Some(3.0), "0.290");
     assert!(
-        said.contains(", REFUSED at 10 ms or more: sure 0.097 s (load 3.0) - "),
+        said.contains(", REFUSED at 10 ms or more: sure 0.097 s (load 3.0, waiting 3.0) - "),
         "{said}"
     );
     assert!(slow.refused && slow.spared.is_empty() && slow.high.is_empty());
-    // past that ratio a test is over at twice its bar: one past the upper bar in doubt is past the lower for sure
+    // where that much of it is waiting a test is over at twice its bar: one past the upper bar in doubt is past the lower for sure
     let (said, _, _) = read(Some(4.0), "0.600");
     assert!(
-        said.contains(", REFUSED at 10 ms or more: sure 0.150 s (load 4.0) - "),
+        said.contains(", REFUSED at 10 ms or more: sure 0.150 s (load 4.0, waiting 4.0) - "),
         "{said}"
     );
     let (said, runs, slow) = read(Some(4.0), "0.060");
-    let busy = "SLOW TESTS of rust/a, on a machine too busy to be sure: sure 0.015 s (load 4.0) - ";
+    let busy = "SLOW TESTS of rust/a, on a machine too busy to be sure: sure 0.015 s (load 4.0, waiting 4.0) - ";
     assert!(
         said.contains(busy) && said.ends_with("(// SLOW: <why>)\n"),
         "{said}"
     );
-    let row =
-        serde_json::json!([{"test": "sure", "s": 0.015, "read": 0.06, "load": 4.0, "new": true}]);
+    let row = serde_json::json!([{"test": "sure", "s": 0.015, "read": 0.06, "load": 4.0, "wait": 4.0, "new": true}]);
     assert_eq!((slow.refused, serde_json::json!(slow.spared)), (false, row));
     // a run that is not surely past the lowest bar is the last
     assert_eq!(runs, 1);
@@ -244,7 +243,7 @@ fn a_test_is_refused_by_its_processor_time_and_one_brought_under_is_written() {
     let goal = ("builder-checks", busy(Some(60.0)));
     let (said, _, slow) = told((&[], &now), goal, &ran, &alone);
     assert!(
-        said.contains(", REFUSED at 100 ms or more: works 0.110 s (load 60.0) - "),
+        said.contains(", REFUSED at 100 ms or more: works 0.110 s (load 60.0, waiting 60.0) - "),
         "{said}"
     );
     // one let by is written where the clock read half a second, though nothing names it
@@ -275,7 +274,7 @@ fn a_test_ended_for_its_length_is_refused_and_not_run_again() {
     let (ran, mut slow) = (lines(&[("endless", "80.000")]), Slow::default());
     let said = named(&world, &manifest, &ran, &program, &mut slow);
     assert!(
-        said.contains("REFUSED at 100 ms or more: endless 0.020 s (load 50.0)"),
+        said.contains("REFUSED at 100 ms or more: endless 0.020 s (load 50.0, waiting 50.0)"),
         "{said}"
     );
     assert!(slow.refused && runs.get() == 1);
@@ -326,7 +325,7 @@ fn a_test_is_the_change_s_by_its_own_lines_and_only_a_new_one_is_refused() {
     assert!(slow.refused);
     let (new, changed) = said.split_once('\n').unwrap();
     assert!(new.contains("NEW TESTS of rust/a, REFUSED at 100 ms or more: n::tests::stays"));
-    let named = "SLOW CHANGED TESTS of rust/a, 100 ms or more: m::edited 0.700 s (load 1.0) - ";
+    let named = "SLOW CHANGED TESTS of rust/a, 100 ms or more: m::edited 0.700 s (load 1.0, waiting 1.0) - ";
     assert!(changed.contains(named) && changed.matches("rust-checks: SLOW").count() == 1);
 }
 
@@ -354,7 +353,7 @@ fn a_builder_s_run_says_the_line_and_ends_red_only_where_it_refuses() {
         assert_eq!((done.code, starts.as_str()), (code, "high\n"));
         assert!(done.stdout.contains("7 passed"));
         let line =
-            format!("rust-checks: SLOW NEW TESTS of rust/a, {bar}: high {took} s (load 1.0) - ");
+            format!("rust-checks: SLOW NEW TESTS of rust/a, {bar}: high {took} s (load 1.0, waiting 1.0) - ");
         assert_eq!(done.stderr.starts_with(&line), code == 1, "{}", done.stderr);
         let rows = super::phases::phases(&root);
         let test = rows.iter().find(|l| l["step"] == "test").unwrap();
@@ -462,7 +461,9 @@ fn a_reason_above_a_test_passes_it_only_under_the_upper_bar() {
     let (refused, runs, said) = excused(tag, "0.100");
     assert!(refused && runs == 3);
     assert!(
-        said.contains("sure 0.100 s (load 1.0) [its reason passes it only under 100 ms] - "),
+        said.contains(
+            "sure 0.100 s (load 1.0, waiting 1.0) [its reason passes it only under 100 ms] - "
+        ),
         "{said}"
     );
     for blank in ["", " <why it is slow>"] {
@@ -567,7 +568,7 @@ fn a_signed_test_is_held_to_three_times_the_time_it_expects() {
     let of = |time: &str| signed(7, &format!("{time}, 12 rows at the same each"));
     let (refused, runs, said) = excused(&of("50 ms"), "0.151");
     assert!(refused && runs == 3);
-    assert!(said.contains("REFUSED at over 3 times the time that its own checklist expects: sure 0.151 s (load 1.0) [its checklist expects 0.050 s] - rewrite"), "{said}");
+    assert!(said.contains("REFUSED at over 3 times the time that its own checklist expects: sure 0.151 s (load 1.0, waiting 1.0) [its checklist expects 0.050 s] - rewrite"), "{said}");
     assert!(
         said.contains("never because the test is slow\n")
             && said.contains("// 7. <a time in ms or s>"),
@@ -621,7 +622,9 @@ fn a_changed_test_is_named_unless_something_gives_its_reason() {
     let goal = ("rust-test", busy(Some(1.0)));
     let (said, asked, slow) = told((&was, &now), goal, &ran, &[("plain", "0.050"); 3]);
     assert!(
-        said.contains("SLOW CHANGED TESTS of rust/a, 10 ms or more: plain 0.050 s (load 1.0) - "),
+        said.contains(
+            "SLOW CHANGED TESTS of rust/a, 10 ms or more: plain 0.050 s (load 1.0, waiting 1.0) - "
+        ),
         "{said}"
     );
     assert!(said.lines().count() == 1 && asked.len() == 3 && !slow.refused);

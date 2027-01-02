@@ -158,7 +158,7 @@ impl Timed {
     }
 
     fn row(&self) -> Value {
-        json!({"test": self.name, "s": self.least.calm(), "read": self.least.seconds, "load": self.least.ratio, "new": self.whose == Whose::New})
+        json!({"test": self.name, "s": self.least.calm(), "read": self.least.seconds, "load": self.least.ratio, "wait": self.least.wait, "new": self.whose == Whose::New})
     }
 }
 
