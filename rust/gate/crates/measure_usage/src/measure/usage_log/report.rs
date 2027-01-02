@@ -59,6 +59,7 @@ pub mod ttt;
 pub mod usage;
 pub mod validations;
 mod week;
+pub mod yaml_errors;
 
 type Row = Map<String, Value>;
 

@@ -584,16 +584,14 @@ pub(super) struct Place<'a> {
 // gives none.
 pub(super) type Render<'a> = &'a dyn Fn(Place, &[Row], (f64, f64)) -> (String, Option<String>);
 
-fn run(
-    root: &Path,
-    (since, until): (&str, &str),
-    now: f64,
-    render: Render,
-) -> Result<(String, Option<String>), String> {
+// A report's text over the stretch `lo` to `hi` of the tree `root`, and why it gives no number where it gives none.
+pub(super) type Told = Result<(String, Option<String>), String>;
+
+// The ends of a stretch in seconds.
+fn ends((since, until): (&str, &str), now: f64) -> Result<(f64, f64), String> {
     if since.is_empty() {
         return Err("SINCE=<utc> is wanted".to_owned());
     }
-    let common = common_of(root)?;
     let hi = if until.is_empty() { now } else { ts(until)? };
     let lo = ts(since)?;
     if lo >= hi || hi > now {
@@ -602,24 +600,37 @@ fn run(
             "SINCE={lo} is not before UNTIL={hi}, or that is still to come"
         ));
     }
-    let rows = done_alone(&common, log(&common));
-    let place = Place {
-        root,
-        common: &common,
-    };
-    Ok(render(place, &rows, (lo, hi)))
+    Ok((lo, hi))
 }
 
 // The command `name` over the stretch its `args` name, `--since <utc> [--until <utc>] [--root <tree>]`: exit 1 where `render` gives no
 // number.
 pub(super) fn stretch(name: &str, args: &[String], now: u64, render: Render) -> Reply {
+    unlogged(name, args, now, &|root, span| {
+        let common = common_of(root)?;
+        let rows = done_alone(&common, log(&common));
+        let place = Place {
+            root,
+            common: &common,
+        };
+        Ok(render(place, &rows, span))
+    })
+}
+
+// [`stretch`] for a report that reads nothing of the usage log, which takes some seconds to read.
+pub(super) fn unlogged(
+    name: &str,
+    args: &[String],
+    now: u64,
+    render: &dyn Fn(&Path, (f64, f64)) -> Told,
+) -> Reply {
     let specs = ["--since", "--until", "--root"].map(Spec::value);
     let failed = |out: String, why: String, code| reply(out, format!("{name}: {why}\n"), code);
     match parse_with(args, &specs, 0) {
         Ok(p) => {
-            let ends = (p.text("--since", ""), p.text("--until", ""));
+            let asked = (p.text("--since", ""), p.text("--until", ""));
             let root = Path::new(p.text("--root", "."));
-            match run(root, ends, secs(now), render) {
+            match ends(asked, secs(now)).and_then(|span| render(root, span)) {
                 Ok((out, None)) => reply(out, String::new(), 0),
                 Ok((out, Some(why))) => failed(out, why, 1),
                 Err(why) => failed(String::new(), why, 1),

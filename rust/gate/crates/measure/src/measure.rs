@@ -129,6 +129,8 @@ fn timed(name: &str, args: &[String], root: &Path) -> crate::Reply {
         Some("usage-fill") => usage_log::after::cli(rest, &karo_text::env::var, now_secs()),
         // what the tasks done on develop took and what used the week, from that log
         Some("task-time-turns-and-tokens") => usage_log::report::cli(rest, now_secs()),
+        // the finished tasks whose page shows a YAML error, the number of a complaint
+        Some("yaml-errors") => usage_log::report::yaml_errors::cli(rest, now_secs()),
         // the kinds of builder and agent at high effort, from `staging`'s history and the transcripts
         Some("high-effort") => usage_log::report::high_effort::cli(rest, now_secs(), &home()),
         Some("usage-report") => usage_log::report::usage::cli(rest, now_secs(), &home()),
@@ -208,7 +210,7 @@ fn later(name: &str, args: &[String], root: &Path) -> crate::Reply {
     }
 }
 
-const USAGE: &str = "usage: karo-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | high-effort | format-repeats | usage-report | ttt | compare | how-sure | reviewer-step | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | task-origins | docs-audit | reads | bash-calls | words-said | builder-context | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tool-builds | builders-table | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | lane-events | audit | spec\n";
+const USAGE: &str = "usage: karo-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | high-effort | format-repeats | yaml-errors | usage-report | ttt | compare | how-sure | reviewer-step | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | task-origins | docs-audit | reads | bash-calls | words-said | builder-context | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tool-builds | builders-table | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | lane-events | audit | spec\n";
 
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 // The report `name` of the project's own list, started with the words `rest`; `usage` where the project lists none of that name either, and

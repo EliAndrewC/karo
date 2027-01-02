@@ -46,6 +46,9 @@ serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 # PINNED (feature 449 T174), so that no update of `rust/Cargo.lock` moves it: `building_maps/src/etree.rs` rests on this version's refusals and on where it
 # places an unknown entity's error, so a later 0.20.x could move what the size table accepts
 roxmltree = "=0.20.0"
+# A HEADER READ AS GITHUB READS IT (S3119): GitHub shows "Error in user YAML" where Ruby's libyaml refuses a page's header. This is libyaml put
+# into safe Rust, with no dependency of its own. PINNED, so that no update moves the figure of `make yaml-errors`
+libyaml-safer = "=0.3.0"
 # A PURE-RUST GEOMETRY FOR WHAT PYTHON ASKED OF SHAPELY (feature 449 T175): the audit's garden sun (`building_maps/src/audit/sun.rs`,
 # `pack_audit/sun.py`) unions each half hour's shadows and takes the bed's unshaded area; `geo`'s boolean ops (over `i_overlay`) do it
 # with no C library. PINNED, as roxmltree is, and its overlay crate with it (`building_maps/Cargo.toml`):

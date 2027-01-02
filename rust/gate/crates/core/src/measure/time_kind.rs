@@ -252,6 +252,7 @@ pub const NO_TIME: &[&str] = &[
     "busy-spend",
     "high-effort",
     "format-repeats",
+    "yaml-errors",
     "usage-report",
     "figures",
     "gatecost",
