@@ -59,6 +59,7 @@ pub mod starts;
 pub mod stood;
 pub mod trials;
 pub mod turns;
+pub mod waited;
 pub mod waits;
 
 use limits::{Limit, READER};
@@ -566,7 +567,7 @@ fn report(place: &Place) -> Result<String, String> {
     Ok(out)
 }
 
-// `karo-gate measure pace look [<since> <until> [<judge>]]|keep|report [<since>]|starts|crate-users <crate>...|answered <look> <log>`, in `place`.
+// `karo-gate measure pace look [<since> <until> [<judge>]]|keep|report [<since>]|wait <since> <until>|starts|crate-users <crate>...|answered <look> <log>`, in `place`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place) -> Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -583,11 +584,12 @@ pub fn cli(args: &[String], place: &Place) -> Reply {
             Some(since) => stood::since(&place.common, since, karo_os::iso::now()),
             None => Err(format!("{from:?} is no time, as 2026-12-26T05:00:00Z")),
         },
+        ["wait", from, to] => waited::cli(&place.common, (from, to), karo_os::iso::now()),
         ["starts"] => Ok(starts::report(&place.common, karo_os::iso::now())),
         ["crate-users", ref asked @ ..] => crates::report(&place.tree, asked),
         ["answered", look, log] => answers::take(&place.common, look, Path::new(log)),
         _ => {
-            let usage = "usage: karo-gate measure pace look [<since> <until> [<judge>]]|keep|report [<since>]|starts|crate-users <crate>...|answered <look's utc> <its reader's log> (make pace, pace-report, test-starts, crate-users, pace-answered)\n";
+            let usage = "usage: karo-gate measure pace look [<since> <until> [<judge>]]|keep|report [<since>]|wait <since> <until>|starts|crate-users <crate>...|answered <look's utc> <its reader's log> (make pace, pace-report, promotion-wait, test-starts, crate-users, pace-answered)\n";
             return reply(String::new(), usage.to_owned(), 2);
         }
     };

@@ -290,6 +290,10 @@ passed-over:   ## [project] the tasks started while a weightier one stood free i
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog passed-over
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+promotion-wait: ## [project] the longest that a finished change waited on staging for develop at any moment of a stretch, one still waiting counted up to its end: a line for each of the ten longest (landed, arrived or not, what held it), then the stretches over an hour in which develop took nothing, what was taken out and the stops by hand, then `NUMBER <minutes> WORK <changes landed on staging>` (S2464)   SINCE=<utc> [UNTIL=<utc>, now]
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure pace wait "$(SINCE)" "$(UNTIL)"
+
+# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 queued-unstartable: ## [project] the minutes in which the status line's queued count took in a task that could not start, for a date, data, a number of runs or a hold, or that had started already: a line for each stretch (from, to, the count, each such task and what it waited for), the minutes of each cause, those in which a task that waits only on one under way was missing from the count, and those not known, then `NUMBER <minutes an hour> WORK <builders started>` (S3098)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog queued-unstartable
 

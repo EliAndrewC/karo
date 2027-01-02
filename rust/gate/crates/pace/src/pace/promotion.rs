@@ -74,8 +74,8 @@ impl Change {
 pub(super) struct Log {
     // The moves of `develop` to a snapshot, or to a part of one.
     pub(super) moves: Vec<(f64, Value)>,
-    // When `make develop-fix` put a mend onto `develop`.
-    pub(super) fixes: Vec<f64>,
+    // When `make develop-fix` put a mend onto `develop`, and the change on `staging` that it put there.
+    pub(super) fixes: Vec<(f64, String)>,
     // The runs of promotion's checks, those of a search in a red snapshot with them.
     pub(super) runs: Vec<(f64, Value)>,
     // The reds told with the command that ends them: the `owed` lines marked `shut_in`, which nothing has written since 533 T06
@@ -83,6 +83,12 @@ pub(super) struct Log {
     pub(super) told: usize,
     // The commits taken out of `staging`, with their reverts.
     pub(super) out: BTreeSet<String>,
+    // The same up to the time alone, the lane's lines of them.
+    pub(super) taken: Vec<(f64, Value)>,
+    // When work that owes no check was laid onto `develop` as far as a commit of `staging`'s own line.
+    pub(super) laid: Vec<(f64, Value)>,
+    // The starts and stops of promotion's runner.
+    pub(super) runner: Vec<(f64, Value)>,
 }
 
 impl Log {
@@ -97,7 +103,12 @@ impl Log {
                 };
                 match event {
                     Some("moved") => self.moves.push((at, v)),
-                    Some("develop-fix") => self.fixes.push(at),
+                    Some("laid") if v["tier"] == "check" => self.laid.push((at, v)),
+                    Some("develop-fix") => {
+                        let change = v["change"].as_str().unwrap_or_default();
+                        self.fixes.push((at, change.to_owned()));
+                    }
+                    Some("start" | "stop") if v["tier"] == "check" => self.runner.push((at, v)),
                     Some("run") if v["tier"] == "check" => self.runs.push((at, v)),
                     Some("owed") if v["shut_in"] == true => self.told += 1,
                     _ => {}
@@ -107,6 +118,9 @@ impl Log {
         };
         let named = names.iter().filter_map(|k| v[k].as_str());
         self.out.extend(named.map(str::to_owned));
+        if let Some(at) = at.filter(|t| *t < now) {
+            self.taken.push((at, v));
+        }
     }
 }
 
@@ -120,7 +134,7 @@ pub(super) fn log(common: &Path, now: f64) -> Option<Log> {
         let event = said.and_then(|r| r.split('"').next());
         matches!(
             event,
-            Some("moved" | "eject" | "revert" | "run" | "develop-fix")
+            Some("moved" | "eject" | "revert" | "run" | "develop-fix" | "start" | "stop" | "laid")
         ) || l.contains("\"shut_in\"")
     };
     for l in String::from_utf8_lossy(&bytes).lines().filter(wanted) {
@@ -139,14 +153,17 @@ pub(super) fn end(v: &Value) -> &str {
 
 // The commits of `range` on its own line, the newest first.
 pub(super) fn landings(common: &Path, range: &str) -> Result<Vec<Change>, String> {
+    commits(common, &[range, "--first-parent"])
+}
+
+// The commits that `git log` names for `asked`, with their files, the newest first.
+pub(super) fn commits(common: &Path, asked: &[&str]) -> Result<Vec<Change>, String> {
     let words = [
-        "log",
-        range,
-        "--first-parent",
         "--diff-merges=first-parent",
         "--format=%x01%H %ct %s",
         "--name-only",
     ];
+    let words = [&["log"], asked, &words].concat();
     let one = |(hash, rest, files): Commit| {
         let (at, subject) = rest.split_once(' ')?;
         let at = at.parse().ok()?;

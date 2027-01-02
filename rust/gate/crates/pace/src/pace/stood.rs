@@ -104,7 +104,8 @@ fn stretches(common: &Path, log: &Log, (since, now): (f64, f64)) -> Option<Vec<V
         .map(|(c, at)| (c.0, at.unwrap_or(f64::MAX)))
         .collect();
     let mut took: Vec<f64> = real.iter().map(|c| c.1).filter(|t| *t < now).collect();
-    took.extend(unplaced.iter().chain(&log.fixes).filter(|t| **t >= from));
+    let fixes = log.fixes.iter().map(|(t, _)| t);
+    took.extend(unplaced.iter().chain(fixes).filter(|t| **t >= from));
     // a stretch that began before the moves read has the last move before them
     let earlier = log.moves.iter().rfind(|(t, _)| *t < from);
     took.extend([earlier.map_or(from, |(t, _)| *t), now]);

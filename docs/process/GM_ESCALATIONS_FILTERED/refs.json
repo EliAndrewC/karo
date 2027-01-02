@@ -266,6 +266,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/waited.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/formats.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -748,6 +752,10 @@
     {
       "file": "scripts/make/measure.mk",
       "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     }
   ],
   "named_by": [
@@ -911,6 +919,8 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
     "rust/gate/crates/pace/src/pace/changed.rs",
     "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
+    "rust/gate/crates/pace/src/pace/tests/waited_tests.rs",
+    "rust/gate/crates/pace/src/pace/waited.rs",
     "rust/gate/crates/rustc/src/rustc/formats.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/rustc/src/rustc/tests/fmtfile/hook_e2e.rs",
@@ -1001,6 +1011,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2455"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2464"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -2076,6 +2090,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2464"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S2574"
     },
     {
@@ -2273,6 +2291,14 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2026-12-31/s3412-slips/results.md",
       "name": "S3412"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s2464-waits/results.md",
+      "name": "S2261"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s2464-waits/results.md",
+      "name": "S2464"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-01/s2683-holds/results.md",
@@ -3614,6 +3640,14 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/waited_tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/waited.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

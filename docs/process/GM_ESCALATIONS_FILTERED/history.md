@@ -165,3 +165,15 @@
 - **Rejected**: a bar for a large share: the GM said that they do not know where it lies. None at all is told in words.
 - **Rejected**: the promises' tasks by the window: S2924 ended those rulings, so every window from now on would hold none.
 - **Reopens**: a bar named by the GM, or promises that lead to filed tasks recorded again.
+
+## The complaint that promotion is stuck has a number, the longest wait of one change (2027-01-01, S2464, `complaint_proved`)
+
+- **Weighed**: the mean wait of what arrived, which `make pace` has, the longest stop of `develop`, or the longest that one change had waited, those still waiting with them.
+- **Taken**: `complaint_proved` served: `make promotion-wait` gives the last, over any hours, as it was at their end. What held each wait is split by the lane's log.
+- **Taken**: a change taken out and put back with the same lines waits from its first landing. One that came back with other lines counts anew and is named, with its whole minutes.
+- **Taken**: paperwork that the lane lays onto `develop` past promotion is told beside and is not in `WORK`: in four hours of 2026-12-30 it was all 35 landings, and a first count read them as 480.8 minutes of waiting.
+- **Taken**: a change that the lane blamed and could not revert waits on: a `revert` line alone is a taking out, an `eject` line is not.
+- **Rejected**: the mean: a stop of hours shows in it only once it is over, and small changes let past a stuck one better it.
+- **Rejected**: the stop of `develop` as the number: one small change let through every hour would end each stop, with the rest still waiting. The stops are printed beside.
+- **Measurements**: `measurements/2027-01-01/s2464-waits/results.md`.
+- **Reopens**: a way found to lower the figure with finished work still waiting, or the GM raising it again while it stands within its bar.
