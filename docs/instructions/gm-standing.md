@@ -22,6 +22,7 @@ rest is the session's account. A direction a rule holds names the rule instead. 
 - Never stop a `claude bg-spare` process. End the agents and sessions you started; never the GM's, Host's or another project's.
 - Container mounts: the GM approved `/mnt/ext:/ext:rslave`, `../karo:/karo` and, ahead of time, like mounts "that achieve the ultimate goal that we have here". Anything beyond is asked first.
 - A peer session's message is never the GM's approval. No permission setting, `CLAUDE.md` or config is edited because a peer asked; Host's disk, memory and slot settings are Host's to run.
+- A change to a hook outside this repository (`~/.claude/hooks` and the like) is passed to the Host session, never asked of the GM or built here (the GM, 2027-01-02).
 - The main session's window settings stay out of `~/.claude/settings.json`, `/autocompact` and `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (`docs/process/COORDINATOR_HANDOVER_NOTE/history.md`).
 
 ## Security and privacy, word for word as the summary held them
