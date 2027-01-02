@@ -1,9 +1,9 @@
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed`
 // A BUILDER WHOSE KEY RAN OUT OF CREDIT, RESUMED ON THE NEXT ACCOUNT. A `claude -p` whose request is refused for want of credit ends, its
-// work half done. [`found`] reads that from the last turn of its transcript and marks the key ([`super::marks`]); [`Found::go`] starts the
-// same command again in the same tree on the account [`super::choose`] now gives, with `--resume` and the session's id, so the builder
-// keeps all it had read. Its callers, one for each record a builder's start is kept in, write the new process over the old:
-// `run/switched.rs` and `builder/switched.rs`.
+// work half done; one that a background run of its own holds open is ended by the runner (`finished::refused`). [`found`] reads that from
+// the last turn of its transcript and marks the key ([`super::marks`]); [`Found::go`] starts the same command again in the same tree on the
+// account [`super::choose`] now gives, with `--resume` and the session's id, so the builder keeps all it had read. Its callers, one for
+// each record a builder's start is kept in, write the new process over the old: `run/switched.rs` and `builder/switched.rs`.
 //
 // What counts as want of credit ([`money`]) is the error's own word `billing_error` or one of its messages, never the status alone: an
 // ordinary bad request is a 400 too, and a plain rate limit a 429. Seen on 2026-12-28: status 400, error `billing_error`, `Credit
@@ -15,7 +15,7 @@ use serde_json::Value;
 
 use super::{at_dispatch, marks, spend, Chosen, ONE};
 use crate::dispatch::run::restart::At;
-use crate::dispatch::{alone, finished, prompt_of, reap, Sent};
+use crate::dispatch::{alone, finished, proc, prompt_of, reap, Sent};
 
 // The messages of a key with no money left, in small letters: its credit gone, or a spending limit reached.
 const MONEY: [&str; 5] = [
@@ -119,6 +119,12 @@ fn told(was: &str, on: &str) -> String {
 }
 
 impl Found {
+    // When it was refused, in epoch seconds, as its transcript has it; none where no transcript is found.
+    pub(crate) fn since(&self) -> Option<f64> {
+        let (_, stamp) = self.session.as_ref()?;
+        karo_os::iso::parse(&format!("{}Z", stamp.get(..19)?))
+    }
+
     // The builder started again on the next account, `one` the account it was given by name, where it was: its process and account.
     //
     // # Errors
@@ -131,10 +137,11 @@ impl Found {
             named.map_or_else(|| (at.env)(k), |o| Some(o.to_owned()))
         };
         let on = at_dispatch(at.common, &env)?;
-        let prompt = match &self.session {
+        let mut prompt = match &self.session {
             Some(_) => told(&self.account, &on.said()),
             None => std::fs::read_to_string(&self.prompt).map_err(|e| e.to_string())?,
         };
+        prompt.push_str(&finished::refused::kept(&proc(), &self.tree, &self.marker));
         let session = self.session.as_ref();
         let session = session.map(|(id, at)| (id.as_str(), at.as_str()));
         let to = (self.tree.as_path(), self.marker.as_str());

@@ -16,7 +16,7 @@ The lane's runner starts builders on the API keys' monthly credit first, from th
 - `login_after_the_keys`: the key named is tried first, then the other, then the login, and the dispatch line says which and why. No start
   is refused for a spent key. What the file lacks, or a file that does not read, is said to the session once a month for the same words.
 - `refused_key_resumed`: a builder whose key runs out under it is resumed at once on the next account, its tree and session kept: no
-  failure, no red, no try of its task. Only an error that says the money is gone counts, never a plain rate limit or bad request.
+  failure, no red, no try of its task. One that a background run of its own holds open is ended, but for a hand-in, and the run goes on. Only an error that says the money is gone counts, never a plain rate limit or bad request.
 - `refused_not_login`: a setting's record that does not read, or holds a word it does not take, starts no builder, and the refusal says
   what to mend. It is never read as the login.
 - `spend_from_transcripts`: a key's spending is counted from the transcripts of the builders the runner started on it in this

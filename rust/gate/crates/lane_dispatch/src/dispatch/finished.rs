@@ -182,5 +182,8 @@ pub(super) fn tail(file: &Path) -> Option<String> {
         .then(|| String::from_utf8_lossy(&bytes).into_owned())
 }
 
+// a live builder whose API key ran out of credit, ended so that it is resumed
+pub mod refused;
+
 #[cfg(test)]
 mod tests;

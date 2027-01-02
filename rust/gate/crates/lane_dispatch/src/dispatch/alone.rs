@@ -26,6 +26,11 @@ pub const FILE: &str = launched::FILE;
 // PROCESS: GUESS
 pub const TRIES: u32 = 50;
 
+// The flag by which a session begun on an API key is resumed on the login; without it `claude` ends at once, saying [`NOT_RESUMED`].
+pub const SWITCH: &str = "--allow-account-switch";
+// The first words of the stderr of a `claude` that could not go on with the session it was given.
+pub const NOT_RESUMED: &str = "Failed to resume session";
+
 // Why a launch started no builder.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Unstarted {
@@ -81,6 +86,10 @@ pub fn resume(
     let mut argv = cmd.to_vec();
     let goes_on = session.map(|(id, _)| ["--resume".to_owned(), id.to_owned()]);
     argv.extend(goes_on.into_iter().flatten());
+    // the login goes on with a session that a key began only where it is told that it may (claude 2.1.358)
+    if session.is_some() && !account.keyed() {
+        argv.push(SWITCH.to_owned());
+    }
     let sent = super::start_fed(common, tree, marker, &argv, (prompt, account))
         .map_err(Unstarted::Failed)?;
     let now = karo_gate_core::record::repo::utc_now();

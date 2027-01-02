@@ -130,8 +130,10 @@ pub fn again(
         return Again::No;
     }
     let at = restart::At { common, env, now };
-    let n = attempted(lines, d);
-    if n > RESUMES {
+    // one that could not take its session up on another account spends no resume, and its end is no stop to review
+    let unbegun = super::switched::never_began(d);
+    let n = attempted(lines, d).max(1);
+    if n > RESUMES && !unbegun {
         return restart::review(at, &program, (lines, d));
     }
     let on = format!("of {RESUMES}, 477 T522");

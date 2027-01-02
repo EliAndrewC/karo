@@ -573,11 +573,12 @@ pub fn sweep(common: &Path, env: Env<'_>, now: &str, proc: &Path) -> Vec<Value> 
     made
 }
 
-// The ends ([`with_beside`]'s first thread) at `now`. First, whatever the knobs say, each of the runner's builders whose final
-// message stands is ended (`super::finished`), what follows a repair builder's end is done (`moves::ended`) and the GM's corrections are
-// answered or filed ([`misses`]) and his complaints carried on ([`complaints`]), and the look at finished tasks taken and read ([`pace`]). Then, where the
-// `run-dispatch` knob is `runner`, each builder that outlives its report is ended ([`outlived`]) and each ended builder read, one
-// that owes briefed again. `proc` is `/proc`; `env` names the programs, the home of the transcripts and the graces.
+// The ends ([`with_beside`]'s first thread) at `now`. First, whatever the knobs say, each of the runner's builders whose final message
+// stands is ended (`super::finished`), and each whose key ran out of credit, what follows a repair builder's end is done (`moves::ended`)
+// and the GM's corrections are answered or filed ([`misses`]) and his complaints carried on ([`complaints`]), and the look at finished
+// tasks taken and read ([`pace`]). Then, where the `run-dispatch` knob is `runner`, each builder that outlives its report is ended
+// ([`outlived`]) and each ended builder read, one that owes briefed again. `proc` is `/proc`; `env` names the programs, the home of the
+// transcripts and the graces.
 #[must_use]
 pub fn ends(
     common: &Path,
@@ -603,8 +604,10 @@ pub fn ends_until(
     let stood = stood.unwrap_or(finished::FINAL_S);
     let at = || restart::At { common, env, now };
     let run = || karo_lane::tiers::run_dispatches(common);
-    let steps: [&dyn Fn() -> Vec<Value>; 13] = [
+    let steps: [&dyn Fn() -> Vec<Value>; 14] = [
         &|| finished::reap(common, now, proc, &home, stood),
+        // one whose key ran out, held open by a run of its own, is ended, so that the steps below resume it
+        &|| finished::refused::end(at(), proc),
         &|| moves::ended(common, env, now, proc),
         // the GM's corrections, whose two days run whatever the knob says
         &|| misses::sweep(at(), proc),

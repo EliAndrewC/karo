@@ -86,6 +86,10 @@
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/finished/refused.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs",
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys`"
     },
@@ -139,6 +143,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/switched.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/switched/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/finished/refused.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests/account.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap/tests.rs",
@@ -182,6 +187,10 @@
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
       "name": "S3647"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "name": "S3756"
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
@@ -245,7 +254,55 @@
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "S3756"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
       "name": "S3757"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/2027-01-01/s3756-refused-idle/results.md",
+      "name": "S2467"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/2027-01-01/s3756-refused-idle/results.md",
+      "name": "S3119"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/2027-01-01/s3756-refused-idle/results.md",
+      "name": "S3247"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/2027-01-01/s3756-refused-idle/results.md",
+      "name": "S3300"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/2027-01-01/s3756-refused-idle/results.md",
+      "name": "S3661"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/2027-01-01/s3756-refused-idle/results.md",
+      "name": "S3677"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/2027-01-01/s3756-refused-idle/results.md",
+      "name": "S3682"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/2027-01-01/s3756-refused-idle/results.md",
+      "name": "S3688"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/2027-01-01/s3756-refused-idle/results.md",
+      "name": "S3689"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/2027-01-01/s3756-refused-idle/results.md",
+      "name": "S3756"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/2027-01-01/s3756-refused-idle/results.md",
+      "name": "536 T11"
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
@@ -420,6 +477,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_not_login"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/finished/refused.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests/account.rs",

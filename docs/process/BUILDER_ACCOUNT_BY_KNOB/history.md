@@ -109,3 +109,16 @@
 - **Rejected**: a field on the mark: the marks that gave rise to this have none.
 - **Rejected**: the month's dollars so far above 0: a key tried again with success would be marked by its old refusal.
 - **Reopens**: a key started in the month after such a refusal, or one whose credit came back late passed over; once (a GUESS).
+
+## A live builder whose key ran out is ended at once, its background run kept (2027-01-01, S3756, `refused_key_resumed`)
+
+- **Weighed**: a further attempt after S3647, not enough because a case was left: it read the refusal of an ended builder alone, and one with a
+  background run does not end; and a plain bug: `claude` takes up a key's session on the login only with `--allow-account-switch`.
+  **The cause**: `claude -p` waits for its background runs though its account can do no more work.
+- **Taken**: the refusal read in each live builder's transcript, its `claude` ended by a KILL once the refusal has stood 10 s, its runs left
+  going and named to the builder resumed; the flag on a resume from a key to the login; a resume not taken up counts as no try.
+- **Rejected**: the run's end waited for: that is the idle time complained of.
+- **Rejected**: a TERM: `claude` may end its runs as it ends.
+- **Rejected**: a builder ended with its hand-in under way: the hand-in may let its tree go, so it is left until that ends.
+- **Measurements**: `measurements/2027-01-01/s3756-refused-idle/results.md`.
+- **Reopens**: a builder refused for credit and idle over two minutes with no hand-in under it, or a run of its own lost at the change; once (a GUESS).

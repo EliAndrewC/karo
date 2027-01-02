@@ -49,7 +49,8 @@ fn want_of_credit_is_told_from_any_other_error() {
     }
 }
 
-// Catches a builder whose key ran out started anew, its session lost, or started on the spent key.
+// Catches a builder whose key ran out started anew, its session lost, or started on the spent key; and a login that ends at once since it
+// was not told that it may go on with a key's session (seen four times on 2027-01-02).
 // Asserts BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed.
 #[test]
 fn a_refused_builder_goes_on_with_its_session_on_the_next_account_to_the_login() {
@@ -64,12 +65,13 @@ fn a_refused_builder_goes_on_with_its_session_on_the_next_account_to_the_login()
     };
     let mut out = launched(&common, home, (&tree, "run-x"));
     let mut names = Vec::new();
-    for _ in 0..2 {
+    // the login alone is told that it may go on with a key's session
+    for flag in ["", " --allow-account-switch"] {
         refused(home, &tree, "billing_error", "Credit balance is too low");
         let (sent, on) = found(at, &out).unwrap().go(at, None).unwrap();
         out = sent.log.to_string_lossy().into_owned();
         let said = std::fs::read_to_string(&out).unwrap();
-        let held = said.starts_with(&format!("-p --resume {SESSION}\n"));
+        let held = said.starts_with(&format!("-p --resume {SESSION}{flag}\n"));
         assert!(held, "{said}");
         let held_2 = said.contains(&format!("resumed this session on {}.", on.said()));
         assert!(held_2, "{said}");

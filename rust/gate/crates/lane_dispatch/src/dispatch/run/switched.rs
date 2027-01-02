@@ -3,12 +3,15 @@
 // written again with the new process and output, [`BEGAN`] keeping when its work began, and the old one's [`ENDED`] move says
 // [`SWITCHED`]: no try of its task ([`super::restart::attempts`]), no failure, and no one woken.
 
+use std::path::Path;
+
 use karo_gate_task_base::run_held;
 use karo_lane::lane_wake::INFO;
 use serde_json::{json, Value};
 
 use super::{launch, one_path, repair_of, restart, resume, room, said, DISPATCHED, ENDED, WHY};
 use crate::dispatch::account::{self, refused};
+use crate::dispatch::{alone, stderr_of};
 use crate::{log, moves};
 
 // The field of a resumed builder's dispatch line: when the builder first started.
@@ -21,6 +24,14 @@ pub(super) fn of(lines: &[Value], d: &Value) -> bool {
     lines.iter().any(|l| {
         restart::is(l, ENDED) && l["agent_log"] == d["agent_log"] && l[SWITCHED].is_string()
     })
+}
+
+// Whether the builder of dispatch `d` was resumed on another account and ended at once, its session not taken up: it did no work, so it
+// counts as no try.
+pub(super) fn never_began(d: &Value) -> bool {
+    let out = d["agent_log"].as_str().filter(|_| d[BEGAN].is_string());
+    let said = out.and_then(|o| std::fs::read_to_string(stderr_of(Path::new(o))).ok());
+    said.is_some_and(|s| s.trim_start().starts_with(alone::NOT_RESUMED))
 }
 
 // The ended builder of dispatch `d` resumed on the next account: the lines written, none of them while it waits for memory or for its
