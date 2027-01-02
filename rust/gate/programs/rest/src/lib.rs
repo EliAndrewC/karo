@@ -141,10 +141,15 @@ fn arm_tree(verb: &str) -> Option<Arm> {
     })
 }
 
+// `karo-gate check`, the process checks among its names.
+fn checked(words: &[String], root: &Path) -> Reply {
+    checks::cli(words, root, karo_gate_process_checks::checks::asked)
+}
+
 // The plan, the checks' close, the record, the claims, the reviews and the features' state.
 fn arm_records(verb: &str) -> Option<Arm> {
     Some(match verb {
-        "plan" => |a| linted_plan(a, &top(), &plan::cli, &checks::cli),
+        "plan" => |a| linted_plan(a, &top(), &plan::cli, &checked),
         "rust" => |a| rustc::cli(a),
         // a feature's own files are read by a crate of their own
         "record" => |a| {
@@ -257,7 +262,7 @@ fn diff_run(args: &[String]) -> Reply {
 // `karo-gate plan <verb>`, where `make plan-delta` and `make decide` (`plan delta <F>`, `plan decide <F> <T>`) first run the push's
 // spec lint over the feature's every changed file: their own lint judges the plan's sections alone, so a fault in another file of the
 // feature (a figure in its research.md) would pass here and be refused at the landing. Both are run and reported together; a red lint turns the verb's success into a refusal, its dispatch
-// prompt withheld. `plan` and `check` are handed in (`plan::cli`, `checks::cli`), so a test asks them of fakes.
+// prompt withheld. `plan` and `check` are handed in (`plan::cli`, `checked`), so a test asks them of fakes.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
 fn linted_plan(
     words: &[String],

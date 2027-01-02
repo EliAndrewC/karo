@@ -243,6 +243,7 @@ fn done_refs_git_could_not_read_stop_the_landing() {
     let land = super::super::Land::new_in(
         &karo_text::env::Rooted::with(root, &[]),
         Path::new("/r155-scripts"),
+        karo_gate_land_filing::file_staged::file_rows,
     );
     let said = land.carry_done(Path::new("specs/open/features/449-x"), &["T1".to_owned()]);
     let why = said.unwrap_err();

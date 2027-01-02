@@ -192,3 +192,14 @@
 - **Rejected**: into `karo_queue`: many more crates stand on it, and the lane alone asks this.
 - **Measurements**: `measurements/2027-01-02/standalone-s3789-moved/results.md`.
 - **Reopens**: the library of `karo_gate_lane_batch` needing `karo_gate_lane_tier` again.
+
+## `land_run` and `checks` are handed what they used of the crate beside them (2027-01-02, S3791, `saving_outweighs_cut`)
+
+- **Weighed**: a further attempt after S1642, not enough because left by plan (a step of a job cut into steps): it priced the two cuts and filed the trial. **The cause**: the libraries `karo_gate_land_run` and
+  `karo_gate_checks` each named a whole crate, `karo_gate_land_filing` and `karo_gate_process_checks`, for one function and for four checks asked by name.
+- **Taken**: both take a plain function from the crate above, `FileRows` and `HandedIn`; no crate is added. Replayed on the moved tree the two spare 116 of a week's 8,266 build minutes (1.40%), and each alone is over the line.
+- **Rejected**: a trait object: each boundary is one function that holds nothing, so it would spare the same and add a type.
+- **Rejected**: `checks`' tests left on the real process checks: 0.41%, under the line. They ask a stand-in, and the real names are tested in `karo_gate_process_checks` and `karo-gate-checks`.
+- **Rejected**: a stand-in for the filing in `land_run`'s tests: 0.04% more, for the loss of what they show of a stop and of a moved `staging`.
+- **Measurements**: `measurements/2027-01-02/standalone-s3791-handed-in/results.md`.
+- **Reopens**: either library naming the other crate again, or a function handed in growing to several.

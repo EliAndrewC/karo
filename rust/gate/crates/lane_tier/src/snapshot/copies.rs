@@ -119,7 +119,7 @@ fn committed(tree: &Path, d: &str, files: &Map<String, Value>, changed: &[&str])
 // PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 fn within_bar(tree: &Path) -> bool {
     let words = ["md-size", "--base", "HEAD^"].map(str::to_owned);
-    karo_gate_checks::checks::cli(&words, tree).code == 0
+    karo_gate_checks::checks::cli(&words, tree, karo_gate_process_checks::checks::asked).code == 0
 }
 
 // The agent files the runner wrote again on the chain `d`..`s`, for its `snapshot` line: read from the chain, so a run stopped between the

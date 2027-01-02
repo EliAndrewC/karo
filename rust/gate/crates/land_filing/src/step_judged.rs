@@ -72,7 +72,8 @@ pub fn cli(tree: &Path, words: &[String]) -> Reply {
 fn in_tree(tree: &Path, [step, verdict, by]: [&str; 3]) -> Reply {
     let root = tree.to_string_lossy();
     let words = ["builder-steps", &*root, "--judge", step, verdict, by].map(str::to_owned);
-    let mut said = karo_gate_checks::checks::cli(&words, tree);
+    let mut said =
+        karo_gate_checks::checks::cli(&words, tree, karo_gate_process_checks::checks::asked);
     if said.code == 0 {
         said.stdout += "builder-step-judged: staging does not hold this row yet, so the verdict stands in this tree and goes in with it\n";
     }

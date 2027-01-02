@@ -63,7 +63,8 @@ fn world(tag: &str) -> (World, String) {
 fn size_check(w: &World, base: &str) {
     git(&w.root, &["checkout", "-q", "--detach", *STAGING]);
     let asked = ["md-size", "--base", base].map(str::to_owned);
-    let said = karo_gate_checks::checks::cli(&asked, &w.root);
+    let said =
+        karo_gate_checks::checks::cli(&asked, &w.root, karo_gate_process_checks::checks::asked);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
 }
 

@@ -243,7 +243,9 @@ fn said(row: Row, tree: &Path, at: &Path, base: &str) -> Result<Vec<String>, Str
     let root = at.to_string_lossy().into_owned();
     let check = |args: &[&str]| {
         let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
-        delta_base::with(base, || karo_gate_checks::checks::cli(&args, at))
+        delta_base::with(base, || {
+            karo_gate_checks::checks::cli(&args, at, karo_gate_process_checks::checks::asked)
+        })
     };
     Ok(match row {
         // An ident's generated `refs.json` is left out: `staging`'s is written by the filing's own door and `develop`'s by the lay

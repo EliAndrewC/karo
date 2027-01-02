@@ -128,3 +128,10 @@ fn the_plan_driver_and_a_step_verdict_answer_for_themselves() {
         judged.stderr
     );
 }
+
+// Catches the fixture lent to another crate's tests saying that `staging` took rows which nobody filed.
+#[test]
+fn the_lent_fixture_s_filing_is_never_read_as_done() {
+    let said = karo_gate_land_run::testkit::FILING(Path::new("/x"), "HEAD");
+    assert_eq!(said, Err("the fixture files nothing".to_owned()));
+}

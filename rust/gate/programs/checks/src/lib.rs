@@ -32,7 +32,9 @@ pub fn cli(args: &[String]) -> Reply {
 #[must_use]
 pub fn arm(verb: &str) -> Option<Arm> {
     Some(match verb {
-        "check" => |a| karo_gate_checks::checks::cli(a, &top()),
+        "check" => {
+            |a| karo_gate_checks::checks::cli(a, &top(), karo_gate_process_checks::checks::asked)
+        }
         _ => return None,
     })
 }

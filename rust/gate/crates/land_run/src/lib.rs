@@ -64,7 +64,6 @@ use karo_gate_land_base::{
     branches, common_dir, io, name_of, run_target, scratch_tree, unfinished, MARK,
 };
 use karo_gate_land_carry::carry;
-use karo_gate_land_filing::file_staged;
 
 // The variable that ends a landing after its first pass ([`Land`]'s `first_pass_only`), which the lane sets.
 pub const FIRST_PASS: &str = "KARO_LAND_FIRST_PASS";
@@ -100,6 +99,10 @@ const USAGE_LOG_TOOL: &str = "land";
 const USAGE: &str =
     "usage: land.py <feature> \"<T1 [T2 ...]>\" (commas or spaces)   (make land F=405 T=T12 NOTE=\"what was verified\")";
 
+// A commit made in a scratch tree, filed onto `staging` (`file_staged::file_rows` of `land_filing`): `None` where `staging` took it whole, else the
+// stop's words. The crate above hands it in, so this crate and `land_filing`, which compile beside each other, need not name one another.
+pub type FileRows = fn(&Path, &str) -> Result<Option<String>, String>;
+
 // One landing: the tree it lands, where its tools are, and what it has exported to the commands it runs.
 pub struct Land {
     // The repository root, and the environment its guards read: a test's own, never the exports of the session that runs it.
@@ -134,6 +137,8 @@ pub struct Land {
     first_pass_only: bool,
     // What the landing asks in process ([`inproc`]).
     inproc: Box<dyn inproc::Inproc>,
+    // How it files what it may not commit onto main ([`FileRows`]).
+    file_rows: FileRows,
     // Whether `origin` was fetched this landing. The delta is read several times a landing and only the first fetch can change
     // it: `origin/main...HEAD` diffs from the merge base, which a later push to origin cannot move, because the clone's own
     // commits are on no other session's branch.
@@ -179,13 +184,13 @@ pub const TOOL_PINS: [&str; 5] = [
 impl Land {
     // The landing of `root`, its tools under `scripts`, as the process runs it.
     #[must_use]
-    pub fn new(root: &Path, scripts: &Path) -> Self {
-        Self::new_in(&Rooted::process(root), scripts)
+    pub fn new(root: &Path, scripts: &Path, file_rows: FileRows) -> Self {
+        Self::new_in(&Rooted::process(root), scripts, file_rows)
     }
 
     // [`Land::new`] with the root's environment carried.
     #[must_use]
-    pub fn new_in(root: &Rooted, scripts: &Path) -> Self {
+    pub fn new_in(root: &Rooted, scripts: &Path, file_rows: FileRows) -> Self {
         Self {
             root: root.clone(),
             scripts: scripts.to_path_buf(),
@@ -206,6 +211,7 @@ impl Land {
             inproc: Box::new(inproc::Real {
                 home: root.var("HOME"),
             }),
+            file_rows,
             fetched: std::cell::Cell::new(false),
             make_target: run_target(Path::new("/proc"), std::process::id()),
             landing_tasks: RefCell::new(Vec::new()),
@@ -236,10 +242,10 @@ impl Land {
     // (`KARO_GATE_TREE`, `KARO_GATE_STALE_OK`), whose push table can hold a check the batch does not carry and would refuse the
     // batch by it.
     #[must_use]
-    pub fn own_tools(tree: &Path) -> Self {
+    pub fn own_tools(tree: &Path, file_rows: FileRows) -> Self {
         Self {
             unset: &TOOL_PINS,
-            ..Self::new(tree, &tree.join("scripts"))
+            ..Self::new(tree, &tree.join("scripts"), file_rows)
         }
     }
 
@@ -711,14 +717,9 @@ pub fn finish(done: Result<i32, String>, cwd: &Path) -> Reply {
 // `karo-gate land <feature> "<T1 [T2 ...]>"` (the note from `$LAND_NOTE`) and `karo-gate land --stop`. The landing prints as it
 // goes, so the reply carries only its exit code, or its error. `cwd` is the process's working directory, where the run is
 // recorded.
+// A hand landing places and lifts the lane's hold through `hold` ([`route`]), and files by `file_rows`.
 #[must_use]
-pub fn cli(args: &[String], cwd: &Path) -> Reply {
-    cli_held(args, cwd, &NoHold)
-}
-
-// [`cli`], a hand landing placing and lifting the lane's hold through `hold` ([`route`]): the binary's.
-#[must_use]
-pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
+pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold, file_rows: FileRows) -> Reply {
     let done = if args == ["--stop"] {
         stop::stop(
             &karo_gate_task_base::place::repo_root(cwd),
@@ -731,7 +732,7 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
             args,
             cwd,
             &std::env::var("LAND_NOTE").unwrap_or_default(),
-            (&scripts_of, &stop::catch_term),
+            (&scripts_of, &stop::catch_term, file_rows),
             &Rooted::process(cwd),
             hold,
         )
@@ -758,18 +759,20 @@ fn main(
     catch_term: &dyn Fn(),
     base: &Rooted,
 ) -> Result<i32, String> {
-    main_held(args, cwd, note, (scripts, catch_term), base, &NoHold)
+    let filing = karo_gate_land_filing::file_staged::file_rows;
+    let doors: Doors<'_> = (scripts, catch_term, filing);
+    main_held(args, cwd, note, doors, base, &NoHold)
 }
 
-// The landing's two doors: where a tree's scripts are, and the TERM handler's install.
-type Doors<'a> = (&'a dyn Fn(&Path) -> PathBuf, &'a dyn Fn());
+// The landing's three doors: where a tree's scripts are, the TERM handler's install, and the filing.
+type Doors<'a> = (&'a dyn Fn(&Path) -> PathBuf, &'a dyn Fn(), FileRows);
 
 // The arguments, the note and the feature checked, then the landing - a hand landing's under its own hold.
 pub fn main_held(
     args: &[String],
     cwd: &Path,
     note: &str,
-    (scripts, catch_term): Doors<'_>,
+    (scripts, catch_term, file_rows): Doors<'_>,
     base: &Rooted,
     hold: &dyn HandHold,
 ) -> Result<i32, String> {
@@ -832,8 +835,11 @@ pub fn main_held(
                 found[0].0,
                 tasks.join(" ")
             ));
-            let done =
-                Land::new_in(&root, &scripts(&root)).landing_of(&groups::of(found), &note, began);
+            let done = Land::new_in(&root, &scripts(&root), file_rows).landing_of(
+                &groups::of(found),
+                &note,
+                began,
+            );
             hold.lift();
             return done;
         }
@@ -842,7 +848,7 @@ pub fn main_held(
             return refused(2);
         }
     }
-    Land::new_in(&root, &scripts(&root)).landing_of(&groups::of(found), &note, began)
+    Land::new_in(&root, &scripts(&root), file_rows).landing_of(&groups::of(found), &note, began)
 }
 
 #[cfg(test)]

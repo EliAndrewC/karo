@@ -59,7 +59,7 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use karo_gate_core::Reply;
-use karo_gate_land_filing::file_staged::scale;
+use karo_gate_land_filing::file_staged::{file_rows, scale};
 use karo_gate_task_brief::builder_done::{self, Found, Part, Words};
 use karo_gate_task_tree::builder_tree::built_times;
 use karo_lane::lane_log::ref_name;
@@ -251,7 +251,7 @@ fn land_for(asked: &Asked, (tools, home): (&str, &str)) -> Land {
     } else {
         Path::new(tools)
     };
-    Land::new(asked.tree, &of.join("scripts")).priced_from(home)
+    Land::new(asked.tree, &of.join("scripts"), file_rows).priced_from(home)
 }
 
 // What is asked of the applied tree before its commit, each reason with its fixing command. A pass that cannot be asked - no spec

@@ -1,6 +1,22 @@
 // The shared helpers and the command line.
 
-use super::cli;
+use super::Outcome;
+
+// The command line with a stand-in for the checks a crate above hands in: it answers `handed` alone, by the words it was given.
+pub(super) fn cli(args: &[String], root: &std::path::Path) -> crate::Reply {
+    super::cli(args, root, |name, rest| {
+        let stdout = rest.join(" ");
+        let (stderr, code) = ("no\n".to_owned(), 3);
+        (name == "handed").then_some((
+            "check-handed",
+            Outcome {
+                stdout,
+                stderr,
+                code,
+            },
+        ))
+    })
+}
 
 // `git <args>` in a repository held in memory ([`karo_os::testkit::git`]), what it said; no process is started.
 pub(super) fn git(dir: &std::path::Path, args: &[&str]) -> String {
@@ -49,22 +65,14 @@ fn each_check_answers_by_name_and_its_run_is_recorded() {
     let dir = repo("cli");
     assert_eq!(cli(&owned(&["nonsense"]), &dir).code, 2);
     let tree = dir.display().to_string();
-    assert_eq!(cli(&owned(&["process-coverage", &tree]), &dir).code, 0);
-    assert_eq!(cli(&owned(&["process-idents", &tree]), &dir).code, 0);
+    // one handed in by the crate above, answered whole
+    let said = cli(&owned(&["handed", "a", "b"]), &dir);
+    assert_eq!(
+        (said.stdout.as_str(), said.stderr.as_str(), said.code),
+        ("a b", "no\n", 3)
+    );
     // an empty tree has no measure crate, so it is not the measured tree and there is nothing to check
     assert_eq!(cli(&owned(&["measurement-doc", &tree]), &dir).code, 0);
-    put(&dir, "reply.md", "- [x] An item.\n  evidence: e\n  origin: o\n  verdict: NEEDS-MEASUREMENT\n\n## What is wrong that no item covers?\n");
-    assert_eq!(
-        cli(
-            &owned(&[
-                "process-self-assessment",
-                &dir.join("reply.md").display().to_string()
-            ]),
-            &dir
-        )
-        .code,
-        0
-    );
     assert_eq!(cli(&[], &dir).code, 2);
     assert_eq!(cli(&owned(&["needs", "duplicate-defs"]), &dir).code, 0);
     assert_eq!(cli(&owned(&["needs"]), &dir).code, 0);

@@ -377,7 +377,7 @@ fn a_base_that_does_not_resolve_is_a_usage_naming_it_not_a_pass() {
 #[test]
 fn the_check_answers_by_name() {
     let dir = at_base("by-name", &[]);
-    let said = super::super::cli(&["md-size".to_owned()], &dir);
+    let said = super::super::tests::cli(&["md-size".to_owned()], &dir);
     assert_eq!(said.code, 0);
     assert!(std::fs::read_to_string(dir.join(".git/tool-usage.jsonl"))
         .unwrap()

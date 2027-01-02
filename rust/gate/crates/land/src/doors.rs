@@ -7,6 +7,7 @@ use std::path::Path;
 use karo_gate_core::Reply;
 use karo_text::env::Rooted;
 
+use karo_gate_land_filing::file_staged::file_rows;
 use karo_gate_land_hand_in::hand_in;
 use karo_gate_land_run::{finish, main_held, HandHold, NoHold};
 
@@ -42,7 +43,7 @@ pub fn land_with(
     let tools = |_: &Path| scripts.to_path_buf();
     let base = Rooted::with(cwd, vars);
     finish(
-        main_held(args, cwd, note, (&tools, &|| {}), &base, &NoHold),
+        main_held(args, cwd, note, (&tools, &|| {}, file_rows), &base, &NoHold),
         cwd,
     )
 }

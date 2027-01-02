@@ -16,6 +16,7 @@ pub fn fx(tag: &str) -> Fx {
 
 use super::inproc::Inproc;
 use super::{Group, Land};
+use karo_gate_land_filing::file_staged::file_rows;
 
 mod bundle;
 pub(super) mod fix;
@@ -491,9 +492,21 @@ fn the_command_line_records_its_run_and_reports_a_raise() {
     super::record(&fx.dir, 0);
     let usage = std::fs::read_to_string(fx.root.join(".git/tool-usage.jsonl")).unwrap();
     assert!(usage.contains("\"passed\"") && usage.contains("\"refused\""));
-    assert_eq!(super::cli(&["only-one".to_owned()], &fx.root).code, 2);
+    assert_eq!(
+        super::cli_held(
+            &["only-one".to_owned()],
+            &fx.root,
+            &crate::NoHold,
+            file_rows
+        )
+        .code,
+        2
+    );
     // `--stop` with no landing running in the tree
-    assert_eq!(super::cli(&["--stop".to_owned()], &fx.root).code, 0);
+    assert_eq!(
+        super::cli_held(&["--stop".to_owned()], &fx.root, &crate::NoHold, file_rows).code,
+        0
+    );
     assert_eq!(super::finish(Err("why".to_owned()), &fx.root).code, 1);
     assert_eq!(super::finish(Ok(0), &fx.root).code, 0);
     assert!(super::scripts_of(&fx.root).ends_with("scripts"));
@@ -510,6 +523,7 @@ fn a_landing_with_nothing_captured_prints_its_lines() {
     let mut land = Land::new_in(
         &karo_text::env::Rooted::with(fx.root.clone(), &[]),
         &fx.dir.join("tree/scripts"),
+        file_rows,
     );
     land.said = None;
     land.say("a line on stdout");
@@ -535,7 +549,7 @@ fn a_command_that_cannot_start_or_speaks_no_text_is_a_raise() {
 // The process's landing reads the process's environment, its root as given; every other test reads its own.
 #[test]
 fn the_process_landing_keeps_its_root() {
-    let land = Land::new(Path::new("/r"), Path::new("/r/scripts"));
+    let land = Land::new(Path::new("/r"), Path::new("/r/scripts"), file_rows);
     assert_eq!(land.root.path(), Path::new("/r"));
 }
 
@@ -583,10 +597,12 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     let own = Land::new_in(
         &karo_text::env::Rooted::with(fx.root.clone(), &named),
         Path::new("/s"),
+        file_rows,
     );
     let none = Land::new_in(
         &karo_text::env::Rooted::with(fx.root.clone(), &[]),
         Path::new("/s"),
+        file_rows,
     );
     let read = (own.boxes, own.arbiter_ok, none.boxes, none.arbiter_ok);
     assert_eq!(read, (true, true, false, false));
@@ -596,7 +612,7 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
 #[test]
 fn a_landing_on_its_own_tools_inherits_no_tool_pin() {
     let t = karo_os::tempdir::TempDir::new("land-own-tools");
-    let land = crate::Land::own_tools(t.path());
+    let land = crate::Land::own_tools(t.path(), file_rows);
     assert_eq!(
         std::path::PathBuf::from(land.gate()),
         t.path().join("scripts/gates/karo-gate.sh")

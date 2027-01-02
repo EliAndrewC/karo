@@ -1,7 +1,6 @@
 // The project's own checks, asked by the command line as any other.
 
-use crate::checks::cli;
-use crate::checks::tests::{put, repo};
+use crate::checks::tests::{cli, put, repo};
 
 fn owned(args: &[&str]) -> Vec<String> {
     args.iter().map(|s| (*s).to_owned()).collect()

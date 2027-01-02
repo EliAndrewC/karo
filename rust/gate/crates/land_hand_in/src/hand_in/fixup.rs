@@ -65,7 +65,7 @@ pub(super) fn is(f: &Found) -> bool {
 // Its tools are the tree's own ([`Land::own_tools`]), as the lane's landing in that tree runs them.
 #[must_use]
 pub fn lane_pass(tree: &std::path::Path, base: &str, feature: &str, message: &str) -> Vec<String> {
-    let land = Land::own_tools(tree);
+    let land = Land::own_tools(tree, karo_gate_land_filing::file_staged::file_rows);
     pass(
         &land,
         &Asked {

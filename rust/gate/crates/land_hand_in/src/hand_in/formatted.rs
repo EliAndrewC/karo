@@ -74,7 +74,7 @@ pub(super) fn format(hand: &Hand) -> Result<Result<Format, Reply>, String> {
     if files.is_empty() {
         return Ok(Ok(done));
     }
-    let own = Land::own_tools(&hand.tree);
+    let own = Land::own_tools(&hand.tree, karo_gate_land_filing::file_staged::file_rows);
     own.export("KARO_GATE_AS_BUILT", "1");
     let gate = own.gate();
     let mut cmd = vec![gate.as_str(), "rust", "format"];

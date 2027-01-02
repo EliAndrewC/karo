@@ -50,5 +50,5 @@ compile minutes since 2026-12-26 12:37Z, 0.27%, where the hours before, at a dea
 `replay.py`, beside that record, run over a later week, showing more than 0.45%.
 
 **dyn Trait against generic code made again where our crates meet, and cuts for the sake of a build from nothing, declined 2027-01-01 by S1642** (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-01/standalone-s1642-chains/results.md`):
-0.59% of our libraries' machine code is made from another crate's generics, and chains take 7 s of a 528 s build from nothing. To part crates that wait for one another in small builds, three cuts are filed, S3789 and S3791, the second by dyn Trait. What would reopen them stands in the history of
+0.59% of our libraries' machine code is made from another crate's generics, and chains take 7 s of a 528 s build from nothing. To part crates that wait for one another in small builds, three cuts were filed and built, S3789 and S3791, the two of S3791 by a function that the crate above hands in. What would reopen them stands in the history of
 `CRATE_SPLIT_BY_ITS_USERS`.

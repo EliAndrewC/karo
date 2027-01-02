@@ -195,7 +195,7 @@ impl Land {
             return Ok(Some(format!("its commit failed: {}", out.trim())));
         }
         let head = git(&["rev-parse", "HEAD"])?.1.trim().to_owned();
-        super::file_staged::file_rows(scratch, &head)
+        (self.file_rows)(scratch, &head)
     }
 }
 

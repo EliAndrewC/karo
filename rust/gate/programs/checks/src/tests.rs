@@ -19,3 +19,16 @@ fn every_verb_named_reaches_its_command_and_no_other() {
         format!("{}: no subcommand lane\n", super::NAME)
     );
 }
+
+// Catches a command line that hands the process checks to no one: each would then be refused as a name nobody knows.
+#[test]
+fn the_process_checks_are_among_its_names() {
+    let t = karo_gate_core::ci::fixtures::no_repo("program-process-checks");
+    let words = ["check", "process-idents", &t.display().to_string()].map(str::to_owned);
+    let said = cli(&words);
+    assert!(
+        !said.stderr.contains("usage: karo-gate check"),
+        "{}",
+        said.stderr
+    );
+}

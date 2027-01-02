@@ -11,6 +11,7 @@ pub use karo_gate_land_hand_in::hand_in::foreseen::cli as meets_staging;
 use std::path::Path;
 
 use karo_gate_core::Reply;
+use karo_gate_land_filing::file_staged::file_rows;
 use karo_gate_land_run::{HandHold, NoHold};
 
 // `karo-gate land <args>` from `cwd`, no hold placed.
@@ -23,7 +24,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
 #[must_use]
 pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
     verbs::dispatch(args, cwd, hold)
-        .unwrap_or_else(|| karo_gate_land_run::cli_held(args, cwd, hold))
+        .unwrap_or_else(|| karo_gate_land_run::cli_held(args, cwd, hold, file_rows))
 }
 
 // the git in memory its tests ask through `karo_git_seam` (S2363)

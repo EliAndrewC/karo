@@ -8,10 +8,9 @@ use std::path::Path;
 
 pub use karo_gate_tree::checks::*;
 
-// The process checks are a crate of their own (`karo_gate_process_checks`), and are asked by name here as every other check is.
-use karo_gate_process_checks::checks::{
-    decision_quiz, process_coverage, process_idents, process_self_assessment,
-};
+// What a crate above answers by name: the name a run is recorded under and its outcome, `None` for a name that is none of its own. The process
+// checks are handed in so (`karo_gate_process_checks::checks::asked`), and their crate compiles beside this one.
+pub type HandedIn = fn(&str, &[String]) -> Option<(&'static str, Outcome)>;
 
 mod audit_register;
 pub use audit_register::TOLD as REGISTER_TOLD;
@@ -166,8 +165,8 @@ fn line(
     let _ = append_row_with(root, None, row, root.reader());
 }
 
-// `karo-gate check <name> [args]`.
-pub fn cli(args: &[String], root: &Path) -> crate::Reply {
+// `karo-gate check <name> [args]`, `handed_in` asked of a name that is no check here, before the project's own.
+pub fn cli(args: &[String], root: &Path, handed_in: HandedIn) -> crate::Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     let asked = args.first().map_or("", String::as_str);
     // the tree the check is asked of: the one its words name, else the one the command works in
@@ -207,12 +206,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("tree-scans") => (tree_scans::USAGE_LOG_TOOL, tree_scans::cli(rest, root)),
         Some("pipe-race") => (pipe_race::USAGE_LOG_TOOL, pipe_race::cli(rest, root)),
         Some("gm-attributions") => (gm_attributions::USAGE_LOG_TOOL, gm_attributions::cli(rest)),
-        Some("process-coverage") => (process_coverage::USAGE_LOG_TOOL, process_coverage::cli(rest)),
-        Some("process-idents") => (process_idents::USAGE_LOG_TOOL, process_idents::cli(rest)),
-        Some("process-self-assessment") => (process_self_assessment::USAGE_LOG_TOOL, process_self_assessment::cli(rest)),
         Some("builder-steps") => (builder_steps::USAGE_LOG_TOOL, builder_steps::cli(rest)),
         Some("procedures") => (procedures::USAGE_LOG_TOOL, procedures::cli(rest)),
-        Some("decision-quiz") => (decision_quiz::USAGE_LOG_TOOL, decision_quiz::cli(rest)),
         // the agents' models listed, and one set (`make agent-model`)
         Some("agent-models") => return documents::agent_models::set::cli(rest, root, &karo_gate_core::record::repo::utc_now()[..10]),
         Some("needs") => {
@@ -220,12 +215,15 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             return crate::Reply { stdout: String::new(), stderr: String::new(), code };
         }
         Some("listed") => return own_program::listed(root, rest),
-        name => match own_program::answered(root, name, rest) {
-            Ok((recorded, outcome)) => {
-                own = recorded;
-                (own.as_str(), outcome)
-            }
-            Err(no_answer) => return no_answer,
+        name => match name.and_then(|n| handed_in(n, rest)) {
+            Some(answered) => answered,
+            None => match own_program::answered(root, name, rest) {
+                Ok((recorded, outcome)) => {
+                    own = recorded;
+                    (own.as_str(), outcome)
+                }
+                Err(no_answer) => return no_answer,
+            },
         },
     };
     timed(

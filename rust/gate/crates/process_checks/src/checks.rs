@@ -10,5 +10,24 @@ pub mod process_coverage;
 pub mod process_idents;
 pub mod process_self_assessment;
 
+// The check `name` answered, with the name its run is recorded under; `None` where it is none of these four. Each caller of
+// `karo_gate_checks::checks::cli` hands it in.
+#[must_use]
+pub fn asked(name: &str, rest: &[String]) -> Option<(&'static str, Outcome)> {
+    Some(match name {
+        "process-coverage" => (
+            process_coverage::USAGE_LOG_TOOL,
+            process_coverage::cli(rest),
+        ),
+        "process-idents" => (process_idents::USAGE_LOG_TOOL, process_idents::cli(rest)),
+        "process-self-assessment" => (
+            process_self_assessment::USAGE_LOG_TOOL,
+            process_self_assessment::cli(rest),
+        ),
+        "decision-quiz" => (decision_quiz::USAGE_LOG_TOOL, decision_quiz::cli(rest)),
+        _ => return None,
+    })
+}
+
 #[cfg(test)]
 mod tests;

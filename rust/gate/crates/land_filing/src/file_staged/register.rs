@@ -27,7 +27,9 @@ pub fn asked(tree: &Path, tip: &str, to: &str) -> Result<Said, String> {
         return Ok(Said::default());
     }
     let args = ["audit-register", "--delta", &tree.to_string_lossy()].map(str::to_owned);
-    let said = delta_base::with(tip, || karo_gate_checks::checks::cli(&args, tree));
+    let said = delta_base::with(tip, || {
+        karo_gate_checks::checks::cli(&args, tree, karo_gate_process_checks::checks::asked)
+    });
     let lines = |text: &str| text.lines().map(str::to_owned).collect::<Vec<String>>();
     let mut told = lines(&said.stdout);
     told.retain(|l| l.starts_with(REGISTER_TOLD));

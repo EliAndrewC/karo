@@ -66,6 +66,10 @@
   ],
   "untested_by_design": [
     {
+      "tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/tools.rs",
+      "why": "whose tools judge a first pass; the file-scale gate is asked in the same module and is no part of it"
+    },
+    {
       "tests": "rust/gate/crates/checks/src/checks/file_scale/tests.rs::a_deleted_file_still_in_the_index_is_not_read",
       "why": "a seam of the file listing: git's index names a file the tree no longer holds"
     },

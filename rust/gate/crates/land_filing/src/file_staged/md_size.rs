@@ -22,6 +22,7 @@ pub(super) fn md_sized(aside: &Path, head: &str) -> Result<Option<String>, Strin
     let said = karo_gate_checks::checks::cli(
         &["md-size", "--base", &base, "--filing"].map(str::to_owned),
         aside,
+        karo_gate_process_checks::checks::asked,
     );
     Ok((said.code != 0).then(|| format!("refused - nothing filed, {STAGING} unmoved: md-size refused a .md the clone's commits touch, as the lane's gate would (477 T411) - bring each within the bar as its line says (split it by topic into parts its index names, or roll it over by its tool) in a commit of the clone, then run make file-staged again:\n{}", (said.stdout + &said.stderr).trim_end(), STAGING = *STAGING)))
 }

@@ -30,7 +30,7 @@ const PROGRAM: &str = "cheap/karo-gate-checks";
 pub fn writer(tree: &Path, base: &str, work: &[String], cache: Option<&Path>) -> Option<Land> {
     let changed = sources(tree, work, base);
     let source = changed.first()?;
-    let own = Land::own_tools(tree);
+    let own = Land::own_tools(tree, karo_gate_land_filing::file_staged::file_rows);
     let built = cache.and_then(|c| holding(tree, &c.join(PROGRAM), &changed));
     let (by, build) = match &built {
         Some(program) => (

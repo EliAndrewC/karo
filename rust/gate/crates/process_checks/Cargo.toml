@@ -1,5 +1,6 @@
 # The process checks (499 T91, split out of `karo_gate_checks` by its module graph): `karo-gate check process-idents`,
-# `process-coverage`, `process-self-assessment` and `decision-quiz`, each asked by name through `karo_gate_checks`' command line.
+# `process-coverage`, `process-self-assessment` and `decision-quiz`, each answered by name through `checks::asked`,
+# which each caller of `karo_gate_checks`' command line hands it (S3791).
 [package]
 name = "karo_gate_process_checks"
 version = "0.1.0"

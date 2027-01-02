@@ -159,7 +159,7 @@ impl Land {
             ));
         }
         let head = git(&["rev-parse", "HEAD"])?.1.trim().to_owned();
-        Ok(match super::file_staged::file_rows(scratch, &head)? {
+        Ok(match (self.file_rows)(scratch, &head)? {
             None => Filing::Filed,
             Some(why) => Filing::Stopped(why),
         })

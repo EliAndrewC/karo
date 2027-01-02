@@ -29,7 +29,9 @@ pub const PROMOTION: &str = "promotion";
 pub fn over(tree: &Path, base: &str, at: &str) -> Vec<String> {
     let root = tree.to_string_lossy();
     let args = ["file-scale", "--delta", &root, "--at", at].map(str::to_owned);
-    let said = delta_base::with(base, || karo_gate_checks::checks::cli(&args, tree));
+    let said = delta_base::with(base, || {
+        karo_gate_checks::checks::cli(&args, tree, karo_gate_process_checks::checks::asked)
+    });
     said.stderr.trim().lines().map(str::to_owned).collect()
 }
 

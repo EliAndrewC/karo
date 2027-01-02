@@ -24,6 +24,7 @@ karo_gate_diffrun = { path = "../../crates/diffrun" }
 karo_gate_places = { path = "../../crates/places" }
 karo_gate_plan = { path = "../../crates/plan" }
 karo_gate_process_claims = { path = "../../crates/process_claims" }
+karo_gate_process_checks = { path = "../../crates/process_checks" }
 karo_gate_program = { path = "../common" }
 karo_gate_reviews = { path = "../../crates/reviews" }
 karo_gate_rustc = { path = "../../crates/rustc" }

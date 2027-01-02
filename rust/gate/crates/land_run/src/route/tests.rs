@@ -236,7 +236,11 @@ fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_gr
             &args,
             &fx.root,
             NOTE,
-            (&scripts, &nothing),
+            (
+                &scripts,
+                &nothing,
+                karo_gate_land_filing::file_staged::file_rows,
+            ),
             &rooted(Path::new("."), &logs, vars),
             hold,
         )
@@ -289,7 +293,11 @@ fn a_tickless_landing_outside_the_lane_is_logged_as_refused_and_never_as_an_esca
     let hold = Asked::default();
     for vars in [&[batch][..], &[batch, why][..]] {
         let base = rooted(Path::new("."), &logs, vars);
-        let doors: super::super::Doors<'_> = (&scripts, &|| {});
+        let doors: super::super::Doors<'_> = (
+            &scripts,
+            &|| {},
+            karo_gate_land_filing::file_staged::file_rows,
+        );
         let said = super::super::main_held(&args, &fx.root, NOTE, doors, &base, &hold);
         assert_eq!(said, Ok(2));
         let told = refusal(rule(&rooted(&fx.root, &logs, vars), "449", &[]));

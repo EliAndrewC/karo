@@ -474,6 +474,12 @@ fn of_template(tag: &str, template: &Path) -> Fx {
     landing(dir)
 }
 
+// The fixture's filing: the real one in this crate's tests. Lent to another crate's, a landing files nothing and says so.
+#[cfg(test)]
+const FILING: super::FileRows = karo_gate_land_filing::file_staged::file_rows;
+#[cfg(not(test))]
+pub const FILING: super::FileRows = |_, _| Err("the fixture files nothing".to_owned());
+
 // The landing over the fixture's files in `dir`.
 fn landing(dir: TempDir) -> Fx {
     let root = dir.join("repo");
@@ -482,7 +488,11 @@ fn landing(dir: TempDir) -> Fx {
     let scripts = dir.join("tree/scripts");
     let bin = dir.join("bin");
     let answers = Rc::new(Answers::default());
-    let mut land = Land::new_in(&karo_text::env::Rooted::with(root.clone(), &[]), &scripts);
+    let mut land = Land::new_in(
+        &karo_text::env::Rooted::with(root.clone(), &[]),
+        &scripts,
+        FILING,
+    );
     land.make = bin.join("make").to_string_lossy().into_owned();
     land.said = Some(RefCell::default());
     // a clock that moves only when the wait sleeps: a wait that runs out does so after its two polls, never after 400 real ms

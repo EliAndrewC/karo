@@ -41,7 +41,7 @@ mod tests {
             "audit-register",
         ] {
             let words = [name, "--root", "/nonexistent/at/all"].map(str::to_owned);
-            let said = super::super::cli(&words, Path::new("/nonexistent"));
+            let said = super::super::tests::cli(&words, Path::new("/nonexistent"));
             assert_eq!((said.code, said.stdout.as_str()), (1, ""), "{name}");
             assert!(said.stderr.starts_with("FileNotFoundError"), "{name}");
         }
@@ -57,7 +57,7 @@ mod tests {
         let at = dir.to_string_lossy().into_owned();
         for name in ["tree-scans", "rust-tooling"] {
             let words = [name, "--root", &at].map(str::to_owned);
-            let said = super::super::cli(&words, Path::new("/nonexistent"));
+            let said = super::super::tests::cli(&words, Path::new("/nonexistent"));
             assert_eq!((said.code, said.stdout.as_str()), (1, ""), "{name}");
             assert!(said.stderr.contains("run it from inside"), "{name}");
         }

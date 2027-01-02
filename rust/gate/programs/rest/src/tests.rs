@@ -305,3 +305,17 @@ fn each_other_arm_reaches_its_command() {
     // the usage of the project's own program, or that there is none
     assert_eq!(ask(&["dispatch-dropped"]).code, 2);
 }
+
+// Catches the lint beside a plan's bundle handed a command line that knows none of the process checks.
+#[test]
+fn the_check_it_lints_with_knows_the_process_checks() {
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-rest-checked");
+    let quiz = ["decision-quiz".to_owned()];
+    let said = super::checked(&quiz, Path::new("/nonexistent"));
+    assert_eq!(said.code, 2);
+    assert!(
+        !said.stderr.contains("usage: karo-gate check file-scale"),
+        "{}",
+        said.stderr
+    );
+}

@@ -75,3 +75,24 @@ pub(super) fn commit(dir: &Path) {
 pub(super) fn based(dir: &Path) {
     git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
 }
+
+// Catches one of the four checks answered under another's name, or a name that is none of them taken from the checks asked after these.
+#[test]
+fn each_process_check_answers_by_its_name_and_no_other_does() {
+    let dir = held("asked");
+    let reply = dir.join("reply.md");
+    std::fs::write(&reply, "- [x] An item.\n  evidence: e\n  origin: o\n  verdict: NEEDS-MEASUREMENT\n\n## What is wrong that no item covers?\n").unwrap();
+    let (tree, reply) = (dir.display().to_string(), reply.display().to_string());
+    for (name, word) in [
+        ("process-coverage", &tree),
+        ("process-idents", &tree),
+        ("process-self-assessment", &reply),
+    ] {
+        let (tool, said) = super::asked(name, std::slice::from_ref(word)).unwrap();
+        let want = format!("check-{name}");
+        assert_eq!((tool, said.code), (&*want, 0));
+    }
+    let (tool, said) = super::asked("decision-quiz", &[]).unwrap();
+    assert_eq!((tool, said.code), ("check-decision-quiz", 2));
+    assert!(super::asked("file-scale", &[]).is_none());
+}

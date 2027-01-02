@@ -32,7 +32,10 @@ fn dropped(land: &crate::Land) -> Vec<String> {
 
 #[test]
 fn the_lane_s_pass_runs_the_batch_tree_s_own_tools_and_inherits_no_pin() {
-    let land = crate::Land::own_tools(Path::new("/batch/tree"));
+    let land = crate::Land::own_tools(
+        Path::new("/batch/tree"),
+        karo_gate_land_filing::file_staged::file_rows,
+    );
     assert_eq!(land.scripts, Path::new("/batch/tree/scripts"));
     assert_eq!(dropped(&land), pins());
     // the push's table run through the tree's own launcher
@@ -49,7 +52,7 @@ fn a_task_s_first_pass_keeps_the_hand_in_s_tools() {
     assert_eq!(bare.scripts, tree.join("scripts"));
     assert!(dropped(&land).is_empty());
     // an export still reaches a command of the tree's own tools
-    let own = crate::Land::own_tools(tree);
+    let own = crate::Land::own_tools(tree, karo_gate_land_filing::file_staged::file_rows);
     own.export("KARO_GATE_FRESH", "/kept");
     let c = own.command(&["true"]);
     let fresh = c
@@ -76,7 +79,7 @@ fn a_tree_with_no_scripts_is_judged_by_the_running_build_s() {
     let tree = d.join("tree");
     std::fs::create_dir_all(tree.join("scripts/gates")).unwrap();
     std::fs::write(tree.join("scripts/gates/karo-gate.sh"), "").unwrap();
-    let land = crate::Land::own_tools(&tree);
+    let land = crate::Land::own_tools(&tree, karo_gate_land_filing::file_staged::file_rows);
     let told = || {
         let c = land.command(&["true"]);
         let mut all = c.get_envs();
