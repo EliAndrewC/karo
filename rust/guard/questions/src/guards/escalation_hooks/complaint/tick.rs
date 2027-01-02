@@ -40,7 +40,7 @@ fn secs(utc: &str) -> u64 {
 }
 
 // Whether `task`, `S12` or `F123.T04`, is ticked on develop.
-fn ticked(clone: &Path, task: &str) -> bool {
+pub(super) fn ticked(clone: &Path, task: &str) -> bool {
     ticked_at(clone, karo_project::text("{branches.develop}"), task)
 }
 
@@ -123,10 +123,13 @@ fn overdue(clone: &Path, id: usize, row: &Value) -> Result<(), String> {
     if row["told"] == true || now() < secs(field(row, "since")) + most {
         return Ok(());
     }
+    let waits = field(row, "waits");
     let owes = if fixing {
-        "its tasks have not all landed"
+        "its tasks have not all landed".to_owned()
+    } else if waits.is_empty() {
+        "no agent of the runner's has answered it".to_owned()
     } else {
-        "no agent of the runner's has answered it"
+        format!("its number waits on {waits}, which has not landed")
     };
     say(clone, &format!("The GM's complaint #{id}, \"{}\", has been {} since {}: {owes} (make complaints). Carry it on; it is not for the GM to ask about.", field(row, "words"), field(row, "state"), field(row, "since")));
     change(clone, id, |row| row["told"] = json!(true))
@@ -155,6 +158,12 @@ fn step(clone: &Path, id: usize, row: &Value) -> Result<(), String> {
             let live = stamp(now() + TAKEN);
             return change(clone, id, |row| row["live"] = json!(live));
         }
+    }
+    let waits = field(row, "waits");
+    if !waits.is_empty() && ticked(clone, waits) {
+        // a turn of the row, so that the runner starts its agent at once
+        let why = format!("{waits} has landed, and its number can be chosen");
+        return change(clone, id, |row| turn(row, "open", &why));
     }
     overdue(clone, id, row)
 }

@@ -144,3 +144,14 @@ fn the_tick_runs_where_no_agent_can() {
     assert!(made[1]["refused"].is_string(), "{made:?}");
     assert!(!w.living());
 }
+
+// Would catch an agent started again and again on a complaint whose number waits on a task that counts it.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_row_that_waits_on_a_task_starts_no_agent() {
+    let w = World::new("complaints-waits", Some("runner"), &[], DONE);
+    let row = json!({"state": "open", "since": SINCE, "waits": "S7"});
+    std::fs::write(w.common.join("karo-complaints.jsonl"), row.to_string()).unwrap();
+    assert_eq!(names(&w.at("2026-12-26T02:00:00Z")), [TICKED]);
+    assert!(moves_named(&w.common, ASKED).is_empty());
+}

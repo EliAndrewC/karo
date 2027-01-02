@@ -5,7 +5,8 @@
 // The record is `karo-complaints.jsonl` in the clone's common git directory, one row a complaint, its id its place from 1. A row's `state` says
 // whose turn it is, and only a figure or a fresh reader moves it on:
 //
-// - `open`: its number is to be chosen (`make complaint-number`), by the agent `complaint-count`;
+// - `open`: its number is to be chosen (`make complaint-number`), by the agent `complaint-count`. Where nothing counts it, the row
+//   names the task that will (`waits`, `make complaint-waits`): that task is handed out ahead, and no agent is started till it lands;
 // - `numbered`: a fresh reader, `complaint-read`, tries the number (`make complaint-tried`);
 // - `tried`: its sources are to be counted, each with the task that mends it (`make complaint-sources`), by `complaint-count`;
 // - `fixing`: the tasks land, and then the number is taken again by itself (`tick.rs`, `make complaint-tick`);
@@ -27,6 +28,7 @@ use karo_base::escape::enough;
 use karo_base::state::field;
 use karo_hooks::protocol::Reply;
 use karo_lane::owed_due::stamp;
+use karo_lane::pool_hold::{self, awaited};
 use serde_json::{json, Value};
 
 use super::miss;
@@ -68,6 +70,9 @@ fn turn(row: &mut Value, state: &str, why: &str) {
     row["why"] = json!(why);
     row["since"] = json!(stamp(now()));
     row["told"] = json!(false);
+    if let Some(r) = row.as_object_mut() {
+        r.remove("waits");
+    }
 }
 
 // Sends `row` back to its start, its numbers kept as wrong, each with when it was called so.
@@ -262,6 +267,35 @@ fn source(clone: &Path, entry: &str) -> Result<Value, String> {
     Ok(row)
 }
 
+// `make complaint-waits`: the task that builds the counter the number of an open complaint waits for. A hold on it that does not
+// wait for the GM is lifted.
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+fn waits(clone: &Path, given: &Given) -> Result<String, String> {
+    let (id, _) = given.row(clone, &["open"])?;
+    let task = given.get("TASK");
+    miss::known_task(clone, task)?;
+    if tick::ticked(clone, task) {
+        return Err(format!(
+            "TASK=\"{task}\" is ticked on develop: its counter is there to be chosen (make complaint-number)"
+        ));
+    }
+    let common = dir(clone);
+    if let Some(name) = awaited::name(task) {
+        let held = pool_hold::read(&common);
+        if pool_hold::waits_for_gm(&held, &name).is_none() {
+            pool_hold::clear(&common, &[name], "make complaint-waits")?;
+        }
+    }
+    change(clone, id, |row| {
+        row["waits"] = json!(task);
+        row["why"] = json!(format!(
+            "its number waits on {task}, which builds what counts it"
+        ));
+        row["told"] = json!(false);
+    })?;
+    Ok(format!("#{id} waits on {task}, which is handed out ahead"))
+}
+
 // `make complaint-sources`: all that makes it up, counted, each with the task that mends it or why it is left.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 fn sources(clone: &Path, given: &Given) -> Result<String, String> {
@@ -367,6 +401,7 @@ pub(super) fn cli(args: &[String]) -> Option<Reply> {
         "complaint-number" => number::chosen,
         "complaint-tried" => number::tried,
         "complaint-sources" => sources,
+        "complaint-waits" => waits,
         "complaint-verdict" => verdict,
         "complaint-tick" => |clone, _| tick::tick(clone),
         "complaints" => |clone, _| Ok(listed(clone)),

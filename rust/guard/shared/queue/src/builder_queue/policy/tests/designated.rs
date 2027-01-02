@@ -466,3 +466,38 @@ fn a_new_bug_is_in_while_its_severity_joins() {
     let major = "470 T2 a new bug, its severity major".to_owned();
     assert_eq!(of_470(), [major, format!("470 T3 {critical}"), t7]);
 }
+
+// Would catch: the task a complaint waits on left out of the designated work or taken off it by a later `make designate`, ranked behind
+// the others, or kept ahead once the complaint is closed.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: a ranking over a world of its own, as this file's tests are
+#[test]
+fn the_task_a_complaint_waits_on_is_in_the_set_and_goes_first() {
+    let (_dir, clone) = world("designated-awaited", "");
+    let git = clone.join(".git");
+    tasks(
+        &clone,
+        "470-dep",
+        "- [ ] T1 designated\n- [ ] T2 plain\n- [ ] T3 counts it\n",
+    );
+    designate(&clone, &["470 T1"], &[]);
+    let record = git.join(pool_hold::awaited::FILE);
+    std::fs::write(&record, r#"{"state":"open","waits":"F470.T3"}"#).unwrap();
+    let r = ranked(&clone, "");
+    assert_eq!(
+        why_in(&clone, "470 T3").as_deref(),
+        Some(designated::AWAITED)
+    );
+    assert_eq!(why_of(&r, "470 T2").as_deref(), Some(OFF));
+    // behind the owed repair the world holds, ahead of the designated task
+    assert_eq!(names(&r.work)[1], "470 T3");
+    // the priority the ranking reads holds it once, ahead of what `make prioritize` named
+    let first = ["470 T1".to_owned(), "470 T3".to_owned()];
+    pool_hold::run::write_priority(&git, &first, UTC).unwrap();
+    assert_eq!(
+        crate::builder_queue::policy::run::priority_of(&clone),
+        ["470 T3", "470 T1"]
+    );
+    std::fs::write(&record, r#"{"state":"closed","waits":"F470.T3"}"#).unwrap();
+    assert_eq!(why_in(&clone, "470 T3"), None);
+}

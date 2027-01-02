@@ -726,3 +726,47 @@ fn a_moment_given_wrong_words_is_put_right_by_its_own_message() {
     let again = ["ID=1", "WORDS=the fifth time I ask"];
     wrong(&d, "complaint", again, "could not be written");
 }
+
+// Would catch a complaint left waiting on a counter nobody hands out: the task not recorded or left held, a notice that blames an agent,
+// and the row not turned once the counter lands.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_number_that_waits_on_a_counter_names_it_till_it_lands() {
+    let d = world();
+    open(&d);
+    let common = d.join(".git");
+    let name = "standalone S7".to_owned();
+    karo_lane::pool_hold::set(
+        &common,
+        std::slice::from_ref(&name),
+        "filed under the pause",
+        SAID,
+    )
+    .unwrap();
+    wrong(
+        &d,
+        "complaint-waits",
+        ["ID=1", "TASK=S8"],
+        "is no task of this tree",
+    );
+    right(&d, "complaint-waits", ["ID=1", "TASK=S7"]);
+    assert_eq!(row(&d)["waits"], "S7");
+    assert!(karo_lane::pool_hold::read(&common).is_empty());
+    assert_eq!(karo_lane::pool_hold::awaited::tasks(&common), [name]);
+    let _ = said(&common);
+    clock("2026-12-27T13:00:00Z");
+    right(&d, "complaint-tick", []);
+    let told = said(&common).unwrap();
+    let held = told.contains("its number waits on S7, which has not landed");
+    assert!(held, "{told}");
+    tick_task(&d);
+    right(&d, "complaint-tick", []);
+    assert!(row(&d)["waits"].is_null());
+    assert_eq!(row(&d)["since"], "2026-12-27T13:00:00Z");
+    wrong(
+        &d,
+        "complaint-waits",
+        ["ID=1", "TASK=S7"],
+        "is ticked on develop",
+    );
+}

@@ -28,7 +28,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 </style>
 <main>
 <h1>make targets</h1>
-<p class=lede>Every target in the karo skill's Makefile, grouped. 354 documented. Generated from the Makefile - edit the target's <code>##</code> line, not this page.</p>
+<p class=lede>Every target in the karo skill's Makefile, grouped. 355 documented. Generated from the Makefile - edit the target's <code>##</code> line, not this page.</p>
 <h2>Tests</h2>
 <p class=sec>The four tiers, cheapest first. Where a test LIVES decides when it runs, so these differ by scope rather than by filter.</p>
 <div class=scroll><table><tr><th>target</th><th>arguments</th><th>what it is</th></tr>
@@ -147,6 +147,7 @@ footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:v
 <tr><td class=n>make complaint-tick<span class=b title='called by a recipe or a script - you would not type this'>internal</span></td><td class=a>&ndash;</td><td>the lane&#x27;s runner, each hour: the number of each complaint whose fixes are live taken again, and what stands too long said (S1842)</td></tr>
 <tr><td class=n>make complaint-tried</td><td class=a>CHEAT GOOD ID NOGOOD PASSES</td><td>a complaint&#x27;s number tried by one who did not choose it: the cheapest change that would pass it and leave the GM as annoyed, and a stretch they did not mind, which it must pass (S1842)</td></tr>
 <tr><td class=n>make complaint-verdict</td><td class=a>ID VERDICT WHY</td><td>what the reader found who set out to prove a complaint not done: DONE closes it, NOT-DONE sends it back to its sources; DROPPED is the GM&#x27;s own word (S1842)</td></tr>
+<tr><td class=n>make complaint-waits</td><td class=a>ID TASK</td><td>the task that builds what counts an open complaint, where nothing does yet: it is handed out ahead, and no agent is started on the complaint till it lands (S3732)</td></tr>
 <tr><td class=n>make complaints</td><td class=a>&ndash;</td><td>the GM&#x27;s complaints: their words each time, whose turn each is and why, its numbers, the wrong ones, and its sources (S1842)</td></tr>
 <tr><td class=n>make context-ok</td><td class=a>AID WHY</td><td>let one builder past the context cap for an hour, after its resume was escaped with CONTEXT_OK - each call it lets through recorded in the guard log (feature 451 T13, plan D9)</td></tr>
 <tr><td class=n>make coordinator-handover</td><td class=a>SESSION TRANSCRIPT</td><td>THE COORDINATOR&#x27;S HANDOVER (470 T59): writes &lt;git common dir&gt;/karo-handover/&lt;utc&gt;.md - the owed items, what waits on the GM, the builders in flight with their briefs, the pool, the lane&#x27;s batches and repairs, the queues, the knobs and the GM&#x27;s messages since the session&#x27;s last handover - and logs it, run by hand: a record that outlives a compaction (its Stop hold past handover-at and the /clear hand-off retired, 477 T269)   [TRANSCRIPT=&lt;path&gt;] [SESSION=&lt;id&gt;]</td></tr>

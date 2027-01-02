@@ -96,3 +96,15 @@
 - **Rejected**: such a page as met, for it would be the cheapest cheat, or as not met, for the GM was once given one honestly to see a new form.
 - **Rejected**: the message's own words for what a page covers: they can claim anything.
 - **Reopens**: a way found to lower the figure with the GM not shown the tasks asked for, or over 10 doubtful in a look.
+
+## A complaint whose number nothing counts yet names the counting task, which is handed out ahead (2027-01-01, S3732, `complaint_proved`)
+
+- **Weighed**: a further attempt after S1842, not enough because a case was left: S1842 let `complaint-count` file the counting task and stop, and
+  nothing read that answer. **The cause**: the task's name stood in the agent's reply alone, so complaints 14, 15 and 16 stood two days, an agent
+  started on each every 6 hours (`complaint-asked` in `lane.jsonl`), while S3098, S3107 and S3119 were outside the designated work.
+- **Taken**: `complaint_proved` served: `make complaint-waits` puts the task on the row; `karo_lane::pool_hold::awaited` has it in the designated
+  work and first on the priority, read at each ranking, so no later `make designate` or `make prioritize` takes it off. No agent starts on a row
+  that waits; the tick turns it once the task is ticked; the two-day notice names the task. A hold that does not wait for the GM is lifted.
+- **Rejected**: writing the task into `pool-designated.json` and `pool-priority.json` as it is named: a later `WORK=`, `DROP=` or `LEAVE=` takes it off.
+- **Rejected**: adding it to a standing run list: that list is the GM's or the session's own choice of all that is worked.
+- **Reopens**: a complaint that stands two days with its counting task open and unbriefed.

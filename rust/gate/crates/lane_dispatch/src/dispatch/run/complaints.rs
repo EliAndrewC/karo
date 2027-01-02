@@ -5,6 +5,8 @@
 // - [`ASKED`]: the agent whose step it is, started: [`COUNT`] chooses the number and counts the sources, [`READ`], which built and chose none
 //   of it, tries the number and tries to prove the thing not done. One agent at a time.
 //
+// A row that names a task it `waits` on starts none: the tick turns it once that task lands.
+//
 // An agent that ends with its step undone leaves the row as it was, and is started again after [`AGAIN_S`]. The tick says a row that no
 // agent answers in two days, so a knob or a start that fails stays no secret.
 
@@ -96,7 +98,7 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
         last.is_some_and(|l| !past(at, l, AGAIN_S))
     };
     let owed = standing(at.common).into_iter().find_map(|(id, row)| {
-        let agent = agent(&text(&row, "state"))?;
+        let agent = agent(&text(&row, "state")).filter(|_| text(&row, "waits").is_empty())?;
         (!tried(id, &row)).then_some((id, row, agent))
     });
     let Some((id, row, agent)) = owed else {

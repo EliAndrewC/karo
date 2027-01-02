@@ -828,6 +828,7 @@ fn held_or_joined(
     )))
 }
 
+pub mod awaited;
 pub mod came_of;
 pub mod category;
 

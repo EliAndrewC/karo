@@ -656,10 +656,17 @@ pub fn runners_said<'a>(common: &Path, r: &'a super::Ranking) -> (Vec<&'a Ranked
 }
 
 // The priority set with no run standing over the clone `clone` (`make prioritize`,
-// [`karo_lane::pool_hold::run::standing_priority`]).
+// [`karo_lane::pool_hold::run::standing_priority`]), the tasks the GM's complaints wait on ahead of it
+// ([`karo_lane::pool_hold::awaited`]).
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
 pub fn priority_of(clone: &Path) -> Vec<String> {
-    karo_lane::pool_hold::run::standing_priority(&super::super::common_of(clone))
+    let common = super::super::common_of(clone);
+    let mut names = karo_lane::pool_hold::awaited::tasks(&common);
+    let set = karo_lane::pool_hold::run::standing_priority(&common);
+    let rest: Vec<String> = set.into_iter().filter(|n| !names.contains(n)).collect();
+    names.extend(rest);
+    names
 }
 
 // The rank of the names put first, and of the work that goes before them.

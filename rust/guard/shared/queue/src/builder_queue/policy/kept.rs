@@ -67,6 +67,7 @@ pub static COMMON: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
         karo_lane::pool_hold::mode::FILE, // the GM's mode ONE BY ONE, read as a pause
         karo_lane::pool_hold::category::FILE,
         karo_lane::pool_hold::designated::FILE,
+        karo_lane::pool_hold::awaited::FILE, // a task a complaint waits on ranks first
         super::forms::FILE,
         super::labels::FILE,
         "pool-priority.json", // a priority set or ended ranks afresh

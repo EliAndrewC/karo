@@ -3,7 +3,8 @@
 // ranking and never stored, since a wait changes and `make designate DROP=` takes a cause away. The ranking, `make designate`'s listing,
 // the research places and the briefs all ask this one reading.
 //
-// WHAT IS IN: what was named, a feature with each of its open tasks; what the record marks as come of a repair, a new showstopper or a new bug of the status line;
+// WHAT IS IN: what was named, a feature with each of its open tasks; the task a complaint of the GM's waits on
+// ([`karo_lane::pool_hold::awaited`]); what the record marks as come of a repair, a new showstopper or a new bug of the status line;
 // each other new bug while its severity is one that joins ([`joins`]), so one raised or lowered since moves on or off;
 // whatever an open member waits on ([`Walk::on`]); and each task the record says came of a member, open or done. An owed repair is work
 // of the ranking's own and always offered. A task met twice is walked once, so a ring of waits ends.
@@ -46,6 +47,9 @@ pub const REPAIR: &str = "an owed repair";
 
 // The setting that says how bad a new bug is to join: `critical`, or `major` for those too.
 const BUGS: &str = "designated-bugs";
+
+// Why a task is in that a complaint waits on.
+pub const AWAITED: &str = "a complaint of the GM's waits on it";
 
 // Why a task is in that a builder was at when its work was taken off.
 pub const FINISHING: &str = "under way as its work was taken off, it finishes";
@@ -219,6 +223,10 @@ pub fn set(f: &From, d: &Designated) -> Set {
         } else {
             w.put(name, why);
         }
+    }
+    // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+    for name in karo_lane::pool_hold::awaited::tasks(&reads.common) {
+        w.put(&name, AWAITED);
     }
     w.walked();
     for name in &d.finishing {

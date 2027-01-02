@@ -338,6 +338,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/complaint.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/complaint/heard.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -598,6 +602,10 @@
       "citation": "// PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`"
     },
     {
+      "file": "rust/guard/shared/lane/src/pool_hold/awaited.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/guard/shared/lane/src/session_shells.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
@@ -630,7 +638,15 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/designated.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/other_hold.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
@@ -925,6 +941,7 @@
     "rust/guard/shared/lane/src/owed_due.rs",
     "rust/guard/shared/lane/src/owed_due/news.rs",
     "rust/guard/shared/lane/src/owed_due/tests.rs",
+    "rust/guard/shared/lane/src/pool_hold/awaited.rs",
     "rust/guard/shared/lane/src/session_shells.rs",
     "rust/guard/shared/lane/src/stop_pass.rs",
     "rust/guard/shared/lane_facts/src/at_work/tests.rs",
@@ -933,7 +950,10 @@
     "rust/guard/shared/lane_facts/src/shown.rs",
     "rust/guard/shared/lane_facts/src/shown/tests.rs",
     "rust/guard/shared/lane_facts/src/transcripts.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/designated.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/other_hold.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/designated.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/other_hold.rs",
     "rust/guard/shared/records/src/ledger.rs",
     "rust/guard/shared/records/src/ledger/tests.rs",
@@ -989,6 +1009,14 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3098"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3107"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3111"
     },
     {
@@ -1018,6 +1046,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3729"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3732"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -2122,6 +2154,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S3713"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3732"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
@@ -3702,6 +3738,10 @@
       "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
+      "file": "rust/guard/shared/lane/src/pool_hold/awaited.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/guard/shared/lane/src/session_shells.rs",
       "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
@@ -3742,7 +3782,19 @@
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/designated.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/other_hold.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/designated.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

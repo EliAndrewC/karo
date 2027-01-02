@@ -29,7 +29,8 @@ stands where it does. Your prompt names yours. Take its one step, and stop.
    Where the thing itself cannot be counted, take the nearest and say why in `STANDIN=`.
 3. Look for a `make` target that counts it (`make help`); `make screen-turns` is one. It must take `SINCE=` and `UNTIL=` and print `NUMBER <n> WORK
    <n>` as its last line, the work being what must go on for a good figure to mean anything. None does: look for an open task that builds it (`make
-   task-files`), file one where there is none, and stop. The row waits, and you are started on it again.
+   task-files`), file one where there is none, name it with `make complaint-waits ID=<n> TASK=<task>`, and stop. The task is handed out ahead, and
+   you are started on the row again once it lands.
 4. Set the bar from what they said, or from a time they were content. Never from what we can reach.
 5. `make complaint-number ID=<n> RUN="make <target>" MOST=<bar>|LEAST=<bar> HOURS=<n> WORK=<n> COUNTS="<what of theirs it counts>" [STANDIN="<why
    the thing itself cannot be counted>"] [BESIDE=1] [MENDED=<task>]`. It is run at each moment they complained, and refused where it calls one good. `BESIDE=1`
