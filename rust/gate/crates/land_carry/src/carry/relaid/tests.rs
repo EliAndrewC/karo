@@ -488,3 +488,79 @@ fn a_task_filed_before_the_move_arrives_typed_and_a_standalone_one_s_file_is_lai
         task("F498.T04", four, "")
     );
 }
+
+// Would catch: an old tick lost or written as the work's own where the base's archive held ticked tasks already; a ticked task filed by
+// the work that gains a type; and an edit of a task the tip holds as a ticked line alone, or a removal of one it lacks, that stops.
+// SLOW: four repositories, each a pick on the real git, which is what lays the moved tree
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+#[test]
+fn ticks_of_before_the_work_and_tasks_the_tip_has_no_file_of_are_carried() {
+    let (_dir, root, base) = world("relaid-had");
+    let old = "# 498-a - the ticked tasks\n\n- [x] T00 zero\n      verify: DONE. z\n";
+    git(&root, &["checkout", "-q", "--detach", &base]);
+    let base = commit(&root, "had", &[("specs/498-a/tasks-done.md", old)]);
+    // one more tick beside the old one
+    let done = format!("{old}- [x] T01 one\n      verify: DONE. a\n");
+    let less = TASKS.replace("- [ ] T01 one\n", "");
+    let shut = "specs/closed/standalone-tasks/S12.md";
+    let filed = task("S12", "title: twelve", "");
+    let names = carried(
+        &root,
+        &base,
+        &[
+            ("specs/498-a/tasks.md", &less),
+            ("specs/498-a/tasks-done.md", &done),
+            (shut, &filed),
+        ],
+    );
+    let held = names.contains("A\tspecs/closed/standalone-tasks/S5.md");
+    assert!(held, "{names}");
+    assert_eq!(at(&root, shut), filed);
+    // the record is as the base had it: the tick went to the task's own file
+    assert!(!names.contains("tasks-done.md"), "{names}");
+
+    // the old tick's words alone changed: no task is taken out of the record, which the tip here lacks
+    let (_dir, root, base) = world("relaid-reworded");
+    git(&root, &["checkout", "-q", "--detach", &base]);
+    let base = commit(&root, "had", &[("specs/498-a/tasks-done.md", old)]);
+    let work = old.replace("DONE. z", "DONE. zz");
+    let record = format!("{HOME}/tasks-done.md");
+    assert_eq!(
+        stopped(
+            &root,
+            &base,
+            &[("specs/498-a/tasks-done.md", &work)],
+            &[("x", "1\n")]
+        ),
+        [record]
+    );
+
+    // T02 taken out, which the tip no longer has
+    let (_dir, root, base) = world("relaid-gone");
+    let two = format!("{HOME}/tasks/F498.T02.md");
+    let work = TASKS.replace(
+        "- [ ] T02 [kind: docs/tooling] two\n      research: rendering\n",
+        "",
+    );
+    let none: [String; 0] = [];
+    let later = [(two.as_str(), ""), ("x", "1\n")];
+    assert_eq!(
+        stopped(&root, &base, &[("specs/498-a/tasks.md", &work)], &later),
+        none
+    );
+    assert!(!root.join(&two).exists());
+
+    // T03 is a ticked line alone at the tip
+    let (_dir, root, base) = world("relaid-line");
+    let three = format!("{HOME}/tasks/F498.T03.md");
+    let lines = format!("{HOME}/tasks.md");
+    let work = TASKS.replace("three", "three more");
+    let later = [
+        (three.as_str(), ""),
+        (lines.as_str(), "# Tasks\n\n- [x] T03 three\n"),
+    ];
+    assert_eq!(
+        stopped(&root, &base, &[("specs/498-a/tasks.md", &work)], &later),
+        [three]
+    );
+}

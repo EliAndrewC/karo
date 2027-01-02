@@ -17,7 +17,7 @@ use karo_queue::builder_queue::policy::held::{named_in, Crates};
 use karo_records::features::archive::less::{less, Less};
 use karo_records::features::archive::series::Series;
 use karo_records::features::archive::{plan_parts, DIR, RECORDS, REVIEW, TASKS_DONE};
-use karo_records::features::lookup::{self, At, Feature, Folder, Place, Unit, SPECS};
+use karo_records::features::lookup::{self, At, Feature, Folder, Place, SPECS};
 use karo_records::features::numbered::Kind;
 use karo_records::features::task_file::{self, listed_at, split};
 use karo_records::features::task_turned::{holds, lists, turned, unpointed, Listed, Lists, Turned};
@@ -84,15 +84,6 @@ fn among(path: &str, open: bool) -> String {
         format!("{dir}/{name}")
     } else {
         format!("{dir}/closed/{name}")
-    }
-}
-
-// The id of the standalone task whose file is at `path`, and whether it stands among the open ones.
-fn standalone_id(path: &str) -> Option<(String, bool)> {
-    let read = lookup::read(path)?;
-    match read.unit {
-        Unit::Standalone(id) => Some((id.to_owned(), read.folder == Some(Folder::Open))),
-        Unit::Feature(_) => None,
     }
 }
 
@@ -259,19 +250,16 @@ impl Work<'_> {
         }
     }
 
-    // The standalone tasks' files `files` that the work changes, each side by its path: the tasks laid over the tip's as a feature's are. One
+    // The standalone tasks' files `files` that the work changes, each by its path with its id and whether it stands among the open ones: the tasks laid over the tip's as a feature's are. One
     // that a side holds malformed is written as it is.
     pub(super) fn standalone_tasks(
         &mut self,
-        files: BTreeMap<String, Sides>,
+        files: BTreeMap<String, (String, bool, Sides)>,
     ) -> Result<(), String> {
         let home = lookup::home(lookup::Kind::Standalone);
         let mut sides = [Side::default(), Side::default()];
         let mut standing = BTreeMap::new();
-        for (path, entries) in files {
-            let Some((id, open)) = standalone_id(&path) else {
-                continue;
-            };
+        for (path, (id, open, entries)) in files {
             let tip = self.store.text(&self.tip, &path);
             let texts = entries.each_ref().map(|side| {
                 let side = side.as_ref()?;

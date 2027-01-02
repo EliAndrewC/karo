@@ -103,3 +103,35 @@ fn a_part_that_a_side_did_not_add_is_none() {
         Ok(None)
     );
 }
+
+// Would catch a part both sides added judged against the history as HEAD had it, where the merged one in the index holds more: an
+// entry lost unseen, or a part that loses nothing stopped.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn a_part_both_added_is_ours_where_the_merged_history_holds_the_rest() {
+    let dir = karo_os::tempdir::TempDir::new("history-both");
+    let root: &std::path::Path = dir.path();
+    let git = |words: &[&str]| {
+        let said = karo_os::testkit::git::run(&root.to_string_lossy(), words);
+        assert!(said.ok(), "{}", said.err);
+    };
+    let put = |path: &str, tasks: &[&str]| {
+        let at = root.join(path);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, file(tasks)).unwrap();
+        git(&["add", "-A"]);
+        git(&["commit", "-qm", path]);
+    };
+    let (history, part) = ("docs/process/A/history.md", "docs/process/A/history/02.md");
+    git(&["init", "-q", "-b", "main"]);
+    put(history, &["S9"]);
+    git(&["checkout", "-q", "-b", "theirs"]);
+    put(part, &["S9", "S1"]);
+    git(&["checkout", "-q", "main"]);
+    put(part, &["S1", "S2"]);
+    let (text, _) = super::part(root, part, "theirs").unwrap().unwrap();
+    assert_eq!(
+        text,
+        file(&["S1", "S2"]).trim_end_matches('\n').to_owned() + "\n"
+    );
+}

@@ -78,3 +78,27 @@ fn moved_and_edited(tag: &str, before_parting: bool) {
     assert!(matches!(picked, Picked::Done { .. }));
     assert_eq!(std::fs::read_to_string(dir.join(moved)).unwrap(), edited);
 }
+
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+// Catches a file under `specs/` that did stand on HEAD's line, and was moved there, read as a draft never landed: renames would be off
+// and the work's edit of it would stop the pick. Not a task's file, which is put at its new place before this is asked.
+// SLOW: a dozen starts of the real git, whose pairing of renamed files is the fault
+#[test]
+fn an_edit_of_a_moved_file_that_is_no_task_follows_it() {
+    let dir = repo("pick-moved-note");
+    let (note, moved) = (
+        "specs/open/features/537-x/a.md",
+        "specs/open/features/537-x/b.md",
+    );
+    commit(&dir, note, &stub("F537.T01"));
+    let start = git(&dir, &["rev-parse", "HEAD"]);
+    let edited = format!("{}more\n", stub("F537.T01"));
+    commit(&dir, note, &edited);
+    let sha = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["checkout", "-q", "--detach", &start]);
+    git(&dir, &["mv", note, moved]);
+    git(&dir, &["commit", "-qm", "moved"]);
+    let picked = pick(&dir, &sha, Lines::Kept, Rules::Every).unwrap();
+    assert!(matches!(picked, Picked::Done { .. }));
+    assert_eq!(std::fs::read_to_string(dir.join(moved)).unwrap(), edited);
+}

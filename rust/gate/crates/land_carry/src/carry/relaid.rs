@@ -101,7 +101,7 @@ impl Work<'_> {
     // Every path the commit changes, as each side is to have it.
     fn laid(&mut self) -> Result<(), String> {
         let mut features: BTreeMap<String, BTreeMap<String, Sides>> = BTreeMap::new();
-        let mut standalone: BTreeMap<String, Sides> = BTreeMap::new();
+        let mut standalone = BTreeMap::new();
         for (path, sides) in self.store.changes(&self.revs[0], &self.revs[1])? {
             match lookup::read(&path) {
                 Some(PathRead {
@@ -114,10 +114,14 @@ impl Work<'_> {
                     files.insert(file.to_owned(), sides);
                 }
                 Some(PathRead {
-                    unit: Unit::Standalone(_),
+                    unit: Unit::Standalone(id),
+                    folder,
                     ..
                 }) => {
-                    standalone.insert(path, sides);
+                    // read here alone, so that no second reading of the path can fail
+                    // PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+                    let named = (id.to_owned(), folder == Some(Folder::Open), sides);
+                    standalone.insert(path, named);
                 }
                 _ => self.at_path(&path, sides)?,
             }

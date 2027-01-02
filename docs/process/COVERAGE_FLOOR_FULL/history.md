@@ -165,3 +165,13 @@
   closure it became a named function (`maker`, `filer`, `stood`, `settling`, `spanned`), and `foretold.rs`'s branch that nothing could miss became a plain line.
 - **Rejected**: leaving `guard`'s and `questions`'s later lines to another task: they were few, in crates already open.
 - **Reopens**: the next validation lists more than 10 lines of these four crates that no later task brought in.
+
+## An arm no caller could reach goes as the last lines of land_carry that T48 left are tested (2027-01-01, 538 T52, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T48, not enough because left by plan (a step of a job cut into steps): T48 filed 11 lines of
+  `land_carry` that need a history or a moved-features scenario laid in git. **The cause**: no test gave a base with ticked tasks already, a tip
+  holding a task as a ticked line alone, or a history merged beside a part; the moved-file tests of `pick/tests/e2e.rs` do not reach
+  line 153 of `pick.rs`, their commit being written again onto HEAD before the question is asked; and `standalone_id` read again a path `laid` had already read.
+- **Taken**: `laid` hands `standalone_tasks` the id it read, so `standalone_id` is gone; the other lines are each run by a test of the crate.
+- **Rejected**: a test of `standalone_id` alone for its feature arm: no caller could give it such a path.
+- **Reopens**: the next validation lists more than 3 of the lines `F538.T52.md` names.
