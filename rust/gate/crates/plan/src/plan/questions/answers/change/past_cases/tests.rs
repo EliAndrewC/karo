@@ -52,9 +52,8 @@ fn an_answer_gives_counts_or_says_that_none_is_on_record() {
             "7 counts more cases",
         ),
     ] {
-        let Past::Neither(Some(told)) = past(said) else {
-            unreachable!("{said:?}")
-        };
+        #[rustfmt::skip]
+        let Past::Neither(Some(told)) = past(said) else { unreachable!() };
         assert!(told.starts_with(why), "{told}");
     }
 }

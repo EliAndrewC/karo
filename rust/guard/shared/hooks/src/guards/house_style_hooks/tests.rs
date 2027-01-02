@@ -856,3 +856,10 @@ fn a_worked_project_s_file_is_corrected_by_its_folder_s_name() {
     ));
     assert_eq!(said("/host-l7r-repo/setting/x.md"), Report::Silent);
 }
+
+// Catches an opener that stands apart taken for the command's program.
+// Asserts HOUSE_STYLE_CORRECTED.bash_corrected.
+#[test]
+fn an_opener_of_its_own_is_passed_over() {
+    assert_eq!(super::command_words("$( ls"), ["ls"]);
+}

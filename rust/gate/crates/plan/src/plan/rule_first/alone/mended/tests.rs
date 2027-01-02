@@ -7,7 +7,7 @@ use karo_os::tempdir::TempDir;
 use karo_records::features::review_record;
 use serde_json::{json, Value};
 
-use super::super::super::super::record::{record_blocks, record_task};
+use super::super::super::super::record::{record_blocks, record_task, Stop};
 use super::super::super::super::sections::{block_digest, blocks, digest, task_sections};
 use super::super::super::super::tests::run;
 use super::super::super::tests::{put, row, world, LINE};
@@ -399,4 +399,11 @@ fn a_review_that_judged_a_removed_block_is_settled() {
     assert!(done.unwrap().contains("the plan is CLEAR"));
     let kept = review_record::value(&dir).unwrap();
     assert_eq!(kept["blocks"]["## Summary"]["verdict"], "CLEAR");
+}
+
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.
+#[test]
+fn a_stop_of_either_kind_says_its_words() {
+    assert_eq!(super::why_of(Stop::Refused("a".to_owned())), "a");
+    assert_eq!(super::why_of(Stop::Declined("b".to_owned())), "b");
 }

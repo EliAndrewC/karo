@@ -263,9 +263,8 @@ fn a_program_is_told_the_call_s_folder_and_a_suite_asks_its_own_checkout() {
     let d = project("listed-told", ASKED, "cat >&2; exit 2");
     let mut event = call("PreToolUse", &d, &json!({"command": "ls"}));
     let told = judged(&event, &[d.path()]);
-    let [Answer::Refuse(input)] = &told[..] else {
-        unreachable!("{told:?}")
-    };
+    #[rustfmt::skip]
+    let [Answer::Refuse(input)] = &told[..] else { unreachable!() };
     let input: Value = serde_json::from_str(input).unwrap();
     assert_eq!(
         input[super::CALLED_IN],

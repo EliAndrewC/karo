@@ -171,3 +171,11 @@ fn a_second_read_is_recorded_whole_and_ends_at_the_tenth() {
     assert_eq!(hold(&dir), None);
     assert_eq!(owed(&dir, "T10", None), None);
 }
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round.
+#[test]
+fn a_second_read_that_blocked_is_told_with_the_rounds_before() {
+    let blocked = json!({PLAN_SECONDS: {"T10": {"verdict": "BLOCKED"}}});
+    let told = super::told(&blocked, "T10");
+    assert_eq!(told["block_reviews"][0]["tasks"], json!(["T10"]));
+}

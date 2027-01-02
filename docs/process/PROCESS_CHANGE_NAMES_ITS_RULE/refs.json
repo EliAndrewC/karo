@@ -645,6 +645,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/rule_block/tests.rs",
     "rust/gate/crates/plan/src/plan/bundle/rule_history.rs",
     "rust/gate/crates/plan/src/plan/bundle/rule_history/tests.rs",
+    "rust/gate/crates/plan/src/plan/bundle/tests.rs",
     "rust/gate/crates/plan/src/plan/checklist.rs",
     "rust/gate/crates/plan/src/plan/cited_rules.rs",
     "rust/gate/crates/plan/src/plan/cited_rules/tests.rs",
@@ -5564,6 +5565,10 @@
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/bundle/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/checklist.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked"
     },
@@ -5606,6 +5611,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/hand_fix/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/hand_fix/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_asked_too"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/hand_fix/tests.rs",
@@ -5686,6 +5695,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/left_out/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/left_out/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/left_out/tests.rs",
@@ -5818,6 +5831,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/rule_first/alone/mended/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/alone/mended/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule_first/alone/mended/tests.rs",

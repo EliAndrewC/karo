@@ -60,6 +60,11 @@ pub fn notes<'a>(text: &'a str, task: &str) -> Vec<&'a str> {
         .collect()
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+fn joined(why: Vec<String>) -> String {
+    why.join("; ")
+}
+
 // The file `whole` of `task` with its notes as `edit` leaves them, `edit` being given them as they stand under a box, the box's line first.
 //
 // # Errors
@@ -69,13 +74,13 @@ pub fn in_file(
     task: &str,
     edit: impl FnOnce(&str) -> String,
 ) -> Result<String, String> {
-    let (_, text) = split(whole).map_err(|why| why.join("; "))?;
+    let (_, text) = split(whole).map_err(joined)?;
     let edited = edit(&format!(
         "- [ ] {task}\n{}",
         notes_of(text.trim_start_matches('\n')).0
     ));
     let notes = edited.split_once('\n').map_or("", |(_, notes)| notes);
-    with_notes(whole, notes).map_err(|why| why.join("; "))
+    with_notes(whole, notes).map_err(joined)
 }
 
 // What opens a late note's mark, after its finding: `make task-add FOLD_INTO=T<n>` writes a note so - `<finding> [late: <who held T<n>>]` -

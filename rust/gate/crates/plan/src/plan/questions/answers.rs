@@ -328,7 +328,8 @@ pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option
     if whys.is_empty() {
         return sum;
     }
-    let sum = sum.map_or_else(String::new, |s| format!("; {s}"));
+    let sep = if sum.is_some() { "; " } else { "" };
+    let sum = format!("{sep}{}", sum.unwrap_or_default());
     let when = if done { "" } else { " due before the work" };
     let bound = super::super::small::UNDER;
     Some(format!("{task}'s questions{when} are not all answered - {}. {}. A change under {bound} code lines owes none of them, and one under the setting `small-change-lines` whose section says small change its aims alone: make it first, then ask again{sum}", whys.join("; "), an_answer()))

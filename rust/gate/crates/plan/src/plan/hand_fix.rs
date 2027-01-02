@@ -122,9 +122,14 @@ fn whole(root: &Path, commit: &str) -> Result<String, Stop> {
     Ok(id)
 }
 
+// The common git directory of the tree at `root`, or `root` itself where it is no git tree.
+fn common_of(root: &Path) -> PathBuf {
+    karo_text::layout::common_dir(root).unwrap_or_else(|| root.to_path_buf())
+}
+
 // The file of the commit `id`.
 fn kept_at(root: &Path, id: &str) -> PathBuf {
-    let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.to_path_buf());
+    let common = common_of(root);
     common.join(DIR).join(format!("{id}.json"))
 }
 
@@ -162,7 +167,7 @@ fn keep(root: &Path, commit: &str, text: &str) -> Result<String, Stop> {
 // What a fix `id` kept while promotion stands red is told: filed is not fixed, and how its mend is owed; empty where promotion is not red.
 // PROCESS: COORDINATOR_KEPT_AWAKE.mend_owed_till_passed
 fn owed_mend(root: &Path, id: &str) -> String {
-    let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.to_path_buf());
+    let common = common_of(root);
     let log = karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG);
     let red = mend::red_now(&karo_lane::lane_log::lines_with(&log, &["\"check\""]));
     red.map_or_else(String::new, |batch| {
@@ -265,7 +270,7 @@ fn bundle(root: &Path, out_root: &Path, commit: &str, on_sum: bool) -> Result<St
         &["show", "--format=", &id, "--", ".", ":(exclude)specs"],
     );
     let _ = std::fs::write(out.join("change.diff"), diff + "\n");
-    let tree = std::path::absolute(root).unwrap_or_else(|_| root.to_path_buf());
+    let tree = std::path::absolute(root).unwrap_or_default();
     let (what, order, form, who, open) = if on_sum {
         let _ = std::fs::write(out.join("sum.md"), format!("{summed}\n"));
         let order = format!(
@@ -333,7 +338,7 @@ fn record(root: &Path, commit: &str, review: &Value, declared: &str) -> Result<S
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look
 fn keep_one(root: &Path, commit: &str) -> Result<String, Stop> {
     let id = whole(root, commit)?;
-    let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.to_path_buf());
+    let common = common_of(root);
     let had = all(&common).len();
     unanswered::small::keep_landed(root, &common, &format!("{id}^"), &id).map_err(Stop::Refused)?;
     let said = if all(&common).len() > had {

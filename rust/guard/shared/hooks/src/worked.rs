@@ -27,7 +27,12 @@ impl Worked {
     pub fn here() -> Self {
         let exe = std::env::current_exe().unwrap_or_default();
         let served = std::fs::read_to_string(exe.with_file_name(MARK)).ok();
-        let told = served.map(|t| t.trim_end().to_owned());
+        Self::served(served.as_deref())
+    }
+
+    // [`Self::here`] with `served`, the mark a kept build has beside it.
+    fn served(served: Option<&str>) -> Self {
+        let told = served.map(str::trim_end).map(str::to_owned);
         let tree = told.or_else(|| karo_text::env::opt("KARO_GUARD_TREE"));
         tree.map_or_else(Self::default, |t| Self::of(Path::new(&t)))
     }

@@ -5,7 +5,10 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{decide, form_problem, is_new, judge, judge_staging, problem, standing, why};
+use super::{
+    approved_alone, decide, form_problem, is_new, judge, judge_staging, planned, problem, standing,
+    why,
+};
 use crate::protocol::{Answer, Event};
 use karo_os::session::Session;
 use karo_os::testkit::launcher as launcher_says;
@@ -24,6 +27,10 @@ fn spec(root: &str, feature: &str, text: &str) {
     let d = format!("{root}/specs/open/features/{feature}");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(format!("{d}/spec.md"), text).unwrap();
+}
+
+fn no_messages() -> &'static [String] {
+    &[]
 }
 
 fn line(words: &str) -> String {
@@ -310,11 +317,10 @@ fn a_moved_feature_committed_from_another_repository_is_not_new() {
     std::fs::write(to, "another text of the same feature\n").unwrap();
     git(&at, &["add", "-A"]);
     let cmd = format!("cd {at} && git commit -m x");
-    let none: [String; 0] = [];
-    assert_eq!(judge_staging(&cmd, &here, || &none[..]), []);
+    assert_eq!(judge_staging(&cmd, &here, no_messages), []);
     spec(&at, "390-new", "# new\n");
     git(&at, &["add", "-A"]);
-    let new = judge_staging(&cmd, &here, || &none[..]);
+    let new = judge_staging(&cmd, &here, no_messages);
     assert_eq!(new.len(), 1);
     assert!(new[0].1.contains("390-new"));
 }
@@ -347,3 +353,16 @@ const CLOSED: (&str, &str) = (
     "# 300\n\n**Status**: Done 2026-10-01 - measured\n",
 );
 const OPEN: (&str, &str) = ("301-open", "# 301\n\n**Status**: Filed\n");
+
+// Catches a feature with a task or a status taken for one filed on approval alone, and the GM's review box counted as a task.
+// Asserts SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt.
+#[test]
+fn a_feature_filed_on_approval_alone_has_no_task_and_no_status() {
+    let dir = karo_os::tempdir::TempDir::new("approved-alone");
+    let write = |file: &str, text: &str| std::fs::write(dir.join(file), text).unwrap();
+    assert!(!approved_alone(dir.path()));
+    write("spec.md", &line("file this as a feature"));
+    assert!(approved_alone(dir.path()) && !planned(dir.path()));
+    write("tasks.md", "# Tasks\n\n- [ ] T01 one\n");
+    assert!(planned(dir.path()) && !approved_alone(dir.path()));
+}

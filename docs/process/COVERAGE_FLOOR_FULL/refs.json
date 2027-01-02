@@ -90,6 +90,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/folded.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/process_claims/src/process/each.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -315,6 +319,8 @@
     "rust/gate/crates/measure_time/src/measure/task_time/tiers.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/covers.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/tasks.rs",
+    "rust/gate/crates/plan/src/plan/folded.rs",
+    "rust/gate/crates/plan/src/plan/folded/tests.rs",
     "rust/gate/crates/process_claims/src/process/each.rs",
     "rust/gate/crates/rustc/src/rustc.rs",
     "rust/gate/crates/rustc/src/rustc/assertline.rs",
@@ -406,6 +412,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T06"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T08"
     },
     {
@@ -471,6 +481,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T47"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T48"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
@@ -1218,6 +1232,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T06"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T08"
     },
     {
@@ -1275,6 +1293,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T47"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T48"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
@@ -1744,6 +1766,14 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/tasks.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/folded.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/folded/tests.rs",
       "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {

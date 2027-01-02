@@ -715,3 +715,20 @@ fn decide_names_each_of_its_steps() {
 fn the_usage_line_names_request_split() {
     assert!(super::USAGE.contains("| request-split <feature> |"));
 }
+
+// Catches a nit of a task with no record voiding something, and a plan's section told where there is only its stub or none.
+#[test]
+fn a_feature_with_nothing_recorded_voids_and_shows_nothing() {
+    let root = repo();
+    let dir = feature_at(
+        &root,
+        Some("# Plan\n\n### T01 x\n\nthe way\n"),
+        None,
+        "999-x",
+    );
+    assert_eq!(super::arbiter_nit_listed(&dir, "T01", "a", "b"), Ok(vec![]));
+    let shown = super::show::task_section(&dir, "T01").unwrap();
+    assert!(shown.0 == "plan.md" && shown.1.contains("the way"));
+    assert_eq!(super::show::task_section(&dir, "T02"), None);
+    assert!(!super::filed::unchanged(&dir, "T01"));
+}

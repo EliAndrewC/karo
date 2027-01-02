@@ -138,3 +138,10 @@ fn a_refusal_over_the_line_is_kept_once() {
     assert_eq!(kept, [json!({"stopped": "F999.T01", "line": ""})]);
     assert_eq!(whole_id(Path::new(STANDALONE), "S1"), "S1");
 }
+
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another.
+#[test]
+fn the_sums_asked_again_are_the_last_by_number() {
+    let said = second(&[aim("S12", Some(true), false), aim("S3", Some(true), false)]);
+    assert!(said.find("sum of S3").unwrap() < said.find("sum of S12").unwrap());
+}

@@ -55,9 +55,12 @@ fn command(args: &[OsString]) -> Option<&'static str> {
 
 // `go`, the program's answer to `args`, its steps told where its verb is one of [`WALKED`].
 pub(super) fn by_name(args: &[OsString], go: impl FnOnce() -> Reply) -> Reply {
-    let proc = Path::new("/proc");
+    by_name_at((Path::new("/proc"), std::process::id()), args, go)
+}
+
+// [`by_name`] for the process `own` of `proc`.
+fn by_name_at((proc, own): (&Path, u32), args: &[OsString], go: impl FnOnce() -> Reply) -> Reply {
     let Some(name) = command(args) else {
-        let own = std::process::id();
         let Some(make) = asked_by(proc, own) else {
             return go();
         };
@@ -284,5 +287,25 @@ mod tests {
         let told = [&row["make"], &row["step"], &row["code"]].map(ToString::to_string);
         assert_eq!(told, ["\"how-sure\"", "\"run\"", "1"]);
         assert!(row["t1"].as_str() > row["t0"].as_str());
+    }
+
+    // Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+    // Would catch a command with no steps of its own, asked by a make, that no line tells.
+    #[test]
+    fn a_command_not_walked_is_told_by_the_make_above_it() {
+        let dir = karo_os::tempdir::TempDir::new("walked-named");
+        let events = dir.join("events");
+        std::fs::create_dir_all(&events).unwrap();
+        karo_text::env::set("KARO_EVENTS_DIR", &events);
+        process(dir.path(), 10, 1, "make how-sure");
+        process(dir.path(), 11, 10, "bash -c x");
+        process(dir.path(), 12, 11, "karo-gate x");
+        let done = by_name_at((dir.path(), 12), &[OsString::from("find")], || Reply {
+            stdout: String::new(),
+            stderr: String::new(),
+            code: 3,
+        });
+        assert_eq!(done.code, 3);
+        assert_eq!(written(&events)[0]["make"], "how-sure");
     }
 }

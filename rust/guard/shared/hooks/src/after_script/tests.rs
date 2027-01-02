@@ -5,7 +5,7 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::json;
 
-use super::{said, trees, unread, Look, STARTS, UNNAMED};
+use super::{brought, said, trees, unread, Look, STARTS, UNNAMED};
 use crate::protocol::{Answer, Event};
 use karo_os::testkit::git;
 
@@ -149,9 +149,8 @@ fn write(d: &Path, file: &str, body: &str) {
 // Apply the mark an answer keeps.
 fn apply(answers: Vec<Answer>) {
     for a in answers {
-        let Answer::OnPass(w) = a else {
-            panic!("{a:?}")
-        };
+        #[rustfmt::skip]
+        let Answer::OnPass(w) = a else { panic!() };
         (w.apply)(&w.with);
     }
 }
@@ -271,4 +270,42 @@ fn new_files_are_read_by_the_untracked_cache_wherever_they_stand() {
     all.retain(|f| f != "was/old");
     assert_eq!(all, ["n/m/x y", "staged", "was/new"]);
     assert_eq!(karo_base::untracked::scans(), 1);
+}
+
+// Catches a tree told twice where a command moves into a folder of the one it starts in.
+// Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
+#[test]
+fn a_tree_a_command_moves_within_is_looked_at_once() {
+    let d = world("moves");
+    assert_eq!(trees("cd sub && ls", &d), [d.to_path_buf()]);
+}
+
+// Catches a file that a branch holds as it stands laid to the command that ran beside the one that carried it.
+// Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
+#[test]
+fn a_file_that_a_branch_holds_so_was_brought() {
+    let d = world("brought");
+    let s = d.to_string_lossy().into_owned();
+    git::run(&s, &["branch", "held"]);
+    git::run(&s, &["checkout", "-q", "-b", "own"]);
+    write(&d, "b", "mine\n");
+    std::fs::remove_file(d.join("a")).unwrap();
+    let [a, b] = ["a", "b"].map(|f| d.join(f).display().to_string());
+    assert!(brought(&d, &[&a, &b], &["held"]).is_empty());
+    write(&d, "a", "old\n");
+    assert_eq!(brought(&d, &[&a, &b], &["held", "refs/heads/own"]), [&a]);
+}
+
+// Catches a look that finds its files by their time asking git for them, or telling one written before the command.
+// Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
+#[test]
+fn a_look_by_time_tells_the_files_written_since_its_mark() {
+    let d = world("by-time");
+    let by_time = Look {
+        name: "by-time",
+        places: &[],
+        token: None,
+        by_time: |tree| Some(vec![tree.join("a"), tree.join("none")]),
+    };
+    assert_eq!(found(&by_time, &d, || write(&d, "a", "new\n")), ["a"]);
 }

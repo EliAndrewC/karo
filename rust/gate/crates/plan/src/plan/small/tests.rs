@@ -85,7 +85,9 @@ fn the_code_lines_alone_are_counted_the_added_or_the_removed() {
     });
     assert_eq!(of("rust/a.rs", &format!("@@ -0,0 +1,8 @@\n{whole}")), 4);
     let gone = "--- a/rust/b.rs\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-a();\n-b();\n";
-    assert_eq!(counted(gone, &|_| String::new()), 2);
+    assert_eq!(counted(gone, &str::to_owned), 2);
+    let cut = "+++ b/rust/a.rs\n@@ -0,0 +1,2 @@\n+a();\n\\ No newline at end of file\n+b();\n";
+    assert_eq!(counted(cut, &str::to_owned), 2);
 }
 
 // Would catch: the bound off by one, an untracked file left out, a tree with nothing changed called small, and a plan's own text in its diff.

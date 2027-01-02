@@ -708,3 +708,17 @@ fn a_judge_of_a_rule_finds_in_its_part_of_the_record_what_the_whole_holds() {
         }
     }
 }
+
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.
+#[test]
+fn a_task_s_answers_have_a_digest_that_a_verdict_must_hold() {
+    let (_root, dir) = world();
+    let sha = super::answers_now(&dir, "T01").unwrap();
+    assert_eq!(super::answers_now(&dir, "T09"), None);
+    let record =
+        serde_json::json!({"process_rules": {"T01": {"verdict": "CLEAR", "answers_sha256": sha}}});
+    assert!(super::cleared(&record, "T01") && !super::cleared(&record, "T02"));
+    let section = super::answered_in(&dir, "T01");
+    assert!(super::holds(&record, &dir, "T01", &section));
+    assert!(!super::holds(&record, &dir, "T01", "other"));
+}

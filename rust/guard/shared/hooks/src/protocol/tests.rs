@@ -399,9 +399,8 @@ fn each_guard_of_a_stop_leaves_a_timing_row() {
     // its time is counted, and a Stop's below, which has its rows, is not
     let counted = || karo_os::guard_times::read(d.path(), (0.0, 1e12));
     let calls = counted();
-    let [call] = &calls[..] else {
-        panic!("{calls:?}");
-    };
+    #[rustfmt::skip]
+    let [call] = &calls[..] else { panic!() };
     assert_eq!(
         (&*call.event, &*call.guard, call.runs),
         ("PreToolUse", "g", 1)

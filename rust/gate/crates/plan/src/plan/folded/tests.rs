@@ -72,3 +72,17 @@ fn a_file_s_notes_are_edited_as_a_box_s() {
     assert_eq!(got.unwrap(), want);
     assert!(in_file("no header\n", "T2", str::to_owned).is_err());
 }
+
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+#[test]
+fn an_edit_of_the_notes_is_written_back_into_the_file() {
+    let whole = "---\nid: T01\ntitle: x\n---\n\ntext\n";
+    let got = in_file(whole, "T01", |t| format!("{t}{FOLDED}a lint\n")).unwrap();
+    assert!(got.contains("a lint"), "{got}");
+}
+
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+#[test]
+fn a_file_whose_header_is_unread_is_not_edited() {
+    assert!(in_file("no header\n", "T01", str::to_owned).is_err());
+}

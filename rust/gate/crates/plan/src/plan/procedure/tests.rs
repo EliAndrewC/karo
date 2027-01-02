@@ -83,7 +83,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_not_its_review() {
     // untagged, the changed section is owed as any task's
     task_files(&dir, TAGGED.replace("[procedure: conv] ", ""));
     let (ok, why) = tick_gate(&dir, &root, None, "T06");
-    assert!(!ok && why.contains("## T06 the wells"), "{why}");
+    assert!(!ok && why.contains("## T06 the wells"));
 }
 
 // `karo-gate plan decided`, which the landing's first pass asks, refuses an unrecorded procedure task with its close-out command and
@@ -211,7 +211,7 @@ fn plan_delta_owes_no_approach_block_of_a_procedure_task() {
     let (_root, dir) = reviewed("- [ ] T05 the bath\n- [ ] T06 [procedure: conv] the wells\n");
     let plan =
         "# Plan\n\n### T05 Approach (checklist part A)\n\n1. x\n\n### T06 repair r1 (a red)\n\nx\n";
-    let refusal = super::super::lint::plan_refusal(&dir, plan, &[], &str::is_empty, &|_| true);
+    let refusal = super::super::lint::plan_refusal(&dir, plan, &[], &str::is_empty, &str::is_empty);
     assert_eq!(refusal, "");
     task_files(&dir, "- [ ] T05 the bath\n- [ ] T06 the wells\n");
     let refusal = super::super::lint::plan_refusal(&dir, plan, &[], &str::is_empty, &|_| true);

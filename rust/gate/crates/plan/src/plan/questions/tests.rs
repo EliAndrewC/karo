@@ -515,3 +515,12 @@ fn the_lists_alone_leave_every_deeper_when_out() {
     assert_eq!(count(&seen, "DEEPER WHEN"), 0);
     assert_eq!(count(&seen, "SETTLED BY"), 18);
 }
+
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
+#[test]
+fn a_list_of_a_type_and_a_page_is_shown_whole() {
+    let list = super::list("Lane", "p.md");
+    assert!(
+        list.of == "Lane" && list.page == "p.md" && list.light.is_none() && list.shown.is_none()
+    );
+}

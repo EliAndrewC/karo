@@ -95,3 +95,26 @@ fn a_moved_entry_or_another_page_s_heading_is_not_its_own() {
     assert_eq!(of("standalone", "S12").ids, ["S12"]);
     assert_eq!(of("999", "T01").ids, ["999 T01", "F999.T01"]);
 }
+
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out.
+#[test]
+fn a_history_the_change_wrote_is_copied_as_it_stood_before() {
+    let (_root, dir) = world();
+    let tree = dir
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap();
+    let mut own = of("999", "T01");
+    let was = Some("## Before\n".to_owned());
+    own.before
+        .insert("docs/process/A/history.md".to_owned(), was);
+    let out = karo_os::tempdir::TempDir::new("cut-copy");
+    let root = copy(tree, out.path(), &own);
+    let got = std::fs::read_to_string(root.join("docs/process/A/history.md")).unwrap();
+    assert_eq!(got, "## Before\n");
+}

@@ -193,3 +193,10 @@ fn one_landed_change_in_five_waits_for_its_judge() {
     let waits = |v: bool| super::rule_waits(&serde_json::json!({ super::PASSED_OVER: v }));
     assert_eq!((waits(false), waits(true)), (true, false));
 }
+
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_asked_too.
+#[test]
+fn a_folder_that_is_no_git_tree_is_its_own_common_directory() {
+    let dir = karo_os::tempdir::TempDir::new("hand-fix-no-git");
+    assert_eq!(super::common_of(dir.path()), dir.path());
+}

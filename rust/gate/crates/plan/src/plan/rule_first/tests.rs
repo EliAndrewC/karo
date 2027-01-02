@@ -131,9 +131,8 @@ fn a_verdict_without_its_own_search_is_refused() {
     ] {
         let mut rows = row();
         rows[0][key] = value;
-        let Err(Stop::Refused(said)) = of(rows) else {
-            panic!("{key} passed")
-        };
+        #[rustfmt::skip]
+        let Err(Stop::Refused(said)) = of(rows) else { panic!() };
         assert!(said.contains(why) && said.contains(&form(&all)), "{said}");
     }
 }

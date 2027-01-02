@@ -589,3 +589,12 @@ fn the_patterns_of_an_id_s_owner_are_built_for_a_text_that_holds_an_id() {
 }
 
 mod carried;
+
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer.
+#[test]
+fn a_paragraph_ends_at_the_next_heading_and_a_reader_is_told_of_the_histories() {
+    let got = super::paragraphs_at("D1 one\n## H\n", |_| true, &super::DECISION);
+    assert!(!format!("{got:?}").contains("## H"));
+    let held = "### T01 Questions: any work (docs/process/question-lists/x.md)\n";
+    assert!(super::but_named(&[held], true).contains("histories"));
+}

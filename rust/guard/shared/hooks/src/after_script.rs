@@ -239,10 +239,8 @@ pub fn brought<'a>(tree: &Path, files: &[&'a str], refs: &[&str]) -> Vec<&'a str
     let fed = |args: &[&str], text: String| {
         let mut git = command("git");
         let said = karo_os::spawn::fed(git.arg("-C").arg(tree).args(args), text);
-        said.map_or_else(
-            |_| String::new(),
-            |o| String::from_utf8_lossy(&o.stdout).into_owned(),
-        )
+        said.map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+            .unwrap_or_default()
     };
     let top = format!("{}/", tree.display());
     let path = |f: &'a str| f.strip_prefix(&top).unwrap_or(f);

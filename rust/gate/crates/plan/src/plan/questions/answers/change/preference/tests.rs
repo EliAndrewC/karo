@@ -46,3 +46,11 @@ fn an_answer_names_the_rule_and_its_place_or_quotes_the_detail() {
     }
     assert_eq!(said_of("words", None), None);
 }
+
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.preference_becomes_rule.
+#[test]
+fn what_the_answers_say_is_read_from_the_task_s_own_list_alone() {
+    let section = "### T01 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. **Which rule does this serve, change or add?**\n   - **Answer**: changes A.one\n\n";
+    assert!(said_of(section, None).is_some());
+    assert!(said_of(section, Some("T02")).is_none());
+}

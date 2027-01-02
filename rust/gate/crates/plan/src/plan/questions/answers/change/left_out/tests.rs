@@ -170,3 +170,11 @@ fn no_rule_is_weighed_against_one_that_the_files_cite() {
     cites(&format!("B.{}", many.join(", B.")));
     assert!(ask(plain).unwrap().contains(" and 1 more. A bug"));
 }
+
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out.
+#[test]
+fn a_feature_s_task_is_written_by_its_number() {
+    let dir = std::path::Path::new("/x/529-a");
+    assert_eq!(super::as_written(dir, "T05"), "529 T05");
+    assert_eq!(super::as_written(dir, "S12"), "S12");
+}

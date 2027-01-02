@@ -136,7 +136,7 @@ fn a_walked_verb_s_steps_are_told_whichever_program_answers_it() {
     let events = karo_os::tempdir::TempDir::new("walked-by-any");
     karo_text::env::set("KARO_EVENTS_DIR", events.path());
     let args = ["plan", "decide"].map(OsString::from);
-    let _ = cli_os("p", &args, &|_| None);
+    let _ = cli_os("p", &args, &mine);
     let files = std::fs::read_dir(events.path()).unwrap().flatten();
     let all: String = files
         .filter_map(|f| std::fs::read_to_string(f.path()).ok())

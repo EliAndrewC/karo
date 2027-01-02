@@ -181,3 +181,11 @@
   calls or that a reached failure shares (`joined` in `checks.rs` and in `late.rs`, `told` in `outside_sets.rs`, `or_raised` in `tick.rs`, `unfiled` in `opened.rs`).
 - **Rejected**: testing here the lines that came into `karo_queue`, `karo_gate_checks` and `task_tick` after the list was read: F538.T47 holds them, so that this piece ends.
 - **Reopens**: the next validation lists more than 10 lines of these four crates that neither F538.T47 nor a later task holds.
+
+## Piece 6 is handed in with what its tests reach, and the rest filed as a task of its own (2027-01-01, 538 T06, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T03, not enough because left by plan (a step of a job cut into steps): piece 6 holds five other
+  crates. **The cause**: a closure that runs only on a failure, and code landed after a list was read (`brought` of `after_script.rs`).
+- **Taken**: the lines of `hooks`, `programs/common` and most of `plan` are tested; `pace`, `land_carry` and the rest of `plan` are F538.T48.
+- **Rejected**: one hand-in for all five crates: its size fills a builder's context.
+- **Reopens**: the next validation lists more than 10 lines of `hooks` or `programs/common` that no later task brought in.

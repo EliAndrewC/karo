@@ -118,6 +118,7 @@
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
     "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs",
+    "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs",
     "scripts/gates/review-gate.sh",
     "scripts/sync-with-main.sh",
     "tests/hooks/test-review-gate.sh"
@@ -335,6 +336,10 @@
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs",
+      "rule": "SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/feature_approval_hooks/tests.rs",
       "rule": "SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt"
     },
     {

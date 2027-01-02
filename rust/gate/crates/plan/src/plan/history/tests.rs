@@ -665,3 +665,8 @@ fn a_decision_edited_in_its_part_has_its_earlier_text() {
     let had = History::new(&plan, "HEAD").block("### D1 a", &block_digest(&first));
     assert_eq!(had.as_deref().map(str::trim), Some(first.trim()));
 }
+
+#[test]
+fn no_commit_named_is_no_task_file_changed() {
+    assert!(super::changed_files(Path::new("/nowhere"), &[], &[]).is_empty());
+}

@@ -152,3 +152,27 @@ fn a_guard_reads_one_name_and_the_call_keeps_what_was_typed() {
     let file = json!({"file_path": "/t43/host/karo/a", "new_string": "b"});
     assert_eq!(back(file.clone()), file);
 }
+
+// Catches a call with a word that is no text broken as its names are read.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_word_that_is_no_text_is_left_as_it_is() {
+    let _dir = world(Path::new("/t06"));
+    let mut call = json!({"cwd": 5});
+    Named::of(&mut call);
+    assert_eq!(call, json!({"cwd": 5}));
+}
+
+// Catches a kept build that reads another tree's list than the one its mark names.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_kept_build_s_mark_names_its_tree() {
+    let dir = world(Path::new("/t06m"));
+    karo_text::env::set("KARO_GUARD_TREE", "/nowhere");
+    let marked = format!("{}\n", dir.path().display());
+    let worked = Worked::served(Some(&marked));
+    assert_eq!(
+        worked.named("/t06m/shop/a").as_deref(),
+        Some("/t06m/shop/a")
+    );
+}

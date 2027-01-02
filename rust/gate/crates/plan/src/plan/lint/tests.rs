@@ -937,3 +937,10 @@ fn a_finding_in_a_task_s_own_file_is_placed_there() {
     assert_eq!(at("It takes 48"), "tasks/F1.T02.md:9");
     assert_eq!(at("It takes 9"), "plan.md:5");
 }
+
+// Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once.
+#[test]
+fn a_place_in_a_plan_of_one_file_is_its_own_line() {
+    let none = Path::new("/nowhere/specs/open/features/999-x");
+    assert_eq!(super::place(none, "a\nb\n", 2), "plan.md:2");
+}
