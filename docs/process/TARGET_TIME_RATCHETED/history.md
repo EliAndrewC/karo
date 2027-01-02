@@ -149,3 +149,14 @@
 - **Rejected**: pace asking which tasks a category takes: a task filed under the hold has had no builder, so the list at the setting is enough.
 - **Measurements**: `measurements/2027-01-01/s3766-hold-kinds/results.md`.
 - **Reopens**: a look whose reader finds under `between-builders-min` minutes in which a category's or a whole feature's hold stood.
+
+## A switch's hold of research or map work is told to the pool's log, so the minutes between two builders leave it out (2027-01-01, S3767, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S3766, not enough because left by plan: it filed the two switches as `S3767`. **The cause**: `pace/waits.rs`
+  reads only what a setter logs, and the switches' setters logged nothing.
+- **Taken**: `category::switches_told`, asked by `lane setting-filed`, writes a set or lifted line where a switch's category differs from what
+  the log last told.
+- **Rejected**: a line written by each switch's own setter: two programs, one of them the project's, and a missed one would stay missed.
+- **Rejected**: `pace` reading `switches.toml`: it holds the state in force, not since when each task was held.
+- **Measurements**: `measurements/2027-01-01/s3767-switch-holds/results.md`.
+- **Reopens**: a look whose reader finds under `between-builders-min` minutes in which a switch's hold stood.

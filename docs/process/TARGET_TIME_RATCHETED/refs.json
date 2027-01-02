@@ -291,6 +291,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/pool_hold/category.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/category.rs",
       "citation": "// PROCESS: `TARGET_TIME_RATCHETED.finished_tasks_looked_at`"
     },
     {
@@ -408,6 +412,7 @@
     "docs/process/performance-checklist.md",
     "rust/gate/crates/checks/src/checks/gm_attributions.rs",
     "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",
+    "rust/gate/crates/lane/src/lane/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/pace.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/pace.rs",
@@ -610,6 +615,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3766"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3767"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -1333,6 +1342,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3767"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "537 T06"
     },
     {
@@ -1514,6 +1527,18 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3766-hold-kinds/results.md",
       "name": "S3766"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3767-switch-holds/holds.py",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3767-switch-holds/results.md",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3767-switch-holds/results.md",
+      "name": "S3767"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
@@ -1984,6 +2009,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/lane/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs",

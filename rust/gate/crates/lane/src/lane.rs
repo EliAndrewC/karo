@@ -15,6 +15,7 @@ use std::sync::Arc;
 use karo_gate_core::Reply;
 use karo_gate_task_base::held::REFS;
 use karo_lane::lane_log::tail::Rows;
+use karo_lane::pool_hold::category;
 use karo_lane_facts::ref_names::TASK_BRANCHES;
 use karo_queue::builder_queue::repairs::{Repair, FIXUP};
 
@@ -264,7 +265,16 @@ pub(crate) fn cli_in(
         }),
         // the record's commit, alone and filed onto `staging`, the last step of each target that writes a setting
         ["setting-filed", paths @ ..] => {
-            crate::filing::setting::cli(cwd, env("MSG").as_deref(), paths)
+            let mut said = crate::filing::setting::cli(cwd, env("MSG").as_deref(), paths);
+            // a switch thrown holds or frees its category's tasks, which the pool's log is told of here
+            let common = clone_or(asks.clone_dir(), cwd);
+            if let Some(Err(e)) = common.ok().map(|c| category::switches_told(&c)) {
+                said.stderr.push_str(&format!(
+                    "setting-filed: the pool's log was not told: {e}\n"
+                ));
+                said.code = 1;
+            }
+            said
         }
         ["--work", common] => runner::work_cli(Path::new(common), env),
         ["--work", "--tier", "check", common] => runner::check::work_cli(Path::new(common), env),

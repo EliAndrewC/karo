@@ -671,3 +671,27 @@ fn the_desk_s_and_the_spec_cycle_s_verbs_are_asked_of_the_clone() {
     let none = r.stdout.contains("no ask of this feature stands");
     assert!(r.code == 1 && none, "{}", r.stdout);
 }
+
+// Catches a switch thrown whose category the pool's log is not told of, silently: a log that cannot be written fails the step.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_filed_setting_tells_the_pool_s_log_of_a_switch_s_category() {
+    let dir = repo("lane-told");
+    let v = json!({"research": {"state": "deferred", "why": "w", "utc": "2026-12-25T00:00:00Z"}});
+    karo_os::testkit::knobs::write(dir.path(), &v.to_string());
+    let log = dir.path().join(".git").join(karo_text::names::POOL_LOG);
+    let args = ["setting-filed", "no-such-record"];
+    assert_eq!(ask(&args, dir.path()).code, 0);
+    assert!(std::fs::read_to_string(&log)
+        .unwrap()
+        .contains("hold-category-set"));
+    std::fs::remove_file(&log).unwrap();
+    std::fs::create_dir(&log).unwrap();
+    let said = ask(&args, dir.path());
+    assert_eq!(said.code, 1);
+    assert!(
+        said.stderr.contains("the pool's log was not told"),
+        "{}",
+        said.stderr
+    );
+}

@@ -113,6 +113,54 @@ fn each_switch_holds_its_own_tasks_and_one_filed_later() {
     assert_eq!(pool_hold::recorded(&common).len(), 1);
     switched(&root, "open", "on");
     assert_eq!(pool_hold::read(&common).len(), 1);
+    a_switch_thrown_and_thrown_back_is_told_once_each_way();
+}
+
+// Catches a switch's category that holds tasks with no line pace can read, and a second line for a state already told.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+// Called by the test above: the module holds no more tests that start git.
+fn a_switch_thrown_and_thrown_back_is_told_once_each_way() {
+    let (root, common) = clone("told");
+    let log = common.join(karo_text::names::POOL_LOG);
+    switches_told(&common).unwrap();
+    assert!(!log.exists());
+    switched(&root, "deferred", "off");
+    switches_told(&common).unwrap();
+    switches_told(&common).unwrap();
+    switched(&root, "open", "on");
+    switches_told(&common).unwrap();
+    switches_told(&common).unwrap();
+    let text = std::fs::read_to_string(&log).unwrap();
+    let told: Vec<(String, String, serde_json::Value)> = text
+        .lines()
+        .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
+        .map(|v| {
+            (
+                v["event"].as_str().unwrap().to_owned(),
+                v["category"].as_str().unwrap().to_owned(),
+                v["names"].clone(),
+            )
+        })
+        .collect();
+    let of = |event: &str, name: &str, names| (event.to_owned(), name.to_owned(), names);
+    let want = [
+        of(
+            "hold-category-set",
+            RESEARCH,
+            json!(["417 T5", "standalone S1"]),
+        ),
+        of("hold-category-set", MAP, json!(["417 T6", "standalone S4"])),
+        of("hold-category-lifted", RESEARCH, json!([])),
+        of("hold-category-lifted", MAP, json!([])),
+    ];
+    assert_eq!(told, want);
+    // a log that cannot be written is said
+    switched(&root, "deferred", "on");
+    std::fs::remove_file(&log).unwrap();
+    std::fs::create_dir(&log).unwrap();
+    assert!(switches_told(&common)
+        .unwrap_err()
+        .contains(karo_text::names::POOL_LOG));
 }
 
 // Catches research held by an entry of another state or by a record that does not read or is gone, each of which leaves it open.

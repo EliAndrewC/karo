@@ -184,6 +184,38 @@ pub fn standing(common: &Path) -> Vec<Category> {
     out
 }
 
+// The two switches' categories as the pool's log last told them, brought up to the switches: a set line where one stands and none was
+// told, with the open tasks it takes, a lifted line where one told no longer stands. `lane setting-filed`, the last step of each `make`
+// target that throws a switch, asks it.
+// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+//
+// # Errors
+// The log's path and the write's error.
+pub fn switches_told(common: &Path) -> Result<(), String> {
+    // read before the lock: they ask git
+    let (now, open) = (standing(common), open_tasks(common));
+    let _lists = super::lock::taken(common)?;
+    let text = std::fs::read_to_string(common.join(karo_text::names::POOL_LOG)).unwrap_or_default();
+    let lines: Vec<Value> = text
+        .lines()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect();
+    for name in [RESEARCH, MAP] {
+        let last = lines.iter().rev().find(|v| v["category"] == name);
+        let told = last.is_some_and(|v| v["event"] == super::log::CATEGORY_SET);
+        match now.iter().find(|c| c.name == name) {
+            Some(c) if !told => {
+                let own = open.iter().filter(|w| c.takes(w));
+                let own: Vec<&str> = own.map(|w| w.name.as_str()).collect();
+                super::log::category(common, super::log::CATEGORY_SET, (name, &own))?;
+            }
+            None if told => super::log::category(common, super::log::CATEGORY_LIFTED, (name, &[]))?,
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
 // The categories `all` recorded whole; the file goes with the last of them.
 fn write(common: &Path, all: &[Category]) -> Result<(), String> {
     let p = common.join(FILE);

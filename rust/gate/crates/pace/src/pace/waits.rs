@@ -3,7 +3,8 @@
 // off; the pool paused for the account's cap; a hand-in awaiting promotion, until the repair it brought is filed; a finished task briefed again;
 // and, after a hold or a light give-back, the queue for as long as no builder place stood empty. Also (S3764) a hold set by `make pool-hold` or
 // `make run-stop`, from its `hold-set` line to the `hold-lifted` one, or to the task's next brief: a task's own hold, its whole feature's
-// (named by the number alone), or a category's (`CATEGORY=`, its `hold-category-set` line naming the tasks), each ended by its own lift.
+// (named by the number alone), or a category's (`CATEGORY=` or a switch's `research` and `map`,
+// its `hold-category-set` line naming the tasks), each ended by its own lift.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::BTreeMap;
