@@ -1067,14 +1067,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "rust/guard/command_rules"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "rust/guard/command_rules/src"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/guard/guide/04-writing-a-guard.md"
     },
     {
@@ -1208,10 +1200,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "538 T18"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "538 T19"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
