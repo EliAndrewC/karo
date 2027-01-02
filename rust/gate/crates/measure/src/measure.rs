@@ -122,13 +122,15 @@ fn timed(name: &str, args: &[String], root: &Path) -> crate::Reply {
         Some("tool-yield") => tool_yield::cli(rest, root, &home()),
         Some("turn-time") => turn_time::cli(rest),
         // a pass's spent tokens, its transcripts folded by message id
-        Some("spent") => spent::cli(rest, &home().join(".claude/projects")),
+        Some("spent") => spent::cli(rest, root, &home().join(".claude/projects")),
         // a transcript's task prompt, read past the frame a workflow puts around it
         Some("prompt-head") => prompt_head::cli(rest),
         // the usage log's lines for the tasks that have none, from the transcripts that still stand
         Some("usage-fill") => usage_log::after::cli(rest, &karo_text::env::var, now_secs()),
         // what the tasks done on develop took and what used the week, from that log
-        Some("task-time-turns-and-tokens") => usage_log::report::cli(rest, now_secs()),
+        Some("task-time-turns-and-tokens") => {
+            usage_log::report::cli(rest, now_secs(), &task_time::sized::of_rows)
+        }
         // the finished tasks whose page shows a YAML error, the number of a complaint
         Some("yaml-errors") => usage_log::report::yaml_errors::cli(rest, now_secs()),
         // the kinds of builder and agent at high effort, from `staging`'s history and the transcripts

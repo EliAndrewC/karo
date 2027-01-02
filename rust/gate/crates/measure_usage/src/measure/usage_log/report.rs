@@ -19,6 +19,9 @@
 // EACH TASK'S MEMORY, its tree's peak and mean PSS from the sampler's samples, is the first table's last two columns and a section of
 // its percentiles over the window's tasks ([`memory`]).
 //
+// THE SIZE OF A TASK'S CHANGE stands beside its time, as `make task-time` has it: read by [`Sizes`] from its hand-in's line, or git. A
+// batch's fix-up has none, since no line says which task a mended line is of.
+//
 // THE LAST TABLE IS THE WINDOW'S OWN, by the hour: every token spent in it, a task's or not ([`week`]).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -26,6 +29,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::change_kind;
+use karo_gate_core::measure::sized::{Size, HEADS};
 use karo_gate_core::record::args::{parse_with, Spec};
 use karo_gate_core::scatter;
 use karo_records::features::tasks::id_key;
@@ -62,7 +66,12 @@ mod week;
 pub mod yaml_errors;
 
 type Row = Map<String, Value>;
+// What reads the size of the change of each given row, the tasks (feature and id) whose time it tells together, from a repository, their commits made
+// since an ISO time (`karo_gate_measure_time`'s, a crate that this one is not built on).
+pub type Sizes<'a> = &'a dyn Fn(&Path, &str, &[Vec<(String, String)>]) -> Vec<Option<Size>>;
 
+// The kind of a batch's repair, and of its builder.
+const FIX_UP: &str = "fix-up";
 // The category [`super::parts`] books a compile to.
 const COMPILE: &str = "compile";
 // The two of the time a task lay idle.
@@ -109,6 +118,7 @@ struct Task {
     name: String,
     key: String,
     mem: Option<memory::Mem>,
+    size: Option<Size>,
     kind: String,
     mends: Vec<String>,
     known: Known,
@@ -288,11 +298,8 @@ struct Read {
 
 // The tasks a line's `key` names, each its feature's number and its id: `<feature>:<id>` is another feature's.
 fn tasks_of((feature, tasks): &(String, String)) -> Vec<(String, String)> {
-    let one = |t: &str| {
-        let (f, t) = t.split_once(':').unwrap_or((feature, t));
-        (f.to_owned(), id_key(t))
-    };
-    tasks.split(',').map(one).collect()
+    let each = tasks_as_spelled(feature, tasks).into_iter();
+    each.map(|(f, t)| (f, id_key(&t))).collect()
 }
 
 // Those tasks as the line spells them, each with the line's own feature.
@@ -304,7 +311,7 @@ fn as_written((feature, tasks): &(String, String)) -> Vec<(String, String)> {
 // Whether a line is a batch's fix-up, which no task of its batch is: each is named with its feature, and the builder is a fix-up's. A
 // line with no parts does not say what its builder was, so the names alone tell.
 fn fix_up(key: &(String, String), known: Known, sum: &Sum) -> bool {
-    let by = || sum.agents.keys().any(|(agent, _)| agent == "fix-up");
+    let by = || sum.agents.keys().any(|(agent, _)| agent == FIX_UP);
     key.1.split(',').all(|t| t.contains(':')) && (known != Known::Whole || by())
 }
 
@@ -380,6 +387,7 @@ fn read(
             name: format!("{} {}", key.0, key.1),
             key: format!("{} {}", key.0, key.1),
             mem: None,
+            size: None,
             kind: kind.unwrap_or_else(|| "untagged".to_owned()),
             mends,
             known,
@@ -406,7 +414,7 @@ fn read(
             continue;
         };
         let (name, kind, names) = if fix_up(key, known, &sum) {
-            (key.0.clone(), "fix-up", each().collect())
+            (key.0.clone(), FIX_UP, each().collect())
         } else if key.0 == "main" {
             (format!("{} {}", key.0, key.1), "repair", names)
         } else {
@@ -417,6 +425,7 @@ fn read(
                 name,
                 key: format!("{} {}", key.0, key.1),
                 mem: None,
+                size: None,
                 kind: kind.to_owned(),
                 mends: names,
                 known,
@@ -488,7 +497,8 @@ fn task_row(out: &mut String, t: &Task) {
         when(Known::Whole, t.sum.builds.to_string()),
         when(Known::Whole, fixed(compile, 1)),
     ];
-    line(out, &[&cells[..], &memory::cells(t)].concat());
+    let size = Size::cells(t.size.as_ref());
+    line(out, &[&cells[..], &memory::cells(t), &size].concat());
 }
 
 // The minutes of `sum`, all of `tasks` added, by the categories of `make task-time`, the idle ones among them; each share with its standard error over
@@ -623,19 +633,30 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
     head(
         &mut out,
         &[
-            "task",
-            "kind",
-            "min held up",
-            "min idle",
-            "tokens",
-            "turns",
-            "builds",
-            "build min",
-            "peak GiB",
-            "mean GiB",
-        ],
+            &[
+                "task",
+                "kind",
+                "min held up",
+                "min idle",
+                "tokens",
+                "turns",
+                "builds",
+                "build min",
+                "peak GiB",
+                "mean GiB",
+            ][..],
+            &HEADS,
+        ]
+        .concat(),
     );
     all().for_each(|t| task_row(&mut out, t));
+    let lack = read.tasks.iter().filter(|t| t.size.is_none()).count();
+    let _ = writeln!(
+        out,
+        "\nRows of tasks whose change has no size found, a dash: {lack} of {}; with one: {}.",
+        read.tasks.len(),
+        read.tasks.len() - lack
+    );
     let mut sum = Sum::default();
     let whole: Vec<&Task> = all().filter(|t| t.known == Known::Whole).collect();
     whole.iter().for_each(|t| sum.add(&t.sum));
@@ -655,14 +676,15 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
         let error = scatter::median(&held).filter(|_| name.contains("median"));
         let _ = writeln!(
             out,
-            "\n## The {name} task by the minutes that held it up: {} ({})\n\n{}{} min, {} million tokens, {} turns, {} builds.\n",
+            "\n## The {name} task by the minutes that held it up: {} ({})\n\n{}{} min, {} million tokens, {} turns, {} builds. {}\n",
             t.name,
             t.kind,
             fixed(t.sum.at_work(), 1),
             scatter::behind(error),
             millions(float(t.sum.tokens)),
             t.sum.turns,
-            t.sum.builds
+            t.sum.builds,
+            Size::said(t.size.as_ref())
         );
         held::table(&mut out, &t.sum);
         went(&mut out, &t.sum);
@@ -672,6 +694,31 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
     week(&mut out, rows, window, now);
     out.push_str(&hand_ins::said(rows, window, now));
     out
+}
+
+// Gives each of `read`'s rows but a fix-up's the size of its change, a bundle's that of all its tasks together. `since`: when the
+// earliest commit looked for was made.
+// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
+fn sized(read: &mut Read, root: &Path, since: f64, sizes: Sizes) {
+    let keys = |t: &Task| {
+        let named = t.key.split_once(' ').filter(|_| t.kind != FIX_UP);
+        let named = named.map(|(f, ids)| tasks_as_spelled(f, ids));
+        named.unwrap_or_default()
+    };
+    let mut all: Vec<&mut Task> = read.tasks.iter_mut().chain(&mut read.mends).collect();
+    all.retain(|t| !keys(t).is_empty());
+    let asked: Vec<_> = all.iter().map(|t| keys(t)).collect();
+    let of = sizes(root, &iso_of(since), &asked);
+    all.into_iter().zip(of).for_each(|(t, size)| t.size = size);
+}
+
+// The tasks `ids` of a line of `feature`, each its feature and its id as the line spells it: `<feature>:<id>` is another feature's.
+fn tasks_as_spelled(feature: &str, ids: &str) -> Vec<(String, String)> {
+    let one = |t: &str| {
+        let (f, t) = t.split_once(':').unwrap_or((feature, t));
+        (f.to_owned(), t.to_owned())
+    };
+    ids.split(',').map(one).collect()
 }
 
 fn common_of(root: &Path) -> Result<PathBuf, String> {
@@ -685,6 +732,7 @@ fn run(
     (since, until): (&str, &str),
     task: Option<(String, String)>,
     now: u64,
+    sizes: Sizes,
 ) -> Result<String, String> {
     let common = common_of(root)?;
     let rows = log(&common);
@@ -696,15 +744,13 @@ fn run(
         Some(tag.written())
     };
     if let Some(of) = task {
-        return held::of_task(
-            &read(
-                &held::rows_of(rows, &of),
-                &[of.clone()],
-                f64::MIN,
-                &mut kind,
-            ),
-            &of,
-        );
+        let own = held::rows_of(rows, &of);
+        let mut got = read(&own, std::slice::from_ref(&of), f64::MIN, &mut kind);
+        let first = own.iter().filter_map(|r| ts(text(r, "utc")).ok());
+        if let Some(first) = first.reduce(f64::min) {
+            sized(&mut got, root, first - BACK_S, sizes);
+        }
+        return held::of_task(&got, &of);
     }
     let hi = if until.is_empty() {
         secs(now)
@@ -724,6 +770,7 @@ fn run(
         .map(|(_, k)| k)
         .collect();
     let mut got = read(&rows, &done, lo - BACK_S, &mut kind);
+    sized(&mut got, root, lo - BACK_S, sizes);
     let mem = memory::read(&common);
     let all = got.tasks.iter_mut().chain(&mut got.mends);
     all.for_each(|t| t.mem = mem.get(&t.key).copied());
@@ -735,7 +782,7 @@ fn run(
 // `make task-time SINCE=last` ended, and leaves that marker where it is.
 // PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone
 #[must_use]
-pub fn cli(args: &[String], now: u64) -> Reply {
+pub fn cli(args: &[String], now: u64, sizes: Sizes) -> Reply {
     let specs = ["--since", "--until", "--root", "--task", "--feature"].map(Spec::value);
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
@@ -756,7 +803,7 @@ pub fn cli(args: &[String], now: u64) -> Reply {
             t.to_owned(),
         )
     });
-    match run(root, (&since, p.text("--until", "")), task, now) {
+    match run(root, (&since, p.text("--until", "")), task, now, sizes) {
         Ok(said) => reply(said, String::new(), 0),
         Err(why) => reply(
             String::new(),

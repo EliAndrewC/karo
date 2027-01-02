@@ -69,6 +69,7 @@ fn work_after_the_stretch_is_looked_for_from_its_brief_to_its_line() {
         name: format!("494 {id}"),
         key: format!("494 {id}"),
         mem: None,
+        size: None,
         kind: String::new(),
         mends: Vec::new(),
         known: Known::Whole,

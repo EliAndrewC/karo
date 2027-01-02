@@ -492,6 +492,7 @@ fn a_session_s_agent_has_no_tree_and_a_task_known_in_part_is_named_as_lacking() 
         name: "9 T1".to_owned(),
         key: String::new(),
         mem: None,
+        size: None,
         kind: String::new(),
         mends: Vec::new(),
         known: crate::measure::usage_log::report::Known::Totals,

@@ -5,7 +5,7 @@ use serde_json::json;
 use crate::Reply;
 
 fn cli(args: &[String]) -> Reply {
-    super::cli(args, Path::new("/nonexistent"))
+    super::cli(args, Path::new("/nonexistent"), Path::new("/nonexistent"))
 }
 
 fn words(list: &[&str]) -> Vec<String> {
@@ -81,7 +81,7 @@ fn a_builder_under_the_project_s_old_name_is_summed_once() {
         let spent = json!({"type": "assistant", "message": {"id": at, "usage": usage}});
         std::fs::write(&path, format!("{user}\n{spent}\n")).unwrap();
     }
-    let got = super::cli(&words(&["--task", "522", "T5"]), &home).stdout;
+    let got = super::cli(&words(&["--task", "522", "T5"]), &home, &home).stdout;
     assert!(got.contains("= 2,002 tokens in 2 calls"), "{got}");
 }
 
@@ -126,7 +126,7 @@ fn a_task_s_builders_and_close_out_stages_are_found_and_summed_by_type() {
             std::fs::write(path.with_extension("meta.json"), meta).unwrap();
         }
     }
-    let got = super::cli(&words(&["--task", "522", "T5"]), &home);
+    let got = super::cli(&words(&["--task", "522", "T5"]), &home, &home);
     let want = format!(
         "| builder | calls | in | cached | out | total |\n|---|---|---|---|---|---|\n\
          | {0}/-karo--worktrees-b1/b.jsonl | 1 | 1,000 | 0 | 1 | 1,001 |\n\
@@ -137,7 +137,7 @@ fn a_task_s_builders_and_close_out_stages_are_found_and_summed_by_type() {
          | unknown | 1 | 1 | 1,000 | 0 | 1 | 1,001 |\n\
          | total | 4 | 4 | 4,000 | 0 | 508 | 4,508 |\n\n\
          Builder plus close-out dispatches = 6,511 tokens in 6 calls.\n\
-         Working minutes = 0.0: one or more of them at work, a silence over 10 min left out.\n",
+         Working minutes = 0.0: one or more of them at work, a silence over 10 min left out.\nIts change: of no known size.\n",
         home.display()
     );
     assert_eq!((got.code, got.stdout), (0, want));
@@ -169,6 +169,45 @@ fn a_task_s_working_minutes_leave_out_its_waits_and_count_an_overlap_once() {
         lines.extend(times.iter().map(record));
         std::fs::write(dir.join(format!("{name}.jsonl")), lines.join("\n")).unwrap();
     }
-    let got = super::cli(&words(&["--task", "522", "T5"]), &home).stdout;
+    let got = super::cli(&words(&["--task", "522", "T5"]), &home, &home).stdout;
     assert!(got.contains("\nWorking minutes = 30.0: "), "{got}");
+}
+
+// Catches the report of a task's minutes with no size of its change, or with that of another task or of a commit from before its first agent.
+// Asserts GATE_TIME_ATTRIBUTED.size_beside_time.
+#[test]
+fn a_task_s_minutes_have_the_size_of_its_change_under_them() {
+    let home = crate::checks::scratch("measure-spent-size");
+    let root = home.join("root");
+    std::fs::create_dir_all(&root).unwrap();
+    karo_gate_core::ci::fixtures::held(&root, &["-b", "develop"]);
+    for (at, subject, file, text) in [
+        (
+            "2026-12-20T00:00:00Z",
+            "522 T5: before",
+            "a.rs",
+            "1\n2\n3\n",
+        ),
+        (
+            "2026-12-24T01:00:00Z",
+            "522 T5: its own",
+            "rust/a/src/b.rs",
+            "1\n2\n",
+        ),
+        ("2026-12-24T02:00:00Z", "522 T6: another's", "c.rs", "1\n"),
+    ] {
+        karo_gate_core::ci::fixtures::put(&root, file, text);
+        for args in [&["add", "-A"][..], &["commit", "-q", "-m", subject]] {
+            karo_gate_core::ci::fixtures::git_at(&root, at, args);
+        }
+    }
+    let dir = home.join("-karo--worktrees-b1");
+    std::fs::create_dir_all(&dir).unwrap();
+    let task = json!({"type": "user", "message": {"content": "BUILDER-BRIEF 522 T5 KIND=fix"}});
+    let times = ["00:10", "00:15"].map(|t| json!({"timestamp": format!("2026-12-24T{t}:00.000Z")}));
+    let lines = [&task, &times[0], &times[1]].map(ToString::to_string);
+    std::fs::write(dir.join("b.jsonl"), lines.join("\n")).unwrap();
+    let got = super::cli(&words(&["--task", "522", "T5"]), &root, &home).stdout;
+    let want = "left out.\nIts change, non-test / test: 2 / 0 lines, 1 / 0 files; crates: 1.\n";
+    assert!(got.ends_with(want), "{got}");
 }

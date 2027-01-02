@@ -20,7 +20,8 @@ The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an en
   neither the hand-in nor the sampler.
 - `filled_and_marked`: `make usage-fill` writes the lines that are missing from the transcripts that still stand, each marked `filled`,
   and names the tasks briefed with no finished hand-in.
-- `reported_from_log_alone`: `make task-time-turns-and-tokens` reads this log and no transcript, and names each task or hour it lacks.
+- `reported_from_log_alone`: `make task-time-turns-and-tokens` reads this log and no transcript, and names each task or hour it lacks; the
+  size of a change, which the log does not hold, is from its hand-in, or git.
 - `ttt_shows_where_time_goes`: `make ttt` is for seeing where the time goes: every step is told, however short, and nothing is dropped to look tidy; what a
   line has no room for stands whole behind it, under the mouse.
 - `ttt_line_clear_alone`: each line is clear alone to a reader who knows Claude Code and the project, not our processes: what a thing was for first,

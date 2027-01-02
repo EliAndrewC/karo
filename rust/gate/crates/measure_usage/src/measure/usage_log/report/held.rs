@@ -10,7 +10,7 @@ use std::fmt::Write as _;
 use serde_json::Value;
 
 use super::{
-    fixed, head, id_key, key_of, line, list, share, tasks_of, Known, Read, Row, Sum, Task,
+    fixed, head, id_key, key_of, line, list, share, tasks_of, Known, Read, Row, Size, Sum, Task,
 };
 
 // The row that small rows are summed in, and the least share of the minutes that held the task up a row of its own has, in either column.
@@ -127,7 +127,7 @@ pub(super) fn of_task(read: &Read, (feature, id): &(String, String)) -> Result<S
             t.name, t.kind
         );
         table(&mut out, &t.sum);
-        out.push('\n');
+        let _ = writeln!(out, "{}\n", Size::said(t.size.as_ref()));
     }
     if out.is_empty() {
         return Err(format!(

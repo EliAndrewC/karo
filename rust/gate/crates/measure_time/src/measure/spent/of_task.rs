@@ -1,5 +1,6 @@
 // `make spent TASK="<feature> <task>"`: what a conversion cost, as the tables its close-out's figures step records - each builder's
-// tokens, then the close-out's dispatches by agent type, then the minutes any of them was at work.
+// tokens, then the close-out's dispatches by agent type, then the minutes any of them was at work and the
+// size of its change.
 //
 // The step's agent used to find these transcripts itself, by a `grep` of every one whole, which took most of its minutes. A task
 // stands at its transcript's start, so this reads each file only that far, and whole only where the task matches. No file is passed over
@@ -15,7 +16,9 @@ use serde_json::Value;
 
 use super::super::model_trial::{fold_usage, records_of};
 use super::super::prompt_head::said;
+use super::super::shared::iso_of;
 use super::super::task_time::book::lane::union;
+use super::super::task_time::sized::{of_rows, Size};
 
 // The longest silence between two records of a transcript that counts as work, in seconds: the longest a foreground command runs. A
 // longer one is a run that stood waiting. GUESS.
@@ -24,7 +27,8 @@ const AT_WORK: f64 = 600.0;
 
 const COLUMNS: &str = "calls | in | cached | out | total |\n";
 
-pub fn tables(projects: &Path, feature: &str, task: &str) -> String {
+// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
+pub fn tables(root: &Path, projects: &Path, feature: &str, task: &str) -> String {
     let mut builders: Vec<(String, [i64; 5])> = Vec::new();
     let mut stages: BTreeMap<String, (i64, [i64; 5])> = BTreeMap::new();
     let mut worked = Vec::new();
@@ -66,12 +70,17 @@ pub fn tables(projects: &Path, feature: &str, task: &str) -> String {
     }
     let _ = writeln!(out, "| total | {dispatches} |{}", cells(&closed));
     add(&mut built, closed);
+    // its commits are made once its first agent is at work
+    let began = worked.iter().map(|w| w.0).reduce(f64::min);
+    let row = vec![(feature.to_owned(), task.to_owned())];
+    let size = began.and_then(|at| of_rows(root, &iso_of(at), &[row]).remove(0));
     let _ = writeln!(
         out,
-        "\nBuilder plus close-out dispatches = {} tokens in {} calls.\nWorking minutes = {:.1}: one or more of them at work, a silence over 10 min left out.",
+        "\nBuilder plus close-out dispatches = {} tokens in {} calls.\nWorking minutes = {:.1}: one or more of them at work, a silence over 10 min left out.\n{}",
         commas(built[4]),
         commas(built[0]),
-        union(worked) / 60.0
+        union(worked) / 60.0,
+        Size::said(size.as_ref())
     );
     out
 }

@@ -110,3 +110,18 @@
   2026-12-27 have one, by the plan review's count. Those are read from git.
 - **Rejected**: a file of its own for the sizes: the hand-in has one line already.
 - **Reopens**: a task's size found wrong, or a ratio of time to size asked for.
+
+## A task's size stands beside its time in `make task-time-turns-and-tokens` and `make spent TASK=` too (2027-01-02, S3775, `size_beside_time`)
+
+- **Weighed**: a further attempt after S1270, not enough because a case was left: it put the size in three reports, and two more with a
+  figure of time for each task had none. **The cause**: each report reads its own sources, and none of them asked for the size.
+- **Taken**: one reader for a report that has read no hand-in (`sized::of_rows`), which gives the figures of `make task-time`: S3350 has 909 /
+  479 lines in both. The usage report is handed it, its crate not being built on that one; the cells are one function, `Size::cells`, for
+  `make builders-table` too. A count under the table says how many tasks' changes have no size found: 0 of 414 on 2027-01-02.
+- **Taken**: the time it adds, about 12 s over a day (the step `task-time:sizes` of `make task-time`, the same read, at a load near 38), most of it git's
+  diffs of the commits whose hand-ins kept no size; it falls as hand-ins keep theirs.
+- **Taken**: a row of several tasks has the size of all their commits together, since tasks worked on together are often committed apart: the
+  plan review found the first task's lines fewer than the whole in 16 of 17 such rows since 2026-11-01.
+- **Rejected**: the size written on the usage log's lines: it would be kept twice, and the lines already written would lack it.
+- **Rejected**: a size for a batch's fix-up: no record says which of its lines are whose task's.
+- **Reopens**: a task's size that differs between two reports, or the report slowed by it once the hand-ins keep their sizes.

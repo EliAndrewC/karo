@@ -4,7 +4,7 @@ use serde_json::json;
 
 use super::super::events::ts;
 use super::book::{Cell, Ledger};
-use super::sized::{files_of, hand_ins, of_files, sizes, waiting, HandIn, Size, Waiting};
+use super::sized::{files_of, hand_ins, of_files, of_rows, sizes, waiting, HandIn, Size, Waiting};
 use super::{beside, Key};
 use karo_gate_core::ci::fixtures::{git_at, held_repo, put};
 
@@ -171,4 +171,39 @@ fn a_waiting_task_s_row_says_its_size_or_that_it_is_unknown() {
         | 451 T3 | 2026-12-02T08:00:00Z | 2.0 | 1.0 | 1 | +2 -0 | +3 -1 | +0 -0 | 1 | 1 | 1 |\n\
         | 451 T4 | 2026-12-02T08:00:00Z | 0.0 | 0.0 | unknown | unknown | unknown | unknown | unknown | unknown | unknown |\n";
     assert!(out.contains(want), "{out}");
+}
+
+// Catches a row of two tasks committed apart given the size of one of them, a commit that names both counted twice, a hand-in from before the window
+// left out, and a row told too small where git has lost one of its commits.
+// Asserts GATE_TIME_ATTRIBUTED.size_beside_time.
+#[test]
+fn a_row_of_several_tasks_has_the_size_of_all_their_commits() {
+    let dir = held_repo("row-size");
+    let root: &std::path::Path = &dir;
+    let x = ("rust/a/src/x.rs", "1\n2\n");
+    let early = commit(root, "the early half", &[x]);
+    commit(root, "451 T2: alone", &[("rust/a/src/y.rs", "1\n2\n3\n")]);
+    commit(root, "451 T1 T2: both", &[("rust/b/src/tests.rs", "1\n")]);
+    commit(root, "451 T3: another's", &[("rust/c/src/z.rs", "1\n")]);
+    let log = root.join(".git").join(karo_text::names::POOL_LOG);
+    let told = |hand_ins: &[String]| {
+        std::fs::write(&log, hand_ins.join("\n")).unwrap();
+        let both = vec![key("451", "T1"), key("451", "T2")];
+        let rows = [
+            both,
+            vec![key("451", "T3")],
+            vec![key("451", "T8"), key("451", "T9")],
+        ];
+        let got = of_rows(root, SINCE, &rows);
+        got.iter()
+            .map(|s| Size::cells(s.as_ref()).join(", "))
+            .collect::<Vec<_>>()
+    };
+    let early = done(1, "451 T1", &early, None);
+    assert_eq!(
+        told(&[early.clone()]),
+        ["5 / 1, 2 / 1, 2", "1 / 0, 1 / 0, 1", "-, -, -"]
+    );
+    let lost = done(2, "451 T1", &"1".repeat(40), None);
+    assert_eq!(told(&[early, lost])[0], "-, -, -");
 }

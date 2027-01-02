@@ -36,6 +36,7 @@ pub use karo_gate_core::measure::sized::{
 };
 
 use super::super::events::{git, ts};
+use super::super::shared::bases;
 use super::book::Key;
 
 // One commit: its subject, its hash and its files.
@@ -265,22 +266,25 @@ fn kept(own: &[&HandIn], task: &str) -> Option<Size> {
 #[must_use]
 pub fn sizes(root: &Path, since: &str, landed: &[Key], done: &[HandIn]) -> HashMap<Key, Size> {
     let pairs = handed_in(done);
-    let since = format!("--since={since}");
-    let develop = karo_project::text("{branches.develop}");
-    let ask = ["log", FORMAT, &since, "--ignore-missing", develop, "HEAD"];
-    let mut commits = parse(&git(root, &ask).unwrap_or_default());
-    let names = |c: &Commit, keys: &[Key]| {
-        let tasks = tasks_of(c, &pairs);
-        tasks.iter().any(|t| key_in(keys, t).is_some())
-    };
+    let mut commits = made(root, since);
+    let in_keys =
+        |tasks: &[(String, String)], keys: &[Key]| tasks.iter().any(|t| key_in(keys, t).is_some());
+    // read once: a week has thousands of commits, each asked of every task
+    let named: Vec<(String, Vec<(String, String)>)> = commits
+        .iter()
+        .map(|c| (c.sha.clone(), tasks_of(c, &pairs)))
+        .filter(|(_, tasks)| !tasks.is_empty())
+        .collect();
     let mut out = HashMap::new();
     let mut unread = Vec::new();
     for key in landed {
         let one = std::slice::from_ref(key);
         let its = |h: &&HandIn| h.tasks.iter().any(|t| key_in(one, t).is_some());
         let own: Vec<&HandIn> = done.iter().filter(its).collect();
-        let more = |c: &Commit| names(c, one) && !own.iter().any(|h| h.commit == c.sha);
-        let size = kept(&own, &key.1).filter(|_| !commits.iter().any(more));
+        let more = |(sha, tasks): &(String, Vec<_>)| {
+            in_keys(tasks, one) && !own.iter().any(|h| h.commit == *sha)
+        };
+        let size = kept(&own, &key.1).filter(|_| !named.iter().any(more));
         match size {
             Some(size) => {
                 out.insert(key.clone(), size);
@@ -288,10 +292,24 @@ pub fn sizes(root: &Path, since: &str, landed: &[Key], done: &[HandIn]) -> HashM
             None => unread.push(key.clone()),
         }
     }
-    commits.retain(|c| names(c, &unread));
+    commits.retain(|c| in_keys(&tasks_of(c, &pairs), &unread));
     let hashes: Vec<&str> = commits.iter().map(|c| c.sha.as_str()).collect();
-    let mut files = diffs(root, &hashes);
-    // a commit carried to main by a cherry-pick stands on both branches, its subject and its files the same
+    let files = diffs(root, &hashes);
+    out.extend(of_commits(&once(commits, files), &unread, root, &pairs));
+    out
+}
+
+// The commits of `root`'s HEAD and of `develop` since `since`, their files not read.
+fn made(root: &Path, since: &str) -> Vec<Commit> {
+    let since = format!("--since={since}");
+    let develop = karo_project::text("{branches.develop}");
+    let ask = ["log", FORMAT, &since, "--ignore-missing", develop, "HEAD"];
+    parse(&git(root, &ask).unwrap_or_default())
+}
+
+// `commits` with their `files`, each change once: a commit carried to main by a cherry-pick stands on both branches, its subject and its files the
+// same.
+fn once(commits: Vec<Commit>, mut files: HashMap<String, Vec<File>>) -> Vec<Commit> {
     let mut once: Vec<Commit> = Vec::new();
     for mut c in commits {
         c.files = files.remove(&c.sha).unwrap_or_default();
@@ -302,8 +320,61 @@ pub fn sizes(root: &Path, since: &str, landed: &[Key], done: &[HandIn]) -> HashM
             once.push(c);
         }
     }
-    out.extend(of_commits(&once, &unread, root, &pairs));
-    out
+    once
+}
+
+// The size of the change of each of `rows`, for a report that has read no hand-in: a row is the tasks (feature or its number, and id) whose time
+// it tells together. One task's is as [`sizes`] has it; several tasks' is that of all their commits, each once, since tasks worked on together
+// are often committed apart.
+#[must_use]
+pub fn of_rows(root: &Path, since: &str, rows: &[Vec<Key>]) -> Vec<Option<Size>> {
+    let done = hand_ins(&super::held::logs(&bases(root)));
+    let lone: Vec<Key> = rows
+        .iter()
+        .filter(|r| r.len() == 1)
+        .flatten()
+        .cloned()
+        .collect();
+    let each = sizes(root, since, &lone, &done);
+    let several = rows.iter().any(|r| r.len() > 1);
+    let commits = if several {
+        made(root, since)
+    } else {
+        Vec::new()
+    };
+    let of = |row: &Vec<Key>| match row.as_slice() {
+        [one] => each.get(one).cloned(),
+        _ => together(root, row, &commits, &done),
+    };
+    rows.iter().map(of).collect()
+}
+
+// The size of the commits of `commits` and of the hand-ins `done` that name a task of `row`, each once; none where there is none, or git no longer
+// has one.
+fn together(root: &Path, row: &[Key], commits: &[Commit], done: &[HandIn]) -> Option<Size> {
+    let pairs = handed_in(done);
+    let ours = |tasks: &[(String, String)]| tasks.iter().any(|t| key_in(row, t).is_some());
+    let named = commits.iter().filter(|c| ours(&tasks_of(c, &pairs)));
+    let mut own: Vec<Commit> = named.cloned().collect();
+    for h in done.iter().filter(|h| ours(&h.tasks)) {
+        if !own.iter().any(|c| c.sha == h.commit) {
+            own.push(Commit {
+                sha: h.commit.clone(),
+                ..Commit::default()
+            });
+        }
+    }
+    let hashes: Vec<&str> = own.iter().map(|c| c.sha.as_str()).collect();
+    let files = diffs(root, &hashes);
+    if own.is_empty() || files.len() < own.len() {
+        return None;
+    }
+    let own = once(own, files);
+    let all: Vec<File> = own.iter().flat_map(|c| c.files.clone()).collect();
+    Some(Size {
+        commits: own.len(),
+        ..of_files(&all, root)
+    })
 }
 
 // The tasks handed in inside the window `(lo, hi)` that none of `landed`, every task landed by its end, is; each once, at its last hand-in, the

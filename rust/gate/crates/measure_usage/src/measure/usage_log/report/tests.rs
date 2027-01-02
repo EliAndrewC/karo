@@ -37,6 +37,54 @@ fn with(mut row: Value, key: &str, v: Value) -> Value {
     row
 }
 
+// The change of [`kept`], as it is told under a task.
+const CHANGE: &str = "Its change, non-test / test: 30 / 9 lines, 2 / 1 files; crates: 1.";
+
+// The size of a row that holds `494` T1, 30 lines of two files and 9 of a test; the earliest commit asked for is from two days before the window.
+fn kept(_: &std::path::Path, since: &str, rows: &[Vec<(String, String)>]) -> Vec<Option<Size>> {
+    assert!(ts(since).unwrap() <= secs(NOW - 700) - BACK_S, "{since}");
+    let files = [
+        ("rust/a/src/x.rs", 20, 4),
+        ("rust/a/src/y.rs", 6, 0),
+        ("rust/a/src/tests.rs", 9, 0),
+        ("a.md", 50, 0),
+    ];
+    let files = files.map(|(p, add, del)| (p.to_owned(), add, del));
+    let size =
+        karo_gate_core::measure::sized::of_files(&files, std::path::Path::new("/nonexistent"));
+    let ours = |row: &Vec<(String, String)>| row.iter().any(|k| k.0 == "494" && k.1 == "T1");
+    rows.iter()
+        .map(|row| ours(row).then(|| size.clone()))
+        .collect()
+}
+
+// Catches a bundle with no size where its first task has none, a task of another feature asked for under the line's own, and a batch's fix-up
+// given the size of a task it mends.
+// Asserts GATE_TIME_ATTRIBUTED.size_beside_time.
+#[test]
+fn a_bundle_has_its_change_s_size_and_a_fix_up_none() {
+    let mut fix_up = line_of(NOW, "494", &["494:T1", "489:T80"], 9.0, 7);
+    fix_up["parts"][0]["agent"] = json!("fix-up");
+    let log = rows(&[
+        line_of(NOW, "494", &["489:T80", "T1"], 10.0, 1),
+        line_of(NOW, "494", &["T2"], 8.0, 1),
+        fix_up,
+    ]);
+    let mut got = read_of(&log, &["T1", "T2"]);
+    sized(
+        &mut got,
+        std::path::Path::new("/nonexistent"),
+        secs(NOW) - 2.0 * BACK_S,
+        &kept,
+    );
+    let all = got.tasks.iter().chain(&got.mends);
+    let each: Vec<_> = all.map(|t| (t.name.as_str(), t.size.is_some())).collect();
+    assert_eq!(
+        each,
+        [("494 489:T80,T1", true), ("494 T2", false), ("494", false)]
+    );
+}
+
 fn done(tasks: &[&str]) -> Vec<(String, String)> {
     let of = |t: &&str| ("494-lane".to_owned(), (*t).to_owned());
     tasks.iter().map(of).collect()
@@ -87,7 +135,7 @@ fn a_task_is_its_last_line_and_what_came_after_it() {
     task_row(&mut out, t);
     assert_eq!(
         out,
-        "| 494 T1 | local/tooling | 12.0 | 2.0 | 4.00 | 10 | 6 | 4.0 | - | - |\n"
+        "| 494 T1 | local/tooling | 12.0 | 2.0 | 4.00 | 10 | 6 | 4.0 | - | - | - | - | - |\n"
     );
 }
 
@@ -288,6 +336,8 @@ fn tasks_are_ranked_by_the_minutes_that_held_them_up() {
     assert!(out.starts_with(title), "{out}");
 }
 
+// Catches a percentile's task picked by another rank than the nearest, and one task told twice.
+// Asserts GATE_TIME_ATTRIBUTED.blocking_told_apart.
 #[test]
 fn the_10th_percentile_the_median_and_the_90th_are_the_nearest_rank() {
     let of = |n: u32| -> Vec<(String, String)> {
@@ -298,6 +348,7 @@ fn the_10th_percentile_the_median_and_the_90th_are_the_nearest_rank() {
                 name: i.to_string(),
                 key: String::new(),
                 mem: None,
+                size: None,
                 kind: String::new(),
                 mends: Vec::new(),
                 known: Known::Whole,
@@ -503,7 +554,7 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
     let ask = |args: &[&str]| {
         let args = [&["--root", &at], args].concat();
         let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
-        cli(&args, NOW)
+        cli(&args, NOW, &kept)
     };
     let got = ask(&[]);
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
@@ -514,15 +565,17 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
     for want in [
         "# Time, turns and tokens, 2026-12-18T14:00:00Z to 2026-12-19T14:00:00Z\n\n2 task(s) done on develop",
         "still stand): 494 T2.\n",
-        "| 494 T1 | local/tooling | 9.0 | 1.0 | 2.00 | 5 | 3 | 2.0 | 3.00 | 2.00 |\n",
+        "| 494 T1 | local/tooling | 9.0 | 1.0 | 2.00 | 5 | 3 | 2.0 | 3.00 | 2.00 | 30 / 9 | 2 / 1 | 1 |\n",
         "Over 1 task(s) named by a sample.\n\n| figure | p10 | median | p90 | p99 |\n|---|---|---|---|---|\n| peak | 3.00 | 3.00 | 3.00 | 3.00 |\n| mean | 2.00 | 2.00 | 2.00 | 2.00 |\n",
+        "\nRows of tasks whose change has no size found, a dash: 0 of 1; with one: 1.\n",
+        "| mean GiB | lines non-test / test | files non-test / test | crates changed |\n",
         "| git | 7.0 | 70.0% |\n",
         // the page opens with the median's table, and what no row holds is told
         "still stand): 494 T2.\n\n## What held the median task up, and what ran beside it: 494 T1 (local/tooling)\n\n",
         table,
         "| builder | claude-opus-5-5 | 9.0 | 1.00 | 50.0% | 4 | 1.00 | 0.00 | 0.00 | 0.00 |\n",
         "| reading | 1.00 | 50.0% | 4 |\n",
-        "## The 10th percentile, median, 90th percentile task by the minutes that held it up: 494 T1 (local/tooling)\n\n9.0 min, ",
+        &format!("## The 10th percentile, median, 90th percentile task by the minutes that held it up: 494 T1 (local/tooling)\n\n9.0 min, 2.00 million tokens, 5 turns, 3 builds. {CHANGE}\n"),
     ] {
         assert!(got.stdout.contains(want), "{want}\n{}", got.stdout);
     }
@@ -539,7 +592,7 @@ fn the_other_windows_and_asks_are_answered(dir: &TempDir, root: &std::path::Path
     let ask = |args: &[&str]| {
         let args = [&["--root", &at], args].concat();
         let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
-        cli(&args, NOW)
+        cli(&args, NOW, &kept)
     };
     // where the last `make task-time SINCE=last` ended, and the last day while none did
     let opens = |since: u64| format!("# Time, turns and tokens, {} to", utc(since));
@@ -557,7 +610,7 @@ fn the_other_windows_and_asks_are_answered(dir: &TempDir, root: &std::path::Path
     // one task's table alone, whatever the window
     let one = ask(&["--task", "T1", "--feature", "494-lane"]);
     let title = "# What held 494 T1 (local/tooling) up, and what ran beside it\n\n";
-    assert_eq!(one.stdout, format!("{title}{table}\n"));
+    assert_eq!(one.stdout, format!("{title}{table}{CHANGE}\n\n"));
     for (args, code, why) in [
         (
             &["--task", "S9"][..],
@@ -582,7 +635,11 @@ fn the_other_windows_and_asks_are_answered(dir: &TempDir, root: &std::path::Path
     }
     let none = dir.join("none");
     std::fs::create_dir_all(&none).unwrap();
-    let got = cli(&["--root".to_owned(), none.display().to_string()], NOW);
+    let got = cli(
+        &["--root".to_owned(), none.display().to_string()],
+        NOW,
+        &kept,
+    );
     assert!(got.stderr.contains("is in no repository"), "{}", got.stderr);
 }
 

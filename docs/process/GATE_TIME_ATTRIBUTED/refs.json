@@ -51,6 +51,10 @@
     },
     {
       "file": "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
       "citation": "// PROCESS: `GATE_TIME_ATTRIBUTED.clock_read`"
     },
     {
@@ -68,6 +72,10 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts/held.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/held.rs",
@@ -213,6 +221,7 @@
     "rust/gate/crates/measure_time/src/measure/task_time/sized.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts/held.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts/held/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/held.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time.rs",
@@ -301,6 +310,10 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S3350"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S3354"
     },
     {
@@ -314,6 +327,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S3663"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S3775"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -582,6 +599,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S3663"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S3775"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -1310,8 +1331,16 @@
       "rule": "GATE_TIME_ATTRIBUTED.clock_read"
     },
     {
+      "file": "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/measure_time/src/measure/spent/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.clock_read"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/spent/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/handed_tests.rs",
@@ -1350,12 +1379,20 @@
       "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/held.rs",
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",

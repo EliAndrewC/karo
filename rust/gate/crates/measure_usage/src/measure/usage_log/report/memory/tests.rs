@@ -13,6 +13,7 @@ fn task(mem: Option<Mem>) -> Task {
         name: String::new(),
         key: String::new(),
         mem,
+        size: None,
         kind: String::new(),
         mends: Vec::new(),
         known: Known::Whole,

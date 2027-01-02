@@ -25,7 +25,7 @@ use serde_json::Value;
 
 use super::events::{git, ts};
 use super::reply;
-use super::task_time::sized::{of_files, parse as commits, File, Lines, Size};
+use super::task_time::sized::{of_files, parse as commits, File, Size};
 use super::usage_log::totals;
 use crate::Reply;
 
@@ -191,9 +191,8 @@ fn report(root: &Path, (lo, hi): (f64, f64), now: f64) -> Result<String, String>
 fn render(rows: &[Row]) -> String {
     let mut out = "| task | tree | state | minutes | turns | output tokens | lines non-test / test | files non-test / test | crates changed | compile requests / compiler runs | compile min, waits counted (longest) | min waiting for a compiler place | crates rebuilt / expected | min building our own tools | hand-in min |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n".to_owned();
     let or = |x: Option<String>| x.unwrap_or_else(|| UNREAD.to_owned());
-    let both = |l: Lines| l.add + l.del;
     for r in rows {
-        let (d, size) = (&r.did, r.size.as_ref());
+        let (d, [lines, files, crates]) = (&r.did, Size::cells(r.size.as_ref()));
         let _ = writeln!(
             out,
             "| {} | {} | {} | {:.0} | {} | {} | {} | {} | {} | {} / {} | {:.1} ({:.1}) | {:.1} | {} / {} | {:.1} | {} |",
@@ -203,9 +202,9 @@ fn render(rows: &[Row]) -> String {
             r.minutes,
             or(r.turns.map(|t| t.0.to_string())),
             or(r.turns.map(|t| t.1.to_string())),
-            or(size.map(|s| format!("{} / {}", both(s.code), both(s.test)))),
-            or(size.map(|s| format!("{} / {}", s.code_files, s.test_files))),
-            or(size.map(|s| s.crates.to_string())),
+            lines,
+            files,
+            crates,
             d.requests,
             d.runs,
             d.compile,

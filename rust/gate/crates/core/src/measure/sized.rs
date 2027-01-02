@@ -60,6 +60,39 @@ pub struct Size {
     pub kept: bool,
 }
 
+// The heads of [`Size::cells`].
+pub const HEADS: [&str; 3] = [
+    "lines non-test / test",
+    "files non-test / test",
+    "crates changed",
+];
+
+impl Size {
+    // A table's cells of it: its lines added and deleted together and its files, prose left out, and its crates; `-` for each where it is not known.
+    #[must_use]
+    pub fn cells(of: Option<&Self>) -> [String; 3] {
+        let Some(s) = of else {
+            return ["-"; 3].map(str::to_owned);
+        };
+        let both = |l: Lines| l.add + l.del;
+        [
+            format!("{} / {}", both(s.code), both(s.test)),
+            format!("{} / {}", s.code_files, s.test_files),
+            s.crates.to_string(),
+        ]
+    }
+
+    // The same as a sentence under one task's time.
+    #[must_use]
+    pub fn said(of: Option<&Self>) -> String {
+        if of.is_none() {
+            return "Its change: of no known size.".to_owned();
+        }
+        let [lines, files, crates] = Self::cells(of);
+        format!("Its change, non-test / test: {lines} lines, {files} files; crates: {crates}.")
+    }
+}
+
 // A changed file: (path, added, deleted) - a binary file's 0 and 0.
 pub type File = (String, u64, u64);
 

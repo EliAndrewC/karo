@@ -16,10 +16,14 @@ use super::reply;
 use crate::Reply;
 
 #[must_use]
-pub fn cli(args: &[String], projects: &Path) -> Reply {
+pub fn cli(args: &[String], root: &Path, projects: &Path) -> Reply {
     if let [flag, feature, task] = args {
         if flag == "--task" {
-            return reply(of_task::tables(projects, feature, task), String::new(), 0);
+            return reply(
+                of_task::tables(root, projects, feature, task),
+                String::new(),
+                0,
+            );
         }
     }
     if args.is_empty() || args.iter().any(|a| a.starts_with('-')) {
