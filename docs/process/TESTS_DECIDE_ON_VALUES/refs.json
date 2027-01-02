@@ -4335,6 +4335,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
+      "name": "S3360"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "S3423"
     },
     {
@@ -4444,6 +4448,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "538 T25"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
+      "name": "538 T53"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
