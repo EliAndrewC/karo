@@ -328,7 +328,7 @@ fn run_list(verb: &str, c: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply
         "builders-start" => crate::dispatch::run::named::cli(c, env, &now),
         "run-stop" => run_stop::cli(c, env, &now, Path::new("/proc")),
         "restart-override" => over::overrule(c, env, &now),
-        "work-price" => crate::dispatch::run::priced::cli(c, &now),
+        "work-price" => crate::dispatch::run::priced::cli(c, env, &now),
         _ => over::count(c),
     }
 }

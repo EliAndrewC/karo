@@ -21,14 +21,14 @@ fn read_at(ago_s: u64, percent: u64) -> Value {
 }
 
 // The line of the hour that began `ago` hours before NOW.
-fn hour(ago: u64, millions: u64) -> Value {
+pub(in super::super) fn hour(ago: u64, millions: u64) -> Value {
     let start = NOW - ago * H;
     let models = json!({MODEL: {"turns": 1, "fresh": millions * 1_000_000}});
     json!({"hour": utc(start), "utc": utc(start + H), "sources": {"builders": models}})
 }
 
 // Three days before, each of which tells a point at 10 million tokens, and the last three hours, read each hour.
-fn days(rises: [u64; 3]) -> Vec<Value> {
+pub(in super::super) fn days(rises: [u64; 3]) -> Vec<Value> {
     let mut log = Vec::new();
     for (n, ago) in [86, 62, 38].into_iter().enumerate() {
         let level = 10 * n as u64;
@@ -52,6 +52,13 @@ fn days(rises: [u64; 3]) -> Vec<Value> {
 // A launch on a key an hour and a half before NOW.
 fn launch(tree: &str) -> Value {
     json!({"utc": utc(NOW - 5400), "tree": tree, "account": "eli"})
+}
+
+// The line of the hour that began `ago` hours before NOW, a key having paid for `millions` of its tokens, and the launches `lost`.
+pub(in super::super) fn paid(ago: i64, millions: u64, lost: &[&str]) -> Value {
+    let start = NOW.checked_add_signed(-ago * 3600).unwrap();
+    let models = json!({MODEL: {"turns": 1, "fresh": millions * 1_000_000}});
+    json!({"hour": utc(start), "utc": utc(start + H), "sources": {"builders": models}, FIELD: {"models": models, "lost": lost}})
 }
 
 // What the command answers of the last three hours less `cut` seconds, in its two forms, with the log `log`, the launches `lane` and a
@@ -159,4 +166,26 @@ fn what_an_hours_line_keeps_stands_for_its_transcripts_by_the_part_of_the_hour_a
     assert_eq!(numbers(&got)[1], "NUMBER 6.00 WORK 0.0");
     let named = "No price is known for claude-new-9";
     assert!(got[1].stdout.contains(named), "{}", got[1].stdout);
+}
+
+// Catches stretches read together of which a later one holds what an earlier one alone does.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn stretches_read_at_once_each_begin_at_their_own_start() {
+    let dir = TempDir::new("on-keys-each");
+    let (common, home) = (dir.join("repo/.git"), dir.join("home"));
+    put(&launched::path(&common), &launch("/t").to_string());
+    let usage = json!({"input_tokens": 60_000_000});
+    let message = json!({"id": "a", "model": MODEL, "usage": usage});
+    let line = row(NOW - 5390, json!({"type": "assistant", "message": message}));
+    put(&home.join(".claude/projects/-t/s.jsonl"), &line);
+    let rows = days([0, 0, 0]);
+    let rows: Vec<Row> = rows.iter().filter_map(|r| r.as_object().cloned()).collect();
+    let now = karo_os::iso::epoch(&utc(NOW));
+    // both later starts lie in the hour of the message, one before it and one after
+    let froms = [3.0 * HOUR, 5395.0, 5300.0].map(|back| now - back);
+    let all = OnKeys::each((&common, &home), &rows, (&froms, now));
+    let points: Vec<f64> = all.iter().map(OnKeys::points).collect();
+    assert_eq!(points, [6.0, 6.0, 0.0]);
+    assert!(all.iter().all(|k| k.unknown().is_none()));
 }

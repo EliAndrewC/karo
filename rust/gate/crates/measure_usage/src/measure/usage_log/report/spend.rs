@@ -1,8 +1,10 @@
 // WHAT A PIECE OF WORK SPENT OF THE WEEK SINCE A MOMENT, from the usage log alone, for whoever holds a feature to its price
-// (`make work-price`): the points the week rose, times the work's share of the tokens of every task finished since.
+// (`make work-price`): the points the week rose, and those that the tokens of builders on an API key would have been ([`super::on_keys`]),
+// times the work's share of the tokens of every task finished since, whoever paid for them.
 //
 // The coordinating session's tokens and the work not handed in yet are in no task's line, so they fall to each piece of work by its
-// share. UNKNOWN IS NEVER 0: with no reading of the week since the moment there is no answer.
+// share. UNKNOWN IS NEVER 0: with no reading of the week since the moment there is no answer, and where what a key paid for is not
+// all known the points are the least it can be, and [`Spend::unknown`] says why: a price already passed is passed all the same.
 // PROCESS: WORK_PRICED_BEFORE_START.spend_beside_share
 
 use std::collections::BTreeSet;
@@ -11,6 +13,7 @@ use std::path::Path;
 use super::super::super::events::ts;
 use super::super::list_prices::Unlisted;
 use super::super::{log, price};
+use super::on_keys::OnKeys;
 use super::rate::courses;
 use super::{key_of, list, text, Row};
 
@@ -22,6 +25,10 @@ pub struct Spend {
     // The points the week rose, every account's added, and the work's share of the finished tasks' tokens.
     pub risen: f64,
     pub share: f64,
+    // The points that the tokens of builders on an API key would have been, beside those risen.
+    pub on_keys: f64,
+    // Why that is not all of it, where it is not.
+    pub unknown: Option<String>,
     // Its tasks finished since, each `<feature> <task>`; a repair is none of them.
     pub finished: BTreeSet<String>,
     // The models of either that no price is known for.
@@ -42,16 +49,25 @@ fn named(row: &Row) -> (Vec<String>, Vec<String>) {
     (own.collect(), mended.collect())
 }
 
-// What the work whose tasks `inside` knows spent from `from` to `now` (epoch seconds), by the log under `common`; none where the week
-// was not read in that time. A repair is its work's where a task it mended is.
+// A piece of work asked about: from when (epoch seconds), and whether a task, `<feature> <task>`, is its own.
+pub type Ask<'a> = (f64, &'a dyn Fn(&str) -> bool);
+
+// What each work of `asks` spent until `now` (epoch seconds), by the log under `common`, `home` the user's; none where the week was not
+// read in that time. A repair is its work's where a task it mended is. Asked at once, the log and the transcripts are read once.
 #[must_use]
-pub fn since(
-    common: &Path,
-    (from, now): (f64, f64),
-    inside: &dyn Fn(&str) -> bool,
-) -> Option<Spend> {
+pub fn since((common, home): (&Path, &Path), now: f64, asks: &[Ask]) -> Vec<Option<Spend>> {
     let rows = log(common);
-    let weeks = courses(&rows, (from, now));
+    let froms: Vec<f64> = asks.iter().map(|a| a.0).collect();
+    let keys = OnKeys::each((common, home), &rows, (&froms, now));
+    let each = asks.iter().zip(&keys);
+    each.map(|(ask, keys)| one(&rows, keys, (ask, now)))
+        .collect()
+}
+
+// That of one work, `keys` what keys paid for in its time.
+fn one(rows: &[Row], keys: &OnKeys, ((from, inside), now): (&Ask, f64)) -> Option<Spend> {
+    let from = *from;
+    let weeks = courses(rows, (from, now));
     if weeks.is_empty() {
         return None;
     }
@@ -83,9 +99,11 @@ pub fn since(
     }
     let share = if all > 0.0 { own / all } else { 0.0 };
     Some(Spend {
-        points: risen * share,
+        points: (risen + keys.points()) * share,
         risen,
         share,
+        on_keys: keys.points(),
+        unknown: keys.unknown(),
         finished,
         unlisted,
     })

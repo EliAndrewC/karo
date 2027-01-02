@@ -125,6 +125,14 @@
       "name": "S3478"
     },
     {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/history.md",
+      "name": "S3763"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/history.md",
+      "name": "S3794"
+    },
+    {
       "file": "docs/process/WORK_PRICED_BEFORE_START/ident.json",
       "name": "docs/instructions/main-session.md"
     },
@@ -145,6 +153,10 @@
       "name": "S3478"
     },
     {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/ident.json",
+      "name": "S3794"
+    },
+    {
       "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/2027-01-01/s3478-replay-trials/results.md",
       "name": "S3061"
     },
@@ -163,6 +175,14 @@
     {
       "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/2027-01-01/s3478-replay-trials/trials.py",
       "name": "S3478"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/2027-01-02/s3794-on-a-key/look.py",
+      "name": "S3794"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/2027-01-02/s3794-on-a-key/results.md",
+      "name": "S3794"
     },
     {
       "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/CLAUDE.md",

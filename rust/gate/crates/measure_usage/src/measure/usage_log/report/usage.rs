@@ -9,8 +9,8 @@
 // A RUN is a transcript with a message in the stretch, and of one type ([`place`]). A folder that was renamed left copies, so a transcript is one run
 // by its name.
 //
-// POINTS ARE AN ESTIMATE: the rise of the week that `make week-usage` counts, by share of the tokens. What no transcript here shows raised it too, and
-// a builder on an API key raises nothing: which runs those are no record says, so their starts are told ([`keyed`]).
+// POINTS ARE AN ESTIMATE: the points that `make week-usage` counts, by share of the tokens: the rise of the week, and what the tokens of builders on an
+// API key would have been, which raise nothing ([`super::on_keys`]). What no transcript here shows raised it too.
 //
 // THE PARTS ADD UP AS THEY ARE SHOWN: shares and points are dealt out in tenths ([`dealt`]), to the lines first and then to the types of each.
 //
@@ -27,7 +27,6 @@ use karo_text::settings_file::entries;
 use serde_json::{json, Map, Value};
 
 use super::super::super::shared::iso_of;
-use super::super::keyed::KEYED_H;
 use super::super::list_prices::{price, told, Unlisted};
 use super::super::read::{meta, number, Head, Index};
 use super::super::sources::{every, Counts, Message, HOUR};
@@ -35,8 +34,8 @@ use super::super::sources::{CLOSE_OUTS, COORDINATOR, OTHER_PROJECTS};
 use super::super::{folders, log, secs, utc_of};
 use super::as_page::{self, template, Form};
 use super::busy_spend::count;
+use super::on_keys::OnKeys;
 use super::rate::risen;
-use super::token_spend::starts;
 use super::ttt::page;
 use super::{common_of, weigh};
 use crate::measure::template::File;
@@ -342,10 +341,12 @@ struct Known {
     // The stretch counted, and from when it was asked where that is earlier.
     span: (f64, f64),
     asked: Option<f64>,
-    // The points risen, or why they are unknown.
-    risen: Result<f64, String>,
-    // How many builders on an API key may have run in it.
-    keyed: usize,
+    // The points of the week, those of `on_keys` among them, or why they are unknown.
+    points: Result<f64, String>,
+    // The points that the tokens of builders on an API key would have been.
+    on_keys: f64,
+    // Why what such builders spent is not all counted, where it is not: the points are then the least it can be.
+    more: Option<String>,
     // Each hour of it whose use is not all seen, and why.
     unseen: Vec<(String, String)>,
 }
@@ -354,7 +355,7 @@ struct Known {
 fn values(known: &Known, sums: Sums, spent: &[Message], words: &Map<String, Value>) -> Value {
     let (from, to) = known.span;
     let hours = (to - from) / HOUR;
-    let points = known.risen.as_ref().ok().copied();
+    let points = known.points.as_ref().ok().copied();
     let all = lines(sums, words);
     let tokens: Vec<f64> = all.iter().map(|l| l.row.tokens).collect();
     let whole: f64 = tokens.iter().sum();
@@ -397,7 +398,7 @@ fn values(known: &Known, sums: Sums, spent: &[Message], words: &Map<String, Valu
         .collect();
     let runs: usize = all.iter().map(|l| l.row.runs).sum();
     json!({"from": from, "to": to, "hours": hours, "asked": known.asked, "points": points, "rate": points.map(|p| p / hours),
-        "why": known.risen.as_ref().err(), "keyed": known.keyed, "unseen": unseen,
+        "why": known.points.as_ref().err(), "on_keys": known.on_keys, "more": known.more, "unseen": unseen,
         "unpriced": told(&unpriced).lines().collect::<Vec<_>>(), "tokens": whole / MILLION, "runs": runs,
         "lines": told_lines, "kinds": shares(kinds), "models": shares(models)})
 }
@@ -407,15 +408,6 @@ fn kept_from(home: &Path, now: f64) -> f64 {
     let settings = object(&home.join(".claude/settings.json"));
     let days = settings.get("cleanupPeriodDays").and_then(Value::as_f64);
     now - days.unwrap_or(KEPT_DAYS) * DAY
-}
-
-// How many builders were started on an API key that may have run in the stretch: they raised no point, and no record says which runs were theirs.
-fn keyed(common: &Path, home: &Path, (lo, hi): (f64, f64)) -> usize {
-    let all = starts(common, home);
-    let in_it = all
-        .iter()
-        .filter(|s| s.0 >= lo - KEYED_H * HOUR && s.0 < hi);
-    in_it.count()
 }
 
 fn run(
@@ -447,11 +439,15 @@ fn run(
     // the hours by their starts, as the log spells them, so that text compares as time
     let (first, end) = (utc_of((span.0 / HOUR).floor() * HOUR), utc_of(span.1));
     unseen.retain(|(hour, _)| *hour >= first && *hour < end);
+    let rows = log(&common);
+    let keys = OnKeys::of((&common, home), &rows, span);
+    let points = risen(&rows, span).map(|p| p + keys.points());
     let known = Known {
         span,
         asked: (kept > lo).then_some(lo),
-        risen: risen(&log(&common), span),
-        keyed: keyed(&common, home, span),
+        points,
+        on_keys: keys.points(),
+        more: keys.unknown(),
         unseen,
     };
     let (words, note) = WORDS.read(&[root.to_path_buf()], &common, entries);
@@ -487,15 +483,17 @@ fn samples(words: &Map<String, Value>) -> Vec<Value> {
     let all = Known {
         span: (0.0, HOUR),
         asked: Some(-HOUR),
-        risen: Ok(2.0),
-        keyed: 1,
+        points: Ok(2.0),
+        on_keys: 1.0,
+        more: Some("a reason".to_owned()),
         unseen: vec![hour],
     };
     let none = Known {
         span: (0.0, HOUR),
         asked: None,
-        risen: Err("no reading".to_owned()),
-        keyed: 0,
+        points: Err("no reading".to_owned()),
+        on_keys: 0.0,
+        more: None,
         unseen: Vec::new(),
     };
     vec![

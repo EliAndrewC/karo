@@ -15,7 +15,7 @@ Paths are under `src/measure/`.
 | `usage_log/handed.rs` | the line of a task its hand-in ended, read from the pool's log |
 | `usage_log/list_prices.rs` | the models' list prices, the one table, `lane_dispatch`'s key spending on it too; what an unlisted version is priced as |
 | `usage_log/report/rate.rs` | `make week-usage`: the week's points risen an hour, old figures and set-back weeks told apart |
-| `usage_log/keyed.rs`, `usage_log/report/on_keys.rs` | what builders on an API key spent: which transcripts a launch on a key paid for, `lane_dispatch`'s `account/spend.rs` asking it too, and what an hour's line keeps of it; the points it would have been, added by `make week-usage` |
+| `usage_log/keyed.rs`, `usage_log/report/on_keys.rs` | what builders on an API key spent: which transcripts a launch on a key paid for, `lane_dispatch`'s `account/spend.rs` asking it too, and what an hour's line keeps of it; the points it would have been, added by `make week-usage`, `make usage-report` and `make work-price` |
 | `usage_log/report/spend.rs` | the points of the week a piece of work spent since a moment, for `make work-price` |
 | `usage_log/report/token_spend.rs` | `make token-spend`: the hours' tokens by price, whoever paid; the starts on a key; tokens a point of the week |
 | `usage_log/report/throttle_spend.rs` | `make throttle-spend`: the tokens in six builder-hours; the builders' hours are `at_work.rs`'s, of `lane_facts` |

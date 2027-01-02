@@ -9,8 +9,11 @@ asked from {{ asked|date }}: transcripts before {{ from|date }} are deleted, not
 {% for u in unseen %}
 not all seen, hour {{ u.hour }}: {{ u.why }}
 {% endfor %}
-{% if keyed %}
-builders on an API key that may have run: {{ keyed }}; they raise no points, so the builders' points are too high
+{% if on_keys and points is not none %}
+of these points {{ on_keys|round(1) }} are an estimate of what the tokens of builders on an API key would have been; they raise no percentage
+{% endif %}
+{% if more and points is not none %}
+more was used than these points: {{ more }}
 {% endif %}
 {% for l in lines %}
 {{ l.name or names[l.kind] }}: {{ l.share|round(1) }}%{% if l.points is not none %}, {{ l.points|round(1) }} points{% endif %}, {{ l.runs }} run{{ "" if l.runs == 1 else "s" }}

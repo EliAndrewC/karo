@@ -1,4 +1,5 @@
-// THE POINTS THAT AN API KEY'S TOKENS WOULD HAVE BEEN (S3763), for `make week-usage`: builders on a key raise no percentage, so while the
+// THE POINTS THAT AN API KEY'S TOKENS WOULD HAVE BEEN (S3763), for `make week-usage`, and for what shares
+// its points out, `make usage-report` and `make work-price` (S3794): builders on a key raise no percentage, so while the
 // month's free credits went first its number fell to a third with as many tokens spent, and would climb again once they were gone.
 //
 // THE TOKENS of each clock hour are those its line keeps, or read from the transcripts where its line keeps none ([`super::super::keyed`]). Of an
@@ -34,35 +35,52 @@ pub(super) struct OnKeys {
 impl OnKeys {
     // That of the stretch `lo` to `hi` by the log's `rows`, in the clone of `common`, `home` the user's.
     // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
-    pub(super) fn of((common, home): (&Path, &Path), rows: &[Row], (lo, hi): (f64, f64)) -> Self {
+    pub(super) fn of(at: (&Path, &Path), rows: &[Row], (lo, hi): (f64, f64)) -> Self {
+        Self::each(at, rows, (&[lo], hi)).remove(0)
+    }
+
+    // That of each stretch from one of `froms` to `hi`, the transcripts and the price of a point read once for them all.
+    pub(super) fn each(
+        (common, home): (&Path, &Path),
+        rows: &[Row],
+        (froms, hi): (&[f64], f64),
+    ) -> Vec<Self> {
         let kept = rows.iter().filter(|r| r.contains_key("hour"));
         // an hour written again counts by its last line
         let kept: BTreeMap<&str, &Row> = kept.map(|r| (text(r, "hour"), r)).collect();
-        let first = hour_of(lo);
-        let hours = std::iter::successors(Some(first), |h| Some(h + HOUR)).take_while(|h| *h < hi);
-        let (held, lacking): (Vec<f64>, Vec<f64>) = hours.partition(|h| {
-            let line = kept.get(utc_of(*h).as_str());
-            line.is_some_and(|r| r.contains_key(FIELD))
+        let held = |h: f64| kept.get(utc_of(h).as_str()).and_then(|r| r.get(FIELD));
+        let hours = |lo: f64| {
+            std::iter::successors(Some(hour_of(lo)), |h| Some(h + HOUR)).take_while(|h| *h < hi)
+        };
+        let lacking = froms.iter().filter_map(|lo| {
+            let first = hours(*lo).find(|h| held(*h).is_none())?;
+            Some(first.max(*lo))
         });
-        let mut out = Self::default();
-        for hour in held {
-            let at = utc_of(hour);
-            let share = ((hour + HOUR).min(hi) - hour.max(lo)) / HOUR;
-            out.add(&at, &kept[at.as_str()][FIELD], share);
-        }
-        if let Some(from) = lacking.first() {
+        let paid = lacking.min_by(f64::total_cmp).map(|from| {
             let projects = folders::projects(common, &home.join(".claude/projects"));
-            let paid = read((common, &projects), (from.max(lo), hi));
-            for hour in lacking {
-                if let Some(own) = paid.of_hour(hour) {
-                    out.add(&utc_of(hour), &own, 1.0);
+            read((common, &projects), (from, hi))
+        });
+        let one = |lo: &f64| {
+            let mut out = Self::default();
+            for hour in hours(*lo) {
+                let at = utc_of(hour);
+                if let Some(own) = held(hour) {
+                    let share = ((hour + HOUR).min(hi) - hour.max(*lo)) / HOUR;
+                    out.add(&at, own, share);
+                } else if let Some(own) = paid.as_ref().and_then(|p| p.of_hour_from(hour, *lo)) {
+                    out.add(&at, &own, 1.0);
                 }
             }
+            out
+        };
+        let mut all: Vec<Self> = froms.iter().map(one).collect();
+        if all.iter().any(|k| k.tokens() > 0.0) {
+            let price = point(rows, &starts(common, home), hi);
+            for own in all.iter_mut().filter(|k| k.tokens() > 0.0) {
+                own.point.clone_from(&price);
+            }
         }
-        if out.tokens() > 0.0 {
-            out.point = point(rows, &starts(common, home), hi);
-        }
-        out
+        all
     }
 
     // Adds `share` of what keys paid for in the hour `at`, `own` as its line keeps it.
@@ -136,4 +154,4 @@ impl OnKeys {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

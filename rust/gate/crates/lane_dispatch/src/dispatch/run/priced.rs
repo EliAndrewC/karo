@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 
 use karo_gate_core::Reply;
 use karo_gate_measure_usage::measure::usage_log::list_prices::aside;
-use karo_gate_measure_usage::measure::usage_log::report::spend::{since, Spend};
+use karo_gate_measure_usage::measure::usage_log::report::spend::{since, Ask, Spend};
 use karo_lane::pool_hold::{self, came_of, on};
 use karo_queue::builder_queue::{policy, spec_texts};
 use karo_records::features::lookup::{features, At as Where, Which};
@@ -163,15 +163,33 @@ impl Row {
             |h| format!("heading for {h:.0}"),
         );
         format!(
-            "{:.1} points spent (the price: {}), {} of its {} known tasks done ({:.0}%), {heading}{}",
+            "{:.1} points spent (the price: {}), {} of its {} known tasks done ({:.0}%), {heading}{}{}",
             s.points,
             self.price.words,
             s.finished.len(),
             s.finished.len() + self.open,
             100.0 * self.done(s),
+            keys(s),
             aside(&s.unlisted)
         )
     }
+}
+
+// What builders on an API key put into the spend `s`, in words; nothing where none ran.
+fn keys(s: &Spend) -> String {
+    let mut out = String::new();
+    if s.on_keys > 0.0 {
+        let _ = write!(
+            out,
+            "; of the {:.1} points shared out, {:.1} are what builders' tokens on an API key would have been",
+            s.risen + s.on_keys,
+            s.on_keys
+        );
+    }
+    if let Some(why) = &s.unknown {
+        let _ = write!(out, "; more was spent than is counted: {why}");
+    }
+    out
 }
 
 // What one look finds.
@@ -198,8 +216,8 @@ fn with_successors(clone: &Path, all: &[(String, PathBuf)], key: &str) -> BTreeS
     keys
 }
 
-// The priced features, but the closed ones with nothing left open, at `now` (epoch seconds), and the open ones with no price; none where no plan could be read.
-fn look(common: &Path, now: f64) -> Option<Look> {
+// The priced features, but the closed ones with nothing left open, at `now` (epoch seconds), `home` the user's, and the open ones with no price; none where no plan could be read.
+fn look((common, home): (&Path, &Path), now: f64) -> Option<Look> {
     let clone = crate::git::pool_tree(common);
     let listed = features(Where::Tree(&clone), Which::All).ok()?;
     let open = features(Where::Tree(&clone), Which::Open).ok()?;
@@ -216,7 +234,7 @@ fn look(common: &Path, now: f64) -> Option<Look> {
     let _one = policy::sweep::Sweep::begin();
     let of = came_of::read(common);
     let boxes = |key: &str| policy::run::feature(&clone, key).unwrap_or_default();
-    let mut rows = Vec::new();
+    let (mut rows, mut came_of_each) = (Vec::new(), Vec::new());
     for ((key, _), plan) in all.iter().zip(&plans) {
         let Some(price) = price(plan) else {
             continue;
@@ -238,17 +256,27 @@ fn look(common: &Path, now: f64) -> Option<Look> {
         if left == 0 && !open.iter().any(|f| key_of(&f.name) == *key) {
             continue;
         }
-        let inside = |n: &str| {
-            others.contains(n) || n.split_once(' ').is_some_and(|(k, _)| keys.contains(k))
-        };
         rows.push(Row {
             key: key.clone(),
-            spend: since(common, (price.told, now), &inside),
+            spend: None,
             price,
             open: left,
             came,
             keys,
         });
+        came_of_each.push(others);
+    }
+    let inside = rows.iter().zip(&came_of_each).map(|(r, others)| {
+        move |n: &str| {
+            others.contains(n) || n.split_once(' ').is_some_and(|(k, _)| r.keys.contains(k))
+        }
+    });
+    let inside: Vec<_> = inside.collect();
+    let asks = rows.iter().zip(&inside);
+    let asks: Vec<Ask> = asks.map(|(r, own)| (r.price.told, own as _)).collect();
+    let spends = since((common, home), now, &asks);
+    for (row, spend) in rows.iter_mut().zip(spends) {
+        row.spend = spend;
     }
     let bare = open
         .iter()
@@ -256,6 +284,11 @@ fn look(common: &Path, now: f64) -> Option<Look> {
         .filter(|k| k != STANDALONE && !rows.iter().any(|r| r.key == *k))
         .collect();
     Some(Look { rows, bare })
+}
+
+// The user's home directory by the environment `env`.
+fn home(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
+    PathBuf::from(env("HOME").unwrap_or_default())
 }
 
 // How the reason of the stop of the feature `key` opens, by which the hold is known for this file's own.
@@ -276,7 +309,7 @@ pub fn sweep(at: At<'_>) -> Vec<Value> {
     }
     let _ = std::fs::create_dir_all(lane_dir(at.common));
     let _ = karo_os::file_swap::put(&file, at.now.as_bytes());
-    look(at.common, clock).map_or_else(Vec::new, |l| {
+    look((at.common, &home(at.env)), clock).map_or_else(Vec::new, |l| {
         let mut made = held_to(at, &l.rows);
         made.extend(wanted(at, &l.bare));
         made
@@ -423,11 +456,11 @@ fn held_to(at: At<'_>, rows: &[Row]) -> Vec<Value> {
     made
 }
 
-// `make work-price` in the clone whose git common directory is `common`, at `now`: each priced feature's figures, and the open features with no price; last `NUMBER <those that passed their price with nobody told before> WORK <those priced>`.
+// `make work-price` in the clone whose git common directory is `common`, at `now`, `env` its environment: each priced feature's figures, and the open features with no price; last `NUMBER <those that passed their price with nobody told before> WORK <those priced>`.
 #[must_use]
-pub fn cli(common: &Path, now: &str) -> Reply {
+pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {
     let clock = karo_os::iso::parse(now).unwrap_or(0.0);
-    let Some(found) = look(common, clock) else {
+    let Some(found) = look((common, &home(env)), clock) else {
         return Reply {
             stdout: String::new(),
             stderr: "work-price: no feature's plan.md could be read\n".to_owned(),
@@ -451,7 +484,7 @@ pub fn cli(common: &Path, now: &str) -> Reply {
     if !found.bare.is_empty() {
         let _ = writeln!(out, "Open with no price: {}.", found.bare.join(", "));
     }
-    out.push_str("A feature's points are the week's rise by its share of the finished tasks' tokens. What came of it is counted where a builder of it filed it, or OF= named its parent.\n");
+    out.push_str("A feature's points are the week's rise, and what builders' tokens on an API key would have been of it, by its share of the finished tasks' tokens. What came of it is counted where a builder of it filed it, or OF= named its parent.\n");
     let untold = found.rows.iter().filter(|r| missed(&lines, r)).count();
     let _ = writeln!(out, "NUMBER {untold} WORK {}", found.rows.len());
     Reply {

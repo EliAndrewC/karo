@@ -45,3 +45,18 @@
   reviewer who asked for a build of the old code or compiled it on purpose.
 - **Reopens**: a trial of a point or more that the GM was not told of, or one that waited a day for an overload to end.
 - **Measurements**: `measurements/2027-01-01/s3478-replay-trials/results.md`.
+
+## A feature's spend holds what an API key paid for, as the points it would have been (2027-01-02, S3794, `spend_beside_share`)
+
+- **Weighed**: a first attempt at this trouble here; S3763 mended it in `make week-usage` and filed this one. `make work-price` read feature 535 at 6.3 points,
+  within its price of 6.7, where its tokens come to 7.5. **The cause**: the share of the tokens held what a key paid for, and the points it was multiplied by did not,
+  since a key raises no percentage.
+- **Taken**: `make work-price`, the runner's look and `make usage-report` share out the rise and the key's points by S3763's one reading (`report/on_keys.rs`), and say
+  how many are the key's. Where a launch left no transcript the points counted are told as the least it can be, with why, and a feature is still stopped by them.
+- **Taken**: S2865 turned down points from a fixed count of tokens a point. That stands for the points read; the key's part has no percentage to read, so it is
+  priced by the middle of the days before, never a fixed count, and told apart.
+- **Rejected**: no figure for a feature where a launch is not found, as `make week-usage` gives none: one lost transcript would then let a feature run past its stop, and blank
+  every row of the GM's page.
+- **Rejected**: the transcripts read for each feature: 84 s of processor time a look, every quarter of an hour, against 35 s read once.
+- **Reopens**: the GM finds a feature's spend far from what it used, or a look that takes the runner a minute.
+- **Measurements**: `measurements/2027-01-02/s3794-on-a-key/results.md`.

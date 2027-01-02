@@ -8,6 +8,7 @@ use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::{brief_at, put, row, said, NOW};
 use super::super::super::FILE as LOG;
+use super::super::on_keys::tests::{days, paid};
 use super::*;
 
 // The stretch, two hours, and the time of the asking, two hours after it.
@@ -16,7 +17,7 @@ const TO: &str = "2026-12-19T16:00:00Z";
 const LATER: u64 = NOW + 4 * 3600;
 const OPUS: &str = "claude-opus-5-5";
 
-const PLAIN: &str = "{{ hours }} h {{ points }} {{ why }} {{ asked }} keyed {{ keyed }}
+const PLAIN: &str = "{{ hours }} h {{ points }} {{ why }} {{ asked }} keys {{ on_keys }} {{ more }}
 {% for u in unseen %}
 unseen {{ u.hour }}
 {% endfor %}
@@ -182,7 +183,7 @@ fn each_run_goes_to_its_type_and_all_adds_up() {
     let read = [(NOW - 60, 40), (NOW + 3600, 43), (NOW + 7000, 47)].map(|(t, p)| reading(t, p));
     put(&w.0.join(".git").join(LOG), &(read.join("\n") + "\n"));
     // 1000 tokens written in all
-    let want = "2.0 h 7.0 None None keyed 0
+    let want = "2.0 h 7.0 None None keys 0.0 None
 
 builders |65.0|4.6|6
 - Lane: the lane|30.0|2.1|1
@@ -210,6 +211,24 @@ claude-new-9 2.0
     assert_eq!(w.report(LATER, FROM).trim_end(), want);
 }
 
+// Catches points shared out that leave out what a key paid for, so that every type reads low, and all of them lost to one launch not found.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn the_points_shared_out_hold_those_a_key_paid_for() {
+    let w = World::new("usage-report-key");
+    let work = message(NOW + 60, "1", OPUS, 100);
+    w.transcript("-karo--worktrees-b3/b.jsonl", &[work]);
+    let reading = |t: u64, percent: u64| json!({"utc": utc(t), "read": utc(t), "percent": percent, "resets": utc(NOW + 86_400), "account": {"name": "Eli"}});
+    let mut log = days([0, 0, 0]);
+    log.extend([reading(NOW + 7000, 34), paid(0, 30, &["a start"])]);
+    let log: Vec<String> = log.iter().map(Value::to_string).collect();
+    put(&w.0.join(".git").join(LOG), &log.join("\n"));
+    let got = w.report(LATER, FROM);
+    assert!(got.starts_with("2.0 h 7.0 None None keys 3.0 no"), "{got}");
+    assert!(got.contains("unknown: a start\n"), "{got}");
+    assert!(got.contains("|100.0|7.0|1"), "{got}");
+}
+
 // Catches a stretch older than the transcripts told as nothing used, one that begins before them told as whole, points unknown told as none, a short
 // question left out, and an hour not all seen or a builder on a key passed over.
 // Asserts REPORT_TO_GM_READS_ALONE.nothing_reads_wrong.
@@ -224,7 +243,7 @@ fn what_is_not_known_is_said_and_never_told_as_zero() {
     let day = 86_400;
     let clipped = w.report(NOW + 3600 + 10 * day, FROM);
     assert!(clipped.starts_with("1.0 h None the usage log holds no reading"));
-    let asked = format!(" {NOW}.0 keyed 0\n");
+    let asked = format!(" {NOW}.0 keys 0.0 None\n");
     assert!(clipped.contains(&asked), "{clipped}");
     let gone = w.ask_at(NOW + 11 * day, &["--since", FROM, "--until", TO]);
     let why = "from before 2026-12-20T14:00:00Z, and the stretch ends at 2026-12-19T16:00:00Z";
@@ -238,8 +257,10 @@ fn what_is_not_known_is_said_and_never_told_as_zero() {
     let at = w.0.join(".git").join(karo_lane_facts::short_reads::FILE);
     put(&at, &format!("{two}\n"));
     let all = w.report(LATER, FROM);
-    let seen = format!("keyed 2\nunseen {}\n\nbuilders", utc(NOW));
+    let seen = format!("\nunseen {}\n\nbuilders", utc(NOW));
     assert!(all.contains(&seen), "{all}");
+    let lost = "keys 0.0 no transcript is found of a builder started on an API key";
+    assert!(all.contains(lost), "{all}");
     assert!(all.contains("- short question: asks|50.0|None|1"), "{all}");
 }
 

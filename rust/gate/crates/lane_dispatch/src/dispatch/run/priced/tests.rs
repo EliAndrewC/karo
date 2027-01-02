@@ -7,7 +7,7 @@ use karo_gate_core::ci::fixtures::{put, tasks};
 use karo_lane::pool_hold::{self, came_of};
 use serde_json::{json, Value};
 
-use super::{cli, one, price, sweep, LIFTED, STOPPED, TOLD};
+use super::{one, price, sweep, LIFTED, STOPPED, TOLD};
 use crate::dispatch::run::restart::At;
 use crate::dispatch::run::tests::moves_named;
 use crate::dispatch::stand::{repo, unread, Stand};
@@ -54,9 +54,18 @@ fn spent(common: &Path, percent: u64) {
 fn swept(common: &Path, now: &str) -> Vec<Value> {
     sweep(At {
         common,
-        env: &karo_text::env::opt,
+        env: &|k| home_of(common, k),
         now,
     })
+}
+
+// The environment: a home directory of the repository's own, so that no test reads this machine's transcripts.
+fn home_of(common: &Path, key: &str) -> Option<String> {
+    (key == "HOME").then(|| common.join("home").display().to_string())
+}
+
+fn cli(common: &Path, now: &str) -> karo_gate_core::Reply {
+    super::cli(common, &|k| home_of(common, k), now)
 }
 
 fn held(common: &Path) -> Vec<String> {
@@ -241,4 +250,38 @@ fn a_feature_worked_with_no_price_is_said_once() {
     assert!(held, "{said}");
     assert!(swept(&common, "2026-12-29T03:40:00Z").is_empty());
     assert_eq!(moves_named(&common, super::BARE).len(), 1);
+}
+
+// Catches a feature that runs past its price unseen because its builders are on a key, and figures that do not say what was reckoned.
+// Asserts WORK_PRICED_BEFORE_START.spend_beside_share, WORK_PRICED_BEFORE_START.stop_past_price.
+#[test]
+fn a_feature_worked_on_a_key_is_held_to_its_price_too() {
+    let (_stand, common, _) = priced("priced-key");
+    spent(&common, 52);
+    let log = common.join("karo-events/usage/usage.jsonl");
+    let read = std::fs::read_to_string(&log).unwrap();
+    let level = |utc: &str, n: u64| json!({"utc": utc, "read": utc, "percent": n, "resets": "2027-01-04T04:00:00Z", "account": {"name": "Eli"}});
+    let models = |millions: u64| json!({"claude-opus-5-5": {"fresh": millions * 1_000_000}});
+    let keyed = |lost: &[&str]| {
+        // a day that tells a point at 10 million tokens, and an hour since the price was told
+        let rows = [
+            level("2026-12-27T09:00:00Z", 40),
+            json!({"hour": "2026-12-27T10:00:00Z", "utc": "2026-12-27T11:00:00Z", "sources": {"builders": models(100)}}),
+            level("2026-12-27T11:00:00Z", 50),
+            json!({"hour": "2026-12-29T01:00:00Z", "utc": "2026-12-29T02:00:00Z", "sources": {"builders": models(60)}, "on_a_key": {"models": models(60), "lost": lost}}),
+        ];
+        let rows: Vec<String> = rows.iter().map(Value::to_string).collect();
+        std::fs::write(&log, format!("{}\n{read}", rows.join("\n"))).unwrap();
+        cli(&common, "2026-12-29T03:00:00Z").stdout
+    };
+    let told = keyed(&[]);
+    let parts = "; of the 8.0 points shared out, 6.0 are what builders' tokens on an API key";
+    assert!(told.contains(parts), "{told}");
+    let held = told.contains("PAST THE STOP") && told.contains(" 8.0 points spent");
+    assert!(held, "{told}");
+    assert!(!told.contains("more was spent"), "{told}");
+    let least = keyed(&["a start"]);
+    let held_2 = least.contains("; more was spent than is counted: no transcript");
+    assert!(held_2, "{least}");
+    assert_eq!(swept(&common, "2026-12-29T03:00:00Z").len(), 2);
 }

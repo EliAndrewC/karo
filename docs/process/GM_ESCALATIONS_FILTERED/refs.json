@@ -949,6 +949,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repeats.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repeats/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/usage/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/yaml_errors.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/yaml_errors/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
@@ -3863,6 +3864,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/repeats/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/usage/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

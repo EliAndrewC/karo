@@ -156,6 +156,7 @@ pub fn dollars_of_a_point(common: &Path, home: &Path, now: f64) -> Option<f64> {
 }
 
 // That, and the days it was read from in words, for `make week-usage`.
+#[derive(Clone)]
 pub(super) struct Point {
     pub(super) tokens: f64,
     pub(super) told: String,

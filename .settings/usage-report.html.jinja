@@ -5,7 +5,7 @@
    Jinja, with the filter `date` (2026-12-31T01:02:03Z). Shares are percentages, tokens millions weighed by price. What there is:
      from, to, hours, asked (when the stretch asked for began, where that is before the oldest transcript kept, else none)
      points, rate (an hour), why (why the points are unknown, else none)
-     keyed (builders on an API key that may have run), tokens, runs, unseen (hour, why), unpriced (a sentence for each model with no price)
+     on_keys (the points among them that builders' tokens on an API key would have been), more (why there are more, else none), tokens, runs, unseen (hour, why), unpriced (a sentence for each model with no price)
      lines: kind (builders, main, group, outside), name (a group's title), share, points, runs, each (share a run), tokens, types
        types: name, words (none where the file has none), share, points, runs, each, tokens
      kinds: name (reread, written, new, output), share, tokens      models: name, share, tokens #}
@@ -44,9 +44,13 @@
 <p class="bad">The report was asked for from {{ asked|date }}. Claude Code has deleted its records from before {{ from|date }}, so nothing before then is known or counted here.</p>
 {% endif %}
 {% if points is none %}
-<p>How far the weekly usage rose in these {{ hours|round(1) }} hours is not known: {{ why }}.</p>
+<p>How many points of the week were used in these {{ hours|round(1) }} hours is not known: {{ why }}.</p>
 {% else %}
-<p><b>The weekly usage rose by {{ points|round(1) }} points in {{ hours|round(1) }} hours: {{ rate|round(2) }} points an hour.</b> A point is one percent of the week's allowance.</p>
+<p><b>{{ points|round(1) }} points of the week were used in {{ hours|round(1) }} hours: {{ rate|round(2) }} points an hour.</b> A point is one percent of the week's allowance.{% if on_keys %} Of these, {{ on_keys|round(1) }}
+are an estimate: an API key paid for those tokens, which does not count toward the week, and they are told here as the points they would have been.{% endif %}</p>
+{% if more %}
+<p class="bad">More than these points was used, and the builders' part is too low: {{ more }}.</p>
+{% endif %}
 {% endif %}
 {% for u in unseen %}
 <p class="bad">Not everything used in the hour from {{ u.hour }} is counted: {{ u.why }}.</p>
@@ -63,9 +67,8 @@
 {% endfor %}
 <tr class="line"><td>All</td><td></td><td class="n">{{ "100.0%" if runs else "0.0%" }}</td><td class="n">{{ tenth(points, 0) }}</td><td class="n">{{ runs }}</td><td></td></tr>
 </table>
-<p>The share is of all tokens used, each counted at its price. The points of each row are an estimate: the points risen, divided by share. A run is one agent
-or session that was at work at some time in these hours, and the share a run is their average. An agent that another agent started counts in its own row alone.{% if keyed %} {{ keyed }} builder{{ "" if keyed == 1 else "s" }} started in or shortly before these hours
-{{ "was" if keyed == 1 else "were" }} paid for by an API key, which does not count toward the week, so the builders' points are too high and all others' too low.{% endif %}</p>
+<p>The share is of all tokens used, each counted at its price. The points of each row are an estimate: the points used, divided by share. A run is one agent
+or session that was at work at some time in these hours, and the share a run is their average. An agent that another agent started counts in its own row alone.</p>
 {% if runs %}
 <h2>By kind of token</h2>
 <table>

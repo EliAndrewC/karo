@@ -280,11 +280,20 @@ impl Paid {
     // That of the clock hour that began at `hour`, as its line keeps it under [`FIELD`]; none where no builder on a key may have run in it.
     #[must_use]
     pub fn of_hour(&self, hour: f64) -> Option<Value> {
+        self.of_hour_from(hour, hour)
+    }
+
+    // That of the part of it from `lo` on.
+    pub(super) fn of_hour_from(&self, hour: f64, lo: f64) -> Option<Value> {
         let within = |at: f64, before: f64| at >= hour - before && at < hour + HOUR;
         let near = self.launches.iter();
         let near: Vec<_> = near.filter(|l| within(l.0, KEYED_H * HOUR)).collect();
         let mut models: BTreeMap<&str, Counts> = BTreeMap::new();
-        for (_, model, counts) in self.messages.iter().filter(|m| within(m.0, 0.0)) {
+        for (_, model, counts) in self
+            .messages
+            .iter()
+            .filter(|m| within(m.0, 0.0) && m.0 >= lo)
+        {
             let sum = models.entry(model).or_default();
             for (s, n) in sum.iter_mut().zip(counts) {
                 *s += n;
