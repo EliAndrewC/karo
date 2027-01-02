@@ -551,14 +551,8 @@ fn build_for(
     };
     let bodies: Vec<&str> = under.iter().map(|(_, b)| b.as_str()).collect();
     let told = bundle.cited(under, &bodies);
-    let was = bundle.asked(under, earlier, &bodies, &told);
-    Ok(bundle.manifest(
-        name.as_str(),
-        (under, &was),
-        &bodies,
-        &told,
-        (how, rule_alone),
-    ))
+    bundle.asked(under, earlier, &bodies, &told);
+    Ok(bundle.manifest(name.as_str(), under, &bodies, &told, (how, rule_alone)))
 }
 
 // A bundle being written to `out`, of the feature at `spec_dir`; the tasks whose process rule is judged apart.
@@ -658,7 +652,7 @@ impl Bundle<'_> {
         earlier: &[(String, String, String)],
         bodies: &[&str],
         told: &Told,
-    ) -> Vec<String> {
+    ) {
         let (spec_dir, feature) = (self.spec_dir, self.feature.as_str());
         let alone = karo_records::features::lookup::is_home_dir(spec_dir);
         let (owners, specs, top) = (&told.owners, &told.specs, &told.top);
@@ -690,22 +684,18 @@ impl Bundle<'_> {
                 })
                 .collect(),
         );
-        let (before, was): (Vec<_>, Vec<String>) = earlier
+        let before: Vec<_> = earlier
             .iter()
-            .map(|(k, t, v)| {
-                let (kept, taken) = self.first(t);
-                ((k.clone(), kept, v.clone()), taken)
-            })
-            .unzip();
+            .map(|(k, t, v)| (k.clone(), self.first(t).0, v.clone()))
+            .collect();
         self.write("earlier.md", earlier_md(&before));
-        was
     }
 
     // The manifest of the bundle `name`, written with what it names.
     fn manifest(
         &self,
         name: &str,
-        (under, was): (&[(String, String)], &[String]),
+        under: &[(String, String)],
         bodies: &[&str],
         told: &Told,
         (how, rule_alone): (&str, Option<&Alone>),
