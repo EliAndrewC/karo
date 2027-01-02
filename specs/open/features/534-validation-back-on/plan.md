@@ -87,9 +87,10 @@ well". They look at the state of validation in the morning, "before I say whethe
 - **Validation stays off.** They allowed one case ahead of that: "if you actually are able to get it down to what your first principles estimates say it should be,
   then under that circumstance, I would be okay with it being turned back on".
 - The session's reading of that case: one whole practice run, all three legs, in which every check ran to its end and was green (none refused, skipped or
-  answered by a kept red), has met the times of `measurements/2027-01-02/expected-times.md` as they stand, not scaled for a slow machine: 13 min for a first
-  batch, 4 min for an ordinary one, 30 s with nothing changed (GUESS, that page's sums). Reds that come only from where the run was made, such as the push gates'
-  want of a green `make done`, are named one by one and do not count.
+  answered by a kept red; a check answered by its kept green on unchanged code, or a suite not run because it uses nothing that changed, counts as green), has met
+  the times of `measurements/2027-01-02/expected-times.md` as they stand, not scaled for a slow machine: 13 min for a first batch, 4 min for an ordinary one, 30 s
+  with nothing changed (GUESS, that page's sums). Reds that come only from where the run was made, such as the push gates' want of a green `make done`, are named
+  one by one and do not count. T34's and T35's pages are read the same way.
 - Only the coordinating session turns it on, and only in that case. No builder or helper runs `lane-release` or `lane-hold`, or moves `main`.
 - What it turns on is FR-019's one real batch, watched, after what is left of the batch of 2026-12-22 is closed. The new way of handling a failure is not built by
   then, so if that batch fails the session holds validation again and tells the GM.
