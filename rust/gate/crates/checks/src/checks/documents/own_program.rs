@@ -22,6 +22,11 @@ static BARE: LazyLock<Regex> = LazyLock::new(|| re(r#"\bcurrent_exe\b|"/proc/sel
 const READS: &[(&str, &str, &str)] = &[
     (HOME, "", "the function itself"),
     (
+        "rust/gate/crates/task_brief/src/builder_queue/waits_by_kind.rs",
+        "std::fs::metadata",
+        "its size and time, which tell one build from another",
+    ),
+    (
         "rust/gate/crates/checks/src/checks/documents/own_program.rs",
         "",
         "this scan, whose pattern and rows name it",

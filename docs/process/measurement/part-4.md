@@ -96,6 +96,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | report | the question it answers | code |
 |---|---|---|
 | `make docs-audit` | is each `docs/` path still live: one keep or delete verdict a path (a measurement unit or process ident folder as one), with its evidence - code, the Makefile, an agent, a reviewed doc or an open task's line naming it; a closed task's files, `.tooling/logs/` and saved measurements are history | `rust/gate/crates/measure/src/measure/docs_audit.rs` |
+| `make yaml-errors` | the tasks finished in a stretch whose page on GitHub shows "Error in user YAML", by field, and the percent of finished tasks with the error | `rust/gate/crates/measure_usage/src/measure/usage_log/report/yaml_errors.rs` |
 
 The targets that measure only beside their own work, and the helpers the reports share, are in [part-5.md](part-5.md).
 

@@ -155,8 +155,8 @@ fn helpers(lines: &[&str], functions: &[(String, usize, usize)]) -> BTreeSet<Str
 // The label of the case `line` asserts; none where it asserts none.
 fn case(line: &str, helpers: &BTreeSet<String>) -> Option<String> {
     // a label is quoted: a line with no quote names none
-    let labelled = line.contains('"');
-    if let Some(c) = labelled.then(|| CASE.captures(line).ok()?).flatten() {
+    let labeled = line.contains('"');
+    if let Some(c) = labeled.then(|| CASE.captures(line).ok()?).flatten() {
         return (&c[1] != "echo").then(|| c[2].to_owned());
     }
     let call = calls(line, helpers).first().copied();

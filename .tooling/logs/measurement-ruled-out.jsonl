@@ -235,3 +235,4 @@
 {"target":"work-mode","reason":"sets and says the mode of work (S3441), a state and no figure"}
 {"target":"where","reason":"prints the paths a reader would search the disk for (S3479), places and no figure"}
 {"target":"complaint-waits","reason":"records the task a complaint's number waits on (S3732), an act"}
+{"target":"rust-fill","reason":"fills the shared compiler cache (S3585), an act, no figure"}

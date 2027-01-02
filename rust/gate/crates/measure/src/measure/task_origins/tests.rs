@@ -42,7 +42,7 @@ fn has(text: &str, want: &str) {
 
 // Would catch: a task too young to judge counted as one that brought nothing, a follow-up filed past the age counted for an older task and
 // not for a newer, a half-done task counted as a bug, a withdrawn bug counted as fixed, and what the ages leave out not told.
-// Also a day's bugs counted on its neighbour, the pile's growth laid to the wrong kind, and a fix that brought several not told from other work.
+// Also a day's bugs counted on its neighbor, the pile's growth laid to the wrong kind, and a fix that brought several not told from other work.
 // Asserts NEW_TASKS_COUNTED_BY_KIND.kinds_apart.
 // Asserts PROCESS_REVIEWED_DAILY.bugs_against_fixes.
 #[test]

@@ -30,6 +30,10 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.record_read_at_close"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/cover/tries.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "citation": "<!-- PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted -->"
     },
@@ -248,6 +252,8 @@
     "rust/gate/crates/core/src/logs/usage/tests.rs",
     "rust/gate/crates/measure/src/measure/audit.rs",
     "rust/gate/crates/measure/src/measure/audit/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/cover/tries.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/cover/tries.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/questions/src/guards/escalation_hooks.rs",
     "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
@@ -695,6 +701,14 @@
     {
       "file": "rust/gate/crates/measure/src/measure/audit/tests.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.record_read_at_close"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/cover/tries.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/cover/tries.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
       "file": "rust/guard/guide/04-writing-a-guard.md",

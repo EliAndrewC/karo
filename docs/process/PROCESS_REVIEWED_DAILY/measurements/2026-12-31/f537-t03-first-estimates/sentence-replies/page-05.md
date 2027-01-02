@@ -11,7 +11,7 @@
 `make:builder-trees` | Each builder tree and the lane's tree is listed with the task holding it, since when, its build output's size and whether its work has landed, followed by the handed-in commits that develop does not yet hold.
 `make:building-programs` | The generated tables of what each kind of building must contain, in the building programs document, match the definitions they are derived from.
 `make:check-bundle` | The files that one research check agent reads, for one question or source, are copied out of the repository with the automatic pre-check's output, and their manifest is named.
-`make:decide` | The named task's plan section is bundled for the review it owes, or refused with every finding that must be fixed first; a task whose procedure replaces that review is told so, or has that procedure's own judgement asked for.
+`make:decide` | The named task's plan section is bundled for the review it owes, or refused with every finding that must be fixed first; a task whose procedure replaces that review is told so, or has that procedure's own judgment asked for.
 `make:designate` | Which tasks and features may be handed out while usage is short is set, changed, cleared or listed with the reason for each, everything else but repairs, blocking filings and their follow-ups being passed over.
 `make:disk-sweep` | The disposable build output and scratch files on the machine that are due for removal are listed by part, and only with DRY=0 are they moved or deleted and the sweep logged.
 `make:docs` | The generated page of make targets matches the Makefile's own descriptions.

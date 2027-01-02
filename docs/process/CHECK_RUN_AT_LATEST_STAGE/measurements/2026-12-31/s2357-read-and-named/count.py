@@ -1,4 +1,4 @@
-# Finds the promotions in which a crate that names what the change altered was tested by its tree readers alone: the crates of each log line "only files its tests read moved", set against the pick of changed/callers.rs (modelled)
+# Finds the promotions in which a crate that names what the change altered was tested by its tree readers alone: the crates of each log line "only files its tests read moved", set against the pick of changed/callers.rs (modeled)
 import sys,re,json,glob,os
 sys.path.insert(0,sys.argv[2])  # the folder of 2026-12-27/s2092-further, its callers.py reading /karo/.git
 import further

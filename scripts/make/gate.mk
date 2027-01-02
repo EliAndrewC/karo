@@ -20,10 +20,10 @@ rust-tooling:   ## [tests] every check, hook, gate and make target that reads Py
 # PROCESS: TARGET_TIME_RATCHETED.done_on_the_median
 # PROCESS: TARGET_TIME_RATCHETED.full_runs_only
 # PROCESS: GATE_ASKS_FREE_DISK.asked_first
-# ESCAPE RECORDED HERE: ARBITER_OK as landing
 # THE TOOLS ARE TAKEN ONCE, BY THE FIRST LINE THAT NEEDS ONE (534 T28, scripts/gates/gate-tools.sh): each later line, a shell of its own, reads their names
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 GATE_TOOLS = . "$$(git rev-parse --absolute-git-dir)/gate-tools.env";
+# ESCAPE RECORDED HERE: ARBITER_OK as landing
 done:        ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
 	$(DISK_FLOOR)
 	@g=$$(git rev-parse --absolute-git-dir); "$(TOOLS_AT)/scripts/gates/gate-tools.sh" "$$(git rev-parse --show-toplevel)" "$$g/gate-tools.env" || { touch "$$g/gate-preflight-red"; printf '\n\033[1mGATE FAILED: preflight\033[0m (no tools to run the checks by, above; nothing has run)\n'; exit 1; }

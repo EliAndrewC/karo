@@ -236,6 +236,20 @@ fn held_back(world: &World, was: &State, asked: &[String]) -> BTreeMap<String, V
     held
 }
 
+// The escape taken, kept in the guard log.
+// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
+fn record(why: &str) {
+    let _ = karo_os::log::write(&karo_os::log::Entry {
+        guard: "rust-cover",
+        event: "escaped",
+        detail: why,
+        rule: "cover-ok",
+        context: None,
+        input: &serde_json::Value::Null,
+        session_name: "",
+    });
+}
+
 // A refused run's reply. What it turns on - a lower crate's clean run, a passed test - is not the code, so its output is not kept to
 // answer the same command again (538 T45: a run freed since was refused from the kept output).
 // PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
@@ -255,7 +269,7 @@ pub(in crate::rustc) fn begin(world: &World, crates: &[PathBuf], ok: &str) -> Re
     if let Some(hold) = hold(&world.root).filter(|_| !world.no_reuse) {
         let asked = dirs(world, crates);
         let was = state(world, &hold);
-        let given = ok.split_whitespace().count() >= 2;
+        let given = karo_base::escape::enough(ok);
         let held = held_back(world, &was, &asked);
         if !held.is_empty() {
             escaped = given;
@@ -287,6 +301,9 @@ pub(in crate::rustc) fn begin(world: &World, crates: &[PathBuf], ok: &str) -> Re
     }
     for manifest in crates {
         let _ = std::fs::remove_file(marker(world, manifest));
+    }
+    if escaped {
+        record(ok);
     }
     Ok(escaped)
 }

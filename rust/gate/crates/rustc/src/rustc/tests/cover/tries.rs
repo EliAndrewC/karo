@@ -176,7 +176,22 @@ fn a_narrower_repeat_is_held_too() {
     assert!(begin(&world, std::slice::from_ref(&a), "").is_err());
     // the words given let it go
     karo_text::env::set("COVER_OK", "a reason");
+    let log = world.root.join("guard-log");
+    karo_text::env::set("GUARD_LOG_DIR", &log.display().to_string());
     let passed = cover(&world);
+    // the escape taken is on record, with its reason
+    // Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
+    let kept = std::fs::read_dir(&log)
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let kept = std::fs::read_to_string(kept).unwrap();
+    assert!(
+        kept.contains("cover-ok") && kept.contains("a reason"),
+        "{kept}"
+    );
     assert!(
         !passed.stderr.contains("cover not run"),
         "{}",

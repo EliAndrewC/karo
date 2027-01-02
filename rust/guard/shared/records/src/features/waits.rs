@@ -40,7 +40,7 @@ static OPENS: LazyLock<Regex> = LazyLock::new(|| {
 // A clause that names tasks or features and nothing else, by any feature's ids, whatever stands around it: `(waits: S1511)`,
 // `(waits: 505 T3 and F505.T4 land)`.
 static NAMES: LazyLock<Regex> = LazyLock::new(|| {
-    let id = r"(?:S\d+|F\d+(?:\.T\d+[a-z]?)?|(?:\d+ )?T\d+[a-z]?(?:-T\d+)?)";
+    let id = r"(?:S\d+|(?:\bF?(\d{3})(?:\s+|\.))?T\d+[a-z]?(?:-T\d+)?|F\d+)";
     re(&format!(
         r"\(waits: (?:a full day after )?{id}(?:(?:, and |, | and ){id})*(?: lands?)?\)"
     ))
@@ -242,6 +242,7 @@ mod tests {
                 "(waits: a full day after T2-T4, T9 land)",
             ),
             ("x (waits: S5) y [description] z", "(waits: S5)"),
+            ("x (waits: F505.T4 lands) y", "(waits: F505.T4 lands)"),
         ] {
             assert_eq!(unread(title), Some(clause), "{title}");
         }
