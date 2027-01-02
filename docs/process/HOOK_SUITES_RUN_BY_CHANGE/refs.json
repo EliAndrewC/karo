@@ -388,7 +388,19 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "tests/hooks/parts.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "tests/hooks/slow-suites.txt"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "tests/hooks/test-parts.3.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S2433"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -424,6 +436,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3678"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3704"
     },
     {
@@ -440,6 +456,14 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3746"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3748"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "467 T38"
     },
     {
@@ -453,6 +477,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T07"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T08"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -1261,6 +1289,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "S3618"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "S3678"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -4197,6 +4229,26 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3618-making/results.md",
       "name": "S3618"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3678-makefile-layout/look.sh",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3678-makefile-layout/results.md",
+      "name": "tests/hooks/slow-suites.txt"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3678-makefile-layout/results.md",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3678-makefile-layout/results.md",
+      "name": "S3678"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3678-makefile-layout/results.md",
+      "name": "S3748"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3704-named-files/look.py",

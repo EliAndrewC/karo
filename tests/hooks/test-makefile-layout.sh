@@ -23,16 +23,21 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_copy: the Makefile with its pieces (S1813)
+# EACH CASE BUILDS ITS OWN WORLD AND THE CASES RUN IN PARALLEL PARTS (S3678, tests/hooks/parts.sh): one after another they took
+# 23.3 s alone against a bar of 10.4 s.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused
 SRC="$HERE/../.."
 PASS=0; FAIL=0
 . "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
-scratch T; trap 'rm -rf "$T"' EXIT
+source "$HERE/parts.sh"
+scratch TOP; trap 'rm -rf "$TOP"' EXIT   # a case takes its own folder under TOP, and names it T
 unset GIT_DIR GIT_WORK_TREE KARO_ALLOW_MAIN KARO_GATE_STALE_OK KARO_GATE_TOOLS KARO_GATE_OWN_BUILD SET REASON KARO_LAST_RUN
 PATH=$(printf %s "$PATH" | tr : "\n" | grep -v "/scripts/gates/last-run$" | paste -sd:)  # a wrapped call's own make shim answered 16 cases here
 export GIT_CONFIG_NOSYSTEM=1
 ok() { if eval "$2"; then echo "  ok      $1"; PASS=$((PASS+1)); else echo "  FAIL    $1"; echo "          rc=$RC out: $OUT"; FAIL=$((FAIL+1)); fi; }
 g() { git -c user.name=t -c user.email=t@example.invalid -c init.defaultBranch=main "$@"; }
-
+# the main checkout $M and its coordinator's tree $C, under the case's own $T
+main_world() {
 M="$T/karo" C="$T/karo/.worktrees/coordinator"
 g init -q "$M"
 mkdir -p "$M/scripts/gates" "$M/.settings" "$M/.clones/.tools"
@@ -52,10 +57,14 @@ chmod +x "$M/scripts/gates/karo-gate.sh"
 printf '.worktrees/\n.clones/\n' > "$M/.git/info/exclude"
 g -C "$M" add -A && g -C "$M" commit -qm base
 g -C "$M" worktree add -q --detach "$C" && mkdir -p "$C/.settings"
+}
 
 run() { local d=$1; shift; OUT=$(cd "$d" && make --no-print-directory "$@" 2>&1); RC=$?; }
 answer() { echo "$1" > "$T/rc"; rm -f "$T/calls"; }
 
+case_guard() {
+  local T; scratch -p "$TOP" T
+  main_world
 echo "case 1: make guard in the main checkout - refused, sent to docs/instructions/main-session.md's 'Worktrees'"
 answer 0; run "$M" guard
 ok "refused: exit nonzero" '[ "$RC" != 0 ]'
@@ -74,6 +83,10 @@ echo "case 3: a .clones/ directory is no mark of main - a tree the resolver does
 answer 0; mkdir -p "$C/.clones"; run "$C" guard; rmdir "$C/.clones"
 ok "exit 0" '[ "$RC" = 0 ]'
 
+}
+case_hand_in() {
+  local T; scratch -p "$TOP" T
+  main_world
 echo "case 4: make builder-done reads the coordinator from the resolver, and no setting (S2147)"
 answer 0; run "$C" builder-done T=T9 F=999 MSG=subject
 ok "the coordinator's launcher hands in, on develop's shared tools, STALE_OK (511 T76)" \
@@ -102,6 +115,10 @@ ok "no hand-in call (the old fallback took the main checkout for the coordinator
 ok "names the resolver's question and its fix" \
    'case $OUT in *"layout coordinator"*"scripts/gates/karo-gate.sh layout coordinator"*) true ;; *) false ;; esac'
 
+}
+case_project() {
+  local T; scratch -p "$TOP" T
+  main_world
 echo "case: a project with no tools of its own makes every target by the tools at TOOLS_AT (S2834)"
 # Would catch a recipe that starts a script of the tree's own, where another project's tree holds none, in each form they had: from the tree's top, after
 # a cd there, through $top, by the reasons' own shell, and the hand-in's, by the coordinator's tree.
@@ -152,6 +169,10 @@ own='scripts/(hooks/karo-guard|gates/(karo-gate|last-run|builder-green|meets-sta
 RC=0; OUT=$(cat "$SRC/Makefile" "$SRC"/scripts/make/*.mk | grep -v '^#' | grep -nE "\"([$][$](top|root)|[$][$]\(git rev-parse --show-toplevel\))/$own|&& ([$]\(UNBUILT\) )?$own" | cut -c1-120)
 ok "no recipe starts the tree's own copy of the tools' script" '[ -z "$OUT" ]'
 
+}
+case_own_task() {
+  local T; scratch -p "$TOP" T
+  main_world
 echo "case: a target about the tree's own task takes the T= and F= left out from the pool's registry (S2903)"
 # Asserts BUILDER_TREES_FROM_POOL.task_left_out.
 # Catches a target that refuses though the tree is held for a task, one that takes what the caller named another way, one whose T= is another
@@ -182,6 +203,10 @@ ok "...and refused as before" '[ "$RC" != 0 ]'
 own decide; says "a tree held for nothing: asked, nothing run" "asked [] [] []"
 ok "...and refused as before" '[ "$RC" != 0 ] && [[ $OUT == *"T=<task id> are required"* ]]'
 
+}
+case_builds() {
+  local T; scratch -p "$TOP" T
+  main_world
 echo "case 6: make tiers reads the knobs unbuilt (495 T35: a tree on staging ahead of develop built karo-gate for it, 4.9 min)"
 answer 0; run "$C" tiers
 ok "a read: the tools' kept build, else the tree's own as it stands" \
@@ -227,6 +252,10 @@ for how in "agent-sync|reviews agent-sync" "research-backlog|research-backlog"; 
   ok "${how%%|*}, the own build asked: left to the launcher" '[ "$RC" = 0 ] && case $(cat "$T/calls" 2>/dev/null) in "$C/scripts/gates/karo-gate.sh STALE_OK= OWN=1 ${how#*|}"*) true ;; *) false ;; esac'
 done
 
+}
+case_names() {
+  local T; scratch -p "$TOP" T
+  main_world
 echo "case: a name nobody gave reads as empty (530 T23: make's own AS=as went to make note-mark, which refused every mark)"
 # Asserts REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store.
 called() { # <what the launcher is to be handed, whole> <make words>...
@@ -253,6 +282,9 @@ echo "case: a target runs for a caller whose environment holds no SHELL, as the 
 answer 0; OUT=$(cd "$C" && env -i PATH="$PATH" HOME="$HOME" make --no-print-directory note-mark NOTE=RN-1 STATE=full EVIDENCE=x 2>&1); RC=$?
 ok "a bare environment runs the recipe, the names nobody gave still empty" '[ "$RC" = 0 ] && grep -q "reviews note-mark --note RN-1 --state full --evidence x$" "$T/calls"'
 
+}
+case_process_idents() {
+  local T; scratch -p "$TOP" T
 echo "case 8: make builder-checks asks process-idents of the karo-gate there is and builds none (516 T21: a median 92 s each, 78 in two days)"
 # the real launcher over a fake cargo, whose build would be a fresh one; each answer is logged to $T/asked
 B="$T/b" D="$T/target/tool"; mkdir -p "$B/scripts/gates" "$B/scripts/hooks/lib" "$B/rust/gate" "$B/rust/guard" "$D"
@@ -312,9 +344,9 @@ ok "a base that changed the check since: the red shown and not counted, nothing 
 kept; checks 1 '-1 day' 0
 ok "...and counted once a kept build holds that change" '[ "$RC" != 0 ] && [ "$ASKED" = kept ] && ! uncounted'
 
-echo "case 9: make builder-checks compiles nothing past a quick check's red (497 T36: a red known after 20 min of builds)"
-# Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
-# a stub launcher logs each step to $T/steps, and exits as $T/exits says, a `<code> <step>` a line
+}
+# a tree $Q whose stub launcher logs each step to $T/steps, and exits as $T/exits says, a `<code> <step>` a line
+q_world() {
 Q="$T/q"; mkdir -p "$Q/scripts/gates"; makefile_copy "$SRC" "$Q"; cp "$SRC/scripts/gates/"{builder-green,meets-staging}.sh "$Q/scripts/gates/"
 cat > "$Q/scripts/gates/karo-gate.sh" <<EOF
 #!/usr/bin/env bash
@@ -338,6 +370,8 @@ while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&
 EOF
 chmod +x "$Q/scripts/gates/karo-gate.sh"
 g init -q "$Q" && g -C "$Q" add -A && g -C "$Q" commit -qm base
+: > "$T/exits"; GREEN=$(g -C "$Q" rev-parse --absolute-git-dir)/builder-green
+}
 # the steps asked, in order: the quick checks start at once (S2905), so each batch of them is sorted; a check met again begins another
 asked() {
   local l b=
@@ -355,6 +389,11 @@ steps() { # <the exits> [a knob]
 QUICK="rust base,check md-size,check process-idents"
 BUILT="rust test"
 stops() { case $OUT in *"stopped before compiling"*) true ;; *) false ;; esac; }
+case_quick() {
+  local T; scratch -p "$TOP" T
+  q_world
+echo "case 9: make builder-checks compiles nothing past a quick check's red (497 T36: a red known after 20 min of builds)"
+# Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
 steps ''
 ok "all green: every quick check, then every step that compiles" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
 steps $'1 check md-size\n1 check process-idents'
@@ -412,6 +451,10 @@ steps '1 check audit-register' BUILDER_AUDIT_REGISTER=1
 ok "the audit register's, on its knob: the same" '[ "$RC" != 0 ] && [ "${ASKED%rust test*}" = "$ASKED" ] && stops'
 steps '2 check process-idents'
 ok "a usage exit of an older binary is skipped, and the builds run" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
+}
+case_feature_sets() {
+  local T; scratch -p "$TOP" T
+  q_world
 # S164: a kept build without the tree's own edit of the feature sets' list refuses falsely, so its red is shown and not counted there alone
 unasked() { case $OUT in *"feature-sets (above) does not count here"*) true ;; *) false ;; esac; }
 FS="$Q/rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs"; mkdir -p "${FS%/*}"; echo a > "$FS"; echo a > "$Q/rust/gate/Cargo.toml"
@@ -430,6 +473,10 @@ ok "a base that changed the list since the build that ran: the same (S1971)" '[ 
 g -C "$Q" rev-parse HEAD > "$T/kept/commit"; steps '1 check feature-sets'; rm "$T/ran"
 ok "...and counted where that build holds the change" '[ "$RC" != 0 ] && stops && ! unasked'
 g -C "$Q" reset -q --hard
+}
+case_scans() {
+  local T; scratch -p "$TOP" T
+  q_world
 # S862: a make file's additions are held to their lists only where one moved, new to git or not
 # Asserts CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder.
 listed() { case ",$ASKED," in *",check make-lists,"*) true ;; *) false ;; esac; }
@@ -507,6 +554,10 @@ for own in tool_signals:tool-signals rust_tooling:rust-tooling; do
   g -C "$Q" rm -qf "$F"
 done
 
+}
+case_runner() {
+  local T; scratch -p "$TOP" T
+  q_world
 # S2502: the test run tells a change of comments itself, so it is started on the build there is, named to it alone. Would catch one that
 # compiles or waits for a tool first, the tree's own build refused to a builder who asks for it, and a red that hides which build judged.
 older() { case $OUT in *"is a build without what this tree"*) true ;; *) false ;; esac; }
@@ -519,6 +570,10 @@ ok "a red of a program this tree has not changed says nothing of its build" '[ "
 mkdir -p "$Q/rust/gate/crates/rustc"; echo a > "$Q/rust/gate/crates/rustc/new.rs"; g -C "$Q" add -A; steps '1 rust test'
 ok "...and of one it has changed, that the build lacks the change" '[ "$RC" != 0 ] && older'
 g -C "$Q" rm -qf rust/gate/crates/rustc/new.rs; rm "$T/ran"
+}
+case_greens() {
+  local T; scratch -p "$TOP" T
+  q_world
 # 516 T01: each green is kept for the hand-in, which asks nothing again: the tree it read and its crates; a red keeps none
 GREEN=$(g -C "$Q" rev-parse --absolute-git-dir)/builder-green
 rm -f "$GREEN"; steps '1 check md-size'
@@ -533,7 +588,7 @@ OUT=$(cd "$Q" && BEGAN=$BEGAN PATH="$MV:$PATH" scripts/gates/builder-green.sh re
 ok "two greens recorded at once: neither fails" '[ "$RC" = 0 ] && case $OUT in *mv:*) false ;; *) true ;; esac && [ "$(tail -1 "$GREEN")" = "$BEGAN one" ]'
 # S1831: a plan section written while the tests run. Would catch a green of the code lost for it, and one kept over code that moved.
 # Asserts CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green.
-AGAIN="check md-size,check process-idents"; mkdir -p "$Q/specs"
+AGAIN="check md-size,check process-idents"; mkdir -p "$Q/specs" "$Q/rust"   # rust/: the code that moves, below
 kept_now() { [ "$(tail -1 "$GREEN")" = "$(cd "$Q" && scripts/gates/builder-green.sh tree) rust/gate" ]; }
 rm -f "$GREEN"; echo '[ "$step" != "rust test" ] || echo a >> specs/plan.md' > "$T/during"; steps ''
 ok "a document moved while the tests ran: the quick checks asked again, the crate not, and the green is of what stands" \
@@ -575,6 +630,10 @@ ok "its green is kept as one of the crates' tests alone" '[ "$RC" = 0 ] && case 
 rm -f "$GREEN"; echo '[ "$step" != "rust cover" ] || echo a >> specs/plan.md' > "$T/during"; run "$Q" crate-checks CRATE=rust/gate; rm -f "$T/during" "$Q/specs/plan.md"
 ok "...and stands where a document moved while it ran" '[ "$RC" = 0 ] && case "$(cat "$GREEN")" in *" --tests rust/gate") true ;; *) false ;; esac'
 
+}
+case_suites() {
+  local T; scratch -p "$TOP" T
+  q_world
 echo "case 10b: a changed guard's own suite runs last, and a red one is red (535 T07)"
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
 mkdir -p "$Q/scripts/hooks/lib" "$Q/tests/hooks" "$Q/.settings/project"; cp "$SRC/tests/hooks/hookrun.sh" "$Q/tests/hooks/"; cp "$SRC/scripts/hooks/lib/engines.sh" "$Q/scripts/hooks/lib/"
@@ -592,6 +651,10 @@ steps '1 rust test'
 ok "a red crate: no suite is run" '[ "$RC" != 0 ] && suited ""'
 rm -rf "$T/suites" "$Q/tests" "$Q/scripts/hooks" "$Q/.settings/project"; : > "$T/exits"
 
+}
+case_conflict() {
+  local T; scratch -p "$TOP" T
+  q_world
 echo "case 11: a conflict with staging is told before anything compiles (scripts/gates/meets-staging.sh)"
 # Asserts CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused.
 # Asserts CONFLICT_ASKED_BEFORE_COMPILE.silence_refused.
@@ -673,7 +736,9 @@ PATH="$T/full:$PATH" asks "$T/linked" "$Q"
 ok "...and on the disk where memory has no room, leaving nothing there either" '[ "$RC" = 0 ] && [[ $(tr "\n" " " < "$T/where") = *"/karo-meets."*" read, locks 0 " && $(cat "$T/where") != /dev/shm/* ]] && ! left'
 g -C "$Q" worktree remove --force "$T/linked"
 rm -f "$T/meets"
-
+}
+case_number() {
+  local T; scratch -p "$TOP" T
 echo "case: a feature's number is asked of the one lookup (498 T05): found-list, found-close and use-feature in the new layout"
 N="$T/number"; mkdir -p "$N/scripts/gates"; makefile_copy "$SRC" "$N"
 cat > "$N/scripts/gates/karo-gate.sh" <<EOF
@@ -697,6 +762,11 @@ for t in found-list "found-close ROWS=3 TASK=T61" use-feature; do
 done
 ok "...the pointer left as it was" 'cmp -s "$N/.tooling/feature.json" "$T/pointer"'
 
+}
+CASES=(case_guard case_hand_in case_project case_own_task case_builds case_names case_process_idents case_quick case_feature_sets case_scans case_runner case_greens case_suites case_conflict case_number)
+# seconds of each at a load of 25 (2027-01-01, KARO_SUITE_CASES). Declared always: under set -u parts.sh reading one not declared runs no case
+declare -A WEIGHT=([case_scans]=30 [case_process_idents]=24 [case_quick]=22 [case_greens]=19 [case_conflict]=19 [case_feature_sets]=10 [case_runner]=8 [case_suites]=6 [case_project]=5 [case_hand_in]=4 [case_builds]=3 [case_own_task]=3 [case_names]=2 [case_number]=1 [case_guard]=1)
+run_parts 8
 echo
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

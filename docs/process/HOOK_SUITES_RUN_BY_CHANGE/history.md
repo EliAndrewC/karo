@@ -103,3 +103,12 @@
 - **Taken**: one check in `tests/hooks/test-parts.3.sh` asks `rust_cases` of three guards in a fixture root; no suite run is started for it.
 - **Rejected**: a whole `make hooks-test` run in the fixture per guard: the function alone decides, and a run costs seconds.
 - **Reopens**: `rust_cases` lets a guard with one half alone through while the check is green.
+
+## The make files' suite runs its cases in parallel parts (2027-01-01, S3678, `long_suite_refused`)
+
+- **Weighed**: a first attempt at this suite's time; 535 T08 made the refusal, and S2433 gave the suite its line in `tests/hooks/slow-suites.txt`. **The cause**: its cases ran one after another, each starting make over the real recipes.
+- **Taken**: each case builds its own world and `tests/hooks/parts.sh` deals them into 8 parts; every check stays. Its line in `tests/hooks/slow-suites.txt` drops from 23.3 s to 9.7 s; the expected time's bar, 1.7 s, is S3748's.
+- **Rejected**: fewer starts of make with the decisions in a Rust test: it drops real runs of the recipes, which running side by side does not.
+- **Rejected**: mending `tests/hooks/parts.sh` here for a suite with no `WEIGHT`: shared by every dealt suite, filed as S3746.
+- **Measurements**: `measurements/2027-01-01/s3678-makefile-layout/results.md`.
+- **Reopens**: `make builder-checks` refusing the suite past its listed time.

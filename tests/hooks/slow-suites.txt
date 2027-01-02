@@ -47,7 +47,6 @@ land-tooling 12.9 some twenty-five real landings in scratch repositories, each s
 last-run-hooks 3.3 standing
 layout-world 1.9 standing
 ledger-hooks 2.5 standing
-makefile-layout 23.3 some 140 real runs of make over the real recipes, each the question of a case; no wait in it runs out. It was past its bar before S2433, whose six runs are a twentieth of it; S3678 is to bring it within
 make-only-hooks 6.0 real starts of the launcher, make and the shell driven over the real Makefile for its free text, and the reads of every recipe and message; at a load of 35 to 43 (535 T11, T30)
 measure-hooks 3.4 real starts of the launcher, the cadence window as shipped by the real clock and the guard log read back from disk, which only a run proves; at a load near 50 (535 T15)
 no-branch-hooks 5.8 standing
@@ -69,3 +68,4 @@ static-runs-hooks 4.5 standing
 sync-with-main 23.2 standing
 wakeup-hooks 2.0 standing
 workflow-hooks 3.5 standing
+makefile-layout 9.7 its cases are each a real run of make over the real recipes, some 140, dealt into 8 parts (S3678: 23.3 one after another); no wait in it runs out. S3748 moves the decisions to Rust tests and takes this line out
