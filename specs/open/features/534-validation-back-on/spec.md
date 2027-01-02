@@ -75,6 +75,7 @@ The GM: "our first real validation needs to be deliberate", and 534 "won't happe
   the split, the drive's move or feature 533.
 - **FR-013**: What it found is shown to the GM and talked over. No later step of this feature starts before that talk, and they decide what does.
   They are told that the run did not exercise the runner's own code, so FR-019's batch is its first test.
+  On 2027-01-02 the GM let the speed-ups go ahead of that talk.
 
 ## Point 5: a failure is mended whole
 
@@ -89,14 +90,15 @@ The GM: checks that must run again "are run only on the parts where they need to
 
 - **FR-018**: What the run found is mended, biggest first, and the run repeated until it is clean.
 - **FR-019**: Validation is turned on for one real batch, watched, once the GM says so. It stays off, by the hold FR-011 names,
-  until then.
+  until then. On 2027-01-02 they gave that word ahead for one case: the practice run passes and meets the times of
+  `measurements/2027-01-02/expected-times.md`.
 - **FR-020**: After that batch the old search and the old fix-up's leftovers are removed, and the documents say what is so.
 
 ## Success Criteria
 
 - **SC-001** (FR-005, FR-006, FR-007): The lint fixer, run over every crate, takes out no import that any build setup needs, rolls back no crate for one, and a second run changes nothing.
 - **SC-002** (FR-009, FR-010): A full `make hooks-test` over unreviewed messages within their length is green, and one over a message past its length is red.
-- **SC-003** (FR-011, FR-012, FR-013): The practice run's record gives each step's time, and each rebuild, cache miss, repeat and wait with its reason. The GM has it before any later step.
+- **SC-003** (FR-011, FR-012, FR-013): The practice run's record gives each step's time, and each rebuild, cache miss, repeat and wait with its reason. The GM has it before any later step but the speed-ups of 2027-01-02 and the one case FR-019 allows.
 - **SC-004** (FR-003, FR-016, FR-018): When the run is repeated clean, no tool is rebuilt and no check repeated without a reason.
 - **SC-005** (FR-001, FR-002, FR-004, FR-019): A clean batch takes under an hour (GUESS, until the practice run gives a better figure).
 - **SC-006** (FR-014, FR-015, FR-017): Failed batches are mended no slower than before: 24 minutes in the middle case (observed 2026-12-30, method: the older
@@ -137,3 +139,5 @@ Neither the GM's words nor a point they agreed; the simpler route each time.
 - 2026-12-30, round 1: CHANGES REQUIRED, 11 items (S3160's list, close-out check, fixer's cost, unread fixes, records and names), applied.
 - 2026-12-30, round 2: FAITHFUL, 5 mended (S3160's path, fixer's cost row, counts' method, message-check's places, a line break).
 - 2026-12-30, round 1 of the shape line: FAITHFUL on 97ffceedc8d.
+- 2027-01-02, round 1 of the plan's speed-ups: CHANGES REQUIRED, 4 items (a passing run asked for, further speed-ups may be filed, FR-013 and FR-019 updated, what is turned on), applied.
+- 2027-01-02, round 2 of the plan's speed-ups: FAITHFUL, 2 mended (kept greens count as green, SC-003's second exception).
