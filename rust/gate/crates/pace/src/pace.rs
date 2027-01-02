@@ -146,11 +146,12 @@ pub fn page_of(common: &Path, utc: &str) -> PathBuf {
 }
 
 // The figures of the whole look, which no task has.
-const WHOLE: [&str; 9] = [
+const WHOLE: [&str; 10] = [
     turns::NAME,
     refusals::NAME,
     refusals::REPEATS,
-    promotion::COMPILE,
+    promotion::COMPILE_PASSED,
+    promotion::COMPILE_PROBLEM,
     promotion::PASSED,
     promotion::PROBLEM,
     slower::NAME,
@@ -320,7 +321,12 @@ fn look(
         refusals::read(&place.make, &place.tree, (from_then, &from.1))
     });
     let mut gone = None;
-    let own = [promotion::COMPILE, promotion::PASSED, promotion::PROBLEM];
+    let own = [
+        promotion::COMPILE_PASSED,
+        promotion::COMPILE_PROBLEM,
+        promotion::PASSED,
+        promotion::PROBLEM,
+    ];
     let promoted = parts.of(&own, || {
         let (row, lost) =
             promotion::read(&place.common, (&read, &closings), (since, now), &mut spent);

@@ -167,8 +167,9 @@ pub fn judge(
         if at.is_none() {
             row["closed"][&task] = json!(figure);
         }
-        // the tasks filed on the one wait are judged by it still, though its limit is two now
-        let known = figure == promotion::BOTH || limits.iter().any(|l| l.name == figure);
+        // the tasks filed on the one wait or the one compiling are judged by it still, though its limit is two now
+        let old = [promotion::BOTH, promotion::COMPILE].contains(&figure.as_str());
+        let known = old || limits.iter().any(|l| l.name == figure);
         if !known {
             row["judged"][&task] = json!(false);
             name(row, of_it, (None, None));

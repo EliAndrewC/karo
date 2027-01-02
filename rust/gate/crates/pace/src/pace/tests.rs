@@ -16,7 +16,7 @@ use super::figures::{
     WAIT,
 };
 use super::minutes::{AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, REFUSED, REVIEW};
-use super::promotion::{BOTH, COMPILE, PASSED, PROBLEM};
+use super::promotion::{BOTH, COMPILE, COMPILE_PASSED, COMPILE_PROBLEM, PASSED, PROBLEM};
 use super::settings::Settings;
 use super::{
     cli, finished, git, keep, limits, line, lines, look, page_of, refusals, refused, rows, run,
@@ -74,7 +74,8 @@ const LIMITS: &[(&str, f64)] = &[
     (turns::NAME, 2.0),
     (refusals::NAME, 1.0),
     (refusals::REPEATS, 9.0),
-    (COMPILE, 1.4),
+    (COMPILE_PASSED, 1.4),
+    (COMPILE_PROBLEM, 2.0),
     (PASSED, 15.0),
     (PROBLEM, 30.0),
     (slower::NAME, 0.0),

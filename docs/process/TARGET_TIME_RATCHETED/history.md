@@ -100,3 +100,17 @@
 - **Rejected**: the eight other reasons the ranking passes a task over for, built here: no look has met one that we know of (S3810).
 - **Measurements**: `measurements/2027-01-02/s3805-outside/results.md`: the look of 06:24Z reads 46.1 min a task where it read 190.2.
 - **Reopens**: a look whose reader finds under `between-builders-min` minutes outside a designation, or a member's wait under `held-off-min`.
+
+## What promotion compiles for a change has two limits, one with a problem and one without (2027-01-02, S3806, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S3804, not enough because left by plan: it parted the wait and filed the compiling as `S3806`. **The
+  cause**: S1957 divided all of promotion's builds, red runs with them, by all changes with Rust that arrived, and held that to 1.4, a run's need with no red.
+- **Taken**: `compile-no-problem-min-a-change` (limit 1.4), over the changes that such promotions carried, and `compile-problem-min-a-change`
+  (limit 2), over those that waited through one with a problem in those hours. A change that met both is in both: both compiled it.
+- **Taken**: the one figure, `compile-min-a-change`, stays in each row and on the page with no limit, and the closed tasks filed to lower it are judged by it.
+- **Rejected**: each change put under one kind, as its wait is: a promotion without a problem then carries changes of the other kind, whose
+  compiling falls on those that are left: 40 minutes on none, where it carried 62 (2026-12-28T12:24Z).
+- **Rejected**: a red promotion's minutes over what it carried: 43 of 115 never reached `develop`, and compiled for changes all the same.
+- **Rejected**: one figure kept, as too few changes: of 41 looks, 1 had under 5 in the one kind and 5 in the other.
+- **Measurements**: `measurements/2027-01-02/s3806-two-compiles/results.md`.
+- **Reopens**: a week of looks in which either limit is passed in most of them, or neither in any.

@@ -56,7 +56,7 @@ main. What slows the gate from day to day is watched by `finished_tasks_looked_a
   efficient to "improve" it.
   The limits come from what the work should take, for a bar that follows the runs is carried upward with them.
   Cases that need different times have a limit each. The GM, 2027-01-02, of promotions with a problem and without: "having some threshold that's
-  like the average of the two doesn't really make sense." Of 37 looks the one limit had misjudged 16.
+  like the average of the two doesn't really make sense." Of 37 looks the one limit on the wait had misjudged 16, and of 38 the one on compiling 17.
 - `turns_counted_in_two`: the GM's words: with other faults about, the session may rightly be woken more often than he wants, "in which case those other
   bugs need fixing but the chattiness is correct". One count would press on the waking and hide them. 2 an hour is his "compromise we can live with
   given the current brittleness of the system"; in a perfect one both would be none.

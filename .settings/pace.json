@@ -115,12 +115,20 @@
     "reason": "the GM, 2026-12-31: 29 in a day 'almost necessarily implies that a mistake is being repeated'. The most of one rule were 7 on 2026-12-29 and 23 on 2026-12-30 (measured 2026-12-31, the session's transcripts); 3 is a GUESS under half the lesser"
   },
   {
-    "name": "compile-min-a-change",
+    "name": "compile-no-problem-min-a-change",
     "judge": "review-promotion",
-    "says": "Minutes of promotion's own builds (make check-tier), its red runs and searches with them and its waits and tools without, over the changes with Rust in them that reached develop in the same hours. A longer run that holds more changes is no finding",
+    "says": "Minutes that promotions without a problem (no red check and no repair made for them, make promotion-report) spent on their own builds (make check-tier), their waits and tools not counted, over the changes with Rust in them that such promotions carried to develop in the same hours. A longer run that holds more changes is no finding",
     "needs": "about 0.7",
     "limit": 1.4,
-    "reason": "twice what is needed (a GUESS). S1934 reckoned that 90 of every 396 minutes of promotion's compiling have to be (measured 2026-12-26, standalone-s1934-tier-builds), and the 48 hours to 2026-12-26T14:30Z took 1,622 minutes for 515 such changes, 3.1 each (measured 2026-12-26, S1957)"
+    "reason": "twice what is needed (a GUESS until a week has shown it). Needed: two changed crates and one that uses what they altered, each compiled once with its tests at 15 s; S1934's reckoning of 2026-12-26, 90 of every 396 minutes, comes to the same. The GM, 2027-01-02, of promotions with a problem and without: one limit 'like the average of the two doesn't really make sense'"
+  },
+  {
+    "name": "compile-problem-min-a-change",
+    "judge": "review-promotion",
+    "says": "The same minutes of the promotions with a problem, over the changes with Rust in them that waited through one in these hours, whether or not they have reached develop",
+    "needs": "about 1",
+    "limit": 2,
+    "reason": "twice what is needed (a GUESS until a week has shown it). Needed: the compiling up to the red, 0.7 a change as without a problem; then some 3 reruns of the red part with a change taken out, two crates at 15 s each time, 1.5 min over some 5 changes, 0.3. The next run is its own promotion's"
   },
   {
     "name": "wait-to-develop-no-problem-min",

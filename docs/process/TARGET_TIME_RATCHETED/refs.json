@@ -586,6 +586,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3806"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3810"
     },
     {
@@ -1418,6 +1422,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3806"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "537 T06"
     },
     {
@@ -1671,6 +1679,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-02/s3805-outside/results.md",
       "name": "538 T31"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-02/s3806-two-compiles/results.md",
+      "name": "S3806"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",

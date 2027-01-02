@@ -89,14 +89,17 @@ fn a_figure_of_the_daily_run_is_told_to_it_alone() {
         assert!(!said.contains(other), "{other} in {said}");
     }
     // one of the whole look is past its limit in no task, and one that no look had is none
-    give(&w, "review-promotion", &[COMPILE, turns::NAME]);
+    give(&w, "review-promotion", &[COMPILE_PASSED, turns::NAME]);
     w.says("NUMBER 7.0 WORK 3");
     let (said, _) = w.cli(&["look", "2026-12-26T04:00:00Z", T0, "review-promotion"]);
     assert!(
         said.contains("- turns-an-hour: 7.0; a change needs none, its limit is 2; PAST IT\n"),
         "{said}"
     );
-    assert!(said.contains(&format!("- {COMPILE}: none; ")), "{said}");
+    assert!(
+        said.contains(&format!("- {COMPILE_PASSED}: none; ")),
+        "{said}"
+    );
     let (said, code) = w.cli(&["look", "2026-12-26T04:00:00Z", T0, "nobody"]);
     assert!(
         code == 1 && said.contains("no figure has the judge \"nobody\""),
@@ -136,7 +139,7 @@ fn a_checklist_s_look_reads_only_what_its_figures_need() {
     let whole = row(READER);
     assert_eq!(whole["tasks"].as_array().unwrap().len(), 1);
     assert_eq!(whole["turns"]["rate"], 7.0);
-    give(&w, "review-promotion", &[COMPILE, PASSED]);
+    give(&w, "review-promotion", &[COMPILE_PASSED, PASSED]);
     let promoted = row("review-promotion");
     assert_eq!(promoted["tasks"], json!([]));
     assert!(promoted["promotion"].is_object(), "{promoted}");

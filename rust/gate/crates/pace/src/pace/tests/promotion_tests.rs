@@ -21,16 +21,19 @@ fn promotion_is_judged_by_the_changes_it_carried_and_not_by_its_length() {
     w.promotes(1, 4, &json!([text, had]));
     let look = w.look(T0);
     let p = &look["promotion"];
-    assert_eq!((&p[COMPILE], &p[PASSED]), (&json!(4.0), &json!(70.0)));
+    assert_eq!(
+        (&p[COMPILE_PASSED], &p[PASSED]),
+        (&json!(4.0), &json!(70.0))
+    );
     assert_eq!(
         (&p["changes"], &p["tasks_an_hour"]),
         (&json!(1), &json!(0.25))
     );
-    assert_eq!(look["past"], json!({COMPILE: 0, PASSED: 0}));
+    assert_eq!(look["past"], json!({COMPILE_PASSED: 0, PASSED: 0}));
     let page = w.page(T0);
     for has in [
         "1 changes reached develop in 1 moves, 1 with Rust in them, 0.2 finished tasks an hour",
-        "4 min of compiling in 1 builds.",
+        "4 min of compiling in 1 builds of promotions of this kind, for 1 changes with Rust in them.",
         "- karo_text: 100 s in 1 builds; cargo's reasons: dep karo_os 1",
         "- 70 min: ",
         " S1: guard",
@@ -39,7 +42,7 @@ fn promotion_is_judged_by_the_changes_it_carried_and_not_by_its_length() {
         assert!(page.contains(has), "{has}\n{page}");
     }
     assert!(!page.contains("karo_had"), "{page}");
-    assert!(line(&look).contains("compile-min-a-change 4.0 (past its limit)"));
+    assert!(line(&look).contains("compile-no-problem-min-a-change 4.0 (past its limit)"));
     // this one compiled half as long again, for five changes; a filing, a document, and a change taken out with its revert went with them
     let at = "2026-12-26T09:00:00Z";
     for n in 2..=6 {
@@ -74,7 +77,10 @@ fn promotion_is_judged_by_the_changes_it_carried_and_not_by_its_length() {
     let look = w.look("2026-12-26T12:00:00Z");
     let p = &look["promotion"];
     assert_eq!((&p["changes"], &p["code"]), (&json!(6), &json!(5)));
-    assert_eq!((&p[COMPILE], &p[PASSED]), (&json!(1.2), &json!(10.0)));
+    assert_eq!(
+        (&p[COMPILE_PASSED], &p[PASSED]),
+        (&json!(1.2), &json!(10.0))
+    );
     assert_eq!(
         (&p["waiting"], &p["waiting_longest"]),
         (&json!(1), &json!(30.0))
@@ -136,14 +142,17 @@ fn promotion_s_figure_without_an_answer_is_filed_in_words_that_hold() {
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
 fn promotion_s_figures_are_weighed_by_their_changes_and_named_a_change() {
-    let look = json!({"tasks": [], "totals": {}, "promotion": {COMPILE: 2.0, "code": 3, PASSED: 10.0, "without_problem": 5}});
+    let look = json!({"tasks": [], "totals": {}, "promotion": {COMPILE_PASSED: 2.0, "code_without_problem": 3, PASSED: 10.0, "without_problem": 5}});
     let of = |figure| super::super::mends::of(&look, figure);
     assert_eq!(
-        (of(COMPILE), of(PASSED)),
+        (of(COMPILE_PASSED), of(PASSED)),
         (Some((6.0, 3.0)), Some((50.0, 5.0)))
     );
     assert_eq!(
-        super::super::mends::of(&json!({"promotion": {"code": 0}}), COMPILE),
+        super::super::mends::of(
+            &json!({"promotion": {"code_without_problem": 0}}),
+            COMPILE_PASSED
+        ),
         None
     );
     let row = json!({"mends": {"S1": {"figure": PASSED, "before": 20.0, "after": 19.0}}});
@@ -285,6 +294,98 @@ fn a_wait_through_a_promotion_with_a_problem_has_a_figure_of_its_own() {
     ] {
         assert!(page.contains(has), "{has}\n{page}");
     }
+}
+
+// Catches compiling for a red promotion held to the limit of a green one: its minutes laid to the changes that the next one carried; the minutes of
+// one given up lost where no change reached `develop` in those hours; a change that met a red one before these hours counted in them; paperwork or a
+// change without Rust counted; and the one figure of the looks before no longer told.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn compiling_for_a_promotion_with_a_problem_has_a_figure_of_its_own() {
+    use super::waited_tests::{at, world};
+    let (w, base) = world("pace-two-compiles");
+    let old = json!({"utc": at("07:00"), "promotion": {COMPILE: 3.5, "code": 2}});
+    keep(&w.place.common, &old).unwrap();
+    let rust = |n: u32, when: &str| {
+        let file = format!("rust/guard/src/{n}.rs");
+        w.lands(&file, &format!("S{n}: guard"), &at(when))
+    };
+    let lane = |event: &str, when: &str, more: &Value| w.lane(&at(when), event, more);
+    let built = |from: &str, to: &str| {
+        let units = json!([unit("karo_text", "a", "opt 0", 60.0, "none")]);
+        let more = json!({"units": units, "make": "check-tier", "t0": at(from), "t1": at(to)});
+        w.line(("", "check"), "build", 0, &more);
+    };
+    // two changes with Rust and one without wait through a red promotion that is given up after these hours
+    rust(1, "09:00");
+    rust(2, "09:01");
+    w.lands("docs/a.md", "S3: a page", &at("09:02"));
+    lane(
+        "snapshot",
+        "09:10",
+        &json!({"id": "check-1", "changes": []}),
+    );
+    built("09:10", "09:16");
+    let red = json!({"id": "check-1", "code": 2, "checks": []});
+    lane("run", "09:20", &red);
+    let look = w.look(&at("09:30"));
+    let p = &look["promotion"];
+    assert_eq!(
+        (&p[COMPILE_PROBLEM], &p["code_with_problem"]),
+        (&json!(3.0), &json!(2)),
+        "{p}"
+    );
+    assert!(p[COMPILE_PASSED].is_null() && p[COMPILE].is_null(), "{p}");
+    assert_eq!(look["past"][COMPILE_PROBLEM], 0);
+    let page = w.page(&at("09:30"));
+    let has = "The compiling a change of both kinds, held to no limit: none now; the looks before, the oldest first: 3.5";
+    assert!(page.contains(has), "{page}");
+    // the next one has no problem, and carries them with a third that met none
+    let three = rust(4, "09:40");
+    lane(
+        "snapshot",
+        "09:40",
+        &json!({"id": "check-2", "changes": []}),
+    );
+    built("09:41", "09:44");
+    let to = json!({"id": "check-2", "from": base, "snapshot": three});
+    lane("moved", "09:45", &to);
+    let look = w.look(&at("10:00"));
+    let p = &look["promotion"];
+    assert_eq!(
+        (&p[COMPILE_PASSED], &p["code_without_problem"]),
+        (&json!(1.0), &json!(3)),
+        "{p}"
+    );
+    // the red one went on till 09:40, and compiled nothing more
+    assert_eq!(
+        (&p[COMPILE_PROBLEM], &p["code_with_problem"]),
+        (&json!(0.0), &json!(2))
+    );
+    // one repaired carries its own change, which is of the second kind alone, as is its compiling
+    let five = rust(5, "10:10");
+    lane(
+        "snapshot",
+        "10:11",
+        &json!({"id": "check-3", "changes": []}),
+    );
+    built("10:11", "10:16");
+    lane(
+        "run",
+        "10:17",
+        &json!({"id": "check-3", "code": 2, "checks": []}),
+    );
+    let to = json!({"id": "check-3", "from": three, "snapshot": five});
+    lane("moved", "10:20", &to);
+    let look = w.look(&at("10:30"));
+    let p = &look["promotion"];
+    assert_eq!(
+        (&p[COMPILE_PROBLEM], &p["code_with_problem"]),
+        (&json!(5.0), &json!(1)),
+        "{p}"
+    );
+    assert!(p[COMPILE_PASSED].is_null() && p["code_without_problem"] == 0);
+    assert_eq!(p[COMPILE], 5.0);
 }
 
 // Catches the tasks filed to lower the one wait, 23 of them closed and not yet judged on 2027-01-02, all named to the look's reader as of a figure

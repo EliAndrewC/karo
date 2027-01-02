@@ -1,9 +1,11 @@
 // PROMOTION, from `staging` to `develop` (`make check-tier`), judged by the changes it carried and never by the length of a run. The GM,
 // 2026-12-26: "greater build efficiency means more changes in each promotion, so theoretically promotion might get "worse" in terms of taking
-// longer because of greater efficiency", which must not lead to builders made slower so that promotion looks faster. So three figures, each a change's:
+// longer because of greater efficiency", which must not lead to builders made slower so that promotion looks faster. So four figures, each a change's:
 //
-// - [`COMPILE`], the minutes of promotion's builds in the look's hours, red runs and searches with them, over the changes with Rust in them that
-//   reached `develop` in those hours;
+// - [`COMPILE_PASSED`], the minutes that the promotions without a problem compiled in the look's hours, over the changes with Rust in them that
+//   those carried to `develop` in them; and [`COMPILE_PROBLEM`], the minutes that those with a problem compiled, over the changes with Rust in them
+//   that waited through one in those hours. Many of the second kind are given up and carry nothing, so they are not divided by what they carried. A
+//   change that met a problem and went with the next promotion was compiled by both, and counts in both (S3806);
 // - [`PASSED`] and [`PROBLEM`], the minutes from a change's landing on `staging` to its reaching `develop`, which a growing batch harms: of the
 //   changes that waited through no promotion with a problem, and of those that waited through one. The GM, 2027-01-02, on one limit for both:
 //   "having some threshold that's like the average of the two doesn't really make sense." What a problem is, `make promotion-report` says, here as
@@ -35,11 +37,13 @@ use super::git;
 use super::lines::Line;
 use super::{stood, waited};
 
-pub const COMPILE: &str = "compile-min-a-change";
+pub const COMPILE_PASSED: &str = "compile-no-problem-min-a-change";
+pub const COMPILE_PROBLEM: &str = "compile-problem-min-a-change";
 pub const PASSED: &str = "wait-to-develop-no-problem-min";
 pub const PROBLEM: &str = "wait-to-develop-problem-min";
-// The mean wait of both kinds, which had the one limit until S3804. It has none now: it is kept so that the looks before stay readable beside the
-// new ones, and so that the tasks filed to lower it are still judged by it ([`super::mends`]).
+// The compiling and the mean wait of both kinds, which had the one limit until S3806 and S3804. They have none now: they are kept so that the looks
+// before stay readable beside the new ones, and so that the tasks filed to lower them are still judged by them ([`super::mends`]).
+pub const COMPILE: &str = "compile-min-a-change";
 pub const BOTH: &str = "wait-to-develop-min";
 // The changes that waited longest, kept in the row for the page.
 // PROCESS: NONE - how much a page prints
@@ -58,6 +62,8 @@ pub(super) const BACK: [&str; 3] = [
 pub fn over(figure: &str) -> Option<&'static str> {
     match figure {
         COMPILE => Some("code"),
+        COMPILE_PASSED => Some("code_without_problem"),
+        COMPILE_PROBLEM => Some("code_with_problem"),
         BOTH => Some("changes"),
         PASSED => Some("without_problem"),
         PROBLEM => Some("with_problem"),
@@ -207,7 +213,7 @@ fn count(n: usize) -> f64 {
     f64::from(u32::try_from(n).unwrap_or(u32::MAX))
 }
 
-// What promotion did from `since` to `now`, by the lane's log of `common` and the build `lines`: the two figures, each left out where no
+// What promotion did from `since` to `now`, by the lane's log of `common` and the build `lines`: the figures, each left out where no
 // change bears it, with what they are made of; and what of its inputs is gone. The seconds of each crate it compiled are added to `spent`.
 #[must_use]
 pub fn read(
@@ -216,17 +222,23 @@ pub fn read(
     (since, now): (f64, f64),
     spent: &mut Spent,
 ) -> (Value, Option<&'static str>) {
-    let (mut compiled, mut builds) = (0.0, 0);
+    let problems = problems(common);
+    // the minutes and the builds of the promotions without a problem, and of those with one
+    let mut ran = [(0.0, 0); 2];
     for l in lines
         .iter()
         .filter(|l| l.from >= since && l.in_promotion() && l.is("build"))
     {
-        compiled += l.took() / 60.0;
-        builds += 1;
+        let with = problems.iter().any(|(a, b)| *a <= l.from && l.from < *b);
+        let (minutes, builds) = &mut ran[usize::from(with)];
+        *minutes += l.took() / 60.0;
+        *builds += 1;
+        let figure = [COMPILE_PASSED, COMPILE_PROBLEM][usize::from(with)];
         for (u, secs) in l.compiled() {
-            spent.add(COMPILE, u, secs, &l.run.unwrap_or_default().to_string());
+            spent.add(figure, u, secs, &l.run.unwrap_or_default().to_string());
         }
     }
+    let (compiled, builds) = (ran[0].0 + ran[1].0, ran[0].1 + ran[1].1);
     let Some(log) = log(common, now) else {
         return (
             Value::Null,
@@ -238,7 +250,17 @@ pub fn read(
     // a move that git cannot read any more shows what it carried as waiting till the next, and is said
     let lost = held.as_ref().map_or(moved > 0, |(_, lost)| *lost > 0);
     let (mut carried, mut papers, mut left) = (Vec::new(), Vec::new(), Vec::new());
+    // the changes with Rust in them that a promotion without a problem carried, and those that waited through one with a problem in these hours
+    let mut code_of = [0, 0];
     for (c, reached) in held.map(|(all, _)| all).unwrap_or_default() {
+        if c.real(&log.out) && c.rust() && !matches!(reached, Some((_, true))) {
+            let until = reached.map_or(now, |(at, _)| at);
+            let begun = c.at.max(since);
+            let met = problems.iter().any(|(a, b)| *a < until && begun < *b);
+            code_of[1] += usize::from(until >= since && met);
+            let by_one = problems.iter().any(|(a, b)| *a < until && until <= *b);
+            code_of[0] += usize::from(reached.is_some() && until >= since && !by_one);
+        }
         match reached {
             _ if !c.real(&log.out) => {}
             None => left.push(c.minutes(now)),
@@ -254,11 +276,22 @@ pub fn read(
     if code > 0 {
         row[COMPILE] = json!(compiled / count(code));
     }
+    for ((figure, (minutes, builds)), n) in [COMPILE_PASSED, COMPILE_PROBLEM]
+        .into_iter()
+        .zip(ran)
+        .zip(code_of)
+    {
+        row["compiled_of"][figure] = json!({"min": minutes, "builds": builds});
+        row[over(figure).unwrap_or_default()] = json!(n);
+        if n > 0 {
+            row[figure] = json!(minutes / count(n));
+        }
+    }
     if !carried.is_empty() {
         let all: f64 = carried.iter().map(|(m, _)| m).sum();
         row[BOTH] = json!(all / count(carried.len()));
     }
-    waits(&mut row, &carried, &problems(common));
+    waits(&mut row, &carried, &problems);
     let commits = carried.into_iter().map(|(_, c)| c).chain(papers);
     let commits: Vec<Commit> = commits.map(|c| c.commit).collect();
     row["tasks_an_hour"] = json!(
