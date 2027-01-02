@@ -73,8 +73,8 @@ fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
         active: &active,
         lane: &|| Ok(None),
         heal: &Vec::new,
-        desk: &|_, f| Ok(f),
-        outrun: &|| false,
+        desk: &as_given,
+        outrun: &bool::default,
         unattended: false,
     };
     let said = watch(&w).unwrap();
@@ -150,8 +150,8 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
         active: &Option::default,
         lane: &|| Ok(None),
         heal: &Vec::new,
-        desk: &|_, f| Ok(f),
-        outrun: &|| false,
+        desk: &as_given,
+        outrun: &bool::default,
         unattended: false,
     };
     assert_eq!(
@@ -282,8 +282,8 @@ fn a_finding_to_file_goes_to_the_runner_and_wakes_nobody() {
         active: &|| Some(if checks.get() < 4 { clock.get() } else { 0.0 }),
         lane: &|| Ok(None),
         heal: &Vec::new,
-        desk: &|_, f| Ok(f),
-        outrun: &|| false,
+        desk: &as_given,
+        outrun: &bool::default,
         unattended: false,
     };
     assert_eq!(watch(&w).unwrap(), ["watchdog: pick holds", RESTART]);
@@ -300,6 +300,7 @@ fn a_finding_to_file_goes_to_the_runner_and_wakes_nobody() {
 // error; and a whole run over an owed item due wakes at once with no transcript read (`LANE_WATCHDOG_S=0`).
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
+// SLOW: the whole command is run under its real lock
 #[test]
 fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     let t = told::dir("lane-watchdog-cli");
@@ -338,6 +339,16 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     assert!(karo_os::tool::flock(&held, "-u"));
     drop(held);
     let _host = described::host(|_| {});
+    // a stray's builds, which the desk takes with no helper to start, and the GM's last word, by which urgent questions are asked for
+    let bare = t.path().join("bare");
+    std::fs::create_dir(&bare).unwrap();
+    let store = t.path().join(".cache/l7r-tools/store");
+    std::fs::create_dir_all(&store).unwrap();
+    let now = super::stamp(crate::real::now());
+    let built = format!("{now}\t{}\tkaro-gate\tk\tbuilt\t-\t-\t-\n", bare.display());
+    std::fs::write(store.join("asks.log"), built.repeat(3)).unwrap();
+    let gm = json!({(karo_records::gm_questions::GM_AT): now}).to_string();
+    std::fs::write(common.join("escalation-state.json"), gm).unwrap();
     let woke = cli(&common, &env);
     assert_eq!(woke.code, 0, "{}", woke.stderr);
     assert!(
@@ -402,8 +413,8 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
         active: &|| Some(clock.get()),
         lane: &step,
         heal: &Vec::new,
-        desk: &|_, f| Ok(f),
-        outrun: &|| false,
+        desk: &as_given,
+        outrun: &bool::default,
         unattended: false,
     };
     let said = watch(&w).unwrap();
@@ -438,6 +449,7 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
 // Asserts COORDINATOR_KEPT_AWAKE.compiled_twice_said.
 // Asserts COORDINATOR_KEPT_AWAKE.slow_run_answered.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
+// SLOW: a whole command reads a recorded day of builds
 #[test]
 fn the_watch_counts_second_compiles_and_says_an_open_flag() {
     use super::progress::{self, CHECK, LAND};
@@ -464,4 +476,45 @@ fn the_watch_counts_second_compiles_and_says_an_open_flag() {
     let env = |n: &str| (n == "SLOW_RUN").then(|| "check-4027".to_owned());
     let shown = super::slow_run_cli(&common, &env, at("2026-12-25T21:00:00Z"));
     assert!(shown.stdout.contains("2. Was anything compiled twice? 1"),);
+    // of two runs in the tree since, the first is the one asked of
+    let tree = karo_text::layout::Layout::from_common(&common).role_tree(CHECK.tree);
+    let end = "2026-12-25T20:59:00Z";
+    let later = json!({"ev": "Phase", "step": "build", "t0": "2026-12-25T20:58:00Z", "t1": end, "t": end, "code": 0, "make": "m", "clone": tree, "run": 999_999, "crates": ["x"], "compiled": 1});
+    std::fs::write(
+        super::events_dir(&common).join("b.jsonl"),
+        later.to_string(),
+    )
+    .unwrap();
+    assert_eq!(
+        whole(&CHECK, "2026-12-25T20:09:26Z").unwrap().count,
+        own.count
+    );
+}
+
+// Would catch a report's command read with no bounds and saying nothing at all.
+// Asserts COORDINATOR_KEPT_AWAKE.standstill_owned.
+#[test]
+fn each_report_s_command_refuses_a_stretch_that_is_no_time() {
+    let t = told::dir("lane-watchdog-clis");
+    let env = |k: &str| (k == "SINCE").then(|| "no time".to_owned());
+    let now = "2026-12-30T00:00:00Z";
+    for run in [
+        super::screen_turns_cli,
+        super::passed_over_cli,
+        super::queued_unstartable_cli,
+        super::screen_drawn_cli,
+        super::messages_held_cli,
+        super::ttt_shown_cli,
+    ] {
+        let got = run(t.path(), &env, now);
+        assert_ne!(got.code, 0, "{got:?}");
+    }
+    let turns = super::turns_cli(t.path(), &|_| None);
+    assert!(!format!("{}{}", turns.stdout, turns.stderr).is_empty());
+}
+
+// The desk as it stands where nothing waits at it.
+#[allow(clippy::unnecessary_wraps, reason = "the signature the watch takes")]
+fn as_given(_: f64, found: Vec<Finding>) -> Result<Vec<Finding>, String> {
+    Ok(found)
 }

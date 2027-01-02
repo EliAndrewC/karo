@@ -399,3 +399,25 @@ impl Task {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod faulty_tests {
+    use super::{message, page};
+
+    // Catches a task of a page with no steps, or with steps that do not come to its time, passing for one told whole.
+    // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+    #[test]
+    fn a_page_s_task_is_held_to_its_steps() {
+        let bare = page("<li>x</li>\n<h2>S1: S1 took 1 min</h2>\n");
+        assert_eq!(bare[0].names, ["S1"]);
+        assert!(bare[0].page_fault().unwrap().contains("no steps"));
+        let packed = page("<h2>1 min 10 s: S1</h2>\n<ul>\n<li><b>30.0 s: reading, then 40 s of writing</b></li>\n</ul>\n");
+        assert!(packed[0].page_fault().unwrap().contains("packed"));
+        let short =
+            page("<h2>10 min: S1</h2>\n<ul>\n<li><b>30.0 s: reading</b> (1 turn)</li>\n</ul>\n");
+        assert!(short[0].page_fault().unwrap().contains("left out"));
+        let gone =
+            message("**S1, 1 min**\n- 60 s: reading\nWhat happened, in order:\n- 60 s: writing\n");
+        assert_eq!(gone[0].steps.len(), 1);
+    }
+}

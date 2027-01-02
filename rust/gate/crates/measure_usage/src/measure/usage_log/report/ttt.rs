@@ -288,8 +288,8 @@ fn cells(all: &[Whole], clock: fn(f64) -> String) -> Value {
             continue;
         }
         let at = |tenths: usize| {
-            let rank = (each.len() * tenths).div_ceil(10).checked_sub(1);
-            rank.map_or_else(|| "-".to_owned(), |r| said(each[r]))
+            let rank = (each.len() * tenths).div_ceil(10).saturating_sub(1);
+            said(each[rank])
         };
         out[name] = json!([at(1), at(5), at(9), at(10)]);
     }

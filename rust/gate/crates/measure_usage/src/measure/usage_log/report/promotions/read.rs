@@ -15,6 +15,7 @@ pub struct Check {
 }
 
 // One run of promotion's checks, by its own runner or, with a `repair`, by the builder that mends a red one.
+#[derive(Default)]
 pub struct Run {
     pub span: (f64, f64),
     // When the log said how it went: after a red one the runner first asks whether `develop` fails the same tests.

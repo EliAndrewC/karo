@@ -279,3 +279,14 @@ impl Weight {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod stated_tests {
+    // Catches the smaller of two figures of one title taken for its worth.
+    // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+    #[test]
+    fn of_two_figures_a_day_the_greater_stands() {
+        let (a_day, _) = super::stated("saves 5 min a day; saves 9 min a day").unwrap();
+        assert!((a_day - 9.0).abs() < 0.01, "{a_day}");
+    }
+}

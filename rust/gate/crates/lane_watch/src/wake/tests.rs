@@ -703,15 +703,22 @@ fn the_live_wait_s_seams_each_answer() {
         waiting: &Vec::new,
         builds: &|| false,
         briefs: &Vec::new,
-        heartbeat: None,
+        heartbeat: Some(&|| Some(json!({"why": "heartbeat"}))),
     };
     let asked = super::live(&common, &|_| None, &reads, &mut |w| {
         let began = std::time::Instant::now();
         (w.sleep)(0.01);
         let slept = began.elapsed() >= std::time::Duration::from_millis(10);
         let waiting = (w.waiting)().len();
-        let quiet = w.quiet.as_ref().map(|q| (q.alive)());
+        let quiet = w.quiet.as_ref().map(|q| (q.alive)() || (q.unvalidated)());
         let _ = w.drained.map(|f| f());
+        // once the watchdog has said the same work idle, the heartbeat adds no second line
+        let beat = || super::beat(w, &[], &[]).unwrap();
+        assert!(beat());
+        let idle =
+            json!({"t": 90, "event": "wake", "found": [{"kind": crate::watchdog::idle::IDLE}]});
+        crate::watchdog::record(&common, &idle).unwrap();
+        assert!(!beat());
         ((w.now)() > 0.0, slept, (w.alive)(), waiting, quiet)
     });
     assert_eq!(asked.unwrap(), (true, true, false, 0, Some(false)));
@@ -742,11 +749,7 @@ fn a_sleep_gives_back_what_the_poll_freed() {
             .output()
             .unwrap();
         let said = String::from_utf8_lossy(&out.stdout);
-        assert!(
-            out.status.success() && said.contains("1 passed"),
-            "{said}{}",
-            String::from_utf8_lossy(&out.stderr)
-        );
+        assert!(out.status.success() && said.contains("1 passed"));
         return;
     }
     let held: Vec<Vec<u8>> = (0..100_000).map(|_| vec![1; 1000]).collect();

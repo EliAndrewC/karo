@@ -73,3 +73,10 @@ fn each_hand_in_the_pool_log_names_has_its_line_once() {
     Looks::default().look(&common, &homes, NOW + 50);
     assert_eq!(said(&common), want);
 }
+
+// Would catch a row of the pool's log that only quotes `done` read as a hand-in.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_row_of_another_event_that_says_done_ends_nothing() {
+    assert_eq!(super::ended(r#"{"event": "take", "detail": "done"}"#), None);
+}

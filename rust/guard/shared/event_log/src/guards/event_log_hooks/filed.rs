@@ -588,11 +588,15 @@ mod moved_tests {
         for word in ["standalone", "standalone-tasks"] {
             assert_eq!(specs.named(word).as_deref(), home, "{word}");
         }
+        let unworked = |_: &str| false;
+        // a number with no task before it names a feature only where one of its tasks was started
+        let counted = super::brief_feature("12 of its claims", &|n| specs.named(n), &unworked);
+        assert_eq!(counted, None);
         let brief = "BUILDER-BRIEF standalone S2 KIND=fix";
-        let named = super::brief_feature(brief, &|n| specs.named(n), &|_| false);
+        let named = super::brief_feature(brief, &|n| specs.named(n), &unworked);
         assert_eq!(named.as_deref(), home);
         let brief = "the review of F451.T26, 12 of its claims";
-        let named = super::brief_feature(brief, &|n| specs.named(n), &|_| false);
+        let named = super::brief_feature(brief, &|n| specs.named(n), &unworked);
         assert_eq!(named.as_deref(), Some("451-a"));
         for (word, name) in [
             ("451", Some("451-a")),

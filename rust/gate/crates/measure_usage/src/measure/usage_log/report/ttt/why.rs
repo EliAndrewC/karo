@@ -333,8 +333,7 @@ fn ran(call: &Call, (scripts, helps): (&Scripts, &Helps)) -> Option<String> {
         out.push(match (timed, changed) {
             (true, false) => put("purposes", "make-timed", &with),
             (true, true) => put("purposes", "make-timed-changed", &with),
-            (false, false) => put("purposes", "make-tried", &with),
-            (false, true) => put("purposes", "make-tried-changed", &with),
+            (false, _) => put("purposes", "make-tried-changed", &with),
         });
     } else if timed && none {
         // what was timed says more than what was asked beside it
@@ -390,4 +389,40 @@ pub fn changed<'a>(calls: &[&'a Call]) -> Vec<&'a str> {
 // Whether the file `path` holds tests alone.
 pub fn of_tests(path: &str) -> bool {
     path.ends_with("tests.rs") || path.contains("tests/")
+}
+
+#[cfg(test)]
+mod tests {
+    // Catches a word that is no verb lowered where it names a thing, and a comment or a sentence with no work taken for one.
+    // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+    #[test]
+    fn what_says_no_work_is_no_purpose() {
+        assert_eq!(super::lowered("API first"), "API first");
+        assert_eq!(super::lowered(""), "");
+        assert_eq!(super::clause("I'm here."), None);
+        assert_eq!(super::of_line("echo"), None);
+        assert_eq!(super::of_line("# MAKE_OK=1 to pass"), None);
+    }
+}
+
+#[cfg(test)]
+mod ran_tests {
+    use super::{clause, why, Call, Helps, Scripts};
+
+    // Catches a profiler or a timed build of a changed tool told as plain work, and a sentence with no verb of work taken for one.
+    // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+    #[test]
+    fn a_profiler_and_a_timed_own_build_are_told() {
+        let told = |command: &str| {
+            let call = Call {
+                tool: "Bash".to_owned(),
+                command: command.to_owned(),
+                ..Call::default()
+            };
+            why(&call, (&Scripts::new(), &Helps::new()))
+        };
+        assert_ne!(told("perf report -i x"), told("ls"));
+        assert_ne!(told("export OWN_BUILD=1; time make x"), told("time make x"));
+        assert_eq!(clause("I'm sure about timing"), None);
+    }
 }

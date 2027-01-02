@@ -195,3 +195,19 @@ pub fn code(text: &str) -> String {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    // Catches a script of the project's named with all that it says in a title of several steps.
+    // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+    #[test]
+    fn a_title_names_a_script_of_the_project_s_by_its_name_alone() {
+        let long = super::put(
+            "scripts",
+            "project",
+            &[("name", &"x.sh"), ("says", &"counting the lines")],
+        );
+        let named = super::put("scripts", "project-name", &[("name", &"x.sh")]);
+        assert_eq!(super::brief(&long), named);
+    }
+}

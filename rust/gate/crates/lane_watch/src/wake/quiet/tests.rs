@@ -359,6 +359,8 @@ fn owed_claims_wake_only_while_validation_is_on() {
         ..QUIET
     };
     assert!(wakes(&l, &on));
+    assert!(!super::owes(std::slice::from_ref(&l), &QUIET));
+    assert!(super::owes(std::slice::from_ref(&l), &on));
     let t = told::dir("lane-wake-quiet-claims");
     t.real_locks();
     let common = t.path().join("repo/.git");

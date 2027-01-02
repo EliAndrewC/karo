@@ -343,7 +343,7 @@ fn the_command_reads_the_repositorys_log_and_says_what_it_lacks() {
     reason = "the signature is the one the caller takes"
 )]
 fn no_lines(_: &Path, _: &str, tasks: &[Key]) -> Commits {
-    Ok(tasks.iter().map(|_| Some(Vec::new())).collect())
+    Ok(vec![Some(Vec::new()); tasks.len()])
 }
 
 // The report of the six busiest of the last `hours` of the log `each`, every task of 329 lines.

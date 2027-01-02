@@ -196,3 +196,10 @@ fn the_command_reads_the_usage_log_and_the_builders_transcripts() {
     let got = ask(NOW);
     assert!(got.code == 0 && got.stdout.ends_with("NUMBER 12.00 WORK 0.0\n"));
 }
+
+// Would catch the stand-in for the commits answering as one that found them.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn the_stand_in_for_the_commits_refuses() {
+    assert!(no_task(Path::new("/"), "", &[]).is_err());
+}

@@ -655,3 +655,16 @@ mod e2e {
         );
     }
 }
+
+// Would catch a piece of evidence that is found and cannot be read leaving the bundle silent of it.
+// Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
+#[test]
+fn evidence_that_cannot_be_read_is_named_as_no_file() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let d = world("cov-unreadable");
+    put(&d, "shut.rs", "// shut\n");
+    std::fs::set_permissions(d.join("shut.rs"), std::fs::Permissions::from_mode(0)).unwrap();
+    let said = super::given(&d, "shut.rs");
+    let held = said.starts_with("NO FILE: shut.rs cannot be read");
+    assert!(held, "{said}");
+}

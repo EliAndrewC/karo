@@ -328,6 +328,9 @@ fn a_transcript_the_costing_found_lists_no_wave() {
     assert_eq!(index.find("h1"), Some(root.join(at)));
     put(&root, "p/s/subagents/workflows/wf_a/agent-w1.jsonl", "");
     assert_eq!(index.any("h1"), Some(root.join(at)));
+    // a path the costing holds is given with nothing looked for
+    index.known.insert("w9".to_owned(), Some(root.join(at)));
+    assert_eq!(index.any("w9"), Some(root.join(at)));
     // the waves are listed only now, so one put there since is found
     assert!(index.wave("w1").is_some());
 }

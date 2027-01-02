@@ -486,6 +486,7 @@ fn news_for_the_gm_is_on_the_owed_list_before_the_session_is_woken() {
         proc: common,
         start: &|_, _| Err(String::new()),
     };
+    assert!((d.start)("a", "p").is_err());
     assert!(step(&d, 2.0, Vec::new()).is_err());
     std::fs::remove_dir(common.join(karo_lane::owed_due::FILE)).unwrap();
     assert_eq!(w.step(3.0, Vec::new()).len(), 1);

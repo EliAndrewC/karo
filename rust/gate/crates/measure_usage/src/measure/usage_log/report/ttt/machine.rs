@@ -143,3 +143,18 @@ mod tests {
         assert_eq!(sample("{\"load1\": 1}"), None);
     }
 }
+
+#[cfg(test)]
+mod told_tests {
+    use super::Machine;
+
+    // Catches a figure no sample of a part holds told as a number.
+    // Asserts TASK_USAGE_LOGGED.ttt_nothing_reads_wrong.
+    #[test]
+    fn a_part_with_no_sample_says_unknown() {
+        let mut figures = [None; 6];
+        figures[0] = Some(1.0);
+        let told = Machine(vec![(10.0, figures)]).told((0.0, 20.0), &[(5000.0, 5001.0)]);
+        assert!(told.to_string().contains("\"unknown\""), "{told}");
+    }
+}

@@ -174,3 +174,14 @@ pub fn named(
         Err(why) => reply(String::new(), format!("{command}: {why}\n"), 1),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    // Catches a stretch with no end given not ending now.
+    // Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+    #[test]
+    fn a_stretch_with_no_end_ends_now() {
+        let (lo, hi) = super::span("24h", "", 1_798_707_600).unwrap();
+        assert_eq!((hi, hi - lo), (1_798_707_600.0, 86_400.0));
+    }
+}

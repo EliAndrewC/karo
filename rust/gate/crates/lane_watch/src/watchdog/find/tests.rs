@@ -145,6 +145,7 @@ fn nothing_is_found_where_nothing_holds() {
         held: &|_| false,
     };
     assert!((none.state)(&held_b4()).is_none());
+    assert!(!(none.held)(Tier::Promotion));
     assert!(find(&none).is_empty());
 }
 
@@ -205,6 +206,7 @@ fn each_alarm_is_silent_under_a_hold_of_its_own_tier_and_said_under_the_other_s(
                 line: &Vec::new,
                 held: &|tier| tier == held,
             };
+            assert!((r.state)(&held_b4()).is_none());
             let said = find(&r).len() == 1;
             assert_eq!(said, own != Some(held), "{kind} {evidence} under {held:?}");
         }
@@ -230,6 +232,7 @@ fn an_orphan_is_named_with_its_report_s_state() {
         line: &Vec::new,
         held: &|_| false,
     };
+    assert!(!(r.held)(Tier::Validation));
     let all = find(&r);
     let want =
         "(held by 477 T440 since 2026-12-13T13:57:00Z; its report: STATE: 477 T440; handed in)";
@@ -655,6 +658,7 @@ fn the_line_s_faults_are_said_under_a_hold_and_an_orphan_s_tree_once() {
         },
         held: &|_| true,
     };
+    assert!((r.held)(Tier::Validation));
     let kinds = |f: &[super::Finding]| f.iter().map(|f| f.line.clone()).collect::<Vec<_>>();
     let all = kinds(&find(&r));
     assert_eq!(all[1..], ["watchdog: /w/b5", "watchdog: "]);

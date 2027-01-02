@@ -171,3 +171,30 @@ pub fn holes(name: &str, text: &str, samples: &[Value]) -> Vec<Option<String>> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod kept_tests {
+    use super::File;
+
+    // Catches a kept copy that reads no more standing in for a file that does not.
+    // Asserts REPORT_TO_GM_READS_ALONE.reworded_without_build.
+    #[test]
+    fn a_kept_copy_that_does_not_read_gives_way_to_the_built_in_one() {
+        let d = karo_os::tempdir::TempDir::new("template-kept-bad");
+        let file = File {
+            at: ".settings/words.toml",
+            built_in: "built",
+        };
+        let reads = |t: &str| {
+            let good = t.starts_with("built");
+            good.then(|| t.to_owned()).ok_or_else(|| "bad".to_owned())
+        };
+        std::fs::create_dir_all(d.join(".settings")).unwrap();
+        std::fs::write(d.join(".settings/words.toml"), "broken").unwrap();
+        std::fs::create_dir_all(d.join(super::KEPT)).unwrap();
+        std::fs::write(file.kept(d.path()), "stale").unwrap();
+        let (got, note) = file.read(&[d.path().to_owned()], d.path(), reads);
+        assert_eq!(got, "built");
+        assert!(note.unwrap().contains("the built-in one is used"));
+    }
+}

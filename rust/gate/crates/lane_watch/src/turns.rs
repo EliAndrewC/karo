@@ -421,6 +421,11 @@ impl Place {
     }
 }
 
+// What is said of `at` where a read of it fails.
+fn not_read(at: &Path) -> impl Fn(std::io::Error) -> String + Copy + '_ {
+    move |e| format!("turns: {} not read: {e}", at.display())
+}
+
 // The place a first reading of `transcript` starts from, and the records it passes over: those that a copy of it, counted before, holds. The
 // copy is read to its end first, and the turn that runs there goes on here. Of a copy that is gone the count goes on at the same offset.
 fn begun(
@@ -438,8 +443,7 @@ fn begun(
         }
         place = Place::of(&state["files"][&copy.display().to_string()]);
         if copy.is_file() {
-            once::records(copy, place.at, &mut seen)
-                .map_err(|e| format!("turns: {} not read: {e}", copy.display()))?;
+            once::records(copy, place.at, &mut seen).map_err(not_read(copy))?;
             place.at = 0;
         }
     }
@@ -449,7 +453,7 @@ fn begun(
 // The records that `transcript` has gained since `state` was last kept, counted into it. A last line not yet ended is left for the next
 // reading.
 fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String> {
-    let failed = |e: std::io::Error| format!("turns: {} not read: {e}", transcript.display());
+    let failed = not_read(transcript);
     let name = transcript.display().to_string();
     let (mut place, seen) = if state["files"][&name].is_object() {
         (Place::of(&state["files"][&name]), HashSet::new())
@@ -830,3 +834,23 @@ pub fn cli(common: &Path, transcript: Option<&Path>, days: Option<&str>, day: &D
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod empty_tests {
+    // Catches a text with no word in it read as one that says there is nothing.
+    // Asserts STATUS_LINE_SAYS_EACH_ONCE.busy_day_said.
+    #[test]
+    fn a_text_with_no_word_does_not_say_nothing() {
+        assert!(!super::says_nothing("--"));
+    }
+
+    // Catches a busy day lost in silence where the file it waits in cannot be written.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed.
+    #[test]
+    fn a_busy_day_that_cannot_be_kept_is_told() {
+        let d = karo_os::tempdir::TempDir::new("turns-unkept");
+        let busy = serde_json::json!({"days": {"2026-12-24": {"turns": {"command": 99}, "hours": {"2026-12-24T12": 1}}}});
+        let said = super::past(&d.join("none"), &busy, "2026-12-24").unwrap_err();
+        assert!(said.starts_with("turns: 2026-12-24 not kept: "), "{said}");
+    }
+}

@@ -104,3 +104,31 @@ fn the_desk_tells_the_session_of_a_job_it_took() {
     assert!(lay("c", 50.0)[0].contains("no room"));
     assert!(untold::taken(common).is_empty());
 }
+
+// Catches a task said to be on the GM's list, or off it, where no list stands, and one on it said to be off.
+// Asserts COORDINATOR_KEPT_AWAKE.failed_job_told.
+#[test]
+fn a_task_is_on_the_list_by_the_designated_work() {
+    use karo_gate_core::ci::fixtures::{git, put};
+    use karo_lane::pool_hold::designated::{change, Designated};
+    let d = told::repo("jobs-listed");
+    let root = d.path();
+    for id in ["S7", "S8"] {
+        let text = format!("---\nid: {id}\ntitle: own\ntype: Lane\n---\n");
+        put(root, &format!("specs/open/standalone-tasks/{id}.md"), &text);
+    }
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "the tasks"]);
+    let tip = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["update-ref", *karo_text::names::STAGING, &tip]);
+    let common = root.join(".git");
+    std::fs::create_dir_all(karo_text::names::lane_dir(&common)).unwrap();
+    let ids = ["S7", "S8"].map(str::to_owned);
+    assert_eq!(super::designated(&common, &ids), None);
+    let set = Designated {
+        names: vec!["standalone S7".to_owned()],
+        ..Designated::default()
+    };
+    change(&common, |was| *was = Some(set)).unwrap();
+    assert_eq!(super::designated(&common, &ids), Some(vec![true, false]));
+}

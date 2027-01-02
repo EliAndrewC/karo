@@ -50,8 +50,9 @@ fn a_guard_gone_wakes_the_session_itself_whose_turn_s_end_starts_another() {
     let desk = Desk {
         common: t.path(),
         proc: t.path(),
-        start: &|_, _| panic!("no helper is asked"),
+        start: &|_, _| Err("no helper is asked".to_owned()),
     };
     let woke = step(&desk, 2000.0, vec![found.clone()]).unwrap();
+    assert!((desk.start)("", "").is_err());
     assert_eq!(woke, [found]);
 }

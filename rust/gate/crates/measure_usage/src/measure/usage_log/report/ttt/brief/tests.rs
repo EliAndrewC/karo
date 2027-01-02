@@ -70,3 +70,11 @@ fn a_run_is_read_from_its_own_line_alone() {
     assert_eq!(run(&line("build", "builder-brief")), None);
     assert_eq!(run("cut \"builder-brief\" \"Phase\""), None);
 }
+
+// Would catch the shorter of a run's two lines taken for the run.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn of_a_run_s_two_lines_the_longer_is_its_end() {
+    let all = briefs(&[(1000.0, "b1")], &[(999.5, 1001.0), (999.503, 1012.0)]);
+    assert_eq!(all.of("b1", 1013.0, NONE).unwrap().done, Some(1012.0));
+}

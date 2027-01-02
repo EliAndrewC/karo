@@ -160,3 +160,19 @@ fn a_counted_reply_is_read_by_its_counts() {
         assert_eq!(verdict_of(text), want, "{text}");
     }
 }
+
+// A reply that opens with no counts line of a known check: a count of findings in its first line, and else the summaries of its units.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
+#[test]
+fn a_reply_with_no_counts_line_is_read_by_its_first_line_or_its_units() {
+    for (text, want) in [
+        ("The pass found 2 findings.", "findings"),
+        ("units\nzz-check: a - READ 0 findings; ok", "clean"),
+        (
+            "units\nzz-check: a - READ 0 findings; ok\nzz-check: b - READ 3 findings; see",
+            "findings",
+        ),
+    ] {
+        assert_eq!(verdict_of(text), want, "{text}");
+    }
+}

@@ -737,6 +737,9 @@ mod e2e {
         let commit = "git add -A && git -c user.email=a@b -c user.name=a commit -qm";
         sh(&d, &format!("git init -q . && {commit} one && git mv a.md b.md && {commit} two && mkdir c && git mv b.md c/d.md && git rm -q out.md && {commit} three"));
         let find = |w: &str| evidence::find(&d, w);
+        // a file moved more times than one lookup follows is lost
+        sh(&d, &format!("echo x > m0 && {commit} m && for i in 1 2 3 4 5 6; do git mv m$((i-1)) m$i && {commit} m$i || exit 1; done"));
+        assert!(find("m0").unwrap_err().contains("no such file"));
         assert_eq!(
             find("a.md"),
             Ok(evidence::Evidence::File("c/d.md".to_owned()))
@@ -753,4 +756,25 @@ mod e2e {
             .unwrap_err()
             .contains("no commit of that hash"));
     }
+}
+
+// Would catch a store that cannot be locked or written passing for one that took the lines.
+// Asserts REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store.
+#[test]
+fn a_store_that_cannot_be_locked_or_written_refuses() {
+    let line = |_: &Store| Ok((vec![json!({"note": "RN-001"})], ()));
+    let d = dir("marks-unwritable");
+    let at = path(&d);
+    std::fs::create_dir_all(&at).unwrap();
+    let unwritten = add_within(&d, 0.0, line).unwrap_err();
+    assert!(unwritten.contains("cannot be written"), "{unwritten}");
+    let lock = at.with_extension("lock");
+    let held = karo_os::tool::flock_within(&lock, 0.0).unwrap();
+    let waited = add_within(&d, 0.0, line).unwrap_err();
+    assert!(waited.contains("another writer held"), "{waited}");
+    drop(held.map(karo_os::tool::Held));
+    std::fs::remove_file(&lock).unwrap();
+    std::fs::create_dir(&lock).unwrap();
+    let unlocked = add_within(&d, 0.0, line).unwrap_err();
+    assert!(unlocked.contains("cannot be written"), "{unlocked}");
 }

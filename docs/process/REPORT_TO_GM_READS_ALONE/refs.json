@@ -593,6 +593,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/usage.rs",
+      "rule": "REPORT_TO_GM_READS_ALONE.reworded_without_build"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/usage.rs",
       "rule": "REPORT_TO_GM_READS_ALONE.text_form_for_models"
     },
     {

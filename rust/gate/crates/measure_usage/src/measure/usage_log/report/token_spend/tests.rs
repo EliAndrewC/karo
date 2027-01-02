@@ -211,3 +211,10 @@ fn an_unknown_hour_gives_no_number_and_other_projects_are_told_apart() {
         .contains("or one whose transcripts were not found"));
     assert!(!out.contains("NUMBER"), "{out}");
 }
+
+// Would catch the stand-in for the commits answering as one that found them.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn the_stand_in_for_the_commits_refuses() {
+    assert!(no_task(Path::new("/"), "", &[]).is_err());
+}

@@ -288,10 +288,8 @@ fn the_forecast_takes_the_image_s_rows_of_one_disk_alone() {
         fallen["free_after"] = json!(50.0e9);
         lines.push(fallen);
         let got = ask(&lines, &[], 53.1);
-        assert!(
-            got.iter()
-                .any(|f| f.line.contains("has 50.0 GB free, under 30 GB by")),
-            "{got:?}"
-        );
+        assert!(got
+            .iter()
+            .any(|f| f.line.contains("has 50.0 GB free, under 30 GB by")));
     }
 }

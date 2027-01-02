@@ -143,3 +143,17 @@ pub fn name(step: &str, make: &str) -> String {
 pub fn waits(step: &str, make: &str) -> Waits {
     row(step, make == "builder-done").map_or(Unknown, |r| r.1)
 }
+
+#[cfg(test)]
+mod tests {
+    // Catches a line of a make file that names no target read as one with a help.
+    // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+    #[test]
+    fn a_line_with_no_target_gives_no_help() {
+        let d = karo_os::tempdir::TempDir::new("ttt-helps");
+        std::fs::create_dir_all(d.join("scripts/make")).unwrap();
+        let text = "include x.mk\nrun: ## [quick] says it\n";
+        std::fs::write(d.join("scripts/make/a.mk"), text).unwrap();
+        assert_eq!(super::helps(d.path()).len(), 1);
+    }
+}

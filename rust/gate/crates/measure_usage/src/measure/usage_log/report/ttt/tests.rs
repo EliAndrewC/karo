@@ -490,3 +490,10 @@ fn two_builders() -> World {
     put(&w.common().join("karo-events/494.jsonl"), &test);
     w
 }
+
+// `ttt` asked with no task's log and nothing found by its askers.
+fn cli_of(words: &[&str]) -> Reply {
+    let args: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
+    let (sizes, again) = (&no_sizes, &recompiled);
+    cli(&args, NOW, Path::new("/no/home"), Asked { sizes, again })
+}

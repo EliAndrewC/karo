@@ -714,7 +714,7 @@ fn watched(
                 };
                 desk::step(&desk, at, found)
             },
-            outrun: &|| restart::outrun(env, Path::new(RUNNING)),
+            outrun: &restart::outrunning(env, Path::new(RUNNING)),
             unattended,
         };
         watch(&w)

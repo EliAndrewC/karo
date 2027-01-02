@@ -10,10 +10,12 @@ fn an_answer_is_read_once_and_kept_for_its_root_alone() {
     let costs = || Some(dir.join("cache/ledger-settled.json"));
     let mut facts = Facts::beside(costs(), "/a");
     assert_eq!(facts.or("k", || json!("read")), json!("read"));
-    assert_eq!(facts.or("k", || json!("again")), json!("read"));
+    let again = || json!("again");
+    assert_eq!(facts.or("k", again), json!("read"));
+    assert_eq!(facts.or("unkept", again), json!("again"));
     facts.keep();
     let mut next = Facts::beside(costs(), "/a");
-    assert_eq!(next.or("k", || json!("again")), json!("read"));
+    assert_eq!(next.or("k", again), json!("read"));
     // a run that learned nothing writes nothing
     std::fs::remove_dir_all(dir.join("cache")).unwrap();
     next.keep();

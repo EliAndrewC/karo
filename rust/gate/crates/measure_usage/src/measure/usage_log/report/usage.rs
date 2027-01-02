@@ -544,3 +544,13 @@ fn answered(args: &[String], at: (&Path, u64), git: Git) -> Reply {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod faults_tests {
+    // Catches words that are not there passing the check of them.
+    // Asserts REPORT_TO_GM_READS_ALONE.reworded_without_build.
+    #[test]
+    fn a_tree_with_no_words_is_a_fault() {
+        assert_eq!(super::faults(std::path::Path::new("/no/tree")).len(), 1);
+    }
+}

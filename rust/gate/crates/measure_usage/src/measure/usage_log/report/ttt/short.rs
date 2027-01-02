@@ -335,3 +335,14 @@ pub fn longest(told: &[&Whole], answers: &Answers) -> Value {
         |(secs, title, task)| json!({"took": brief(secs), "task": task, "step": title}),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    // Catches a time under a second said as no time at all.
+    // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+    #[test]
+    fn a_time_too_short_for_a_figure_is_said_to_be_so() {
+        assert_eq!(super::least(0.2), "under 1s");
+        assert_eq!(super::least(2.0), "2s");
+    }
+}

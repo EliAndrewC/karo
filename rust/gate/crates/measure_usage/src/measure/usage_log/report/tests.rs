@@ -623,3 +623,15 @@ fn a_share_and_the_median_have_their_errors_over_the_tasks() {
         assert!(said.contains(want), "{want}\n{said}");
     }
 }
+
+// Would catch an agent of the part taken away that the whole does not hold making a figure of its own.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn an_agent_the_sum_lacks_takes_nothing_from_it() {
+    let mut whole = super::Sum::default();
+    let mut part = super::Sum::default();
+    part.agents
+        .insert(("builder".into(), "opus".into()), (1.0, [1; 5]));
+    whole.less(&part);
+    assert!(whole.agents.is_empty());
+}

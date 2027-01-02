@@ -442,3 +442,18 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod torn_tests {
+    use super::{Objected, Reads as _};
+
+    // Catches a line cut short taken for a hook that fired.
+    // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+    #[test]
+    fn a_torn_line_of_the_session_s_is_passed_over() {
+        let mut read = Objected::default();
+        read.line("Stop hook feedback {", false);
+        read.line("{}", false);
+        assert!(read.firings.is_empty());
+    }
+}

@@ -308,9 +308,8 @@ fn a_cause_that_loses_long_is_filed_at_any_share_and_a_small_one_counted() {
     calls(&d, 1000, T, ("PreToolUse", "Read"));
     let found = check(&d, &slow("b-hooks\u{b}x", 50.0), &[], T + 30.0).unwrap();
     let all = super::super::filing::of(&found);
-    let [one] = &all[..] else {
-        panic!("{all:?}");
-    };
+    assert_eq!(all.len(), 1, "{all:?}");
+    let one = &all[0];
     assert_eq!(
         (one.hook.as_str(), one.mark.as_str()),
         ("b-hooks x", "slow-hook b-hooks x")
@@ -324,6 +323,28 @@ fn a_cause_that_loses_long_is_filed_at_any_share_and_a_small_one_counted() {
         one.note
     );
     assert!(tally(&TempDir::new("watchdog-hooks-none"), T, &bars(&[])).starts_with("0 cause(s)"));
+}
+
+// Catches a guard named for the lesser of two slow parts, and the day's causes told in no order.
+// Asserts STOP_HOOKS_TIME_BUDGET.slow_hook_said.
+#[test]
+fn of_two_slow_parts_and_of_two_causes_the_slower_is_named_first() {
+    let steps = [("a/x", 5.0), ("a/y", 6.0), ("a/z", 1.0)];
+    assert_eq!(super::slowest([("a", 10.0)].into_iter(), &steps), "a/y");
+    let d = TempDir::new("watchdog-hooks-two");
+    calls(&d, 1000, T, ("PreToolUse", "Read"));
+    let slow = |guard: &str, from: f64, secs: f64| -> String {
+        let one = |i: u32| {
+            let at = from + f64::from(i);
+            row_of((at, "PreToolUse", "Read"), guard, secs, "s")
+        };
+        (0..4).map(one).collect()
+    };
+    let both = slow("a-hooks", T, 20.0) + &slow("b-hooks", T + 10.0, 40.0);
+    assert_eq!(ask(&d, &both, &[], T + 30.0), "");
+    let said = tally(&d, T + 30.0, &bars(&[]));
+    let [a, b] = ["a-hooks", "b-hooks"].map(|g| said.find(g).unwrap());
+    assert!(b < a, "{said}");
 }
 
 // Catches the mark of 2026-12-26: 11 causes were marked as said and 3 were in a wake, the session being at work at the others' checks.

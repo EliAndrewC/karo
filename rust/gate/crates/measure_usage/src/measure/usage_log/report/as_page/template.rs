@@ -136,3 +136,14 @@ pub fn faults(root: &Path, names: [&str; 2], samples: &[serde_json::Value]) -> V
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    // Catches a template that is not there told without its name.
+    // Asserts REPORT_TO_GM_READS_ALONE.reworded_without_build.
+    #[test]
+    fn a_template_that_is_not_there_is_named() {
+        let why = super::read(std::path::Path::new("/no/tree"), "a.html.jinja").unwrap_err();
+        assert!(why.starts_with("a.html.jinja: "), "{why}");
+    }
+}

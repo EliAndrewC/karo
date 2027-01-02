@@ -327,10 +327,7 @@ fn an_unheld_repair_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause
         .cloned()
         .collect();
     assert_eq!(said.len(), 2, "{said:?}");
-    assert!(
-        said[0].get(karo_lane::lane_wake::INFO).is_none(),
-        "{said:?}"
-    );
+    assert!(said[0].get(karo_lane::lane_wake::INFO).is_none());
     assert_eq!(said[1][karo_lane::lane_wake::INFO], true);
 }
 

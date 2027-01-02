@@ -207,3 +207,26 @@ mod tests {
         assert!((got.tokens - 154.0).abs() < 1e-6, "{got:?}");
     }
 }
+
+#[cfg(test)]
+mod of_tasks_tests {
+    use super::of_tasks;
+
+    // Catches a second line of a task not replacing the first, and what came after it not added.
+    // Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+    #[test]
+    fn a_task_s_later_line_stands_and_what_came_after_is_added() {
+        let row = |utc: &str, after: &str, output: u32| {
+            format!(
+                r#"{{"feature":"9","tasks":["T1"],"utc":"{utc}"{after},"parts":[{{"model":"claude-opus-5-5","tokens":{{"output":{output}}}}}]}}"#
+            )
+        };
+        let last = row("2026-01-02", "", 10);
+        let alone = of_tasks([last.clone()].into_iter());
+        let first = row("2026-01-01", "", 70);
+        let more = row("2026-01-03", r#","after":"2026-01-02""#, 10);
+        let both = of_tasks([first, last, more].into_iter());
+        assert_ne!(alone["9 T1"], both["9 T1"]);
+        assert_eq!(both.len(), 1);
+    }
+}

@@ -297,3 +297,23 @@ pub fn practice(folder: &Path) -> Result<Practice, String> {
     let lines = std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))?;
     practice_of(&lines, &mut |see| each(folder, (0.0, iso::now()), see))
 }
+
+#[cfg(test)]
+mod passed_over_tests {
+    // Catches a line of no time, of an unknown batch or of an unknown event making or moving a validation, and an event of another kind
+    // read as a step.
+    // Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+    #[test]
+    fn a_line_that_says_nothing_of_a_batch_is_passed_over() {
+        let log = [
+            r#"{"event":"batch","batch":"b1","utc":"never"}"#,
+            r#"{"event":"run","batch":"b2","utc":"2026-01-01T00:00:00Z"}"#,
+            r#"{"event":"batch","batch":"b3","utc":"2026-01-01T00:00:00Z"}"#,
+            r#"{"event":"noise","batch":"b3","utc":"2026-01-01T00:01:00Z"}"#,
+        ]
+        .join("\n");
+        let all = super::batches(&log);
+        assert_eq!((all.len(), all[0].own.runs.len()), (1, 0));
+        assert!(super::event(r#"{"ev":"Other"}"#).is_none());
+    }
+}

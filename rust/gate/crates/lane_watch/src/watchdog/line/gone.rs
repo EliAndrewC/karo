@@ -203,15 +203,16 @@ pub fn fate(common: &Path, name: &str) -> Fate {
     if let Some(found) = staged() {
         return found;
     }
-    let Some(trees) = git(&clone, &["worktree", "list", "--porcelain"]) else {
-        return Fate::Stands;
-    };
-    let in_tree = trees
-        .lines()
-        .filter_map(|l| l.strip_prefix("worktree ").map(Path::new))
-        // a worktree whose directory is gone holds nothing
-        .filter(|t| t.is_dir())
-        .any(|t| !matches!(lookup::task(At::Tree(t), word), Err(Missed::Nowhere(_))));
+    let trees = git(&clone, &["worktree", "list", "--porcelain"]);
+    // a list that git does not give may hold it
+    let in_tree = trees.is_none_or(|trees| {
+        trees
+            .lines()
+            .filter_map(|l| l.strip_prefix("worktree ").map(Path::new))
+            // a worktree whose directory is gone holds nothing
+            .filter(|t| t.is_dir())
+            .any(|t| !matches!(lookup::task(At::Tree(t), word), Err(Missed::Nowhere(_))))
+    });
     if in_tree || on_refs(&clone, key, id) {
         return Fate::Stands;
     }

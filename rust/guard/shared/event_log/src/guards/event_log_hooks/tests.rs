@@ -720,3 +720,13 @@ fn a_project_s_own_targets_are_booked_by_its_settings() {
     let booked = ["price-list", "render-sync", "land"].map(bucket_of);
     assert_eq!(booked, ["docs", "other", "land"]);
 }
+
+// Would catch a step's time asleep left off its line.
+// Asserts HOOK_EVENTS_LOGGED.other_lines_kept.
+#[test]
+fn a_phase_line_of_a_step_slept_through_says_how_long() {
+    let from = super::asleep::began();
+    let span = (from, from + Duration::from_secs(3600));
+    let row = super::phase_row("hooks", "suite", span, 0, "done", Path::new("/c"));
+    assert!(row["asleep"].as_u64().is_some_and(|s| s > 3500), "{row:?}");
+}

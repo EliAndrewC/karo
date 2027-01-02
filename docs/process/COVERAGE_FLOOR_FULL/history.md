@@ -161,3 +161,13 @@
 - **Rejected**: a fixture for each failing write: most need a filing driven to a failing system call.
 - **Rejected**: filing the lines whose sweeps run on threads as a task of their own: a run at an hour's poll tells them by what it does.
 - **Reopens**: the next validation lists more than 10 lines of these three crates that no later task brought in.
+
+## A branch or a closure that no test could reach gives way to plain code as the lines of four crates are tested (2027-01-02, 538 T04, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T10, not enough because left by plan (a step of a job cut into steps): piece 4 of 13, 249 lines of `lane_watch`,
+  `measure_usage`, `review_ledger` and `event_log`. **The cause**: these lines stand in branches of a failed write, a torn line or an empty list, and no test gave one.
+- **Taken**: each line of the list is run by a test of its crate. What no test could reach went: two dead branches of `make ttt` (`ttt.rs`, `why.rs`)
+  with the word `make-tried`, the refusal in `fate` where git lists no worktrees, now one condition, and closures of a failed read or of the live watch,
+  which are made by functions a test calls (`not_read`, `outrunning`).
+- **Rejected**: testing here the lines that came into `lane_watch` and `measure_usage` after the list was read: F538.T46 holds them, so that this piece ends.
+- **Reopens**: the next validation lists more than 10 lines of these four crates that neither F538.T46 nor a later task holds.

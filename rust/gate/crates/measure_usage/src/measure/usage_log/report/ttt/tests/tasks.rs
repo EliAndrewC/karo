@@ -432,3 +432,127 @@ fn a_task_with_more_coverage_runs_than_it_owes_is_named() {
         got.short
     );
 }
+
+// Would catch the slowest task left out where no rank falls on it, a help cut short in a line left cut, the words' own check silent of a
+// tree it passes, and a note of a template that does not read left off the report.
+// SLOW: a whole report of twelve tasks, asked three times
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn the_slowest_of_many_is_told_and_a_cut_help_is_given_whole() {
+    let ids: Vec<String> = (1..=12).map(|n| format!("T{n}")).collect();
+    let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+    let minutes = (1..=12).rev().map(|m| f64::from(m) * 3.0);
+    let line = |(id, m): (&&str, f64)| line_of(NOW - 700, "494", &[id], m, 1_000_000);
+    let log: Vec<Value> = ids.iter().zip(minutes).map(line).collect();
+    let w = World::new(&ids, &log);
+    let short = w.ask(&["--lists"], &no_sizes).stdout;
+    assert!(short.contains("the slowest"), "{short}");
+    put_in(&w.dir.join("root"), ".settings/ttt/words.toml", "[broken\n");
+    let noted = w.ask(&["--lists"], &no_sizes).stdout;
+    assert!(noted.contains("does not read"), "{noted}");
+    let root = w.dir.join("root").display().to_string();
+    let checked = cli_of(&["--check", "--root", &root]);
+    assert!(checked.stderr.contains("ttt: "), "{checked:?}");
+    let row = format!(
+        "{{\"utc\": \"{}\", \"event\": \"take\", \"builders\": 2}}\n",
+        karo_os::iso::utc(NOW - 600)
+    );
+    put_in(&w.dir.join("root"), ".git/builder-pool.log", &row);
+    let told = w.ask(&["--lists"], &no_sizes);
+    assert_eq!(told.code, 0, "{told:?}");
+}
+
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_target_s_help_cut_in_a_line_is_kept_whole_behind_it() {
+    let help = "measuring the whole of every program that the machine runs while a long build is at work beside them";
+    let cut = crate::measure::usage_log::report::ttt::calls::short(help, short::NAME);
+    let line = super::super::words::put(
+        "commands",
+        "unknown-make-help",
+        &[("make", &"x"), ("help", &cut.as_str())],
+    );
+    let helps = names::Helps::from([("x".to_owned(), help.to_owned())]);
+    let out = with_helps(line.clone(), &helps);
+    assert_ne!(out, line);
+}
+
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_session_s_agent_has_no_tree_and_a_task_known_in_part_is_named_as_lacking() {
+    let other = crate::measure::usage_log::read::Agent {
+        head: crate::measure::usage_log::read::Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: Vec::new(),
+        calls: Vec::new(),
+    };
+    assert_eq!(tree_of(&other), "");
+    let task = crate::measure::usage_log::report::Task {
+        name: "9 T1".to_owned(),
+        key: String::new(),
+        mem: None,
+        kind: String::new(),
+        mends: Vec::new(),
+        known: crate::measure::usage_log::report::Known::Totals,
+        sum: Default::default(),
+    };
+    assert_eq!(
+        lacking_of(&["9 T2".to_owned()], &[task]),
+        ["F9.T2", "F9.T1"]
+    );
+}
+
+// Would catch a turn that only read said to be something else, and a red call's words lost where no line of it names a fault.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn a_reading_turn_and_a_red_answer_of_no_known_words_are_told() {
+    let turn = |t: f64| Turn {
+        at: t,
+        to: t + 5.0,
+        ..Turn::default()
+    };
+    let call = |t: f64, id: &str, command: &str| Call {
+        id: id.to_owned(),
+        ..at(t + 1.0, t + 2.0, "Bash", command)
+    };
+    let agent = Agent {
+        head: crate::measure::usage_log::read::Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: vec![turn(0.0), turn(10.0)],
+        calls: vec![call(0.0, "a", "ls"), call(10.0, "b", "ls")],
+    };
+    let turns = story::turns(&agent, &Answers::new(), &Default::default());
+    assert_eq!(turns.len(), 1, "{turns:?}");
+    let red = Answers::from([("m".to_owned(), ("Exit code 2\nboom".to_owned(), true))]);
+    let mut stretch = story::Stretch::new(Kind::Check, (0.0, 9.0));
+    stretch.calls = vec![call(0.0, "m", "make builder-checks")];
+    let mut out = String::new();
+    super::super::told::notes(&mut out, 0, &stretch, &red);
+    assert!(out.contains("boom"), "{out}");
+}
+
+// Would catch an edit made beside a `make` told by another purpose than its command.
+// Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+#[test]
+fn an_edit_beside_a_make_is_said_to_be_by_command() {
+    let command = "perl -pi -e s/a/b/ src/a.rs; make rust-test CRATE=rust/gate/crates/plan";
+    let agent = Agent {
+        head: crate::measure::usage_log::read::Head::Other,
+        kind: String::new(),
+        sid: String::new(),
+        turns: vec![Turn::default()],
+        calls: vec![at(1.0, 60.0, "Bash", command)],
+    };
+    let step = Step {
+        span: (2.0, 50.0),
+        step: "test".to_owned(),
+        make: "rust-test".to_owned(),
+        ..Step::default()
+    };
+    let told = story::stretches(&agent, &[&step], &[], (&Scripts::new(), &Helps::new()));
+    let all = format!("{:?}", told.iter().map(|s| &s.rows).collect::<Vec<_>>());
+    let by = super::super::words::said("purposes", "by-command");
+    assert!(all.contains(by), "{by}: {all}");
+}

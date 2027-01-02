@@ -48,6 +48,7 @@ fn on_ref(root: &Path, to: &str, path: &str, text: &str) {
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// SLOW: the names are looked up in a repository that git reads
 #[test]
 fn a_name_is_open_moved_closed_or_nowhere_and_a_tree_or_a_ref_that_holds_its_box_keeps_it() {
     let (dir, common) = world("priority-fate");
@@ -87,6 +88,31 @@ fn a_name_is_open_moved_closed_or_nowhere_and_a_tree_or_a_ref_that_holds_its_box
     // filed in a tree and not yet committed
     put(root, &format!("{HOME}/S4.md"), &own("S4"));
     assert_eq!(of("standalone S4"), Fate::Stands);
+    // so its mark is kept by a look that the ranking gives no such name
+    named::set(&common, "9001 T04", "w", UTC).unwrap();
+    assert_eq!(swept(&common, &[], 0.0, UTC).0, Vec::<String>::new());
+    assert!(named::read(&common).iter().any(|m| m.name == "9001 T04"));
+    // a run list's own priority is the one looked up
+    let list = json!({"run": {"tasks": ["9001 T01"], "reason": "w", "utc": UTC, "priority": ["9001 T01"]}});
+    std::fs::write(common.join(karo_lane::pool_hold::FILE), list.to_string()).unwrap();
+    assert_eq!(super::listed(&common), ["9001 T01"]);
+}
+
+// What a look changed is written in the lane's log as a line that owes nothing. Would catch a change made and told nowhere.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// SLOW: the names are looked up in a repository that git reads
+#[test]
+fn what_a_look_changed_is_told_as_a_line_that_owes_nothing() {
+    let (_dir, common) = world("priority-told");
+    run::write_priority(&common, &["standalone S2".to_owned()], UTC).unwrap();
+    let bounds = crate::watchdog::line::Bounds::of(&|_| None).unwrap();
+    let shown = crate::watchdog::line::Shown::default();
+    let _ = crate::watchdog::line_faults(&common, &shown, &[], 0.0, &bounds);
+    let log = crate::log::read(&common).to_vec();
+    let told: Vec<_> = log.iter().filter(|l| l["event"] == "owed").collect();
+    assert_eq!(told.len(), 1, "{told:?}");
+    assert_eq!(told[0]["info"], true);
+    assert!(told[0]["line"].as_str().unwrap().contains("S2"));
 }
 
 // Nothing is known where git answers nothing.

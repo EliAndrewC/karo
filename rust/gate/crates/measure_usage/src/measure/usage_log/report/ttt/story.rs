@@ -1067,3 +1067,50 @@ pub fn turns(
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::super::super::read::Turn;
+    use super::{count_made, count_turns, Agent, Kind, Step, Stretch};
+
+    // Catches a turn or a compile lost where its piece holds no words of why.
+    // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+    #[test]
+    fn a_piece_with_no_why_counts_its_turns_and_compiles() {
+        let mut pieces = [(None, Stretch::new(Kind::Check, (0.0, 10.0)))];
+        let agent = Agent {
+            head: super::super::super::super::read::Head::Other,
+            kind: String::new(),
+            sid: String::new(),
+            turns: vec![Turn::default()],
+            calls: Vec::new(),
+        };
+        count_turns(&agent, &mut pieces);
+        let late = Turn {
+            at: 100.0,
+            ..Turn::default()
+        };
+        count_turns(
+            &Agent {
+                turns: vec![late],
+                ..agent
+            },
+            &mut pieces,
+        );
+        assert_eq!(pieces[0].1.turns, 1);
+        let build = Step {
+            span: (1.0, 5.0),
+            step: "build".to_owned(),
+            compiled: 1,
+            ..Step::default()
+        };
+        let before = format!("{:?}", pieces[0].1.made);
+        count_made(&[&build], &mut pieces);
+        assert_ne!(format!("{:?}", pieces[0].1.made), before);
+        let after = Step {
+            span: (50.0, 55.0),
+            ..build
+        };
+        count_made(&[&after], &mut pieces);
+    }
+}

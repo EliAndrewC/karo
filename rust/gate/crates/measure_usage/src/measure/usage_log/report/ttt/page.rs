@@ -246,3 +246,13 @@ pub fn both_forms(said: &str, make: &str) -> String {
     assert!(kept(&[dir], name).1.is_some_and(|t| !t.trim().is_empty()));
     name.to_owned()
 }
+
+#[cfg(test)]
+mod made_tests {
+    // Catches a page that cannot be made taken for one that stands.
+    // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+    #[test]
+    fn a_file_in_no_folder_is_an_error() {
+        assert!(super::made(std::path::Path::new("/no/folder/page"), "x").is_err());
+    }
+}

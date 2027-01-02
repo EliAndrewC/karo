@@ -40,7 +40,8 @@ fn a_needless_build_is_said_once_and_a_needed_one_never() {
     };
     let given = because("the timing needs the changed guard beside the old one");
     let odd = because("a line saying (tool unchanged)");
-    write(&[needed.clone(), torn, told, old, given, odd]);
+    let other = r#"{"ev":"Bash","cmd":"grep (tool unchanged)"}"#.to_owned();
+    write(&[needed.clone(), torn, other, told, old, given, odd]);
     assert_eq!(found(&events, &[], now), None);
     write(&[needed, line("17:40:00", spare, &json!("S9"))]);
     let one = found(&events, &[], now).unwrap();

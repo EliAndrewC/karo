@@ -514,6 +514,7 @@ fn what_the_python_raised_fails_the_run() {
     std::os::unix::fs::symlink("/dev/full", &full).unwrap();
     assert!(super::write_row(&full, "x").is_err());
     assert!(super::write_row(&env.cwd.join("full.md/x"), "x").is_err());
+    assert!(super::open_append(&env.cwd.join("full.md/x")).is_err());
     assert!(super::cache_off(Some("1")) && !super::cache_off(Some("0")) && !super::cache_off(None));
 }
 

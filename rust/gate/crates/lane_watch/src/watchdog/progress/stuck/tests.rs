@@ -115,3 +115,25 @@ fn nothing_is_said_while_the_work_is_in_test_with_no_red() {
     ];
     assert_eq!(said(&red, "2027-01-01T02:02:00Z"), 1);
 }
+
+// Catches a standstill still read as a helper's once promotion has moved `develop`, or as nobody's before it has.
+// Asserts COORDINATOR_KEPT_AWAKE.standstill_owned.
+#[test]
+fn a_standstill_given_to_a_helper_stands_until_promotion_moves_develop() {
+    let d = karo_os::tempdir::TempDir::new("stuck-given");
+    let lane = karo_text::names::lane_dir(d.path());
+    std::fs::create_dir_all(&lane).unwrap();
+    assert!(!super::given(d.path()));
+    let since = "2026-12-28T08:46:19Z";
+    let gave = json!({"event": "wake", "t": 1.0, "found": [{"kind": DEVELOP, "evidence": {"since": since}}]});
+    crate::watchdog::record(d.path(), &gave).unwrap();
+    assert!(super::given(d.path()));
+    let moved = |utc: &str, tier: &str| {
+        let line = json!({"utc": utc, "event": "moved", "tier": tier});
+        std::fs::write(lane.join(karo_text::names::LANE_LOG), format!("{line}\n")).unwrap();
+        super::given(d.path())
+    };
+    assert!(moved("2026-12-28T08:00:00Z", "check"));
+    assert!(moved("2026-12-28T10:00:00Z", "land"));
+    assert!(!moved("2026-12-28T10:00:00Z", "check"));
+}

@@ -37,6 +37,7 @@ fn day(
     let pool = [
         event("2026-11-26T14:57:25Z", "adopt", "free"),
         "not a line of the log\n".to_owned(),
+        "{\"event\": \"take\", cut short\n".to_owned(),
         event("when", "take", "451 T1"),
         event("2026-11-26T15:42:54Z", "take", "451 T295"),
         event("2026-11-26T15:43:00Z", "discard", "a stale edit"),

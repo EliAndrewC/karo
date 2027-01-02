@@ -34,10 +34,7 @@ fn the_new_watch_runs_in_the_old_one_s_place_with_its_lock_free_and_its_build_un
     assert_eq!(failed.code, 1);
     assert!(failed.stderr.contains("could not be run: a test"));
     let ran = ran.into_inner();
-    assert!(
-        ran.contains("karo-gate.sh\" \"lane\" \"watchdog\""),
-        "{ran}"
-    );
+    assert!(ran.contains("karo-gate.sh\" \"lane\" \"watchdog\""),);
     assert!(ran.contains("KARO_GATE_TOOLS=\"1\""), "{ran}");
     assert!(ran.contains("-u KARO_GATE_FRESH"), "{ran}");
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
@@ -150,7 +147,9 @@ fn a_new_program_among_the_kept_tools_is_seen_whichever_name_started_the_watch()
     let new = |started: &str| {
         let started = at(started).display().to_string();
         let env = |n: &str| (n == "KARO_GATE_STARTED").then(|| started.clone());
-        outrun(&env, &at("me"))
+        let now = outrun(&env, &at("me"));
+        assert_eq!(super::outrunning(&env, &at("me"))(), now);
+        now
     };
     // none laid yet
     assert!(!new("good/karo-gate"));

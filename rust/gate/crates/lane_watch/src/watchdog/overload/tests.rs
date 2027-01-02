@@ -135,11 +135,7 @@ fn the_lines_and_the_length_are_knobs() {
 fn an_overload_is_answered_by_what_was_done_and_counted_so() {
     let t = clone("overload-answer");
     let run = |did: &str, why: &str| {
-        let env = |k: &str| match k {
-            "DID" => Some(did.to_owned()),
-            "WHY" => Some(why.to_owned()),
-            _ => None,
-        };
+        let env = |k: &str| Some(if k == "DID" { did } else { why }.to_owned());
         let r = Reads {
             common: t.path(),
             env: &env,

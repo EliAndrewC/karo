@@ -59,6 +59,15 @@ pub fn outrun(env: &dyn Fn(&str) -> Option<String>, running: &Path) -> bool {
     kept(env).is_some_and(|k| k.is_file() && !same_program(running, &k))
 }
 
+// [`outrun`] as the watch asks it, over and over.
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+pub fn outrunning<'a>(
+    env: &'a dyn Fn(&str) -> Option<String>,
+    running: &'a Path,
+) -> impl Fn() -> bool + 'a {
+    move || outrun(env, running)
+}
+
 // Records at `now` that the watch takes the new build.
 //
 // # Errors

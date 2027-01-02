@@ -122,14 +122,23 @@ pub fn add<T>(
     common: &Path,
     make: impl FnOnce(&Store) -> Result<(Vec<Value>, T), String>,
 ) -> Result<T, String> {
+    add_within(common, LOCK_WAIT_S, make)
+}
+
+// [`add`] with the longest wait for the lock given.
+fn add_within<T>(
+    common: &Path,
+    wait_s: f64,
+    make: impl FnOnce(&Store) -> Result<(Vec<Value>, T), String>,
+) -> Result<T, String> {
     let at = path(common);
     let failed = |e: String| format!("{} cannot be written: {e}", at.display());
     let lock = at.with_extension("lock");
-    let held = karo_os::tool::flock_within(&lock, LOCK_WAIT_S)
+    let held = karo_os::tool::flock_within(&lock, wait_s)
         .map_err(|e| failed(e.to_string()))?
         .ok_or_else(|| {
             failed(format!(
-                "another writer held {} for {LOCK_WAIT_S} s - run it again",
+                "another writer held {} for {wait_s} s - run it again",
                 lock.display()
             ))
         })?;

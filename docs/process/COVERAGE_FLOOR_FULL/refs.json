@@ -78,6 +78,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.direct_route_unasked"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/restart.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/tiers.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -303,6 +307,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/passed_over.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/restart.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/tiers.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/covers.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/tasks.rs",
@@ -388,6 +393,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T04"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T08"
     },
     {
@@ -445,6 +454,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T43"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T46"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
@@ -1184,6 +1197,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T04"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T08"
     },
     {
@@ -1233,6 +1250,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T43"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T46"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
@@ -1687,6 +1708,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/passed_over.rs",
       "rule": "COVERAGE_FLOOR_FULL.direct_route_unasked"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/restart.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/tiers.rs",

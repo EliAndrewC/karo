@@ -626,3 +626,74 @@ impl<'a> Teller<'a> {
         out
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use super::super::calls::Kind;
+    use super::{Call, Checks, Did, Found, Stop, Teller};
+
+    // Catches two causes of a stopped check told in the same words, or one in none.
+    // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+    #[test]
+    fn each_stop_has_words_of_its_own_and_a_formatting_is_said_as_one() {
+        let all = [
+            Stop::Guarded,
+            Stop::TimedOut,
+            Stop::Conflicts,
+            Stop::NoAnswer,
+            Stop::Rule,
+            Stop::Long,
+            Stop::Assertion,
+            Stop::NamesProject,
+            Stop::List,
+            Stop::MergeRule,
+            Stop::Twice,
+            Stop::Comment,
+        ];
+        let said: BTreeSet<&str> = all.into_iter().map(Stop::said).collect();
+        assert_eq!(said.len(), all.len());
+        assert!(!said.contains(""), "{said:?}");
+        let form = Checks {
+            did: Did {
+                form: true,
+                ..Did::default()
+            },
+            ..Checks::default()
+        };
+        assert_ne!(form.checked(), Checks::default().checked());
+    }
+
+    // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+    #[test]
+    fn edits_of_pages_alone_are_the_plan_s_and_after_a_conflict_a_mending() {
+        let answers = Default::default();
+        let mut teller = Teller::new(true, &answers);
+        let edit = Call {
+            tool: "Edit".to_owned(),
+            command: "/karo/t/specs/a.md".to_owned(),
+            ..Call::default()
+        };
+        assert_eq!(teller.edit(std::slice::from_ref(&edit)).0, Kind::Plan);
+        teller.found = Found::Conflict;
+        assert_eq!(teller.edit(&[edit]).0, Kind::Write);
+    }
+}
+
+#[cfg(test)]
+mod read_tests {
+    use super::super::calls::Kind;
+    use super::{Stretch, Teller};
+
+    // Catches the second reading told as the first.
+    // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+    #[test]
+    fn a_second_reading_is_said_to_be_more() {
+        let answers = Default::default();
+        let mut teller = Teller::new(false, &answers);
+        let read = Stretch::new(Kind::Read, (0.0, 9.0));
+        let mut said = || teller.steps(&read)[0].words();
+        assert_ne!(said(), said());
+    }
+}

@@ -5,6 +5,7 @@ use serde_json::{json, Value};
 use super::*;
 
 // What the usage log and the transcripts have of one repair.
+#[derive(Default)]
 pub(crate) struct Repaired {
     pub id: String,
     pub turns: usize,

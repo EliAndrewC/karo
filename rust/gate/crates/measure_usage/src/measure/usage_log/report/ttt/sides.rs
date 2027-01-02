@@ -148,3 +148,29 @@ fn labels(moments: &[&(f64, Vec<&Step>)]) -> BTreeMap<*const Step, String> {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Side;
+
+    // Catches the groups of two like sides left apart or lost where the two are laid together.
+    // Asserts TASK_USAGE_LOGGED.ttt_together_stands_together.
+    #[test]
+    fn like_sides_are_one_and_their_groups_with_them() {
+        let side = |secs| Side {
+            secs,
+            outside: true,
+            ..Side::default()
+        };
+        let mut all = Vec::new();
+        for _ in 0..2 {
+            let mut one = side(1.0);
+            one.sides = vec![side(1.0)];
+            one.join(&mut all);
+        }
+        assert_eq!(
+            (all.len(), all[0].sides.len(), all[0].sides[0].secs),
+            (1, 1, 2.0)
+        );
+    }
+}

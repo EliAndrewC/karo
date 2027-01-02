@@ -538,8 +538,11 @@ pub fn live(
         let cmd = agent_command(at, &tree, (&program, agent));
         return dispatch::start_asked(common, &tree, agent, &cmd, (prompt, &[]));
     }
-    let tmp = env("SCRATCH_SWEEP_TMP").unwrap_or_else(|| "/tmp".to_owned());
-    let own = scratch(Path::new(&tmp), karo_os::iso::now())?;
+    let tmp = env("SCRATCH_SWEEP_TMP");
+    let own = scratch(
+        Path::new(tmp.as_deref().unwrap_or("/tmp")),
+        karo_os::iso::now(),
+    )?;
     let prompt = format!("{prompt}\n\nYour scratch folder, made for you alone: {own}");
     let cmd = agent_command(at, &tree, (&program, agent));
     // fed, not an argument: a helper's `pgrep -f` for words of its ask would else find the helper

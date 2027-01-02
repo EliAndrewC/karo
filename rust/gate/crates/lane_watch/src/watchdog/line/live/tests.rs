@@ -380,11 +380,15 @@ fn a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open() 
     let w = World::new("line-live-moving");
     let root = w.dir.path();
     let spec = "specs/open/features/9001-x";
-    karo_gate_core::ci::fixtures::tasks(root, spec, &["T02 b", "T03 c", "T04 d", "T05 e"]);
+    karo_gate_core::ci::fixtures::tasks(root, spec, &["T02 b", "T03 c", "T04 d", "T05 e", "T06 f"]);
     karo_gate_core::ci::fixtures::tasks_done(root, spec, &["T01 a"]);
     for (id, on) in [("T03", "F9001.T02"), ("T05", "F9001.T03")] {
         let own = root.join(karo_gate_core::ci::fixtures::task_file(spec, id));
         karo_records::features::task_view::set_field(&own, "waits-on", on).unwrap();
+    }
+    for id in ["T02", "T06"] {
+        let own = root.join(karo_gate_core::ci::fixtures::task_file(spec, id));
+        karo_records::features::task_view::set_field(&own, "touches", "docs/one.md").unwrap();
     }
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
@@ -399,7 +403,7 @@ fn a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open() 
     ]);
     w.held(&[("b1", "9001", "T02")]);
     // a run list puts its tasks forward, whatever their feature's place in the ranking
-    let list = json!({"run": {"tasks": ["9001 T02", "9001 T03", "9001 T04", "9001 T05"], "reason": "w", "utc": SINCE, "priority": ["9001 T03", "9001 T05"]}});
+    let list = json!({"run": {"tasks": ["9001 T02", "9001 T03", "9001 T04", "9001 T05", "9001 T06"], "reason": "w", "utc": SINCE, "priority": ["9001 T03", "9001 T05"]}});
     std::fs::write(w.common.join(pool_hold::FILE), list.to_string()).unwrap();
     let why = |shown: &Shown, task: &str| wait(&w.common, shown, &format!("9001 {task}"));
     let ask = |shown: &Shown, task: &str| why(shown, task) == Some(Wait::Moving);
@@ -412,6 +416,9 @@ fn a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open() 
     // through T03, which nobody works at
     let left = left_out(&ranking, "9001 T05");
     assert!(ask(&working, "T05"), "{left:?}");
+    // behind the tree that has its file
+    let left = left_out(&ranking, "9001 T06");
+    assert!(ask(&working, "T06"), "{left:?}");
     let finding = |kind: &'static str, task: &str| Finding {
         kind,
         line: String::new(),

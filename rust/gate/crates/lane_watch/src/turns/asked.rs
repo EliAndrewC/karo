@@ -774,3 +774,59 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod passed_tests {
+    use super::{answer, Answer, Ask, End, Line, Pages, Reads as _, Talk};
+
+    // Catches a torn line read as a message, two pages told in no order, and a reply with no list and no link taken for an answer.
+    // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+    #[test]
+    fn what_cannot_be_read_and_what_says_nothing_of_it_answer_nothing() {
+        let mut talk = Talk::default();
+        talk.line("{", false);
+        assert!(talk.0.is_empty());
+        let d = karo_os::tempdir::TempDir::new("asked-pages");
+        std::fs::create_dir_all(d.join(super::PAGES)).unwrap();
+        for name in ["ttt.a.html", "ttt.b.html"] {
+            std::fs::write(d.join(super::PAGES).join(name), "").unwrap();
+        }
+        let pages = Pages::of(d.path());
+        assert_eq!(pages.all.len(), 2);
+        let ask = Ask {
+            later: false,
+            names: Vec::new(),
+            on_screen: false,
+        };
+        let got = answer(&ask, "2027-01-01T00:00:00Z", "done", &pages);
+        assert!(!matches!(got, Some(Answer::Met)));
+    }
+
+    // Catches an ask for later left waiting though a link showed the page that has its task, or ended by a page of another's.
+    // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+    #[test]
+    fn an_ask_for_later_is_ended_by_the_page_that_tells_its_task() {
+        let d = karo_os::tempdir::TempDir::new("asked-later");
+        std::fs::create_dir_all(d.join(super::PAGES)).unwrap();
+        let text = "<h2>1 min: S1</h2>\n<ul>\n<li><b>1 min: reading</b> (1 turn)</li>\n</ul>\n";
+        std::fs::write(d.join(super::PAGES).join("ttt.a.html"), text).unwrap();
+        let pages = Pages::of(d.path());
+        let line = |gm: bool, said: String| Line {
+            at: "2026-12-30T01:00:00".to_owned(),
+            gm,
+            queued: false,
+            said,
+        };
+        let link = format!("It is at /x/{}/ttt.a.html", super::PAGES);
+        let talk = Talk(vec![line(true, String::new()), line(false, link)]);
+        let waits = |task: &str| {
+            let ask = Ask {
+                later: true,
+                names: vec![task.to_owned()],
+                on_screen: false,
+            };
+            matches!(talk.end(0, &ask, &pages), End::Waits)
+        };
+        assert!(!waits("S1") && waits("S2"));
+    }
+}

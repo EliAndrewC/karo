@@ -128,11 +128,8 @@ fn the_clock_is_the_later_of_the_last_end_and_the_oldest_arrival() {
 // Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
 #[test]
 fn a_red_batch_is_over_only_once_its_repair_is_filed() {
-    let red = |utc: &str, more: Value| {
-        let mut m = json!({"id": "c2", "code": 2, "red": ["rust-changed"]});
-        for (k, v) in more.as_object().unwrap() {
-            m[k] = v.clone();
-        }
+    let red = |utc: &str| {
+        let m = json!({"id": "c2", "code": 2, "red": ["rust-changed"]});
         line(utc, "run", &m)
     };
     let owed = |utc: &str, more: Value| {
@@ -149,7 +146,7 @@ fn a_red_batch_is_over_only_once_its_repair_is_filed() {
             "owed",
             &json!({"id": "c1", "why": "check-red", "repair": "r1"}),
         ),
-        red("10:10:00", json!({})),
+        red("10:10:00"),
         line("10:16:02", "asked-develop", &json!({"id": "c2"})),
     ];
     assert_eq!(ended(&going, true), None);
@@ -206,10 +203,7 @@ fn the_line_names_what_the_runner_does() {
     assert!(l.contains("its supervisor is about to start one"), "{l}");
     s.supervisor = false;
     let l = said(&s);
-    assert!(
-        l.contains("no runner is alive, the last line start at"),
-        "{l}"
-    );
+    assert!(l.contains("no runner is alive, the last line start at"),);
     let bare = seen(&[], &c);
     assert!(said(&bare).contains("its last line: none"));
 }
@@ -242,10 +236,7 @@ fn what_is_held_on_purpose_is_named_as_that_once_and_is_no_freeze() {
     assert!(l.contains("it waits on repair r7, which is in work"), "{l}");
     s.repair = &|_| Repair::Unworked("ready".to_owned());
     let l = idle(&s, &[], now, &B).unwrap().line;
-    assert!(
-        l.contains("it waits on repair r7, which nobody works (ready)"),
-        "{l}"
-    );
+    assert!(l.contains("it waits on repair r7, which nobody works (ready)"),);
     s.repair = &|_| Repair::Closed;
     let l = idle(&s, &[], now, &B).unwrap().line;
     assert!(l.contains("it waited on repair r7, which is closed"), "{l}");

@@ -496,3 +496,10 @@ fn a_head_is_found_past_rows_that_tell_nothing_and_never_past_the_first_answer()
     assert!(matches!(of(&[rules.clone(), close]), Head::CloseOut(..)));
     assert_eq!(of(&[rules, answer, brief]), Head::Other);
 }
+
+// Would catch a message's content of no known form read for words.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_content_that_is_neither_words_nor_blocks_has_no_text() {
+    assert!(super::texts(&serde_json::json!(3)).is_empty());
+}

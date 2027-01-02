@@ -57,3 +57,14 @@ fn each_family_s_newest_row_stands_first() {
         }
     }
 }
+
+// Would catch a model with no price told of without its name and the row it was priced as.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn an_unlisted_model_is_named_after_a_sentence() {
+    let unlisted = super::Unlisted::from([("claude-new-9".to_owned(), "base")]);
+    assert_eq!(
+        super::aside(&unlisted),
+        "; no price is known for claude-new-9: priced as base"
+    );
+}

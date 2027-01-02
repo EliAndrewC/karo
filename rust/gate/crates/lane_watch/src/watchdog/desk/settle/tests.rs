@@ -155,3 +155,21 @@ fn an_owed_item_is_known_by_either_line_that_says_it_due() {
         assert_eq!(owed(ask), None, "{ask}");
     }
 }
+
+// Catches a note, an ask or the standing ask's mark that could not be written passing for one kept.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
+#[test]
+fn what_the_desk_cannot_write_is_an_error() {
+    use super::super::{dir, put, standing, ASK, LAID, STANDING};
+    let w = World::new("desk-unwritten");
+    let common = w.dir.path();
+    std::fs::create_dir_all(dir(common).join(super::FILE)).unwrap();
+    let said = stood(common, 1.0, SETTLE_S, idle_since("x", 1));
+    assert!(said.is_err_and(|e| e.starts_with("desk: ")));
+    std::fs::write(dir(common).join(STANDING), "look").unwrap();
+    std::fs::create_dir(dir(common).join(LAID)).unwrap();
+    assert!(standing(common, 1.0).is_err_and(|e| e.starts_with("desk: ")));
+    std::fs::remove_dir_all(dir(common)).unwrap();
+    std::fs::write(dir(common), "").unwrap();
+    assert!(put(common, 1.0, ASK, "x").is_err_and(|e| e.starts_with("desk: ")));
+}

@@ -22,6 +22,7 @@ fn row(krate: &str, end: &str) -> String {
 
 // Catches a long log read whole or a row lost at a step's edge: the rows since a time, from every log written to since, and no other.
 // Asserts COORDINATOR_KEPT_AWAKE.compiled_twice_said.
+// SLOW: a log read from its end is over three steps of 1 MB long
 #[test]
 fn the_rows_since_a_time_are_read_from_the_logs_ends() {
     let t = told::dir("twice-builds");
@@ -55,6 +56,7 @@ fn the_rows_since_a_time_are_read_from_the_logs_ends() {
     };
     assert_eq!(got(at("2026-12-25T10:15:00Z")), ["mid", "new"]);
     assert_eq!(got(0.0), ["mid", "new", "old"]);
+    assert_eq!(got(at("2026-12-25T11:15:00Z")), ["new"]);
     assert_eq!(got(real::now() + 60.0), [""; 0]);
     assert_eq!(builds(&dir.join("none"), 0.0), []);
 }
@@ -99,8 +101,13 @@ fn a_builder_s_output_is_what_its_tree_kept() {
     assert_eq!(kept_output(&repo, 100.0), None);
     std::fs::write(store.join("aa.log"), "ended").unwrap();
     std::fs::write(store.join("aa.rc"), "0").unwrap();
+    let later = std::fs::File::create(store.join("ab.log")).unwrap();
+    let hour = std::time::Duration::from_secs(3_600);
+    later
+        .set_modified(std::time::SystemTime::now() + hour)
+        .unwrap();
     assert_eq!(kept_output(&repo, 100.0).as_deref(), Some("ended"));
-    assert_eq!(kept_output(&repo, real::now() + 60.0), None);
+    assert_eq!(kept_output(&repo, real::now() + 7_200.0), None);
     for (dir, text) in [
         ("k.1.50", "first"),
         ("k.2.90", "second"),
@@ -114,6 +121,17 @@ fn a_builder_s_output_is_what_its_tree_kept() {
     std::fs::write(store.join("live/k"), "k.3.120").unwrap();
     assert_eq!(kept_output(&repo, 100.0).as_deref(), Some("second"));
     assert_eq!(kept_output(&t.path().join("none"), 100.0), None);
+}
+
+// Catches a line of no manifest, or one that names no path, taken for a dependency.
+// Asserts COORDINATOR_KEPT_AWAKE.compiled_twice_said.
+#[test]
+fn only_a_path_is_a_dependency() {
+    let got =
+        deps("torn\nr:rust/a/Cargo.toml:name = \"a\"\nr:rust/b/Cargo.toml:a = { path = \"../a\" }");
+    assert_eq!(got.len(), 2);
+    assert!(got["rust/a"].0.is_empty() && got["rust/a"].1.is_empty());
+    assert!(got["rust/b"].0.contains("rust/a"));
 }
 
 // The change that reaches furthest: `base`, under `mid` and `top` and the tests of `side`, over `top`, which nothing is built on.

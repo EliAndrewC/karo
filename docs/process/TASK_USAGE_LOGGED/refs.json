@@ -414,11 +414,14 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/folders/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/handed/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/phases.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/price.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/read/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/as_page.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/hand_ins.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/laid.rs",
@@ -426,7 +429,9 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/rate/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/seen.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/throttle_spend/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/brief.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/brief/tests.rs",
@@ -462,6 +467,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/told.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/whole.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/why.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/validations/read.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/sources.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/sources/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
@@ -1945,7 +1951,15 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/handed/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/handed/tests.rs",
       "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
@@ -1960,8 +1974,16 @@
       "rule": "TASK_USAGE_LOGGED.spend_by_rule"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/price.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/read/tests.rs",
       "rule": "TASK_USAGE_LOGGED.spend_by_rule"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/read/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/read/tests.rs",
@@ -1974,6 +1996,10 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/as_page.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/hand_ins.rs",
@@ -2029,11 +2055,23 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/throttle_spend/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs",
       "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt.rs",
@@ -2086,6 +2124,10 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/names.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/overlap.rs",
@@ -2257,6 +2299,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/tasks.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/tasks.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
@@ -2302,6 +2348,10 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/why.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/validations/read.rs",
+      "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/sources.rs",

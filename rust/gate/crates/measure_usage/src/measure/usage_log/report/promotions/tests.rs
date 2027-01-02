@@ -723,3 +723,114 @@ fn what_a_build_compiled_again_is_laid_on_one_step_alone() {
     let told = steps.each_ref().map(|s| s.row["again"][0][0].as_u64());
     assert_eq!(told, [Some(1), None]);
 }
+
+// Would catch a line of no time, of no promotion or of another event making or moving a promotion, and a step of another log read as one.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_line_that_says_nothing_of_a_promotion_is_passed_over() {
+    let log = [
+        r#"{"event":"snapshot","id":"check-1","utc":"never"}"#,
+        r#"{"event":"run","id":"check-2","utc":"2026-01-01T00:00:00Z"}"#,
+        r#"{"event":"snapshot","id":"check-3","utc":"2026-01-01T00:00:00Z","changes":[]}"#,
+        r#"{"event":"noise","id":"check-3","utc":"2026-01-01T00:01:00Z"}"#,
+    ]
+    .join("\n");
+    let all = read::promotions(&log);
+    assert_eq!((all.len(), all[0].to), (1, None));
+    assert!(read::step(r#"{"ev":"x"}"#).is_none());
+    assert!(read::step(r#"{"ev":"Phase","make":"x","step":"check-tier"}"#).is_none());
+    assert!(committed(Path::new("/no/tree"), &all).is_empty());
+}
+
+// Would catch a run taken for a promotion's builder's once the builder was already at work, as a wait.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_second_builder_sent_follows_the_first_as_the_builder_s_time() {
+    let sent = |at| read::Sent {
+        at,
+        repair: "r".to_owned(),
+        tree: "t".to_owned(),
+    };
+    let p = Promotion {
+        sent: vec![sent(10.0), sent(20.0)],
+        to: Some(30.0),
+        runs: vec![read::Run {
+            span: (25.0, 28.0),
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    let parts = told::parts(&p);
+    assert!(parts.iter().any(|p| p.kind == "builder"), "{}", parts.len());
+}
+
+// Would catch the names that ran long, or ran again, told in any order but the longest first.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn what_ran_long_and_what_ran_again_stand_longest_first() {
+    let mut steps = Vec::new();
+    for (name, far) in [("a", 1.0), ("b", 2.0)] {
+        for _ in 0..LONG.2 {
+            steps.push(at("suite", name, (1.0, 1.5), 0));
+        }
+        steps.push(at("suite", name, (1.0, 1.0 + far * 100.0 * LONG.1), 0));
+    }
+    let all: Vec<&Step> = steps.iter().collect();
+    let told: Vec<Value> = long(&all).iter().map(|v| v["name"].clone()).collect();
+    assert_eq!(told, ["b", "a"]);
+    let p = Promotion {
+        to: Some(1_000_000.0),
+        ..Default::default()
+    };
+    let p = Promotion {
+        id: "check-1".to_owned(),
+        runs: vec![read::Run {
+            span: (0.0, 1_000_000.0),
+            checks: vec![read::Check {
+                name: String::new(),
+                span: (0.0, 1_000_000.0),
+                code: 0,
+            }],
+            ..Default::default()
+        }],
+        ..p
+    };
+    for s in &mut steps {
+        s.of = Some("check-1".to_owned());
+    }
+    let again = idle::rerun(&[&p], &steps);
+    assert_eq!(again["each"][0]["name"], "b", "{again}");
+}
+
+// Would catch a step before the builder's stretch given a bullet, or one begun before it told as if all of it were in.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_repair_s_steps_are_cut_to_the_builder_s_stretch() {
+    let r = Repaired {
+        steps: vec![
+            json!({"name": "before", "from": 0.0, "secs": 1.0}),
+            json!({"name": "across", "from": 5.0, "secs": 20.0, "turns": 3}),
+        ],
+        ..Default::default()
+    };
+    let told = laid::mended(&r, (10.0, 30.0));
+    assert_eq!(told[0]["name"], "across", "{told:?}");
+}
+
+// Would catch the first commit of a promotion's changes read as none where git tells its time.
+// Asserts TASK_USAGE_LOGGED.ttt_line_clear_alone.
+#[test]
+fn a_promotion_s_changes_are_dated_by_their_commits() {
+    let d = karo_os::tempdir::TempDir::new("ttt-committed");
+    let git = |args: &[&str]| {
+        karo_gate_core::ci::fixtures::git_at(d.path(), "2026-01-01T00:00:00Z", args)
+    };
+    git(&["init", "-q"]);
+    git(&["commit", "-qm", "one", "--allow-empty"]);
+    let p = Promotion {
+        id: "check-1".to_owned(),
+        changes: vec![git(&["rev-parse", "HEAD"]).trim().to_owned()],
+        ..Default::default()
+    };
+    assert!(committed(d.path(), &[p])["check-1"] > 0.0);
+}

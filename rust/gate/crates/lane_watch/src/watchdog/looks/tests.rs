@@ -59,7 +59,7 @@ fn ongoing_damage_is_logged_once_and_wakes_nobody() {
     let rest = super::super::kept::left(dir.path(), T0, found).unwrap();
     assert!(rest.is_empty());
     let log = super::super::lines(dir.path());
-    assert!(step(dir.path(), &log, T0, 3_600.0, &|| ()).is_empty());
+    assert!(step(dir.path(), &log, T0, 3_600.0, &Default::default).is_empty());
 }
 
 // Would catch a run that cannot start ending the watch: no tree stands here.
@@ -68,5 +68,12 @@ fn ongoing_damage_is_logged_once_and_wakes_nobody() {
 fn a_run_that_cannot_start_ends_nothing() {
     let dir = TempDir::new("watch-looks-live");
     std::fs::create_dir_all(karo_text::names::lane_dir(dir.path())).unwrap();
-    assert!(live(dir.path(), &|_| None, T0, 3_600.0).is_empty());
+    let env = |_: &str| None;
+    assert_eq!(env("HOME"), None);
+    // nor does an asking whose agent cannot start: it waits as it was
+    use karo_gate_process_checks::checks::process_idents::looks::kept;
+    let asking = json!({"state": kept::ASKED, "t": T0, "prompt": "p"});
+    kept::write(dir.path(), kept::DAY, &asking).unwrap();
+    assert!(live(dir.path(), &env, T0, 3_600.0).is_empty());
+    assert_eq!(kept::read(dir.path(), kept::DAY)["state"], kept::ASKED);
 }

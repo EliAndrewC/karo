@@ -769,3 +769,19 @@ pub fn told(call: &Call) -> String {
     };
     known.to_owned()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{after_make, Kind};
+
+    // Catches a wait given a title of its own, and an empty part of a command named as a program.
+    // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
+    #[test]
+    fn a_wait_is_titled_as_own_work_and_an_empty_part_names_no_program() {
+        assert_eq!(Kind::Wait.title(), Kind::Own.title());
+        assert_eq!(
+            after_make("make t ;; git status"),
+            after_make("make t ; git status")
+        );
+    }
+}

@@ -180,3 +180,16 @@ impl Ground {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod kept_tests {
+    use super::Kept;
+
+    // Catches two causes of a task kept back told in the same words.
+    // Asserts BUILDER_SCHEDULING_POLICY.wait_never_passed.
+    #[test]
+    fn each_cause_has_words_of_its_own() {
+        assert_ne!(Kept::Waits.said(), Kept::Files.said());
+        assert_ne!(Kept::Waits.said(), Kept::PutOff.said());
+    }
+}
