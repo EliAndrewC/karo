@@ -1,7 +1,7 @@
 // Each world holds what it says, read back by the readers the reviews use, so that a fixture that drifts from what they read fails here
 // and not as a wrong answer in a review's test.
 
-use karo_text::layout::{common_dir, Layout, Shape};
+use karo_text::layout::{common_dir, Layout};
 
 use super::*;
 
@@ -41,7 +41,7 @@ fn a_held_repository_and_a_real_one_answer_alike() {
         (
             asked(&r, &["rev-list", "--count", "origin/main..HEAD"]),
             asked(&r, &["status", "--porcelain", "--", "scripts", "Makefile"]),
-            Layout::from_common(&r.join(".git")).shape(),
+            Layout::from_common(&r.join(".git")).has_coordinator(),
         )
     };
     let h = repo("held");
@@ -56,10 +56,10 @@ fn a_held_repository_and_a_real_one_answer_alike() {
     let held = (
         asked(&h, &["rev-list", "--count", "origin/main..HEAD"]),
         asked(&h, &["status", "--porcelain", "--", "scripts", "Makefile"]),
-        Layout::from_common(&h.join(".git")).shape(),
+        Layout::from_common(&h.join(".git")).has_coordinator(),
     );
     assert_eq!(held, real);
-    assert_eq!(held, ("1".to_owned(), String::new(), Shape::Layout));
+    assert_eq!(held, ("1".to_owned(), String::new(), true));
 }
 
 // A world dropped answers nothing more: the next test of its thread would else read a repository that is gone.
@@ -78,7 +78,7 @@ fn a_world_of_files_alone_has_the_layout_and_its_linked_tree() {
     put(&r, "gone/a.txt", "a");
     cleared(&r, &["gone"]);
     assert!(!r.join("gone").exists());
-    assert_eq!(Layout::from_common(&r.join(".git")).shape(), Shape::Layout);
+    assert!(Layout::from_common(&r.join(".git")).has_coordinator());
     assert_eq!(common_dir(&linked_files(&r)), Some(r.join(".git")));
     // named again, the coordinator's tree has one entry and not two
     let tree = coordinator_of(&r);

@@ -713,10 +713,9 @@ fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
         since: String::new(),
     };
     karo_text::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
-    assert_eq!(
-        karo_text::layout::Layout::of(&tree).unwrap().shape(),
-        karo_text::layout::Shape::Layout
-    );
+    assert!(karo_text::layout::Layout::of(&tree)
+        .unwrap()
+        .has_coordinator());
     let none = dir.join("none");
     assert!(run(&["claims"], &tree, &none)
         .stdout

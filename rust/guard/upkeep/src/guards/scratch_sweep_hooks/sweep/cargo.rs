@@ -173,7 +173,7 @@ pub(crate) struct Budget {
 pub(super) fn trees(c: &Config) -> Option<Vec<String>> {
     // in the develop branch layout, which the layout resolver tells from the main checkout, the registered worktrees and the landing
     // trees' roles are the live trees, so a clones directory that is gone or was never made reads as none, not as unread
-    let layout = layout::Layout::of(&c.mirror).filter(|l| l.shape() == layout::Shape::Layout);
+    let layout = layout::Layout::of(&c.mirror).filter(karo_text::layout::Layout::has_coordinator);
     let clones = match std::fs::read_dir(&c.clones) {
         Ok(d) => d.flatten().collect(),
         Err(_) if layout.is_some() => Vec::new(),

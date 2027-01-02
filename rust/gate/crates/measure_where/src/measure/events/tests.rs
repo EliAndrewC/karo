@@ -338,10 +338,9 @@ fn a_new_layout_tree_reads_the_checkout_s_log() {
         since: String::new(),
     };
     karo_text::builder_pool::write(&common, &[entry]).unwrap();
-    assert_eq!(
-        karo_text::layout::Layout::of(&tree).unwrap().shape(),
-        karo_text::layout::Shape::Layout
-    );
+    assert!(karo_text::layout::Layout::of(&tree)
+        .unwrap()
+        .has_coordinator());
     let log = |c: &Path| c.join("karo-events/012-a.jsonl");
     std::fs::create_dir_all(log(&common).parent().unwrap()).unwrap();
     std::fs::write(

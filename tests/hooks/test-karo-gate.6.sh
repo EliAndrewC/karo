@@ -354,7 +354,7 @@ is "layout: reaches the binary with its words" "own layout role-tree b1" "$(lgat
 P=$TMP/loop; mkdir -p "$P/scripts/gates" "$P/scripts/hooks/lib"
 cp "$ROOT/scripts/gates/karo-gate.sh" "$P/scripts/gates/"; cp "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-{folder,slot,slot-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/engines.sh" "$ROOT/scripts/hooks/lib/branches.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$P/scripts/hooks/lib/"
 cat > "$P/scripts/hooks/lib/tool-source.sh" <<'LIB'
-tools_at() { echo ask >> "$LOOP_CALLS"; "$HERE/karo-gate.sh" layout shape > /dev/null 2>> "$LOOP_ERR"; }
+tools_at() { echo ask >> "$LOOP_CALLS"; "$HERE/karo-gate.sh" layout common > /dev/null 2>> "$LOOP_ERR"; }
 tools_clone_of() { TOOLS_CLONE=; }
 LIB
 out=$(LOOP_CALLS="$TMP/loop-calls" LOOP_ERR="$TMP/loop-err" KARO_GATE_TARGET="$TMP/loop-target" timeout 30 "$P/scripts/gates/karo-gate.sh" x 2>/dev/null)
@@ -363,7 +363,7 @@ is "a library that asks layout inside the wrapper: the call still ends and answe
 is "a library that asks layout inside the wrapper: a few asks, bounded" yes "$([ "$(wc -l < "$TMP/loop-calls" 2>/dev/null)" -le 4 ] && echo yes)"
 is "the refusal names the loop" yes "$(grep -q "asked from inside a layout call's own wrapper" "$TMP/loop-err" 2>/dev/null && echo yes)"
 # a marker whose wrapper has exec'd or ended (a detached child asking later) is no loop
-is "a stale marker: answered" "own layout shape" "$(KARO_GATE_IN_LAYOUT=999999999 lgate layout shape)"
+is "a stale marker: answered" "own layout common" "$(KARO_GATE_IN_LAYOUT=999999999 lgate layout common)"
 
 gone_world
 }

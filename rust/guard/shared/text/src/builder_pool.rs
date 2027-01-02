@@ -695,7 +695,7 @@ mod tests {
 
     #[test]
     fn a_tree_named_for_a_tools_role_is_no_builder_s_free_or_held() {
-        // the registry can name a tool's tree as free, as `make layout-move` does, and the handout and the pool-idle Stop must
+        // the registry can name a tool's tree as free, and the handout and the pool-idle Stop must
         // not then read it as a builder's
         let dir = karo_os::tempdir::TempDir::new("builder-pool-role");
         let common = dir.join(".git");

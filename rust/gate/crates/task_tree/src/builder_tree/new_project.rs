@@ -16,7 +16,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_text::builder_pool::{self, Tree};
-use karo_text::layout::{Layout, Shape};
+use karo_text::layout::Layout;
 use serde_json::json;
 
 use super::{credentials, lock, log_in, text, LAND};
@@ -71,7 +71,7 @@ pub fn ready(folder: &Path, tools: &Path, now: &str) -> Result<String, String> {
     let Some(first) = common.is_dir().then(|| theirs(main)).flatten() else {
         return Ok(format!("not ready for a task yet: {at} holds no repository with a commit on `{main}` - put the project's there and run this again\n"));
     };
-    if Layout::from_common(&common).shape() == Shape::Layout {
+    if Layout::from_common(&common).has_coordinator() {
         let made = linked_since(folder, tools)?;
         return Ok(format!("its trees are there already, left as they are; {made} agent files and instructions that the tools gained or lost since linked or unlinked on `{develop}`\n"));
     }

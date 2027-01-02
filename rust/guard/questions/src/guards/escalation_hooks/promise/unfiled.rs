@@ -47,7 +47,7 @@ use karo_os::tool;
 use karo_paths::behind;
 use karo_paths::coordinator;
 use karo_records::features::spec_dir;
-use karo_text::layout::{Layout, Shape};
+use karo_text::layout::Layout;
 
 // The escalation state's field of the hold last said ([`said_already`]).
 const SAID: &str = "unfiled_said";
@@ -297,7 +297,7 @@ pub(crate) fn rule(
     clone: &Path,
 ) -> Option<String> {
     let layout = Layout::of(clone)?;
-    if layout.shape() != Shape::Layout {
+    if !layout.has_coordinator() {
         return None;
     }
     let tree = layout.coordinator();

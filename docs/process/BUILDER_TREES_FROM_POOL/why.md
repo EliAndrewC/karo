@@ -50,9 +50,6 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   stopped merge into `staging`, which the release puts back; a tree git cannot read counts as carrying work. The watchdog looks only at a
   tree held ten minutes (a GUESS), `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`'s figure. Where the builder's end owed the session something,
   the lane's log has said so already and nothing more is said; any other tree with no live builder is that rule's finding.
-- **`removed_by_pool`'s exception: the layout migration's rollback.** `make layout-restore STEP=trees` removes pool trees by
-  design, warm or not, since it puts back the layout from before them. It is no way to give a tree's disk back: that is the
-  drop.
 - **Where `removed_by_pool` stops.** It reads `git`, `rm` and `mv`, the last two by the paths they take away, their globs
   and brace lists read as the shell reads them; what an `mv` moves into a directory takes nothing from it. Inside a cache
   the line is what cargo would have to build again: a directory, or a glob of every file of one, leaves the next builder

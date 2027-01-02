@@ -49,9 +49,8 @@ light together and took a 20-minute bisect to tell apart.
   kept in the common git directory, where `make` looks for it. The coordinator's tree is the worktree the builder pool's registry
   (`builder-pool.json` in the common git directory) holds under `coordinator`; the main checkout is another tree, the one whose
   `.git` is a directory. Every linked worktree of the repository maps to it, a builder's too: were a session in another tree passed
-  over, its idle period would go unarmed. Where the registry names no such tree, a session's own copy of the repository, kept
-  in a directory inside the main checkout, stands in for it, for itself and its worktrees; anywhere else a Stop arms nothing and a
-  prompt disarms nothing, a boundary that is unexplained.
+  over, its idle period would go unarmed. Where the registry names no such tree, a Stop arms nothing
+  and a prompt disarms nothing, a boundary that is unexplained.
 - `gone_session`: closing a terminal must leave no run behind. The session is looked up by its id in `~/.claude/sessions/` and by its
   process, at each tick. A Stop that gave no session id counts as a live session, since there is nothing to look up.
 - `seams_fixture_only`: a setting that shortens the wait or replaces the command would let a session change what the live timer

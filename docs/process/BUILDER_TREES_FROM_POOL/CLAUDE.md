@@ -10,7 +10,7 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
   glob every file of one. A pool tree is one the registry
   (`<git common dir>/builder-pool.json`) names, the reserved ones included. Instead: `make builder-tree-release T=<task>` to
   free it, tree and cache kept; `make builder-tree-drop TREE=<path or b<N>> REASON="<why>"`, the one removal
-  but for `shed_past_count` and the layout migration's rollback, `make layout-restore STEP=trees` (why.md).
+  but for `shed_past_count`.
 
 **Done by the pool**, refusing nothing and so with no escape:
 

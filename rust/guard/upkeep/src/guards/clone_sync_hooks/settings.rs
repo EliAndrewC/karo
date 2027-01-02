@@ -10,18 +10,11 @@ use karo_text::layout::Layout;
 
 const KEY: &str = "claudeMdExcludes";
 
-// The main checkout's CLAUDE.md, for a tree inside it: the layout resolver's main checkout, above `.clones/` or `.worktrees/`. None for
-// the checkout itself, which loads its own copy once. Where no `.git` stands above the tree, the path is cut at its `.clones`
-// component.
+// The main checkout's CLAUDE.md, for a tree inside it. None for the checkout itself, which loads its own copy once, and for a tree with no
+// `.git` above it.
 fn mirror_claude_md(clone: &Path) -> Option<String> {
     let real = clone.canonicalize().unwrap_or_else(|_| clone.to_path_buf());
-    let mirror = if let Some(l) = Layout::of(&real) {
-        l.main_checkout()
-    } else {
-        let parts: Vec<_> = real.components().collect();
-        let at = parts.iter().position(|c| c.as_os_str() == ".clones")?;
-        parts[..at].iter().collect()
-    };
+    let mirror = Layout::of(&real)?.main_checkout();
     (real != mirror && real.starts_with(&mirror))
         .then(|| mirror.join("CLAUDE.md").to_string_lossy().into_owned())
 }

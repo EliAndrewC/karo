@@ -635,10 +635,10 @@ fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
 // Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
 #[test]
 fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_checkout_s() {
-    use karo_text::layout::{Layout, Shape};
+    use karo_text::layout::Layout;
     let mut w = world("layout");
     let (main, coordinator, land) = karo_os::testkit::layout_trees(&w.root.join("karo"));
-    assert_eq!(Layout::of(&coordinator).unwrap().shape(), Shape::Layout);
+    assert!(Layout::of(&coordinator).unwrap().has_coordinator());
     assert_eq!(super::common_of(&coordinator), main.join(".git"));
     assert_eq!(super::common_of(&land), main.join(".git"));
     assert_eq!(super::common_of(&main), main.join(".git"));

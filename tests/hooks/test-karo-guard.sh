@@ -194,11 +194,7 @@ printf '/w/the-layout-session\n' > "$FO/co/.tooling/session-claims/s1"
 printf '#!/usr/bin/env bash\necho "${KARO_GATE_STALE_OK:-}${KARO_GATE_NO_BUILD:-}" > "%s/asked"\nexec env -u KARO_GATE_STALE_OK -u KARO_GATE_NO_BUILD "%s" "$@"\n' "$FO" "$ROOT/scripts/gates/karo-gate.sh" > "$FO/gate/scripts/gates/karo-gate.sh"; chmod +x "$FO/gate/scripts/gates/karo-gate.sh"
 check "failed-open, the new layout, the gate answering: the checkout's claim map" "$(fo_name "$FO/co/.worktrees/coordinator" "$FO/gate")" the-layout-session
 check "failed-open, the new layout, no gate: the checkout's claim map" "$(fo_name "$FO/co/.worktrees/coordinator" "$FO/none")" the-layout-session
-# a claim written before the map left .clones (503 T53) is found while the new place has none for the session, and only then
-mkdir -p "$FO/co/.clones/.session-clones"; printf '/w/the-old-place\n' > "$FO/co/.clones/.session-clones/s1"
-check "failed-open, claims at both places: the new one" "$(fo_name "$FO/co/.worktrees/coordinator" "$FO/none")" the-layout-session
 rm "$FO/co/.tooling/session-claims/s1"
-check "failed-open, a claim at the old place alone: found" "$(fo_name "$FO/co/.worktrees/coordinator" "$FO/none")" the-old-place
 # the resolver is asked, not cut around: a coordinator's tree outside .worktrees/, named so by its registry, reads its checkout's claim
 # map, as `Session::main` does (the shell's cut would read the tree's own)
 mkdir -p "$FO/r" && git -C "$FO/r" init -q && git -C "$FO/r" -c user.email=t@t -c user.name=T commit -q --allow-empty -m base \

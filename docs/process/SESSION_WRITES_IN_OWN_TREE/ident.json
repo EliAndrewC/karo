@@ -25,7 +25,8 @@
     {
       "kind": "event",
       "case": "writes that land outside the mirror and that the guard refused or moved, or its escape passed, by make guard-log GUARD=main-tree, above 10 of the last 500 landed tasks (2%, a GUESS; each taken as a task of its own, so a bound from above; 1 escape of any kind measured 2026-12-25)"
-    }
+    },
+    {"kind": "looks", "task": "S1512", "rule": "named_refused", "figures": {"works": {"target": "look-script SCRIPT=docs/process/SESSION_WRITES_IN_OWN_TREE/measurements/2027-01-02/s1512-old-layout/look.py ARGS={start}", "figure": "files under the old layout ([0-9]+)", "above": 0, "before": 0, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/SESSION_WRITES_IN_OWN_TREE/measurements/2027-01-02/s1512-old-layout/look.py ARGS={start}", "figure": "[\\s\\S]*other edits refused ([0-9]+)", "above": 2, "before": 1, "clock": false, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/SESSION_WRITES_IN_OWN_TREE/measurements/2027-01-02/s1512-old-layout/look.py ARGS={start}", "figure": "[\\s\\S]*firings read ([0-9]+)", "below": 1, "before": 98, "clock": false}}}
   ],
   "enforcement": [
     {

@@ -1,14 +1,14 @@
 // The develop branch layout for the tree crate's test worlds; other crates have copies of their own, which this one cannot reach. It is
 // a repository held in memory (`karo_os::testkit::git`), its files on disk, whose main checkout holds the git common directory, every tree a linked worktree under
 // `<checkout>/.worktrees/<role>`, with a registry naming the coordinator's tree: the world that the resolver reads as
-// [`Shape::Layout`] (`karo_text::layout`).
+// one with a coordinator (`karo_text::layout`).
 
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 
 use karo_os::tempdir::TempDir;
 use karo_text::builder_pool::{self, Tree, COORDINATOR};
-use karo_text::layout::{Layout, Shape, WORKTREES};
+use karo_text::layout::{Layout, WORKTREES};
 
 // A main checkout in a scratch directory and its coordinator's tree, which the value derefs to: the tree a test runs in.
 pub(crate) struct Checkout {
@@ -39,7 +39,7 @@ pub(crate) fn checkout(tag: &str) -> Checkout {
     git(&dir, &["commit", "-q", "--allow-empty", "-m", "root"]);
     let tree = role_tree(&dir, COORDINATOR);
     hold(&common(&dir), &tree, COORDINATOR);
-    assert_eq!(Layout::of(&tree).map(|l| l.shape()), Some(Shape::Layout));
+    assert!(Layout::of(&tree).is_some_and(|l| l.has_coordinator()));
     Checkout { _dir: dir, tree }
 }
 

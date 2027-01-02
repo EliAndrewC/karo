@@ -80,7 +80,7 @@ pub(super) const ASK: &str = concat!(
 // The re-check's stand-in: green where the tree holds `lib/two/fixed.rs`, the fix a later hand-in carries.
 pub(super) const RECHECK: &str = "rust-recheck:\n\t@test -f lib/two/fixed.rs\n";
 
-// The world in the develop branch layout (`karo_text::layout`, [`Shape::Layout`](karo_text::layout::Shape::Layout)): the main
+// The world in the develop branch layout (`karo_text::layout`): the main
 // checkout `repo` and the coordinator's tree `repo/.worktrees/coordinator` named in the pool's registry beside the lane's tree, so
 // the runner reads its `specs/`, rulings and `origin/main` where the session keeps them. The coordinator's tree is
 // `karo_gate_core::ci::layout_world::coordinator_tree`'s, then put on `main`, which the checkout left.

@@ -222,14 +222,13 @@ fn the_clone_is_the_claim_else_the_cwds_and_never_the_mirror() {
     )
     .unwrap();
     assert_eq!(clone_of(&w.p, &json!({"sessionId": "c"})), "/claimed");
-    // a claim written before the map moved (503 T53), then a map the setting names
-    let old = w.p.mirror.join(karo_text::session_claims::OLD_DIR);
-    std::fs::create_dir_all(&old).unwrap();
-    std::fs::write(old.join("o"), "/before").unwrap();
-    assert_eq!(clone_of(&w.p, &json!({"sessionId": "o"})), "/before");
+    // a map the setting names
+    let other = w.p.mirror.join("claims");
+    std::fs::create_dir_all(&other).unwrap();
+    std::fs::write(other.join("o"), "/set").unwrap();
     let mut set = w.p;
-    set.clones = Some(old);
-    assert_eq!(clone_of(&set, &json!({"sessionId": "o"})), "/before");
+    set.clones = Some(other);
+    assert_eq!(clone_of(&set, &json!({"sessionId": "o"})), "/set");
     assert_eq!(clone_of(&set, &json!({"sessionId": "c"})), "");
 }
 

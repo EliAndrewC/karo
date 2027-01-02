@@ -245,9 +245,7 @@ RUN="$N/.git/karo-records/run-log/1.json"; mkdir -p "${RUN%/*}"
 jq -nc --arg u "$(date -u -d '4 hours ago' +%Y-%m-%dT%H:%M:%SZ)" '{utc: $u, target: "done", scope: "reference", seconds: 212, result: "failed", commit: "abc1234"}' > "$RUN"
 printf '%s' "$RUN" > "$(git -C "$C" rev-parse --absolute-git-dir)/last-run-record"
 fires finished-run-hooks reminded finished-not-running prompt "$(stop_in)"
-mkdir -p "$T/old/.tooling/session-claims"; g clone -q "$R" "$T/old/.clones/worker" 2>/dev/null
-echo '{"id": "t", "name": "another"}' > "$CLONE_SESSIONS_DIR/t.json"
-fires clone-sync-hooks blocked name-routing pretool "$(edit_in "$T/old/.clones/worker/a.txt" x)" CLONE_MAIN="$T/old"
+fires clone-sync-hooks blocked old-layout-path pretool "$(edit_in "$N/.clones/worker/a.txt" x)" CLONE_MAIN="$N"
 AT=$R
 printf 'done:\n\t@sleep 600\n' > "$R/Makefile"; (cd "$R" && exec make done) >/dev/null 2>&1 & MADE=$!
 for _ in $(seq 300); do (cd "$R" && "$HERE/../../scripts/gates/karo-gate.sh" own-make done) && break; sleep 0.1; done

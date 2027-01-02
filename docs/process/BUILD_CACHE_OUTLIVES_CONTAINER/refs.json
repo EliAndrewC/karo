@@ -126,7 +126,6 @@
     "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/rustc/src/rustc/tests/phases.rs",
     "rust/gate/crates/task_tree/src/builder_tree.rs",
-    "rust/gate/crates/task_tree/src/builder_tree/layout/trees/tests.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/shed.rs",
     "rust/guard/shared/lane_facts/src/builds_outside.rs",
@@ -423,10 +422,6 @@
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree.rs",
-      "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
-    },
-    {
-      "file": "rust/gate/crates/task_tree/src/builder_tree/layout/trees/tests.rs",
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting"
     },
     {

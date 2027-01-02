@@ -1,14 +1,13 @@
 // The decider on the shapes of `tests/hooks/test-clone-sync-hooks.sh`, which drives the hook itself. Each world is the develop branch
 // layout: a checkout `karo` with one commit, its coordinator's tree `.worktrees/coordinator` (its `.git` a file naming
 // `karo/.git`) and the pool's registry naming it, the repository held in memory; the sync script and the gate launcher are stood in
-// for (`karo_os::testkit`), steered by marker files, so no process is started for them. The rules only a session clone reaches have
-// their cases in `clones.rs` and `parked.rs`, on the same checkout with no registry.
+// for (`karo_os::testkit`), steered by marker files, so no process is started for them.
 
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::claims::{forbidden, forked_from, parked_by, sid_is_live, Sessions, LISTINGS};
+use super::claims::{forked_from, parked_by, sid_is_live, Sessions, LISTINGS};
 use super::{decide, judge, Ctx};
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::session::Session;
@@ -43,16 +42,13 @@ fn stands(p: &Path) {
 const SYNC: &str = "scripts/sync-with-main.sh";
 const GATE: &str = "scripts/gates/karo-gate.sh";
 
-// The tree's sync: its arguments kept in `sync-args` in the tree's own git directory, a fast-forward to its base - `develop`, a session
-// clone's `origin/main` - where `sync-ff` is there, and its exit from `sync-rc`.
+// The tree's sync: its arguments kept in `sync-args` in the tree's own git directory, a fast-forward to its base , `develop`, where `sync-ff` is there, and its exit from `sync-rc`.
 fn synced(tree: &Path, words: &[&str]) -> Said {
     let own = PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"]).out);
     std::fs::write(own.join("sync-args"), format!("{}\n", words.join(" "))).unwrap();
     if own.join("sync-ff").is_file() {
         let develop = "refs/heads/develop";
-        let made = git(tree, &["rev-parse", "--verify", "-q", develop]).ok();
-        let base = ["refs/remotes/origin/main", develop][usize::from(made)];
-        git(tree, &["merge", "-q", "--ff-only", base]);
+        git(tree, &["merge", "-q", "--ff-only", develop]);
     }
     let rc = std::fs::read_to_string(own.join("sync-rc")).unwrap_or_default();
     says(rc.parse().unwrap_or(0), "")
@@ -83,7 +79,7 @@ const EXCLUDE: &str = "scripts/\n.making\n.claude\n";
 // A world of its own.
 struct World {
     main: PathBuf,
-    // The session's tree: the coordinator's (`World::new`), or the session clone (`World::clones`).
+    // The session's tree: the coordinator's (`World::new`).
     clone: PathBuf,
     // The session tree's own git directory, where its sync fake and gate lock fake read their markers.
     gitdir: PathBuf,
@@ -91,8 +87,6 @@ struct World {
     common: PathBuf,
     tree: PathBuf,
     sessions: PathBuf,
-    // The session clone's shape: `advance` fetches, as a clone's own objects need.
-    old: bool,
     _root: karo_os::tempdir::TempDir,
 }
 
@@ -112,25 +106,6 @@ impl World {
         Self {
             clone: coordinator,
             gitdir,
-            ..w
-        }
-    }
-
-    // The session clone's shape (no registry; the session's tree `.clones/mine`), for `clones.rs` and `parked.rs`.
-    fn clones(tag: &str) -> Self {
-        let w = Self::made(tag);
-        let clone = w.main.join(".clones/mine");
-        testkit::held_clone(&w.main, &clone);
-        std::fs::create_dir_all(clone.join(".git/info")).unwrap();
-        std::fs::write(clone.join(".git/info/exclude"), EXCLUDE).unwrap();
-        stands(&clone.join(SYNC));
-        w.making(&clone);
-        let gitdir = clone.join(".git");
-        Self {
-            clone,
-            common: gitdir.clone(),
-            gitdir,
-            old: true,
             ..w
         }
     }
@@ -166,7 +141,6 @@ impl World {
             tree: root.join("tree"),
             main,
             sessions,
-            old: false,
             _root: root,
         }
         .at_rest()
@@ -198,36 +172,11 @@ impl World {
             );
             self.develops();
         }
-        self.fetch();
     }
 
     // `develop` at main's tip, in the layout: the base the coordinator's tree is judged by.
     fn develops(&self) {
-        if !self.old {
-            git(&self.main, &["update-ref", "refs/heads/develop", "HEAD"]);
-        }
-    }
-
-    // The session clone fetches main's objects; a worktree shares them.
-    fn fetch(&self) {
-        if self.old {
-            git(&self.clone, &["fetch", "-q", "origin"]);
-        }
-    }
-
-    // Main moves on one commit per file, `origin` following, with one fetch at the end: a fetch a commit would make the test slow.
-    fn advance_all(&self, files: &[&str]) {
-        for file in files {
-            std::fs::create_dir_all(self.main.join(file).parent().unwrap()).unwrap();
-            std::fs::write(self.main.join(file), "x").unwrap();
-            git(&self.main, &["add", file]);
-            git(&self.main, &["commit", "-q", "-m", file]);
-        }
-        git(
-            &self.main,
-            &["update-ref", "refs/remotes/origin/main", "HEAD"],
-        );
-        self.fetch();
+        git(&self.main, &["update-ref", "refs/heads/develop", "HEAD"]);
     }
 
     // Session `sid`'s claim of `clone` in the claim map, which the live-claim backstop reads.
@@ -315,7 +264,7 @@ fn told(got: &[Answer], words: &str) -> bool {
 fn the_world_is_the_develop_branch_layout() {
     let w = World::new("shape");
     let l = karo_text::layout::Layout::of(&w.clone).unwrap();
-    assert_eq!(l.shape(), karo_text::layout::Shape::Layout);
+    assert!(l.has_coordinator());
     assert_eq!(l.coordinator(), w.clone);
     assert_eq!(
         git(&w.clone, &["rev-parse", "--absolute-git-dir"]).out,
@@ -371,7 +320,6 @@ fn a_tree_another_live_session_claims_is_refused() {
     );
     assert!(!sid_is_live("nopid", &here) && !sid_is_live("them", &nowhere));
     assert!(w.edit("", "", &w.clone.join("a.txt")).is_empty());
-    assert!(forbidden(&w.main, &w.main) && !forbidden(&w.clone, &w.main));
 }
 
 // A stand-in session: a process running `sh -c 'read _' <args...>`, returned once its own command line shows (a spawned child
@@ -543,23 +491,6 @@ fn a_clean_trees_edit_lists_the_sessions_directory_once() {
     assert_eq!(listed, 1);
 }
 
-#[test]
-fn a_clean_tree_on_main_is_claimed_and_one_behind_a_stray_is_refused() {
-    let w = World::clones("stray");
-    assert!(w.edit("s", "", &w.clone.join("a.txt")).is_empty());
-    w.advance("b.txt", true);
-    let got = w.edit("s", "", &w.clone.join("a.txt"));
-    assert!(refused(
-        &got,
-        "is carrying a commit GitHub main does not have"
-    ));
-    let section = "(docs/process/worktrees.md, 'Name the tree in the command')";
-    assert!(refused(&got, section), "{got:?}");
-    // the recovery it names is one the mirror's own guard lets by (S3373)
-    let recovery = "`MAIN_TREE_OK=\"taking out my own stray commit\" git -C ";
-    assert!(refused(&got, recovery), "{got:?}");
-}
-
 // Asserts SYNC_IN_LOCK_BOUNDED.stale_base_synced_first.
 #[test]
 fn a_tree_behind_under_a_make_or_a_gate_lock_waits() {
@@ -639,74 +570,13 @@ fn the_sync_s_own_waits_end_inside_the_hook_s_bound() {
     assert!(waits + 10 <= super::SYNC_BOUND_S, "{waits}");
 }
 
+// With no `develop` there is no base to be behind: main moved on, and the edit passes with no sync.
 #[test]
-fn a_mirror_with_no_head_judges_nothing() {
-    let bare = World::new("bare");
-    // the checkout's HEAD on a branch with no commit: `git rev-parse HEAD` there answers nothing, the tree's own HEAD untouched
-    git(&bare.main, &["symbolic-ref", "HEAD", "refs/heads/unborn"]);
-    assert!(bare.edit("s", "", &bare.clone.join("a.txt")).is_empty());
-}
-
-#[test]
-fn a_dirty_trees_test_run_behind_main_is_told_why() {
-    let w = World::new("behind");
-    let make = |sid: &str, cmd: &str, tool: &str| {
-        w.run(
-            "PreToolUse",
-            json!({"session_id": sid, "tool_name": tool, "tool_input": {"command": cmd}}),
-        )
-    };
-    // a session with no id has no tree; the clean coordinator's tree is told nothing
-    assert!(make("", "make quick", "Bash").is_empty());
-    assert!(make("s", "make quick", "Bash").is_empty());
-    std::fs::write(w.clone.join("wip.txt"), "x").unwrap();
-    assert!(make("s", "make quick", "Bash").is_empty());
-    assert!(make("s", "make lines", "Bash").is_empty());
-    assert!(make("s", "make quick", "Read").is_empty());
-}
-
-// A dirty session clone, main moved on by `files`: the coordinator's tree is told nothing of main (`layout.rs`).
-fn dirty_behind(tag: &str, files: &[&str]) -> World {
-    let w = World::clones(tag);
-    w.claim("s", &w.clone);
-    std::fs::write(w.clone.join("wip.txt"), "x").unwrap();
-    w.advance_all(files);
-    w
-}
-
-fn make_in(w: &World, cmd: &str) -> Vec<Answer> {
-    w.run(
-        "PreToolUse",
-        json!({"session_id": "s", "tool_name": "Bash", "tool_input": {"command": cmd}}),
-    )
-}
-
-// The tree dirty and main one engine commit on, the run is told its paths are engine paths. Apart from
-// `a_dirty_trees_test_run_behind_main_is_told_why`, and from the case of two commits, so that each stays fast.
-#[test]
-fn a_dirty_trees_test_run_behind_main_is_told_its_engine_paths() {
-    let w = dirty_behind("behind-engine", &["map-data/x.py"]);
-    assert!(told(&make_in(&w, "make quick"), "are ENGINE paths"));
-}
-
-// Main two commits on, one of them engine: `make done` is told both counts.
-#[test]
-fn a_dirty_trees_done_two_commits_behind_is_told_how_many_are_engine() {
-    let w = dirty_behind("behind-two", &["map-data/x.py", "docs/y.md"]);
-    let got = make_in(&w, "make done");
-    assert!(told(&got, "main has 2 commit(s)") && told(&got, "1 changed file(s) are ENGINE"));
-}
-
-#[test]
-fn a_dirty_trees_run_behind_on_docs_alone_is_told_it_is_cheap() {
-    // a frozen map is no engine path, where it moves to either
-    let w = dirty_behind("behind-docs", &["docs/y.md", "pool/legacy/h/h.json"]);
-    assert!(told(
-        &make_in(&w, "make quick"),
-        "no changed file is an engine path"
-    ));
-    git(&w.main, &["update-ref", "-d", "refs/remotes/origin/main"]);
-    assert!(make_in(&w, "make quick").is_empty());
+fn a_repository_with_no_develop_judges_nothing_stale() {
+    let w = World::new("no-develop");
+    w.advance("b.txt", true);
+    assert!(w.edit("s", "", &w.clone.join("a.txt")).is_empty());
+    assert!(!w.gitdir.join("sync-args").exists());
 }
 
 // The active-feature pointer tracked again is said once a session, in a tree mid-task or not.
@@ -744,20 +614,6 @@ fn the_entry_passes_a_command_it_has_no_word_on() {
         input: json!({"tool_name": "Bash", "tool_input": {"command": "ls"}}),
     };
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
-}
-
-// The list is a cache of the Makefile's test targets, not a roster to trust: a name no target bears would notice nothing.
-#[test]
-fn every_test_target_named_is_a_target_of_the_makefile() {
-    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
-    let makefile = karo_text::makefile::text(std::path::Path::new(root)).unwrap();
-    let missing: Vec<&&str> = super::BEHIND_TEST_TARGETS
-        .iter()
-        .filter(|t| !makefile.lines().any(|l| l.starts_with(&format!("{t}:"))))
-        .collect();
-    let elsewhere = karo_project::testkit::elsewhere(env!("CARGO_MANIFEST_DIR"), "targets");
-    let its = |t: &&&&str| elsewhere.iter().any(|e| e == **t);
-    assert!(missing.iter().all(|t| its(&t)), "{missing:?}");
 }
 
 // `own-make` is asked of the launcher by `bash`, not through its `#!/usr/bin/env bash` line, which costs time at every call: so a
@@ -844,12 +700,10 @@ fn a_quiet_job_that_failed_is_told_at_the_next_prompt() {
     assert!(w.prompt("s", "").is_empty());
 }
 
-mod clones;
 mod costs;
 mod layout;
 
 mod hold;
-mod parked;
 mod prompt;
 mod unwind;
 

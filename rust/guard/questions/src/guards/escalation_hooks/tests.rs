@@ -685,8 +685,8 @@ fn outside_a_repository_nothing_is_said() {
 fn in_the_develop_branch_layout_the_state_is_the_checkout_s() {
     let d = world("layout");
     let (checkout, coord, builder) = karo_os::testkit::layout_trees(&d);
-    let shape = karo_text::layout::Layout::of(&coord).map(|l| l.shape());
-    assert_eq!(shape, Some(karo_text::layout::Shape::Layout));
+    let layout = karo_text::layout::Layout::of(&coord);
+    assert!(layout.is_some_and(|l| l.has_coordinator()));
     ledger(&coord, "");
     agent("building-review", "go", &coord);
     assert_eq!(armed(&checkout), "building-review");

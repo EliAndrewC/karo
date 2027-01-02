@@ -31,42 +31,8 @@ fn path(words: &[&str], here: &Path) -> PathBuf {
     PathBuf::from(line)
 }
 
-fn word(words: &[&str], here: &Path) -> String {
-    path(words, here).display().to_string()
-}
-
-// The clone shape: the clone `<mirror>/.clones/karo-backlog` holds the common directory, and a builder's tree stands beside it.
-#[test]
-fn every_name_in_today_s_clone_shape() {
-    let dir = TempDir::new("gate-layout-clone");
-    let root = std::fs::canonicalize(dir.path()).unwrap();
-    let mirror = root.join("karo");
-    std::fs::create_dir_all(mirror.join(".git")).unwrap();
-    let clone = mirror.join(".clones/karo-backlog");
-    let common = clone.join(".git");
-    std::fs::create_dir_all(&common).unwrap();
-    let b1 = mirror.join(".clones/karo-backlog-b1");
-    worktree(&common, &b1, "karo-backlog-b1");
-    std::fs::create_dir_all(b1.join("rust/gate")).unwrap();
-    for at in [clone.clone(), b1.clone(), b1.join("rust/gate")] {
-        assert_eq!(path(&["common"], &at), common);
-        assert_eq!(path(&["main-checkout"], &at), mirror);
-        // the registry names no coordinator: the common directory's parent, the clone
-        assert_eq!(path(&["coordinator"], &at), clone);
-        assert_eq!(path(&["switch-home"], &at), clone);
-        assert_eq!(path(&["carry-tree"], &at), clone);
-        for role in ["land", "check", "b2", "pages"] {
-            assert_eq!(
-                path(&["role-tree", role], &at),
-                mirror.join(format!(".clones/karo-backlog-{role}"))
-            );
-        }
-        assert_eq!(word(&["shape"], &at), "clone");
-    }
-}
-
-// The layout shape: `/karo/.git` is the common directory and every tree is under `.worktrees/`; the registry's coordinator entry
-// decides between the shapes.
+// `/karo/.git` is the common directory and every tree is under `.worktrees/`.
+// An old path is refused in place of an answer.
 #[test]
 fn every_name_in_the_new_layout_with_the_coordinator_entry_absent_then_present() {
     let dir = TempDir::new("gate-layout-new");
@@ -78,11 +44,8 @@ fn every_name_in_the_new_layout_with_the_coordinator_entry_absent_then_present()
     worktree(&common, &coord, "coordinator");
     let b1 = checkout.join(".worktrees/b1");
     worktree(&common, &b1, "b1");
-    // the entry absent: the clone shape's answers, the checkout its own coordinator
-    assert_eq!(word(&["shape"], &b1), "clone");
+    // the entry absent: the checkout is its own coordinator's tree
     assert_eq!(path(&["coordinator"], &b1), checkout);
-    assert_eq!(path(&["role-tree", "land"], &b1), root.join("karo-land"));
-    // the entry present: the layout shape's
     let entry = Tree {
         tree: coord.clone(),
         feature: String::new(),
@@ -102,8 +65,12 @@ fn every_name_in_the_new_layout_with_the_coordinator_entry_absent_then_present()
                 checkout.join(".worktrees").join(role)
             );
         }
-        assert_eq!(word(&["shape"], &at), "layout");
     }
+    let old = checkout.join(".clones/mine");
+    std::fs::create_dir_all(old.join(".git")).unwrap();
+    let (out, err, code) = ask(&["common"], &old);
+    assert_eq!((code, out.as_str()), (1, ""));
+    assert!(err.contains("since the migration"), "{err}");
 }
 
 // A name it does not know, a missing or extra word, or a role that is no single path part: exit 2 with the usage; a path in no
@@ -117,6 +84,7 @@ fn it_refuses_what_it_does_not_know_and_answers_nothing_outside_a_tree() {
     for words in [
         &[][..],
         &["pool-root"][..],
+        &["shape"][..],
         &["common", "extra"][..],
         &["role-tree"][..],
         &["role-tree", ""][..],
@@ -148,9 +116,9 @@ fn the_layout_arm_reaches_the_command() {
         "{}",
         r.stderr
     );
-    let here = crate::cli(&["layout".to_owned(), "shape".to_owned()]);
+    let here = crate::cli(&["layout".to_owned(), "common".to_owned()]);
     assert_eq!(here.code, 0, "{}", here.stderr);
-    assert!(["clone\n", "layout\n"].contains(&here.stdout.as_str()));
+    assert!(here.stdout.ends_with(".git\n"), "{}", here.stdout);
 }
 
 // Would catch: `make where` refused, or a word that is no task's id answered.

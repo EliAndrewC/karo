@@ -6,22 +6,21 @@
 //
 // - `common` - the git common directory; `main-checkout` - the main checkout (`/karo`); `coordinator` - the coordinator's tree;
 //   `switch-home` - where `.settings/switches.toml` lives; `carry-tree` - the tree a carry runs in;
-// - `role-tree <role>` - where the tree of a role is made (`land`, `check`, `b<N>`, `pages`), whether or not it exists;
-// - `shape` - the word `clone` or `layout` in place of a path.
+// - `role-tree <role>` - where the tree of a role is made (`land`, `check`, `b<N>`, `pages`), whether or not it exists.
 //
 // `kept [<task>]` answers a reader in place of a script, and prints a line a place (the submodule `kept`).
 //
 // A name it does not know, a missing or extra word, or a role that is no single path part, exits 2 with the usage on stderr; a
-// directory in no git tree exits 1 with nothing on stdout.
+// directory in no git tree, or under the old layout's `.clones/`, exits 1 with nothing on stdout.
 
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::Reply;
-use karo_text::layout::{Layout, Shape};
+use karo_text::layout::{old_path, Layout};
 
 mod kept;
 
-const USAGE: &str = "usage: karo-gate layout common|main-checkout|coordinator|switch-home|carry-tree|shape|role-tree <role>|kept [<task>] - one path (shape: clone or layout; kept: a line each for the tool, the logs and the notes of a task, S<n> or F<n>.T<n>) for the tree the working directory stands in\n";
+const USAGE: &str = "usage: karo-gate layout common|main-checkout|coordinator|switch-home|carry-tree|role-tree <role>|kept [<task>] - one path (kept: a line each for the tool, the logs and the notes of a task, S<n> or F<n>.T<n>) for the tree the working directory stands in\n";
 
 // What a command line asks: one of the resolver's answers.
 enum Name {
@@ -30,7 +29,6 @@ enum Name {
     Coordinator,
     SwitchHome,
     CarryTree,
-    Shape,
     RoleTree(String),
     Kept(Option<String>),
 }
@@ -44,7 +42,6 @@ fn parse(args: &[String]) -> Option<Name> {
         ["coordinator"] => Name::Coordinator,
         ["switch-home"] => Name::SwitchHome,
         ["carry-tree"] => Name::CarryTree,
-        ["shape"] => Name::Shape,
         ["kept"] => Name::Kept(None),
         ["kept", task] => Name::Kept(Some(kept::key(task)?)),
         ["role-tree", role]
@@ -66,12 +63,6 @@ fn answer(layout: &Layout, name: &Name) -> String {
         Name::CarryTree => layout.carry_tree(),
         Name::RoleTree(role) => layout.role_tree(role),
         Name::Kept(task) => return kept::told(layout.common(), task.as_deref(), &kept::Us::here()),
-        Name::Shape => {
-            return match layout.shape() {
-                Shape::Clone => "clone".to_owned(),
-                Shape::Layout => "layout".to_owned(),
-            }
-        }
     };
     p.display().to_string()
 }
@@ -86,6 +77,13 @@ pub fn cli(args: &[String], here: &Path) -> Reply {
             code: 2,
         };
     };
+    if let Some(why) = old_path(here) {
+        return Reply {
+            stdout: String::new(),
+            stderr: format!("karo-gate layout: {why}\n"),
+            code: 1,
+        };
+    }
     match Layout::of(here) {
         Some(layout) => Reply {
             stdout: format!("{}\n", answer(&layout, &name)),

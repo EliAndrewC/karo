@@ -19,7 +19,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/task_tree/src/builder_tree.rs makes a pool tree only where none is free, and builder_tree/standing.rs's drop is the one removal but for builder_tree/shed.rs's (shed_past_count) of a free, clean tree past the builder count and the layout migration's rollback (builder_tree/layout/trees.rs's restore)"
+      "what": "rust/gate/crates/task_tree/src/builder_tree.rs makes a pool tree only where none is free, and builder_tree/standing.rs's drop is the one removal but for builder_tree/shed.rs's (shed_past_count) of a free, clean tree past the builder count"
     },
     {
       "kind": "tool",
@@ -133,10 +133,6 @@
     },
     {
       "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/park.rs",
-      "why": "the handout's own steps (base, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
-    },
-    {
-      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/pause.rs",
       "why": "the handout's own steps (base, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
     },
     {

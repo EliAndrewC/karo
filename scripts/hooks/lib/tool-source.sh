@@ -232,8 +232,8 @@ tools_coordinator() {
   return 0
 }
 
-# tools_clone_of <tree>: TOOLS_CLONE, the switch home of the repository a tree belongs to (the clone today; the coordinator's tree in
-# the new layout), and TOOLS_COMMON its common directory; both empty where it is in no repository it can read
+# tools_clone_of <tree>: TOOLS_CLONE, the switch home of the repository a tree belongs to (the coordinator's tree, or a
+# plain repository's own checkout), and TOOLS_COMMON its common directory; both empty where it is in no repository it can read
 tools_clone_of() {
   TOOLS_CLONE=
   tools_common_of "$1"
@@ -274,8 +274,7 @@ tools_run() {
 tools_first() { TOOLS_LINE=; [ -r "$1" ] && read -r TOOLS_LINE < "$1"; return 0; }
 
 # tools_holds <holder> <clone>: true where the clone named by `on`, <holder>, keeps the tools against <clone>, the switch home asking
-# (463 T147). A holder holds while it stands (`-e`: the new layout's coordinator holds a `.git` file, 463 T071) - but never one whose
-# common directory holds the cutover's parked-pending marker (`layout::PARKED_PENDING`, written by step 8), and, against a registry's
+# (463 T147). A holder holds while it stands (`-e`: the new layout's coordinator holds a `.git` file, 463 T071) - but, against a registry's
 # switch home (the coordinator's tree), never one that is not its own registry's switch home: a clone whose registry names no
 # coordinator. WHY: after step 8's cutover `on` kept naming the parked clone /karo/.clones/karo-backlog, which stood, so the
 # coordinator never took it and develop's shared build froze at 754dc45abc for ~11 h (2026-12-02 19:50Z to 2026-12-03 06:38Z) while
@@ -292,7 +291,6 @@ tools_holds() {
     tools_common_of "$clone"; tools_coordinator "$TOOLS_COMMON"; [ "$TOOLS_COORD" != "$clone" ]; return
   fi
   tools_common_of "$holder"; hc=$TOOLS_COMMON
-  [ -n "$hc" ] && [ -e "$hc/layout-parked-pending" ] && return 1
   tools_common_of "$clone"; [ -n "$TOOLS_COMMON" ] || return 0
   tools_coordinator "$TOOLS_COMMON"; [ "$TOOLS_COORD" = "$clone" ] || return 0
   [ -n "$hc" ] || return 1

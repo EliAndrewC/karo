@@ -41,7 +41,7 @@ fn read(tree: &Path) -> Value {
 fn the_world_is_the_develop_branch_layout() {
     let (_dir, checkout, tree) = world("shape");
     let l = karo_text::layout::Layout::of(&tree).unwrap();
-    assert_eq!(l.shape(), karo_text::layout::Shape::Layout);
+    assert!(l.has_coordinator());
     assert_eq!(l.main_checkout(), checkout);
 }
 
@@ -90,14 +90,9 @@ fn the_checkout_is_left_alone_and_a_bad_file_is_reported() {
     );
 }
 
-// The session clone's fallback: where no `.git` stands above the tree, its path is cut at its `.clones` component. No tree of the
-// develop branch layout reaches it, and a path in no `.clones/` names no checkout.
+// Catches a tree with no `.git` above it given an exclusion of a checkout nobody named.
 #[test]
-fn a_tree_with_no_git_above_it_is_cut_at_its_clones_component() {
+fn a_tree_with_no_git_above_it_is_left_alone() {
     let dir = karo_os::tempdir::TempDir::new("guard-settings-cut");
-    let mirror = dir.canonicalize().unwrap();
-    let clone = mirror.join(".clones/c");
-    std::fs::create_dir_all(&clone).unwrap();
-    assert!(ensure(&clone).contains(mirror.join("CLAUDE.md").to_string_lossy().as_ref()));
-    assert_eq!(ensure(&mirror.join("absent")), "");
+    assert_eq!(ensure(&dir.join("absent")), "");
 }

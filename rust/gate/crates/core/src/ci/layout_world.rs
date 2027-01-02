@@ -1,13 +1,13 @@
 // The main checkout's layout for the lane's test worlds: a world has it once its registry names the coordinator's tree, as the
-// resolver reads it (`karo_text::layout`, [`Shape::Layout`]); with no such entry it reads as the other shape, a session clone.
+// resolver reads it (`karo_text::layout`); with no such entry it reads as a plain repository.
 
 use std::path::{Path, PathBuf};
 
 use karo_text::builder_pool::{self, Tree, COORDINATOR};
-use karo_text::layout::{Layout, Shape};
+use karo_text::layout::Layout;
 
 // `tree` named the coordinator's in the registry of the git common directory `common`, every other entry kept; the world then
-// answers [`Shape::Layout`].
+// has a coordinator.
 pub fn name_coordinator(common: &Path, tree: &Path) {
     let mut trees = builder_pool::read_all(common);
     trees.retain(|t| !t.coordinator());
@@ -18,7 +18,7 @@ pub fn name_coordinator(common: &Path, tree: &Path) {
         since: String::new(),
     });
     builder_pool::write(common, &trees).unwrap();
-    assert_eq!(Layout::from_common(common).shape(), Shape::Layout);
+    assert!(Layout::from_common(common).has_coordinator());
 }
 
 // The coordinator's tree of the main checkout `checkout` (its `.git` the common directory), `<checkout>/.worktrees/coordinator`,

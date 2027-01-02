@@ -69,8 +69,7 @@ tree needs of a sync is its own base, which neither the lock nor the render give
   merge into it could disturb that work, so it is left alone. A merge under a running make would change the files it is reading, so
   that waits as well. Builders' trees are outside it: the pool sets each on its base when it is handed out. It reads the three editing
   tools, a subagent's calls as the session's own; a shell command that writes a file starts no sync, and why it stops there is
-  unexplained. Where the base is main and the main checkout holds a commit `origin/main` lacks, the edit is refused with no sync,
-  which could not mend it (`diverged_checkout_stops`).
+  unexplained.
 - `settings_not_checked`: the settings live in one git config every tree shares and do not change between runs, so they are set once,
   where the container or a tree is made. They are asked for only by a run that stops, since a missing one may be why. A stopped
   `sync-in`, `push` or `done` asks for six, on the main checkout: `user.name`, `user.email`, `receive.denyCurrentBranch`,

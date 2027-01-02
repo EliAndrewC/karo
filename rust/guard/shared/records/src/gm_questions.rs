@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 
 use karo_os::iso::epoch;
 use karo_os::os_lock;
-use karo_text::layout::{common_dir, Layout, Shape};
+use karo_text::layout::{common_dir, Layout};
 use serde_json::{json, Value};
 
 use crate::features::spec_dir;
@@ -287,7 +287,7 @@ pub fn say(common: &Path, ids: &[String], by: &str, now: &str) -> Result<(), Str
 pub fn sync(tree: &Path) -> Result<(), String> {
     let common = common_dir(tree).ok_or("no git common directory")?;
     let from = Layout::of(tree)
-        .filter(|l| l.shape() == Shape::Layout)
+        .filter(Layout::has_coordinator)
         .map_or_else(|| tree.to_path_buf(), |l| l.coordinator());
     let rows = old_rows(&from);
     locked(&common, || {

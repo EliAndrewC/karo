@@ -2,18 +2,13 @@
 // the git common directory, the coordinator's tree, the switch record's home, the tree a carry runs in, where a tree of some role
 // is made - should ask this module and not cut a path up by a rule of its own.
 //
-// A repository stands in one of two shapes:
+// The main checkout holds the git common directory (`<checkout>/.git`), and every tree is `<checkout>/.worktrees/<role>`, the
+// coordinator's among them. Which tree is the coordinator's is the registry's word, never a name's: the entry of
+// `<common>/builder-pool.json` under the reserved holder [`COORDINATOR`](crate::builder_pool::COORDINATOR). A tree that is only named
+// `coordinator` there, held by nobody, does not count. A repository whose registry names none is a plain one with no pool, a test's
+// scratch world among them: its own checkout stands in for the coordinator's tree ([`Layout::has_coordinator`] tells the two apart).
 //
-// - [`Shape::Layout`], this project's: the main checkout holds the git common directory (`<checkout>/.git`), and every tree is
-//   `<checkout>/.worktrees/<role>`, the coordinator's among them.
-// - [`Shape::Clone`], the older one: a session clone `<mirror>/.clones/<name>` holds the common directory, its trees stand beside
-//   it as `<clone>-<role>` (`-b1`, `-land`, `-check`), and the mirror is the main checkout. A repository with no pool, a test's
-//   scratch world among them, reads as this one.
-//
-// The registry decides which, never a name: the shape is [`Shape::Layout`] exactly where the pool's registry
-// (`<common>/builder-pool.json`) holds a tree under the reserved holder [`COORDINATOR`](crate::builder_pool::COORDINATOR). A tree
-// that is only named `coordinator` there, held by nobody, does not count: `make layout-move` registers the new trees free first
-// and reserves them last, and until then every answer must stay the old clone's.
+// Until feature 463 a session's tree was a clone, `<checkout>/.clones/<name>`. None stands there now, and [`old_path`] refuses a path there.
 //
 // Everything here is read from files alone - `.git` a directory, or a worktree's `.git` file naming its git directory, whose
 // `commondir` names the common one - so a hook or a gate's path starts no git.
@@ -22,28 +17,11 @@ use std::path::{Path, PathBuf};
 
 use crate::builder_pool;
 
-// The directory under the main checkout that holds every tree in [`Shape::Layout`].
+// The directory under the main checkout that holds every tree.
 pub const WORKTREES: &str = ".worktrees";
 
-// The directory the session clones stand in, in [`Shape::Clone`].
+// The directory the session clones stood in until feature 463: read in old records, and refused as a place to work ([`old_path`]).
 pub const CLONES: &str = ".clones";
-
-// The records that are a tree's own, never the repository's: each lives in the git directory of the tree that wrote it
-// (`<root>/.git`, or the `.git/worktrees/<id>` that a linked tree's `.git` file names) and is read there through [`own_git_dir`].
-// `verification-state.json` is the last green gate of `rust/gate/crates/tree/src/state.rs`, a record of that one tree's content. The
-// project's settings name those of its own tools. The move into the new layout puts each where [`Layout::home_of`] says.
-#[must_use]
-pub fn tree_records() -> Vec<&'static str> {
-    let mut all = vec!["verification-state.json"];
-    all.extend(karo_project::here().list("tree-records"));
-    all
-}
-
-// The file that the cutover (`make layout-move STEP=cutover`) writes in the old clone's git common directory, its text a JSON
-// object naming the coordinator's tree (`coordinator`) and the time (`since`). While it stands, `clone_sync_hooks` refuses an
-// edit in that clone and names the tree to work in. The guard and the gate both read the name from here, so neither spells the
-// path.
-pub const PARKED_PENDING: &str = "layout-parked-pending";
 
 // The one sheet that every session and tree of the project shares, seen from `at` (any path in any tree): [`Layout::shared_sheet`], or, with
 // no repository above, that of the project this process works in. None for a project that names no such sheet.
@@ -52,15 +30,6 @@ pub fn shared_sheet(at: &Path) -> Option<PathBuf> {
     let project = karo_project::here();
     let layout = Layout::of(at).or_else(|| Layout::of(project.top.as_deref()?))?;
     Some(layout.shared_sheet(project.file("shared-sheet")?))
-}
-
-// Which layout a repository stands in.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Shape {
-    // A session clone holds the common directory; its trees are `<clone>-<role>` beside it.
-    Clone,
-    // The main checkout holds the common directory; its trees are `<checkout>/.worktrees/<role>`.
-    Layout,
 }
 
 // A repository's layout, read once from its git common directory and its registry.
@@ -78,9 +47,9 @@ impl Layout {
         common_dir(path).map(|c| Self::from_common(&c))
     }
 
-    // The project that `path` stands in: the nearest repository above it, its own among them, that is in [`Shape::Layout`]. A scratch
-    // repository inside a tree names no coordinator, so the walk goes on past it to the project around it. None where no
-    // repository above is in that shape.
+    // The project that `path` stands in: the nearest repository above it, its own among them, whose registry names a coordinator. A scratch
+    // repository inside a tree names none, so the walk goes on past it to the project around it. None where no
+    // repository above names one.
     #[must_use]
     pub fn project_of(path: &Path) -> Option<Self> {
         let start = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
@@ -88,7 +57,7 @@ impl Layout {
             .ancestors()
             .filter(|a| a.join(".git").exists())
             .filter_map(Self::of)
-            .find(|l| l.shape() == Shape::Layout)
+            .find(Self::has_coordinator)
     }
 
     // The layout of the repository whose git common directory is `common` - the form for a caller that already holds it.
@@ -104,10 +73,8 @@ impl Layout {
         }
     }
 
-    // The layout of a repository that is being moved into [`Shape::Layout`]: its git common directory `common`, its coordinator's
-    // tree `coordinator`, the registry not read. The cutover and its restore move the state in before the registry names that
-    // tree, because that entry switches every reader over and so is written last; this gives them [`Self::home_of`]'s answers for
-    // the layout they move into.
+    // The layout of a repository whose trees are being made: its git common directory `common`, its coordinator's tree `coordinator`, the
+    // registry not read, because the entry naming that tree is written last.
     #[must_use]
     pub fn moving_in(common: &Path, coordinator: &Path) -> Self {
         Self {
@@ -116,44 +83,31 @@ impl Layout {
         }
     }
 
-    // Which shape: [`Shape::Layout`] where the registry names the coordinator's tree, else [`Shape::Clone`].
+    // Whether the registry names a coordinator's tree: a project with its pool, and not a plain repository.
     #[must_use]
-    pub fn shape(&self) -> Shape {
-        if self.coordinator.is_some() {
-            Shape::Layout
-        } else {
-            Shape::Clone
-        }
+    pub fn has_coordinator(&self) -> bool {
+        self.coordinator.is_some()
     }
 
-    // The git common directory: `<checkout>/.git`, or `<clone>/.git` in [`Shape::Clone`].
+    // The git common directory: `<checkout>/.git`.
     #[must_use]
     pub fn common(&self) -> &Path {
         &self.common
     }
 
-    // The main checkout: the common directory's parent. In [`Shape::Clone`] that parent is cut at `/.clones/`, which gives the
-    // mirror, and stands as it is where it is in no `.clones/`.
+    // The main checkout: the common directory's parent.
     #[must_use]
     pub fn main_checkout(&self) -> PathBuf {
-        let parent = self.owner();
-        match self.shape() {
-            Shape::Layout => parent,
-            Shape::Clone => {
-                let text = parent.to_string_lossy();
-                match text.split_once(&format!("/{CLONES}/")) {
-                    Some((mirror, _)) => PathBuf::from(mirror),
-                    None => parent.clone(),
-                }
-            }
-        }
+        self.common.parent().unwrap_or(&self.common).to_path_buf()
     }
 
-    // The coordinator's tree: the registry's entry under [`COORDINATOR`](builder_pool::COORDINATOR), else the common directory's
-    // parent, the session clone.
+    // The coordinator's tree: the registry's entry under [`COORDINATOR`](builder_pool::COORDINATOR), else the main
+    // checkout itself.
     #[must_use]
     pub fn coordinator(&self) -> PathBuf {
-        self.coordinator.clone().unwrap_or_else(|| self.owner())
+        self.coordinator
+            .clone()
+            .unwrap_or_else(|| self.main_checkout())
     }
 
     // Where the switch record (`.settings/switches.toml`) lives: the coordinator's tree.
@@ -168,56 +122,44 @@ impl Layout {
         self.coordinator()
     }
 
-    // Where the tree of `role` is made: `<checkout>/.worktrees/<role>`, or `<clone>-<role>` beside the clone in [`Shape::Clone`].
-    // A role is the tree's own word: `land`, `check`, `b1` (a builder's, `b<N>`), `pages`, `coordinator`.
+    // Where the tree of `role` is made: `<checkout>/.worktrees/<role>`. A role is the tree's own word: `land`, `check`, `b1` (a
+    // builder's, `b<N>`), `pages`, `coordinator`.
     #[must_use]
     pub fn role_tree(&self, role: &str) -> PathBuf {
-        match self.shape() {
-            Shape::Layout => self.main_checkout().join(WORKTREES).join(role),
-            Shape::Clone => {
-                let clone = self.owner();
-                let name = clone.file_name().unwrap_or_default().to_string_lossy();
-                let beside = clone.parent().unwrap_or(&clone);
-                beside.join(format!("{name}-{role}"))
-            }
-        }
+        self.trees_dir().join(role)
     }
 
-    // Where an entry of the old clone's git directory goes when it is moved into this layout: one of [`tree_records`] into the
-    // coordinator's own git directory, where its readers look from the coordinator's tree; every other entry into the common one.
-    // In [`Shape::Clone`] both are the clone's `.git`.
-    #[must_use]
-    pub fn home_of(&self, entry: &str) -> PathBuf {
-        if tree_records().contains(&entry) {
-            own_git_dir(&self.coordinator())
-        } else {
-            self.common.clone()
-        }
-    }
-
-    // The directory the trees stand in under the main checkout, with the entries that every tree shares beside them:
-    // `<checkout>/.worktrees`, or `<mirror>/.clones` in [`Shape::Clone`].
+    // The directory the trees stand in under the main checkout, with the entries that every tree shares beside them.
     #[must_use]
     pub fn trees_dir(&self) -> PathBuf {
-        let dir = match self.shape() {
-            Shape::Layout => WORKTREES,
-            Shape::Clone => CLONES,
-        };
-        self.main_checkout().join(dir)
+        self.main_checkout().join(WORKTREES)
     }
 
-    // The shared sheet named `name` (its lock is `<sheet>.lock` beside it), in [`Self::trees_dir`]. It is in neither a tree's own git
-    // directory nor the common one: every session writes this sheet at once, and in [`Shape::Clone`] each clone has a common
-    // directory of its own, so only the main checkout is shared in both shapes.
+    // The shared sheet named `name` (its lock is `<sheet>.lock` beside it), in [`Self::trees_dir`]: every session writes this sheet at
+    // once, so it is in no tree's own git directory.
     #[must_use]
     fn shared_sheet(&self, name: &str) -> PathBuf {
         self.trees_dir().join(name)
     }
+}
 
-    // The common directory's parent: the main checkout, or the session clone in [`Shape::Clone`].
-    fn owner(&self) -> PathBuf {
-        self.common.parent().unwrap_or(&self.common).to_path_buf()
-    }
+// Where the move out of `.clones/` is written down.
+const MIGRATION: &str = "specs/closed/features/463-develop-branch-layout/migration.md";
+
+// The refusal of `path` where it lies under the `.clones/` of a checkout whose registry names a coordinator: no tree stands there, and
+// work put there is read by nothing. None for any other path, another repository's own `.clones/` among them: that one names no
+// coordinator. The path need not exist.
+#[must_use]
+pub fn old_path(path: &Path) -> Option<String> {
+    let text = path.to_string_lossy();
+    let (checkout, _) = text.split_once(&format!("/{CLONES}/"))?;
+    let layout = Layout::of(Path::new(checkout)).filter(Layout::has_coordinator)?;
+    Some(format!(
+        "{text} is in the old layout: no tree stands under {CLONES}/ since the migration ({MIGRATION}). Every tree is under {}; \
+the coordinator's is {}",
+        layout.trees_dir().display(),
+        layout.coordinator().display()
+    ))
 }
 
 // The file of a kept tools build that holds the path of the main checkout it serves (`karo_base::kept_tree`).

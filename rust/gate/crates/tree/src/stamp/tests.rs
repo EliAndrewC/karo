@@ -695,14 +695,11 @@ fn in_the_new_layout_every_tree_keeps_its_stamps_in_the_checkout_s_common_direct
     let dir = karo_os::tempdir::TempDir::new("gate-stamp-layout");
     let common = layout_world(&dir);
     let karo = area_named("karo").unwrap();
-    let want = (
-        Some(karo_text::layout::Shape::Layout),
-        Some(common.join("gate-green-karo")),
-    );
+    let want = (Some(true), Some(common.join("gate-green-karo")));
     for role in ["coordinator", "b1"] {
         let tree = dir.join(".worktrees").join(role);
-        let shape = karo_text::layout::Layout::of(&tree).map(|l| l.shape());
-        let got = (shape, stamp_path(&tree, karo));
+        let pooled = karo_text::layout::Layout::of(&tree).map(|l| l.has_coordinator());
+        let got = (pooled, stamp_path(&tree, karo));
         assert_eq!(got, want, "{role}");
     }
     let real = repo("stamp-real");

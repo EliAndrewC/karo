@@ -16,7 +16,7 @@ use karo_base::state::field;
 use karo_hooks::protocol::{Answer, Event};
 use karo_os::session::Session;
 use karo_queue::builder_queue::readings::{ready_for_gm, Ready};
-use karo_text::layout::{Layout, Shape};
+use karo_text::layout::Layout;
 
 // The escalation state's field: the ready tasks already told, one `<feature> <id> <question>` a line.
 const TOLD: &str = "gm_ready_told";
@@ -57,7 +57,7 @@ fn task(r: &Ready) -> String {
 // PROCESS: GM_REVIEW_AFTER_LANDING.ready_task_named
 pub(super) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let tree = Layout::of(clone)
-        .filter(|l| l.shape() == Shape::Layout)
+        .filter(Layout::has_coordinator)
         .map_or_else(|| clone.to_path_buf(), |l| l.coordinator());
     let ready = ready_for_gm(&tree).unwrap_or_default();
     let state = read_state(clone);

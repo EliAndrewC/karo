@@ -213,18 +213,11 @@ fn places(c: &Config) -> Vec<Place> {
             ),
         ),
         place(
-            format!("the session clones {}", c.clones.display()),
-            25 * GB,
-            dirs(&c.clones, &|_, m| m.is_dir(), &|n| {
-                format!("clone or worktree {n}")
-            }),
-        ),
-        place(
-            format!("the mirror {} outside the clones", c.mirror.display()),
+            format!("the mirror {} outside its trees", c.mirror.display()),
             25 * GB,
             dirs(
                 &c.mirror,
-                &|n, _| c.mirror.join(n) != c.clones && !(own.is_some() && n == WORKTREES),
+                &|n, _| !(own.is_some() && n == WORKTREES),
                 &|_| "the mirror".to_owned(),
             ),
         ),
@@ -347,9 +340,9 @@ fn owner(c: &Config, name: &str) -> String {
     if c.mirror.file_name().is_some_and(|n| n == name) {
         return "the mirror's: the guard's kept binary".to_owned();
     }
-    // the tree of that name: a clone or its tree, or in the develop branch layout a tree under the main checkout's `.worktrees/`
-    if let Some(tree) = std::iter::once(c.clones.clone())
-        .chain(sweep::layout_trees(c))
+    // the tree of that name, under the main checkout's `.worktrees/`
+    if let Some(tree) = sweep::layout_trees(c)
+        .into_iter()
         .map(|d| d.join(name))
         .find(|t| t.is_dir() && cache_name(t) == name)
     {

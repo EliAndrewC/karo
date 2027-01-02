@@ -2530,10 +2530,6 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
-      "name": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/clones.rs"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2026-12-31/535-t01-what-woke/before.tsv",
       "name": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs"
     },
     {

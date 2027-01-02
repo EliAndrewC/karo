@@ -583,7 +583,6 @@ mod memuse;
 mod occupied;
 mod overlapping;
 mod park;
-mod pause;
 mod pids;
 mod pin;
 mod rehanded;

@@ -442,37 +442,6 @@ fn in_the_new_layout_the_lane_s_run_is_known_from_its_tree() {
     assert!(!lane_run(&bare, &run));
 }
 
-// The entry of `F463/migration.md` for the clone's own state, as that feature closed with it: a fixture, since no test reads the live
-// `specs/`.
-const MIGRATED: &str = "
-- **per-tree state, the clone's only - moved to the coordinator's OWN git directory, `/karo/.git/worktrees/coordinator/`**
-  (3): `claims-searched.json`; `maps-state.json` and `verification-state.json`, since each is a tree's own last run
-- **the tooling-state branch - carried at step 8**
-";
-
-// The move to the develop branch layout puts the clone's record where the coordinator's tree reads it: the layout resolver's home of a
-// record of [`tree_records`](karo_text::layout::tree_records), the coordinator's own git directory. The move's entry ([`MIGRATED`])
-// names each such record, so one added to the list and not moved there is red.
-#[test]
-fn in_the_new_layout_the_move_in_puts_each_tree_record_where_the_coordinator_reads_it() {
-    use karo_text::layout::{tree_records, Layout};
-    let dir = karo_os::tempdir::TempDir::new("gate-state-move-in");
-    let common = layout_world(&dir);
-    let coordinator = dir.join(".worktrees/coordinator");
-    let layout = Layout::of(&dir.join(".worktrees/b1")).unwrap();
-    assert!(tree_records().contains(&super::NAME));
-    let home = layout.home_of(super::NAME);
-    assert_eq!(state_file(&coordinator), home.join(super::NAME));
-    assert_ne!(home, common);
-
-    for name in tree_records() {
-        let named = format!("`{name}`");
-        let bucket = MIGRATED.split("\n- **").find(|b| b.contains(&named));
-        let into_own = bucket.is_some_and(|b| b.contains("worktrees/coordinator"));
-        assert!(into_own, "{name}: {bucket:?}");
-    }
-}
-
 // A builder's tree is a linked worktree with a git directory of its own, `<checkout>/.git/worktrees/b1`. Its second red `make done` is
 // owed in the checkout's common directory, where every reader of `arbiter-owed.json` looks (`checks::common_dir`: the gate's hold, `make
 // arbiter-bundle`, the landing's `gate-held`), never in its own, where nobody would read it. The coordinator's is owed there too.

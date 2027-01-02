@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use karo_os::listed::by_name;
 use karo_project::listed::MEASURES;
-use karo_text::layout::{Layout, Shape, CLONES, WORKTREES};
+use karo_text::layout::{Layout, CLONES, WORKTREES};
 use serde_json::{json, Value};
 
 use super::fair;
@@ -270,7 +270,7 @@ impl Trial {
     // session clone (`.clones`) names none, since what is left under that directory is no tree the run read.
     fn sibling(&self, kind: &str, name: &str) -> Option<PathBuf> {
         let layout = Layout::of(&self.clone).filter(|_| kind == WORKTREES)?;
-        let there = (layout.shape() == Shape::Layout).then(|| layout.role_tree(name))?;
+        let there = (layout.has_coordinator()).then(|| layout.role_tree(name))?;
         there.join(".git").exists().then_some(there)
     }
 

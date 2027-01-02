@@ -7,7 +7,7 @@ use karo_gate_core::program::{answering, LAND, MEASURE};
 use karo_lane_facts::knobs;
 use karo_os::own_program;
 use karo_text::builder_pool;
-use karo_text::layout::{Layout, Shape};
+use karo_text::layout::Layout;
 
 #[derive(Clone)]
 pub struct Env {
@@ -165,7 +165,7 @@ pub(super) fn knobs(common: &str) -> String {
 // handout then refuses (`settled.rs`) instead of reading the clone's own files unsaid.
 pub fn staged(dir: &std::path::Path) -> bool {
     karo_os::work_base::tiered(dir)
-        || Layout::of(dir).is_some_and(|layout| layout.shape() == Shape::Layout)
+        || Layout::of(dir).is_some_and(|layout| layout.has_coordinator())
 }
 
 // The words that ask for the clone's sampler: `measure sampler start` of the program that answers it for the gate binary `exe`

@@ -17,7 +17,7 @@ use std::os::unix::ffi::OsStrExt as _;
 use std::path::Path;
 
 use karo_os::tempdir::TempDir;
-use karo_text::layout::{Layout, Shape};
+use karo_text::layout::Layout;
 
 use super::{commit_of, git, text, LINKED};
 
@@ -33,7 +33,7 @@ const TRIES: usize = 4;
 // a step that failed: the next call goes on from it.
 // PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
 pub fn linked_since(folder: &Path, tools: &Path) -> Result<usize, String> {
-    if Layout::from_common(&folder.join(".git")).shape() != Shape::Layout {
+    if !Layout::from_common(&folder.join(".git")).has_coordinator() {
         return Ok(0);
     }
     let source = karo_os::kept_build::link(tools).join("source");

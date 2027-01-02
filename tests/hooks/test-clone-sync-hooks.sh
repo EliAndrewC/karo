@@ -228,7 +228,8 @@ says "warning carries the fix command" "git rm --cached"
 prompt; lacks "warning is once per session" "feature.json is TRACKED"   # one that repeats every prompt is noise the GM learns to skip
 # and it must stay SILENT once the pointer is properly untracked, or it is a permanent false alarm
 git -C "$C4" rm -q --cached .tooling/feature.json; commit_as -C "$C4" commit -qm untrack
-rm -f "$FMAIN4/.tooling/session-claims/sid-me.feature-json-notice"
+[ -f "$FMAIN4/.git/karo-said/sid-me.json" ] && echo "ok    the notice is kept in the session's said-once record" || { echo "FAIL  no said-once record of the session"; FAILED=1; }
+rm -f "$FMAIN4/.git/karo-said/sid-me.json"
 prompt; lacks "silent when the pointer is untracked" "feature.json is TRACKED"
 
 # 494 T93: A PROMPT SYNCS NOTHING, in a clean tree behind develop too: its sync script is not started, HEAD stays, nothing is said (the GM

@@ -78,8 +78,8 @@ fn world(tag: &str) -> (karo_os::tempdir::TempDir, Trial) {
     karo_text::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
     let layout = karo_text::layout::Layout::of(&coordinator).unwrap();
     assert_eq!(
-        (layout.shape(), layout.main_checkout()),
-        (karo_text::layout::Shape::Layout, main)
+        (layout.has_coordinator(), layout.main_checkout()),
+        (true, main)
     );
     let claude = top.join("claude");
     crate::write_executable(&claude, "#!/bin/sh\nprintf '{\"session_id\": \"sess\", \"result\": \"the reply\", \"num_turns\": 3, \"usage\": {\"input_tokens\": 1000, \"output_tokens\": 5}, \"modelUsage\": {\"m\": 1}, \"duration_ms\": 2000, \"total_cost_usd\": 0.5}'\n");

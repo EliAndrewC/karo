@@ -1,5 +1,4 @@
-// The claim map and the sessions directory as `clone-sync-hooks` reads them: a clone forbidden by name, the edit misrouted to
-// another session's clone, and a live session's claim.
+// The claim map and the sessions directory as `clone-sync-hooks` reads them: a live session's claim of the tree an edit lands in.
 
 use std::path::Path;
 
@@ -7,18 +6,6 @@ use serde_json::Value;
 
 use super::Ctx;
 use karo_hooks::protocol::Answer;
-
-// A clone named after a repository, never a session's.
-pub(super) fn forbidden(path: &Path, main: &Path) -> bool {
-    let name = path
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_default();
-    name == "gm-assistant"
-        || main
-            .file_name()
-            .is_some_and(|m| m.to_string_lossy() == name)
-}
 
 thread_local! {
     // The listings of the sessions directory made on this thread, for the test that pins them.
@@ -137,58 +124,14 @@ pub(super) fn parked_by(sid: &str, sessions: &Sessions) -> String {
         .unwrap_or_default()
 }
 
-// The edit refused where the session's own name or the clone's is forbidden, where the session's name gives another clone, or where
-// another live session claims this one.
-pub(super) fn misrouted(
-    cx: &Ctx,
-    clone: &Path,
-    canon: Option<&Path>,
-    sid: &str,
-    sessions: &std::cell::OnceCell<Sessions>,
-) -> Option<Answer> {
-    let base = |p: &Path| {
-        p.file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default()
-    };
-    if let Some(c) = canon.filter(|c| forbidden(c, &cx.main)) {
-        cx.block("forbidden-name-unnamed", clone);
-        return Some(Answer::Refuse(format!(
-            "BLOCKED: this session has no distinct name - it resolves to the FORBIDDEN '.clones/{}' (a repository's name, not a session \
-workspace). Ask the GM to /rename this session to something distinct, then work in .clones/<that-name>.   (docs/instructions/main-session.md 'Worktrees' - \
-forbidden clone names)",
-            base(c)
-        )));
-    }
-    if forbidden(clone, &cx.main) {
-        cx.block("forbidden-name", clone);
-        let resolves = canon
-            .map(|c| format!(" (this session resolves to {})", c.display()))
-            .unwrap_or_default();
-        return Some(Answer::Refuse(format!(
-            "BLOCKED: '.clones/{}' is a FORBIDDEN clone name (a repository's name, not a session). Work in .clones/<your-session-name>{resolves}. \
-  (docs/instructions/main-session.md 'Worktrees' - forbidden clone names)",
-            base(clone)
-        )));
-    }
-    if let Some(c) = canon.filter(|c| *c != clone) {
-        cx.block("name-routing", clone);
-        let (m, c) = (cx.main.display(), c.display());
-        return Some(Answer::Refuse(format!(
-            "BLOCKED: this session's clone is {c} (resolved from its session name); the edit targets {}. Two sessions must never share a \
-working tree. Work in {c} - if it does not exist: git clone {m} {c} && cd {c} && git config user.name \
-\"$(git -C {m} config user.name)\" && git config user.email \"$(git -C {m} config user.email)\" && scripts/sync-with-main.sh sync-in   \
-(docs/instructions/main-session.md 'Worktrees' - name-routing guard)",
-            clone.display()
-        )));
-    }
-    let other = live_claim(cx, clone, sid, sessions)?;
-    cx.block("live-claim", clone);
-    Some(Answer::Refuse(format!(
-        "BLOCKED: {} is already occupied by another live session ({other}) - two sessions must not share a working tree. Ask the GM to /rename \
-one session distinctly and use its own clone.   (docs/instructions/main-session.md 'Worktrees' - claim backstop)",
-        clone.display()
-    )))
+// The edit refused where another live session, `other`, claims the tree.
+pub(super) fn occupied(cx: &Ctx, tree: &Path, other: &str) -> Answer {
+    cx.block("live-claim", tree);
+    Answer::Refuse(format!(
+        "BLOCKED: {} is already occupied by another live session ({other}) - two sessions must not share a working tree. Ask the GM which of \
+the two goes on there.   (docs/instructions/main-session.md 'Worktrees' - claim backstop)",
+        tree.display()
+    ))
 }
 
 // The live session, neither `sid` nor its dispatcher, whose claim in the claim map names `clone`; None for a session with no id.

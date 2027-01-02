@@ -211,33 +211,21 @@ fn state_of(path: &Path, key: &str) -> String {
 
 // PROCESS: IDLE_SESSION_RUNS_TESTS.coordinator_tree
 // PROCESS: IDLE_SESSION_RUNS_TESTS.main_never
-// The session's tree a directory stands in and that tree's name, read by the layout resolver. In the session-clone shape: the clone
-// inside `<main>/.clones/`, a linked worktree's being its clone, so that a session in a pool tree arms, disarms and runs its
-// clone's idle tests. In the develop branch layout (the registry names the coordinator's tree): the coordinator's tree, from any
-// tree. The main checkout itself locates nothing in either.
+// The coordinator's tree and its name, from a directory of any tree. The main checkout itself locates nothing,
+// nor does a tree of a repository whose registry names no coordinator.
 fn locate(cwd: &str) -> Option<(PathBuf, String)> {
     if !Path::new(cwd).is_dir() {
         return None;
     }
-    let layout = karo_text::layout::Layout::of(Path::new(cwd))?;
-    let top = match layout.shape() {
-        karo_text::layout::Shape::Layout => {
-            let own = Path::new(cwd)
-                .ancestors()
-                .find(|d| d.join(".git").exists())?;
-            if own.join(".git").is_dir() {
-                return None;
-            }
-            layout.coordinator()
-        }
-        karo_text::layout::Shape::Clone => {
-            let top = layout.common().parent()?.to_path_buf();
-            if !top.to_string_lossy().contains("/.clones/") {
-                return None;
-            }
-            top
-        }
-    };
+    let layout = karo_text::layout::Layout::of(Path::new(cwd))
+        .filter(karo_text::layout::Layout::has_coordinator)?;
+    let own = Path::new(cwd)
+        .ancestors()
+        .find(|d| d.join(".git").exists())?;
+    if own.join(".git").is_dir() {
+        return None;
+    }
+    let top = layout.coordinator();
     let name = top.file_name()?.to_string_lossy().into_owned();
     Some((top, name))
 }

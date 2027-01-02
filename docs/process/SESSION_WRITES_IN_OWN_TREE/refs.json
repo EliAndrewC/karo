@@ -122,6 +122,7 @@
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-4.md",
+    "rust/guard/shared/text/src/layout/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/bind.rs",
     "rust/guard/shared/tree_walk/src/tree/bind/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/class.rs",
@@ -143,6 +144,7 @@
     "rust/guard/shared/tree_walk/src/tree/verdict.rs",
     "rust/guard/tree_rules/src/guards/main_tree_hooks.rs",
     "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
+    "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/layout.rs",
     "tests/hooks/test-main-tree-hooks.sh"
   ],
   "names": [
@@ -169,6 +171,10 @@
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
       "name": "S1413"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "S1512"
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
@@ -307,8 +313,16 @@
       "name": "tests/hooks/test-main-tree-hooks.sh"
     },
     {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
+      "name": "S1512"
+    },
+    {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/measurements.jsonl",
       "name": "451 T91"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/measurements/2027-01-02/s1512-old-layout/results.md",
+      "name": "S1512"
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/measurements/looks.jsonl",
@@ -387,6 +401,10 @@
     {
       "file": "docs/process/worktrees/part-4.md",
       "rule": "SESSION_WRITES_IN_OWN_TREE.reads_unheld"
+    },
+    {
+      "file": "rust/guard/shared/text/src/layout/tests.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.named_refused"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/bind.rs",
@@ -571,6 +589,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/main_tree_hooks/tests.rs",
       "rule": "SESSION_WRITES_IN_OWN_TREE.write_moved"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/layout.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.named_refused"
     },
     {
       "file": "tests/hooks/test-main-tree-hooks.sh",

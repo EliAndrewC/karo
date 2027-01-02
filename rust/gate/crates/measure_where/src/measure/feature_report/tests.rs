@@ -437,10 +437,9 @@ fn a_new_layout_tree_reports_from_the_checkout_s_log() {
         since: String::new(),
     };
     karo_text::builder_pool::write(&d.join(".git"), &[entry]).unwrap();
-    assert_eq!(
-        karo_text::layout::Layout::of(&wt).unwrap().shape(),
-        karo_text::layout::Shape::Layout
-    );
+    assert!(karo_text::layout::Layout::of(&wt)
+        .unwrap()
+        .has_coordinator());
     let e = env(&wt);
     let (text, dir) = report(&ask(&wt, "901", &e)).ok().unwrap();
     assert_eq!(dir, wt.join("specs/open/features/901-s"));

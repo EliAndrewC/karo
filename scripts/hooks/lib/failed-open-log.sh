@@ -59,9 +59,8 @@ _fo_name() {
   esac
   main=${CLONE_MAIN:-$main}
   sdir=${CLONE_SESSIONS_DIR:-${HOME:-/home/agent}/.claude/sessions}
-  # the session claim map, then where it stood until 503 T53: the paths of `karo_text::session_claims`, whose test reads these lines
+  # the session claim map: the path of `karo_text::session_claims`, whose test reads this line
   claim=$main/.tooling/session-claims/$sid
-  [ -e "$claim" ] || claim=$main/.clones/.session-clones/$sid
   if [ -f "$claim" ]; then
     out=$(cat "$claim" 2>/dev/null | tail -1)
     printf '%s' "${out##*/}"

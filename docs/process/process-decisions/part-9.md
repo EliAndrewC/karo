@@ -131,9 +131,9 @@ promotion's critical path. Built as 468 T200. Not measured: tokens and minutes p
 1. REAL-defect filings per closed task over the last 20 closes reach 0.6 or more.
 2. The open tooling list fails to shrink across a 6-hour window.
 
-**463 step 13** (the park deleted, the point of no return): pre-approved by the GM in the words above; it still waits for its own precondition (a day of landing on the new layout since step 12, `make layout-check` clean).
+**463 step 13** (the park deleted, the point of no return): pre-approved by the GM in the words above; it still waits for its own precondition (a day of landing on the new layout since step 12, `make layout-check` clean). <!-- removed-name-ok: the ruling's own words, its step since done -->
 
-**Amended** (the GM, 2026-12-05 ~09:20Z, `F503/rulings-2026-12-05/part-2.md`, "The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)"). Step 13's precondition is now: the new layout confirmed working (step 12 landed and a batch landed through it since) and nothing unsaved in the park (`make layout-check`: every parked ref and commit reachable from `/karo`'s refs or `origin`, and no parked tree holding an uncommitted change, untracked file or stash entry). The one-day wait (GUESS: 24 hours) is dropped; 463 T036's line amended to match.
+**Amended** (the GM, 2026-12-05 ~09:20Z, `F503/rulings-2026-12-05/part-2.md`, "The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)"). Step 13's precondition is now: the new layout confirmed working (step 12 landed and a batch landed through it since) and nothing unsaved in the park (`make layout-check`: every parked ref and commit reachable from `/karo`'s refs or `origin`, and no parked tree holding an uncommitted change, untracked file or stash entry). The one-day wait (GUESS: 24 hours) is dropped; 463 T036's line amended to match. <!-- removed-name-ok: the ruling's own words, its step since done -->
 
 Declined: holding the run for the GM's 1-per-2 bar on every filing (all counts miss it, 0.87 and 0.60; the real-defect count is the one that measures circling, his words, `F503/rulings-2026-12-05/part-2.md`, "The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)").
 

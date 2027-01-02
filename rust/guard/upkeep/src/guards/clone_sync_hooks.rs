@@ -1,61 +1,34 @@
 // PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`
 //
-// `clone-sync-hooks`: every session works in its own tree, on a current base. An edit into a session's clean tree is refused where the
-// tree is not this session's, is forbidden by name, is another live session's, or is behind its base and could not be
-// fast-forwarded; a clean tree behind its base is fast-forwarded first. A tree with uncommitted work is mid-task: its edits pass, and
-// a test run there is told where it is behind main. An edit in a parked clone is refused whatever its state. A prompt syncs nothing: it
-// says the lane's lines and names a tracked active-feature pointer.
+// `clone-sync-hooks`: the coordinator's session works in its own tree, on a current base. An edit into that tree is refused where another
+// live session claims it, or where it is clean and behind `develop` and could not be fast-forwarded; a clean tree behind its base is
+// fast-forwarded first. A tree with uncommitted work is mid-task: its edits pass. An edit under `.clones/`, where sessions worked until
+// feature 463, is refused whatever its state. A prompt syncs nothing: it says the lane's lines and names a tracked active-feature pointer.
 
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 use std::time::Duration;
 
-use fancy_regex::Regex;
-use serde_json::Value;
-
-use karo_base::make::targets;
 use karo_base::state::field;
 use karo_hooks::protocol::{Answer, Event, Guard};
 use karo_os::log;
 use karo_os::session::Session;
 use karo_os::tool::{ask, ask_gate_built, within, Said};
-use karo_text::layout::{Layout, Shape};
+use karo_text::layout::{old_path, Layout};
 use karo_text::session_claims;
 
 #[cfg(test)]
 use claims::GITS;
-use claims::{forbidden, live_claim, misrouted, text};
+use claims::{live_claim, occupied};
 
 // The guard.
-// The tools it takes: an edit, for the routing and the stale base, and a Bash call, for the behind-main notice.
+// The tools it takes: an edit, for the routing and the stale base.
 pub const GUARD: Guard = Guard {
     name: "clone-sync-hooks",
     // SessionStart: the tree's settings file is kept, and a compaction forgets what was said once (`once::forget`)
     events: &["PreToolUse", "UserPromptSubmit", "SessionStart"],
-    matcher: "Edit|Write|NotebookEdit|Bash",
+    matcher: "Edit|Write|NotebookEdit",
     decide,
 };
-
-// The make targets that run tests, whose clone a behind-main notice is for. Each must be a target of the Makefile (a test holds it).
-const BEHIND_TEST_TARGETS: &[&str] = &[
-    "quick",
-    "done",
-    "verify",
-    "hooks-test",
-    "idle-tests",
-    "cohort",
-    "parts-sweep",
-    "page-check",
-    "rust-test",
-];
-
-static ENGINE_PATH: LazyLock<Regex> = LazyLock::new(|| {
-    // a pool map's spec (`.spec.json`, `.compound.json`) or its hand-drawn sheet (`.svg`), and no frozen map
-    karo_text::regex::build(karo_project::pattern(
-        r"^({folders.data}/.*\.py|{folders.made}/(?!legacy/).*\.(json|svg))$",
-    ))
-    .unwrap_or_else(|e| unreachable!("{e}"))
-});
 
 // What one decision reads: the event, the session, the main checkout, and the tree whose launcher it asks.
 pub(crate) struct Ctx<'a> {
@@ -77,7 +50,7 @@ impl Ctx<'_> {
             .map_or("", |t| field(t, k))
     }
 
-    // where a claim is written; one is read through `session_claims::file`, which finds a claim made before the map moved
+    // where a claim is written
     fn mapdir(&self) -> PathBuf {
         session_claims::dir(&self.main)
     }
@@ -160,9 +133,7 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     if cx.event.name == "SessionStart" {
         if let Some(clone) = claimed(cx) {
             // here and not at a prompt: the exclusion takes effect at a session's start alone
-            if home(&clone) {
-                let _ = settings::ensure(&clone);
-            }
+            let _ = settings::ensure(&clone);
             karo_base::once::forget(said(cx, &clone).as_deref(), cx.input("source"));
         }
         return Vec::new();
@@ -183,171 +154,47 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     pretool(cx)
 }
 
-// One line of context for a dirty clone's test run behind main, or None.
-// NAMES MAIN: main only where the tiers are off
-fn behind_main(cx: &Ctx, clone: &Path) -> Option<String> {
-    let cmd = cx.tool_input("command");
-    // in the layout the coordinator's tree takes no main at its sync, so it is told nothing of main
-    if cx.event.tool() != "Bash"
-        || layout(cx).is_some()
-        || cmd.is_empty()
-        || !targets(cmd)
-            .iter()
-            .any(|t| BEHIND_TEST_TARGETS.contains(&t.as_str()))
-    {
-        return None;
-    }
-    let refd = git(
-        &cx.main,
-        &[
-            "rev-parse",
-            "--verify",
-            "-q",
-            karo_project::text("origin/{branches.main}"),
-        ],
-    );
-    if !refd.ok()
-        || refd.out.is_empty()
-        || git(clone, &["merge-base", "--is-ancestor", &refd.out, "HEAD"]).ok()
-    {
-        return None;
-    }
-    let range = format!("HEAD..{}", refd.out);
-    let n = Some(git(clone, &["rev-list", "--count", &range]).out)
-        .filter(|n| !n.is_empty() && n != "0")
-        .unwrap_or_else(|| "new".to_owned());
-    let eng = git(clone, &["diff", "--name-only", &range])
-        .out
-        .lines()
-        .filter(|l| ENGINE_PATH.is_match(l).unwrap_or(false))
-        .count();
-    let why = if eng > 0 {
-        format!("{eng} changed file(s) are ENGINE paths, so the gate result you are building toward will be re-keyed and `make done` will have to run again anyway")
-    } else {
-        "no changed file is an engine path, so your gate result still stands - this is a cheap merge whenever you want it".to_owned()
-    };
-    Some(format!(
-        "BEHIND MAIN (notice, not a block): main has {n} commit(s) this clone does not have, and {why}. Your tree is dirty, so nothing was \
-merged - mid-task work is sacred and a merge mid-diagnosis would change the code under test underneath you. PULL IT IN AS SOON AS IT IS \
-APPROPRIATE: when you are not reproducing or bisecting something, run `cd {} && scripts/sync-with-main.sh sync-in`, resolve any \
-conflicts, and carry on. Not urgent, not ignorable.",
-        clone.display()
-    ))
-}
-
 fn pretool(cx: &Ctx) -> Vec<Answer> {
     let sid = cx.input("session_id");
-    if cx.event.input.to_string().contains("make") && cx.event.tool() == "Bash" {
-        // `home`, never `.git` as a directory: a pool tree is no session's, and the coordinator's tree's `.git` is a file as a pool
-        // tree's is
-        if let Some(clone) = claimed(cx).filter(|c| home(c) && dirty(c)) {
-            return behind_main(cx, &clone)
-                .map(|n| vec![Answer::Notice(n)])
-                .unwrap_or_default();
-        }
-        return Vec::new();
+    let fp = Path::new(cx.tool_input("file_path"));
+    if let Some(why) = old_path(fp) {
+        cx.block("old-layout-path", fp);
+        return vec![Answer::Refuse(format!("BLOCKED: {why}. Edit it there."))];
     }
-    let Some((clone, registry)) = routed(cx, cx.tool_input("file_path")) else {
-        return Vec::new(); // not a clone file - this hook has no opinion
+    let Some(tree) = routed(cx, fp) else {
+        return Vec::new(); // not the coordinator's tree - this hook has no opinion
     };
-    if let Some(refused) = (!registry).then(|| parked(cx, &clone)).flatten() {
-        return vec![refused];
-    }
     let claim = || {
         if !sid.is_empty() {
             let _ = std::fs::create_dir_all(cx.mapdir());
-            // written over with a truncate: the pages runner's `dispatcher` lists every claim (`pages/src/runner/work.rs`), and
-            // would take a swap's second file for one
-            let _ = std::fs::write(cx.mapdir().join(sid), clone.to_string_lossy().as_bytes());
+            let _ = std::fs::write(cx.mapdir().join(sid), tree.to_string_lossy().as_bytes());
         }
     };
     // the sessions directory is listed at most once a decision, and only when asked ([`claims::Sessions`])
     let sessions = std::cell::OnceCell::new();
-    // Where the coordinator's tree holds its bases and no other live session claims it, a dirty tree and a clean one get the same
-    // answer, so `git status`, slow on a tree this large, is asked only where its answer counts. For the coordinator's tree alone: an
-    // edit in a clone may also be misrouted, which is judged by the session's name, read only for a clean clone.
-    let base = registry.then(|| stale(cx, &clone, true));
-    if matches!(base, Some(None)) && live_claim(cx, &clone, sid, &sessions).is_none() {
+    // where the tree holds its base and no other live session claims it, a dirty tree and a clean one get the same answer, so `git
+    // status`, slow on a tree this large, is asked only where its answer counts
+    let base = stale(cx, &tree);
+    let other = live_claim(cx, &tree, sid, &sessions);
+    if (base.is_none() && other.is_none()) || dirty(&tree) {
         claim();
         return Vec::new();
     }
-    if dirty(&clone) {
-        claim();
-        return Vec::new();
-    }
-    // the session's name is read only here, where `misrouted` judges by it: without a `/rename` it takes reading the whole
-    // transcript, which an edit in a dirty clone, let through above, must not pay. The coordinator's tree is routed by the registry
-    // and never by a name, so none is read for it.
-    let canon = if registry {
-        None
-    } else {
-        cx.session.canonical()
-    };
-    if let Some(refused) = misrouted(cx, &clone, canon.as_deref(), sid, &sessions) {
-        return vec![refused];
+    if let Some(other) = other {
+        return vec![occupied(cx, &tree, &other)];
     }
     claim();
-    let base = base.unwrap_or_else(|| stale(cx, &clone, registry));
-    behind(cx, &clone, base)
+    behind(cx, &tree, base)
 }
 
-// The tree an edit of `fp` lands in where this guard judges it, and whether the layout's registry named it: the registry's
-// coordinator tree in the develop branch layout, else `<main>/.clones/<name>`. None for an edit in neither, or of a tree's root itself.
-fn routed(cx: &Ctx, fp: &str) -> Option<(PathBuf, bool)> {
-    let coordinator = Layout::of(&cx.main)
-        .filter(|l| l.shape() == Shape::Layout)
-        .map(|l| l.coordinator());
-    if let Some(c) = coordinator.filter(|c| {
-        Path::new(fp)
-            .strip_prefix(c)
-            .is_ok_and(|r| !r.as_os_str().is_empty())
-    }) {
-        return Some((c, true));
-    }
-    let prefix = format!("{}/.clones/", cx.main.display());
-    let rest = fp.strip_prefix(&prefix).filter(|r| {
-        r.split_once('/')
-            .is_some_and(|(_, after)| !after.is_empty())
-    })?;
-    let clone = cx
-        .main
-        .join(".clones")
-        .join(rest.split('/').next().unwrap_or(""));
-    // `.is_dir()` on purpose: an edit in a pool tree, a linked worktree whose `.git` is a file, must not claim that tree as the
-    // session's clone
-    clone.join(".git").is_dir().then_some((clone, false))
-}
-
-// The edit refused where its clone is marked parked-pending: the move to the develop branch layout leaves the marker
-// [`karo_text::layout::PARKED_PENDING`] in the clone's `.git`, its JSON naming the coordinator's tree and the time. It is asked before
-// the dirty test and every other, since a parked clone's work, dirty or clean and whoever's, belongs in the coordinator's tree;
-// `make layout-restore STEP=cutover` removes the marker. A marker that does not parse still refuses, naming the registry that holds
-// the tree.
-fn parked(cx: &Ctx, clone: &Path) -> Option<Answer> {
-    let marker = clone.join(".git").join(karo_text::layout::PARKED_PENDING);
-    let mark: Value =
-        serde_json::from_str(&std::fs::read_to_string(marker).ok()?).unwrap_or_default();
-    let (coord, since) = (text(&mark, "coordinator"), text(&mark, "since"));
-    cx.block("parked-clone", clone);
-    let at = Some(since)
-        .filter(|s| !s.is_empty())
-        .map(|s| format!(" at {s}"))
-        .unwrap_or_default();
-    // a marker naming no tree points at the registry the coordinator's tree is read from
-    let work = if coord.is_empty() {
-        let registry = cx.main.join(".git").join(karo_text::builder_pool::FILE);
-        format!(
-            "the coordinator's tree, the `coordinator` entry of {}",
-            registry.display()
-        )
-    } else {
-        format!("{coord}, not here")
-    };
-    Some(Answer::Refuse(format!(
-        "BLOCKED: {} is PARKED - parked by `make layout-move STEP=cutover`{at}. \
-Work in {work}. `make layout-restore STEP=cutover` unparks it.",
-        clone.display()
-    )))
+// The registry's coordinator tree where an edit of `fp` lands in it, the one tree this guard judges. None for an edit elsewhere, or of
+// the tree's root itself.
+fn routed(cx: &Ctx, fp: &Path) -> Option<PathBuf> {
+    let tree = layout(cx)?.coordinator();
+    let inside = fp
+        .strip_prefix(&tree)
+        .is_ok_and(|r| !r.as_os_str().is_empty());
+    inside.then_some(tree)
 }
 
 // The seconds an edit's automatic sync-in may take in all, a GUESS: past them it is ended and the edit refused as on a stale base. The
@@ -356,53 +203,15 @@ Work in {work}. `make layout-restore STEP=cutover` unparks it.",
 // PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first
 const SYNC_BOUND_S: u64 = 25;
 
-// A clean clone behind its base ([`stale`]'s): refused where the mirror carries a stray commit, told where a make runs,
-// fast-forwarded where it can be, and refused where it cannot.
+// A clean tree behind its base ([`stale`]'s): told where a make runs, fast-forwarded where it can be, and refused where it cannot.
 //
-// The base is `develop` for the coordinator's tree because the tools are built from it and builders start on it, so a tree without its
-// tip edits a stale `tasks.md`. A clone's sync-in takes main alone, and so a clone is judged by main alone.
+// The base is `develop` because the tools are built from it and builders start on it, so a tree without its tip edits a stale `tasks.md`.
 // PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first
-// NAMES MAIN: main only where the tiers are off
 fn behind(cx: &Ctx, clone: &Path, base: Option<(&'static str, String)>) -> Vec<Answer> {
     let Some((b, tip)) = base else {
         return Vec::new();
     };
     let holds = |tip: &str| git(clone, &["merge-base", "--is-ancestor", tip, "HEAD"]).ok();
-    let m = cx.main.display();
-    if b == "main"
-        && git(
-            &cx.main,
-            &[
-                "rev-parse",
-                "--verify",
-                "-q",
-                karo_project::text("origin/{branches.main}"),
-            ],
-        )
-        .ok()
-        && !git(
-            &cx.main,
-            &[
-                "merge-base",
-                "--is-ancestor",
-                &tip,
-                karo_project::text("origin/{branches.main}"),
-            ],
-        )
-        .ok()
-    {
-        cx.block("stray-mirror-commit", &cx.main);
-        let last = git(&cx.main, &["log", "-1", "--format=%h %s"]).out;
-        return vec![Answer::Refuse(format!(
-            "BLOCKED: the mirror {m} is carrying a commit GitHub main does not have ({last}), so this clone cannot be judged against it - and \
-`sync-in` will NOT fix it: it reports success.\n\
-That is a STRAY COMMIT in main's tree, almost always a bare `cd {m}` that leaked into the next command (docs/process/worktrees.md, \
-'Name the tree in the command').\n\
-It belongs to whoever made it. Do NOT reset it unless it is yours. Find that session \
-(ListAgents / SendMessage); the recovery that loses nothing is: format-patch or copy the content into THAT session's clone and commit it \
-there, check `git -C {m} status --porcelain` for untracked files a reset would destroy, then `MAIN_TREE_OK=\"taking out my own stray commit\" git -C {m} reset --hard origin/{main}`.", main = karo_project::text("{branches.main}")
-        ))];
-    }
     let c = clone.display();
     if cx.running(clone) {
         cx.permit("behind-under-a-make", clone);
@@ -433,63 +242,42 @@ stale, re-read the file and retry."
     }
     cx.block("stale-head", clone);
     // where the sync-in stopped mid-merge, the aborted merge is named in place of the command to run
-    let next = unwind(cx, clone, merging)
+    let next = unwind(clone, merging)
         .unwrap_or_else(|| format!("Run: cd {c} && scripts/sync-with-main.sh sync-in"));
     vec![Answer::Refuse(format!(
         "BLOCKED: {c} is clean (a new work unit) but behind {b}, a stale base, and the automatic sync-in could not fast-forward it. {next}"
     ))]
 }
 
-// The base `clone` is behind and its tip ([`behind`]'s), or None where it holds it, or where that tip does not exist: `develop`'s for
-// the registry's coordinator tree, main's for a session clone.
+// The base the coordinator's tree is behind, `develop`, and its tip ([`behind`]'s), or None where it holds it, or where that tip does not
+// exist.
 //
 // The coordinator's sync-in takes `develop` and never GitHub main (`scripts/sync-with-main.sh`, `staged_coordinator`): there the tree
 // files onto `staging`, and promotion's integrate step is what brings main in. Main merged straight into the tree
 // would hit conflicts that the integrate step's repair already resolves, for a second person to resolve by hand. A tree refused for a
 // main its sync never takes would be refused at every edit, so the guard and the sync must answer this question alike.
 // PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop
-// NAMES MAIN: main only where the tiers are off
-fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String)> {
-    // `--verify -q`: on a branch with no commit a bare `rev-parse HEAD` prints `HEAD` itself, and the check below would never fire
-    let holds = |tip: &str| git(clone, &["merge-base", "--is-ancestor", tip, "HEAD"]).ok();
-    if registry {
-        let develop = karo_project::text("refs/heads/{branches.develop}");
-        let tip = git(&cx.main, &["rev-parse", "--verify", "-q", develop]).out;
-        return (!tip.is_empty() && !holds(&tip))
-            .then_some((karo_project::text("{branches.develop}"), tip));
-    }
-    // a detached main checkout still stands at `develop`, where the staged tiers put it: main is then what GitHub's was last read as,
-    // and the tree's sync-in puts the checkout back on its branch
-    // PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_follows_develop
-    // (its HEAD read as a file, which starts no git on every edit)
-    let at = std::fs::read_to_string(cx.main.join(".git/HEAD")).unwrap_or_default();
-    let detached = !at.is_empty() && !at.starts_with("ref:");
-    let main = ["HEAD", karo_project::text("origin/{branches.main}")][usize::from(detached)];
-    let head = git(&cx.main, &["rev-parse", "--verify", "-q", main]).out;
-    // a clone's own store may lack main's commit, which reads as behind
-    (!head.is_empty() && !holds(&head)).then_some(("main", head))
+fn stale(cx: &Ctx, tree: &Path) -> Option<(&'static str, String)> {
+    let develop = karo_project::text("refs/heads/{branches.develop}");
+    // `--verify -q`: a bare `rev-parse` of a branch that is not there prints its name, and the check below would never fire
+    let tip = git(&cx.main, &["rev-parse", "--verify", "-q", develop]).out;
+    let holds = || git(tree, &["merge-base", "--is-ancestor", &tip, "HEAD"]).ok();
+    (!tip.is_empty() && !holds()).then(|| (karo_project::text("{branches.develop}"), tip.clone()))
 }
 
-// The session's tree. In the develop branch layout it is the registry's coordinator tree, and only for the coordinator's session
-// ([`stands_in`]); elsewhere it is the clone this session's claim names. None for any other session.
+// The session's tree: the registry's coordinator tree, and only for the coordinator's session ([`stands_in`]). None for any other.
 // PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`
 fn claimed(cx: &Ctx) -> Option<PathBuf> {
-    let sid = cx.input("session_id");
-    if sid.is_empty() {
+    if cx.input("session_id").is_empty() {
         return None;
     }
-    if let Some(l) = layout(cx) {
-        let tree = l.coordinator();
-        return stands_in(cx, &tree).then_some(tree);
-    }
-    std::fs::read_to_string(session_claims::file(&cx.main, sid))
-        .ok()
-        .map(PathBuf::from)
+    let tree = layout(cx)?.coordinator();
+    stands_in(cx, &tree).then_some(tree)
 }
 
-// The develop branch layout of the main checkout, where its registry names the coordinator's tree.
+// The layout of the main checkout, where its registry names the coordinator's tree.
 fn layout(cx: &Ctx) -> Option<Layout> {
-    Layout::of(&cx.main).filter(|l| l.shape() == Shape::Layout)
+    Layout::of(&cx.main).filter(Layout::has_coordinator)
 }
 
 // Whether the session stands in `tree` - its `cwd` there or under it - which in the layout makes it the coordinator's session: no
@@ -502,14 +290,6 @@ fn stands_in(cx: &Ctx, tree: &Path) -> bool {
     cwd.zip(real(tree)).is_some_and(|(at, t)| at.starts_with(t))
 }
 
-// Whether `tree` is a session's own tree: the coordinator's tree of its layout - the registry's coordinator entry, or a session clone,
-// the common directory's parent - and never a linked pool tree. Do not test for `.git` as a directory instead: it is a file in a pool
-// tree and in the layout's coordinator tree alike.
-fn home(tree: &Path) -> bool {
-    let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
-    Layout::of(tree).is_some_and(|l| real(&l.coordinator()) == real(tree))
-}
-
 // The git common directory of `tree` (the resolver's, never `<tree>/.git`, a file in a worktree); `<tree>/.git` where none resolves.
 fn common(tree: &Path) -> PathBuf {
     Layout::of(tree).map_or_else(|| tree.join(".git"), |l| l.common().to_path_buf())
@@ -520,36 +300,22 @@ fn said(cx: &Ctx, clone: &Path) -> Option<PathBuf> {
     karo_base::once::file(&common(clone), &cx.event.input)
 }
 
-// The lines a prompt says: the unnamed-session notice, the tracked-pointer notice, the lane's unread lines and its standing hold. It
+// The lines a prompt says: the tracked-pointer notice, the lane's unread lines and its standing hold. It
 // syncs nothing, so that no prompt waits on a sync: the tree takes its base at an edit ([`behind`]), at `make file-staged` and at a
 // sync-in by hand, and the main checkout moves at a push or a sync-in.
 // PROCESS: SYNC_IN_LOCK_BOUNDED.prompt_syncs_nothing
 fn prompt(cx: &Ctx) -> Vec<String> {
-    let sid = cx.input("session_id");
-    if sid.is_empty() {
-        return Vec::new();
-    }
-    // another session of the layout's checkout is told nothing: its name gives no clone there, and the lane is not its to run
+    // another session of the checkout is told nothing: the lane is not its to run
     let Some(clone) = claimed(cx) else {
-        return if layout(cx).is_some() {
-            Vec::new()
-        } else {
-            unnamed(cx, sid)
-        };
-    };
-    // a claim naming a pool tree is no session's clone
-    if !home(&clone) {
         return Vec::new();
-    }
+    };
     let mut lines = Vec::new();
-    let notice = session_claims::file(&cx.main, &format!("{sid}.feature-json-notice"));
     let listed = git(&clone, &["ls-files", "--", ".tooling/feature.json"]).out;
-    let tracked = listed.lines().next();
-    if let Some(pointer) = tracked.filter(|_| !notice.exists()) {
-        // no claim makes this directory in the develop branch layout, and without it the marker is not written and the notice is
-        // said at every prompt
-        let _ = std::fs::create_dir_all(cx.mapdir());
-        let _ = std::fs::write(&notice, "");
+    let record = said(cx, &clone);
+    let now = i64::try_from(karo_os::iso::now_secs()).unwrap_or(0);
+    let fresh =
+        |p: &&str| karo_base::once::repeat(record.as_deref(), "feature-json", p, now).is_none();
+    if let Some(pointer) = listed.lines().next().filter(fresh) {
         lines.push(format!(
             "clone-sync: {pointer} is TRACKED again in {c}, so a merge can bring a peer's copy, and a tool that reads it \
 files your work under their feature. Fix: cd {c} && git rm --cached {pointer} && git commit -m 'chore: untrack the active-feature pointer'",
@@ -588,30 +354,6 @@ fn hold_line(cx: &Ctx, clone: &Path, git_dir: &Path) -> Option<String> {
         })
 }
 
-// The notice for a session whose name gives no clone, said once a session.
-fn unnamed(cx: &Ctx, sid: &str) -> Vec<String> {
-    let notice = session_claims::file(&cx.main, &format!("{sid}.name-notice"));
-    if notice.exists() {
-        return Vec::new();
-    }
-    let _ = std::fs::create_dir_all(cx.mapdir());
-    let _ = std::fs::write(&notice, "");
-    match cx.session.canonical() {
-        None => vec![format!(
-            "clone-sync: this session's name does not resolve (no /rename record in its transcript and no entry for it under {}), so it has NO \
-valid clone name. Read-only work is fine. If you are going to modify this repo, ask the GM to /rename the session NOW - before the recon, \
-not after it.",
-            cx.session.sessions_dir.display()
-        )],
-        Some(c) if forbidden(&c, &cx.main) => vec![format!(
-            "clone-sync: this session resolves to the FORBIDDEN '.clones/{}' (unnamed, auto-derived, or named after a repository). Read-only \
-work is fine. If you are going to modify this repo, ask the GM to /rename the session NOW - before the recon, not after it.",
-            c.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
-        )],
-        Some(_) => Vec::new(),
-    }
-}
-
 // A merge in progress in `tree` (its `MERGE_HEAD`).
 fn mid_merge(tree: &Path) -> bool {
     git(tree, &["rev-parse", "-q", "--verify", "MERGE_HEAD"]).ok()
@@ -620,7 +362,7 @@ fn mid_merge(tree: &Path) -> bool {
 // The merge an automatic sync-in began in `tree` and did not finish, aborted, and the one line that says so - the files that stopped
 // it and who resolves them, opening `Its merge`. None where the sync-in left no merge of its own (`before`: one stood before it ran).
 // An automatic step never leaves a half merge: someone would have to find the conflicted files and abort it by hand.
-fn unwind(cx: &Ctx, tree: &Path, before: bool) -> Option<String> {
+fn unwind(tree: &Path, before: bool) -> Option<String> {
     if before || !mid_merge(tree) {
         return None;
     }
@@ -632,14 +374,8 @@ fn unwind(cx: &Ctx, tree: &Path, before: bool) -> Option<String> {
         "could NOT be aborted - run git merge --abort there",
         "was aborted",
     ][usize::from(git(tree, &["merge", "--abort"]).ok())];
-    let t = tree.display();
-    let owner = if Layout::of(&cx.main).is_some_and(|l| l.shape() == Shape::Layout) {
-        "Promotion's integrate repair owns that conflict: resolve nothing here.".to_owned()
-    } else {
-        format!("Resolve it by hand: cd {t} && scripts/sync-with-main.sh sync-in")
-    };
     Some(format!(
-        "Its merge stopped on a conflict in {files} and {how}. {owner}"
+        "Its merge stopped on a conflict in {files} and {how}. Promotion's integrate repair owns that conflict: resolve nothing here."
     ))
 }
 

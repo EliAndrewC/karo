@@ -85,7 +85,6 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
         "karo-check  (a suite or a tool",
         "t245  (a builder's scratch",
         "the develop branch layout's trees ",
-        "/old  (clone or worktree old",
         "/.git  (the mirror",
         "the rest of ",
         "pip  (cache pip",
@@ -97,9 +96,7 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
         assert!(out.contains(want), "{want:?} in\n{out}");
     }
     // the trees are not counted twice, nor the cache, nor the scratch root in the rest of /tmp
-    for dir in [".clones", ".worktrees"] {
-        assert!(!out.contains(&format!("/{dir}  (the mirror")), "{out}");
-    }
+    assert!(!out.contains("/.worktrees  (the mirror"), "{out}");
     assert!(!out.contains("l7r-cargo-target  (cache"), "{out}");
     assert!(!out.contains("claude-4242  (a builder's"), "{out}");
     // the dry run removed nothing

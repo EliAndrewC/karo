@@ -22,7 +22,7 @@
 
 use std::path::{Path, PathBuf};
 
-use karo_text::layout::{own_git_dir, Layout, Shape};
+use karo_text::layout::{own_git_dir, Layout};
 use serde_json::json;
 
 use crate::{reply, Reply};
@@ -111,7 +111,7 @@ struct Home {
 
 fn home(cwd: &Path) -> Result<Home, String> {
     let layout = Layout::of(cwd).ok_or_else(|| format!("{} is in no repository", cwd.display()))?;
-    if layout.shape() != Shape::Layout {
+    if !layout.has_coordinator() {
         return Err("not the develop branch layout - a paperwork tree stands under the main checkout's .worktrees/, which the pool's registry names only there".to_owned());
     }
     Ok(Home {

@@ -12,7 +12,7 @@ command of the pool. The registry on disk is the guard's `karo_text::builder_poo
 
 In `src/builder_tree/`, a tree handed out:
 
-- Whether one is: `settled.rs` (already held, or the main checkout has commits to file first), `count.rs`, `pids.rs`, `pause.rs`.
+- Whether one is: `settled.rs` (already held, or the main checkout has commits to file first), `count.rs`, `pids.rs`.
 - Which free tree: `launched.rs` (its last builder still lives), `rehold.rs` (freed by hand with its work in it), `pin.rs` (someone's
   uncommitted work kept first), `cold.rs` (none free, so one is made).
 - Where it starts: `start.rs`, `base.rs` (`develop`'s tip), `keep.rs`, `rehand.rs` and `grow.rs` (a lane repair's), `task_branch.rs`.

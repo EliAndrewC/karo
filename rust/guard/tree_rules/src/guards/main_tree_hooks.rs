@@ -15,7 +15,7 @@ use karo_hooks::protocol::{Answer, Event, Guard};
 use karo_hooks::worked::Worked;
 use karo_os::log;
 use karo_os::session::Session;
-use karo_text::layout::{Layout, Shape};
+use karo_text::layout::Layout;
 use karo_tree_walk::tree::{
     classify, context_line, explain, judge as tree_judge, normpath, Verdict,
 };
@@ -219,7 +219,7 @@ A write the mirror itself must have goes through Bash, with MAIN_TREE_OK=\"<reas
 
 // `path` with its layout and its mirror, where it is a file of the mirror.
 fn in_mirror(path: String) -> Option<(String, Layout, String)> {
-    let layout = Layout::of(Path::new(&path)).filter(|l| l.shape() == Shape::Layout)?;
+    let layout = Layout::of(Path::new(&path)).filter(Layout::has_coordinator)?;
     let main = layout.main_checkout().to_string_lossy().into_owned();
     (classify(Some(&path), &main) == "main").then_some((path, layout, main))
 }

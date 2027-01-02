@@ -22,7 +22,7 @@ pub fn has(hay: &str, needle: &str) {
 }
 
 // The registry's entry naming `root` as the coordinator's tree ([`COORDINATOR`](karo_text::builder_pool::COORDINATOR)), beside any other
-// the registry holds, so the layout resolver answers [`Shape::Layout`](karo_text::layout::Shape::Layout) and never falls back to the
+// the registry holds, so the layout resolver reads it and never falls back to the
 // common directory's parent. `root` is the coordinator's tree because it is the tree these tests land and carry in, where the switch
 // record is read and a done ref is spent. It keeps the common directory in itself, the main checkout and the coordinator's tree being
 // one here.
@@ -38,8 +38,8 @@ pub fn coordinator(root: &Path) {
     pool.retain(|t| !t.coordinator());
     pool.push(entry);
     karo_text::builder_pool::write(&common, &pool).unwrap();
-    let shape = karo_text::layout::Layout::of(root).unwrap().shape();
-    assert_eq!(shape, karo_text::layout::Shape::Layout);
+    let layout = karo_text::layout::Layout::of(root).unwrap();
+    assert!(layout.has_coordinator());
 }
 
 // A hook of the clone's that acts once, while `flag` stands in the common git directory, then removes it.

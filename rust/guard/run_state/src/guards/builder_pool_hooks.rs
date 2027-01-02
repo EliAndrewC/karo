@@ -8,7 +8,7 @@
 //
 // Refused, each refusal naming the pool's own command for it (`rust/gate/crates/task_tree/src/builder_tree.rs`):
 // - `git worktree add` of a tree under the clones directory (`.clones/`) or, in the develop branch layout (the layout resolver's
-//   `Shape::Layout`), under the main checkout's `.worktrees/`. The trees the tooling makes there are made inside its programs,
+//   word), under the main checkout's `.worktrees/`. The trees the tooling makes there are made inside its programs,
 //   which no hook reads, so they are exempt by where the call is made and not by a name that a hand command could take. A scratch
 //   worktree outside both passes.
 // - `git worktree remove` or `move` of a pool tree, named by its path or by its path's last whole components, which git tries first
@@ -36,7 +36,7 @@ use karo_lane_facts::builds_outside::real;
 use karo_os::log;
 use karo_os::session::Session;
 use karo_text::builder_pool;
-use karo_text::layout::{self, Layout, Shape};
+use karo_text::layout::{self, Layout};
 use karo_text::shape::shlex;
 use karo_text::spelled;
 use karo_tree_walk::tree::walk;
@@ -121,7 +121,7 @@ pub(crate) fn refusal(
     // where the tooling makes trees: the clones directory, and in the develop branch layout the main checkout's `.worktrees/` as
     // well
     let trees = Layout::of(main)
-        .filter(|l| l.shape() == Shape::Layout)
+        .filter(Layout::has_coordinator)
         .map(|l| l.main_checkout().join(layout::WORKTREES));
     // a place in a project worked on by each of its names, since a glob, a relative word or a variable reaches it by either
     let worked = Worked::here();

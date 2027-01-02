@@ -2,16 +2,16 @@
 // `develop`'s snapshot; a coordinator's filing goes onto `staging` by `make file-staged`, which the correctness tier promotes to
 // `develop` with the hand-ins. So a session's push to main is refused, naming that command: a `git push` whose refspec writes `main`,
 // `scripts/sync-with-main.sh done` or `push`, and the make targets that push ([`MAKES`]). The lane's runner pushes from its own process, never through a
-// session's Bash call, so this hook never sees it; in a repository of any other shape everything passes. `MAIN_PUSH_OK` with a reason is the
+// session's Bash call, so this hook never sees it; in a repository with no pool everything passes. `MAIN_PUSH_OK` with a reason is the
 // escape (a repair the GM asked for by hand).
 //
 // The repository is read where the command stands - the event's `cwd`, a `cd`, a `git -C`, a `make -C`, an absolute script
-// path - and a command whose place the hook cannot tell (no `cwd` and no literal path) passes: the shape is a clone's.
+// path - and a command whose place the hook cannot tell (no `cwd` and no literal path) passes: no repository can be judged.
 
 use std::path::Path;
 
 use super::tiers::git_sub;
-use karo_text::layout::{self, Layout, Shape};
+use karo_text::layout::{self, Layout};
 use karo_text::spelled;
 use karo_tree_walk::tree;
 
@@ -89,13 +89,12 @@ fn pushes(words: &[&str], dir: &str) -> Option<String> {
     None
 }
 
-// Whether the repository at `repo` is a tree of a clone in the develop branch layout. Its git common directory comes from the layout
+// Whether the repository at `repo` is a tree of a project with its pool: its registry names a coordinator. Its git common directory comes from the layout
 // resolver, so a builder's or the coordinator's tree under `/karo/.worktrees/` (its `.git` a file) is judged by its registry,
 // and no git is started. A place that is no directory is no such tree.
 fn staged(repo: &str) -> bool {
     let at = Path::new(repo);
-    at.is_dir()
-        && layout::common_dir(at).is_some_and(|c| Layout::from_common(&c).shape() == Shape::Layout)
+    at.is_dir() && layout::common_dir(at).is_some_and(|c| Layout::from_common(&c).has_coordinator())
 }
 
 // The first push to main of `cmd` from such a clone, the shell standing in `standing` ("" where the event named none).

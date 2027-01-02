@@ -264,7 +264,7 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
 // builder's, is still refused.
 fn registry_coordinator(tree: &Path, common: &Path) -> Result<bool, String> {
     let layout = karo_text::layout::Layout::from_common(common);
-    if layout.shape() != karo_text::layout::Shape::Layout {
+    if !layout.has_coordinator() {
         return Ok(false);
     }
     let top = must(tree, &["rev-parse", "--show-toplevel"])?;

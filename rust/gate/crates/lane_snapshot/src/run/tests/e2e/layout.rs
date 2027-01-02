@@ -1,6 +1,6 @@
 // The develop branch layout crossed whole, on a scratch world of its shape: the main checkout (`repo`, the stand-in for the real
 // one), its bare `origin`, and every tree a linked worktree under its `.worktrees/` - the coordinator's (the pool registry's reserved
-// holder, so the layout resolver answers [`Shape::Layout`]), a builder's `b1`, the correctness tier's `check` (made by the pool
+// holder, as the layout resolver reads it), a builder's `b1`, the correctness tier's `check` (made by the pool
 // from the coordinator's tree) and the lane's `land`. A handout of `b1` on its task branch at `develop`; its hand-in onto `staging`; the correctness tier moving `develop` over it; the lane landing
 // `develop`'s snapshot on `main` and the landed task's branch deleted; and the main checkout left clean, on the commit it stood at.
 // No description stands in for it: what five crates each leave in the refs and the linked worktrees is what the next reads.
@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 
 use karo_gate_core::ci::fixtures::{git, put};
 use karo_text::builder_pool::{self, Started, Tree};
-use karo_text::layout::{Layout, Shape, WORKTREES};
+use karo_text::layout::{Layout, WORKTREES};
 
 use super::*;
 use karo_gate_lane_batch::run::done_refs;
@@ -169,7 +169,7 @@ fn a_task_branch_is_handed_out_handed_in_checked_and_landed() {
     let w = world("end-to-end-layout");
     let coordinator = new_shape(&w);
     let layout = Layout::from_common(&w.common);
-    assert_eq!(layout.shape(), Shape::Layout);
+    assert!(layout.has_coordinator());
     assert_eq!(layout.main_checkout(), w.checkout);
     assert_eq!(layout.switch_home(), coordinator);
     let checkout_at = git(&w.checkout, &["rev-parse", "HEAD"]);

@@ -269,7 +269,7 @@ seen "$OUT" '0 records' && ok "a second restore adds nothing" || no "a second re
 
 echo "17. the develop branch layout (463 T072, plan D2; T87): the common directory the resolver names, the branch the coordinator's, /karo's config untouched"
 N="$T/n/karo"; layout_repo "$N"
-[ "$(cd "$N/.worktrees/b1" && "$REPO/scripts/gates/karo-gate.sh" layout shape 2>&1)" = layout ] && ok "the fixture is the new shape (the resolver says layout)" || no "the fixture is the new shape"
+[ "$(cd "$N/.worktrees/b1" && "$REPO/scripts/gates/karo-gate.sh" layout coordinator 2>&1)" = "$N/.worktrees/coordinator" ] && ok "the fixture's registry names the coordinator's tree" || no "the fixture's registry names the coordinator's tree"
 CFG=$(cat "$N/.git/config")
 answer "$N" "quote-check%3A0011" 2026-12-01T00:00:00Z fb PASS
 lines "$N" 463-z.jsonl 1 2

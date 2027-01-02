@@ -17,7 +17,7 @@ use std::time::SystemTime;
 
 use karo_os::tool::ask;
 use karo_text::builder_pool;
-use karo_text::layout::{Layout, Shape, WORKTREES};
+use karo_text::layout::{Layout, WORKTREES};
 
 use super::leftovers::credentials_kept;
 use super::tmp::unused;
@@ -27,7 +27,7 @@ use super::{idle, worktrees, Config, Worktree};
 // mirror; None in the older layout, whose own trees stand under the clones directory.
 pub(crate) fn layout_trees(c: &Config) -> Option<PathBuf> {
     Layout::of(&c.mirror)
-        .filter(|l| l.shape() == Shape::Layout)
+        .filter(Layout::has_coordinator)
         .map(|l| l.main_checkout().join(WORKTREES))
 }
 

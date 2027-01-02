@@ -567,18 +567,6 @@ fn a_session_in_any_tree_is_located_at_the_coordinator_s() {
     }
 }
 
-// The one case of the older layout kept while `locate` still answers for it: a session clone is located at itself. It goes with that
-// arm (S1512).
-#[test]
-fn a_session_clone_is_located_at_itself() {
-    let root = dir("old");
-    let clone = root.join("main/.clones/mine");
-    std::fs::create_dir_all(clone.join(".git")).unwrap();
-    let clone = clone.canonicalize().unwrap();
-    let here = Some((clone.clone(), "mine".to_owned()));
-    assert_eq!(locate(clone.to_str().unwrap()), here);
-}
-
 // A state file's pid of 1, 0, nothing, junk or 4294967295 (which the `kill` program reads as -1) never becomes a kill target. The
 // targets are read through the signal guard's `arg`, and nothing is sent.
 #[test]

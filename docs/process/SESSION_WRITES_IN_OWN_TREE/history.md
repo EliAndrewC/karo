@@ -183,3 +183,14 @@
   session's tree as one to `/karo` is. A write through any other link is refused, since no word of it can be moved.
 - **Rejected**: every place resolved inside the walk, which other guards read for the path as written.
 - **Reopens**: a write found in the main checkout of a project worked on, by any name.
+
+## An edit under the old layout is refused (2027-01-02, S1512, `named_refused`)
+
+- **Weighed**: a further attempt after 463 T005, T011 and 526 T04, not enough because they judged the mirror and the trees alone, and
+  the directory where sessions worked until feature 463 was still read as a place for trees: an edit there passed in silence, into files no
+  tool reads. Let it pass, now that nothing stands there, or refuse it.
+- **Taken**: `clone_sync_hooks` refuses an edit of a path under the older layout's directory in a checkout whose registry names a coordinator, naming
+  the migration's page and the coordinator's tree (`layout::old_path`); `karo-gate layout` answers such a place with the same words.
+  The answers the resolver, the session's facts and the guard still gave for that layout are gone.
+- **Rejected**: every directory of that name: gm-assistant's own are its sessions' trees, and its registry names no coordinator.
+- **Reopens**: a tree of work found in that directory of this project, or gm-assistant's refused.

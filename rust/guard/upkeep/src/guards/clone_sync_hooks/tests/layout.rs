@@ -1,7 +1,6 @@
 // The develop branch layout: once the registry names the coordinator's tree (`.worktrees/coordinator` of the main checkout, whose `.git`
 // is a file naming the checkout's), the prompt finds that tree without a claim, reads the lane's lines and its hold from the common
-// directory, says the hold once from a record there, and a dirty tree's test run behind main is told so. Each fails where `.git` is
-// joined onto the tree or asked to be a directory.
+// directory, and says the hold once from a record there. Each fails where `.git` is joined onto the tree or asked to be a directory.
 
 use std::path::Path;
 
@@ -50,24 +49,10 @@ fn the_coordinators_tree_is_found_and_its_lane_read_from_the_common_directory() 
 }
 
 #[test]
-fn a_pool_tree_is_no_sessions_tree() {
-    let w = World::new("layout-pool");
-    let b1 = w.main.join(".worktrees/b1");
-    let b = b1.to_string_lossy();
-    assert!(git(&w.main, &["worktree", "add", "-q", "--detach", &b]).ok());
-    assert!(!super::super::home(&b1));
-    assert!(super::super::home(&w.clone));
-    // the checkout is no session's tree once the registry names the coordinator's
-    assert!(!super::super::home(&w.main));
-    assert!(!super::super::home(Path::new("/")));
-}
-
-#[test]
 fn a_tree_with_no_git_above_it_keeps_its_own_git_dir() {
     let bare = karo_os::tempdir::TempDir::new("guard-cs-nogit");
     let at = bare.join("t");
     assert_eq!(super::super::common(&at), at.join(".git"));
-    assert!(!super::super::home(&at));
 }
 
 // Main moves on one commit the coordinator's tree does not have, `origin/main` following.
@@ -82,8 +67,8 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(w)] if w.contains(words))
 }
 
-// An edit in the registry's coordinator tree is routed as a session clone's is: claimed, and a clean tree behind `develop` fast-forwarded
-// first, though its path is under no `.clones/`.
+// An edit in the registry's coordinator tree is claimed, and a clean tree behind `develop` fast-forwarded
+// first.
 // Asserts SYNC_IN_LOCK_BOUNDED.stale_base_synced_first.
 #[test]
 fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded() {
@@ -108,8 +93,19 @@ fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded
         .is_empty());
 }
 
-// The registry names the coordinator's tree, never the session's name - so a session named for another clone, or for a repository, is
-// not refused there by name; another live session's claim on it still is.
+// Catches an edit under the old layout's `.clones/` let through, as it was while nothing stood there, or refused without the way on.
+// Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
+#[test]
+fn an_edit_under_the_old_layout_is_refused_naming_the_migration() {
+    let w = World::new("old-path");
+    let got = w.edit("s", "", &w.main.join(".clones/mine/a.txt"));
+    assert!(refused(&got, "since the migration"), "{got:?}");
+    assert!(refused(&got, &w.clone.to_string_lossy()), "{got:?}");
+    assert!(!w.main.join(".tooling/session-claims/s").exists());
+}
+
+// The registry names the coordinator's tree, never the session's name - so a session with any name edits there; another live session's
+// claim on it still refuses.
 #[test]
 fn the_coordinators_tree_is_routed_by_the_registry_never_the_sessions_name() {
     let w = World::new("layout-names");
@@ -133,8 +129,7 @@ fn the_coordinators_tree_is_routed_by_the_registry_never_the_sessions_name() {
     );
 }
 
-// In the layout a session may carry any name, the repository's own included: its first prompt says neither of the unnamed-session
-// notices. The session clones' shape keeps both (`an_unnamed_session_is_told_once`).
+// In the layout a session may carry any name, the repository's own included: its first prompt asks for no `/rename`.
 #[test]
 fn a_session_named_after_the_repository_is_not_told_to_rename_in_the_layout() {
     let w = World::new("layout-unnamed");

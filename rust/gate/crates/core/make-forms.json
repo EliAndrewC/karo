@@ -9,7 +9,6 @@
     "reviews ledger-owed"
   ],
   "it answers a question": [
-    "builder-tree layout check",
     "builder-tree list",
     "claims coverage",
     "claims owed",

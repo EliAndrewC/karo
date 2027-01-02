@@ -21,9 +21,8 @@
 //   `origin/main` holds.
 // - `pushed` (`scripts/sync-with-main.sh done`, after its push): each held tree whose work is on `origin/main` named with its release
 //   and left held (`pushed.rs`).
-// - `pause` and `unpause` (`make layout-pause`, `make layout-unpause`): the cutover's stop on new handouts (`pause.rs`).
-// - `drop <tree>` with `REASON` (`make builder-tree-drop`): the way a pool tree and its cache are removed by hand, but for the layout
-//   migration's rollback (`make layout-restore STEP=trees`). The tool itself drops the free, clean trees past the cap (`shed.rs`).
+// - `drop <tree>` with `REASON` (`make builder-tree-drop`): the way a pool tree and its cache are removed by hand.
+//   The tool itself drops the free, clean trees past the cap (`shed.rs`).
 // - `adopt <tree> [<tasks> <feature>]` (`make builder-tree-adopt`): a worktree made outside the pool joins it under its own name, its
 //   cache as warm as it was.
 // - The lane's tree, `.worktrees/land` (`KARO_LANE_TREE` names another), is adopted by the same command with no task, under the reserved
@@ -57,7 +56,7 @@ pub use karo_gate_task_base::place::feature_key;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: karo-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | check-develop [<commit>] | file-head | layout check [trees|cutover|park] | pause | unpause | left-out <tasks|feature> <feature> [<exported feature>]\n";
+const USAGE: &str = "usage: karo-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | check-develop [<commit>] | file-head | left-out <tasks|feature> <feature> [<exported feature>]\n";
 const RESERVED: &str = "builder-tree: refused - `lane`, `check` and `coordinator` are the landing lane's, the correctness tier's and the coordinator's reserved holders (feature 461 D1, D20; 463 D3): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = karo_text::names::POOL_LOG;
@@ -456,10 +455,10 @@ struct How {
     kept: bool,
 }
 
-// What holds a new handout back: the cutover's pause, then a full process table. Memory in use holds none back: a held builder adds
+// What holds a new handout back: a full process table. Memory in use holds none back: a held builder adds
 // little of its own, its compiles wait on the build slots, and one instant's reading bounds nothing.
-fn held_back(p: &Pool, env: &Env) -> Option<Reply> {
-    pause::refusal(&p.common).or_else(|| pids::refusal(env))
+fn held_back(env: &Env) -> Option<Reply> {
+    pids::refusal(env)
 }
 
 // The start a handout brings its tree to, or its refusal: a reserved task, a start not found, a discard with no reason.
@@ -631,7 +630,7 @@ fn take(
         return answer;
     }
     // a tree the tasks already hold is handed back above; a new one waits as `held_back` says
-    if let Some(refusal) = held_back(p, env) {
+    if let Some(refusal) = held_back(env) {
         return refusal;
     }
     let mut notes = landed_held(p, &trees);
@@ -875,10 +874,7 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
         ("lane", _) => lane_start(&p, env),
         ("check", c) => check::check(&p, &check::BATCH, c, env),
         ("check-develop", c) => check::check(&p, &check::DEVELOP, c, env),
-        ("layout", _) => layout::run(&p, &args[1..], env),
         (filing::VERB, _) => filing::file_head(&p, env),
-        ("pause", _) => pause::pause(&p, env),
-        ("unpause", _) => pause::unpause(&p, env),
         _ => refused(USAGE.to_owned()),
     }
 }
@@ -899,13 +895,11 @@ mod hooks_path;
 pub mod keep;
 mod large;
 mod launched;
-mod layout;
 mod left;
 mod left_out;
 pub mod new_project;
 pub mod occupied;
 mod park;
-pub mod pause;
 mod pids;
 mod pin;
 mod pushed;

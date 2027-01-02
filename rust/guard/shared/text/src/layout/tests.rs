@@ -23,60 +23,70 @@ fn name_coordinator(common: &Path, tree: &Path) {
     crate::builder_pool::write(common, &[entry]).unwrap();
 }
 
+// Catches a repository with no pool answered with trees outside its own `.worktrees/`, or a tree only named `coordinator` in the
+// registry, held by nobody, taken for the coordinator's.
 #[test]
-fn today_s_clone_answers_as_the_derivations_do_today() {
-    let dir = TempDir::new("layout-clone");
-    let root = std::fs::canonicalize(dir.path()).unwrap();
-    let mirror = root.join("karo");
-    std::fs::create_dir_all(mirror.join(".git")).unwrap();
-    let clone = mirror.join(".clones/karo-backlog");
-    let common = clone.join(".git");
-    std::fs::create_dir_all(common.join("refs")).unwrap();
-    let b1 = mirror.join(".clones/karo-backlog-b1");
-    worktree(&common, &b1, "karo-backlog-b1");
-    std::fs::create_dir_all(b1.join("rust/guard")).unwrap();
-
-    // from the clone itself, from a tree beside it, from a file deep in one: the same answers
-    for at in [
-        clone.clone(),
-        b1.clone(),
-        b1.join("rust/guard"),
-        b1.join("rust/guard/none.rs"),
-    ] {
-        let l = Layout::of(&at).unwrap();
-        assert_eq!(l.shape(), Shape::Clone, "{}", at.display());
-        assert_eq!(l.common(), common.as_path());
-        assert_eq!(l.main_checkout(), mirror, "the mirror, cut at /.clones/");
-        // no registry entry: the common directory's parent
-        assert_eq!(l.coordinator(), clone);
-        assert_eq!(l.switch_home(), clone, "tiers::clone_of's answer today");
-        assert_eq!(l.carry_tree(), clone);
+fn a_repository_whose_registry_holds_no_coordinator_is_its_own() {
+    let dir = TempDir::new("layout-plain");
+    let checkout = std::fs::canonicalize(dir.path()).unwrap().join("karo");
+    let common = checkout.join(".git");
+    let coord = checkout.join(".worktrees/coordinator");
+    std::fs::create_dir_all(&common).unwrap();
+    worktree(&common, &coord, "coordinator");
+    let plain = |at: &Path| {
+        let l = Layout::of(at).unwrap();
+        assert!(!l.has_coordinator());
         assert_eq!(
-            l.role_tree("land"),
-            mirror.join(".clones/karo-backlog-land")
+            (l.main_checkout(), l.coordinator()),
+            (checkout.clone(), checkout.clone())
         );
-        assert_eq!(l.role_tree("b2"), mirror.join(".clones/karo-backlog-b2"));
-        assert_eq!(
-            l.role_tree("check"),
-            mirror.join(".clones/karo-backlog-check")
-        );
-    }
-    // a registry of builders and the lane's tree, but no coordinator: still the clone's shape
-    let lane = Tree {
-        tree: mirror.join(".clones/karo-backlog-land"),
+        assert_eq!(l.role_tree("land"), checkout.join(".worktrees/land"));
+    };
+    plain(&checkout);
+    let free = Tree {
+        tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![crate::builder_pool::LANE.to_owned()],
+        tasks: Vec::new(),
         since: String::new(),
     };
-    crate::builder_pool::write(&common, &[lane]).unwrap();
-    assert_eq!(Layout::from_common(&common).shape(), Shape::Clone);
+    crate::builder_pool::write(&common, &[free]).unwrap();
+    plain(&checkout);
+    plain(&coord);
+}
 
-    // the mirror itself: its own `.git`, no `.clones/` above it, so the main checkout is the parent of that `.git`, the mirror
-    let m = Layout::of(&mirror).unwrap();
-    assert_eq!(
-        (m.shape(), m.main_checkout(), m.coordinator()),
-        (Shape::Clone, mirror.clone(), mirror.clone())
-    );
+// Catches an old path let by, another repository's own `.clones/` refused, or a refusal that names neither the migration nor the
+// coordinator's tree.
+// Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
+#[test]
+fn a_path_under_the_old_layout_is_refused_naming_the_migration() {
+    let dir = TempDir::new("layout-old-path");
+    let checkout = std::fs::canonicalize(dir.path()).unwrap().join("karo");
+    let common = checkout.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let old = checkout.join(".clones/mine/docs/a.md");
+    assert_eq!(old_path(&old), None);
+    let coord = checkout.join(".worktrees/coordinator");
+    worktree(&common, &coord, "coordinator");
+    name_coordinator(&common, &coord);
+    let why = old_path(&old).unwrap();
+    for named in [
+        &old.display().to_string(),
+        MIGRATION,
+        &coord.display().to_string(),
+    ] {
+        assert!(why.contains(named), "{why}");
+    }
+    let page = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../..")
+        .join(MIGRATION);
+    assert!(page.is_file());
+    for other in [
+        coord.join("a.md"),
+        checkout.join("a.md"),
+        dir.join("none/.clones/x/a.md"),
+    ] {
+        assert_eq!(old_path(&other), None);
+    }
 }
 
 #[test]
@@ -90,19 +100,10 @@ fn the_new_layout_answers_from_the_checkout_once_the_registry_names_the_coordina
     worktree(&common, &coord, "coordinator");
     let b1 = checkout.join(".worktrees/b1");
     worktree(&common, &b1, "b1");
-    // before the registry names the coordinator, the checkout reads as the clone's shape: the coordinator is the common
-    // directory's parent
-    let before = Layout::of(&b1).unwrap();
-    assert_eq!(
-        (before.shape(), before.coordinator()),
-        (Shape::Clone, checkout.clone())
-    );
-    assert_eq!(before.role_tree("land"), root.join("karo-land"));
-
     name_coordinator(&common, &coord);
     for at in [checkout.clone(), coord.clone(), b1.clone()] {
         let l = Layout::of(&at).unwrap();
-        assert_eq!(l.shape(), Shape::Layout, "{}", at.display());
+        assert!(l.has_coordinator());
         assert_eq!(l.common(), common.as_path());
         assert_eq!(l.main_checkout(), checkout);
         assert_eq!(l.coordinator(), coord);
@@ -112,65 +113,6 @@ fn the_new_layout_answers_from_the_checkout_once_the_registry_names_the_coordina
         assert_eq!(l.role_tree("land"), checkout.join(".worktrees/land"));
         assert_eq!(l.role_tree("b2"), checkout.join(".worktrees/b2"));
     }
-}
-
-// The move registers the new trees free, the coordinator's among them, before the cutover reserves them. Until then the resolver
-// must stay on the clone's shape, or every reader would look for state that has not moved yet: only the [`COORDINATOR`] holder
-// switches it.
-#[test]
-fn the_new_trees_written_free_leave_today_s_shape_until_the_cutover_holds_the_coordinator_s() {
-    let dir = TempDir::new("layout-free");
-    let root = std::fs::canonicalize(dir.path()).unwrap();
-    let checkout = root.join("karo");
-    let common = checkout.join(".git");
-    std::fs::create_dir_all(&common).unwrap();
-    let roles = [
-        "coordinator",
-        "b1",
-        "b2",
-        "check",
-        "land",
-        "review",
-        "pages",
-    ];
-    let free: Vec<Tree> = roles
-        .iter()
-        .map(|role| {
-            let tree = checkout.join(".worktrees").join(role);
-            worktree(&common, &tree, role);
-            Tree {
-                tree,
-                feature: String::new(),
-                tasks: Vec::new(),
-                since: String::new(),
-            }
-        })
-        .collect();
-    crate::builder_pool::write(&common, &free).unwrap();
-    let coord = checkout.join(".worktrees/coordinator");
-    for at in [checkout.clone(), coord.clone()] {
-        let l = Layout::of(&at).unwrap();
-        let got = (
-            l.shape(),
-            l.coordinator(),
-            l.switch_home(),
-            l.role_tree("land"),
-        );
-        let want = (
-            Shape::Clone,
-            checkout.clone(),
-            checkout.clone(),
-            root.join("karo-land"),
-        );
-        assert_eq!(got, want, "{at:?}");
-    }
-
-    // the cutover holds the coordinator's entry: the switch
-    let mut held = free;
-    held[0].tasks = vec![COORDINATOR.to_owned()];
-    crate::builder_pool::write(&common, &held).unwrap();
-    let l = Layout::from_common(&common);
-    assert_eq!((l.shape(), l.coordinator()), (Shape::Layout, coord));
 }
 
 #[test]
@@ -211,7 +153,7 @@ fn the_common_directory_is_read_from_the_files_alone() {
         (top.coordinator(), top.main_checkout()),
         (PathBuf::from("/"), PathBuf::from("/"))
     );
-    assert_eq!(top.role_tree("land"), PathBuf::from("/-land"));
+    assert_eq!(top.role_tree("land"), PathBuf::from("/.worktrees/land"));
 }
 
 // A tree's own git directory: `.git` itself where it is a directory or stands nowhere (never an ancestor's), else the directory a
@@ -228,7 +170,7 @@ fn a_tree_s_own_git_directory_is_never_the_common_one() {
     worktree(&common, &tree, "coordinator");
     name_coordinator(&common, &tree);
     let l = Layout::of(&tree).unwrap();
-    assert_eq!(l.shape(), Shape::Layout);
+    assert!(l.has_coordinator());
     assert_eq!(
         own_git_dir(&l.coordinator()),
         common.join("worktrees/coordinator")
@@ -252,76 +194,26 @@ fn a_tree_s_own_git_directory_is_never_the_common_one() {
     assert_eq!(own_git_dir(&bare), bare.join(".git"));
 }
 
-// The move-in sends each of [`tree_records`] where its reader looks from the coordinator's tree, that tree's own git directory,
-// and every other entry into the common one; in the clone's shape both are the clone's `.git`.
+// Catches a project being made told other places than it has once its registry is written.
 #[test]
-fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
-    let dir = TempDir::new("layout-records");
-    let root = std::fs::canonicalize(dir.path()).unwrap();
-    // the clone's shape: the clone's `.git` is both its own git directory and the common one
-    let clone = root.join("mirror/.clones/karo-backlog");
-    std::fs::create_dir_all(clone.join(".git")).unwrap();
-    let today = Layout::of(&clone).unwrap();
-    for name in tree_records() {
-        assert_eq!(today.home_of(name), own_git_dir(&clone), "{name}");
-    }
-    assert_eq!(today.home_of("karo-lane"), clone.join(".git"));
-
-    // the worktree layout: the coordinator's records go to its own git directory, where its readers look; the rest to the common
-    // one
-    let checkout = root.join("karo");
-    let common = checkout.join(".git");
+fn a_layout_being_made_answers_as_it_will_once_the_registry_is_written() {
+    let dir = TempDir::new("layout-making");
+    let common = dir.join("karo/.git");
     std::fs::create_dir_all(&common).unwrap();
-    let coord = checkout.join(".worktrees/coordinator");
-    worktree(&common, &coord, "coordinator");
-    let b1 = checkout.join(".worktrees/b1");
-    worktree(&common, &b1, "b1");
-    name_coordinator(&common, &coord);
-    let l = Layout::of(&b1).unwrap();
-    let builder_s = own_git_dir(&b1);
-    for name in tree_records() {
-        let home = l.home_of(name);
-        assert_eq!(home, own_git_dir(&coord), "{name}");
-        assert_eq!(home, common.join("worktrees/coordinator"));
-        assert_ne!(home, builder_s, "{name}");
-    }
-    for shared in ["karo-lane", "builder-pool.json", "task-starts.jsonl"] {
-        assert_eq!(l.home_of(shared), common, "{shared}");
-    }
-    // the move-in asks before the registry names the coordinator, and gets the same answers as once it does
+    let coord = dir.join("karo/.worktrees/coordinator");
     let moving = Layout::moving_in(&common, &coord);
+    name_coordinator(&common, &coord);
     assert_eq!(moving, Layout::from_common(&common));
-    assert_eq!(moving.shape(), Shape::Layout);
-    for name in tree_records()
-        .into_iter()
-        .chain(["karo-lane", "task-starts.jsonl"])
-    {
-        assert_eq!(moving.home_of(name), l.home_of(name), "{name}");
-    }
 }
 
-// The shared sheet is the main checkout's, shared by every session and tree: `<mirror>/.clones/` in the clone's shape,
-// `<checkout>/.worktrees/` once the registry names the coordinator, and outside any repository that of
-// the project the process works in.
+// The shared sheet is the main checkout's, shared by every session and tree: in its `.worktrees/`.
 #[test]
-fn the_shared_sheet_stands_where_the_trees_stand_in_either_shape() {
+fn the_shared_sheet_stands_where_the_trees_stand() {
     karo_project::testkit::shop();
     let name = karo_project::here().file("shared-sheet").unwrap();
     let dir = TempDir::new("layout-sheet");
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    // the clone's shape: a clone and a tree beside it both read the mirror's `.clones/` sheet
-    let mirror = root.join("karo");
-    let clone = mirror.join(".clones/karo-backlog");
-    let common = clone.join(".git");
-    std::fs::create_dir_all(&common).unwrap();
-    let b1 = mirror.join(".clones/karo-backlog-b1");
-    worktree(&common, &b1, "karo-backlog-b1");
-    for at in [&clone, &b1] {
-        assert_eq!(Layout::of(at).unwrap().trees_dir(), mirror.join(".clones"));
-        let (got, want) = (shared_sheet(at), mirror.join(".clones").join(name));
-        assert_eq!(got, Some(want), "{at:?}");
-    }
-    // the worktree layout: every tree, and the checkout itself, read the checkout's `.worktrees/` sheet
+    // every tree, and the checkout itself, read the checkout's `.worktrees/` sheet
     let checkout = root.join("new");
     let shared = checkout.join(".git");
     std::fs::create_dir_all(&shared).unwrap();

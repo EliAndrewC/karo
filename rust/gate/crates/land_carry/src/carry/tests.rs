@@ -29,7 +29,7 @@ fn coordinator(root: &Path) -> PathBuf {
 
 // Lays the develop branch layout around the checkout `root`: the coordinator's linked worktree ([`coordinator`]) at its HEAD, kept out
 // of the checkout's status, and the registry's entry that names it under the reserved holder. The resolver then answers
-// [`Shape::Layout`](karo_text::layout::Shape::Layout), and that tree is the one a carry goes into.
+// a coordinator, and that tree is the one a carry goes into.
 fn layout(root: &Path) {
     put(root, ".git/info/exclude", "/.worktrees/\n");
     let tree = coordinator(root);
@@ -44,8 +44,8 @@ fn layout(root: &Path) {
         since: String::new(),
     };
     builder_pool::write(&root.join(".git"), &[entry]).unwrap();
-    let shape = karo_text::layout::Layout::of(root).unwrap().shape();
-    assert_eq!(shape, karo_text::layout::Shape::Layout);
+    let layout = karo_text::layout::Layout::of(root).unwrap();
+    assert!(layout.has_coordinator());
 }
 
 // A checkout in the develop branch layout ([`layout`]), and a builder's linked worktree beside it.
