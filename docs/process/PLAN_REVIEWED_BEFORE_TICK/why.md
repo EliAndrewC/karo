@@ -121,7 +121,9 @@ asks for an independent review of the plan.
   was measured is plan reviews: of the 69 blocked ones that could be read, 45 asked for code on what was there, 19 for wording or a
   measurement, and 5 undid built work (`docs/process/audits/building-before-review-clears.md`). No guard holds it either way.
 - **`reviewed_beside_work`: a wrong plan is found before it is built, and the builder does not sit waiting for the verdict.** The
-  reviewer reads the section and never the code, so code written meanwhile reopens nothing. A BLOCKED mostly names a part, a
+  reviewer judges what the section decides, so code written meanwhile reopens nothing. It may open that code to try what the section says, and
+  a review sent before there is any cannot: of 24 late refusals with a harm, 13 had one that only the finished work showed (history.md).
+  A BLOCKED mostly names a part, a
   place or a case left out, which is added to what is built (the GM's account, history.md; the counts
   above are not sorted that way); work is thrown away only where the finding makes it wrong, and
   where it says the task should not be done the builder stops and reports that. It covers

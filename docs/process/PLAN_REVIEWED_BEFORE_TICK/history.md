@@ -144,3 +144,13 @@
 - **Rejected**: a field for the four classes in each verdict: every review would pay for what one look in 30 days reads, and the field `harm` already tells the two kinds the bars need, near enough.
 - **Measurements**: `measurements/2027-01-01/s3650-finds-by-class/results.md`.
 - **Reopens**: a look that leaves the count out, or one whose reader sorts over half of the refusals with a harm as the scope alone (a GUESS).
+
+## The two orders compared: a review before the work, or after its checks (2027-01-02, S1202, `reviewed_beside_work`)
+
+- **Weighed**: a further attempt after 516 T28, not enough because other: it was decided on the time waited alone, and the comparison of what the two orders find was left to
+  this task. **The cause**: nothing read the verdicts beside what the builder had done when it sent the review.
+- **Taken**: no rule changes. Since 2026-12-28 both orders are BLOCKED alike (84% of 44, 82% of 368) and the early one saves a wait of 75 s for 0.18 of a round more.
+- **Taken**: `fix.md` and `why.md` no longer say that the reviewer never reads the code. It opens it, and 13 of 24 late refusals with a harm had one that only the finished work showed.
+- **Rejected**: the order turned back to after the work: the GM ruled on it, and its reopening is not met.
+- **Measurements**: `measurements/2027-01-02/s1202-beside-the-work/results.md`.
+- **Reopens**: faults of finished work that reach `main` and that a review sent after it would have met.

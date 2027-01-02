@@ -631,6 +631,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1202"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1717"
     },
     {
@@ -752,6 +756,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "489 T89"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "516 T28"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1556,6 +1564,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "scripts/gates/plan-gate.sh"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S1202"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -4172,6 +4184,110 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-01/s3650-finds-by-class/results.md",
       "name": "S3650"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S1002"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S1202"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S2791"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S2835"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S2860"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S2914"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S2973"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S2984"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S3098"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S3110"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S3199"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S3201"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S3270"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S3353"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S3411"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S3518"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "S3532"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "489 T82"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "532 T59"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "532 T64"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "534 T09"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "535 T07"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "537 T27"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "538 T03"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "538 T27"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md",
+      "name": "538 T33"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",

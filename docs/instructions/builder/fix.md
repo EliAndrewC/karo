@@ -10,7 +10,7 @@ process in the container (468 T190).
 THE PLAN IS REVIEWED WHILE YOU BUILD (the GM, 2026-12-23, RN-243): send the review as soon as you know the approach, for a bug its cause, and
 START THE WORK AT ONCE. BLOCKED mostly means MORE, not again: keep what you have built and add what the review found, with its tests. Work is
 thrown away only where the finding makes it wrong; where it says the task itself should not be done, stop and report that. The review
-judges the section alone, never your code: put in it what you decide and why, and what you leave. A figure measured later goes in the report. A
+judges the section, and may open your code to try it: put in it what you decide and why, and what you leave. A figure measured later goes in the report. A
 decision the work changes is changed in the section, and that block reviewed again.
 
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed -->

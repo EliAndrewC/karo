@@ -94,7 +94,12 @@ BUILD; the closing half's file likewise). Nothing stood against it: the reviewer
 written meanwhile reopens nothing; only a decision changed in the section owes that block another review. The review stays in the
 builder when validation is on again: 13% of 631 passes were BLOCKED, three quarters of those followed changing source or filing a
 task (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t82-task-reviews/results.md`).
-**Reopens** if second reviews of a changed section cost more than the early verdicts save: 516 T28 compares both.
+**Compared** (S1202, 2027-01-02, `docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2027-01-02/s1202-beside-the-work/results.md`): since
+2026-12-28, 84% of 44 first reviews sent before any check were BLOCKED and 82% of 368 sent after one; the early ones cost no wait at the
+median against 75 s, and had 1.66 rounds against 1.48. So the ruling stands. One ground of it does not: a reviewer now opens the code to try
+what the section says, and 13 of 24 late refusals read named a harm that only the finished work showed.
+**Reopens** if second reviews of a changed section cost more than the early verdicts save, or if faults of finished work reach `main` that a
+review sent after it would have met.
 
 ### Every task is a file of its own, and general improvements are standalone tasks (decided by the GM, 2026-12-19, F498)
 

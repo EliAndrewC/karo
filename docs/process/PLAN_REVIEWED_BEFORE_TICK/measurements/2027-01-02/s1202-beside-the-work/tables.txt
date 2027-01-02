@@ -1,0 +1,15 @@
+group | first reviews | BLOCKED | a harm named | s from a BLOCKED to the next round (n) | s BLOCKED to hand-in | s CLEAR to hand-in | rounds | sent again after a CLEAR | edits | edits after a BLOCKED | s a review took | s waited
+before the ruling | 27 | 4 (15%) | 0 of 24 | 574 (2) | 1819 | 1277 | 1.30 | 5 | 5 | 2 | 59 | 3
+- sent after an edit | 3 | 1 (33%) | 0 of 3 | 596 (1) | - | 8 | 1.33 | 0 | 10 | 8 | 48 | 100
+- sent after a check | 24 | 3 (12%) | 0 of 21 | 551 (1) | 1819 | 1312 | 1.29 | 5 | 4 | 0 | 61 | 0
+- both of the first two | 3 | 1 (33%) | 0 of 3 | 596 (1) | - | 8 | 1.33 | 0 | 10 | 8 | 48 | 100
+ruled, the reviewer on Opus | 1188 | 439 (37%) | 0 of 921 | 195 (361) | 448 | 112 | 1.49 | 73 | 5 | 1 | 67 | 35
+- sent before any edit | 36 | 11 (31%) | 0 of 36 | 164 (8) | 1298 | 1253 | 1.39 | 4 | 5 | 7 | 49 | 0
+- sent after an edit | 169 | 65 (38%) | 0 of 164 | 250 (58) | 917 | 631 | 1.66 | 18 | 6 | 3 | 52 | 0
+- sent after a check | 983 | 363 (37%) | 0 of 721 | 183 (295) | 386 | 59 | 1.46 | 51 | 5 | 1 | 73 | 43
+- both of the first two | 205 | 76 (37%) | 0 of 200 | 238 (66) | 982 | 683 | 1.61 | 22 | 6 | 3 | 52 | 0
+the reviewer on Sonnet | 412 | 339 (82%) | 174 of 411 | 248 (160) | 262 | 21 | 1.50 | 10 | 6 | 1 | 117 | 67
+- sent before any edit | 8 | 6 (75%) | 3 of 8 | 236 (3) | 206 | 54 | 1.38 | 0 | 2 | 2 | 104 | 27
+- sent after an edit | 36 | 31 (86%) | 19 of 36 | 317 (19) | 738 | 431 | 1.72 | 1 | 6 | 2 | 115 | 0
+- sent after a check | 368 | 302 (82%) | 152 of 367 | 248 (138) | 256 | 18 | 1.48 | 9 | 6 | 1 | 119 | 75
+- both of the first two | 44 | 37 (84%) | 22 of 44 | 276 (22) | 578 | 236 | 1.66 | 1 | 6 | 2 | 106 | 0
