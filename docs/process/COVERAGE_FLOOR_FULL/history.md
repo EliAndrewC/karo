@@ -1,3 +1,11 @@
+## The sixth trial of the coverage overhaul ends its trials (2027-01-02, 538 T10, `own_lines_own_tests`)
+
+- **Weighed**: whether trial 6 left a big general fault, the condition of the GM's go of 2027-01-01 for the rollout.
+- **Taken**: none is left: the mends of trial 5 held, and most of the time over the estimate is the crates built on three low ones the piece edited.
+- **Rejected**: another trial: it would meet the same rebuilds, which no step of ours can spare.
+- **Measurements**: `measurements/2027-01-01/538-trial-6/results.md`.
+- **Reopens**: a piece of the rollout meets a fault that every piece would meet.
+
 ## The coverage page tells of a test's rule, of a closure never called, and of numbers that have moved (2027-01-01, 538 T26, `own_lines_own_tests`)
 
 - **Weighed**: a further attempt after 538 T22, not enough because a case was left: F538.T02 followed the page and still lost two red `make builder-checks`
