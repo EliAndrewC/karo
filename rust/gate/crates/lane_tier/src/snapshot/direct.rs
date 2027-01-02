@@ -50,7 +50,6 @@ use std::process::Command;
 use karo_gate_land_base::branches::{self, short, MAIN};
 use karo_gate_land_carry::pick_copy;
 use karo_gate_land_filing::file_staged::register;
-use karo_queue::builder_queue::policy::on_main;
 use serde_json::{json, Value};
 
 use super::{chain, Tier};
@@ -195,63 +194,6 @@ pub(super) fn on_chain<'h>(
     found
         .into_iter()
         .filter(|h| kept.contains(&h.commit))
-        .collect()
-}
-
-// `h` with only the tasks its commit's message completes (`karo_gate_land_hand_in::completed`), so that a task a message leaves
-// open, as a measurement's `Leaves open:` does, is not ticked from the `done` line. Where `dir` cannot read the message, the
-// `done` line's tasks stand.
-//
-// Two kinds of task count as completed as well. One is a task the message says was built inside it (`Built here: T<n>`, which
-// `make builder-done ALSO=` writes), whatever its `Completes:` line names. The other is a task its `Leaves open: X -> Y` lines
-// leave open only to rests that `dir`'s HEAD holds closed (`policy::completes::closed_rests`, the reading that `make
-// builder-next`'s owed list takes): left out here, it would stay open for good once its last rest was withdrawn.
-#[must_use]
-pub fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
-    let (read, message) = git(dir, &["show", "-s", "--format=%B", &h.commit]);
-    let tasks = if read {
-        let kept = karo_gate_land_hand_in::completed(&h.feature, &h.tasks, &message);
-        let inside = on_main::inside(&h.feature, &message);
-        let built = |t: &String| {
-            let (f, id) = karo_text::names::own(&h.feature, t);
-            inside.iter().any(|(g, u, _)| g == f && u == id)
-        };
-        // or left open only to rests the tree's HEAD holds closed (ticked, or withdrawn); a feature's open tasks are read only
-        // when one is asked for
-        let open =
-            std::cell::RefCell::new(std::collections::BTreeMap::<String, Vec<String>>::new());
-        let is_open = |(k, t): &(String, String)| {
-            open.borrow_mut()
-                .entry(k.clone())
-                .or_insert_with(|| open_ids(dir, k))
-                .contains(t)
-        };
-        let rest_closed = |t: &String| {
-            let (f, id) = karo_text::names::own(&h.feature, t);
-            let own = (f.to_owned(), id.to_owned());
-            karo_queue::builder_queue::policy::completes::closed_rests(
-                &h.feature, &own, &message, &is_open,
-            )
-            .is_some()
-        };
-        h.tasks
-            .iter()
-            .filter(|t| kept.contains(t) || built(t) || rest_closed(t))
-            .cloned()
-            .collect()
-    } else {
-        h.tasks.clone()
-    };
-    log::HandIn { tasks, ..h.clone() }
-}
-
-// The open task ids of feature `key` as `dir`'s HEAD holds them: none where its directory is missing.
-fn open_ids(dir: &Path, key: &str) -> Vec<String> {
-    karo_records::features::tasks::all_text_at(dir, "HEAD", key)
-        .lines()
-        .filter(|l| l.starts_with("- [ ] "))
-        .filter_map(karo_records::features::tasks::line_id)
-        .map(str::to_owned)
         .collect()
 }
 

@@ -5,7 +5,8 @@
     {
       "kind": "event",
       "case": "a proposal to split a crate or a program of rust/, or a replay of the commits to rust/ of the last 500 landed tasks (a GUESS) in which a declined cut saves more than 0.45% of the modeled seconds (a GUESS, set at the least cut that was built)"
-    }
+    },
+    {"kind": "looks", "task": "S3789", "rule": "saving_outweighs_cut", "figures": {"works": {"target": "look-script SCRIPT=docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s3789-moved/look.py ARGS={start}", "figure": "lane_batch compiled on its account: ([0-9.]+)", "above": 0.5, "before": 1.7, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s3789-moved/look.py ARGS={start}", "figure": "middle seconds of lane_base: ([0-9.]+)", "above": 7, "before": 3.49, "clock": true}, "used": {"target": "look-script SCRIPT=docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-02/standalone-s3789-moved/look.py ARGS={start}", "figure": "builds that compiled lane_tier: ([0-9.]+)", "below": 1, "before": 408, "clock": false}}}
   ],
   "enforcement": [
     {

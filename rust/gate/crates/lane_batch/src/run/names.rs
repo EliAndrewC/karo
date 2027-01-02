@@ -8,14 +8,15 @@
 // feature its change was handed in under.
 //
 // The landing's `F=` and `T=` come from [`ticked`], which narrows each hand-in to the tasks that its commit's message completes
-// (`direct::completed`), so a task that a message says it leaves open is not landed as done. The other readers of a change's tasks
-// - the attribution, a fix-up's entry, the status line - keep all of them: a row names a task of `T=`, and a wider list still
-// finds its change.
+// (`karo_gate_lane_base::completed`), so a task that a message says it leaves open is not landed as done. The other readers of a
+// change's tasks - the attribution, a fix-up's entry, the status line - keep all of them: a row names a task of `T=`, and a wider
+// list still finds its change.
 
 use std::path::Path;
 
+use karo_gate_lane_base::completed::completed;
+
 use super::{git, HandIn};
-use crate::snapshot::direct;
 
 // The features of `set` that its hand-ins were handed in under, each once, in the order their first change stands.
 #[must_use]
@@ -81,7 +82,7 @@ pub fn tokens(h: &HandIn, mixed: bool) -> Vec<String> {
 // the tasks there would mark as done what the messages leave open.
 #[must_use]
 pub fn ticked(tree: &Path, set: &[&HandIn]) -> (Vec<String>, bool, Vec<String>) {
-    let narrowed: Vec<HandIn> = set.iter().map(|h| direct::completed(tree, h)).collect();
+    let narrowed: Vec<HandIn> = set.iter().map(|h| completed(tree, h)).collect();
     ticked_of(set, &narrowed)
 }
 

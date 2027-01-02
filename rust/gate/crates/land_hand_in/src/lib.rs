@@ -3,7 +3,7 @@
 pub use karo_gate_task_add::closing_report;
 pub mod hand_in;
 
-pub use hand_in::{completed, crates_of, lane_pass, lane_started, onto_staging_asked};
+pub use hand_in::{crates_of, lane_pass, lane_started, onto_staging_asked};
 pub use karo_gate_task_tree::builder_tree::stopped_merge::in_lane;
 
 use karo_gate_land_base::{branches, must, name_of, unfinished, REFS};

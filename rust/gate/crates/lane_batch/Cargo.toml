@@ -9,12 +9,13 @@ publish = false
 # the run's test lane and hand-ins (`run::bare`), for `karo_gate_lane_snapshot`'s tests (499 T99)
 testkit = ["karo_gate_core/testkit"]
 
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.saving_outweighs_cut
+# The library names no `karo_gate_lane_tier`, which its tests alone do: one function of it was all it used, now in `karo_gate_lane_base` (S3789).
 [dependencies]
 karo_project = { path = "../../../guard/shared/project" }
 karo_gate_core = { path = "../core" }
 karo_gate_lane_base = { path = "../lane_base" }
 karo_gate_lane_dispatch = { path = "../lane_dispatch" }
-karo_gate_lane_tier = { path = "../lane_tier" }
 karo_gate_tree = { path = "../tree" }
 karo_text = { path = "../../../guard/shared/text" }
 karo_os = { path = "../../../guard/shared/os" }
@@ -40,6 +41,8 @@ karo_gate_lane_batch = { path = ".", features = ["testkit"] }
 # the step, whose end-to-end tests run here too (`src/tests.rs`, `whole_run`), so that a coverage build counts this library itself
 # (`THROUGH` of `rust/gate/crates/rustc/src/rustc/cover/instrument.rs`)
 karo_gate_lane_snapshot = { path = "../lane_snapshot" }
+# promotion's step, which those shared tests ask
+karo_gate_lane_tier = { path = "../lane_tier" }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 karo_gate_task_base = { path = "../task_base", features = ["testkit"] }
 karo_gate_task_tree = { path = "../task_tree", features = ["testkit"] }

@@ -17,7 +17,6 @@ use karo_gate_lane_base::{
     ask, attribute, batch_ref, drive, lines, locks, log, place, repairs, ruling, tier, tripwire,
 };
 use karo_gate_lane_dispatch::{dispatch, moot, moves};
-use karo_gate_lane_tier::snapshot;
 
 // the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]

@@ -714,8 +714,6 @@ use based::base_now;
 mod committed;
 use committed::committed;
 mod confirmed;
-// the one reading of what a message completes, which `make builder-next`'s owed tick uses too, so that the two never disagree
-pub use karo_queue::builder_queue::policy::completes::ticked as completed;
 mod copied;
 mod fixup;
 mod formatted;

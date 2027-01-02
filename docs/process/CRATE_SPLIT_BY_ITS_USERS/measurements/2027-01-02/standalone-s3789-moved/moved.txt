@@ -1,0 +1,11 @@
+all         8216 min before,  8134 after, spared 82.3 (1.00%); 911 builds sooner, middle 4.1 s; 102 later
+builders    6446 min before,  6386 after, spared 59.6 (0.92%); 595 builds sooner, middle 4.8 s; 43 later
+promotion   1771 min before,  1748 after, spared 22.7 (1.28%); 316 builds sooner, middle 3.0 s; 59 later
+2026-12-26  2463 min before,  2437 after, spared 25.5 (1.04%); 247 builds sooner, middle 5.6 s; 22 later
+2026-12-27   484 min before,   477 after, spared 6.4 (1.31%); 94 builds sooner, middle 2.6 s; 12 later
+2026-12-28  1663 min before,  1640 after, spared 23.4 (1.41%); 216 builds sooner, middle 4.7 s; 14 later
+2026-12-29   788 min before,   778 after, spared 9.4 (1.20%); 103 builds sooner, middle 3.6 s; 8 later
+2026-12-30   139 min before,   138 after, spared 1.4 (0.97%); 30 builds sooner, middle 2.2 s; 3 later
+2026-12-31   799 min before,   794 after, spared 5.1 (0.64%); 92 builds sooner, middle 2.3 s; 23 later
+2027-01-01  1716 min before,  1707 after, spared 9.4 (0.55%); 93 builds sooner, middle 4.5 s; 17 later
+2027-01-02   164 min before,   163 after, spared 1.7 (1.01%); 36 builds sooner, middle 2.4 s; 3 later

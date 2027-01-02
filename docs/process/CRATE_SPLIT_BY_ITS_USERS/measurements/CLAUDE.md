@@ -5,3 +5,4 @@
 - `2026-12-24/519-t35-two-crate-cuts/` - two cuts priced on the commits since 2026-12-20; its `cuts.py` is what a run uses.
 - `2026-12-25/standalone-s157-eight-crates/` - the eight shared crates replayed over the builders' own builds: one cut pays, `l7r_base` in three.
 - `2027-01-01/standalone-s1642-chains/` - the longest chains of crates, what waiting between crates costs a week's builds, each dependency dropped in turn, and dyn Trait.
+- `2027-01-02/standalone-s3789-moved/` - the week's builds laid out before and after `lane_batch` stopped naming `lane_tier`; `look.py` is what its look runs.

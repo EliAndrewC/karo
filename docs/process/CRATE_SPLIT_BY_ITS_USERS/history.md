@@ -182,3 +182,13 @@
   dyn Trait to part `karo_gate_land_run` from `karo_gate_land_filing` and `karo_gate_checks` from `karo_gate_process_checks` (S3791). Eight others stand over 0.45%, at 0.75% or less, not worked out. Answers RN-202 with `saving_outweighs_cut`.
 - **Measurements**: `measurements/2027-01-01/standalone-s1642-chains/results.md`.
 - **Reopens**: 15 compiler places or more; one of those eight, or a new one over 0.45% in its `real.js`, found to rest on a function or two; or more than 5% (a GUESS) in its `generic.js`.
+
+## `lane_batch` no longer waits for `lane_tier` (2027-01-02, S3789, `saving_outweighs_cut`)
+
+- **Weighed**: a further attempt after S1642, not enough because left by plan (a step of a job cut into steps): it measured the cut and filed it. **The cause**: the library `karo_gate_lane_batch` named all of
+  `karo_gate_lane_tier` for one function, `completed`.
+- **Taken**: the function moved to `karo_gate_lane_base`, which both crates name already, so no crate is added. Replayed on the moved tree it spares 82 of a week's 8,216 build minutes (1.00%).
+- **Rejected**: beside `karo_gate_land_hand_in::completed`, as the task proposed: that was `karo_queue`'s `completes::ticked` under another name, with no caller left but a test, and is taken out.
+- **Rejected**: into `karo_queue`: many more crates stand on it, and the lane alone asks this.
+- **Measurements**: `measurements/2027-01-02/standalone-s3789-moved/results.md`.
+- **Reopens**: the library of `karo_gate_lane_batch` needing `karo_gate_lane_tier` again.
