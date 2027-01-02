@@ -1,6 +1,6 @@
 use karo_os::tempdir::TempDir;
 
-use super::{file, keep, rows, KEPT_S, LARGE};
+use super::{file, keep, number, rows, KEPT_S, LARGE};
 
 const AT: f64 = 1_798_761_600.0;
 
@@ -27,14 +27,40 @@ fn a_row_is_kept_as_what_the_line_says_changes() {
         r#"{"tasks": [{"name": "standalone S2", "reason": "r", "utc": "2026-12-01T00:00:00Z"}]}"#;
     std::fs::write(dir.path().join(karo_lane::pool_hold::FILE), hold).unwrap();
     keep(dir.path(), line, AT + 30.0);
-    keep(dir.path(), "1 / 6 builders, 2 wait · 9 queued", AT + 45.0);
+    keep(
+        dir.path(),
+        "2 / 6 builders, more wait · 2 queued",
+        AT + 45.0,
+    );
     let all = rows(dir.path());
     assert_eq!(all.len(), 3, "{all:?}");
     assert_eq!(all[0].tasks, ["standalone S1", "standalone S2"]);
     assert_eq!((all[0].shown, all[0].held.len()), (Some(2), 0));
     assert_eq!(all[1].held, ["standalone S2"]);
     assert_eq!(all[2].shown, None);
-    assert_eq!(all[2].said, "1 / 6 builders, 2 wait");
+    assert_eq!(all[2].said, "2 / 6 builders, more wait");
+    keep(
+        dir.path(),
+        "2 / 6 builders, 2 to come · 9 queued",
+        AT + 60.0,
+    );
+    assert_eq!(rows(dir.path())[3].shown, Some(2));
+}
+
+// Would catch: a count lost where its word is changed, the number of builders taken for it, or a part of a tree's name.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn the_count_is_read_whatever_word_stands_beside_it() {
+    for (said, counted, is) in [
+        ("1 / 6 builders, 7 designated queued", 3, Some(7)),
+        ("1 / 6 builders (b2, b4), 3 to come", 3, Some(3)),
+        ("1 / 6 builders, to come: 3", 3, Some(3)),
+        ("3 / 6 builders (b3)", 3, None),
+        ("1 / 6 builders, 30 to come", 3, None),
+        ("1 / 6 builders, 0 to come", 0, None),
+    ] {
+        assert_eq!(number(said, counted), is, "{said}");
+    }
 }
 
 // Would catch: a log that grows without end, or one whose sweep drops what a complaint is still judged by.

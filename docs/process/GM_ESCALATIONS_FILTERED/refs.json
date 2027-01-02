@@ -994,19 +994,7 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": ".settings/usage-savings.json"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S1633"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S1842"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2441"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1022,35 +1010,7 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2763"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2874"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2924"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2926"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3018"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3019"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3079"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3082"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1062,47 +1022,11 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3111"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3118"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3119"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3161"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3171"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3201"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3665"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3713"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3729"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3732"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S3747"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1115,6 +1039,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3770"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3782"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
@@ -1929,6 +1857,94 @@
       "name": "535 T11"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": ".settings/usage-savings.json"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S1842"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S2441"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S2763"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S2874"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S2926"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3018"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3019"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3079"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3082"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3098"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3107"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3111"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3118"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3119"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3161"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3171"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3665"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3713"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3729"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3732"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/12.md",
+      "name": "S3747"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": ".claude/agents/escalation-check.md"
     },
@@ -2237,6 +2253,10 @@
       "name": "S3762"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3782"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
       "name": "S2916"
     },
@@ -2479,6 +2499,30 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3762-withdrawn/results.md",
       "name": "S3762"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3782-words/results.md",
+      "name": "S1511"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3782-words/results.md",
+      "name": "S1512"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3782-words/results.md",
+      "name": "S1514"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3782-words/results.md",
+      "name": "S1515"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3782-words/results.md",
+      "name": "S2630"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3782-words/results.md",
+      "name": "S3782"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",

@@ -33,7 +33,7 @@ static COUNT: LazyLock<Regex> = LazyLock::new(|| {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct Row {
     pub utc: String,
-    // the number before `queued` in the words on the builders; none where they give no such number
+    // the number of queued tasks in the words on the builders ([`number`]); none where they give no such number
     pub shown: Option<usize>,
     // the tasks counted, as `standalone S12`
     pub tasks: Vec<String>,
@@ -57,12 +57,29 @@ pub fn rows(common: &Path) -> Vec<Row> {
         .collect()
 }
 
-// The number of queued tasks that `line` shows, and its words on the builders: the other parts count hand-ins.
-fn shown(line: &str) -> (Option<usize>, &str) {
+// The number of queued tasks in `said`, the words on the builders, where `counted` tasks were: the one before `queued`, else `counted` itself
+// where it stands there as a number, whatever word is beside it, for the line's words are changed with no build. The number of builders
+// is not looked at, up to the comma after it.
+//
+// ITS WEAKNESS: another number there that is the same, as one of the tasks on hold, is taken for the count, and a count just made again is not
+// found by another word. Neither hides a task that could not start: a minute is judged by its tasks, and this only tells good from not known.
+pub fn number(said: &str, counted: usize) -> Option<usize> {
+    let found = COUNT.captures(said).ok().flatten();
+    if let Some(n) = found.and_then(|c| c[1].parse().ok()) {
+        return Some(n);
+    }
+    let parts = said.split(',').filter(|p| !p.contains("builder"));
+    let mut words = parts.flat_map(|p| p.split(|c: char| !c.is_alphanumeric()));
+    words
+        .any(|w| counted > 0 && w.parse() == Ok(counted))
+        .then_some(counted)
+}
+
+// The number of queued tasks that `line` shows where `counted` were, and its words on the builders: the other parts count hand-ins.
+fn shown(line: &str, counted: usize) -> (Option<usize>, &str) {
     let part = line.split(" · ").find(|p| p.contains("builder"));
     let part = part.unwrap_or_default();
-    let found = COUNT.captures(part).ok().flatten();
-    (found.and_then(|c| c[1].parse().ok()), part)
+    (number(part, counted), part)
 }
 
 // Those of the counted `tasks` that [`other_hold`] finds held. They are looked for once each time the count is made and kept beside it: the line is
@@ -87,8 +104,8 @@ fn other_held(common: &Path, tasks: &[String]) -> Vec<String> {
 // The row of the line `line`, just made at `now`, added under `common` where it says something else than the last. A log that cannot be
 // written is no fault of the line's.
 pub fn keep(common: &Path, line: &str, now: f64) {
-    let (shown, said) = shown(line);
     let mut tasks = count::names(common);
+    let (shown, said) = shown(line, tasks.len());
     tasks.sort();
     let holds = pool_hold::read(common);
     let other = other_held(common, &tasks);

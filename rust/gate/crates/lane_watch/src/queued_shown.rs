@@ -7,6 +7,9 @@
 // Beside the number stand the other ways to be wrong: a task missing that waits only on one under way, the count gone from the line, and
 // the minutes that no record tells of, which are never read as good.
 //
+// A COUNT GONE FROM THE LINE, or told in words nobody can read ([`kept::number`]), leaves the counted tasks to judge the minute by: bad where one
+// could not start, else not known, and never good (S3782).
+//
 // BEFORE THE LOG the count is worked out again, up to [`MENDED`] alone: till then it took in each designated task held off by its stopped
 // builder, which is the fault the GM met. From then to the log's first row nothing tells what was shown.
 //
@@ -60,12 +63,13 @@ struct Sums {
 
 // The moment `at` by the log's row `row`.
 fn logged(r: &Records, row: &Row, at: f64) -> Moment {
+    // a row from before S3782 has none where another word than `queued` stood by the number
+    let shown = row
+        .shown
+        .or_else(|| kept::number(&row.said, row.tasks.len()));
     let mut m = Moment {
-        said: Some(
-            row.shown
-                .map_or_else(|| "no count".to_owned(), |n| format!("{n} queued")),
-        ),
-        unsaid: row.shown.is_none() && !row.tasks.is_empty(),
+        said: Some(shown.map_or_else(|| "no count".to_owned(), |n| format!("{n} queued"))),
+        unsaid: shown.is_none() && !row.tasks.is_empty(),
         ..Moment::default()
     };
     if m.unsaid {
@@ -83,7 +87,7 @@ fn logged(r: &Records, row: &Row, at: f64) -> Moment {
             Stood::Can { .. } => {}
         }
     }
-    if let Some(n) = row.shown.filter(|n| *n > row.tasks.len()) {
+    if let Some(n) = shown.filter(|n| *n > row.tasks.len()) {
         let name = format!("{} unnamed", n - row.tasks.len());
         let why = "the log does not name them".to_owned();
         m.bad.insert(name, (Cause::Unknown, why));
@@ -159,14 +163,13 @@ impl Sums {
         if m.said.is_none() {
             return;
         }
-        // where the best that can be said is that a task may have been able to start, the minute is not known, and never good
-        let doubt = m.bad.values().all(|(c, _)| *c == Cause::Unknown) && !m.bad.is_empty();
-        self.known += if doubt && !m.unsaid { 0.0 } else { secs };
+        // where the best that can be said is that a task may have been able to start, or that the line showed no count, the minute is not
+        // known, and never good
+        let sure = m.bad.values().any(|(c, _)| *c != Cause::Unknown);
+        let good = m.bad.is_empty() && !m.unsaid;
+        self.known += if sure || good { secs } else { 0.0 };
         self.missing += if m.missing.is_empty() { 0.0 } else { secs };
-        if m.unsaid {
-            self.unsaid += secs;
-            return;
-        }
+        self.unsaid += if m.unsaid { secs } else { 0.0 };
         for c in Cause::ALL {
             let n = m.bad.values().filter(|(b, _)| *b == c).count();
             if n > 0 {
@@ -221,7 +224,7 @@ fn report(s: &Stretch, all: &[(f64, f64, Moment)], sums: &Sums, started: usize) 
         "{:.1} task-minutes in {:.1} minutes, {:.1} of them by more than the pool's pause; the minutes not known whether a task could start are in none of these\n\
          {:.1} minutes: a designated task behind one under way was missing from the count; one that DROP= took off may be among them\n\
          {:.1} minutes: tasks were counted and the line showed no count\n\
-         {:.1} of {:.1} minutes not known, by no record or by tasks nobody can tell of, left out of the hours the number is over",
+         {:.1} of {:.1} minutes not known, by no record, by tasks nobody can tell of or by a count gone from the line, left out of the hours the number is over",
         min(sums.task),
         min(sums.bad),
         min(sums.unpaused),

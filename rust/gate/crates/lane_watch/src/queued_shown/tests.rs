@@ -36,6 +36,7 @@ impl Asks for Open {
             let (n, waits) = self.0.iter().find(|(n, _)| id == format!("{n:040}"))?;
             let (on, title) = match waits.strip_prefix('(') {
                 Some(_) => (String::new(), format!("a task {waits}")),
+                _ if waits.contains("(waits: ") => (String::new(), (*waits).to_owned()),
                 None if waits.is_empty() => (String::new(), "a task".to_owned()),
                 None => (format!("waits-on: {waits}\n"), "a task".to_owned()),
             };
@@ -196,7 +197,7 @@ fn a_missing_task_and_a_count_gone_from_the_line_are_told_apart() {
         set("01:30", "ended", ""),
     ];
     let mut gone = row("01:00", None, &[3]);
-    gone["said"] = json!("1 / 6 builders, 1 wait");
+    gone["said"] = json!("1 / 6 builders, more wait");
     let open = [(1, ""), (2, "S1"), (3, "")];
     let out = told(&open, &pool, &[], &[row("00:00", Some(1), &[3]), gone]);
     assert!(out.contains("able to start: standalone S2\n"), "{out}");
@@ -204,10 +205,13 @@ fn a_missing_task_and_a_count_gone_from_the_line_are_told_apart() {
     assert!(held, "{out}");
     let held_2 = out.contains("60.0 minutes: tasks were counted and the line showed no count");
     assert!(held_2, "{out}");
-    assert!(out.contains("its words `1 / 6 builders, 1 wait`"), "{out}");
+    let held_3 = out.contains("its words `1 / 6 builders, more wait`");
+    assert!(held_3, "{out}");
+    // nothing was wrong with the tasks counted, so those minutes are not known, never good
+    assert!(out.contains("60.0 of 120.0 minutes not known"), "{out}");
 }
 
-// Would catch: a cause laid to another, or a wait told in words alone read as one or the other.
+// Would catch: a cause laid to another, or a wait told in words alone, or one behind it, left out of the number.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
 fn each_cause_has_its_minutes() {
@@ -234,12 +238,13 @@ fn each_cause_has_its_minutes() {
         "30.0 minutes: a hold",
         "30.0 minutes: the pool's pause alone",
         "30.0 minutes: the time its own line gives",
+        "30.0 minutes: a wait its line gives in words alone",
         "30.0 minutes: not known whether",
-        "standalone S4: behind standalone S3: its line gives its wait in words alone",
+        "standalone S4: behind standalone S3: a wait its line gives in words alone",
         "1 unnamed: the log does not name them",
-        "90.0 task-minutes in 90.0 minutes, 60.0 of them by more than the pool's pause",
+        "150.0 task-minutes in 120.0 minutes, 90.0 of them by more than the pool's pause",
         "NUMBER 60.0 WORK 0",
-        "30.0 of 120.0 minutes not known",
+        "0.0 of 120.0 minutes not known",
     ] {
         assert!(out.contains(said), "{said}: {out}");
     }
@@ -319,16 +324,66 @@ fn what_cannot_be_read_is_refused() {
     assert!(Silent.batch(String::new()).is_none());
 }
 
-// Would catch: a count nobody could judge read as a good one: each of its tasks told a wait in words, or none of them named by the log.
+// Would catch: a count nobody could judge read as a good one: none of its tasks named by the log, or no number on the line.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
 fn a_count_that_cannot_be_judged_gives_no_number() {
-    let words = [(3, "(waits: ten marked tasks finished)")];
-    for shown in [row("00:00", Some(1), &[3]), row("00:00", Some(2), &[])] {
-        let out = told(&words, &[], &[], &[shown]);
+    for shown in [row("00:00", None, &[3]), row("00:00", Some(2), &[])] {
+        let out = told(&[(3, "")], &[], &[], &[shown]);
         assert!(out.contains("120.0 of 120.0 minutes not known"), "{out}");
         let held = out.ends_with("no number: no minute of it is known\n");
         assert!(held, "{out}");
+    }
+}
+
+// Would catch: the number bettered by another word beside the count, or by taking the count off the line, with the same tasks in it (S3782).
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn another_word_beside_the_count_changes_no_number() {
+    let date = early(1, "2027-01-05T00:00:00Z", "", "data");
+    let last = |words: &str, shown: Option<usize>| {
+        let mut all = [row("00:00", shown, &[1]), row("01:00", shown, &[2])];
+        for r in &mut all {
+            r["said"] = json!(words);
+        }
+        let open = [(1, ""), (2, "")];
+        let out = told(&open, &[], std::slice::from_ref(&date), &all);
+        number(&out).to_owned()
+    };
+    assert_eq!(last("", Some(1)), "NUMBER 30.0 WORK 0");
+    let to_come = last("2 / 6 builders, 1 to come", None);
+    assert_eq!(to_come, "NUMBER 30.0 WORK 0");
+    // the hour whose task could start is not known without its number, and the other is as bad
+    assert_eq!(last("2 / 6 builders", None), "NUMBER 60.0 WORK 0");
+}
+
+// Would catch: a wait whose words name tasks or a time read as one that nothing ends, a time gone by or a task landed still waited for, and
+// words that say more than the names read as the names alone (S3782).
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_wait_in_words_is_over_where_the_records_say_so() {
+    let over = "NUMBER 0.0 WORK 0";
+    let bad = "NUMBER 60.0 WORK 0";
+    for (waits, is) in [
+        ("a move (waits: S1); one of four", over),
+        ("a move (waits: S1 and S77 land); one of four", over),
+        ("a move (waits: S77, and 502 T901 land)", over),
+        ("a move (waits: F532)", over),
+        ("[perf] a move (waits: 2026-12-31T00:00Z)", over),
+        ("the form (waits: <when>) or (waits: ...) is read", over),
+        ("a move (waits: S9); one of four", bad),
+        ("[perf] a move (waits: 2027-01-09T00:00Z)", bad),
+        (
+            "two (waits: 2027-01-09T00:00Z) (waits: 2026-12-31T00:00Z)",
+            bad,
+        ),
+        ("a move (waits: S1 lands; by hand)", bad),
+        ("a move (waits: ten runs); one of four (waits: S1)", bad),
+    ] {
+        let open = [(1, ""), (2, waits), (9, "(waits: ten runs)")];
+        let shown = [row("00:00", Some(2), &[1, 2])];
+        let out = told(&open, &[], &[], &shown);
+        assert_eq!(number(&out), is, "{waits}: {out}");
     }
 }
 

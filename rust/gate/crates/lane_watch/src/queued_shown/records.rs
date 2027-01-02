@@ -23,17 +23,20 @@ pub enum Cause {
     Date,
     Hold,
     Pause,
-    // a wait its line gives in words alone, or a task the log does not name
+    // a wait its line gives in words alone, such as a number of runs
+    Words,
+    // a task the log does not name, or one behind what no record here tells of
     Unknown,
 }
 
 impl Cause {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::OutOfDate,
         Self::HeldOff,
         Self::Date,
         Self::Hold,
         Self::Pause,
+        Self::Words,
         Self::Unknown,
     ];
 
@@ -48,6 +51,7 @@ impl Cause {
                 "a hold, a ruling, a question for the GM, a parked stage or an overhaul's trials"
             }
             Self::Pause => "the pool's pause alone",
+            Self::Words => "a wait its line gives in words alone",
             Self::Unknown => "not known whether it could start",
         }
     }
@@ -131,6 +135,36 @@ fn same(written: &str) -> String {
     written
         .split_once(' ')
         .map_or_else(|| written.to_owned(), |(key, id)| name(key, id))
+}
+
+// What each `(waits: ...)` of the line `title` says, wherever it stands: one in the middle is no form the tools read, and its reader still
+// waits. One that only shows the form, `(waits: ...)` or `(waits: <when>)`, is none.
+fn clauses(title: &str) -> impl Iterator<Item = &str> {
+    let all = title.split("(waits: ").skip(1);
+    let all = all.filter_map(|s| Some(s.split_once(')')?.0.trim()));
+    all.filter(|s| s.starts_with(char::is_alphanumeric))
+}
+
+// The tasks and features that the clause `said` of a task of the feature `key` names, where it names nothing else: `S1511`, `505 T3 and
+// 505 T4 land`. None for other words.
+fn only_names(key: &str, said: &str) -> Option<Vec<String>> {
+    let cut = said.strip_suffix(" lands");
+    let cut = cut.or_else(|| said.strip_suffix(" land")).unwrap_or(said);
+    let one = |w: &str| {
+        let w = w.trim();
+        if lookup::is_feature_id(w) {
+            return Some(w.to_owned());
+        }
+        if lookup::is_task_id(w) {
+            return Some(name_of(w));
+        }
+        let (of, id) = w.split_once(' ').unwrap_or((key, w));
+        let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+        let is = (of == key || digits(of)) && id.strip_prefix('T').is_some_and(digits);
+        is.then(|| name(of, id))
+    };
+    let cut = cut.replace(" and ", ",").replace(",,", ",");
+    cut.split(',').map(one).collect()
 }
 
 fn owned(past: &Past) -> BTreeSet<String> {
@@ -310,10 +344,7 @@ impl Records {
         }
         let key = task.split(' ').next().unwrap_or_default();
         let mut out = Waits::default();
-        #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
-        let until = waits::until(title).map(|t| t as f64);
-        out.until = until;
-        let (mut on, words) = (Vec::new(), title.contains("(waits: "));
+        let mut on = Vec::new();
         for word in task_view::waits_outside(title) {
             on.push(if lookup::is_feature_id(word) {
                 word.to_owned()
@@ -321,13 +352,21 @@ impl Records {
                 name_of(word)
             });
         }
-        if let Some((day, names)) = waits::landing(title) {
-            out.day = day;
-            let own = self.past.lines.keys().filter_map(|n| n.split_once(' '));
-            let own = own.filter(|(k, id)| *k == key && names(id));
-            on.extend(own.map(|(k, id)| format!("{k} {id}")));
-        } else {
-            out.words = words && until.is_none();
+        for said in clauses(title) {
+            if let Some(t) = waits::time(said) {
+                #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
+                let t = t as f64;
+                out.until = Some(out.until.map_or(t, |u| u.max(t)));
+            } else if let Some((day, names)) = waits::landing(&format!("(waits: {said})")) {
+                out.day |= day;
+                let own = self.past.lines.keys().filter_map(|n| n.split_once(' '));
+                let own = own.filter(|(k, id)| *k == key && names(id));
+                on.extend(own.map(|(k, id)| format!("{k} {id}")));
+            } else if let Some(names) = only_names(key, said) {
+                on.extend(names);
+            } else {
+                out.words = true;
+            }
         }
         out.on = on;
         self.read.borrow_mut().insert(title.to_owned(), out.clone());
@@ -427,7 +466,7 @@ impl Records {
             }
         }
         if line.words {
-            unknown = Some("its line gives its wait in words alone".to_owned());
+            return Stood::Cannot(Cause::Words, Cause::Words.said().to_owned());
         }
         unknown.map_or(Stood::Can { behind }, |why| {
             Stood::Cannot(Cause::Unknown, why)
