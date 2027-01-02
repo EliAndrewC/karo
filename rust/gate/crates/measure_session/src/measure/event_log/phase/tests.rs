@@ -587,6 +587,7 @@ fn a_killed_step_is_marked_cut_and_a_red_one_is_not() {
 // Catches a shell's step whose processor seconds are lost, misread or kept as the path of a log, in each shell that asks: bash's launchers and
 // a recipe's. Also a start from another shell, or one never read, told as a figure.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// SLOW: two real shells run a counting loop
 #[test]
 fn a_shell_s_span_says_what_its_step_computed() {
     let lib = karo_gate_tree::top().join("scripts/hooks/lib/cpu-spent.sh");
@@ -601,9 +602,7 @@ fn a_shell_s_span_says_what_its_step_computed() {
         let asked = asked.args(["-c", script, shell]).arg(&lib);
         let out = karo_os::spawn::output(asked).unwrap();
         let said = String::from_utf8_lossy(&out.stdout).into_owned();
-        let Some((word, none)) = said.split_once('\n') else {
-            panic!("{out:?}");
-        };
+        let (word, none) = said.split_once('\n').unwrap_or_default();
         assert_eq!(none, "none:\nnone:\n", "{shell}");
         let env = Rooted::with(".", &[]);
         let (root, span) = (

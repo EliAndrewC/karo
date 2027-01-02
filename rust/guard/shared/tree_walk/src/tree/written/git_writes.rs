@@ -609,4 +609,64 @@ mod tests {
             assert_eq!(read(none), None, "{none}");
         }
     }
+
+    // Catches a patch a `sed` of the command rewrites, or a step before its apply, taken as settled where it cannot be told.
+    // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
+    #[test]
+    fn a_rewritten_patch_and_the_steps_before_an_apply_are_told_or_refused() {
+        let dir = TempDir::new("written-rewritten");
+        let d = dir.path().to_string_lossy().into_owned();
+        let read = |cmd: &str| applied(cmd, &d, "", &d);
+        for free in [
+            "(cd .); git apply gone",
+            "git status; git apply gone",
+            "git commit -qm x; git apply gone",
+        ] {
+            assert_eq!(read(free).map(|a| a.names.len()), Some(0), "{free}");
+        }
+        let got = read(&format!("sed s/x/y/ {d}/q > p; git apply p")).unwrap();
+        assert_eq!(got.rewritten.len(), 1);
+        for none in [
+            format!("(cd / && sed -i s/y/z/ {d}/p); git apply p"),
+            "sed s/x/y/ a b > p; git apply p".to_owned(),
+            "make > p; sed -i s/y/z/ p; git apply p".to_owned(),
+            "sed -i s/y/z/ p; make > p; git apply p".to_owned(),
+        ] {
+            assert_eq!(read(&none), None, "{none}");
+        }
+    }
+
+    // Catches a diff asked after a git command moved what it says, or one refused where nothing did.
+    // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
+    // SLOW: a repository and a linked tree on disk
+    #[test]
+    fn a_diff_is_asked_only_where_its_repository_has_not_moved_under_it() {
+        let dir = TempDir::new("written-moved");
+        let d = dir.path().to_string_lossy().into_owned();
+        for made in [".git", "w", "other/.git"] {
+            std::fs::create_dir_all(dir.path().join(made)).unwrap();
+        }
+        std::fs::write(
+            dir.path().join("w/.git"),
+            format!("gitdir: {d}/.git/worktrees/w\n"),
+        )
+        .unwrap();
+        let diffs = |cmd: &str| applied(cmd, &d, "", &d).map(|a| a.diffs.len());
+        for (cmd, asked) in [
+            ("git reset -q HEAD; git diff > p; git apply p", Some(2)),
+            (
+                "git -C other commit -qm x; git diff HEAD~1 > p; git apply p",
+                Some(1),
+            ),
+            (
+                "git -C w commit -qm x; git diff HEAD~1 > p; git apply p",
+                None,
+            ),
+            ("git diff > p; git log >> p; git apply p", None),
+            ("git diff --stat > p; git apply p", None),
+            ("git diff --stat -p > p; git apply p", Some(1)),
+        ] {
+            assert_eq!(diffs(cmd), asked, "{cmd}");
+        }
+    }
 }

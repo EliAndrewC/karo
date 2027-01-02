@@ -592,6 +592,7 @@ fn a_literal_that_cannot_be_told_as_read_is_not_taken_for_read() {
         "x = ';a = \"d.rs\"'",
         "n = 'd.rs'\nq = 'run(['; f(q, n, 1)",
         "n = 'd.rs'\nrun([x, n, 1)",
+        "z = lambda: 0\nfor git in (run,):\n    git('d.rs')",
     ] {
         let read = super::uses::only_read(body, "d.rs", &Default::default());
         assert!(!read, "{body}");

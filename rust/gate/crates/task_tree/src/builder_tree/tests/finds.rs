@@ -346,3 +346,23 @@ fn a_note_on_a_file_a_stopped_merge_staged_is_filed() {
     );
     assert_eq!(std::fs::read_to_string(b1.join(NOTED)).unwrap(), merged);
 }
+
+// Catches a filed task's note that could not be written out committed all the same, without the note's words.
+// Asserts BUILDER_REPORT_FIXED_FORMAT.unbuilt_named.
+// SLOW: a described world
+#[test]
+fn a_note_that_cannot_be_written_out_stops_the_commit_of_the_finds() {
+    use crate::builder_tree::finds::{committed, Noted};
+    let (_dir, root) = super::layout_world("finds-unwritten");
+    let git_dir = crate::builder_tree::tree_git_dir(&root).unwrap();
+    std::fs::create_dir_all(git_dir.join("karo-finds.note")).unwrap();
+    let note = Noted {
+        path: "specs/a.md".to_owned(),
+        there: "specs/a.md".to_owned(),
+        staged: Some("words".to_owned()),
+        left: None,
+        rev: "HEAD",
+    };
+    let why = committed(&root, "HEAD", (&[], &[note]), "9001 T01").unwrap_err();
+    assert!(why.contains("directory"), "{why}");
+}

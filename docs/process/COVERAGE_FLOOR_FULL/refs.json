@@ -238,6 +238,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
+      "file": "rust/guard/shared/tree_walk/src/disk.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/guard/src/lib.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
@@ -408,6 +412,7 @@
     "rust/guard/shared/lane_facts/src/builds_outside.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/clear_way.rs",
     "rust/guard/shared/records/src/features/task_view/tests.rs",
+    "rust/guard/shared/tree_walk/src/disk.rs",
     "rust/guard/src/lib.rs",
     "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
     "scripts/gates/static-run.sh",
@@ -492,6 +497,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T48"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T50"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -1399,6 +1408,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T50"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T51"
     },
     {
@@ -2153,6 +2166,10 @@
     },
     {
       "file": "rust/guard/shared/records/src/features/task_view/tests.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/disk.rs",
       "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {

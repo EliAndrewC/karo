@@ -339,6 +339,8 @@ mod tests {
             ("perl -pi -MFoo -e 's/a/b/' f", "!? -> $"),
             ("perl -CSe 'unlink 1' -pi -e 's/a/b/' f", "!? -> $"),
             ("perl x.pl f", "!? -> x.pl f $"),
+            ("sed -i 1d a\\ b", "!-e 1d -> a b $"),
+            ("perl -p -i -e 's/a/b/' f", "!-p -e s/a/b/ -> f $"),
         ] {
             assert_eq!(read(cmd), [got], "{cmd}");
         }

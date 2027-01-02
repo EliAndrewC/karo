@@ -185,3 +185,29 @@ fn a_main_that_merges_onto_neither_branch_holds_no_handout() {
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), develop);
     assert_eq!(git(&root, &["rev-parse", STAGING]), staging);
 }
+
+// Catches a free tree handed out again whose checkout at its base fails, left held or refused with no word of why.
+// Asserts WORK_COMPARED_WITH_DEVELOP.starts_at_develop.
+// SLOW: a described world of two trees
+#[test]
+fn a_warm_tree_that_cannot_be_brought_to_its_base_is_released_and_says_why() {
+    let (dir, root) = layout_world("pool-warm-unbased");
+    for r in [MAIN, STAGING, DEVELOP] {
+        git(&root, &["update-ref", r, "HEAD"]);
+    }
+    let e = at_develop(&dir);
+    let cold = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(cold.code, 0, "{}", cold.stderr);
+    let tree = PathBuf::from(cold.stdout.trim());
+    assert_eq!(run(&words(&["release", "T01", "9001"]), &root, &e).code, 0);
+    let own = git(&tree, &["rev-parse", "--absolute-git-dir"]);
+    std::fs::write(PathBuf::from(own).join("index.lock"), "").unwrap();
+    let warm = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_ne!(warm.code, 0, "{}", warm.stderr);
+    assert!(
+        warm.stderr.contains("git checkout --detach"),
+        "{}",
+        warm.stderr
+    );
+    assert!(pool_of(&root).iter().all(|t| t.free()));
+}

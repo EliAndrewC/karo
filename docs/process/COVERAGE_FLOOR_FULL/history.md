@@ -147,3 +147,12 @@
   `named`), and a decision on git's exit became one on values (`stopping`).
 - **Rejected**: laying in git the moved-features scenarios that the last 11 lines need: they are filed as F538.T52, so that this piece ends.
 - **Reopens**: the next validation lists more than 10 lines of these three crates that neither F538.T52 nor a later task holds.
+
+## The lines that came into three crates after piece 11's list was read are tested (2027-01-02, 538 T50, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T11, not enough because left by plan (a step of a job cut into steps): lines landed in `tree_walk`,
+  `task_tree` and `measure_session` after its list was read. **The cause**: branches and closures that only a failure or an unusual command runs.
+- **Taken**: each line is run by a test of its crate; the `panic!` of a test's own `let`-`else`, which no passing run reaches, became
+  `unwrap_or_default` before the assertion that already catches it.
+- **Rejected**: new code to make `committed` or `based` fail: a directory where the note is written and an index lock bring both about.
+- **Reopens**: the next validation lists more than 5 of the lines `F538.T50.md` names.

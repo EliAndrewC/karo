@@ -517,6 +517,8 @@ mod tests {
         std::fs::write(&f, "x").unwrap();
         let both = [f, format!("{d}/b.md")];
         assert_eq!(discards("git checkout -q a.md b.md", &d, ""), both);
+        // a conflict written out again for a sole name takes the file it names
+        assert_eq!(changes("git checkout -m a.md", &d, ""), both[..1]);
         assert!(discards("git checkout -qB a.md b.md", &d, "").is_empty());
         assert_eq!(changes("ls > b.md 2>> a.md", &d, "").len(), 2);
     }

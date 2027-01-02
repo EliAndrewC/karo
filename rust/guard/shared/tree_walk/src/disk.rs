@@ -162,4 +162,30 @@ mod tests {
         assert!(!said("ugrep -G x /", false));
         assert!(!said("ls /", true));
     }
+
+    // PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+    // Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
+    // Catches a root missed, or found where none is searched, behind `--`, a long option's value or a short option's.
+    // Asserts SHELL_COMMAND_CHECKED_FIRST.whole_disk.
+    #[test]
+    fn an_options_value_is_no_place_searched() {
+        for walked in [
+            "grep -r -- x /",
+            "grep -r --regexp x /",
+            "grep -re x /",
+            "rg x /",
+            "rg -d9 x /",
+        ] {
+            assert!(said(walked, false), "{walked}");
+        }
+        for passed in [
+            "grep -r --regexp / /karo",
+            "grep -re / /karo",
+            "rg -d 1 x /",
+            "rg --max-depth=1 x /",
+            "rg x /karo",
+        ] {
+            assert!(!said(passed, false), "{passed}");
+        }
+    }
 }

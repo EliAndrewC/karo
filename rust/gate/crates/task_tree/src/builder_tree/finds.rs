@@ -38,13 +38,13 @@ pub(super) fn filed(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> (St
 }
 
 // A note of the tree's under a task that stands on `staging`: the file as `staging` is to have it, and as the tree is left.
-struct Noted {
-    path: String,
-    there: String,
-    staged: Option<String>,
-    left: Option<String>,
+pub(super) struct Noted {
+    pub(super) path: String,
+    pub(super) there: String,
+    pub(super) staged: Option<String>,
+    pub(super) left: Option<String>,
     // what the tree's file is read against and put back from: HEAD, or "" for the index while a merge stands stopped
-    rev: &'static str,
+    pub(super) rev: &'static str,
 }
 
 // The finds in the held tree `t` filed: what was said on stdout and on stderr, both "" where it holds none.
@@ -264,7 +264,7 @@ fn file(
 
 // A commit on `staging`'s tip `tip` that adds the new files as they stand in `tree` and the noted files as `staging` is to have them,
 // the tree's own index untouched.
-fn committed(
+pub(super) fn committed(
     tree: &Path,
     tip: &str,
     (new, notes): (&[String], &[Noted]),
