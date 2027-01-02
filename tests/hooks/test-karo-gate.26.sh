@@ -53,6 +53,14 @@ is "... and a Rust check, by the karo-rust kept beside it" "karo-rust ${ONE:0:7}
 is "... and a call of the guard" "karo-guard ${ONE:0:7}" "$(by scripts/hooks/karo-guard.sh deps --check)"
 is "... and the suites' ask for the fresh one" "$TOOLS/good.$ONE/karo-gate" "$(by env KARO_GATE_PRINT_FRESH=1 scripts/gates/karo-gate.sh)"
 
+# `make hooks-test` by itself (534 T37): what its recipe takes, the same build, and then the names its own asks get
+alone() { rm -f "$TMP/env"; "$L/scripts/gates/gate-tools.sh" "$L" "$TMP/env" kept > "$TMP/out" 2> "$TMP/err"; }
+alone; is "the hook suites run by themselves take the tools of the tree's own code" "0 $TOOLS/good.$ONE/karo-guard" "$? $(. "$TMP/env"; echo "$KARO_GUARD_FRESH")"
+is "... which the guard's ask for the fresh one names" "$TOOLS/good.$ONE/karo-guard" "$(by env KARO_GUARD_PRINT_FRESH=1 scripts/hooks/karo-guard.sh)"
+hooks=$(awk '/^hooks-test:/{p=1} p' "$ROOT/scripts/make/hooks-test.mk")
+is "make hooks-test takes its tools before it asks anything of them" gate-tools.sh \
+  "$(grep -vE '^[[:space:]]*: "' <<< "$hooks" | grep -oE 'gate-tools\.sh" |karo-gate\.sh" |KARO_GUARD_PRINT_FRESH' | head -n 1 | grep -o 'gate-tools\.sh')"
+
 is "nothing was compiled" "" "$(cat "$TMP/calls" 2>/dev/null)"
 
 # a fix-up's edit of the gate's code, in no build: develop's refresh builds the batch's commit, once, and the build judges that gate alone (534 T36)
@@ -101,6 +109,7 @@ for b in karo-gate karo-rust karo-guard; do case "\$* " in *"--bin \$b "* | *"-p
 EOS
 unset KARO_TOOLS_DIR KARO_TOOLS_CARGO
 L="$TMP/clone"
+alone; is "the suites by themselves in a clone with no kept tools take none here and make none" "0 none " "$? $([ -e "$TMP/env" ] && echo some || echo none) $(cat "$TMP/calls" 2>/dev/null)"
 took; is "a clone with no kept tools takes its own" 0 $?
 is "... each of the three made once" "karo-gate karo-guard karo-rust" "$(sort "$TMP/calls" | xargs)"
 is "... and a check of an area runs that karo-gate, making no program more" "own karo-gate 3" "$(by scripts/gates/karo-gate.sh preflight) $(wc -l < "$TMP/calls")"

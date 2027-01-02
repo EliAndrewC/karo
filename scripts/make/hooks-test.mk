@@ -23,6 +23,7 @@ HOOKS_OWNED = owned=$$(for b in $$roster; do t=test-$${b%.py}; case $$t in *.sh)
 # PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 # PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test
 # PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (karo-guard deps --own, 461 T182), and each suite HOOKS_NAMED names besides (499 T04), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65); SUITE=<guard> runs that one guard's suite, every shard side by side, stamped at its key, and nothing else (477 T182); SUITE=<guard>.<k> runs its shard <k> alone (S3300)   [HOOKS_ALL=1] [HOOKS_OWN=<rev> [HOOKS_NAMED=<guard>,...]] [SUITE=<guard>]
 	@$(if $(HOOKS_TEST_UNREAD),$(HOOKS_TEST_REFUSED),:)
 	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; across=0; \
@@ -34,6 +35,9 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
 	: "WHAT RUNS BEFORE THE SUITES AND AFTER THEM IS LOGGED TOO (S3354), as suite-pick and suite-checks: 10 to 30 s each in promotions of 2026-12-31 that no step told"; \
 	$(CPU_SPENT); cpu_spent; used=$$CPU_US; stage=suite-pick; since=$$(date +%s.%N); picking=; \
+	: "A FULL RUN BY ITSELF TAKES THE TOOLS OF ITS TREE'S OWN CODE, AS make done DOES (534 T37, gate-tools.sh): left to each ask below, the newest kept build answered, and a batch develop had moved past got no hooks stamp. One inside make done has them already; a tier run (HOOKS_OWN) waits on no tool build"; \
+	if [ -z "$(HOOKS_OWN)" ] && [ -z "$${KARO_GATE_FRESH_ALL:-}" ] && [ -f "$(TOOLS_AT)/scripts/gates/gate-tools.sh" ]; then \
+	  "$(TOOLS_AT)/scripts/gates/gate-tools.sh" "$$root" "$$work/tools.env" kept || exit 1; [ ! -f "$$work/tools.env" ] || . "$$work/tools.env"; fi; \
 	: "THE STAMP NAMES WHAT THE SUITES RAN OVER (524 T92): the hook paths' key is taken here, before any suite is keyed, picked or skipped, and the stamp at the end is written only where the tree still has it; hashed at the end alone, a guard edited after its suite ran was stamped green and pushed untested. HOOKS_HELD has hookrun.sh ask the same of each suite's own key"; \
 	ranat=$$("$(TOOLS_AT)/scripts/gates/karo-gate.sh" stamp --key hooks); export HOOKS_HELD=1; moved="a hook path changed while the suites ran, so they vouch for neither content - run make hooks-test again and edit none till it ends"; \
 	: "THE PROJECT'S OWN GATES ARE THOSE ITS SETTINGS NAME (S3273), and a list that cannot be read stops the run: read as empty, their suites would be passed over; bash reads them, this recipe's own shell being sh, to which the reader's arrays are a syntax error (r799)"; \

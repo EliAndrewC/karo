@@ -154,3 +154,13 @@
 - **Rejected**: the fix-up landed on `develop` first and the batch formed again: a whole further gate for each such fix-up.
 - **Rejected**: validation's tree compiling its own: a second place, which the GM ruled out on 2026-12-24 and 2027-01-02.
 - **Reopens**: a batch whose push is refused for its hooks stamp after such a build, or a hook answered by a build marked `batch`.
+
+## A full `make hooks-test` run by itself takes the kept build of its tree's own code (2027-01-02, F534.T37, `guard_from_develop`)
+
+- **Weighed**: a further attempt after F534.T28, not enough because a case was left: `gate-tools.sh` was asked by `make done` alone, and a
+  landing's `make hooks-test` for a hooks delta still ran the newest kept build. **The cause**: each ask of a launcher picks a build for itself.
+- **Taken**: the recipe takes `gate-tools.sh <tree> <file> kept` before its first ask, where no gate has named the tools.
+- **Rejected**: a tier run (`HOOKS_OWN`) taking them too: it may wait on `develop`'s refresh, and promotion waits on no tool build.
+- **Rejected**: `SUITE=`: it runs the one suite for its edit loop, and no landing runs it.
+- **Measurements**: `measurements/2027-01-02/f534-t37-alone/look.sh`.
+- **Reopens**: a landing's `make hooks-test` that stamps nothing though a kept build of its tree's code stood.

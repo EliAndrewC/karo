@@ -274,6 +274,10 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
+      "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "scripts/make/hooks.mk",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
@@ -394,6 +398,7 @@
     "scripts/hooks/lib/tool-source.sh",
     "scripts/land-tooling.sh",
     "scripts/make/gate.mk",
+    "scripts/make/hooks-test.mk",
     "scripts/make/hooks.mk",
     "scripts/make/measure.mk",
     "scripts/make/trees.mk",
@@ -604,6 +609,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "534 T36"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "534 T37"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
@@ -830,6 +839,10 @@
       "name": "534 T36"
     },
     {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "534 T37"
+    },
+    {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2026-12-31/f534-t07-own-makefile/results.md",
       "name": "rust/gate/crates/lane_flow"
     },
@@ -852,6 +865,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/f534-t36-batch-tools/look.sh",
       "name": "534 T36"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/f534-t37-alone/look.sh",
+      "name": "534 T37"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3793-tool-compiles/look.sh",
@@ -1413,6 +1430,10 @@
     },
     {
       "file": "scripts/make/gate.mk",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {

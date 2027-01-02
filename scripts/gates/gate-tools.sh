@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # TOOL_RECORD: a step of `make done`, whose run is recorded; its last line, in the gate's log, names the build and the seconds
-# gate-tools.sh <tree> <file> - THE TOOLS OF ONE GATE RUN, TAKEN ONCE, BEFORE ITS FIRST CHECK (534 T28). Writes <file>, the line that names
+# gate-tools.sh <tree> <file> [kept] - THE TOOLS OF ONE GATE RUN, TAKEN ONCE, BEFORE ITS FIRST CHECK (534 T28). Writes <file>, the line that names
 # them, which each step of `make done` reads; exit 1 where there is none to take, its words on stderr. `make done` runs it ahead of all else.
 # WHY: in 534 T25 each check made the program it wanted: 565 of preflight's 743 s were one, the suites began 31 minutes in behind two more, and
 # a push gate waited 12 minutes for one. Every edit is made before a gate starts (the fixer's and a fix-up's are commits), so its programs
@@ -12,9 +12,11 @@
 # develop's, as by a fix-up's or the lint fixer's edit) the same refresh builds them from the batch's commit, once for each such edit, in validation's tree
 # alone (`tools_batch_wait`, 534 T36). Where that fails, or for any other tree, the running build answers, and that is said at the start, not after an hour.
 # A TREE WITH NO KEPT TOOLS (a private clone, a practice run) makes its three here, by its own launchers.
+# `kept` (534 T37): a full `make hooks-test` run by itself, as a landing runs it for a hooks delta alone, takes the kept build of its tree's own
+# code the same way; where the tree has no kept tools it writes no <file> and makes nothing, each of the run's own asks building as before.
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 set -uo pipefail
-TREE=${1:?gate-tools.sh: a tree} OUT=${2:?gate-tools.sh: a file}
+TREE=${1:?gate-tools.sh: a tree} OUT=${2:?gate-tools.sh: a file} ONLY=${3:-}
 HERE=$(cd "${BASH_SOURCE[0]%/*}" && pwd) || exit 1
 unset KARO_GATE_FRESH KARO_GATE_FRESH_ALL KARO_GUARD_FRESH
 . "$HERE/../hooks/lib/tool-source.sh" || exit 1
@@ -31,6 +33,7 @@ own() {
 }
 
 tools_which "$TREE" karo-gate ''
+[ "$ONLY" != kept ] || [ "$TOOLS_WHICH" = kept ] || exit 0
 if [ "$TOOLS_WHICH" = kept ]; then
   if ! own; then
     # the one wait: develop's refresh, where its tip has no build yet
