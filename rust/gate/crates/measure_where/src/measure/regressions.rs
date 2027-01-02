@@ -72,10 +72,7 @@ const ORIGINS: [&str; 8] = [
 
 // The place in [`ORIGINS`] of the task `f`, by the field of its file.
 fn origin_of(root: &Path, f: &Filed) -> usize {
-    let key = Some(f.feature.as_str())
-        .filter(|n| is_home(n))
-        .unwrap_or(number(&f.feature));
-    let text = feature_dir(root, key).map_or_else(String::new, |d| own_text(&d, &f.id));
+    let text = feature_dir(root, key_of(f)).map_or_else(String::new, |d| own_text(&d, &f.id));
     let (fields, _) = task_file::split(&text).unwrap_or_default();
     let field = |name: &str| fields.iter().find(|(k, _)| *k == name).map(|(_, v)| *v);
     match field(ORIGIN).and_then(|v| origin::parse(v).ok()) {
@@ -89,6 +86,13 @@ fn origin_of(root: &Path, f: &Filed) -> usize {
         _ if field("regresses").is_some() => 2,
         _ => 7,
     }
+}
+
+// What [`feature_dir`] finds the home of `f` by: the standalone tasks' word, or its feature's number.
+fn key_of(f: &Filed) -> &str {
+    Some(f.feature.as_str())
+        .filter(|n| is_home(n))
+        .unwrap_or(number(&f.feature))
 }
 
 // The number of a feature directory: `451` of `451-x`.
@@ -408,7 +412,7 @@ pub fn window(
     for f in &filed {
         r.origins[origin_of(root, f)] += 1;
     }
-    Ok(section(&r, landed.len()))
+    Ok(section(&r, landed.len()) + &withdrawn::section(root, window, only, &filed)?)
 }
 
 // The line of `make feature-report` for the feature in `d`. It has no window, so any change that git or a ticked task knows counts as
@@ -446,6 +450,8 @@ pub fn feature(root: &Path, d: &Path, done: usize) -> Result<String, Raised> {
     );
     Ok(signal(&r, done))
 }
+
+mod withdrawn;
 
 #[cfg(test)]
 mod tests;

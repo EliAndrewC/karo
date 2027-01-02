@@ -155,3 +155,13 @@
 - **Measurements**: `measurements/2027-01-01/s2683-holds/results.md`.
 - **Reopens**: a way found to lower the figure with weighty tasks left behind, a hold told as the GM's that they did not ask for, or the GM raising it
   again while it stands within its bar.
+
+## The share of filed work later withdrawn is told by `make task-time`, with no bar (2027-01-01, S1633, `standing_change_ruled`)
+
+- **Weighed**: the GM asked on 2026-11-28 to see how much of what we file is thrown out, and would distrust exactly none as well as much. **The cause**:
+  filings were counted by where they came from, never by what became of them, and the promises' rulings were kept and read by no report.
+- **Taken**: a section after the regression rate: tasks and features filed in the window and withdrawn since, those still open beside them, and the 10
+  tasks that a promise's ruling had filed. Answers RN-028 with `standing_change_ruled`. Answers RN-155 with `standing_change_ruled`.
+- **Rejected**: a bar for a large share: the GM said that they do not know where it lies. None at all is told in words.
+- **Rejected**: the promises' tasks by the window: S2924 ended those rulings, so every window from now on would hold none.
+- **Reopens**: a bar named by the GM, or promises that lead to filed tasks recorded again.
