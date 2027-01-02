@@ -124,13 +124,13 @@ fn met(sides: [&str; 3]) -> Result<String, String> {
                 .iter()
                 .all(|l| l.get(*n).is_some_and(|x| Some(x) == lines[0].get(*n)))
         };
-        let head = (0..).take_while(same).count();
+        let head = (0..lines[0].len()).take_while(same).count();
         let back = |n: &usize| {
             lines.iter().all(|l| {
                 l.len() > head + n && l[l.len() - 1 - n] == lines[0][lines[0].len() - 1 - n]
             })
         };
-        let tail = (0..).take_while(back).count();
+        let tail = (0..lines[0].len()).take_while(back).count();
         let [base, ours, theirs] =
             [0, 1, 2].map(|n: usize| lines[n][head..lines[n].len() - tail].concat());
         let text = names(&ours, &base, &theirs).ok_or(base)?;

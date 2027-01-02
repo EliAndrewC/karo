@@ -221,7 +221,6 @@ pub(super) fn moved(common: &Path, until: f64) -> BTreeSet<String> {
     }
     let mut last = BTreeMap::new();
     for change in history(common, &[AGENTS], f64::INFINITY) {
-        #[expect(clippy::float_cmp, reason = "a commit's whole seconds")]
         let left = change.when == MOVE && change.body.is_empty();
         last.insert(change.path, left);
     }

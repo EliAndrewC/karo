@@ -46,6 +46,7 @@ fn why(root: &Path, key: &str, t: &str) -> Option<String> {
     staging_start(root, key, &[t.to_owned()])
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "compared with what `why` answers")]
 fn says(t: &str, named: &str) -> Option<String> {
     Some(format!(
         "{t}'s text names the crate {named}, which staging has changed and develop has not"

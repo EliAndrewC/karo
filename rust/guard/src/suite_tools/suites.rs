@@ -368,7 +368,10 @@ fn reply(stdout: String, stderr: &str, code: i32) -> Reply {
 
 // The expected seconds of each suite of `owed` that has them, with how far past them a suite is slow. A tree with no table of rates has
 // neither.
-#[allow(clippy::type_complexity)]
+#[allow(
+    clippy::type_complexity,
+    reason = "the seconds beside their two margins"
+)]
 fn expected(root: &Path, owed: &[Owed]) -> Result<(BTreeMap<String, f64>, (f64, f64)), String> {
     let Ok(table) = std::fs::read_to_string(root.join(RATES)) else {
         return Ok((BTreeMap::new(), (0.0, 0.0)));

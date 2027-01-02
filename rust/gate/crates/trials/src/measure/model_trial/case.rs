@@ -445,75 +445,115 @@ impl Trial {
         for (name, body) in writes {
             std::fs::write(out.join(name), body).map_err(text_err)?;
         }
-        let mut shown = format!(
-            "{} @ {} ({}) -> {}\n",
-            run.agent,
-            &commit[..commit.len().min(9)],
-            run.started.chars().take(16).collect::<String>(),
-            out.display()
+        let outcome = Outcome {
+            applied,
+            sections,
+            lent,
+            gate,
+            guessed: !asked.at_head && asked.at_commit.is_empty() && !reached,
+        };
+        Ok(prepared(
+            &run,
+            (&commit, change.as_deref()),
+            out,
+            &frozen,
+            outcome,
+        ))
+    }
+}
+
+// What became of a prepared case's change, sections, settings and gate, and whether its commit is a guess.
+struct Outcome {
+    applied: Option<Result<Vec<String>, String>>,
+    sections: String,
+    lent: usize,
+    gate: bool,
+    guessed: bool,
+}
+
+// What [`Trial::prepare`] says of the case in `out`, and 1 where it is no fair re-run.
+fn prepared(
+    run: &Run,
+    (commit, change): (&str, Option<&str>),
+    out: &Path,
+    frozen: &Frozen,
+    done: Outcome,
+) -> (String, i32) {
+    let Outcome {
+        applied,
+        sections,
+        lent,
+        gate,
+        guessed,
+    } = done;
+    let mut shown = format!(
+        "{} @ {} ({}) -> {}\n",
+        run.agent,
+        &commit[..commit.len().min(9)],
+        run.started.chars().take(16).collect::<String>(),
+        out.display()
+    );
+    if !frozen.missing.is_empty() {
+        let _ = writeln!(
+            shown,
+            "  MISSING (not a fair re-run): {}",
+            frozen.missing.join(", ")
         );
-        if !frozen.missing.is_empty() {
+    }
+    if !frozen.stale.is_empty() {
+        let _ = writeln!(
+            shown,
+            "  CHANGED SINCE the run (not a fair re-run): {}",
+            frozen.stale.join(", ")
+        );
+    }
+    let mut unfair = !frozen.missing.is_empty() || !frozen.stale.is_empty();
+    // what the run read is not on record, so the commit is a guess and no change was looked for
+    if guessed {
+        unfair = true;
+        let _ = writeln!(shown, "  THE JUDGED TREE CANNOT BE READ AT THE RUN (not a fair re-run): name what it read with --at <commit> --change <commit>|none");
+    }
+    let short = change.map(|c| &c[..c.len().min(9)]);
+    match applied {
+        Some(Ok(left)) => {
             let _ = writeln!(
                 shown,
-                "  MISSING (not a fair re-run): {}",
-                frozen.missing.join(", ")
+                "  change applied, uncommitted: {} (--change none leaves it out); what was written in it after the run is in it too",
+                short.unwrap_or("")
             );
-        }
-        if !frozen.stale.is_empty() {
-            let _ = writeln!(
-                shown,
-                "  CHANGED SINCE the run (not a fair re-run): {}",
-                frozen.stale.join(", ")
-            );
-        }
-        let mut unfair = !frozen.missing.is_empty() || !frozen.stale.is_empty();
-        // what the run read is not on record, so the commit is a guess and no change was looked for
-        if !asked.at_head && asked.at_commit.is_empty() && !reached {
-            unfair = true;
-            let _ = writeln!(shown, "  THE JUDGED TREE CANNOT BE READ AT THE RUN (not a fair re-run): name what it read with --at <commit> --change <commit>|none");
-        }
-        let short = change.as_deref().map(|c| &c[..c.len().min(9)]);
-        match applied {
-            Some(Ok(left)) => {
+            if !left.is_empty() {
                 let _ = writeln!(
                     shown,
-                    "  change applied, uncommitted: {} (--change none leaves it out); what was written in it after the run is in it too",
-                    short.unwrap_or("")
+                    "  left out, as it may tell the outcome: {}",
+                    left.join(", ")
                 );
-                if !left.is_empty() {
-                    let _ = writeln!(
-                        shown,
-                        "  left out, as it may tell the outcome: {}",
-                        left.join(", ")
-                    );
-                }
             }
-            Some(Err(why)) => {
-                unfair = true;
-                let _ = writeln!(shown, "  CHANGE NOT APPLIED (not a fair re-run): {why}");
-            }
-            None if change.is_none() => {
-                let _ = writeln!(shown, "  no change taken");
-            }
-            None => {}
         }
-        if !sections.is_empty() {
-            let _ = writeln!(shown, "  the judged section, in its task's file:{sections}");
+        Some(Err(why)) => {
+            unfair = true;
+            let _ = writeln!(shown, "  CHANGE NOT APPLIED (not a fair re-run): {why}");
         }
-        if lent > 0 {
-            let _ = writeln!(
-                shown,
-                "  settings files lent, which today's tools read and the copy lacked: {lent}"
-            );
+        None if change.is_none() => {
+            let _ = writeln!(shown, "  no change taken");
         }
-        if !gate {
-            let _ = writeln!(
-                shown,
-                "  no good gate to hand on: a replayed `make` compiles one"
-            );
-        }
-        Ok((shown, i32::from(unfair)))
+        None => {}
     }
+    if !sections.is_empty() {
+        let _ = writeln!(shown, "  the judged section, in its task's file:{sections}");
+    }
+    if lent > 0 {
+        let _ = writeln!(
+            shown,
+            "  settings files lent, which today's tools read and the copy lacked: {lent}"
+        );
+    }
+    if !gate {
+        let _ = writeln!(
+            shown,
+            "  no good gate to hand on: a replayed `make` compiles one"
+        );
+    }
+    (shown, i32::from(unfair))
 }
 
 // The folder of map or sheet `name` in the checkout `tree`, from its top, as the project that `clone` is a tree of answers it; none where the

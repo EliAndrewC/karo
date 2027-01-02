@@ -1,7 +1,7 @@
 // Git in the coordinator's tree: a git write, and a patch diffed then applied, are judged by the files they name, and a merge or
 // a cherry-pick there is the hand carry it is.
 
-use super::{bash, bash_at, edit, pool_tree, put, refused, world};
+use super::{bash, bash_at, pool_tree, put, refused, world};
 
 // A git write of a held file in the clone is judged by the files it names - `checkout <rev> -- <paths>`, `checkout -- <path>`,
 // `restore`, `apply`'s patch - and `stash pop`, whose files the hook cannot read, as a write of the clone; what it writes outside

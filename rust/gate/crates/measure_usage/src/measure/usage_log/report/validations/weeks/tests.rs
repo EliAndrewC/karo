@@ -41,6 +41,10 @@ fn batch(id: &str, from: f64, red: &[&str], landed: bool) -> String {
 
 const MANIFESTS: &str = "s:rust/top/Cargo.toml:mid = { path = \"../mid\" }\ns:rust/mid/Cargo.toml:low = { path = \"../low\" }\ns:rust/mid/Cargo.toml:top = { path = \"../top\" }\nno line";
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the shape of the reader `table` takes"
+)]
 fn saw(_: &[String], _: &str) -> Seen {
     Some((vec!["rust/low/src/a.rs".to_owned()], MANIFESTS.to_owned()))
 }
@@ -93,7 +97,7 @@ fn main_stands_still_from_one_landing_to_the_next() {
     let moved = [90.0, 110.0, 111.0, 150.0, 200.0].map(|h| h * 3600.0);
     let off = [(95.0 * 3600.0, 105.0 * 3600.0), (190.0 * 3600.0, f64::MAX)];
     let hours = stood(week, &moved, &off).map(|s| s / 3600.0);
-    assert_eq!(hours.map(f64::round), [99.0, 50.0, 15.0]);
+    assert_eq!(hours.map(|h| format!("{h:.0}")), ["99", "50", "15"]);
     let log = [
         line(1.0e9, "release", ""),
         line(1.0e9, "hold", ""),

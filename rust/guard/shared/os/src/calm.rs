@@ -42,6 +42,7 @@ fn with(record: &str, took: f64) -> (f64, usize) {
 
 // How many times its calm time the piece of work took, the longer of `before` and `after`, each kept in the record at `record`. Never under
 // 1. None while the record holds too few times to know a calm one, or where a time could not be had.
+#[must_use]
 pub fn ratio(record: &Path, before: Option<f64>, after: Option<f64>) -> Option<f64> {
     let mut text = std::fs::read_to_string(record).unwrap_or_default();
     let (mut least, mut kept) = (0.0, 0);

@@ -24,6 +24,10 @@ fn tasks(n: usize, share: [f64; 2]) -> Vec<Done> {
 }
 
 // The commits of each task: one, named for it.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the shape of the reader `held` takes"
+)]
 fn by_id(_: &str, tasks: &[Key]) -> Commits {
     let own = |(_, ids): &Key| (ids[0] != "S404").then(|| vec![(format!("{}abcdef", ids[0]), 9)]);
     Ok(tasks.iter().map(own).collect())

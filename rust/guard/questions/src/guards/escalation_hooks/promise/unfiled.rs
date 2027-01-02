@@ -364,7 +364,7 @@ pub(crate) fn rule(
         format!("{make} (it commits the files listed, then files every commit)")
     };
     open.extend(edits.iter().chain(&new).map(|p| format!("  {p}")));
-    if open.is_empty() && theirs.is_empty() && !(said && !tried.is_empty()) {
+    if open.is_empty() && theirs.is_empty() && (!said || tried.is_empty()) {
         if let Some((line, moves)) = left_behind(&tree, &agents) {
             open.push(line);
             command = moves;

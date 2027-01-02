@@ -55,6 +55,10 @@ mod tests {
     use super::each;
 
     // One function type for every case, so that each runs the one copy of `each` that the others do.
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "`each` hands its items by reference"
+    )]
     fn double(n: &usize) -> usize {
         assert_ne!(*n, 7007, "file 7007");
         n * 2

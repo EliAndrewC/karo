@@ -182,6 +182,11 @@ fn named(
     Ok(said)
 }
 
+// The line said in place of the tasks' commits where they cannot be read.
+pub(super) fn unread(why: String) -> String {
+    format!("builder-tree: {why}\n")
+}
+
 #[cfg(test)]
 mod tests {
     use super::last_hand_release;
@@ -207,9 +212,4 @@ mod tests {
         assert!(asked(&(released + &line("take", "/w/b1")), "standalone S1").is_none());
         assert!(asked("", "standalone S1").is_none());
     }
-}
-
-// The line said in place of the tasks' commits where they cannot be read.
-pub(super) fn unread(why: String) -> String {
-    format!("builder-tree: {why}\n")
 }

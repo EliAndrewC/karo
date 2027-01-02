@@ -579,7 +579,10 @@ fn a_large_run_is_let_take_less_than_its_estimate_times_its_amount() {
     let held = of(&kept, "dough:knead");
     assert_eq!((held.slow, held.slow_s), (3, 1.0 + 2.0 + 3.0));
     let one = of(&kept, "feast:knead");
-    assert_eq!(one.per["* of one or two loaves"], 9.0);
+    assert_eq!(
+        one.per["* of one or two loaves"].to_bits(),
+        9.0_f64.to_bits()
+    );
 }
 
 // Asserts PROCESS_REVIEWED_DAILY.wide_gap_flagged.

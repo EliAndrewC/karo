@@ -402,6 +402,66 @@ fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise
     })
 }
 
+// Closes each task of `tasks` with why, as a tick closes it, in the feature of directory `d`. What is said of each, and the files changed.
+fn close_all(
+    root: &Path,
+    d: &Path,
+    name: &str,
+    tasks: &[(String, String)],
+) -> Raise<(String, String)> {
+    let date = &utc_text(now_secs())[..10];
+    // each file a stub may stand in, plan.md and its rolled-over parts, with its text and whether a stub was taken from it
+    let mut plans: Vec<(PathBuf, String, bool)> = plan_parts::files(d)
+        .into_iter()
+        .filter(|p| p.is_file())
+        .map(|p| read_strict(&p).map(|t| (p, t, false)))
+        .collect::<Raise<_>>()?;
+    let mut out = String::new();
+    let rel = |p: &Path| p.strip_prefix(root).unwrap_or(p).display().to_string();
+    let mut holders: Vec<PathBuf> = Vec::new();
+    let files = task_view::of_dir(d);
+    // each task's open file, which the refusals found, closed below as a tick closes it
+    let closing: Vec<_> = tasks
+        .iter()
+        .filter_map(|(t, why)| {
+            let file = task_view::holding(&files, t).filter(|f| f.open)?;
+            Some((file, t, why))
+        })
+        .collect();
+    for (file, t, why) in &closing {
+        let held = root.join(&file.path);
+        let mut said = String::new();
+        for (path, plan, changed) in &mut plans {
+            if let Ok(Some(left)) = without_stub(plan, t) {
+                said = format!(", its unfilled plan stub removed from {}", rel(path));
+                (*plan, *changed) = (left, true);
+                break;
+            }
+        }
+        let done = if task_view::closed_record(d, file).is_some() {
+            "open copy removed, its finished file kept, from".to_owned()
+        } else {
+            format!("ticked `Withdrawn {date}: {why}` in")
+        };
+        let _ = writeln!(out, "task-withdraw: {name} {t} {done} {}{said}", rel(&held));
+        if !holders.contains(&held) {
+            holders.push(held);
+        }
+    }
+    for (file, _, why) in &closing {
+        let why = why.split_whitespace().collect::<Vec<_>>().join(" ");
+        let said = format!("{date}: {why}");
+        task_view::close(d, file, &[(task_view::WITHDRAWN, &said)])?;
+    }
+    let mut changed = holders.iter().map(|h| rel(h)).collect::<Vec<_>>().join(" ");
+    for (path, plan, _) in plans.iter().filter(|p| p.2) {
+        write_file(path, plan.as_bytes())?;
+        let _ = write!(changed, " {}", rel(path));
+    }
+    let _ = plan_parts::tidy(d);
+    Ok((out, changed))
+}
+
 // Withdraws the tasks: what was printed, or the refusal.
 fn withdraw(
     cwd: &Path,
@@ -463,56 +523,7 @@ fn withdraw(
             (t.clone(), why)
         })
         .collect();
-    let date = &utc_text(now_secs())[..10];
-    // each file a stub may stand in, plan.md and its rolled-over parts, with its text and whether a stub was taken from it
-    let mut plans: Vec<(PathBuf, String, bool)> = plan_parts::files(&d)
-        .into_iter()
-        .filter(|p| p.is_file())
-        .map(|p| read_strict(&p).map(|t| (p, t, false)))
-        .collect::<Raise<_>>()?;
-    let mut out = String::new();
-    let rel = |p: &Path| p.strip_prefix(&root).unwrap_or(p).display().to_string();
-    let mut holders: Vec<PathBuf> = Vec::new();
-    let files = task_view::of_dir(&d);
-    // each task's open file, which the refusals found, closed below as a tick closes it
-    let closing: Vec<_> = tasks
-        .iter()
-        .filter_map(|(t, why)| {
-            let file = task_view::holding(&files, t).filter(|f| f.open)?;
-            Some((file, t, why))
-        })
-        .collect();
-    for (file, t, why) in &closing {
-        let held = root.join(&file.path);
-        let mut said = String::new();
-        for (path, plan, changed) in &mut plans {
-            if let Ok(Some(left)) = without_stub(plan, t) {
-                said = format!(", its unfilled plan stub removed from {}", rel(path));
-                (*plan, *changed) = (left, true);
-                break;
-            }
-        }
-        let done = if task_view::closed_record(&d, file).is_some() {
-            "open copy removed, its finished file kept, from".to_owned()
-        } else {
-            format!("ticked `Withdrawn {date}: {why}` in")
-        };
-        let _ = writeln!(out, "task-withdraw: {name} {t} {done} {}{said}", rel(&held));
-        if !holders.contains(&held) {
-            holders.push(held);
-        }
-    }
-    for (file, _, why) in &closing {
-        let why = why.split_whitespace().collect::<Vec<_>>().join(" ");
-        let said = format!("{date}: {why}");
-        task_view::close(&d, file, &[(task_view::WITHDRAWN, &said)])?;
-    }
-    let mut changed = holders.iter().map(|h| rel(h)).collect::<Vec<_>>().join(" ");
-    for (path, plan, _) in plans.iter().filter(|p| p.2) {
-        write_file(path, plan.as_bytes())?;
-        let _ = write!(changed, " {}", rel(path));
-    }
-    let _ = plan_parts::tidy(&d);
+    let (mut out, changed) = close_all(&root, &d, name, &tasks)?;
     let recorded = record(&root, name, &tasks, env);
     let _ = writeln!(
         out,

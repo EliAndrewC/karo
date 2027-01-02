@@ -51,7 +51,7 @@ pub const TREE: &str = "builder";
 #[must_use]
 pub fn proc() -> &'static Path {
     let test = karo_os::own_program::exe().is_none();
-    Path::new(test.then(|| GIVEN.get()).unwrap_or("/proc"))
+    Path::new(if test { GIVEN.get() } else { "/proc" })
 }
 std::thread_local! {
     static GIVEN: Cell<&'static str> = const { Cell::new("/proc/no-processes") };

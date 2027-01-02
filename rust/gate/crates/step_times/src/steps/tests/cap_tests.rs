@@ -176,7 +176,7 @@ fn a_step_that_took_turns_is_told_by_the_seconds_it_worked() {
         (turns.kind, waits.kind),
         (Some(Kind::Computes), Some(Kind::Waits))
     );
-    assert_eq!(turns.longest, 20.0);
+    assert_eq!(turns.longest.to_bits(), 20.0_f64.to_bits());
 }
 
 // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.

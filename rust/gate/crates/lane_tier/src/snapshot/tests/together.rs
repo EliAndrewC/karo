@@ -1,7 +1,6 @@
 // The checks that can compile start together, each judged by its own output, and the run's one file holds all of it whole.
 
 use std::sync::{Condvar, Mutex};
-use std::time::Duration;
 
 use serde_json::json;
 

@@ -88,7 +88,7 @@ impl Read {
             .chain([&WAIT])
             .any(|s| step == s.as_bytes());
         let call = || word(line, b"\"ev\":\"").windows(7).any(|w| w == b"ToolUse");
-        if !phase && !(step.is_empty() && call() && word(line, b"\"tool\":\"") == b"Bash") {
+        if !phase && (!step.is_empty() || !call() || word(line, b"\"tool\":\"") != b"Bash") {
             return;
         }
         let began = word(line, if phase { b"\"t0\":\"" } else { b"\"t\":\"" });
@@ -132,6 +132,7 @@ impl Read {
 
     // All read: a call never seen to end lasts to its session's next call, or to its last line where none follows. A hook refused it mostly, and
     // the log has no line of that; else its session was stopped. A line copied into two logs counts once.
+    #[must_use]
     pub fn whole(mut self) -> Self {
         let open: Vec<_> = std::mem::take(&mut self.open).into_values().collect();
         let mut begun: HashMap<String, Vec<f64>> = HashMap::new();
@@ -170,6 +171,7 @@ pub struct Build {
 }
 
 // The pool trees' builds of `read`, and their waits that belong to none.
+#[must_use]
 pub fn builds(read: &Read) -> (Vec<Build>, Vec<Span>) {
     let mut by_make: HashMap<(&str, &str), Vec<usize>> = HashMap::new();
     for (i, s) in read.work.iter().enumerate() {

@@ -51,6 +51,76 @@ pub struct Words {
     pub follow: String,
 }
 
+// `FOLLOW=`'s word read.
+fn follow_of(word: &str) -> Result<bool, Reply> {
+    Ok(match word.trim() {
+        "" | "0" | "off" => false,
+        "1" | "on" => true,
+        other => {
+            return Err(refused(format!(
+                "pool-run: FOLLOW={other} - give FOLLOW=1 to let a listed task's follow-ups join, or leave it out\n"
+            )))
+        }
+    })
+}
+
+// The pause that stood, and the names listed that are not waiting for the GM.
+type Lifted = (Option<pool_hold::Pause>, Vec<String>);
+
+// The list is the GM's go on what it names: a pause lifted, each listed task's hold lifted, what was done said into `out`.
+fn lift(common: &Path, names: &[(String, Option<u64>)], out: &mut String) -> Result<Lifted, Reply> {
+    let mut paused_was = None;
+    // the list is the GM's go on what it names: a pause lifted, each listed task's hold lifted
+    match pool_hold::resume(common) {
+        Err(e) => {
+            return Err(reply(
+                String::new(),
+                format!("pool-run: not written - {e}\n"),
+                1,
+            ))
+        }
+        Ok(Some(z)) => {
+            let _ = writeln!(
+                out,
+                "pool-run: the pause since {} lifted ({}) - the run list is the go; make pool-run CLEAR=1 puts it back",
+                z.utc, z.reason
+            );
+            paused_was = Some(z);
+        }
+        Ok(None) => {}
+    }
+    let held = pool_hold::read(common);
+    let (waiting, plain): (Vec<String>, Vec<String>) = names
+        .iter()
+        .map(|(n, _)| n.clone())
+        .partition(|n| pool_hold::waits_for_gm(&held, n).is_some());
+    if !waiting.is_empty() {
+        let _ = writeln!(
+            out,
+            "pool-run: {} listed and still held - it waits for the GM; make pool-hold CLEAR=1 TASKS= lifts it once they answer",
+            waiting.join(", ")
+        );
+    }
+    let lifted = match pool_hold::clear(common, &plain, "make pool-run TASKS=") {
+        Ok(l) => l,
+        Err(e) => {
+            return Err(reply(
+                out.clone(),
+                format!("pool-run: not written - {e}\n"),
+                1,
+            ))
+        }
+    };
+    if !lifted.is_empty() {
+        let _ = writeln!(
+            out,
+            "pool-run: {} lifted from make pool-hold's hold - listed, its go given",
+            lifted.join(", ")
+        );
+    }
+    Ok((paused_was, plain))
+}
+
 // The verb over the clone of `cwd`: a run set, ended or listed (the module's doc).
 #[must_use]
 pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
@@ -71,14 +141,9 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
     if pool_hold::designated::read(&p.common).is_some() {
         return refused("pool-run: designated work stands (make designate): end it first with make designate CLEAR=1; nothing set\n".to_owned());
     }
-    let follow = match w.follow.trim() {
-        "" | "0" | "off" => false,
-        "1" | "on" => true,
-        other => {
-            return refused(format!(
-                "pool-run: FOLLOW={other} - give FOLLOW=1 to let a listed task's follow-ups join, or leave it out\n"
-            ))
-        }
+    let follow = match follow_of(&w.follow) {
+        Ok(follow) => follow,
+        Err(no) => return no,
     };
     let names = match pool_hold::run::parse(&w.tasks) {
         Ok(n) => n,
@@ -114,43 +179,10 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         "" => REASON,
         r => r,
     };
-    let mut paused_was = None;
-    // the list is the GM's go on what it names: a pause lifted, each listed task's hold lifted
-    match pool_hold::resume(&p.common) {
-        Err(e) => return reply(String::new(), format!("pool-run: not written - {e}\n"), 1),
-        Ok(Some(z)) => {
-            let _ = writeln!(
-                out,
-                "pool-run: the pause since {} lifted ({}) - the run list is the go; make pool-run CLEAR=1 puts it back",
-                z.utc, z.reason
-            );
-            paused_was = Some(z);
-        }
-        Ok(None) => {}
-    }
-    let held = pool_hold::read(&p.common);
-    let (waiting, plain): (Vec<String>, Vec<String>) = names
-        .iter()
-        .map(|(n, _)| n.clone())
-        .partition(|n| pool_hold::waits_for_gm(&held, n).is_some());
-    if !waiting.is_empty() {
-        let _ = writeln!(
-            out,
-            "pool-run: {} listed and still held - it waits for the GM; make pool-hold CLEAR=1 TASKS= lifts it once they answer",
-            waiting.join(", ")
-        );
-    }
-    let lifted = match pool_hold::clear(&p.common, &plain, "make pool-run TASKS=") {
-        Ok(l) => l,
-        Err(e) => return reply(out, format!("pool-run: not written - {e}\n"), 1),
+    let (paused_was, plain) = match lift(&p.common, &names, &mut out) {
+        Ok(lifted) => lifted,
+        Err(said) => return said,
     };
-    if !lifted.is_empty() {
-        let _ = writeln!(
-            out,
-            "pool-run: {} lifted from make pool-hold's hold - listed, its go given",
-            lifted.join(", ")
-        );
-    }
     // the pause lifted recorded with the run, put back when CLEAR=1 ends it
     let set = pool_hold::run::set(&p.common, &names, (reason, utc), (follow, depth, cap))
         .and_then(|()| pool_hold::run::kinds(&p.common, &kinds))

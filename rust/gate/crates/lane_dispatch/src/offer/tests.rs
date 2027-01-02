@@ -138,6 +138,73 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
     assert_eq!(pick(&common)(), ["451 T3"]);
 }
 
+// The weekly soft cap's pause starts the tasks the GM named under it, and no other.
+fn only_the_named_start_under_the_soft_cap(common: &std::path::Path) {
+    // the weekly soft cap's pause starts the tasks the GM named under it, and no other
+    let capped = |start: &str| {
+        let cap = karo_base::soft_cap::SoftCap {
+            account: "t538-none".to_owned(),
+            usage: 100.0,
+            cap: 100.0,
+            resets: None,
+        };
+        let soft = karo_lane::pool_hold::Pause {
+            start: vec![start.to_owned()],
+            one_by_one: false,
+            reason: "the weekly soft cap (100%) is reached".to_owned(),
+            utc: "2026-12-12T12:00:00Z".to_owned(),
+            soft_cap: Some(cap),
+        };
+        karo_lane::pool_hold::pause_as(common, &soft).unwrap();
+        super::free_verdict_at(common, &|_| false, 0, false)
+            .map(named)
+            .unwrap_or_default()
+    };
+    assert!(capped("451 T9").is_empty());
+    assert_eq!(capped("451 T3"), ["451 T3"]);
+}
+
+// Of a run list promotion's runner takes (run-dispatch=runner, its lock held), the watchdog's free tree is offered nothing, where the
+// runner's own walk (free_verdict) names the pick it briefs.
+fn a_runners_list_is_left_to_the_runner(repo: &std::path::Path, common: &std::path::Path) {
+    karo_lane::pool_hold::resume(common).unwrap();
+    let names = karo_lane::pool_hold::run::parse("451 T3").unwrap();
+    karo_lane::pool_hold::run::set(common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let by = karo_lane::tiers::By {
+        why: "477 T419's test",
+        who: "test",
+        utc: "2026-12-12T12:00:00Z",
+    };
+    karo_lane::tiers::set(repo, karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    assert_eq!(free_pick(common), ["451 T3"]);
+    let lane = karo_text::names::lane_dir(common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let lock = lane.join(karo_lane::lane_wake::CHECK_LOCK);
+    let held = karo_os::tool::flock_within(&lock, 1.0).unwrap();
+    let held = held.unwrap();
+    assert!(free_pick(common).is_empty());
+    assert_eq!(
+        super::free_verdict(common, &|_| false, &[], false)
+            .map(named)
+            .unwrap_or_default(),
+        ["451 T3"]
+    );
+    // A pick the runner holds back is passed over as a refused one is; the only one held, none is named.
+    let back = |p: &karo_queue::handout::Pick| p.key == "451" && p.tasks.iter().any(|t| t == "T3");
+    assert_eq!(super::free_verdict(common, &back, &[], false), None);
+    assert!(crate::dispatch::run::pick(common, &["451 T3".to_owned()], false).is_none());
+    assert_eq!(
+        crate::dispatch::run::pick(common, &["451 T9".to_owned()], false).map(|(n, _)| n),
+        Some("451 T3".to_owned())
+    );
+    // the runner's kept walk names the same picks
+    let kept = |back: &str| crate::dispatch::run::pick_kept(common, &[back.to_owned()]);
+    assert_eq!(kept("451 T9").as_deref(), Some("451 T3"));
+    assert_eq!(kept("451 T3"), None);
+    assert!(karo_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    drop(held);
+}
+
 // The coordinator watchdog's "a free tree with work offered": a free tree is offered the pick with a builder in flight beside it
 // (where [`pick`], the no-builder offer, names nothing), and nothing with no free tree, under a pause or with every take refused.
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
@@ -193,66 +260,8 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     std::fs::remove_file(common.join(karo_lane::clone_refused::FILE)).unwrap();
     karo_lane::pool_hold::pause(&common, "the GM's pause", "2026-12-12T12:00:00Z").unwrap();
     assert!(free_pick(&common).is_empty());
-    // the weekly soft cap's pause starts the tasks the GM named under it, and no other
-    let capped = |start: &str| {
-        let cap = karo_base::soft_cap::SoftCap {
-            account: "t538-none".to_owned(),
-            usage: 100.0,
-            cap: 100.0,
-            resets: None,
-        };
-        let soft = karo_lane::pool_hold::Pause {
-            start: vec![start.to_owned()],
-            one_by_one: false,
-            reason: "the weekly soft cap (100%) is reached".to_owned(),
-            utc: "2026-12-12T12:00:00Z".to_owned(),
-            soft_cap: Some(cap),
-        };
-        karo_lane::pool_hold::pause_as(&common, &soft).unwrap();
-        super::free_verdict_at(&common, &|_| false, 0, false)
-            .map(named)
-            .unwrap_or_default()
-    };
-    assert!(capped("451 T9").is_empty());
-    assert_eq!(capped("451 T3"), ["451 T3"]);
-    // Of a run list promotion's runner takes (run-dispatch=runner, its lock held), the watchdog's free tree is offered nothing, where the
-    // runner's own walk (free_verdict) names the pick it briefs.
-    karo_lane::pool_hold::resume(&common).unwrap();
-    let names = karo_lane::pool_hold::run::parse("451 T3").unwrap();
-    karo_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
-    let by = karo_lane::tiers::By {
-        why: "477 T419's test",
-        who: "test",
-        utc: "2026-12-12T12:00:00Z",
-    };
-    karo_lane::tiers::set(&repo, karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
-    assert_eq!(free_pick(&common), ["451 T3"]);
-    let lane = karo_text::names::lane_dir(&common);
-    std::fs::create_dir_all(&lane).unwrap();
-    let lock = lane.join(karo_lane::lane_wake::CHECK_LOCK);
-    let held = karo_os::tool::flock_within(&lock, 1.0).unwrap();
-    let held = held.unwrap();
-    assert!(free_pick(&common).is_empty());
-    assert_eq!(
-        super::free_verdict(&common, &|_| false, &[], false)
-            .map(named)
-            .unwrap_or_default(),
-        ["451 T3"]
-    );
-    // A pick the runner holds back is passed over as a refused one is; the only one held, none is named.
-    let back = |p: &karo_queue::handout::Pick| p.key == "451" && p.tasks.iter().any(|t| t == "T3");
-    assert_eq!(super::free_verdict(&common, &back, &[], false), None);
-    assert!(crate::dispatch::run::pick(&common, &["451 T3".to_owned()], false).is_none());
-    assert_eq!(
-        crate::dispatch::run::pick(&common, &["451 T9".to_owned()], false).map(|(n, _)| n),
-        Some("451 T3".to_owned())
-    );
-    // the runner's kept walk names the same picks
-    let kept = |back: &str| crate::dispatch::run::pick_kept(&common, &[back.to_owned()]);
-    assert_eq!(kept("451 T9").as_deref(), Some("451 T3"));
-    assert_eq!(kept("451 T3"), None);
-    assert!(karo_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
-    drop(held);
+    only_the_named_start_under_the_soft_cap(&common);
+    a_runners_list_is_left_to_the_runner(&repo, &common);
 }
 
 // At a full builder count the watchdog's free tree is offered what the handout serves past it, the task building its feature's open

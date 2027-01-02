@@ -18,7 +18,6 @@ use karo_os::tempdir::TempDir;
 use karo_text::names::lane_dir;
 
 // A test's wait (`poll::until`): its bound and the time between looks.
-const FIVE_S: Duration = Duration::from_secs(5);
 const TEN_MS: Duration = Duration::from_millis(10);
 
 fn argv(words: &[&str]) -> Vec<String> {

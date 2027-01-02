@@ -90,6 +90,7 @@ fn expected(meta: &Value) -> f64 {
     let used = fold_usage(&records_of(recorded));
     let model = meta["model"].as_str().or(used["model"].as_str());
     let [_, write, _, read, output] = price(model.unwrap_or("")).dollars;
+    #[expect(clippy::cast_precision_loss, reason = "token counts far below 2^52")]
     let of = |key: &str, dollars: f64| int(&used[key]) as f64 * dollars / 1e6;
     DEARER * (of("fresh", write) + of("cached", read) + of("output", output))
 }
@@ -123,7 +124,9 @@ pub(super) fn priced(
                 .filter_map(|(c, _)| parsed(&c.join("meta.json")));
             metas.map(|m| expected(&m)).sum()
         } else {
-            before / spent.len() as f64 * queue.len() as f64
+            #[expect(clippy::cast_precision_loss, reason = "counts of cases")]
+            let (done, ahead) = (spent.len() as f64, queue.len() as f64);
+            before / done * ahead
         }
     };
     let ahead = cost(queue);

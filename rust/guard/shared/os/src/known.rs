@@ -176,6 +176,10 @@ impl Refs {
     }
 
     // The commit `name` stands at, none inside where it is a whole ref that is not there. None for a name git reads by more than the files.
+    #[expect(
+        clippy::option_option,
+        reason = "three answers: not settled by the files, no such ref, its id"
+    )]
     fn id(&self, name: &str) -> Option<Option<String>> {
         let (name, commit) = match name.strip_suffix("^{commit}") {
             Some(name) => (name, true),
@@ -294,6 +298,10 @@ thread_local! {
 // `word` with each whole ref in it, `HEAD` or `origin/<branch>`, as the id it stands at: alone, before what is asked of it (`:<path>`,
 // `^{tree}`), or at either end of `<from>..<to>` or `<from>...<to>`. A short name is one before a `:` alone, since elsewhere it may be a path.
 // Any other word as it is.
+#[expect(
+    clippy::option_option,
+    reason = "not yet looked for, none there, or the refs"
+)]
 fn pinned(refs: &mut Option<Option<Refs>>, dir: &Path, word: &str) -> String {
     let mut one = |w: &str| {
         let (name, of) = w.split_at(w.find([':', '^']).unwrap_or(w.len()));

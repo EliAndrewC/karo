@@ -699,7 +699,7 @@ fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
 #[test]
 fn a_hooks_gate_query_while_a_detached_build_runs_starts_none() {
     let d = crate::tempdir::TempDir::new("ask-gate-building");
-    let (wrap, _) = unbuilt_launcher(d.path());
+    unbuilt_launcher(d.path());
     std::fs::create_dir_all(d.path().join("tool")).unwrap();
     let kick = d.path().join("tool/.gate-detached.lock");
     let _held = within_by("flock", &kick, 0.0).unwrap().unwrap();

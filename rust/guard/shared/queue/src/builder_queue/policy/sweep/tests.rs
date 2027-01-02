@@ -681,6 +681,11 @@ fn a_ranking_is_made_ahead_of_the_place_that_takes_it() {
     let first = at().unwrap();
     // the runner's own copy of a ranking, which nothing but its age ends here
     let r = super::super::ranked_in(&clone, "", &logs);
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "epoch seconds"
+    )]
     let (ranks, later) = (std::cell::Cell::new(0), karo_os::iso::now() as u64 + 10);
     let copy = || {
         kept::ranked_at(&clone, true, later, || {

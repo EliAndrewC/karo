@@ -215,11 +215,6 @@ impl Live<'_> {
     // The owed list's open items due now, by date or because their condition holds, as for an item that waits on a landing.
     #[must_use]
     pub fn due(&self, now: f64) -> Vec<(usize, String)> {
-        #[expect(
-            clippy::cast_possible_truncation,
-            clippy::cast_sign_loss,
-            reason = "epoch seconds"
-        )]
         let running = karo_lane::owed_due::Running {
             briefs: &|| working(self.transcript),
             shells: &|| {
@@ -227,7 +222,13 @@ impl Live<'_> {
                 session_shells::shells(&session_shells::proc(), sid)
             },
         };
-        karo_lane::owed_due::held_open(self.common, now as u64, running)
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "epoch seconds"
+        )]
+        let now = now as u64;
+        karo_lane::owed_due::held_open(self.common, now, running)
     }
 
     // The finding of the work `picks` that a free tree is offered at `now` ([`super::pick::finding`]), the runner given `bound`

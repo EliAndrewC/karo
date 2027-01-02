@@ -559,6 +559,82 @@ fn rerun(env: &Env, exe: &Path, first: Option<u64>) -> Vec<String> {
     argv
 }
 
+// What the sampler's loop holds from one sample to the next.
+struct Watching {
+    swept: u64,
+    looks: handed::Looks,
+    last: others::Last,
+    over: over::Over,
+    busy: busy::Busy,
+    leftover: leftover::Leftover,
+    adjuster: adjust::Adjuster,
+}
+
+// One sample, taken at `at`, and what is done on it. Why the loop is to end, where it is.
+fn take_sample(env: &Env, dir: &Path, at: u64, held: &mut Watching) -> Option<&'static str> {
+    let mut row = sample(env, at);
+    let got = host_reading(env);
+    let own_mem = read(&env.cgroup.join("memory.current")).trim().parse().ok();
+    others::add(&mut row, got, own_mem, at, &mut held.last);
+    mem_use(
+        &mut row,
+        &env.cgroup,
+        karo_gate_memory::memuse::reserve(&env.proc, &env.common),
+    );
+    // asked before the row is written, because it puts the sample's build-slot reading on the row
+    let said = held
+        .adjuster
+        .after(&env.common, &mut row, at, env.ceiling(), env.every_s);
+    // the limit as the adjuster reads it, for the build slots
+    if let Some(limit) = held.adjuster.limit.now() {
+        karo_gate_memory::mem_limit::write(&env.slots, karo_gate_memory::mem_limit::FILE, limit);
+    }
+    // and the shared slice's memory in use, by which the build slots give out a ninth compiler token; a sample with none leaves
+    // the last to go stale
+    if let Some(used) = row["shared"]["used"].as_u64() {
+        karo_gate_memory::mem_limit::write(&env.slots, karo_gate_memory::mem_limit::USED, used);
+    }
+    // busy loops past what may run beside other trees' compiles, ended and counted on the row
+    for line in held.busy.after(env, &mut row, at) {
+        append(&dir.join(LOG), &line);
+    }
+    // searches of the whole disk, and what ended calls left running
+    for line in held.leftover.after(env, &mut row, at) {
+        append(&dir.join(LOG), &line);
+    }
+    // the file changed right before a line is written, so that a reader of the newest file always finds one in it
+    if size(&env.samples()) >= env.max_bytes {
+        let dropped = rotate(dir, std::time::SystemTime::now());
+        if size(&env.samples()) >= env.max_bytes {
+            return Some("the samples file is past its size bound and could not be moved aside");
+        }
+        append(
+                &dir.join(LOG),
+                &format!("{} the samples file was past its size bound: moved to {KEPT}, a new one begun; files over a week old, dropped: {dropped}", utc(at)),
+            );
+    }
+    append(&env.samples(), &row.to_string());
+    // a builder whose tree passed the memory one builder may take
+    for line in held.over.after(env, &row, at) {
+        append(&dir.join(LOG), &line);
+    }
+    // the sessions that run with a configuration folder of their own, before the hours that count them
+    super::usage_log::folders::look(&env.common, &env.usage, &env.proc, at);
+    // the weekly percentage of each account, where it moved since the usage log's last line
+    super::usage_log::moved(&env.common, &env.usage, at);
+    // each task a hand-in ended since, after the move, which its line would else hide
+    held.looks.look(&env.common, &env.usage, at);
+    // and the work done since each task's hand-in
+    if at.saturating_sub(held.swept) >= after::EVERY_S {
+        after::sweep(&env.common, &env.usage, at);
+        held.swept = at;
+    }
+    if let Some(said) = said {
+        append(&dir.join(LOG), &said);
+    }
+    None
+}
+
 // The sampler's loop, as process `me` (its pid and start time): the pid file written, then a sample and a nap until the pid file
 // names another. Where its binary is rebuilt the new one is `exec`ed in its place, and where its hours pass the same one,
 // with the same pid and start time, so the pid file still names it. Returns why it ended, which `sampler.log` keeps too.
@@ -591,13 +667,15 @@ pub fn work(
             env.every_s
         ),
     );
-    let mut swept = 0;
-    let mut looks = handed::Looks::default();
-    let mut last = others::Last::new();
-    let mut over = over::Over::default();
-    let mut busy = busy::Busy::default();
-    let mut leftover = leftover::Leftover::default();
-    let mut adjuster = adjust::Adjuster::seeded(&env.samples(), at0, env.every_s);
+    let mut held = Watching {
+        swept: 0,
+        looks: handed::Looks::default(),
+        last: others::Last::new(),
+        over: over::Over::default(),
+        busy: busy::Busy::default(),
+        leftover: leftover::Leftover::default(),
+        adjuster: adjust::Adjuster::seeded(&env.samples(), at0, env.every_s),
+    };
     let why = loop {
         let at = clock();
         if read(&pid) != mine {
@@ -622,67 +700,8 @@ pub fn work(
             // returns only where the re-run failed (a build mid-write): sample on in this code, and ask again at the next sample
             let _ = (env.exec)(&rerun(env, &exe, Some(first)));
         }
-        let mut row = sample(env, at);
-        let got = host_reading(env);
-        let own_mem = read(&env.cgroup.join("memory.current")).trim().parse().ok();
-        others::add(&mut row, got, own_mem, at, &mut last);
-        mem_use(
-            &mut row,
-            &env.cgroup,
-            karo_gate_memory::memuse::reserve(&env.proc, &env.common),
-        );
-        // asked before the row is written, because it puts the sample's build-slot reading on the row
-        let said = adjuster.after(&env.common, &mut row, at, env.ceiling(), env.every_s);
-        // the limit as the adjuster reads it, for the build slots
-        if let Some(limit) = adjuster.limit.now() {
-            karo_gate_memory::mem_limit::write(
-                &env.slots,
-                karo_gate_memory::mem_limit::FILE,
-                limit,
-            );
-        }
-        // and the shared slice's memory in use, by which the build slots give out a ninth compiler token; a sample with none leaves
-        // the last to go stale
-        if let Some(used) = row["shared"]["used"].as_u64() {
-            karo_gate_memory::mem_limit::write(&env.slots, karo_gate_memory::mem_limit::USED, used);
-        }
-        // busy loops past what may run beside other trees' compiles, ended and counted on the row
-        for line in busy.after(env, &mut row, at) {
-            append(&dir.join(LOG), &line);
-        }
-        // searches of the whole disk, and what ended calls left running
-        for line in leftover.after(env, &mut row, at) {
-            append(&dir.join(LOG), &line);
-        }
-        // the file changed right before a line is written, so that a reader of the newest file always finds one in it
-        if size(&env.samples()) >= env.max_bytes {
-            let dropped = rotate(&dir, std::time::SystemTime::now());
-            if size(&env.samples()) >= env.max_bytes {
-                break "the samples file is past its size bound and could not be moved aside";
-            }
-            append(
-                &dir.join(LOG),
-                &format!("{} the samples file was past its size bound: moved to {KEPT}, a new one begun; files over a week old, dropped: {dropped}", utc(at)),
-            );
-        }
-        append(&env.samples(), &row.to_string());
-        // a builder whose tree passed the memory one builder may take
-        for line in over.after(env, &row, at) {
-            append(&dir.join(LOG), &line);
-        }
-        // the sessions that run with a configuration folder of their own, before the hours that count them
-        super::usage_log::folders::look(&env.common, &env.usage, &env.proc, at);
-        // the weekly percentage of each account, where it moved since the usage log's last line
-        super::usage_log::moved(&env.common, &env.usage, at);
-        // each task a hand-in ended since, after the move, which its line would else hide
-        looks.look(&env.common, &env.usage, at);
-        // and the work done since each task's hand-in
-        if at.saturating_sub(swept) >= after::EVERY_S {
-            after::sweep(&env.common, &env.usage, at);
-            swept = at;
-        }
-        if let Some(said) = said {
-            append(&dir.join(LOG), &said);
+        if let Some(why) = take_sample(env, &dir, at, &mut held) {
+            break why;
         }
         nap(env.every_s);
     };

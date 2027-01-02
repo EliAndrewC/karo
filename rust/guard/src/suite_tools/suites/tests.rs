@@ -216,8 +216,8 @@ fn the_seconds_are_of_the_runner_s_last_line() {
     assert_eq!(seconds("builder-checks: no such suite"), None);
     let said = "builder-checks: test-a.sh, 3.5 s of waiting for a compiler place left out\nbuilder-checks: test-a.sh green (1.0 s)\n";
     assert_eq!(
-        [left_out(said), left_out("test-a.sh green (1.0 s)")],
-        [3.5, 0.0]
+        [left_out(said), left_out("test-a.sh green (1.0 s)")].map(f64::to_bits),
+        [3.5, 0.0].map(f64::to_bits)
     );
 }
 

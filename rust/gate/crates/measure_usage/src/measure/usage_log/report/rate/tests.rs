@@ -138,7 +138,7 @@ fn a_rise_found_after_the_stretch_is_laid_on_the_hours_its_account_was_not_read_
         let row = at(0, name, resets, percent);
         with(row, "read", json!(utc(NOW + secs)))
     };
-    let base = vec![eli(15_000, 10), eli(60, 14)];
+    let base = [eli(15_000, 10), eli(60, 14)];
     let and = |more: &[Value]| [&base[..], more].concat();
     // Julie's, last read 8 h before the end of the 4 h and then 8 h after it, 16 points higher: 4 of them are the stretch's
     let (h, hers) = (3600, RUNNING + 60);

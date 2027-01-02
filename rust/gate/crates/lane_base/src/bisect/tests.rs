@@ -65,6 +65,10 @@ fn a_likely_change_is_asked_first_and_a_wrong_guess_finds_the_bad_one_still() {
     assert_eq!(green(0), Ok(true));
 }
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the shape of the run the search takes"
+)]
 fn green(_: usize) -> Result<bool, String> {
     Ok(true)
 }

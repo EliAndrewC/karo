@@ -6,8 +6,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{
-    approved_alone, decide, form_problem, is_new, judge, judge_staging, planned, problem, standing,
-    why,
+    approved_alone, decide, is_new, judge, judge_staging, planned, problem, standing, why,
 };
 use crate::protocol::{Answer, Event};
 use karo_os::session::Session;

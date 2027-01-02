@@ -198,6 +198,85 @@ fn an_unread_patch_is_held_by_what_the_repository_holds() {
     assert_eq!(at(&none, "", "git apply $P"), None);
 }
 
+// Commands over a patch of their own making that touch no source block: `O/` is the patches' folder, `T` another repository.
+const PASSES: &[&str] = &[
+    "git diff > O/p; git apply -R O/p",
+    "git diff HEAD --binary -- $F > O/p; git apply -R O/p",
+    "git diff -- ours > O/p && git apply -R O/p && make x && git apply O/p",
+    "git diff old plain -- ours > O/p; git apply O/p",
+    "git diff --stat; git diff > O/p; git apply -R O/p",
+    "git show HEAD:docs/gm.md > O/x; git diff > O/p; git apply O/p",
+    "git show HEAD > O/p; git apply -R O/p",
+    "git add -N ours; git diff HEAD -- ours > O/p; git apply O/p",
+    "for c in a b; do git apply O/s-$c.patch; done",
+    "B=T; git -C $B diff > O/p; git apply O/p",
+    // each of these was refused after S2430 with no block touched (S3025): what moves another repository, or comes after the
+    // diff, or names files with no `--`
+    "git diff > O/p; cd T && git reset -q --hard HEAD && git checkout -q . && git apply O/p && git commit -qam x",
+    "git diff > O/p && git checkout -q ours/a.md late && git apply O/p",
+    "git checkout -q .; git diff > O/p; git apply O/p",
+    "git diff > O/p; git checkout -- . && git merge --ff-only side; git apply -3 O/p",
+    "cat > O/p <<'E'\n--- a/ours/a.md\n+++ b/ours/a.md\nE\ngit apply O/p",
+    // and each of these after S3025 (S3597): a commit or a reset to HEAD brings no other text, a patch `sed` rewrites is read as
+    // `sed` leaves it, and one that is not there is refused by git
+    "git reset -q --hard && git commit -qam x && make y; git diff --binary > O/p; git apply O/p",
+    "git reset -q HEAD; git diff HEAD -- ours > O/p; git apply O/p",
+    "git diff HEAD -- ours > O/q; sed -E 's/one/two/g;s/x/y/' O/q > O/p; git apply --recount O/p",
+    "sed s/a.md/b.md/ O/s-a.patch > O/p; git apply O/p",
+    "git diff > O/p; sed -i s/one/two/ O/p; git apply O/p",
+    "cat > O/p <<'E'\n--- a/x\n+++ b/x\nE\nsed -i s/x/y/ O/p; sed -i s/y/z/ O/p; git apply O/p",
+    "git merge --ff-only side 2>&1 | tail -1; git apply -3 O/none.patch",
+];
+
+// Commands over a patch of their own making that are judged to write the GM's file.
+const REFUSED: &[&str] = &[
+    "git diff old > O/p; git apply O/p",
+    "git diff old -- $F > O/p; git apply O/p",
+    "git diff $(cat rev) > O/p; git apply O/p",
+    "git diff --no-prefix > O/p; git apply O/p",
+    "git diff > O/p; git apply -p2 O/p",
+    "git diff > O/p; git apply --directory=ours O/p",
+    // a commit and a reset make the last commit's files another's, and what is HEAD^ now
+    "git commit -qam x; git diff HEAD^ > O/p; git apply O/p",
+    "git reset -q; git show HEAD^ > O/p; git apply -R O/p",
+    "git commit -q --amend; git show > O/p; git apply -R O/p",
+    "git reset -q old; git diff > O/p; git apply O/p",
+    // a name `sed` puts in, or what it is given not known, or a `sed` that fails
+    "sed s,ours/a,docs/gm, O/s-a.patch > O/p; git apply O/p",
+    "sed s/x/y/ O/gm.patch > O/p; git apply O/p",
+    "git diff old > O/q; sed s/x/y/ O/q > O/p; git apply O/p",
+    "git diff -- $(ls) > O/q; sed s/x/y/ O/q > O/p; git apply O/p",
+    "git add -N .; git diff > O/p; sed -i s/x/y/ O/p; git apply O/p",
+    "make > O/q; sed s/x/y/ O/q > O/p; git apply O/p",
+    "sed s/x/y/ O/q > O/p; git diff > O/q; git apply O/p",
+    "sed s/x/$Y/ O/s-a.patch > O/p; git apply O/p",
+    "sed 's/x/' O/s-a.patch > O/p; git apply O/p",
+    "sed s/x/y/ O/none.patch > O/p; git apply O/p",
+    "sed s/x/y/ O/s-a.patch O/s-b.patch > O/p; git apply O/p",
+    "sed s/x/y/ O/s-a.patch > O/p; cp O/gm.patch O/p; git apply O/p",
+    "cd /; sed s/x/y/ O/s-a.patch > O/p; cd -; git apply O/p",
+    // one not there that something before it may make
+    "make x; git apply O/none.patch",
+    "git diff --output=O/none.patch old; git apply O/none.patch",
+    "git merge side; git apply none.patch",
+    "echo x > $(cat f); git apply O/none.patch",
+    "git merge side; git diff HASH > O/p; git apply O/p",
+    // each switches to text this tree does not show, a commit's hash telling nothing of it
+    "git checkout -qb s old; git diff plain > O/p; git checkout -q main; git apply O/p",
+    "git checkout -qB ours old; git diff > O/p; git apply O/p",
+    "git switch side && git checkout HASH -- docs",
+    "git switch side; git show HASH > O/p; git apply O/p",
+    "git fetch; git show HEAD > O/p; git apply O/p",
+    "git checkout side; git diff > O/p; git apply O/p",
+    "git show HASH:docs/gm.md > O/p; git apply O/p",
+    "git diff OLD HASH > O/p; git apply O/p",
+    "cat > O/p <<'E'\n--- a/docs/gm.md\n+++ b/docs/gm.md\nE\ngit apply O/p",
+    "cp O/gm.patch O/p; git apply O/p",
+    "git diff > O/p; echo x >> O/p; git apply O/p",
+    "for c in a gm; do git apply O/$c.patch; done",
+    "for c in gm s-a; do git apply O/$c.patch; done",
+];
+
 // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused: a patch the command itself makes by `git diff` is judged by the files git
 // says that diff names, and a loop's patches are each read. Each form here was refused with no block touched (S2430).
 // SLOW: some fifty commands over one repository in memory, a real `sed` started for those that rewrite a patch
@@ -223,34 +302,7 @@ fn a_patch_the_command_makes_is_judged_by_what_its_diff_names() {
         "gm.patch",
         "--- a/docs/gm.md\n+++ b/docs/gm.md\n",
     );
-    for cmd in [
-        "git diff > O/p; git apply -R O/p",
-        "git diff HEAD --binary -- $F > O/p; git apply -R O/p",
-        "git diff -- ours > O/p && git apply -R O/p && make x && git apply O/p",
-        "git diff old plain -- ours > O/p; git apply O/p",
-        "git diff --stat; git diff > O/p; git apply -R O/p",
-        "git show HEAD:docs/gm.md > O/x; git diff > O/p; git apply O/p",
-        "git show HEAD > O/p; git apply -R O/p",
-        "git add -N ours; git diff HEAD -- ours > O/p; git apply O/p",
-        "for c in a b; do git apply O/s-$c.patch; done",
-        "B=T; git -C $B diff > O/p; git apply O/p",
-        // each of these was refused after S2430 with no block touched (S3025): what moves another repository, or comes after the
-        // diff, or names files with no `--`
-        "git diff > O/p; cd T && git reset -q --hard HEAD && git checkout -q . && git apply O/p && git commit -qam x",
-        "git diff > O/p && git checkout -q ours/a.md late && git apply O/p",
-        "git checkout -q .; git diff > O/p; git apply O/p",
-        "git diff > O/p; git checkout -- . && git merge --ff-only side; git apply -3 O/p",
-        "cat > O/p <<'E'\n--- a/ours/a.md\n+++ b/ours/a.md\nE\ngit apply O/p",
-        // and each of these after S3025 (S3597): a commit or a reset to HEAD brings no other text, a patch `sed` rewrites is read as
-        // `sed` leaves it, and one that is not there is refused by git
-        "git reset -q --hard && git commit -qam x && make y; git diff --binary > O/p; git apply O/p",
-        "git reset -q HEAD; git diff HEAD -- ours > O/p; git apply O/p",
-        "git diff HEAD -- ours > O/q; sed -E 's/one/two/g;s/x/y/' O/q > O/p; git apply --recount O/p",
-        "sed s/a.md/b.md/ O/s-a.patch > O/p; git apply O/p",
-        "git diff > O/p; sed -i s/one/two/ O/p; git apply O/p",
-        "cat > O/p <<'E'\n--- a/x\n+++ b/x\nE\nsed -i s/x/y/ O/p; sed -i s/y/z/ O/p; git apply O/p",
-        "git merge --ff-only side 2>&1 | tail -1; git apply -3 O/none.patch",
-    ] {
+    for cmd in PASSES {
         let t = other.path().to_string_lossy().into_owned();
         let cmd = cmd
             .replace("O/", &format!("{o}/"))
@@ -258,53 +310,7 @@ fn a_patch_the_command_makes_is_judged_by_what_its_diff_names() {
             .replace("=T;", &format!("={t};"));
         assert_eq!(at(&dir, "", &cmd), None, "{cmd}");
     }
-    for cmd in [
-        "git diff old > O/p; git apply O/p",
-        "git diff old -- $F > O/p; git apply O/p",
-        "git diff $(cat rev) > O/p; git apply O/p",
-        "git diff --no-prefix > O/p; git apply O/p",
-        "git diff > O/p; git apply -p2 O/p",
-        "git diff > O/p; git apply --directory=ours O/p",
-        // a commit and a reset make the last commit's files another's, and what is HEAD^ now
-        "git commit -qam x; git diff HEAD^ > O/p; git apply O/p",
-        "git reset -q; git show HEAD^ > O/p; git apply -R O/p",
-        "git commit -q --amend; git show > O/p; git apply -R O/p",
-        "git reset -q old; git diff > O/p; git apply O/p",
-        // a name `sed` puts in, or what it is given not known, or a `sed` that fails
-        "sed s,ours/a,docs/gm, O/s-a.patch > O/p; git apply O/p",
-        "sed s/x/y/ O/gm.patch > O/p; git apply O/p",
-        "git diff old > O/q; sed s/x/y/ O/q > O/p; git apply O/p",
-        "git diff -- $(ls) > O/q; sed s/x/y/ O/q > O/p; git apply O/p",
-        "git add -N .; git diff > O/p; sed -i s/x/y/ O/p; git apply O/p",
-        "make > O/q; sed s/x/y/ O/q > O/p; git apply O/p",
-        "sed s/x/y/ O/q > O/p; git diff > O/q; git apply O/p",
-        "sed s/x/$Y/ O/s-a.patch > O/p; git apply O/p",
-        "sed 's/x/' O/s-a.patch > O/p; git apply O/p",
-        "sed s/x/y/ O/none.patch > O/p; git apply O/p",
-        "sed s/x/y/ O/s-a.patch O/s-b.patch > O/p; git apply O/p",
-        "sed s/x/y/ O/s-a.patch > O/p; cp O/gm.patch O/p; git apply O/p",
-        "cd /; sed s/x/y/ O/s-a.patch > O/p; cd -; git apply O/p",
-        // one not there that something before it may make
-        "make x; git apply O/none.patch",
-        "git diff --output=O/none.patch old; git apply O/none.patch",
-        "git merge side; git apply none.patch",
-        "echo x > $(cat f); git apply O/none.patch",
-        "git merge side; git diff HASH > O/p; git apply O/p",
-        // each switches to text this tree does not show, a commit's hash telling nothing of it
-        "git checkout -qb s old; git diff plain > O/p; git checkout -q main; git apply O/p",
-        "git checkout -qB ours old; git diff > O/p; git apply O/p",
-        "git switch side && git checkout HASH -- docs",
-        "git switch side; git show HASH > O/p; git apply O/p",
-        "git fetch; git show HEAD > O/p; git apply O/p",
-        "git checkout side; git diff > O/p; git apply O/p",
-        "git show HASH:docs/gm.md > O/p; git apply O/p",
-        "git diff OLD HASH > O/p; git apply O/p",
-        "cat > O/p <<'E'\n--- a/docs/gm.md\n+++ b/docs/gm.md\nE\ngit apply O/p",
-        "cp O/gm.patch O/p; git apply O/p",
-        "git diff > O/p; echo x >> O/p; git apply O/p",
-        "for c in a gm; do git apply O/$c.patch; done",
-        "for c in gm s-a; do git apply O/$c.patch; done",
-    ] {
+    for cmd in REFUSED {
         let cmd = cmd
             .replace("O/", &format!("{o}/"))
             .replace("HASH", &hash)

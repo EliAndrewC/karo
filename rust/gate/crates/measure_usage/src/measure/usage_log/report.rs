@@ -591,17 +591,8 @@ fn percentiles<'a>(tasks: &[&'a Task]) -> Vec<(String, &'a Task)> {
     found.filter_map(|(r, n)| Some((n, *at(r)?))).collect()
 }
 
-// The report over `window` from `read` and the log's `rows`.
-fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
-    let mut out = String::new();
-    let _ = writeln!(
-        out,
-        "# Time, turns and tokens, {} to {}\n\n{} task(s) done on develop, from the usage log; a task's figures are its whole, the work \
-         before the window too. The report to show whoever asks what tasks take is `make ttt`: give the link that it prints.\n",
-        iso_of(window.0),
-        iso_of(window.1),
-        read.done
-    );
+// The names of the tasks of which less than the whole is known, a line a reason.
+fn unknown_named(out: &mut String, read: &Read) {
     let mut named = |what: &str, names: &[String]| {
         if !names.is_empty() {
             let _ = writeln!(out, "{what}: {}.\n", names.join("; "));
@@ -624,15 +615,14 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
         &format!("Turns and tokens logged but no minutes nor what they went on, so in the table of the tasks alone ({FILL})"),
         &of(Known::Totals),
     );
-    let timed: Vec<&Task> = read
-        .tasks
-        .iter()
-        .filter(|t| t.known == Known::Whole)
-        .collect();
-    held::median(&mut out, &timed);
+}
+
+// The table of the tasks, and how many of them have a change with a size.
+fn task_table(out: &mut String, read: &Read) {
+    let all = || read.tasks.iter().chain(&read.mends);
     out.push_str("## The tasks, longest first (tokens in millions)\n\n");
     head(
-        &mut out,
+        out,
         &[
             &[
                 "task",
@@ -650,7 +640,7 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
         ]
         .concat(),
     );
-    all().for_each(|t| task_row(&mut out, t));
+    all().for_each(|t| task_row(out, t));
     let lack = read.tasks.iter().filter(|t| t.size.is_none()).count();
     let _ = writeln!(
         out,
@@ -658,6 +648,28 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
         read.tasks.len(),
         read.tasks.len() - lack
     );
+}
+
+// The report over `window` from `read` and the log's `rows`.
+fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
+    let mut out = String::new();
+    let _ = writeln!(
+        out,
+        "# Time, turns and tokens, {} to {}\n\n{} task(s) done on develop, from the usage log; a task's figures are its whole, the work \
+         before the window too. The report to show whoever asks what tasks take is `make ttt`: give the link that it prints.\n",
+        iso_of(window.0),
+        iso_of(window.1),
+        read.done
+    );
+    unknown_named(&mut out, read);
+    let all = || read.tasks.iter().chain(&read.mends);
+    let timed: Vec<&Task> = read
+        .tasks
+        .iter()
+        .filter(|t| t.known == Known::Whole)
+        .collect();
+    held::median(&mut out, &timed);
+    task_table(&mut out, read);
     let mut sum = Sum::default();
     let whole: Vec<&Task> = all().filter(|t| t.known == Known::Whole).collect();
     whole.iter().for_each(|t| sum.add(&t.sum));

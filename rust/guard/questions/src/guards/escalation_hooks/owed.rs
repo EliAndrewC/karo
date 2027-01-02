@@ -173,9 +173,9 @@ pub(crate) fn remind(
         change(clone, |items| {
             for &i in &late {
                 // none where another writer has taken the row out meanwhile
-                for row in items.get_mut(i) {
+                if let Some(row) = items.get_mut(i) {
                     mark_held(row, now);
-                    for utc in &capped {
+                    if let Some(utc) = &capped {
                         row[CAP_NAMED] = json!(utc);
                     }
                 }

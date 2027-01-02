@@ -609,7 +609,7 @@ mod tests {
     #[test]
     fn a_crate_two_roads_reach_is_walked_once() {
         let krate = |name: &str, deps: &[&str]| {
-            let on = |d: &&str| (d.to_string(), vec!["f".to_owned()], false);
+            let on = |d: &&str| ((*d).to_owned(), vec!["f".to_owned()], false);
             let deps = deps.iter().map(on);
             let krate = super::Crate {
                 name: name.to_owned(),

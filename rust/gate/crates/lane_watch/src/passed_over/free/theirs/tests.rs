@@ -27,14 +27,19 @@ fn judged(name: &str, reason: &str, said: &str, answers: &str) -> Asked {
     asked(&hold(reason), name, &[sent], epoch("2026-12-28T06:00:00Z"))
 }
 
-// Catches a hold that merely cites the GM and a day taken for theirs, and their true words of another matter taken for an ask to hold the task.
-// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
-// SLOW: the first of a run to ask builds the forms of an ask, large patterns
-#[test]
-fn a_hold_is_theirs_only_where_a_message_asks_for_it_of_that_task() {
-    let at = epoch(AT);
+// A hold: the task, the session's reason, what the GM said, what they were answering, and what it is judged.
+type Row = (
+    &'static str,
+    &'static str,
+    &'static str,
+    &'static str,
+    Asked,
+);
+
+// Reasons whose words are not quoted or not found, the first of them those that took the figure from 93.9 to 0.0.
+fn unfound() -> Vec<Row> {
     let s12 = "standalone S12";
-    for (name, reason, said, answers, want) in [
+    vec![
         // the reasons that took the figure from 93.9 to 0.0
         (
             s12,
@@ -71,6 +76,13 @@ fn a_hold_is_theirs_only_where_a_message_asks_for_it_of_that_task() {
             "",
             Asked::Unfound,
         ),
+    ]
+}
+
+// Their true words, of another matter or no ask to hold.
+fn not_an_ask(at: f64) -> Vec<Row> {
+    let s12 = "standalone S12";
+    vec![
         (
             s12,
             "the GM, 2026-12-28: \"token savings come first\"",
@@ -113,6 +125,13 @@ fn a_hold_is_theirs_only_where_a_message_asks_for_it_of_that_task() {
             "",
             Asked::NoHold(at),
         ),
+    ]
+}
+
+// What they did ask.
+fn asked_for_it(at: f64) -> Vec<Row> {
+    let s12 = "standalone S12";
+    vec![
         // what they did ask
         (
             s12,
@@ -170,7 +189,20 @@ fn a_hold_is_theirs_only_where_a_message_asks_for_it_of_that_task() {
             "",
             Asked::Other(at),
         ),
-    ] {
+    ]
+}
+
+// Catches a hold that merely cites the GM and a day taken for theirs, and their true words of another matter taken for an ask to hold the task.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: the first of a run to ask builds the forms of an ask, large patterns
+#[test]
+fn a_hold_is_theirs_only_where_a_message_asks_for_it_of_that_task() {
+    let at = epoch(AT);
+    let all = unfound()
+        .into_iter()
+        .chain(not_an_ask(at))
+        .chain(asked_for_it(at));
+    for (name, reason, said, answers, want) in all {
         let got = judged(name, reason, said, answers);
         assert_eq!(got, want, "{reason} / {said}");
     }

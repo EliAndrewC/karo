@@ -39,6 +39,10 @@ impl Timed {
 // # Errors
 //
 // `alone`'s: a run that was red.
+#[expect(
+    clippy::result_unit_err,
+    reason = "the red of `alone` is said where it ran"
+)]
 pub fn judged(
     first: Timed,
     bar: f64,
@@ -222,9 +226,9 @@ mod tests {
             };
             run.calm()
         };
-        assert_eq!(calm(20.0, 0.0), 5.0);
-        assert_eq!(calm(20.0, 16.0), 17.0);
-        assert_eq!(calm(20.0, 30.0), 20.0);
+        assert_eq!(calm(20.0, 0.0).to_bits(), 5.0_f64.to_bits());
+        assert_eq!(calm(20.0, 16.0).to_bits(), 17.0_f64.to_bits());
+        assert_eq!(calm(20.0, 30.0).to_bits(), 20.0_f64.to_bits());
     }
 
     // Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
@@ -235,7 +239,10 @@ mod tests {
             rates("# c\ngit\t0.01\ta call\tm\nbar-times\t3\tx\tGUESS\nbar-over\t1\tx\tGUESS\n");
         assert_eq!(slow, Some((3.0, 1.0)));
         assert_eq!(rates("bar-times\t3\n"), None);
-        assert_eq!([bar(0.2, (3.0, 1.0)), bar(5.0, (3.0, 1.0))], [1.2, 15.0]);
+        assert_eq!(
+            [bar(0.2, (3.0, 1.0)), bar(5.0, (3.0, 1.0))].map(f64::to_bits),
+            [1.2, 15.0].map(f64::to_bits)
+        );
         assert_eq!(
             sums("a 0.50\nkaro-gate.5 5.20\nno\n"),
             BTreeMap::from([("a".to_owned(), 0.5), ("karo-gate.5".to_owned(), 5.2)])

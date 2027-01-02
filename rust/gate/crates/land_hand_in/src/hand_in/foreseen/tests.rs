@@ -456,13 +456,13 @@ fn a_tree_no_builder_hands_in_from_is_not_asked() {
 // Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
 #[test]
 fn the_hand_ins_own_questions_are_asked_ahead() {
-    let (_dir, root, tree) = pool("foreseen-asks");
+    let (dir, root, tree) = pool("foreseen-asks");
     on_staging(&root, "the base", &[(CODE, "// of a\nfn a() {}\n")]);
     handed_out(&root, &tree);
     put(&tree, CODE, "// of a\nfn a() {}\nfn b() {}\n");
     assert_eq!(ask(&tree, "asks").code, 0);
     // S3567: an ask that runs out of time says which of its questions took it
-    let at = _dir.join("steps");
+    let at = dir.join("steps");
     std::fs::write(&at, "").unwrap();
     let words = ["asks".to_owned()];
     assert_eq!(cli_at(&words, &tree, &Steps(Some(at.clone()))).code, 0);

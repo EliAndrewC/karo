@@ -197,6 +197,10 @@ struct Home {
 
 // Every standalone task's file as `rev` holds it, listed once a reading for a commit ([`karo_os::made`]), and by a later reading in the process
 // not again while the commit is among the last few: a pick's repairs, holds and ranking are a reading each.
+#[expect(
+    clippy::redundant_allocation,
+    reason = "`of_commit` hands out an `Rc` of what `Recent` shares as an `Arc`"
+)]
 fn home_at(dir: &Path, rev: &str) -> Rc<Arc<Home>> {
     type Homes = Recent<(PathBuf, String), Arc<Home>>;
     static HOMES: Mutex<Homes> = Mutex::new(Recent::new());

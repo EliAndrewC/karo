@@ -24,6 +24,7 @@ pub struct Worked {
 
 impl Worked {
     // The list for this process: that of the main checkout its kept build serves, or for any other build of the tree it was told.
+    #[must_use]
     pub fn here() -> Self {
         let exe = std::env::current_exe().unwrap_or_default();
         let served = std::fs::read_to_string(exe.with_file_name(MARK)).ok();

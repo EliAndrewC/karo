@@ -75,6 +75,7 @@ pub fn given_back(wait: impl FnOnce(&str) -> String) -> bool {
 //
 // Where that run is not green.
 #[cfg(any(test, feature = "testkit"))]
+#[must_use]
 pub fn held_alone() -> bool {
     let here = std::env::var_os(ALONE).is_some();
     assert!(here || alone(std::thread::current().name().unwrap_or("main")));

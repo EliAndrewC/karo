@@ -362,7 +362,7 @@ mod unread_tests {
         let t = karo_os::tempdir::TempDir::new("compiled-unread");
         let log = t.join("a.jsonl");
         std::fs::write(&log, "{}\n").unwrap();
-        std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0)).unwrap();
+        std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o000)).unwrap();
         assert_eq!(read(t.path(), &[("b1", 0.0, 1.0)]), vec![Vec::new()]);
         let line = Line {
             step: "build".to_owned(),

@@ -36,7 +36,7 @@ mod tests {
     use serde_json::json;
 
     use super::super::decide;
-    use karo_hooks::protocol::{Answer, Event};
+    use karo_hooks::protocol::Event;
     use karo_os::session::Session;
 
     // What is said after `command` ended with `given` of its output, in a session that holds no builder's tree.

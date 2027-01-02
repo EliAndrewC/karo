@@ -9,6 +9,10 @@ use super::{refusal, world};
 // The command that took 4.7 GB, as it was typed.
 const RAN_AWAY: &str = "cd /tmp && (env -u CLAUDE_JOB_DIR -u CLAUDECODE TERM=xterm script -qfc \"claude attach e2d96d1a\" /tmp/470-t06-attach.typescript < /dev/zero > /dev/null 2>&1 &) ; sleep 4";
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "compared with what `unbounded` answers"
+)]
 fn lacks(time: bool, size: bool, input: bool) -> Option<Unbounded> {
     Some(Unbounded { time, size, input })
 }

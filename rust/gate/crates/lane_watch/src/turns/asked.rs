@@ -630,28 +630,7 @@ fn told_of(
     let within = |at: &str| since <= at;
     let mut out = String::new();
     let mut answered = BTreeSet::new();
-    let mut complaints: Vec<(usize, usize, &str)> = Vec::new();
-    let mut shown = None;
-    for (n, l) in lines.iter().enumerate() {
-        if !l.gm && Pages::shown(&l.said) {
-            shown = Some(n);
-        } else if l.gm && within(&l.at) {
-            let found = complaint(&l.said);
-            complaints.extend(shown.zip(found).map(|(k, s)| (k, n, s)));
-        }
-    }
-    let complained = |k: usize| {
-        let of = complaints.iter().filter(move |c| c.0 == k);
-        of.fold(String::new(), |mut folded, (_, n, s)| {
-            let _ = writeln!(
-                folded,
-                "  COMPLAINT {}: \"{}\"",
-                lines[*n].at,
-                opening(s, 100)
-            );
-            folded
-        })
-    };
+    let complaints = complaints_in(lines, since);
     for (n, ask) in &asks {
         let l = &lines[*n];
         let end = talk.end((*n, ask), &given, pages, seconds(until));
@@ -668,58 +647,120 @@ fn told_of(
             continue;
         }
         let _ = write!(out, "{} \"{}\": ", l.at, opening(&l.said, 100));
-        let mut count = |met: bool| {
-            counts.all += 1;
-            counts.missed += usize::from(!met);
-        };
-        let _ = match end {
-            End::Waits => {
-                counts.waiting += 1;
-                let hours = (seconds(until) - seconds(&l.at)) / 3600.0;
-                writeln!(out, "WAITING, asked for later, {hours:.1} hours by now")
-            }
-            End::Late(due) => {
-                count(false);
-                let hours = LATER_S / 3600.0;
-                writeln!(
-                    out,
-                    "NOT MET, asked for later and not shown in {hours:.0} hours, by {due}"
-                )
-            }
-            End::Never(why) => {
-                count(false);
-                writeln!(out, "NOT MET, {why}")
-            }
-            End::At(k, a) => {
-                let (at, more) = (&lines[k].at, complained(k));
-                match a {
-                    Answer::Met(of) => {
-                        count(true);
-                        write!(out, "met at {at}{of}\n{more}")
-                    }
-                    Answer::Unsure(why) => {
-                        counts.doubtful += 1;
-                        write!(out, "DOUBTFUL at {at}, {why}\n{more}")
-                    }
-                    Answer::Unread(page) => {
-                        counts.unknown += 1;
-                        write!(
+        outcome(&mut out, end, (lines, &complaints), &l.at, until, counts);
+    }
+    unasked(&mut out, (lines, &complaints), since, &answered, counts);
+    for n in doubtful {
+        let l = &lines[n];
+        if within(&l.at) {
+            counts.doubtful += 1;
+            let _ = writeln!(out, "DOUBTFUL {}: {}", l.at, l.said.replace('\n', " / "));
+        }
+    }
+    out
+}
+
+// The GM's complaints of a report: the line that showed it, the line that complains and the sentence that does.
+fn complaints_in<'a>(lines: &'a [Line], since: &str) -> Vec<(usize, usize, &'a str)> {
+    let within = |at: &str| since <= at;
+    let mut complaints = Vec::new();
+    let mut shown = None;
+    for (n, l) in lines.iter().enumerate() {
+        if !l.gm && Pages::shown(&l.said) {
+            shown = Some(n);
+        } else if l.gm && within(&l.at) {
+            let found = complaint(&l.said);
+            complaints.extend(shown.zip(found).map(|(k, s)| (k, n, s)));
+        }
+    }
+    complaints
+}
+
+// The lines on the complaints of the report that line `k` showed.
+fn complained(lines: &[Line], complaints: &[(usize, usize, &str)], k: usize) -> String {
+    let of = complaints.iter().filter(move |c| c.0 == k);
+    of.fold(String::new(), |mut folded, (_, n, s)| {
+        let _ = writeln!(
+            folded,
+            "  COMPLAINT {}: \"{}\"",
+            lines[*n].at,
+            opening(s, 100)
+        );
+        folded
+    })
+}
+
+// What the line on an ask made at `asked` says of how it ended, `counts` raised by it.
+fn outcome(
+    out: &mut String,
+    end: End,
+    (lines, complaints): (&[Line], &[(usize, usize, &str)]),
+    asked: &str,
+    until: &str,
+    counts: &mut Counts,
+) {
+    let mut count = |met: bool| {
+        counts.all += 1;
+        counts.missed += usize::from(!met);
+    };
+    let _ = match end {
+        End::Waits => {
+            counts.waiting += 1;
+            let hours = (seconds(until) - seconds(asked)) / 3600.0;
+            writeln!(out, "WAITING, asked for later, {hours:.1} hours by now")
+        }
+        End::Late(due) => {
+            count(false);
+            let hours = LATER_S / 3600.0;
+            writeln!(
+                out,
+                "NOT MET, asked for later and not shown in {hours:.0} hours, by {due}"
+            )
+        }
+        End::Never(why) => {
+            count(false);
+            writeln!(out, "NOT MET, {why}")
+        }
+        End::At(k, a) => {
+            let (at, more) = (&lines[k].at, complained(lines, complaints, k));
+            match a {
+                Answer::Met(of) => {
+                    count(true);
+                    write!(out, "met at {at}{of}\n{more}")
+                }
+                Answer::Unsure(why) => {
+                    counts.doubtful += 1;
+                    write!(out, "DOUBTFUL at {at}, {why}\n{more}")
+                }
+                Answer::Unread(page) => {
+                    counts.unknown += 1;
+                    write!(
                             out,
                             "NOT KNOWN, the page linked at {at} is gone, older than pages are kept: {page}\n{more}"
                         )
-                    }
-                    Answer::Faulty(why) => {
-                        count(false);
-                        write!(out, "NOT MET at {at}, {why}\n{more}")
-                    }
-                    Answer::Instead(why) => {
-                        count(false);
-                        write!(out, "NOT MET at {at}, {why}\n{more}")
-                    }
+                }
+                Answer::Faulty(why) => {
+                    count(false);
+                    write!(out, "NOT MET at {at}, {why}\n{more}")
+                }
+                Answer::Instead(why) => {
+                    count(false);
+                    write!(out, "NOT MET at {at}, {why}\n{more}")
                 }
             }
-        };
-    }
+        }
+    };
+}
+
+// The lists that reached the screen unasked, each counted and told.
+fn unasked(
+    out: &mut String,
+    (lines, complaints): (&[Line], &[(usize, usize, &str)]),
+    since: &str,
+    answered: &BTreeSet<usize>,
+    counts: &mut Counts,
+) {
+    let within = |at: &str| since <= at;
     for (n, l) in lines.iter().enumerate() {
         let unasked = !l.gm && l.at.as_str() >= LINKED && within(&l.at) && !answered.contains(&n);
         if unasked && lists(&message(&l.said)) {
@@ -729,18 +770,10 @@ fn told_of(
                 "{} UNASKED, lists on the screen: \"{}\"\n{}",
                 l.at,
                 opening(&l.said, 100),
-                complained(n)
+                complained(lines, complaints, n)
             );
         }
     }
-    for n in doubtful {
-        let l = &lines[n];
-        if within(&l.at) {
-            counts.doubtful += 1;
-            let _ = writeln!(out, "DOUBTFUL {}: {}", l.at, l.said.replace('\n', " / "));
-        }
-    }
-    out
 }
 
 // `make ttt-shown SINCE=<utc> [UNTIL=<utc>]`, `now` where the second is left out.

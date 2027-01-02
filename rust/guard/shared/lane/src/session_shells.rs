@@ -60,8 +60,7 @@ fn overdue(proc: &Path, at: &Path) -> bool {
     let up = std::fs::read_to_string(proc.join("uptime")).ok();
     // the fields after the name, which may hold spaces: the start is the 22nd of the line, the 20th of these
     let stat = std::fs::read_to_string(at.join("stat")).ok();
-    let began =
-        stat.and_then(|s| first(&s.rsplit_once(')')?.1.split_whitespace().nth(19)?.to_owned()));
+    let began = stat.and_then(|s| first(s.rsplit_once(')')?.1.split_whitespace().nth(19)?));
     let age = up
         .and_then(|u| first(&u))
         .zip(began)

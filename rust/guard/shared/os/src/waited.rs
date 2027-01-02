@@ -107,7 +107,13 @@ pub fn look(table: &Path, was: &Look, of: &str) -> Look {
         if within && found.pids.contains(&pid) {
             found.inside.insert(pid);
             if let Some(secs) = told(&line).filter(|s| *s >= LONG) {
-                found.timers.insert(pid, (secs * 1000.0) as u64);
+                #[expect(
+                    clippy::cast_possible_truncation,
+                    clippy::cast_sign_loss,
+                    reason = "a positive sleep's milliseconds"
+                )]
+                let millis = (secs * 1000.0) as u64;
+                found.timers.insert(pid, millis);
             }
         }
     }
@@ -314,22 +320,28 @@ mod tests {
             for (second, look) in looks {
                 waits.saw(look.clone(), *second);
             }
-            waits.total()
+            waits.total().to_bits()
         };
         let idle = at(&[1, 2], false, &[]);
-        assert_eq!(total(&[(0.0, idle.clone()), (2.0, idle.clone())]), 2.0);
+        assert_eq!(
+            total(&[(0.0, idle.clone()), (2.0, idle.clone())]),
+            2.0_f64.to_bits()
+        );
         assert_eq!(
             total(&[(0.0, at(&[1], false, &[])), (2.0, at(&[1], false, &[]))]),
-            0.0
+            0
         );
         assert_eq!(
             total(&[(0.0, idle.clone()), (2.0, at(&[1, 3], false, &[]))]),
-            0.0
+            0
         );
-        assert_eq!(total(&[(0.0, idle), (2.0, at(&[1, 2], true, &[]))]), 0.0);
+        assert_eq!(total(&[(0.0, idle), (2.0, at(&[1, 2], true, &[]))]), 0);
         let beside = at(&[1, 2, 3, 4], true, &[(3, 5000), (4, 600_000)]);
-        assert_eq!(total(&[(1.0, beside.clone()), (6.0, beside.clone())]), 5.0);
-        assert_eq!(total(&[(1.0, beside.clone()), (4.0, beside.clone())]), 0.0);
+        assert_eq!(
+            total(&[(1.0, beside.clone()), (6.0, beside.clone())]),
+            5.0_f64.to_bits()
+        );
+        assert_eq!(total(&[(1.0, beside.clone()), (4.0, beside.clone())]), 0);
         let goes_on = at(&[1, 2, 3, 4, 5], true, &[(3, 5000), (4, 600_000)]);
         assert_eq!(
             total(&[
@@ -337,13 +349,13 @@ mod tests {
                 (3.0, goes_on.clone()),
                 (6.0, goes_on.clone())
             ]),
-            0.0
+            0
         );
         assert_eq!(
             total(&[(1.0, beside), (1.1, goes_on.clone()), (6.0, goes_on)]),
-            5.0
+            5.0_f64.to_bits()
         );
         let two = at(&[1, 2, 3, 4], false, &[(3, 5000), (4, 5000)]);
-        assert_eq!(total(&[(1.0, two.clone()), (6.0, two)]), 5.0);
+        assert_eq!(total(&[(1.0, two.clone()), (6.0, two)]), 5.0_f64.to_bits());
     }
 }

@@ -817,6 +817,10 @@ pub(super) fn unrun(_: &str) -> Option<String> {
 }
 
 // The filing of a look that writes no commit.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the shape of the filing a look takes"
+)]
 pub(super) fn unfiled(_: &str) -> Result<(), String> {
     Ok(())
 }

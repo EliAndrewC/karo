@@ -391,12 +391,24 @@ fn ruled(
     if let Some(text) = keyed::merged(path, [&sides[0], &sides[1], &sides[2]]) {
         return Ok((text?, keyed::BY_KEY));
     }
+    ruled_by_content(root, path, sha, sides, &files, prose)
+}
+
+// [`ruled`] for a path whose rule reads what the file holds: an ident's list or history, a task's file, prose, and else git's own merge.
+fn ruled_by_content(
+    root: &Path,
+    path: &str,
+    sha: &str,
+    sides: &[String],
+    files: &[String],
+    prose: Option<words::Prose>,
+) -> Result<(String, &'static str), String> {
     if ident_json(path).is_some() {
         let rest = |texts: &[String; 3]| {
             for (file, text) in files.iter().zip(texts) {
                 std::fs::write(file, text).map_err(super::io)?;
             }
-            added::held_only(&merge_file(root, &files)?).map(|(text, _)| text)
+            added::held_only(&merge_file(root, files)?).map(|(text, _)| text)
         };
         let sides = [&*sides[0], &*sides[1], &*sides[2]];
         let text =
@@ -414,12 +426,12 @@ fn ruled(
             for (file, text) in files.iter().zip(&laid) {
                 std::fs::write(file, text).map_err(super::io)?;
             }
-            let text = merge_file(root, &files)?;
+            let text = merge_file(root, files)?;
             if !crossed::conflicted(&text) {
                 return Ok((text, id_lists::LISTS));
             }
         }
-        if let Some(text) = noted::merged(&merge_file(root, &files)?, sides) {
+        if let Some(text) = noted::merged(&merge_file(root, files)?, sides) {
             return Ok((text, noted::NOTES));
         }
     }
@@ -428,14 +440,14 @@ fn ruled(
             for (file, text) in files.iter().zip(sides) {
                 std::fs::write(file, text).map_err(super::io)?;
             }
-            added::merged(&merge_file(root, &files)?, kind)
+            added::merged(&merge_file(root, files)?, kind)
         };
         return match kind {
             words::Prose::Rust => declared::merged(sides, &merge),
             _ => merge(sides),
         };
     }
-    added::held_only(&merge_file(root, &files)?)
+    added::held_only(&merge_file(root, files)?)
 }
 
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified
