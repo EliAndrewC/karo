@@ -46,6 +46,10 @@ const UNSETTLED: &str = "not settled";
 static AIMS: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^\*\*Aims\.\*\*[ \t]+([^\n]*(?:\n[^\n#][^\n]*)*)"));
 
+// A small change's answers on the guard it makes, in the same form.
+static GUARDED: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?m)^\*\*Guard\.\*\*[ \t]+([^\n]*(?:\n[^\n#][^\n]*)*)"));
+
 // How many questions the aim's list holds, each answered by its number in the paragraph.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
 const AIM_QUESTIONS: usize = 4;
@@ -335,19 +339,21 @@ pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option
     Some(format!("{task}'s questions{when} are not all answered - {}. {}. A change under {bound} code lines owes none of them, and one under the setting `small-change-lines` whose section says small change its aims alone: make it first, then ask again{sum}", whys.join("; "), an_answer()))
 }
 
-// What a small change (`small.rs`) still owes of `task`'s questions, or None: its aims, and a speed-up's sum (`should.rs`). Where its section says small change no plan review rules on
+// What a small change (`small.rs`) still owes of `task`'s questions, or None: its aims, a speed-up's sum (`should.rs`), and two questions on a guard it makes ([`guard_owed`]). Where its section says small change no plan review rules on
 // its aims, so the builder answers them, in one `**Aims.**` paragraph or in the list; no other list is asked, since nobody would read
 // it. A task built inside another's section answers in its own list there, the paragraph being of the host's.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
 #[must_use]
 pub fn aims_refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option<String> {
     let own = once::sections(dir).get(task).cloned();
+    let guard = host.is_none().then(|| guard_owed(dir, task)).flatten();
     let said = own.filter(|s| host.is_none() && super::super::checklist::says_small_change(s));
     let whys = match said.as_deref().and_then(paragraph) {
         Some(said) => aims_faults(said),
         None => unanswered(dir, task, host, done, Some(AIM.of)),
     };
-    let sum = should::owed(dir, task, host, done, false);
+    let sum = should::owed(dir, task, host, done, false).into_iter();
+    let sum = sum.chain(guard).reduce(|a, b| format!("{a}; {b}"));
     if whys.is_empty() {
         return sum;
     }
@@ -366,6 +372,64 @@ pub fn aims_refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> O
 // The form of a small change's aims.
 pub(crate) const AIMS_FORM: &str = "`**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away> (4) <what it is for, and one thing each limit in it would hide or stop, or that it has no limit>`";
 
+// What the work of the tree that holds `task` makes of a guard and its section does not answer for, or None. Where the tree holds other
+// tasks as well, the line stands in the section of any of them, since the tree does not say whose the guard is.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two
+fn guard_owed(dir: &Path, task: &str) -> Option<String> {
+    let root = karo_records::features::lookup::place_of(dir).0;
+    let made = super::super::small::guard::made(&root)?;
+    let sections = once::sections(dir);
+    let trees = karo_text::layout::common_dir(&root);
+    let trees = trees.map_or_else(Vec::new, |c| karo_text::builder_pool::read(&c));
+    let beside = trees.into_iter().filter(|t| t.tree == root);
+    let beside = beside.flat_map(|t| t.tasks).filter(|t| t != task);
+    let all = std::iter::once(task.to_owned()).chain(beside);
+    let mut whys = all.map(|t| guard_fault(sections.get(&t).map_or("", String::as_str)));
+    let own = whys.next().flatten()?;
+    if whys.any(|why| why.is_none()) {
+        return None;
+    }
+    Some(format!("{task}'s small change {made}, so it answers questions 4 and 6 of docs/process/question-lists/hooks.md, and {own}. Its form: {GUARD_FORM}, one paragraph, a blank line before it. Where no refusal is new, as for a rule renamed, (4) and (6) each say so and name the old one in backquotes"))
+}
+
+// The form of a small change's answers on a guard. What question 5 asks of a new refusal stands in (6): whether whoever is stopped can do what
+// it asks is told from what it asks (S2250).
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two
+pub(crate) const GUARD_FORM: &str = "`**Guard.** (4) <what it costs on an ordinary day: its time, its message> (6) <the decision it asks for, the test in which that is not open and it says nothing, and the test for each state in which its answer is impossible>`";
+
+// What is wrong with the `**Guard.**` line of `section`, or None. What (6) names is tests, so it is the part held to naming something.
+fn guard_fault(section: &str) -> Option<String> {
+    let Some(said) = GUARDED.captures(section).ok().flatten() else {
+        return Some("its section has no `**Guard.**` line".to_owned());
+    };
+    let parts = numbered(&said[1], &[4, 6]);
+    let open = open_parts(&parts);
+    if !open.is_empty() {
+        return Some(format!("its `**Guard.**` line does not answer {open}"));
+    }
+    fault(parts[1].1).map(|why| format!("(6) of its `**Guard.**` line {why}"))
+}
+
+// The parts of the paragraph `said` that its `(<n>)` open, for each of `of` in order; "" for one that is not there.
+fn numbered<'a>(said: &'a str, of: &[usize]) -> Vec<(usize, &'a str)> {
+    let part = |(i, n): (usize, &usize)| {
+        let after = said.split_once(&format!("({n})"));
+        let rest = after.map_or("", |(_, rest)| rest);
+        let next = of.get(i + 1).and_then(|m| rest.find(&format!("({m})")));
+        (*n, rest[..next.unwrap_or(rest.len())].trim())
+    };
+    of.iter().enumerate().map(part).collect()
+}
+
+// Those of `parts` that hold no answer, `(1), (3)`.
+fn open_parts(parts: &[(usize, &str)]) -> String {
+    let open = parts
+        .iter()
+        .filter(|(_, p)| p.is_empty() || p.starts_with('<'));
+    let open: Vec<String> = open.map(|(n, _)| format!("({n})")).collect();
+    open.join(", ")
+}
+
 // How a question and its answer are written in a list, as [`titled`] and [`read`] know them.
 fn list_form() -> String {
     format!("each of its questions a line `<number>. **<the question>**` and under it a line `{ANSWER}<what was seen>`")
@@ -380,23 +444,10 @@ fn paragraph(section: &str) -> Option<&str> {
 // What is wrong with the aims' paragraph `said`: a question whose `(<n>)` is not there or has no words after it, or nothing named in the
 // whole of it that can be looked up.
 fn aims_faults(said: &str) -> Vec<String> {
-    let mut parts = vec![""; AIM_QUESTIONS];
-    for (n, part) in parts.iter_mut().enumerate() {
-        let after = said.split_once(&format!("({})", n + 1));
-        let rest = after.map_or("", |(_, rest)| rest);
-        let next = rest.find(&format!("({})", n + 2)).unwrap_or(rest.len());
-        *part = rest[..next].trim();
-    }
-    let open: Vec<String> = (1..)
-        .zip(&parts)
-        .filter(|(_, p)| p.is_empty() || p.starts_with('<'))
-        .map(|(n, _)| format!("({n})"))
-        .collect();
+    let of: Vec<usize> = (1..=AIM_QUESTIONS).collect();
+    let open = open_parts(&numbered(said, &of));
     if !open.is_empty() {
-        return vec![format!(
-            "its `**Aims.**` paragraph does not answer {}",
-            open.join(", ")
-        )];
+        return vec![format!("its `**Aims.**` paragraph does not answer {open}")];
     }
     let why = fault(said).map(|why| format!("its `**Aims.**` paragraph {why}"));
     why.into_iter().collect()

@@ -1,0 +1,208 @@
+ca8e5fa4df guard-line=0 files=2 None
+4d39c4b0ba guard-line=0 files=1 None
+c0e2f1c9e0 guard-line=0 files=1 None
+26217985b0 guard-line=0 files=0 None
+3ee97b7fb4 guard-line=0 files=6 None
+7d609e71ad guard-line=0 files=0 None
+dba150efe5 guard-line=0 files=0 None
+8b97fc8210 guard-line=0 files=1 None
+bd71603fda guard-line=0 files=2 Some("gives a guard the refusal `complaint-waits`")
+b7e4e42bff guard-line=0 files=2 None
+a52e57705a guard-line=0 files=3 Some("gives a guard the refusal `rev-list`")
+fe80837dbb guard-line=0 files=1 None
+e42f00c9ba guard-line=0 files=1 None
+cd2b6c439f guard-line=0 files=1 None
+34d412a53b guard-line=0 files=1 None
+961061fd0a guard-line=0 files=2 Some("gives a guard the refusal `optimized-build`")
+deb0ea5185 guard-line=0 files=1 None
+5497445c88 guard-line=0 files=0 None
+14a26d9def guard-line=0 files=0 None
+182d9b423f guard-line=0 files=2 None
+ad2962ccc2 guard-line=0 files=0 None
+a7d82422b6 guard-line=0 files=2 None
+91c1e74997 guard-line=0 files=2 None
+5f402e5ec7 guard-line=0 files=2 None
+0c675f3483 guard-line=0 files=0 None
+a7e9c2bc17 guard-line=0 files=6 None
+dacf3ff97b guard-line=1 files=1 Some("gives a guard the refusal `scratch-build`")
+e83039fd26 guard-line=0 files=0 None
+e43d0044b1 guard-line=1 files=2 Some("gives a guard the refusal `estimate-ok`, `expected-suites`, `suite-estimate`")
+203d3ca709 guard-line=0 files=1 None
+02d004415f guard-line=0 files=3 None
+2fbae35764 guard-line=0 files=1 Some("gives a guard the refusal `written-elsewhere`")
+0a15304f34 guard-line=0 files=1 None
+d0f8b4f405 guard-line=0 files=2 None
+4b253d75de guard-line=0 files=0 None
+45d3c0dc9f guard-line=0 files=1 None
+0dd7b69551 guard-line=0 files=0 None
+f6c05db9b0 guard-line=0 files=1 None
+9b964a59fe guard-line=1 files=1 None
+f241656b32 guard-line=0 files=0 None
+5eee676967 guard-line=0 files=1 None
+972d17493a guard-line=0 files=1 None
+5453ac9dd4 guard-line=0 files=4 None
+5302614ae3 guard-line=0 files=2 None
+82d98b94bf guard-line=0 files=4 None
+36ffd9e145 guard-line=0 files=1 None
+9e8512e790 guard-line=0 files=4 None
+fe687ad4c5 guard-line=0 files=5 None
+fef9e9b4e3 guard-line=0 files=3 None
+5da354b80c guard-line=0 files=3 Some("gives a guard the refusal `rust-recheck`")
+737cdd3bf0 guard-line=0 files=0 None
+8f5c372ee2 guard-line=0 files=1 None
+405ca8e5ab guard-line=0 files=4 None
+082fd4dfa0 guard-line=0 files=0 None
+d94e580781 guard-line=0 files=4 None
+5c26cfbc45 guard-line=0 files=1 None
+59a2797ddc guard-line=0 files=1 None
+454b40deb0 guard-line=0 files=1 None
+fe2b95d092 guard-line=0 files=2 None
+27b06daf93 guard-line=0 files=2 None
+bfc020ff76 guard-line=1 files=2 Some("gives a guard the refusal `load-told`, `trial-load`")
+9d11401636 guard-line=1 files=3 None
+270d883297 guard-line=0 files=7 None
+746005c1d5 guard-line=0 files=1 Some("gives a guard the refusal `promotion-fix`")
+1819a804aa guard-line=0 files=3 Some("gives a guard the refusal `promotion-fix`")
+a584c89d7e guard-line=0 files=3 Some("gives a guard the refusal `said-once`")
+f4588d694e guard-line=0 files=1 None
+8fd6464faa guard-line=1 files=3 Some("gives a guard the refusal `lapse-can-recur`")
+33b4cf5b1b guard-line=0 files=1 None
+263bff71f4 guard-line=0 files=2 None
+a5a1bc31ca guard-line=0 files=2 None
+a4a6aaefed guard-line=0 files=1 None
+df39a7f814 guard-line=0 files=2 None
+034a519752 guard-line=0 files=2 None
+8ccf95d1a7 guard-line=0 files=0 None
+9d27bf77c0 guard-line=0 files=1 None
+204dae10aa guard-line=1 files=1 Some("gives a guard the refusal `frozen-while-checked`")
+71bc807406 guard-line=0 files=1 None
+3fcbb40649 guard-line=0 files=1 None
+3252fdd65b guard-line=0 files=0 None
+ea781c8db3 guard-line=0 files=2 None
+d154e09393 guard-line=0 files=0 None
+d95b1573b9 guard-line=0 files=0 None
+7956c9648b guard-line=0 files=0 None
+e30952ebbb guard-line=1 files=5 Some("gives a guard the refusal `rm-prompt`")
+1ddb3e4005 guard-line=0 files=1 None
+4ef36255f5 guard-line=0 files=1 None
+1b36d8037d guard-line=0 files=1 None
+d58bcd0313 guard-line=0 files=1 None
+e398944209 guard-line=0 files=11 None
+e3dc7eebfa guard-line=1 files=6 None
+a33cfa0b3e guard-line=1 files=1 Some("gives a guard the refusal `round-open-or-capped`")
+0313faba65 guard-line=1 files=3 None
+c8c07e9a42 guard-line=0 files=3 None
+fa07c42d82 guard-line=0 files=1 None
+9fd77ef7c8 guard-line=0 files=1 None
+c85a50497c guard-line=1 files=3 None
+6ae3912978 guard-line=0 files=1 None
+926138191d guard-line=0 files=1 None
+6d2904a511 guard-line=0 files=4 None
+e1025c9023 guard-line=0 files=3 None
+b3f13e75af guard-line=0 files=1 None
+6f44da1cb7 guard-line=0 files=3 None
+ca5cd12a7b guard-line=0 files=0 None
+d8a0260c37 guard-line=0 files=1 None
+059d1a1f81 guard-line=0 files=5 None
+b5743b9ace guard-line=1 files=2 Some("gives a guard the refusal `wake-refused`")
+0e662e11e5 guard-line=0 files=4 None
+761957f87f guard-line=1 files=1 None
+4b310b1dfa guard-line=0 files=4 None
+e46dc4da32 guard-line=0 files=1 Some("gives a guard the refusal `lapse-large-model`, `lapse-small-model`")
+44b570ee75 guard-line=0 files=1 None
+3bc206ddb6 guard-line=0 files=19 None
+0a00318927 guard-line=0 files=1 None
+b5630096cb guard-line=0 files=1 None
+8513abe8d3 guard-line=0 files=1 None
+9f146e6e3e guard-line=0 files=12 None
+7e11127b02 guard-line=0 files=12 None
+a0bc1856e7 guard-line=0 files=1 None
+45198e0283 guard-line=0 files=4 Some("gives a guard the refusal `arbiter-owed`")
+5bd9b9f1c5 guard-line=0 files=2 None
+5b625302de guard-line=0 files=2 None
+21c5921861 guard-line=1 files=2 None
+5778eed5e2 guard-line=0 files=2 None
+d4230abaf5 guard-line=0 files=0 None
+d6046e5d4c guard-line=1 files=3 None
+3fa0534d22 guard-line=0 files=10 None
+03d37a87f9 guard-line=0 files=1 None
+4a899feaed guard-line=0 files=1 None
+b5b49ed4ab guard-line=0 files=1 None
+de03e58d18 guard-line=0 files=3 None
+2311568a29 guard-line=0 files=1 None
+253bf1c352 guard-line=0 files=1 None
+d91b941b39 guard-line=0 files=2 None
+1417657f7f guard-line=0 files=1 None
+dd3b127215 guard-line=0 files=1 None
+8dff666070 guard-line=0 files=1 None
+72900d429c guard-line=0 files=1 None
+f6ba66019c guard-line=0 files=0 None
+15a1bc0266 guard-line=0 files=1 None
+375edf220f guard-line=0 files=1 None
+1cff3f1128 guard-line=0 files=1 None
+6709cc783e guard-line=0 files=2 None
+1c5b67638c guard-line=0 files=2 Some("gives a guard the refusal `keep-alive-killed`, `lane-gate-pattern`")
+07f0464abb guard-line=1 files=1 None
+d21135dcba guard-line=0 files=10 None
+a23d3bd7af guard-line=0 files=1 None
+cef00667cc guard-line=0 files=3 None
+e4fa714e57 guard-line=0 files=1 None
+001632d1ca guard-line=0 files=0 None
+316abe90cc guard-line=0 files=0 None
+6198d453fc guard-line=0 files=3 None
+dc16034b58 guard-line=0 files=2 None
+628b1807b3 guard-line=0 files=2 None
+04754815bd guard-line=0 files=2 None
+ad051cc73b guard-line=0 files=1 None
+56f81c05a3 guard-line=0 files=1 None
+179abecf83 guard-line=0 files=1 None
+fa60428ab4 guard-line=0 files=2 Some("gives a guard the refusal `wrong-agent`")
+eea18d1fdd guard-line=0 files=1 None
+7f8c476358 guard-line=0 files=1 Some("gives a guard the refusal `ledger-unreadable`")
+cc7451594d guard-line=0 files=1 None
+d46f41f859 guard-line=0 files=4 Some("gives a guard the refusal `gm-words`, `no-name`, `no-note`, `streak-refused-once`, `uncorrected-edit`")
+5d9c9b3e10 guard-line=0 files=0 None
+0e0807a38f guard-line=0 files=2 None
+74c6f53f82 guard-line=0 files=0 None
+b2219b38b4 guard-line=0 files=1 None
+f71c25b57e guard-line=0 files=6 Some("gives a guard the refusal ``")
+71aace06b8 guard-line=0 files=1 None
+12f5a2f94c guard-line=0 files=2 None
+e57d0972eb guard-line=0 files=1 None
+f0decf48ff guard-line=0 files=3 None
+025819f2fe guard-line=0 files=2 None
+2300424cd5 guard-line=0 files=1 None
+9c81bf0a84 guard-line=0 files=0 None
+39675726ee guard-line=0 files=1 Some("gives a guard the refusal `cargo-query`")
+99ca5279f9 guard-line=0 files=2 None
+c81e0cc188 guard-line=0 files=1 None
+d420e08cda guard-line=0 files=1 None
+804884dc74 guard-line=0 files=0 None
+31a4924328 guard-line=0 files=1 None
+86eed2b90a guard-line=0 files=1 None
+c6f89aa245 guard-line=0 files=1 None
+b3d16c2e4c guard-line=0 files=0 None
+598c6be190 guard-line=0 files=0 None
+6a2fbdadf3 guard-line=0 files=1 None
+f5a8981680 guard-line=0 files=3 Some("gives a guard the refusal ``")
+a34b680ab2 guard-line=0 files=1 None
+571a89ba09 guard-line=0 files=1 None
+bcc1c3c9fa guard-line=0 files=2 None
+6885295c7a guard-line=0 files=4 None
+721ab97004 guard-line=0 files=1 None
+72bd18af13 guard-line=0 files=1 None
+a3643e041d guard-line=0 files=1 None
+c5ff4436f9 guard-line=0 files=2 None
+6d8a1765f8 guard-line=0 files=1 None
+8719c5458f guard-line=0 files=1 None
+4de35ec98c guard-line=0 files=4 None
+5328a6a054 guard-line=0 files=2 None
+1226f45c84 guard-line=0 files=0 None
+655cfa874f guard-line=0 files=1 None
+5810de31ad guard-line=0 files=24 None
+2e7277c82b guard-line=0 files=1 None
+064194d060 guard-line=0 files=3 None
+521dbdb973 guard-line=0 files=2 None
+14249b405e guard-line=0 files=1 None
+9f0f3d25b7 guard-line=0 files=3 None
+4906a0e281 guard-line=0 files=1 None

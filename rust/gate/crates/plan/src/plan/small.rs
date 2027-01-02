@@ -30,8 +30,10 @@ use karo_os::plan_text::task_sections;
 use karo_project::build::here;
 
 use super::checklist::{builders, held_halves, lands_code, says_small_change};
-use super::questions::AIMS_FORM;
+use super::questions::{AIMS_FORM, GUARD_FORM};
 use super::sections::re;
+
+pub(super) mod guard;
 
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
 // GUESS knob: a change of this many code lines or more is small only by its section's word. S1831 measured the changes under ten.
@@ -342,7 +344,7 @@ pub fn size_note(root: &Path, said: bool) -> String {
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two
 // PROCESS: BUILDER_STEP_WEIGHED.row_judged
 fn form() -> String {
-    format!("such a section owes no plan review and is two lines, a blank line between, in place of the stub's Approach block and question lists (keep and answer `Questions: Process change` where the task's `rule` names a rule):\n`**Small change.** <what changed and why>`\n{AIMS_FORM}\nand where it applies: a new guard or refusal, `**Guard.** (4) <...> (6) <...>` by docs/process/question-lists/hooks.md; a speed-up, `**Should take.** <each thing with its size or count and its rate, and the sum in processor seconds>; <n> times above`")
+    format!("such a section owes no plan review and is two lines, a blank line between, in place of the stub's Approach block and question lists (keep and answer `Questions: Process change` where the task's `rule` names a rule):\n`**Small change.** <what changed and why>`\n{AIMS_FORM}\nand where it applies: a new guard or refusal, {GUARD_FORM}, by docs/process/question-lists/hooks.md; a speed-up, `**Should take.** <each thing with its size or count and its rate, and the sum in processor seconds>; <n> times above`")
 }
 
 // The tasks the pool's log holds the tree `root` for whose work is a small change, each by its own section of `plan`.

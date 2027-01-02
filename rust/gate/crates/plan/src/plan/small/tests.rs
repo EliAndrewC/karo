@@ -20,14 +20,14 @@ fn code(n: usize) -> String {
     })
 }
 
-fn put(root: &Path, rel: &str, text: &str) {
+pub(super) fn put(root: &Path, rel: &str, text: &str) {
     let path = root.join(rel);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
 }
 
 // A builder's tree held for 375 T05, with `section` as the feature's plan and `rust/a.rs` of twenty lines, all committed.
-fn held(section: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
+pub(super) fn held(section: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
     let root = repo();
     let dir = feature_at(&root, Some(section), None, "375-x");
     put(&root, "rust/a.rs", &code(20));
@@ -122,10 +122,10 @@ fn a_change_is_small_from_one_code_line_to_nine() {
     assert!(tasks(&root, plan).is_empty());
 }
 
-const SAID: &str = "**Small change.** One bound is mended.\n";
+pub(super) const SAID: &str = "**Small change.** One bound is mended.\n";
 
 // The setting `small-change-lines` of the repository `root`, committed.
-fn limit(root: &Path, most: &str) {
+pub(super) fn limit(root: &Path, most: &str) {
     let real = super::super::questions::tests::repo().join(".settings/knobs.json");
     put(
         root,

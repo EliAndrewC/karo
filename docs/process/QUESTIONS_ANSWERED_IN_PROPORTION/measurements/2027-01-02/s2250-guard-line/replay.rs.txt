@@ -1,0 +1,19 @@
+// The replay: a test of `small/guard/tests.rs` for one run, over the commits that results.md names.
+
+#[test]
+fn replay_s2250() {
+    use karo_gate_core::checks::git_text;
+    let root = Path::new("/karo/.worktrees/b4");
+    let mut out = String::new();
+    for row in std::fs::read_to_string("/tmp/standalone-s2250-commits").unwrap().lines() {
+        let (c, had) = row.split_once(' ').unwrap();
+        let names = git_text(root, &["diff-tree", "--no-commit-id", "--name-only", "-r", "--no-renames", c, "--", "rust/guard"]);
+        let files: Vec<_> = names.lines().filter(|p| super::of_guard(p).is_some()).map(|p| {
+            (p.to_owned(), git_text(root, &["show", &format!("{c}^:{p}")]), git_text(root, &["show", &format!("{c}:{p}")]))
+        }).collect();
+        let handed = |d: &str, n: &str| git_text(root, &["ls-tree", "-r", "--name-only", c, &format!("{d}/{n}.rs"), &format!("{d}/{n}/")]).lines()
+            .any(|f| super::entries(&super::code(f, &git_text(root, &["show", &format!("{c}:{f}")]))).handed);
+        out += &format!("{} guard-line={had} files={} {:?}\n", &c[..10], files.len(), told(&files, &handed));
+    }
+    std::fs::write("/tmp/standalone-s2250-replay", out).unwrap();
+}

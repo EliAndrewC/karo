@@ -95,3 +95,18 @@
   are the sign. The page had still said that it was tried on no other overhaul. Answers RN-227 with `overhaul_proven_before_rollout`.
 - **Rejected**: a bar on the number of trials: two overhauls are too few to draw it from, and the GM has ruled that no count ends them (2027-01-01).
 - **Reopens**: an overhaul asked question 4 first that still takes more than 14 trials.
+
+## A small change that adds a refusal is asked for its Guard line by the tools (2027-01-02, S2250, `new_guard_asked_two`)
+
+- **Weighed**: a further attempt after S2168, not enough because nothing enforced the rule: its card left the asking to this task.
+  In 208 past small changes each of the 8 that added a refusal holds the line, by its builder's care alone. **The cause**: no reviewer
+  reads a small change, so what a page alone asks of it rests on memory.
+- **Taken**: `make decide`, the builder's checks and the hand-in ask for the line where the tree's diff adds a file directly in a `guards/` directory or a
+  rule name to a `"blocked"` entry. Where entries take their rule from a variable, a new hyphenated name in that guard counts.
+- **Taken**: (6) opens with the decision the refusal asks for and the test where that is not open, which S3623 put in question 5, where a small
+  change is not asked it: whether someone can do what is asked cannot be told without saying what it is. Answers RN-070 with `new_guard_asked_two`.
+- **Rejected**: a part (5) of its own: of question 5 the rest counts firings, and a new refusal has none.
+- **Rejected**: asking wherever a guard's file changes: 208 small changes would have been asked, and 200 of them added no refusal.
+- **Measurements**: `measurements/2027-01-02/s2250-guard-line/results.md`.
+- **Reopens**: a refusal widened under its old name that proves slow or impossible to answer; or more than half of the changes asked
+  for the line adding no refusal (8 of the 16 asked in the replay).

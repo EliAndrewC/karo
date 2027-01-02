@@ -190,6 +190,14 @@
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/questions/shape.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
     },
@@ -228,6 +236,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/small.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small/guard.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
@@ -365,6 +377,8 @@
     "rust/gate/crates/plan/src/plan/questions/shape/trials/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/tests.rs",
     "rust/gate/crates/plan/src/plan/small.rs",
+    "rust/gate/crates/plan/src/plan/small/guard.rs",
+    "rust/gate/crates/plan/src/plan/small/guard/tests.rs",
     "rust/gate/crates/plan/src/plan/small/tests.rs",
     "rust/gate/crates/plan/src/plan/status.rs",
     "rust/gate/crates/plan/src/plan/tests/questions.rs",
@@ -421,11 +435,19 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S2168"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S2170"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S2181"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S2250"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -474,6 +496,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S3539"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S3623"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -865,6 +891,10 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "S2250"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "538 T30"
     },
     {
@@ -1238,6 +1268,54 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-29/s2957-plan-section-parts/results.md",
       "name": "S2957"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2027-01-02/s2250-guard-line/count.py",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2027-01-02/s2250-guard-line/replay.rs.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2027-01-02/s2250-guard-line/results.md",
+      "name": "rust/gate/crates/plan/src/plan/small/guard/tests.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2027-01-02/s2250-guard-line/results.md",
+      "name": "S139"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2027-01-02/s2250-guard-line/results.md",
+      "name": "S1175"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2027-01-02/s2250-guard-line/results.md",
+      "name": "S1341"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2027-01-02/s2250-guard-line/results.md",
+      "name": "S1363"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2027-01-02/s2250-guard-line/results.md",
+      "name": "S1676"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2027-01-02/s2250-guard-line/results.md",
+      "name": "S2250"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2027-01-02/s2250-guard-line/results.md",
+      "name": "S2444"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2027-01-02/s2250-guard-line/results.md",
+      "name": "S2655"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2027-01-02/s2250-guard-line/results.md",
+      "name": "S3732"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
@@ -1754,6 +1832,10 @@
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first"
     },
@@ -1816,6 +1898,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/small.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small/guard.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small/guard/tests.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/small/tests.rs",

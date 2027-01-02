@@ -1,0 +1,34 @@
+bd71603fda guard-line=0 files=2 Some("gives a guard the refusal `complaint-waits`")
+a52e57705a guard-line=0 files=3 None
+961061fd0a guard-line=0 files=2 None
+dacf3ff97b guard-line=1 files=1 Some("gives a guard the refusal `scratch-build`")
+e43d0044b1 guard-line=1 files=2 Some("gives a guard the refusal `expected-suites`")
+2fbae35764 guard-line=0 files=1 Some("gives a guard the refusal `written-elsewhere`")
+9b964a59fe guard-line=1 files=1 None
+5da354b80c guard-line=0 files=3 None
+bfc020ff76 guard-line=1 files=2 Some("gives a guard the refusal `load-told`, `trial-load`")
+9d11401636 guard-line=1 files=3 None
+746005c1d5 guard-line=0 files=1 None
+1819a804aa guard-line=0 files=3 None
+a584c89d7e guard-line=0 files=3 None
+8fd6464faa guard-line=1 files=3 Some("gives a guard the refusal `lapse-can-recur`")
+204dae10aa guard-line=1 files=1 Some("gives a guard the refusal `frozen-while-checked`")
+e30952ebbb guard-line=1 files=5 Some("gives a guard the refusal `rm-prompt`")
+e3dc7eebfa guard-line=1 files=6 None
+a33cfa0b3e guard-line=1 files=1 Some("gives a guard the refusal `round-open-or-capped`")
+0313faba65 guard-line=1 files=3 None
+c85a50497c guard-line=1 files=3 None
+b5743b9ace guard-line=1 files=2 Some("gives a guard the refusal `wake-refused`")
+761957f87f guard-line=1 files=1 None
+e46dc4da32 guard-line=0 files=1 Some("gives a guard the refusal `lapse-large-model`, `lapse-small-model`")
+45198e0283 guard-line=0 files=4 Some("gives a guard the refusal `arbiter-owed`")
+21c5921861 guard-line=1 files=2 None
+d6046e5d4c guard-line=1 files=3 None
+1c5b67638c guard-line=0 files=2 Some("gives a guard the refusal `keep-alive-killed`, `lane-gate-pattern`")
+07f0464abb guard-line=1 files=1 None
+fa60428ab4 guard-line=0 files=2 None
+7f8c476358 guard-line=0 files=1 Some("gives a guard the refusal `ledger-unreadable`")
+d46f41f859 guard-line=0 files=4 Some("gives a guard the refusal `gm-words`, `no-name`, `no-note`, `streak-refused-once`, `uncorrected-edit`")
+f71c25b57e guard-line=0 files=6 None
+39675726ee guard-line=0 files=1 Some("gives a guard the refusal `cargo-query`")
+f5a8981680 guard-line=0 files=3 None
