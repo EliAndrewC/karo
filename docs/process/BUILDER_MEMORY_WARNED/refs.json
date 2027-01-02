@@ -366,6 +366,10 @@
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2027-01-02/s1070-endless-capture/results.md",
       "name": "499 T25"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/looks.jsonl",
+      "name": "S1070"
     }
   ],
   "rules": [
