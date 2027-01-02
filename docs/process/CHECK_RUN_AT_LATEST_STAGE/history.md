@@ -172,3 +172,10 @@
 - **Taken**: `reaching.rs` runs a crate's `case_tests` where a `src/guards/` file of its `tests_of` changed.
 - **Rejected**: the shared modules of `tests_of` too: they would compile the whole guard crate for most guard work.
 - **Reopens**: promotion reds on a table for a shared module's change, more than once a week (a GUESS).
+
+## Small changes counted again: the builder's compile is the largest step left (2027-01-01, S1866, no rule changed)
+
+- **Weighed**: under ten code lines, 11.3 minutes from take to hand-in against 21.6 (S1831). `make builder-checks` is 26% of it; compiling is nearly half of that, its largest part the changed crate's tests.
+- **Taken**: S3776, for the first such compile, which starts from nothing in some four of ten cases.
+- **Rejected**: warming idle trees, taken out on the GM's word; cutting the dearest crates, which S2237 found no cut helps.
+- **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2027-01-01/s1866-week-again/results.md`.
