@@ -343,9 +343,23 @@ fn row_command(tree: &Path, row: &Row, root: &Path) -> Command {
         .iter()
         .map(|&a| karo_project::text(a).replace("{root}", &root_text))
         .collect();
-    let mut command = karo_os::kept_build::start(tree);
+    let mut command = named(tree).map_or_else(|| karo_os::kept_build::start(tree), Command::new);
     command.args(&args).current_dir(root);
     command
+}
+
+// The program this process runs, where the push's first ask named it for every command of `tree` (`gate_ask`, scripts/hooks/lib/gate-ask.sh): a
+// push's ten rows each started the launcher to be told of it again, 82 processor milliseconds for 14. The launcher told this process all it
+// would tell a row, and the row has it from here. Where no name is kept, or it is another program's, as in a builder's tree, whose
+// build is chosen by the command's area, each row starts the launcher.
+// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+fn named(tree: &Path) -> Option<PathBuf> {
+    let asks = PathBuf::from(karo_text::env::opt("KARO_GATE_ASKS").filter(|a| !a.is_empty())?);
+    let launcher = karo_os::kept_build::launcher(tree);
+    let kept = asks.join(launcher.to_string_lossy().replace('/', "%"));
+    let said = std::fs::read_to_string(kept).ok()?;
+    let started = karo_text::env::opt("KARO_GATE_STARTED")?;
+    (said.lines().next() == Some(started.as_str())).then(|| PathBuf::from(started))
 }
 
 // The name of the timing row that runs every check in one process.

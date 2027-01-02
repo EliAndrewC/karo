@@ -11,7 +11,10 @@ GATE="$HERE/../../scripts/gates/plan-gate.sh"
 scratch FIX
 # ISOLATE THE CENSUS (feature 169): a recording guard's fixtures never land in the live guard log.
 GUARD_LOG_DIR="$FIX/guard-log"; export GUARD_LOG_DIR
-trap 'rm -rf "$FIX"' EXIT
+# the first run starts the gate's launcher, and the later ones ask the program it named, as a push's do (534 T40)
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+. "$HERE/../../scripts/hooks/lib/gate-ask.sh"; unset KARO_GATE_ASKS; gate_asks_open
+trap 'rm -rf "$FIX"; gate_asks_close' EXIT
 
 pass=0; fail=0
 ok() { if [ "$1" = "$2" ]; then pass=$((pass+1)); echo "ok    $3"; else fail=$((fail+1)); printf '  FAIL %s: got %s want %s\n' "$3" "$1" "$2"; fi; }

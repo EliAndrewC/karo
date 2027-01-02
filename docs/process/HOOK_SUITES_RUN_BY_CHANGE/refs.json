@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused -->"
     },
     {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "rust/gate/crates/cohort/src/sync_plan.rs",
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
@@ -295,6 +299,8 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "rust/gate/crates/checks/builder-steps.json",
+    "rust/gate/crates/cohort/src/push.rs",
+    "rust/gate/crates/cohort/src/push/tests.rs",
     "rust/gate/crates/cohort/src/sync_plan.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/whole.rs",
@@ -372,8 +378,10 @@
     "tests/hooks/test-parts.1.sh",
     "tests/hooks/test-parts.2.sh",
     "tests/hooks/test-parts.3.sh",
+    "tests/hooks/test-plan-gate.sh",
     "tests/hooks/test-project-tools.sh",
-    "tests/hooks/test-review-gate.sh"
+    "tests/hooks/test-review-gate.sh",
+    "tests/hooks/test-sync-with-main.sh"
   ],
   "names": [
     {
@@ -394,6 +402,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "rust/gate/crates/cohort/src/push.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "rust/gate/crates/rustc/src/rustc/start/asks.rs"
     },
     {
@@ -403,6 +415,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "rust/guard/src/suite_tools/suites.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "tests/hooks"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -466,6 +482,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3709"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3718"
     },
     {
@@ -514,11 +534,19 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T04"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T07"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T08"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "535 T18"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -1471,6 +1499,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "534 T38"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "534 T40"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -4963,6 +4995,14 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
     },
     {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push/tests.rs",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "rust/gate/crates/cohort/src/sync_plan.rs",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
@@ -5455,11 +5495,19 @@
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.unread_variable_refused"
     },
     {
+      "file": "tests/hooks/test-plan-gate.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
       "file": "tests/hooks/test-project-tools.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
     {
       "file": "tests/hooks/test-review-gate.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/test-sync-with-main.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     }
   ]

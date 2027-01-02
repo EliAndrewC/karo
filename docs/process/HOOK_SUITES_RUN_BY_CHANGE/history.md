@@ -94,3 +94,15 @@
 - **Rejected**: `local` names in each case of each suite: the next case would lose the count again.
 - **Measurements**: none saved; the figures are in this entry.
 - **Reopens**: a suite's printed total is below the number of its `ok` lines.
+
+## The runs of sync-with-main's suite share one answer on which program runs, and a push's checks start no launcher (2027-01-02, F534.T40, `long_suite_split`)
+
+- **Weighed**: a further attempt after 535 T04, 535 T18, S3709 and F534.T38, not enough because a case was left: 535 T18 and S3709 had each run name the program once, which left the suite's every run to find it anew, and a push's rows, started by Rust, each to launch.
+  **The cause**: the launcher answers the same question, which build runs, each time it starts, at 82 processor milliseconds for 14 by the named program. every case: 3 found by a line trace of a push and of a sync-in and `git grep -lE '(review-gate|plan-gate|state-sync|sync-with-main)\.sh' -- tests/hooks`, 3 mended, 0 filed.
+- **Taken**: `test-sync-with-main.sh` keeps one folder of asks for all its runs (`asks_shared`), and each topology's launcher is named there as it is copied. `named` in `rust/gate/crates/cohort/src/push.rs` has a row of `push-checks` run the program that the push's first ask named. `test-plan-gate.sh` keeps one folder too, as `test-state-sync.sh` does.
+  A push in the suite starts the launcher once for 15 times, a sync-in never for twice. By turns in eight parts, at a load of 37 to 39, the suite took 91 and 79 processor seconds for 141 and 97, its 207 checks green each time; the old turns ran on the new push, so they already had its part of the gain.
+- **Taken**: case_05's push, `sync_logged`'s sync-ins and each run over a launcher of the case's own still launch for themselves, so that a cold run stays tested.
+- **Rejected**: a row that runs its own process's program wherever that is `karo-gate`: in a builder's tree the build is chosen by the command's area, and another area's may be the one edited.
+- **Rejected**: fewer pushes and sync-ins: 535 T04 took out those that the Rust tests could hold.
+- **Measurements**: none saved; the figures are in this entry.
+- **Reopens**: a push's row is answered by another program than a launch would have run, or a fault of the launcher under a push or a sync-in gets past the cases that launch for themselves.

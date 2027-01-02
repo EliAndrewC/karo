@@ -20,7 +20,7 @@ printf '#!/bin/sh\necho "$*" >> "%s/starts"\n[ -z "${KARO_GATE_NAME_TO:-}" ] || 
 ( cd "$D/main/.worktrees/c" && git commit -qam "asks logged" ); stamp_hooks "$D"; rm -f "$D/starts" "$D/owed"
 # a pass with no ledger row and a close that owes its report are let by, each with its reason (case_25 refuses them)
 # Asserts FEATURE_CLOSES_WITH_REPORT.push_escape.
-OUT=$(LEDGER_ROWS_OK="a fixture's escape with its reason" CLOSE_OK="its report is carried" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "direct push, both escapes with a reason" 0 $?
+OUT=$(KARO_GATE_ASKS= LEDGER_ROWS_OK="a fixture's escape with its reason" CLOSE_OK="its report is carried" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "direct push, both escapes with a reason" 0 $?
 expect_out "ledger-row guard BYPASSED"
 case "$(tail -1 "$D/owed" 2>/dev/null)" in *"--landing-mark off") yes_ ;; *) no_ "a clean push did not end the landing's mark: $(cat "$D/owed" 2>/dev/null)" ;; esac
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
@@ -130,7 +130,7 @@ D=$(topology older)
 local c=$D/main/.worktrees/c before; before=$(rref "$D" main)
 sed -i '2i [ "$1" != sync-plan ] || { echo "karo-gate: unknown command sync-plan" >\&2; exit 2; }; unset KARO_GATE_NAME_TO' "$c/scripts/gates/karo-gate.sh"
 ( cd "$c" && git commit -qam docs ); git -C "$c" update-ref refs/heads/develop HEAD
-older() { ( cd "$c" && CI_ROUTE=DIRECT CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" "$@" 2>&1 ); }
+older() { ( cd "$c" && KARO_GATE_ASKS= CI_ROUTE=DIRECT CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" "$@" 2>&1 ); }
 OUT=$(older push); check "a push with no answer" 1 $?
 expect_out "sync-plan did not answer whether a feature in progress holds this push"; expect_out "backed up HEAD"
 [ "$(rref "$D" main)" = "$before" ] && [ "$(rref "$D" backup/c)" = "$(git -C "$c" rev-parse HEAD)" ] && yes_ || no_ "the push landed, or its work was not saved"

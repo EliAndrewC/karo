@@ -396,7 +396,7 @@ EOF
 # a project's index target, which asks the tree's own gate (the map project's recipe stands in its repository, S2936)
 printf 'pool-index-if-stale:\n\t@scripts/gates/karo-gate.sh pool index\n' > "$c/Makefile"
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main ) && git -C "$D/main" fetch -q origin  # the ref as a push here leaves it
-OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in --hook 2>&1)
+OUT=$(cd "$c" && KARO_GATE_ASKS= CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in --hook 2>&1)
 check "the hook's sync-in" 0 $?
 calls=$(grep -c . "$glog" 2>/dev/null)
 [ "${calls:-0}" -ge 3 ] && yes_ || no_ "the hook's sync-in asked the gate fewer than 3 times: $(cat "$glog" 2>/dev/null)"
@@ -414,7 +414,7 @@ grep -Eq ' hook end exit=0 [0-9]+\.[0-9]{3}s$' "$steps" && yes_ || no_ "no end l
 # and with the mirror at the tip and its lock held, no lock is asked for: an ask would give up after 1 s and say so
 # Asserts SYNC_IN_LOCK_BOUNDED.no_lock_at_tip.
 exec 7>>"$D/main/.worktrees/.sync.lock"; flock 7
-OUT=$(cd "$c" && SYNC_LOCK_WAIT=1 CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in 2>&1 7>&-)
+OUT=$(cd "$c" && KARO_GATE_ASKS= SYNC_LOCK_WAIT=1 CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in 2>&1 7>&-)
 check "a sync-in by hand, the mirror at the tip and its lock held" 0 $?
 exec 7>&-
 case "$OUT" in *"mirror lock stayed busy"*) no_ "a sync-in asked for the lock with the mirror at the tip" ;; *) yes_ ;; esac
@@ -450,7 +450,7 @@ unset KARO_GATE_NAME_TO   # so that every ask comes by here
 printf '%s %s %s\n' "\${KARO_GATE_STALE_OK:--}" "\${KARO_GATE_NO_BUILD:--}" "\$*" >> "$glog"
 exec "$real" "\$@"
 EOF
-OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in --hook 2>&1)
+OUT=$(cd "$c" && KARO_GATE_ASKS= CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in --hook 2>&1)
 check "the hook's sync-in over the clone's tick and its uncommitted tasks.md" 0 $?
 expect_out "a pull would stop on the clone's uncommitted specs/open/features/461-x/tasks.md"
 git -C "$c" merge-base --is-ancestor "$(git -C "$D/github.git" rev-parse main)" HEAD && yes_ || no_ "the clone did not take GitHub main: $OUT"

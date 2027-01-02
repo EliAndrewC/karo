@@ -752,6 +752,29 @@ fn the_make_page_row_runs_in_process() {
     assert_eq!(served.get_program(), kept.as_os_str());
 }
 
+// Would catch a row that starts the launcher where the push's first ask named this process's program, and one that runs a program named
+// for another tree, or none.
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_split.
+#[test]
+fn a_row_runs_the_program_the_push_has_named_and_else_the_launcher() {
+    let root = tree();
+    let asks = root.join("asks");
+    std::fs::create_dir_all(&asks).unwrap();
+    let starts = || PathBuf::from(super::row_command(&root, &OK, &root).get_program());
+    let launcher = root.join("scripts/gates/karo-gate.sh");
+    assert_eq!(starts(), launcher);
+    karo_text::env::set("KARO_GATE_ASKS", &asks);
+    karo_text::env::set("KARO_GATE_STARTED", "/kept/karo-gate");
+    assert_eq!(starts(), launcher);
+    let kept = asks.join(launcher.to_string_lossy().replace('/', "%"));
+    std::fs::write(&kept, "/kept/karo-gate\n/tree\n/places\n\n").unwrap();
+    assert_eq!(starts(), PathBuf::from("/kept/karo-gate"));
+    std::fs::write(&kept, "/kept/other/karo-gate\n/tree\n/places\n\n").unwrap();
+    assert_eq!(starts(), launcher);
+    karo_text::env::set("KARO_GATE_ASKS", "");
+    assert_eq!(starts(), launcher);
+}
+
 // Would catch a row of the record's asked by a call into its crate, which the push is not built on.
 // Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
 #[test]

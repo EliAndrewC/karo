@@ -82,9 +82,21 @@ topology() { # $1 = name; copies the template to $T/$1/{github.git,seed,main,mai
   # the copied tree's `.git` file and the checkout's entry for it name the template's paths: repaired to the copy's, the registry too
   git -C "$d/main" worktree repair "$d/main/.worktrees/c" 2>/dev/null
   registry "$d"
+  asks_named "$d/main/.worktrees/c"
   git -C "$d/main" remote set-url origin "$d/github.git"
   echo "$d"
 }
+# THE LAUNCHER IS ASKED ONCE A SUITE WHICH PROGRAM ANSWERS (534 T40): a launch takes some 80 processor milliseconds and the program it names 14, and each
+# run of the script, in its own folder of asks, began with two or three launches that all named the same program. So the suite keeps one folder for
+# every run (`gate_ask`, scripts/hooks/lib/gate-ask.sh), and a topology's launcher, which only starts this tree's, is written there as it is copied.
+# A run that is to launch for itself, as a real one does, has `KARO_GATE_ASKS=` before it: case_05's push, `sync_logged`'s sync-ins, and each
+# run whose tree holds a launcher of the case's own, which the name kept for that path would pass over.
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+. "$HERE/../../scripts/hooks/lib/gate-ask.sh"
+LAUNCHER=$(cd "$HERE/../.." && pwd)/scripts/gates/karo-gate.sh
+asks_shared() { export KARO_GATE_ASKS=$T/.asks; mkdir -p "$KARO_GATE_ASKS" && gate_ask "$LAUNCHER" layout common < /dev/null > /dev/null; }
+# <tree>: nothing is written where the launcher named no program, and its asks launch as before
+asks_named() { local at=$1/scripts/gates/karo-gate.sh; [ ! -s "$KARO_GATE_ASKS/${LAUNCHER//\//%}" ] || cp "$KARO_GATE_ASKS/${LAUNCHER//\//%}" "$KARO_GATE_ASKS/${at//\//%}"; }
 syncmain() { # $1 = topology dir, then args
   local d=$1; shift
   ( cd "$d/main/.worktrees/c" && CLONE_MAIN="$d/main" CLONE_GITHUB="$d/github.git" GITHUB_TOKEN=unused "$SYNC" "$@" 2>&1 )
@@ -93,7 +105,7 @@ syncmain() { # $1 = topology dir, then args
 sync_logged() {
   local d=$1 c=$1/main/.worktrees/c; : > "$d/starts"
   printf '#!/usr/bin/env bash\necho "$*" >> "%s/starts"\nexec "%s" "$@"\n' "$d" "$(cd "$HERE/../.." && pwd)/scripts/gates/karo-gate.sh" > "$c/scripts/gates/karo-gate.sh"
-  ( cd "$c" && CLONE_MAIN="$d/main" CLONE_GITHUB="$d/github.git" GITHUB_TOKEN=unused scripts/sync-with-main.sh sync-in 2>&1 )
+  ( cd "$c" && KARO_GATE_ASKS= CLONE_MAIN="$d/main" CLONE_GITHUB="$d/github.git" GITHUB_TOKEN=unused scripts/sync-with-main.sh sync-in 2>&1 )
 }
 stamp_hooks() { ( cd "$1/main/.worktrees/c" && scripts/gates/karo-gate.sh stamp --write hooks >/dev/null && scripts/gates/karo-gate.sh stamp --write karo >/dev/null ); }
 
@@ -152,7 +164,7 @@ source "$HERE/sync-with-main-cases.sync.sh"  # the sync-in: the mirror, the merg
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
 CASES=(case_01 case_02 case_05 case_11 case_11d case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_25 case_27 case_27b case_29 case_30 case_32 case_33 case_34 case_35 case_38 case_39 case_40 case_43 case_44 case_45 case_46 case_47 case_49 case_50 case_51 case_52)
-declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_05]=2 [case_11]=3 [case_11d]=26 [case_16]=5 [case_17]=14 [case_18]=2 [case_19]=6 [case_20]=2 [case_21]=12 [case_22]=11 [case_23]=3 [case_25]=14 [case_27]=6 [case_27b]=5 [case_29]=1 [case_30]=1 [case_32]=2 [case_33]=9 [case_34]=16 [case_35]=2 [case_38]=5 [case_39]=1 [case_40]=3 [case_43]=4 [case_44]=5 [case_45]=5 [case_46]=1 [case_47]=7 [case_49]=4 [case_50]=3 [case_51]=4 [case_52]=3)  # seconds, each case alone, by `make suite-lines` (2026-12-31, load about 50, 535 T04)
+declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_05]=3 [case_11]=2 [case_11d]=9 [case_16]=9 [case_17]=9 [case_18]=1 [case_19]=3 [case_20]=3 [case_21]=8 [case_22]=10 [case_23]=1 [case_25]=2 [case_27]=2 [case_27b]=8 [case_29]=1 [case_30]=1 [case_32]=1 [case_33]=2 [case_34]=6 [case_35]=1 [case_38]=1 [case_39]=1 [case_40]=3 [case_43]=9 [case_44]=6 [case_45]=3 [case_46]=1 [case_47]=3 [case_49]=5 [case_50]=6 [case_51]=9 [case_52]=3)  # seconds, each case alone, by `make suite-lines` (2027-01-02, load about 36, 534 T40)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite
 [ -n "${SYNC_CASES:-}" ] && PARTS_CASES=$SYNC_CASES
@@ -162,6 +174,7 @@ SYNC_PARTS=${SYNC_PARTS:-8}  # 8, not 4: with the measured weights and case_11 s
 said=$(cd "$HERE/../.." && scripts/gates/karo-gate.sh sync-plan next 2>&1 </dev/null)
 case $said in "karo-gate.sh: not run in promotion: 'sync-plan "*) printf '%s\n' "$said"; exit 0 ;; esac
 name_fresh_gate "take-tip's land --merge-archive"
+asks_shared
 # the template every topology copies (T106), in the suite's own $T: each part reassigns T, so the path is fixed here, before them
 TEMPLATE=$T/.template; template_build "$TEMPLATE"
 # shellcheck source=/dev/null
