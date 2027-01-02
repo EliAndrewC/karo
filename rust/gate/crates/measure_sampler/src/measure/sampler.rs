@@ -9,9 +9,10 @@
 //   `setsid` with none of the caller's descriptors ([`close_inherited`]).
 // - `run`: the sampler itself. It writes its own pid and start time to the pid file, then every `KARO_SAMPLE_S` seconds one JSON
 //   line to `<git common dir>/karo-events/samples/mem-samples.jsonl`. It ends when the pid file no longer names it (a stop, a second
-//   sampler, the clone deleted), after `KARO_SAMPLE_MAX_H` hours, and when the file passes [`MAX_BYTES`]; its start and its end are
-//   each a line of `sampler.log` beside the samples. Where a build replaces its binary it `exec`s the new one under the same pid,
-//   its hours still counted from its first start (`--first`), so that a sample is read by the built code within one interval. A
+//   sampler, the clone deleted). A file past [`MAX_BYTES`] is moved aside and the next begun between two samples, and after
+//   `KARO_SAMPLE_MAX_H` hours it `exec`s a successor under its own pid, so neither leaves a hole in the samples; it ends at either only
+//   where that fails. Its start, its handing over and its end are each a line of `sampler.log` beside the samples. Where a build
+//   replaces its binary it `exec`s the new one under the same pid, its hours still counted from its first start (`--first`), so that a sample is read by the built code within one interval. A
 //   re-run that fails samples on, and is tried again at the next sample.
 // - `stop` (`make sampler-stop`): the pid file removed and the sampler sent `TERM`.
 // - `status` (`make sampler`): running or not, the file's lines and size, the last line of `sampler.log`.
@@ -22,12 +23,11 @@
 // looking for a launch, and would make an idle clone look active to `make open-features`, which goes by the newest file's time.
 //
 // Each sample also holds the load on the host and of the other containers (`others.rs`), and after each sample the builder count is
-// stepped down or back up by what the samples show (`adjust.rs`). A sampler that ends by its hours or the size bound removes the
-// stepped count; one that is stopped leaves it, and the queue reads it only while a sampler lives.
+// stepped down or back up by what the samples show (`adjust.rs`). A sampler that ends with no successor removes the stepped count;
+// one that hands over or is stopped leaves it, and the queue reads it only while a sampler lives.
 //
-// A line is about 2.2 kB, so the 16 MiB of [`MAX_BYTES`] hold about 21 hours, more than one sampler runs. A start that finds the
-// file past that bound moves it aside and begins a new one, so sampling never ends for good at the bound. The files moved aside are
-// kept for [`KEEP_S`], about 135 MB for the week. The report and `make tier-counts` read them all ([`files`]).
+// A line is about 2.5 kB, so the 16 MiB of [`MAX_BYTES`] hold about 18 hours. The files moved aside are kept for [`KEEP_S`], about
+// 150 MB for the week. The report and `make tier-counts` read them all ([`files`]).
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -48,6 +48,7 @@ use crate::Reply;
 pub mod adjust;
 pub mod busy;
 pub mod cores;
+pub mod disks;
 pub mod kinds;
 pub mod leftover;
 pub mod off_pool;
@@ -58,7 +59,7 @@ pub mod report;
 
 // The pid file, in the git common directory: `<pid> <start time>`.
 pub const PID: &str = builder_auto::SAMPLER_PID;
-// The file before it, moved there when a start found it past the bound. The ones before that are `mem-samples.2.jsonl` and on.
+// The file before it, moved there once it passed the bound. The ones before that are `mem-samples.2.jsonl` and on.
 pub const KEPT: &str = "mem-samples.1.jsonl";
 // The seconds a rotated file is kept after it was last written: a week, so that a week's compile peaks can be read from the
 // samples.
@@ -69,10 +70,10 @@ const LOG: &str = "sampler.log";
 // The seconds between samples unless `KARO_SAMPLE_S` says otherwise. Ten, as in the logs taken before this sampler, so that the two
 // compare sample for sample.
 pub const EVERY_S: u64 = 10;
-// The hours a sampler runs unless `KARO_SAMPLE_MAX_H` says otherwise, so that one nobody stops still ends. GUESS: longer than the
-// longest batch of builders seen when it was set, about ten hours.
+// The hours a sampler runs before it hands over to a successor, a new process image that holds nothing of the old one's, unless
+// `KARO_SAMPLE_MAX_H` says otherwise. GUESS: longer than the longest batch of builders seen when it was set, about ten hours.
 pub const MAX_H: u64 = 12;
-// The size past which a sampler ends and the next start begins a new file (the opening comment has the arithmetic).
+// The size past which the samples go on in a new file (the opening comment has the arithmetic).
 pub const MAX_BYTES: u64 = 16 << 20;
 // The margin, the anonymous memory over which the report counts a sample, has no constant here: it is the sample's own limit less 3
 // GiB (`karo_gate_memory::mem_limit::margin`), so that it follows a limit that is changed, unless `KARO_MEM_MARGIN_GIB` sets one.
@@ -91,9 +92,9 @@ pub struct Env {
     pub sys: PathBuf,
     // The seconds between samples.
     pub every_s: u64,
-    // The seconds a sampler runs.
+    // The seconds a sampler runs before it hands over.
     pub max_s: u64,
-    // The size past which it ends.
+    // The size past which a new samples file is begun.
     pub max_bytes: u64,
     // The machine's cores.
     pub cores: usize,
@@ -350,6 +351,7 @@ fn now() -> u64 {
 // memory ([`pss`]), and `kinds` the memory and processor time of each tree by the kind of its work ([`kinds`]). `off_pool` names the cargo whose compilers are outside the token pool, in a sample past its count ([`off_pool`]).
 // `cpu_us`, `host_busy_us` and `host_idle_us` are the processor time used here and on the host ([`cores`]).
 // `cpu_ghz`, `cpu_temp_c`, `cpu_limit_w`, `fan_rpm` and `pkg_throttle_ms` say how fast the processor is let run ([`processor::sampled`]).
+// `disks` holds each disk's free space, the bytes written to it and its journal's commits ([`disks`]).
 //
 // A figure its file does not give is left out (`max` where the limit is the word `max`, `cpu_some_us` where `/proc/pressure/cpu` is
 // not there).
@@ -398,6 +400,8 @@ pub fn sample(env: &Env, secs: u64) -> Value {
     if let Some(fields) = row.as_object_mut() {
         fields.extend(cores::sampled(&env.proc, &env.cgroup));
         fields.extend(processor::sampled(&env.sys));
+        // the disks' free space, writes and journal commits
+        fields.extend(disks::sampled(&env.proc));
     }
     // the process slots and the names holding them: a container that reaches its `pids.max` can start nothing, and says nothing of
     // what filled it
@@ -534,25 +538,29 @@ pub(super) fn stable(exe: &Path) -> PathBuf {
     linked().unwrap_or_else(|| exe.to_path_buf())
 }
 
-// The re-run's words: the sampler's own `run`, its first start carried so its hours count from there.
-fn rerun(env: &Env, exe: &Path, first: u64) -> Vec<String> {
+// The re-run's words: the sampler's own `run`, with its first start where its hours are to count from there.
+fn rerun(env: &Env, exe: &Path, first: Option<u64>) -> Vec<String> {
     let common = env.common.to_string_lossy();
-    [
+    let mut argv = [
         &*exe.to_string_lossy(),
         "measure",
         "sampler",
         "run",
         "--common",
         &common,
-        "--first",
-        &first.to_string(),
     ]
     .map(str::to_owned)
-    .to_vec()
+    .to_vec();
+    argv.extend(
+        first
+            .into_iter()
+            .flat_map(|f| ["--first".to_owned(), f.to_string()]),
+    );
+    argv
 }
 
 // The sampler's loop, as process `me` (its pid and start time): the pid file written, then a sample and a nap until the pid file
-// names another, the hours pass or the file passes its bound. Where its binary is rebuilt the new one is `exec`ed in its place,
+// names another. Where its binary is rebuilt the new one is `exec`ed in its place, and where its hours pass the same one,
 // with the same pid and start time, so the pid file still names it. Returns why it ended, which `sampler.log` keeps too.
 pub fn work(
     env: &Env,
@@ -598,17 +606,24 @@ pub fn work(
         if read(&pid) != mine {
             break "the pid file no longer names it (stopped, or another sampler took its place)";
         }
-        // the size bound is asked before the hours, so that a file past it is said so even where slow samples have used up the
-        // hours
-        if size(&env.samples()) >= env.max_bytes {
-            break "the samples file is past its size bound - the next start begins a new one";
-        }
         if at.saturating_sub(first) >= env.max_s {
+            if let Some(exe) = env.exe.as_deref().map(stable).filter(|e| e.exists()) {
+                append(
+                    &dir.join(LOG),
+                    &format!(
+                        "{} pid {} hands over to a successor: its hours are up",
+                        utc(at),
+                        me.0
+                    ),
+                );
+                // returns only where it failed: then this sampler ends, and the next start begins another
+                let _ = (env.exec)(&rerun(env, &exe, None));
+            }
             break "its hours are up (KARO_SAMPLE_MAX_H)";
         }
         if let Some(exe) = rebuilt(env) {
             // returns only where the re-run failed (a build mid-write): sample on in this code, and ask again at the next sample
-            let _ = (env.exec)(&rerun(env, &exe, first));
+            let _ = (env.exec)(&rerun(env, &exe, Some(first)));
         }
         let mut row = sample(env, at);
         let got = host_reading(env);
@@ -641,6 +656,17 @@ pub fn work(
         // searches of the whole disk, and what ended calls left running
         for line in leftover.after(env, &mut row, at) {
             append(&dir.join(LOG), &line);
+        }
+        // the file changed right before a line is written, so that a reader of the newest file always finds one in it
+        if size(&env.samples()) >= env.max_bytes {
+            let dropped = rotate(&dir, std::time::SystemTime::now());
+            if size(&env.samples()) >= env.max_bytes {
+                break "the samples file is past its size bound and could not be moved aside";
+            }
+            append(
+                &dir.join(LOG),
+                &format!("{} the samples file was past its size bound: moved to {KEPT}, a new one begun; files over a week old, dropped: {dropped}", utc(at)),
+            );
         }
         append(&env.samples(), &row.to_string());
         // a builder whose tree passed the memory one builder may take
@@ -777,7 +803,7 @@ fn start(env: &Env) -> Reply {
         std::thread::sleep(looks());
     }
     match running(env) {
-        Some(pid) => reply(format!("{said}sampler: started (pid {pid}), a sample every {} s to {} for at most {} h - make sampler-stop ends it, make sampler-report reads it\n", env.every_s, file.display(), env.max_s / 3600), 0),
+        Some(pid) => reply(format!("{said}sampler: started (pid {pid}), a sample every {} s to {} and a successor after {} h - make sampler-stop ends it, make sampler-report reads it\n", env.every_s, file.display(), env.max_s / 3600), 0),
         None => reply(format!("{said}sampler: started, but it has not written {} after {} s - make sampler says whether it runs\n", env.common.join(PID).display(), env.wait_ms / 1_000), 1),
     }
 }

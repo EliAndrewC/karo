@@ -39,7 +39,11 @@ fn a_sampler_on_a_versioned_tools_build_runs_the_next_build_the_good_link_names(
         tools.join("good/karo-gate").display(),
         env.common.display()
     );
-    assert_eq!(lines(&env.common.join("exec-argv")), [argv]);
+    // the next build, then at the end of its hours a successor, with no first start of the old one's
+    assert_eq!(
+        lines(&env.common.join("exec-argv")),
+        [argv.clone(), argv.replace(" --first 1795694400", "")]
+    );
     // the path the loop watches: the link's where the program sits under it, else the program's own
     assert_eq!(stable(&old), tools.join("good/karo-gate"));
     let elsewhere = dir.join("bin/karo-gate");

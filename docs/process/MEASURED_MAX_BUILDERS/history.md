@@ -1,29 +1,3 @@
-## 2026-12-21: a measurement takes a light tree (501 T23)
-
-- **Weighed**: a measurement told by its kind tag, as 497 T07 left it, against every measurement being light, as the GM ruled on
-  2026-12-21 (501 T23; `specs/501-lane-builder-followups-8/request/01-2026-12-19-a-feature-at-its-task-cap-is.md`), since neither a
-  measurement nor a documents task needs a compiler.
-- **Taken**: every measurement is light, in `light_counted_apart`, for the reason `why.md` gives.
-- **Rejected**: the kind tag deciding: a measurement filed `speed/` would be kept off the light trees and contend for the Rust builders.
-- **Reopens**: 501 T65 makes which tasks take a light tree a setting.
-
-## 2026-12-23: no environment variable stands over the record (511 T23)
-
-- **Weighed**: the variables kept as an override, against the record alone; the light count had been a variable only.
-- **Taken**: `count_recorded` reads the record alone, and `light_counted_apart` has the setting `builders-light`.
-- **Rejected**: the override: a launcher raised both variables in its own shell and started builders past the recorded count.
-- **Reopens**: a program must run at a count the record cannot give it.
-
-## 2026-12-23: a step up goes the whole way (501 T67)
-
-- **Weighed**: one builder a gap, up as down, against the whole way once the cause has cleared. In the night of
-  2026-12-21 (Eastern) the count took 51 minutes from 3 to 8, 03:08Z to 03:59Z on 2026-12-22, with every reading calm (501 T67's plan
-  section, from the lane's log).
-- **Taken**: the whole way, in `stepped_by_sampler`; the knob `step-up-builders` bounds one climb where it is not 0.
-- **Rejected**: one builder a gap, which held places empty through that climb, though the recorded count was raised by hand on the way.
-- **Reopens**: a climb of two or more is undone by a step down on the same reading within twenty minutes, twice over the last 50
-  landed tasks (a GUESS).
-
 ## 2026-12-24: the decision in the new layout (523 T08)
 
 - **Weighed**: which of the old decision's guard row is this decision's: the count, or also the queue, the pick, the escapes and the lane's hold.
@@ -230,3 +204,14 @@
 - **Taken**: `light_counted_apart` and the count's exceptions name them no more.
 - **Rejected**: leaving the exceptions in place with nothing to use them.
 - **Reopens**: a kind of work whose builder another agent waits for inside one turn.
+
+## The disks and their journals sampled, with no hole between two samplers (2027-01-01, S1631)
+
+- **Weighed**: a history of the machine's disks beside its processor and memory, asked for twice, against a figure read only when asked. And the
+  sampler's end at 12 hours or 16 MiB, which left 71 minutes unsampled in ten holes from 2026-12-24 to 2026-12-28.
+- **Taken**: no rule changes. Each sample holds every mounted disk's free space, the bytes written and its journal's commits with their time;
+  `make sampler-report` tells them and says what could not be read. Past its bound the file is changed between two samples, and after its
+  hours the sampler hands over to a successor. Answers RN-007. Answers RN-169.
+- **Rejected**: the disks' figures as a reason for a step of the count: nothing measured yet says at which figure a builder costs work.
+- **Reopens**: a stall of the machine that these figures show, and the processor's and memory's do not; or a stall laid to one long commit, which the kernel's
+  running average may not show.

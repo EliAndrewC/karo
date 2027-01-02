@@ -30,10 +30,11 @@ and `make sampler-report` reads a window.
 
 **The knobs.** The interval (`L7R_SAMPLE_S`, 10 s) is the hand loop's, kept so the kept logs and the sampler's compare sample
 for sample; it is the knob to lower if `memory.peak` rises past what the samples saw. The hours (`L7R_SAMPLE_MAX_H`, 12) are a
-GUESS: longer than any batch run so far, so a sampler nobody stops still ends. The size bound (16 MiB since 461 T230, whose host and
+GUESS: longer than any batch run so far, after which the sampler runs itself again under the same pid (S1631; before it, it ended, and sampling stopped until
+the next handout). The size bound (16 MiB since 461 T230, whose host and
 other-container figures bring a line to about 1,000 bytes; before it 4 MiB) was arithmetic: a line is
 about 280 bytes with four trees held, a twelve-hour run 4,320 lines and about 1.2 MB, so one file holds about 42 sampled hours;
-a start that finds the file past the bound moves it to `mem-samples.1.jsonl` and begins a new one, so sampling never ends for
+a sampler that finds the file past the bound, or a start, moves it to `mem-samples.1.jsonl` and begins a new one, so sampling never ends for
 good at the bound. Since 477 T630 each rotated file moves one number on (`.1` to `.2` ...) and is dropped only once last written
 more than a week before the start: the one before had been dropped at each move, and with lines near 2.2 KB the two files held
 37.8 h (2026-12-15/16) where 477 T621 asked a week; a week at that rate is about 135 MB a clone. The margin (`L7R_MEM_MARGIN_GIB`, 7)
@@ -47,6 +48,11 @@ time, so its pid file still names it and no second sampler starts; the hours cou
 and asks again next sample. So a sample is current with the BUILT binary within one interval, not with the source: the launcher
 builds only at its next call. Why not a binary id in each sample for readers to drop stale ones: that leaves a hole in the
 window (21:08:12Z to 21:43:55Z on 2026-11-27, pid 3387947 listing `lane` after 461 T13) and puts a filter in every reader.
+
+**The disks** (S1631). `disks` holds, for each disk file system mounted here, the bytes free, the bytes written since the machine started, and
+the commits of its journal with the kernel's running average of their time. On 2027-01-01 the laptop's and the external drive's journals are read; the image
+(`/dev/loop17`) has no entry in `/proc/fs/jbd2`, and the report says that it could not be read. A reading takes 2 ms. The average
+gives the last commit a quarter's weight, so a single long commit that several short ones follow before the next sample may not show.
 
 **Where the samples are.** `<git common dir>/l7r-events/samples/mem-samples.jsonl`, a folder of its own under the event logs'
 directory and not a file beside them: every reader of `l7r-events/` takes a `.jsonl` there for a feature's event log (the

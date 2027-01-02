@@ -195,34 +195,66 @@ fn the_loop_samples_until_its_hours_are_up_and_removes_its_pid_file() {
     );
 }
 
-// Would catch the hours asked before the size bound: on a loaded machine one slow sample can use up a short run's hours, and the
-// file past its bound would not be said. Here the clock reads :00 at the start, :10 at the one sample and :20 after it, the 20 s
-// hours up and the file past its bound together.
+// Catches a hole in the samples at the size bound: each sample is there, a file past the bound is moved aside before the next line, and
+// one that cannot be moved ends the sampler and does not grow for ever.
 #[test]
-fn a_file_past_its_bound_is_said_even_when_its_hours_are_up_too() {
-    let (_dir, mut env) = world("both");
-    env.max_s = 20;
-    env.max_bytes = 1;
-    let why = looped(&env, &mut |_| ());
+fn a_file_past_its_bound_is_moved_aside_and_no_sample_is_missed() {
+    let (_dir, mut env) = world("bound");
+    env.max_s = 50;
+    env.max_bytes = 800;
     assert_eq!(
-        why,
-        "the samples file is past its size bound - the next start begins a new one"
+        looped(&env, &mut |_| ()),
+        "its hours are up (KARO_SAMPLE_MAX_H)"
+    );
+    // each line is under 800 bytes and two are over: two lines a file, the four samples one after the other
+    let dir = env.common.join(DIR);
+    let all: Vec<Vec<String>> = super::files(&dir).iter().map(|f| lines(f)).collect();
+    assert_eq!(all.iter().map(Vec::len).collect::<Vec<_>>(), [2, 2]);
+    for (row, at) in all.concat().iter().zip(["10", "20", "30", "40"]) {
+        assert!(row.contains(&format!("12:00:{at}Z")), "{row}");
+    }
+    assert_eq!(
+        lines(&dir.join("sampler.log"))[1],
+        "2026-11-26T12:00:30Z the samples file was past its size bound: moved to mem-samples.1.jsonl, a new one begun; files over a week old, dropped: 0"
+    );
+    // a folder in the way, too old to be moved on and no file to remove
+    let (_dir, mut env) = world("stuck");
+    env.max_bytes = 1;
+    let kept = env.common.join(DIR).join(KEPT);
+    put(&kept.join("in-the-way"), "");
+    std::fs::File::open(&kept)
+        .and_then(|d| d.set_modified(std::time::UNIX_EPOCH))
+        .unwrap();
+    assert_eq!(
+        looped(&env, &mut |_| ()),
+        "the samples file is past its size bound and could not be moved aside"
     );
     assert_eq!(lines(&env.samples()).len(), 1);
 }
 
+// Catches a sampler whose hours are up that ends without its successor asked for, or one asked for with the old one's first start, whose
+// hours would be up at once.
 #[test]
-fn the_loop_ends_at_the_size_bound_and_when_the_pid_file_names_another() {
-    let (_dir, mut env) = world("bound");
-    env.max_bytes = 800;
-    let why = looped(&env, &mut |_| ());
+fn a_sampler_whose_hours_are_up_hands_over_to_its_successor() {
+    let (_dir, mut env, bin) = built("successor");
+    env.max_s = 20;
+    looped(&env, &mut |_| ());
     assert_eq!(
-        why,
-        "the samples file is past its size bound - the next start begins a new one"
+        lines(&env.common.join("exec-argv")),
+        [format!(
+            "{} measure sampler run --common {}",
+            bin.display(),
+            env.common.display()
+        )]
     );
-    // each line is under 800 bytes and two are over: the second sample passed the bound, the third was never taken
-    assert_eq!(lines(&env.samples()).len(), 2);
-    assert!(!env.common.join(PID).exists());
+    assert_eq!(
+        lines(&env.common.join(DIR).join("sampler.log"))[1],
+        "2026-11-26T12:00:20Z pid 77 hands over to a successor: its hours are up"
+    );
+}
+
+#[test]
+fn the_loop_ends_when_the_pid_file_names_another() {
     // another sampler writes the pid file during the first nap: this one ends and leaves the file to it
     let (_dir, env) = world("replaced");
     let pid = env.common.join(PID);
@@ -266,7 +298,11 @@ fn a_second_start_says_one_is_running_and_a_stop_ends_it() {
     let first = verb(&words(&["start"]), &env);
     assert_eq!(first.code, 0, "{}", first.stderr);
     assert!(first.stderr.starts_with("sampler: started (pid "));
-    assert!(first.stderr.contains("for at most 1 h"), "{}", first.stderr);
+    assert!(
+        first.stderr.contains("a successor after 1 h"),
+        "{}",
+        first.stderr
+    );
     let pid = super::running(&env).unwrap();
     let again = verb(&words(&["start"]), &env);
     assert_eq!(again.code, 0);
@@ -347,12 +383,12 @@ fn run_is_the_loop_as_this_process_and_the_door_finds_the_common_directory() {
     let (dir, mut env) = world("run");
     env.proc = PathBuf::from("/proc");
     env.every_s = 0;
-    env.max_bytes = 1;
-    // were the bound broken, the loop would write as fast as it can: its seconds end it then
-    env.max_s = 2;
+    env.max_s = 0;
     let r = verb(&words(&["run"]), &env);
-    assert_eq!(r.stderr, "sampler: ended - the samples file is past its size bound - the next start begins a new one\n");
-    assert_eq!(lines(&env.samples()).len(), 1);
+    assert_eq!(
+        r.stderr,
+        "sampler: ended - its hours are up (KARO_SAMPLE_MAX_H)\n"
+    );
     let log = super::read(&env.common.join(DIR).join("sampler.log"));
     assert!(log.contains(&format!("pid {} started", std::process::id())),);
     assert_eq!(verb(&words(&["nonsense"]), &env).code, 2);
@@ -364,7 +400,7 @@ fn run_is_the_loop_as_this_process_and_the_door_finds_the_common_directory() {
     );
     assert!(named
         .stderr
-        .contains(&format!("{} holds 1 lines", env.samples().display())));
+        .contains(&format!("{} holds 0 lines", env.samples().display())));
     let repo = karo_gate_core::ci::fixtures::held_repo("sampler-door");
     let root = repo.to_path_buf();
     let found = cli(&words(&["status"]), &root);
@@ -522,10 +558,11 @@ fn the_report_reads_the_hand_logs_of_2026_11_26_a_table_a_file() {
     assert!(got[4].starts_with("  memory.current: sampled peak 8.49 GiB; the cgroup's memory.peak 9.99 GiB at the last sample"), "{}", got[4]);
     assert!(got[8].contains("cores in use: not in these samples"));
     assert!(got[9].contains("no speed in these samples"));
-    assert!(got[10].starts_with("sampler-report: mem-samples-three.log - 1 samples"));
-    assert_eq!(got[13], "     ? |    ? |       1 | 0.00 | 2.00 / 2.00 / 2.00 / 2.00 | 20% | 0 | 0 | - / - | - | 0.9 / 0.9 / 0.9 | 0.0x | 4 | - | 0, - | - | -");
+    assert!(got[10].contains("disks: not in these samples"));
+    assert!(got[11].starts_with("sampler-report: mem-samples-three.log - 1 samples"));
+    assert_eq!(got[14], "     ? |    ? |       1 | 0.00 | 2.00 / 2.00 / 2.00 / 2.00 | 20% | 0 | 0 | - / - | - | 0.9 / 0.9 / 0.9 | 0.0x | 4 | - | 0, - | - | -");
     assert_eq!(
-        got[14],
+        got[15],
         "  memory.current: sampled peak 8.68 GiB; no memory.peak in these samples"
     );
     // no limit anywhere, and a sample with no load
@@ -587,7 +624,8 @@ fn built(tag: &str) -> (TempDir, Env, PathBuf) {
 fn a_rebuilt_binary_is_run_again_from_its_first_start_and_a_run_that_fails_samples_on() {
     let (_dir, mut env, bin) = built("rebuilt");
     env.max_s = 40;
-    // the binary is rebuilt during the first nap: the samples at :20 and :30 each ask for the re-run, which fails, and sample on
+    // the binary is rebuilt during the first nap: the samples at :20 and :30 each ask for the re-run, which fails, and sample on; at :40 its hours are up
+    // and a successor is asked for
     let mut naps = 0;
     let why = looped(&env, &mut |_| {
         naps += 1;
@@ -603,7 +641,14 @@ fn a_rebuilt_binary_is_run_again_from_its_first_start_and_a_run_that_fails_sampl
         bin.display(),
         env.common.display()
     );
-    assert_eq!(lines(&env.common.join("exec-argv")), [argv.clone(), argv]);
+    assert_eq!(
+        lines(&env.common.join("exec-argv")),
+        [
+            argv.clone(),
+            argv.clone(),
+            argv.replace(" --first 1795694400", "")
+        ]
+    );
     // a binary half written (its path not there yet) is no rebuild: nothing asked, the samples go on
     let (_dir, mut env, bin) = built("building");
     env.max_s = 60;

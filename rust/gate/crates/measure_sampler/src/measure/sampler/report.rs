@@ -387,6 +387,7 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
     out += &super::kinds::lines(&rows, GAP_S);
     out += &super::cores::line(&rows, GAP_S, cores);
     out += &speed::line(&rows, GAP_S);
+    out += &super::disks::lines(&rows, GAP_S);
     out += &short::line(&env.slots, (first.at, last.at));
     out + &contention::lines(window, &env.common)
 }
