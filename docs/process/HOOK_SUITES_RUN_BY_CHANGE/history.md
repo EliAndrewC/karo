@@ -74,3 +74,13 @@
 - **Rejected**: the 16 suites that clear `KARO_` each told to spare the recorder's names: the next one would lose it again, unseen.
 - **Measurements**: `measurements/2027-01-02/534-t31-suites-by-use/results.md`.
 - **Reopens**: a suite skipped although something it depends on had changed, as 383 T28's entry says; or an edit of one gate crate that runs more than 30 suites and shards.
+
+## Four more long suites run their cases side by side, each in a world of its own (2027-01-02, F534.T38, `long_suite_split`)
+
+- **Weighed**: a further attempt after F535.T22, F535.T34, F535.T35, F535.T36 and F534.T31, not enough because a case was left: the first four took starts out and left the cases in turn, and F534.T31 split `test-karo-guard.sh` alone. every case: 5 found by
+  `make expected-suites READ="karo-gate.5 karo-gate.6 karo-hook parts.3 sync-with-main"`, the suites F534.T38 names, 4 mended, 1 filed as F534.T40.
+- **Taken**: `test-karo-hook.sh`, `test-parts.3.sh`, `test-karo-gate.5.sh` and `test-karo-gate.6.sh` deal 8, 6, 9 and 8 cases into four parts by `run_parts`, with as many checks as before.
+  In one `make builder-checks` they took 7.8, 10.4, 9.9 and 12.7 s; before, in one part under a trace, 26.0, 24.5, 22.7 and 53.1 s. The two are not a like comparison.
+- **Measurements**: none saved; the figures are in this entry, and F534.T41 reads them by turns. Not settled: whether the split costs more processor time. Traced in one part after it, at higher loads, they took 46.9, 56.9, 92.3 and 51.7 s, three of them longer than before; each case now makes its own world. Processor time was not read.
+- **Rejected**: new shard files: each is a suite of its own, which needs an expected time from agents that a builder cannot start.
+- **Reopens**: one of the four red beside others and green alone, `make builder-checks` refusing one as past its bar, or F534.T41 reading more processor time than before.

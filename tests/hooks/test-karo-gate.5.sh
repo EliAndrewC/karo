@@ -7,18 +7,22 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 . "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
-scratch TMP; trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$TMP"' EXIT
-FAILED=0
+scratch SUITE; trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$SUITE"' EXIT
+. "$HERE/parts.sh"  # the cases side by side, each in a world of its own (534 T38)
+PASS=0 FAIL=0
 is() { # label wanted got
-  if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi
+  if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; PASS=$((PASS + 1)); else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAIL=$((FAIL + 1)); fi
 }
 has() { # label needle haystack
-  case $3 in *"$2"*) printf 'ok    %s\n' "$1" ;; *) printf 'FAIL  %s\n      wanted it to hold [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1 ;; esac
+  case $3 in *"$2"*) printf 'ok    %s\n' "$1"; PASS=$((PASS + 1)) ;; *) printf 'FAIL  %s\n      wanted it to hold [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAIL=$((FAIL + 1)) ;; esac
 }
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 unset CARGO_BUILD_JOBS CARGO_MAKEFLAGS MAKEFLAGS KARO_BUILD_TOKENS KARO_BUILD_TOKENS_RESERVED KARO_BUILD_CRITICAL KARO_BUILD_JOBS KARO_BUILD_JOBS_SMALL KARO_BUILD_SLOT_HELD KARO_GATE_STALE_OK KARO_GATE_FRESH KARO_GUARD_FRESH KARO_TOOLS_DIR KARO_BUILD_SLOTS KARO_BUILD_SLOTS_SMALL KARO_BUILD_SLOT_CEILING
 
-C="$TMP/tree"; mkdir -p "$C/scripts/gates" "$C/scripts/hooks/lib" "$C/rust/gate" "$C/rust/guard"
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# world: a scratch tree with the launchers, a slot directory and the fakes for the one case that asks, ended by `gone_world`
+world() {
+scratch -p "$SUITE" TMP; C="$TMP/tree" G="$TMP/gtarget"; mkdir -p "$C/scripts/gates" "$C/scripts/hooks/lib" "$C/rust/gate" "$C/rust/guard"
 cp "$ROOT/scripts/gates/karo-gate.sh" "$C/scripts/gates/"
 cp "$ROOT/scripts/hooks/karo-guard.sh" "$C/scripts/hooks/"
 cp "$ROOT/scripts/hooks/lib/"*.sh "$C/scripts/hooks/lib/"
@@ -26,7 +30,23 @@ cp "$ROOT/scripts/hooks/lib/"*.sh "$C/scripts/hooks/lib/"
 SLOTS="$TMP/slots"; mkdir -p "$SLOTS"
 # shellcheck source=tests/hooks/karo-gate-fakes.sh
 . "$HERE/karo-gate-fakes.sh"
+}
+gone_world() { release; cd "$ROOT"; rm -rf "$TMP"; }
+held_tokens() { local i s=; for i in 0 1 2 3 4 5 6 7; do flock -n "$SLOTS/token-$i" true 2>/dev/null || s+=" token-$i"; done; printf %s "${s# }"; }
+said_why() { grep -c 'fingerprint: \(fingerprint error for p\|    err: no\)' "$PHASES.json" 2>/dev/null; }
+words() { grep -A3 '^warning: before$' "$1" | paste -sd'|' -; }
+guard() { KARO_GUARD_TARGET="$G" KARO_GUARD_CARGO="$TMP/cargo" "$C/scripts/hooks/karo-guard.sh" "$@"; }
+# coordinator_tree: M and R, a world in the new shape (476 T88): a checkout M, the coordinator's tree R under its .worktrees/, the registry as the pool writes
+# it (serde_json, pretty) naming R under `coordinator` - so R's develop is the common directory's and R is its own switch home
+coordinator_tree() {
+  M="$TMP/karo"; R="$M/.worktrees/coordinator"; git init -q -b main "$M"; echo v > "$M/VERSION"; git -C "$M" add -A; git -C "$M" commit -qm v
+  echo .worktrees/ >> "$M/.git/info/exclude"; git -C "$M" worktree add -q -b coordinator "$R"
+  printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$R" > "$M/.git/builder-pool.json"
+  mkdir -p "$R/rust/gate/src"; printf '// one\nfn q() {}\n' > "$R/rust/gate/src/q.rs"; git -C "$R" add -A; git -C "$R" commit -qm q  # what 10b moves
+}
 
+case_slots() {
+world
 # 1. a gate build takes a wide slot (the census put it past the lane's class): its cargo under the mark, the slot held; the tool it then runs holds none
 fresh; rm -f "$JOBSLOG"
 out=$(gate x)
@@ -37,7 +57,6 @@ has "tokens: the build joins a jobserver fifo beside the slots" "cargo-flags=-j 
 is "tokens: its first token past the reserve, the reserve left" "token-0=free token-2=held" "$(jobs_of token-0) $(jobs_of token-2)"
 is "tokens: the tool it runs gets no -j and no jobserver" "tool-jobs=unset tool-flags=unset" "$(jobs_of tool-jobs) $(jobs_of tool-flags)"
 is "tokens: no fifo left behind" "" "$(ls "$SLOTS" | grep jobserver)"
-held_tokens() { local i s=; for i in 0 1 2 3 4 5 6 7; do flock -n "$SLOTS/token-$i" true 2>/dev/null || s+=" token-$i"; done; printf %s "${s# }"; }
 is "tokens: every token freed once it ended" "" "$(held_tokens)"
 is "gate build: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 is "gate build: the tool it runs holds no slot" "ran small-0:free slot-0:free slot-1:free" "$out"
@@ -128,12 +147,13 @@ has "no slots: the build still booked" "tool-build:" "$(last "$PHASES")"
 
 # cargo's log of why it compiled each crate is on the file its Phase writer is named, and cargo's own words alone where they are read (S1750)
 # Asserts GATE_TIME_ATTRIBUTED.units_named. Catches a launcher that never asks, or that leaves the log among the words of a red build
-said_why() { grep -c 'fingerprint: \(fingerprint error for p\|    err: no\)' "$PHASES.json" 2>/dev/null; }
-words() { grep -A3 '^warning: before$' "$1" | paste -sd'|' -; }
 
+gone_world
+}
+
+case_guard_build() {
+world
 # 9. the guard's detached build: under a slot, its line named karo-guard; the call's limit is its own whatever the slots
-G="$TMP/gtarget"
-guard() { KARO_GUARD_TARGET="$G" KARO_GUARD_CARGO="$TMP/cargo" "$C/scripts/hooks/karo-guard.sh" "$@"; }
 fresh; rm -rf "$G"; rm -f "$PHASES.json"
 echo '{}' | PROBE_LOG=1 PROBE_JSON=1 KARO_GUARD_BUILD_SECS=20 guard Stop > /dev/null 2>&1
 is "guard build: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
@@ -156,13 +176,43 @@ release
 flock -w 20 "$G/guard.lock" true
 is "guard build: once a slot freed, the detached build ran under it" "mark=1" "$(last "$CALLS" | cut -d' ' -f1)"
 
+# 14. A SUITE'S WAIT IS TOLD (527 T07): a real cargo's wait, for a slot or for a token, is written with its end where hookrun.sh asks
+# (KARO_SUITE_WAITS), so its watchdog leaves it out of the suite's bound; a stand-in's never is, nor a call that waited for nothing. The
+# real one is the fake cargo standing at an account home's own `.cargo/bin/cargo`
+W14="$TMP/waits14"; H14="$TMP/home14"; mkdir -p "$W14" "$H14/.cargo/bin" "$H14/.cache/karo-build-slots"; ln -s "$TMP/cargo" "$H14/.cargo/bin/cargo"
+# a compile that a suite starts itself, in a slot
+cat > "$C/suite-compile.sh" <<'EOS'
+tree=$1 cargo=$2
+. "$tree/scripts/hooks/lib/build-slot.sh"
+build_slot_cargo "$cargo"
+BUILD_SLOT_TARGET=$CARGO_TARGET_DIR/debug HOME=$BUILD_SLOT_HOME build_slot_take "tree (pid $$): cargo test some_cases" "" "$tree" karo_guard test
+"$cargo" test some_cases; build_slot_drop
+EOS
+cases() { CARGO_TARGET_DIR="$TMP/ctarget" bash "$C/suite-compile.sh" "$C" "$TMP/cargo" 2> "$TMP/err"; }
+told() { cat "$W14"/* 2>/dev/null | sed -E 's/^[0-9]{16}/T/; s/\(pid [0-9]+\)/(pid N)/'; rm -f "$W14"/*; }
+told14="T tree (pid N): cargo test some_cases
+T"
+fresh; KARO_SUITE_WAITS="$W14" KARO_TOOLS_HOME="$H14" cases
+is "a suite's wait: none told where the build waited for nothing" "" "$(told)"
+fresh; hold small-0 slot-0 slot-1; ( seen_waiting; kill "$HELD_slot_0" ) &
+KARO_SUITE_WAITS="$W14" cases
+is "a suite's wait: a stand-in cargo's is not told" "" "$(told)"
+release
+fresh; hold small-0 slot-0 slot-1; ( seen_waiting; kill "$HELD_slot_0" ) &
+KARO_SUITE_WAITS="$W14" KARO_TOOLS_HOME="$H14" cases
+is "a suite's wait: a real cargo's for a slot, its start, its build and its end" "$told14" "$(told)"
+release
+fresh; flock "$H14/.cache/karo-build-slots/token-0" sleep 60 & held14=$!
+for _ in {1..100}; do flock -n "$H14/.cache/karo-build-slots/token-0" true || break; nap 0.05; done; ( seen_waiting; pkill -P "$held14" ) &
+KARO_BUILD_TOKENS=1 KARO_SUITE_WAITS="$W14" KARO_TOOLS_HOME="$H14" cases
+is "a suite's wait: a real cargo's for a compiler token" "$told14" "$(told)"
+
+gone_world
+}
+
+case_refresh() {
+world; coordinator_tree
 # 10. the develop tools' refresh (464 T62's shared build) takes a slot too, and books its line
-# its world in the new shape (476 T88): a checkout M, the coordinator's tree R under its .worktrees/, the registry as the pool writes
-# it (serde_json, pretty) naming R under `coordinator` - so R's develop is the common directory's and R is its own switch home
-M="$TMP/karo"; R="$M/.worktrees/coordinator"; git init -q -b main "$M"; echo v > "$M/VERSION"; git -C "$M" add -A; git -C "$M" commit -qm v
-echo .worktrees/ >> "$M/.git/info/exclude"; git -C "$M" worktree add -q -b coordinator "$R"
-printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$R" > "$M/.git/builder-pool.json"
-mkdir -p "$R/rust/gate/src"; printf '// one\nfn q() {}\n' > "$R/rust/gate/src/q.rs"; git -C "$R" add -A; git -C "$R" commit -qm q  # what 10b moves
 fresh; rm -f "$PHASES.json"
 out10=$(PROBE_LOG=1 PROBE_JSON=1 KARO_TOOLS_DIR="$TMP/tools" KARO_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" 2>&1)
 # develop's refresh takes the critical slot, every counted one left to the builders (497 T11)
@@ -303,37 +353,11 @@ flock -w 30 "$T12/lock" true
 has "a move during a refresh: the first tip's build held the lock" "building develop's ${first13:0:10}" "$(cat "$T12/build.log")"
 is "a move during a refresh: the newer tip is the tools' build" "$second13" "$(cat "$T12/good/commit" 2>/dev/null)"
 
-# 14. A SUITE'S WAIT IS TOLD (527 T07): a real cargo's wait, for a slot or for a token, is written with its end where hookrun.sh asks
-# (KARO_SUITE_WAITS), so its watchdog leaves it out of the suite's bound; a stand-in's never is, nor a call that waited for nothing. The
-# real one is the fake cargo standing at an account home's own `.cargo/bin/cargo`
-W14="$TMP/waits14"; H14="$TMP/home14"; mkdir -p "$W14" "$H14/.cargo/bin" "$H14/.cache/karo-build-slots"; ln -s "$TMP/cargo" "$H14/.cargo/bin/cargo"
-# a compile that a suite starts itself, in a slot
-cat > "$C/suite-compile.sh" <<'EOS'
-tree=$1 cargo=$2
-. "$tree/scripts/hooks/lib/build-slot.sh"
-build_slot_cargo "$cargo"
-BUILD_SLOT_TARGET=$CARGO_TARGET_DIR/debug HOME=$BUILD_SLOT_HOME build_slot_take "tree (pid $$): cargo test some_cases" "" "$tree" karo_guard test
-"$cargo" test some_cases; build_slot_drop
-EOS
-cases() { CARGO_TARGET_DIR="$TMP/ctarget" bash "$C/suite-compile.sh" "$C" "$TMP/cargo" 2> "$TMP/err"; }
-told() { cat "$W14"/* 2>/dev/null | sed -E 's/^[0-9]{16}/T/; s/\(pid [0-9]+\)/(pid N)/'; rm -f "$W14"/*; }
-told14="T tree (pid N): cargo test some_cases
-T"
-fresh; KARO_SUITE_WAITS="$W14" KARO_TOOLS_HOME="$H14" cases
-is "a suite's wait: none told where the build waited for nothing" "" "$(told)"
-fresh; hold small-0 slot-0 slot-1; ( seen_waiting; kill "$HELD_slot_0" ) &
-KARO_SUITE_WAITS="$W14" cases
-is "a suite's wait: a stand-in cargo's is not told" "" "$(told)"
-release
-fresh; hold small-0 slot-0 slot-1; ( seen_waiting; kill "$HELD_slot_0" ) &
-KARO_SUITE_WAITS="$W14" KARO_TOOLS_HOME="$H14" cases
-is "a suite's wait: a real cargo's for a slot, its start, its build and its end" "$told14" "$(told)"
-release
-fresh; flock "$H14/.cache/karo-build-slots/token-0" sleep 60 & held14=$!
-for _ in {1..100}; do flock -n "$H14/.cache/karo-build-slots/token-0" true || break; nap 0.05; done; ( seen_waiting; pkill -P "$held14" ) &
-KARO_BUILD_TOKENS=1 KARO_SUITE_WAITS="$W14" KARO_TOOLS_HOME="$H14" cases
-is "a suite's wait: a real cargo's for a compiler token" "$told14" "$(told)"
+gone_world
+}
 
+case_ahead() {
+world; coordinator_tree
 # 16. THE COORDINATOR'S OWN TOOL BUILD WAITS AHEAD (477 T358): a build in the registry's coordinator tree that finds every wide slot
 # held holds the slot directory's `ahead` file while it waits, so no other taker (a check, another tree's tool build)
 # takes the next wide slot freed - its 2026-12-10 13:22:35Z builder-brief waited 131 s while pre-warms took slot after slot. Every
@@ -405,6 +429,11 @@ release; hold ahead
 is "room: behind a build waiting ahead, a room slot and no counted one" "slot-2 room" "$(roomy) $(marked)"
 release
 
+gone_world
+}
+
+case_tokens() {
+world
 # 17. THE TOOL BUILDS JOIN THE TOKEN POOL (477 T707; `slot/pool.rs`, 477 T700): no slot has a fixed -j since the pool, so the tool
 #     build - which builds the karo-rust that holds the pool's broker - joins it through a jobserver kept in the shell: its first token
 #     (token-2, past the 2 reserved) held, a fifo named by CARGO_MAKEFLAGS, a broker that offers a further token while cargo reads and
@@ -485,6 +514,11 @@ is "tokens: and no token stays held" "" "$(held_tokens)"
 has "tokens: a killed launcher's fifo is left" "jobserver-$launcher-" "$(ls "$SLOTS")"
 fresh; slotted
 is "tokens: the next build sweeps a gone maker's fifos" "" "$(ls "$SLOTS" | grep jobserver)"
+gone_world
+}
+
+case_lost_tokens() {
+world
 # THE BROKER NEVER BLOCKS (497 T12): cargo takes the byte between the broker's look at the fifo and its read of it, then is killed, the
 # byte lost. The `read` here stands for bash's own at that instant: the look passed, the byte is taken, and the read that follows waits
 # for another, whatever its timeout (bash 5.3, shown by a preloaded pselect). Red before: the launcher never came back from its drop.
@@ -529,6 +563,11 @@ is "orphans: a linker under a live compile runs" yes "$([ -n "$linker" ] && [ -d
 is "orphans: a compile whose directory is gone is none, nor its linker" "" "$looked"
 pkill -P "${linker:-0}" 2>/dev/null; [ "${linker:-0}" -gt 1 ] && kill "$linker" 2>/dev/null; kill "$orphan" 2>/dev/null; wait "$orphan" 2>/dev/null
 
+gone_world
+}
+
+case_critical() {
+world
 # 18. THE CEILING ONLY PAST A HUNG HOLDER (477 T628, `_build_slot_live`): past the ceiling the build waits while a slot's signer is
 #     a live compile (a cargo in its tree), and runs without one once that compile is gone, its slot still held
 mkdir -p "$TMP/live"; printf '#!/bin/sh\nread x\n' > "$TMP/live/cargo"; chmod +x "$TMP/live/cargo"; mkfifo "$TMP/live/fifo"
@@ -579,6 +618,11 @@ is "not marked: critical-0 never taken" "none " "$(slot_of 2> "$TMP/err") $(cat 
 has "a waiter's line names each holder's class" "held by: [check] b3 (pid 999991): cargo test --no-run; [tool build] b3 (pid 999992): cargo build --profile tool -p karo_gate" "$(cat "$TMP/err")"
 release
 
+gone_world
+}
+
+case_express() {
+world
 # 21. THE EXPRESS LANE'S TOOL BUILDS (489 T47): told by cargo's own list of a binary's sources (`<binary>.d`) against the start of the
 # last green build - nothing listed newer, no build at all (489 T63); only the binary's own crate: the lane; else wide. The refresh,
 # which does start a cargo with nothing to compile, is told in section 10
@@ -670,6 +714,11 @@ printf '#!/usr/bin/env bash\ncase "$*" in *--wide*) exit 2 ;; esac\necho "$*" >>
 : > "$PHASES"; ( BUILD_SLOT_T0= BUILD_SLOT_WHY=x; build_slot_phase "$TMP/old-gate" "$C" 1.0 0 karo-gate )
 has "express: an older phase writer: the line still written" ":0:karo-gate" "$(last "$PHASES")"
 
+gone_world
+}
+
+case_awaited() {
+world
 # 20. A REPAIR PROMOTION WAITS FOR TAKES IT TOO (494 T58; r635's checks stood 720, 180 and 900 s in single waits): with no mark in the
 #     environment, develop's `karo-rust critical` is asked whether the tree's held repair is one promotion waits for - exit 0 marks this
 #     build alone; a no (an ordinary builder, an integrate repair) and a build too old to know the word leave it unmarked
@@ -718,5 +767,13 @@ OLD_GATE=1 gate x > /dev/null
 is "an older gate: asked again without the build's words" "" "$(last "$PHASES" | grep -o -- '--cargo-json\|--tokens-lent')"
 has "an older gate: its line still written" "tool-build:" "$(last "$PHASES")"
 has "an older gate: --wide kept" "--wide " "$(last "$PHASES")"
+gone_world
+}
 
-exit $FAILED
+# seconds of each, by `make suite-lines` (2027-01-02, load 20 to 57): the longest is dealt first
+declare -A WEIGHT=([case_refresh]=19 [case_guard_build]=13 [case_tokens]=12 [case_ahead]=11 [case_awaited]=10 [case_slots]=10 [case_express]=7 [case_lost_tokens]=6 [case_critical]=4)
+CASES=(case_slots case_guard_build case_refresh case_ahead case_tokens case_lost_tokens case_critical case_express case_awaited)
+run_parts 4
+
+printf '%s passed, %s failed\n' "$PASS" "$FAIL"
+[ "$FAIL" -eq 0 ]

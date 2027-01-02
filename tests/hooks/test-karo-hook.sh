@@ -8,16 +8,21 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 . "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
-scratch TMP; trap 'rm -rf "$TMP"' EXIT
-FAILED=0
+scratch SUITE; trap 'rm -rf "$SUITE"' EXIT
+. "$HERE/parts.sh"  # the cases side by side, each in a world of its own (534 T38)
+PASS=0 FAIL=0
 is() { # label wanted got
-  if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi
+  if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; PASS=$((PASS + 1)); else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAIL=$((FAIL + 1)); fi
 }
-has() { case "$3" in *"$2"*) printf 'ok    %s\n' "$1" ;; *) printf 'FAIL  %s\n      wanted a part [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1 ;; esac; }
+has() { case "$3" in *"$2"*) printf 'ok    %s\n' "$1"; PASS=$((PASS + 1)) ;; *) printf 'FAIL  %s\n      wanted a part [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAIL=$((FAIL + 1)) ;; esac; }
 for v in $(compgen -e | grep -E '^KARO_|^CLONE_MAIN$|^SETUP_'); do unset "$v"; done
-export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t HOME="$TMP/home"
-mkdir -p "$HOME"; cd "$TMP" || exit 1
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# world: a scratch repository, tools directory and home for the one case that asks, ended by `gone_world`; the functions after it name them as they then are
+world() {
+scratch -p "$SUITE" TMP; export HOME="$TMP/home"
+mkdir -p "$HOME"; cd "$TMP" || exit 1
 # the repository: M its main checkout, whose dispatcher and setup are stubs that say `main`; C the coordinator's tree, whose commit
 # holds the real scripts
 M="$TMP/m" C="$TMP/m/.worktrees/coordinator" TOOLS="$TMP/tools"
@@ -37,12 +42,14 @@ mapfile -t OUTSIDE < <(grep -P 'TOOLS_OUTSIDE\+=\("\$1/[^$]' "$ROOT/scripts/hook
   . "$ROOT/scripts/hooks/lib/engines.sh"; kept_all "$ROOT"; for b in "${KEPT_BINS[@]}"; do kept_by_bin "$b" "$ROOT" && printf '%s\n' "${KEPT_PATHS[@]:1}"; done)
 for f in "${OUTSIDE[@]}"; do mkdir -p "$C/${f%/*}"; [ -e "$C/$f" ] || echo in > "$C/$f"; done
 cp "$ROOT/.settings/project/names.toml" "$C/.settings/project/"  # the programs the launcher runs by a word
-commit() { git -C "$C" add -A && git -C "$C" commit -qm "$1" && git -C "$C" rev-parse HEAD; }
 S1=$(commit scripts)
-stub() { mkdir -p "${1%/*}"; printf '#!/usr/bin/env bash\nprintf "%s %%s|%%s" "$*" "$(cat)"; exit ${STUB_RC:-0}\n' "$2" > "$1"; chmod +x "$1"; }
 stub "$M/scripts/hooks/karo-guard.sh" main; stub "$M/scripts/container/setup-dev-env.sh" main-setup
 # T the tree a session works in: the real launcher, its own dispatcher a stub that says `tree`
 T="$TMP/t"; stub "$T/scripts/hooks/karo-guard.sh" tree; cp "$ROOT/scripts/hooks/karo-hook" "$T/scripts/hooks/"
+}
+gone_world() { cd "$ROOT"; rm -rf "$TMP"; }
+commit() { git -C "$C" add -A && git -C "$C" commit -qm "$1" && git -C "$C" rev-parse HEAD; }
+stub() { mkdir -p "${1%/*}"; printf '#!/usr/bin/env bash\nprintf "%s %%s|%%s" "$*" "$(cat)"; exit ${STUB_RC:-0}\n' "$2" > "$1"; chmod +x "$1"; }
 
 # a kept build: programs that say what they were asked, and the scripts of <sha> by the real tools_shell
 . "$ROOT/scripts/hooks/lib/tool-refresh.sh"
@@ -58,12 +65,41 @@ keep() { # <sha>: its kept build made the good one
   programs "$TOOLS/good.$1"; tools_shell "$C" "$1" "$TOOLS/good.$1" > "$TMP/kept.log" 2>&1; KEPT=$?
   ln -sfn "good.$1" "$TOOLS/good"; echo "$C" > "$TOOLS/on"
 }
+# passed <command>...: the command with the scripts it keeps taken as passed, for a case that asks what comes after: what a pass asks (eight calls each) is
+# asked by `case_kept`, `case_refused` and `case_running`. kept <sha>: `keep` so
+passed() { local was; was=$(declare -f tools_shell_passes); tools_shell_passes() { :; }; "$@"; eval "$was"; }
+kept() { passed keep "$1"; }
 IN='{"tool_name": "Bash", "tool_input": {"command": "echo $HOME `x` \\ é"}}'
 hook() { # <event>: the launcher called as the harness calls it, OUT, RC and ERR what came of it
   OUT=$(printf '%s' "$IN" | KARO_TOOLS_DIR="$TOOLS" CLONE_MAIN="$M" "$T/scripts/hooks/karo-hook" "$@" 2> "$TMP/err"); RC=$?; ERR=$(cat "$TMP/err")
 }
 
+# what the running build's cases share. Each of them has two builds kept, S1's and S2's, a commit on, S2 develop's tip and newest
+running() { KARO_TOOLS_DIR="$TOOLS" "$ROOT/scripts/hooks/lib/tool-running.sh" "$@" 2>&1; }
+at() { readlink "$TOOLS/running" 2>/dev/null; }
+tools_first() { TOOLS_LINE=; [ -r "$1" ] && read -r TOOLS_LINE < "$1"; return 0; }
+two_builds() {
+  local s
+  echo '# two' >> "$C/scripts/hooks/lib/guardlog.sh"; S2=$(commit two); kept "$S1"; kept "$S2"; git -C "$C" checkout -q "$S1" 2>/dev/null
+  git -C "$C" branch -f develop "$S2"; echo "$C" > "$TOOLS/on"
+  for s in "$S1" "$S2"; do
+    programs "$TOOLS/good.$s"; echo "$s" > "$TOOLS/good.$s/commit"
+    printf '#!/usr/bin/env bash\nprintf "%s %%s|%%s" "$*" "$KARO_GUARD_TREE"; exit ${GUARD_RC:-0}\n' "${s:0:10}" > "$TOOLS/good.$s/karo-guard"
+  done
+  ln -sfn "good.$S2" "$TOOLS/good"
+}
+# sides: for each of two programs kept beside the tools, one of S1 and one of S2, S2's in use
+sides() {
+  local b s
+  for b in l7r-embed karo-shop-stock; do
+    for s in "$S1" "$S2"; do mkdir -p "$TOOLS/side/$b.$s"; cp "$TOOLS/good/karo-rust" "$TOOLS/side/$b.$s/$b"; echo "$C" > "$TOOLS/side/$b.$s/clone"; done
+    ln -sfn "$b.$S2" "$TOOLS/side/$b"
+  done
+}
+
+case_kept() {
 echo "1. the scripts are kept with the build, and a hook runs them"
+world
 keep "$S1"; G="$TOOLS/good.$S1"
 is "tools_shell keeps them" "0|$M" "$KEPT|$(cat "$G/main-checkout" 2>/dev/null)"
 is "what a guard reads is there" "yes" "$([ -x "$G/scripts/hooks/lib/writer-alive.sh" ] && [ -x "$G/scripts/gates/karo-gate.sh" ] && [ -e "$G/scripts/gates/another.sh" ] && [ -e "$G/Makefile" ] && [ -e "$G/scripts/make/x.mk" ] && [ -e "$G/tests/hooks/seen.sh" ] && echo yes)"
@@ -100,7 +136,12 @@ is "the guard log's entry names the main checkout" "guard-tree=$M" "$(
   printf '#!/usr/bin/env bash\necho "guard-tree=$KARO_GUARD_TREE" > "%s"\n' "$TMP/logged" > "$G/karo-gate"
   ( . "$TOOLS/good/scripts/hooks/lib/guardlog.sh"; guard_log a b c ); cat "$TMP/logged")"
 
+gone_world
+}
+
+case_lockout() {
 echo "3. THE LOCKOUT GUARANTEE: the kept copy broken, no call is blocked by it"
+world; kept "$S1"; G="$TOOLS/good.$S1"
 D="$G/scripts/hooks/karo-kept.sh"; cp "$D" "$TMP/whole"
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 # The launcher picks no copy by the event, so the first break is asked of all eight and each later one of a call that can block and of Stop (535 T14)
@@ -150,7 +191,12 @@ rm "$G/main-checkout"; aside "no scripts that passed"; echo "$M" > "$G/main-chec
 echo /gone > "$TOOLS/on"; aside "the tools' tree gone"; echo "$C" > "$TOOLS/on"
 hook PreToolUse; is "...and with all of it back, develop's" "develop PreToolUse|$IN|$M 0" "$OUT $RC"
 
+gone_world
+}
+
+case_crash() {
 echo "4b. a crash goes to the develop build before the live one"
+world; kept "$S1"; G="$TOOLS/good.$S1"
 # Asserts HOOK_AND_GUARD_BRANCH.crash_falls_back: red where the main checkout's copy is asked while an earlier build stands
 older() { # <build> <days ago> <its guard's exit>: a kept build whose guard is another program and says its build's name
   local at="$TOOLS/good.$1"
@@ -185,7 +231,12 @@ is "one that serves another main checkout is passed over" "old1 PreToolUse|$IN 0
 rm -rf "$TOOLS/good.old1" "$TOOLS/good.old2" "$TOOLS/good.same"
 crash; is "none kept: main's copy answers" "main PreToolUse|$IN 0" "$OUT $RC"
 
+gone_world
+}
+
+case_refused() {
 echo "5. what tools_shell refuses to keep: the last good build's scripts stand in"
+world; kept "$S1"; G="$TOOLS/good.$S1"; cp "$G/scripts/hooks/karo-kept.sh" "$TMP/whole"
 cp -r "$ROOT/scripts/hooks/." "$C/scripts/hooks/"; echo 'if then' >> "$C/scripts/hooks/lib/guardlog.sh"
 S2=$(commit "a library broken"); programs "$TOOLS/good.$S2"
 rm -f "$TOOLS/good"; tools_shell "$C" "$S2" "$TOOLS/good.$S2" > /dev/null 2>&1
@@ -216,23 +267,19 @@ is "a check's calls keep their state in its own scratch directory" "0|" "$?|$(ca
 
 echo "6. the refresh: the scripts given to a build kept without them, and a refusal said"
 git -C "$C" checkout -q "$S1" 2>/dev/null
-tools_first() { TOOLS_LINE=; [ -r "$1" ] && read -r TOOLS_LINE < "$1"; return 0; }
 echo "$S1" > "$G/commit"; tools_shell_none "$G"; tools_refresh "$C" "$S1" > /dev/null 2>&1
 is "a build kept before its scripts were" "$M" "$(cat "$TOOLS/good/main-checkout" 2>/dev/null)"
 tools_shell_none "$TOOLS/good.$S2"; echo "$S2" > "$TOOLS/good.$S2/commit"; tools_refresh "$C" "$S2" > /dev/null 2>&1
 has "a refusal is the tools' notice" "its hooks' shell has a syntax error in scripts/hooks/lib/guardlog.sh, so every hook runs develop's last good one" "$(cat "$TOOLS/notice" 2>/dev/null)"
 
+gone_world
+}
+
+case_running() {
 echo "6b. the running build: named by one command, run by every hook and command, moved by nothing else while another project is worked"
+world; two_builds
 # Asserts HOOK_AND_GUARD_BRANCH.running_build_named: red where a call follows develop's newest once a build is named, where the refresh or
 # the pruning takes it away, or where a build that passed no promotion is named
-running() { KARO_TOOLS_DIR="$TOOLS" "$ROOT/scripts/hooks/lib/tool-running.sh" "$@" 2>&1; }
-at() { readlink "$TOOLS/running" 2>/dev/null; }
-git -C "$C" branch -f develop "$S2"; echo "$C" > "$TOOLS/on"
-for s in "$S1" "$S2"; do
-  programs "$TOOLS/good.$s"; echo "$s" > "$TOOLS/good.$s/commit"
-  printf '#!/usr/bin/env bash\nprintf "%s %%s|%%s" "$*" "$KARO_GUARD_TREE"; exit ${GUARD_RC:-0}\n' "${s:0:10}" > "$TOOLS/good.$s/karo-guard"
-done
-ln -sfn "good.$S2" "$TOOLS/good"
 has "none named: said, develop's newest" "${S2:0:10}, develop's newest good build; none is named" "$(running)"
 hook PreToolUse; is "...and run" "${S2:0:10} PreToolUse|$M 0" "$OUT $RC"
 has "one is named" "running-build: ${S1:0:10} of " "$(running "$S1")"
@@ -268,24 +315,25 @@ chmod u+w "$TOOLS/good.$S2/source.new" "$TOOLS/good.$S2"
 running newest > /dev/null; is "...and the same command again makes it whole: moved forward" "good.$S2" "$(at)"
 running back > /dev/null; is "and back" "good.$S1" "$(at)"
 is "each move is a line of the log" 3 "$(wc -l < "$TOOLS/running.log")"
-for b in l7r-embed karo-shop-stock; do
-  for s in "$S1" "$S2"; do mkdir -p "$TOOLS/side/$b.$s"; cp "$TOOLS/good/karo-rust" "$TOOLS/side/$b.$s/$b"; echo "$C" > "$TOOLS/side/$b.$s/clone"; done
-  ln -sfn "$b.$S2" "$TOOLS/side/$b"
-done
-running newest > /dev/null; running back > /dev/null
+sides; running newest > /dev/null; running back > /dev/null
 is "the search program is the one that build holds" "$TOOLS/side/running.l7r-embed/l7r-embed l7r-embed.$S1" \
   "$( . "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_use "$C" l7r-embed; echo "$TOOLS_BIN $(readlink "$TOOLS/side/running.l7r-embed")")"
 is "...and the one before it is named, which the pruning spares" "l7r-embed.$S2" "$(readlink "$TOOLS/side/before.l7r-embed")"
 is "...so is a program that the project lists" "karo-shop-stock.$S1" "$(readlink "$TOOLS/side/running.karo-shop-stock")"
 
+gone_world
+}
+
+case_follows() {
 echo "6b2. it follows develop's newest good build while the tools' own project alone is worked, but for a step back"
+world; two_builds; running "$S1" > /dev/null
 # Asserts HOOK_AND_GUARD_BRANCH.running_build_named: red where a mended tool stands unused once built, where a step back is undone by the next
 # refresh, or where the build moves by itself under another project that is worked
-was=$(at); before=$(readlink "$TOOLS/running.before"); git -C "$C" checkout -q -f --detach "$S2"
+was=$(at); git -C "$C" checkout -q -f --detach "$S2"
 next() { # <other project worked>: a commit of develop that says so, its build kept, and develop's refresh over it; S6 the commit
   mkdir -p "$C/.settings/project"; printf 'factory = "karo"\nother = "%s"\n# %s\n' "$1" "$RANDOM$RANDOM" > "$C/.settings/project/projects.toml"
   S6=$(commit "worked: $1"); git -C "$C" branch -f develop "$S6"; programs "$TOOLS/good.$S6"; echo "$S6" > "$TOOLS/good.$S6/commit"
-  REFRESHED=$(tools_refresh "$C" "$S6" 2>&1)
+  REFRESHED=$(passed tools_refresh "$C" "$S6" 2>&1)
 }
 rm -f "$TOOLS/running.held"; next beside
 is "another project is worked: the refresh leaves the build that runs" "$was" "$(at)"
@@ -313,7 +361,7 @@ L="$TMP/lane"; for d in "$L" "$TMP/bare"; do git init -q "$d"; git -C "$d" commi
 mkdir -p "$L/.git/karo-lane" "$M/.git/karo-lane"; touch "$L/.git/karo-lane/lane.jsonl" "$M/.git/karo-lane/lane.jsonl"; LANES=$TOOLS/running-lanes.log
 asked() { for _ in $(seq 200); do [ "$(cat "$LANES" 2>/dev/null | grep -c '^gate lane')" -ge "$1" ] && break; sleep 0.05; done; sleep 0.3; cat "$LANES"; }
 git -C "$C" checkout -q --detach develop -- 2>/dev/null; printf 'factory = "karo"\nother = ""\npath = "%s"\npath = "%s"\npath = "%s"\n' "$M" "$L" "$TMP/bare" > "$C/.settings/project/projects.toml"
-S6=$(commit "a lane listed"); git -C "$C" branch -f develop "$S6"; programs "$TOOLS/good.$S6"; echo "$S6" > "$TOOLS/good.$S6/commit"; tools_refresh "$C" "$S6" > /dev/null 2>&1
+S6=$(commit "a lane listed"); git -C "$C" branch -f develop "$S6"; programs "$TOOLS/good.$S6"; echo "$S6" > "$TOOLS/good.$S6/commit"; passed tools_refresh "$C" "$S6" > /dev/null 2>&1
 has "a move asks the lane of each other project that has one" "gate lane start --mended tree=$L " "$(asked 1)"
 is "...after the links of the agents it lacks, asked of each, lane or none (S3421)" "$TMP/bare $L" "$(sed -n 's/^gate project-links tree=\([^ ]*\).*/\1/p' "$LANES" | sort | paste -sd' ')"
 is "...and no other" 1 "$(grep -c '^gate lane' "$LANES")"
@@ -321,9 +369,13 @@ running newest > /dev/null; is "...nor again where nothing moved" 1 "$(grep -c '
 printf '#!/usr/bin/env bash\n[ "$1" = lane ] || exit 0; echo "gate $*"; echo $$ > "%s"; exec sleep 20\n' "$TMP/runner" > "$TOOLS/good.$last/karo-gate"; running "$last" > /dev/null; asked 2 > /dev/null
 is "...a move by the command too, and a runner it starts keeps no lock of it" "2 free" "$(grep -c '^gate lane' "$LANES") $(flock -n "$TOOLS/running.lock" echo free)"
 kill "$(cat "$TMP/runner")"
-running "$S1" > /dev/null; ln -sfn "$before" "$TOOLS/running.before"; rm -f "$TOOLS/running.held"
 
+gone_world
+}
+
+case_other_project() {
 echo "6c. another project, with no scripts of its own: its hook settings and its small Makefile start the running build"
+world; two_builds; sides; engine=hamlet; running "$S1" > /dev/null
 P="$TMP/other"; git init -q "$P"; git -C "$P" commit -q --allow-empty -m base; git -C "$P" worktree add -q --detach "$P/w"
 printf 'export KARO_PROJECT_TREE := $(CURDIR)\ncheck:\n\t@%s/running/scripts/gates/karo-gate.sh check x\n' "$TOOLS" > "$P/Makefile"
 other() { OUT=$(printf '%s' "$IN" | KARO_TOOLS_DIR="$TOOLS" CLAUDE_PROJECT_DIR="$1" "$TOOLS/running/scripts/hooks/karo-hook" PreToolUse 2>/dev/null); RC=$?; }
@@ -350,7 +402,12 @@ has "...its push asks the kept gate for unfinished work" "gate land --unfinished
 cp "$TMP/gate.was" "$TOOLS/running/karo-gate"
 rm -f "$TOOLS/running" "$TOOLS/running.before"
 
+gone_world
+}
+
+case_setup() {
 echo "7. the setup: provisioned once for each copy of it, whichever copy a session runs"
+scratch -p "$SUITE" TMP
 SD="$TMP/stamps"; mkdir -p "$SD"
 setup() { SETUP_STAMP_DIR="$SD" SETUP_ENSURE_DRY=1 bash "$ROOT/scripts/container/setup-dev-env.sh" --ensure; }
 if [ -f /run/.containerenv ] || [ -f /.dockerenv ]; then
@@ -364,6 +421,13 @@ if [ -f /run/.containerenv ] || [ -f /.dockerenv ]; then
 else
   echo "skip  no container: --ensure does nothing here"
 fi
+gone_world
+}
 
-[ "$FAILED" -eq 0 ] && echo "all passed"
-exit "$FAILED"
+# seconds of each, by `make suite-lines` (2027-01-02, load 20 to 57): the longest is dealt first
+declare -A WEIGHT=([case_follows]=7 [case_kept]=7 [case_lockout]=5 [case_refused]=6 [case_running]=5 [case_crash]=4 [case_other_project]=2 [case_setup]=1)
+CASES=(case_kept case_lockout case_crash case_refused case_running case_follows case_other_project case_setup)
+run_parts 4
+
+printf '%s passed, %s failed\n' "$PASS" "$FAIL"
+[ "$FAIL" -eq 0 ]

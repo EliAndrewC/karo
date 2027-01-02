@@ -14,48 +14,20 @@ unset KARO_SUITE_CASES   # the runner's, for a suite's own parts: those that the
 export KARO_LANE_ATTEMPT=lane-1-1 KARO_KEPT_ACROSS="abc1234 lane-1-1 hooks"
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
 . "$HERE/seen.sh"; . "$HERE/makefile.sh"; . "$HERE/hooks-pick.sh"
-pass=0 fail=0
-check() { if eval "$2"; then pass=$((pass + 1)); echo "ok    $1"; else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
+PASS=0 FAIL=0
+check() { if eval "$2"; then PASS=$((PASS + 1)); echo "ok    $1"; else FAIL=$((FAIL + 1)); echo "FAIL: $1"; fi; }
 . "$(dirname "${BASH_SOURCE[0]}")/scratch.sh"  # its folders, and the repository read-only to it (S3724)
-scratch D
-trap 'rm -rf "$D"' EXIT
+scratch SUITE
+trap 'rm -rf "$SUITE"' EXIT
+. "$HERE/parts.sh"  # the cases side by side, each in a world of its own (534 T38)
 # a case of a message rule that develop's kept guard does not hold yet: promotion's check tree compiles none, so where the guard that answered is
 # of other code than the tree's, a miss is left to the crate's own tests (rust/guard/src/suite_tools/messages/tests.rs), and said (as S3071's)
-check_new() { if eval "$2" > "$D/new-said"; then pass=$((pass + 1)); echo "ok    $1"; elif [ -e "$D/other-guard" ]; then echo "left: $1: the kept guard, of other code than this tree's, answered"; else fail=$((fail + 1)); cat "$D/new-said"; echo "FAIL: $1"; fi; }
-A="$D/a"; B="$D/b"
-# The roster's every name costs a run some dozen processes and its suite's own run, so it holds the fewest that the cases need (535 T05: eight,
-# where fifteen stood): a gate the settings name, one the recipe names, the gate it calls, two scripts, a guard and the two the recipe always asks for
-GATES="review-gate entry-gate karo-gate"
-OTHERS="land-tooling state-sync"
-N=9   # their suites and the user-level self-test
-mkdir -p "$A/scripts/hooks" "$A/scripts/gates" "$A/tests/hooks" "$A/.settings" "$A/.tooling/logs"
-git -C "$A" init -q -b main
-stub() { printf '#!/bin/sh\nexit 0\n' > "$1"; chmod +x "$1"; }
-for g in $GATES; do stub "$A/scripts/gates/$g.sh"; done
-for g in $OTHERS; do stub "$A/scripts/$g.sh"; done
-# the gate's launcher answers `stamp` as the real one does, its key every script's content, and does nothing else but write down what it is asked; it stands outside the tree, for a launcher that
-# names the suites' folder counts as a reader of them all, and its own suite then runs at each edit of one
-printf '#!/bin/sh\necho "$*" >> "$(dirname "$0")/stamp-calls"; cd "$(git rev-parse --show-toplevel)" || exit 1\nk=$(cat scripts/*.sh scripts/*/*.sh tests/hooks/*.sh | sha256sum | cut -c1-16)\ncase "$1 $2" in "stamp --key") echo "$k" ;; "stamp --write") [ "$#" -lt 4 ] || [ "$4" = "$k" ] || exit 1; [ ! -d .git ] || echo "$k" > .git/area-stamp ;; esac\nexit 0\n' > "$D/gate"; chmod +x "$D/gate"
-printf '#!/bin/sh\nexec "%s/gate" "$@"\n' "$D" > "$A/scripts/gates/karo-gate.sh"
-stub "$A/tests/hooks/parts.sh"; stub "$A/scripts/hooks/fx-hooks.sh"
-# the project's gates are on the roster by its settings' names: the tree's own reader, so that the names read are its own settings'
-mkdir -p "$A/scripts/hooks/lib" && printf '. "%s/scripts/hooks/lib/engines.sh"\n' "$ROOT" > "$A/scripts/hooks/lib/engines.sh"
-# the guard's binary is the real one, asked in the FIXTURE's tree (a suite's key is its own files' there); the gate's launcher does nothing
-BIN=$(KARO_SUITE_OTHER="$D/other-guard" KARO_GUARD_PRINT_FRESH=1 "$ROOT/scripts/hooks/karo-guard.sh" < /dev/null 2> "$D/guard-fresh")
+check_new() { if eval "$2" > "$D/new-said"; then PASS=$((PASS + 1)); echo "ok    $1"; elif [ -e "$SUITE/other-guard" ]; then echo "left: $1: the kept guard, of other code than this tree's, answered"; else FAIL=$((FAIL + 1)); cat "$D/new-said"; echo "FAIL: $1"; fi; }
+# the guard the cases ask, named once for them all
+BIN=$(KARO_SUITE_OTHER="$SUITE/other-guard" KARO_GUARD_PRINT_FRESH=1 "$ROOT/scripts/hooks/karo-guard.sh" < /dev/null 2> "$SUITE/guard-fresh")
 # no fresh binary, no fixture (451 T449): a wrapper exec'ing an empty path failed 14 cases for a cause none named
-[ -n "$BIN" ] || { echo "hooks-test: the guard does not build - $(head -1 "$D/guard-fresh")" >&2; exit 1; }
-# asked for the fresh binary, the real launcher answers the first run alone: its answer is the same each time, and the launcher's own suite tests it
-printf '#!/bin/sh\n[ -z "$KARO_GUARD_PRINT_FRESH" ] || { [ ! -e "'"$D"'/asked" ] || { echo "'"$BIN"'"; exit; }; : > "'"$D"'/asked"; exec env -u KARO_SUITE_OTHER "%s/scripts/hooks/karo-guard.sh" "$@"; }\nKARO_GUARD_TREE=$(cd "$(dirname "$0")/../.." && pwd) exec "%s" "$@"\n' "$ROOT" "$BIN" > "$A/scripts/hooks/karo-guard.sh"
-chmod +x "$A/scripts/hooks/karo-guard.sh"
-# (KARO_SUITE_OTHER unset there: a kept guard older than the real tree would leave the stamps this file is about unwritten)
-cp "$HERE/hookrun.sh" "$HERE/hooks-pick.sh" "$A/tests/hooks/"
-# A SUITE CANNOT WRITE IN ITS REPOSITORY (S3724), the fixture's either: each counts its runs in $D/ran, by its tree's name, and what another process does
-# to the tree while a suite runs is done by one: the suite leaves its line in $D/hand, and the loop here, outside the suite's namespace, runs it
-mkdir "$D/ran"
-( while [ -d "$D/ran" ]; do [ ! -e "$D/hand" ] || { sh "$D/hand"; rm -f "$D/hand"; }; sleep 0.05; done ) > /dev/null 2>&1 &
-HAND=$!; trap 'kill "$HAND" 2> /dev/null; rm -rf "$D"' EXIT
-by_hand='by_hand() { echo "$1" > "'"$D"'/hand.new"; mv "'"$D"'/hand.new" "'"$D"'/hand"; n=0; while [ -e "'"$D"'/hand" ] && [ "$n" -lt 400 ]; do sleep 0.05; n=$((n + 1)); done; }
-r=$(cd "$(dirname "$0")/../.." && pwd)'
+[ -n "$BIN" ] || { echo "hooks-test: the guard does not build - $(head -1 "$SUITE/guard-fresh")" >&2; exit 1; }
+stub() { printf '#!/bin/sh\nexit 0\n' > "$1"; chmod +x "$1"; }
 # a stub guard's suite: it counts its run and renders one refusal, the wording its own. The check names a wording past its
 # budget alone (534 T03), so each is padded past it by LONG and what is named shows which renderings were judged; PAD= renders a short one
 LONG=" $(printf 'word %.0s' $(seq 400))"
@@ -68,12 +40,52 @@ printf '{"guard":"$2","event":"PreToolUse","kind":"refuse","text":"$3${PAD-$LONG
 EOF
   chmod +x "$1/tests/hooks/test-$2.sh"
 }
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# world: the fixture repository A for the one case that asks, no suite of it run yet, ended by `gone_world`
+world() {
+scratch -p "$SUITE" D; A="$D/a"; B="$D/b"
+# The roster's every name costs a run some dozen processes and its suite's own run, so it holds the fewest that the cases need (535 T05: eight,
+# where fifteen stood): a gate the settings name, one the recipe names, the gate it calls, two scripts, a guard and the two the recipe always asks for
+GATES="review-gate entry-gate karo-gate"
+OTHERS="land-tooling state-sync"
+N=9   # their suites and the user-level self-test
+mkdir -p "$A/scripts/hooks" "$A/scripts/gates" "$A/tests/hooks" "$A/.settings" "$A/.tooling/logs"
+git -C "$A" init -q -b main
+for g in $GATES; do stub "$A/scripts/gates/$g.sh"; done
+for g in $OTHERS; do stub "$A/scripts/$g.sh"; done
+# the gate's launcher answers `stamp` as the real one does, its key every script's content, and does nothing else but write down what it is asked; it stands outside the tree, for a launcher that
+# names the suites' folder counts as a reader of them all, and its own suite then runs at each edit of one
+printf '#!/bin/sh\necho "$*" >> "$(dirname "$0")/stamp-calls"; cd "$(git rev-parse --show-toplevel)" || exit 1\nk=$(cat scripts/*.sh scripts/*/*.sh tests/hooks/*.sh | sha256sum | cut -c1-16)\ncase "$1 $2" in "stamp --key") echo "$k" ;; "stamp --write") [ "$#" -lt 4 ] || [ "$4" = "$k" ] || exit 1; [ ! -d .git ] || echo "$k" > .git/area-stamp ;; esac\nexit 0\n' > "$D/gate"; chmod +x "$D/gate"
+printf '#!/bin/sh\nexec "%s/gate" "$@"\n' "$D" > "$A/scripts/gates/karo-gate.sh"
+stub "$A/tests/hooks/parts.sh"; stub "$A/scripts/hooks/fx-hooks.sh"
+# the project's gates are on the roster by its settings' names: the tree's own reader, so that the names read are its own settings'
+mkdir -p "$A/scripts/hooks/lib" && printf '. "%s/scripts/hooks/lib/engines.sh"\n' "$ROOT" > "$A/scripts/hooks/lib/engines.sh"
+# the guard's binary is the real one, asked in the FIXTURE's tree (a suite's key is its own files' there); the gate's launcher does nothing
+# asked for the fresh binary, the real launcher answers the first run alone: its answer is the same each time, and the launcher's own suite tests it
+printf '#!/bin/sh\n[ -z "$KARO_GUARD_PRINT_FRESH" ] || { [ ! -e "'"$D"'/asked" ] || { echo "'"$BIN"'"; exit; }; : > "'"$D"'/asked"; exec env -u KARO_SUITE_OTHER "%s/scripts/hooks/karo-guard.sh" "$@"; }\nKARO_GUARD_TREE=$(cd "$(dirname "$0")/../.." && pwd) exec "%s" "$@"\n' "$ROOT" "$BIN" > "$A/scripts/hooks/karo-guard.sh"
+chmod +x "$A/scripts/hooks/karo-guard.sh"
+# (KARO_SUITE_OTHER unset there: a kept guard older than the real tree would leave the stamps this file is about unwritten)
+cp "$HERE/hookrun.sh" "$HERE/hooks-pick.sh" "$A/tests/hooks/"
+# A SUITE CANNOT WRITE IN ITS REPOSITORY (S3724), the fixture's either: each counts its runs in $D/ran, by its tree's name, and what another process does
+# to the tree while a suite runs is done by one: the suite leaves its line in $D/hand, and the loop here, outside the suite's namespace, runs it
+mkdir "$D/ran"
+( while [ -d "$D/ran" ]; do [ ! -e "$D/hand" ] || { sh "$D/hand"; rm -f "$D/hand"; }; sleep 0.05; done ) > /dev/null 2>&1 &
+HAND=$!
+by_hand='by_hand() { echo "$1" > "'"$D"'/hand.new"; mv "'"$D"'/hand.new" "'"$D"'/hand"; n=0; while [ -e "'"$D"'/hand" ] && [ "$n" -lt 400 ]; do sleep 0.05; n=$((n + 1)); done; }
+r=$(cd "$(dirname "$0")/../.." && pwd)'
 for g in $GATES $OTHERS karo-guard parts; do suite "$A" "$g" "the wording of $g"; done
 suite "$A" fx-hooks "the old wording of fx"
 printf 'key\tverdict\tchars\tguard\tkind\tby\tover\thead\n' > "$A/.tooling/logs/guard-messages.tsv"
 # the user-level self-test is not this fixture's: stamped as run, at the key the recipe computes
 uk=$(cat "$HOME/.claude/hooks/test-missing-program-hook.sh" "$HOME/.claude/hooks/missing-program-hook.sh" 2>/dev/null | sha256sum | cut -c1-16)
 mkdir -p "$A/.git/hooks-test" && printf '%s' "$uk" > "$A/.git/hooks-test/missing-program-hook"
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
+# THE MAKEFILE'S OWN PARSE STARTS THE GATE'S LAUNCHER BESIDE IT, to note the goal: a third of a run with every suite unchanged, and no case here asks
+# for it (535 T23). So the first run reads the real Makefile, and the rest a copy of it, piece by piece, beside a launcher that does nothing
+MK="$D/mk"; mkdir -p "$MK/scripts/gates"; makefile_copy "$ROOT" "$MK" || exit 1; stub "$MK/scripts/gates/karo-gate.sh"
+MF="$ROOT/Makefile"
+}
+gone_world() { kill "$HAND" 2> /dev/null; wait "$HAND" 2> /dev/null; rm -rf "$D"; }
 # the recipes, as a session's shell runs them: none of the outer run's make state, never every suite forced, and never the outer run's
 # HOOKS_OWN - a `make hooks-test HOOKS_OWN=<rev>` exports it to every recipe, and the fixture has no such rev (464 T116: 8 passed, 16 failed) -
 # nor the lane's attempt (470 T117): a fix-up's `make land` that keeps hooks exports KARO_LANE_ATTEMPT and KARO_KEPT_ACROSS to every
@@ -81,11 +93,6 @@ mkdir -p "$A/.git/hooks-test" && printf '%s' "$uk" > "$A/.git/hooks-test/missing
 # wordings were never rendered (lane-168's fix-up r218, 2026-12-05 02:16Z: 10 failed, green alone). This suite runs under both (above).
 # Nor the outer run's SUITE (484 T12): a `make hooks-test SUITE=<name>` leaves `SUITE=parts.3` in this shard's environment, and the
 # fixture's `make guard-messages` then asked for that suite in a tree that has none (2 of 49 failed, green run alone).
-# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
-# THE MAKEFILE'S OWN PARSE STARTS THE GATE'S LAUNCHER BESIDE IT, to note the goal: a third of a run with every suite unchanged, and no case here asks
-# for it (535 T23). So the first run reads the real Makefile, and the rest a copy of it, piece by piece, beside a launcher that does nothing
-MK="$D/mk"; mkdir -p "$MK/scripts/gates"; makefile_copy "$ROOT" "$MK" || exit 1; stub "$MK/scripts/gates/karo-gate.sh"
-MF="$ROOT/Makefile"
 mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SUITE -u HOOKS_ALL -u HOOKS_OWN -u HOOKS_NAMED -u KARO_LANE_ATTEMPT -u KARO_KEPT_ACROSS make --no-print-directory -f "$MF" "${@:2}" 2>&1 ); }
 runs() { if [ -f "$D/ran/${1##*/}-$2" ]; then wc -l < "$D/ran/${1##*/}-$2"; else echo 0; fi; }
 # needed <key>: a wording of A recorded as needing its length, as `make guard-messages KEY=` has the guard record it (that form is run below)
@@ -119,6 +126,19 @@ stamps() { grep '^stamp --write' "$D/stamp-calls"; : > "$D/stamp-calls"; }
 stamps_are() { [ "$(stamps | sed -E 's/ [0-9a-f]{16}( |$)/ KEY\1/')" = "$1" ]; }
 owed() { printf '%s\n' "$1" | grep -c "OVER BUDGET: $2 "; }
 
+# recorded <what a first run said>: each wording of it recorded as needing its length, and the fixture committed
+recorded() {
+  local k
+  for k in $(printf '%s\n' "$1" | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{16\}\),.*/\1/p'); do needed "$k"; done
+  git -C "$A" add -A; git -C "$A" -c user.name=t -c user.email=t@t commit -qm base
+  : > "$D/stamp-calls"
+}
+# green_world: a world whose suites have all run green, its wordings recorded, for a case that asks what comes after. That first run is `case_trees`'s to
+# ask, so here it reads the copy of the Makefile, with the guard's launcher, which the first asks for the fresh binary, already answered
+green_world() { world; : > "$D/asked"; MF="$MK/Makefile"; recorded "$(mk "$A" hooks-test)"; }
+
+case_trees() {
+world
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused.
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused
 # S3718: A GUARD OWES NO SHELL SUITE ONLY WITH BOTH a Rust case table and a real start in the firing-log suite. Catches either half being dropped:
@@ -132,11 +152,7 @@ check "a guard goes without a suite only with both a case table and a real start
 out=$(mk "$A" hooks-test)
 MF="$MK/Makefile"
 check "the fixture's first run is red on its over-long wordings alone" 'case $out in *"hooks-test FAILED: guard-messages"*) true ;; *) false ;; esac'
-for k in $(printf '%s\n' "$out" | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{16\}\),.*/\1/p'); do
-  needed "$k"
-done
-git -C "$A" add -A; git -C "$A" -c user.name=t -c user.email=t@t commit -qm base
-: > "$D/stamp-calls"
+recorded "$out"
 out=$(mk "$A" hooks-test HOOKS_JOBS=2 LAST_RUN_OK="a reason" KARO_LANE_ATTEMPT=lane-1-1)
 check "recorded so, the main tree's run is green and skips every suite, a variable it reads and an escape taken" 'case $out in *"0 guard suites green, $N unchanged"*) true ;; *) echo "$out"; false ;; esac'
 check "a run whose files held still stamps the area, and one at an attempt that keeps no suite stamps it for every reader" '[ -s "$A/.git/area-stamp" ] && stamps_are "stamp --write hooks KEY" && case $out in *"(hooks area stamped)"*) true ;; *) echo "$out"; false ;; esac'
@@ -289,6 +305,11 @@ out=$(mk "$B" hooks-test)
 check "no fresh guard: the run stops on the build's first error" 'case $out in *"hooks-test: the guard does not build - error: linking with \`cc\` failed: exit status: 1"*) true ;; *) echo "$out"; false ;; esac'
 check "... and runs no suite" '[ "$(runs "$B" state-sync)" = "$s0" ]'
 
+gone_world
+}
+
+case_one_suite() {
+green_world
 # feature 470 T09: ONE GUARD'S SUITE, ITS WORDINGS JUDGED ALONE - the first tier's message check. Only `make hooks-test` filled the
 # store, a run the first tier forbids, so a builder's changed wording met its review at the landing tier (467 T21, T22, T32, T51 on
 # 2026-12-01). `make guard-messages SUITE=<guard>` runs that suite through hookrun.sh into the tree's store and judges its wordings
@@ -410,6 +431,11 @@ touch "$R/state-sync.sh@ffffffffffffffff.jsonl"
 stored
 check "its rendering at this tree's key is taken, the newer one at another tree's not" '[ "$rc" = 0 ] && seen took -q "a wording of fx at this tree" && ! seen took -q "at another tree" || { echo "$out"; false; }'
 mv "$D/ss-store" "$M/state-sync.sh.jsonl"; mv "$D/ss-keyed" "$R/state-sync.sh@$ssk.jsonl"; rm -f "$R/state-sync.sh@ffffffffffffffff.jsonl"
+gone_world
+}
+
+case_tier() {
+green_world; PAD= suite "$A" fx-hooks "a changed wording"; stamped "$A" fx-hooks.sh
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 # 477 T84: A GREEN STAMPED OUTSIDE THE CORRECTNESS TIER IS NOT GREEN INSIDE IT. From check-1595 (2026-12-07 10:54Z) the tier held
 # test-karo-guard.sh "unchanged since it last went green" on a key a pool tree's run had stamped, while the tier's own runs of that key
@@ -459,6 +485,11 @@ out=$(cd "$A" && tests/hooks/hookrun.sh --stored "$D/none" "fx-hooks state-sync"
 check "... as guard-messages does where it runs none (BUNDLE=1)" '[ "$rc" = 1 ] && [ ! -e "$D/two" ] && case $out in "guard-messages: SUITE= takes one guard"*) true ;; *) echo "$out"; false ;; esac'
 rm "$A/tests/hooks/state-sync.sh"
 
+gone_world
+}
+
+case_older_tools() {
+green_world
 # Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
 # S2882: A SUITE THAT PASSED ON OLDER TOOLS IS RUN AGAIN ONCE THE TOOLS HOLD ITS GUARD'S CHANGE. Promotion compiles no tool, so S3099's
 # change of foreground-hooks passed on the guard of before it (check-5029, 2026-12-30) and was red hours later in another's batch. The
@@ -518,6 +549,11 @@ rm "$D/older"; printf '// two\n' > "$O/rust/guard/session/src/guards/fx_hooks.rs
 tier "$c3"
 check "... nor where the tools are this tree's own code" '[ "$ran" = 1 ] && [ -z "$(owes)" ] || { echo "$out"; false; }'
 
+gone_world
+}
+
+case_edited_meanwhile() {
+green_world
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content.
 # Asserts PUSH_NEEDS_GREEN_GATE.stamped_on_green.
 # 524 T92: A FILE EDITED WHILE THE SUITES RUN IS STAMPED GREEN BY NEITHER STAMP. The suites were keyed as the run started and the hook
@@ -570,6 +606,11 @@ git -C "$A" worktree add -q --detach "$D/light9" HEAD
 out=$(mk "$D/light9" guard-messages SUITE=fx-hooks)
 check "a light tree's SUITE= runs its suite once, nothing skipped" '[ "$(runs "$D/light9" fx-hooks)" = 1 ] && case $out in *"a light tree"*) echo "$out"; false ;; *"fx-hooks"*"green"*) true ;; *) echo "$out"; false ;; esac'
 
+gone_world
+}
+
+case_red_runs() {
+green_world
 printf '#!/bin/sh\necho "case 3: FAILED"\nexit 1\n' > "$A/tests/hooks/test-fx-hooks.sh"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check "a red suite fails the run with its log, nothing judged" '[ "$rc" != 0 ] && case $out in *"case 3: FAILED"*) true ;; *) echo "$out"; false ;; esac'
@@ -588,6 +629,13 @@ fxrun="$(cd "$A" && pwd -P)/tests/hooks/hookrun.sh --swept"
 out=$(mk "$A" hooks-test | sed 's/\x1b\[[0-9;]*m//g'; exit "${PIPESTATUS[0]}"); rc=$?
 check "a signal to the recipe leaves the run red with its red suite named by its log" '[ "$rc" != 0 ] && case $out in *"HOOK TESTS FAILED: fx-hooks.sh (whole log kept: "*"case 9: red as the run is ended"*) true ;; *) echo "$out"; false ;; esac'
 check "... and says so, naming the suite with no verdict" 'case $out in *"hooks-test was ended by a signal: every red suite so far is above; with no verdict: state-sync.sh"*"hooks-test FAILED: fx-hooks.sh ended-by-signal"*) true ;; *) echo "$out"; false ;; esac'
+gone_world
+}
 
-echo "parts.3: $pass passed, $fail failed"
-[ "$fail" -eq 0 ]
+# seconds of each, by `make suite-lines` (2027-01-02, load 20 to 57): the longest is dealt first
+declare -A WEIGHT=([case_one_suite]=13 [case_trees]=13 [case_edited_meanwhile]=12 [case_older_tools]=8 [case_red_runs]=6 [case_tier]=6)
+CASES=(case_trees case_one_suite case_tier case_older_tools case_edited_meanwhile case_red_runs)
+run_parts 4
+
+echo "parts.3: $PASS passed, $FAIL failed"
+[ "$FAIL" -eq 0 ]

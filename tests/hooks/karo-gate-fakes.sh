@@ -37,8 +37,9 @@ export SLOTS TURNS="$TMP/turns" JOBSLOG="$TMP/jobs" CALLS="$TMP/calls" PHASES="$
   KARO_MEM_CGROUP="$TMP/cgroup" KARO_GATE_TARGET="$TMP/target" KARO_GATE_CARGO="$TMP/cargo" KARO_BUILD_SLOT_POLL=0.051 WAITS="$TMP/waits"
 # a build that looks again for its slot or token says so in $WAITS: its pause alone is 0.051 s. So a case waits for that, and no fixed seconds
 sleep() { [ "$1" != 0.051 ] || : > "$WAITS"; command sleep "$@"; }; export -f sleep
-# nap <seconds>: a wait that starts no program
-exec {NAP}<> <(:); nap() { read -r -t "$1" -u "$NAP" _; }
+# nap <seconds>: a wait that starts no program. Opened once a run: a pipe opened anew for a second case ended each wait at once
+[ -n "${NAP:-}" ] || exec {NAP}<> <(:)
+nap() { read -r -t "$1" -u "$NAP" _; }
 # seen_waiting: returns once a build has paused twice from now on, so it looked at least once in between; 20 s at most
 seen_waiting() { local n; for n in 1 2; do rm -f "$WAITS"; for _ in {1..1000}; do [ -e "$WAITS" ] && break; nap 0.02; done; done; }
 # every section but 18, 20 and 22 holds the two counted slots alone: no room slot past them
