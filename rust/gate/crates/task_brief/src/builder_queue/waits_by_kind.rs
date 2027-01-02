@@ -5,6 +5,9 @@
 //
 // Read from `staging`'s history of the task files, from the day each task had its own file, and the pool's log of briefs. A task that
 // stood already on that day counts as filed then, so its wait reads short.
+//
+// WHAT THE HISTORY TOLD IS KEPT ([`Told`]) under the git common directory, and the next run reads the commits since alone: the walk of 12,694
+// commits was 5.2 s of a `make queue`'s 11 s, and grew with every landing (S1002, 2027-01-02).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -27,7 +30,7 @@ const NUMBERED: &str = "2026-12-31T03:47:52Z";
 const SAVING_MARK: usize = 50;
 
 // A task's life in the history: when it was filed, when it was finished, and the blob that last held it.
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 struct Life {
     filed: Option<f64>,
     gone: Option<f64>,
@@ -47,9 +50,8 @@ fn task_of(path: &str) -> Option<&str> {
     lookup::is_task_id(id).then_some(id)
 }
 
-// The lives told by `git log --raw --reverse --format="C %ct"` of the task files.
-fn lives(log: &str) -> BTreeMap<String, Life> {
-    let mut out: BTreeMap<String, Life> = BTreeMap::new();
+// The lives `out`, taken on by `git log --raw --reverse --format="C %ct"` of the task files.
+fn lives(out: &mut BTreeMap<String, Life>, log: &str) {
     for commit in log.split("C ").skip(1) {
         let mut lines = commit.lines();
         let at: f64 = lines
@@ -84,7 +86,119 @@ fn lives(log: &str) -> BTreeMap<String, Life> {
             }
         }
     }
-    out
+}
+
+// What the history told up to the commit `tip`, and the kind of each task by the blob that holds it. Both are this program's reading: the lives
+// are read whole again where this file's text, which reads them, or the rule of a task's id is not the one that read them (`by`), and a kind,
+// which the ranking's code gives, where the program is another build.
+#[derive(Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+struct Told {
+    by: u64,
+    tip: String,
+    lives: BTreeMap<String, Life>,
+    build: String,
+    kinds: BTreeMap<String, Option<Kind>>,
+}
+
+// Where [`Told`] is kept, under the git common directory.
+const KEPT: &str = "karo-cache/task-lives.json";
+
+// This program's file, by its size and time.
+fn build() -> String {
+    let file = std::env::current_exe().and_then(std::fs::metadata);
+    let of = |m: std::fs::Metadata| Some((m.len(), m.modified().ok()?));
+    format!("{:?}", file.ok().and_then(of))
+}
+
+// What tells the code that reads the lives from another: this file's text, and `rule`, the text that says what a task's id is.
+fn reader(rule: &str) -> u64 {
+    karo_base::kept_file::fnv([include_str!("waits_by_kind.rs"), rule].concat().as_bytes())
+}
+
+// Whether `tip` stands on the line of first parents that leads to `now`, so that the walk of what came after it goes on from it. A branch
+// moved to another line is walked whole.
+fn leads(clone: &Path, tip: &str, now: &str) -> bool {
+    if tip == now {
+        return true;
+    }
+    let since = format!("{tip}..{now}");
+    let ask = ["rev-list", "--first-parent", "--boundary", &since];
+    let (code, said) = karo_gate_task_base::git(clone, &ask);
+    let said = String::from_utf8_lossy(&said).into_owned();
+    let mut ends = said.lines().filter_map(|l| l.strip_prefix('-'));
+    code == Some(0) && ends.next() == Some(tip) && ends.next().is_none()
+}
+
+// `told` taken on to where `staging` stands in `clone`; false where there is no history to read.
+fn walked(clone: &Path, told: &mut Told) -> bool {
+    let Some(now) = karo_os::ref_tips::id(clone, *STAGING) else {
+        return false;
+    };
+    let by = reader(lookup::ID_RULE);
+    let on = told.by == by && !told.tip.is_empty() && leads(clone, &told.tip, &now);
+    if !on {
+        told.lives.clear();
+    }
+    if told.tip == now && on {
+        return true;
+    }
+    let after = format!("--since={FROM}");
+    let range = if on {
+        format!("{}..{now}", told.tip)
+    } else {
+        now.clone()
+    };
+    let mut ask = vec!["log", "--first-parent", "-m", "--raw", "--no-abbrev"];
+    ask.extend([
+        "--no-renames",
+        "--reverse",
+        "--format=C %ct",
+        &after,
+        &range,
+    ]);
+    ask.extend(["--", "specs/open", "specs/closed"]);
+    let (code, log) = karo_gate_task_base::git(clone, &ask);
+    if code != Some(0) {
+        return false;
+    }
+    lives(&mut told.lives, &String::from_utf8_lossy(&log));
+    told.by = by;
+    told.tip = now;
+    true
+}
+
+// The kind of each task of `told`, read where this build has read none of its blob; a blob no life names is dropped. False where git gave
+// no texts, and what it was asked is not known.
+fn kinds(common: &Path, told: &mut Told) -> bool {
+    let build = build();
+    if told.build != build {
+        told.kinds.clear();
+        told.build = build;
+    }
+    let named: BTreeMap<&str, &str> = told
+        .lives
+        .iter()
+        .map(|(id, l)| (l.blob.as_str(), id.as_str()))
+        .collect();
+    told.kinds
+        .retain(|blob, _| named.contains_key(blob.as_str()));
+    let new: BTreeSet<&str> = named
+        .keys()
+        .copied()
+        .filter(|b| !told.kinds.contains_key(*b))
+        .collect();
+    if new.is_empty() {
+        return true;
+    }
+    let names: String = new.iter().flat_map(|b| [*b, "\n"]).collect();
+    let Some(read) = karo_os::objects::batch(common, names) else {
+        return false;
+    };
+    for (blob, text) in texts(&read, &new) {
+        let kind = worth(named[blob], &text).map(|w| w.kind);
+        told.kinds.insert(blob.to_owned(), kind);
+    }
+    true
 }
 
 // The id a task's file is named by, its number's leading zeros dropped.
@@ -96,13 +210,13 @@ fn file_id(key: &str, id: &str) -> String {
     }
 }
 
-// The first brief of each task in the pool's log, `502 T61,T62` or `<batch> 502:T61,503:T4` its detail.
-fn first_briefs(log: &str) -> BTreeMap<String, f64> {
+// The words every brief's line of the pool's log holds.
+const BRIEF: &str = "\"event\":\"brief\"";
+
+// The first brief of each task among the lines `briefs` of the pool's log, `502 T61,T62` or `<batch> 502:T61,503:T4` its detail.
+fn first_briefs(briefs: &[Value]) -> BTreeMap<String, f64> {
     let mut out = BTreeMap::new();
-    for line in log.lines().filter(|l| l.contains("\"event\":\"brief\"")) {
-        let Ok(row) = serde_json::from_str::<Value>(line) else {
-            continue;
-        };
+    for row in briefs {
         let at = karo_os::iso::epoch(row["utc"].as_str().unwrap_or_default());
         let detail = row["detail"].as_str().unwrap_or_default();
         let Some((key, list)) = detail.split_once(' ') else {
@@ -210,45 +324,34 @@ fn report(tasks: &[(String, Kind, Life)], started: &BTreeMap<String, f64>, now: 
 
 // The section for the clone at `clone`, its common directory `common`, at `now`; empty where `staging` holds no history of task files.
 pub fn section(clone: &Path, common: &Path, now: f64) -> String {
-    let after = format!("--since={FROM}");
-    let (code, log) = karo_gate_task_base::git(
-        clone,
-        &[
-            "log",
-            "--first-parent",
-            "-m",
-            "--raw",
-            "--no-abbrev",
-            "--no-renames",
-            "--reverse",
-            "--format=C %ct",
-            &after,
-            *STAGING,
-            "--",
-            "specs/open",
-            "specs/closed",
-        ],
-    );
-    if code != Some(0) {
+    let file = common.join(KEPT);
+    let kept = std::fs::read(&file).ok();
+    let kept = kept.and_then(|k| serde_json::from_slice(&k).ok());
+    let mut told: Told = kept.unwrap_or_default();
+    let had = (told.by, told.tip.clone(), told.build.clone());
+    if !walked(clone, &mut told) {
         return String::new();
     }
-    let all = lives(&String::from_utf8_lossy(&log));
-    let blobs: BTreeSet<&str> = all.values().map(|l| l.blob.as_str()).collect();
-    let names: String = blobs.iter().flat_map(|b| [*b, "\n"]).collect();
-    let read = karo_os::objects::batch(common, names).unwrap_or_default();
-    let texts = texts(&read, &blobs);
-    let tasks: Vec<(String, Kind, Life)> = all
+    let whole = kinds(common, &mut told);
+    if whole && had != (told.by, told.tip.clone(), told.build.clone()) {
+        // one not written is read again the next time
+        let text = serde_json::to_vec(&told).unwrap_or_default();
+        let made = file.parent().map_or(Ok(()), std::fs::create_dir_all);
+        let _ = made.and_then(|()| karo_os::file_swap::put(&file, &text));
+    }
+    let tasks: Vec<(String, Kind, Life)> = told
+        .lives
         .iter()
         .filter_map(|(id, life)| {
-            let kind = worth(id, texts.get(life.blob.as_str())?)?.kind;
+            let kind = (*told.kinds.get(&life.blob)?)?;
             let number = id
                 .rsplit_once('.')
                 .map_or_else(|| id_key(id), |(f, t)| format!("{f}.{}", id_key(t)));
             Some((number, kind, life.clone()))
         })
         .collect();
-    let pool = std::fs::read(common.join(karo_text::names::POOL_LOG)).unwrap_or_default();
-    report(&tasks, &first_briefs(&String::from_utf8_lossy(&pool)), now)
+    let briefs = karo_lane::lane_log::kept::pool_lines(common, &[BRIEF]);
+    report(&tasks, &first_briefs(&briefs), now)
 }
 
 // What `git cat-file --batch` said of `asked`, in their order, each text by its blob.

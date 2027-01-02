@@ -95,7 +95,7 @@ pub fn in_file(path: &str, text: &str) -> String {
 }
 
 // The rows of the place `path`, whose whole text is `text`.
-fn rows_of(path: &str, text: &str) -> String {
+pub(super) fn rows_of(path: &str, text: &str) -> String {
     if is_task(path) {
         rows(text).iter().flat_map(|r| [*r, "\n"]).collect()
     } else {

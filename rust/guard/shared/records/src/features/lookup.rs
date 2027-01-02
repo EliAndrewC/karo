@@ -28,7 +28,7 @@ pub use round::{round, standing_rounds, Round};
 pub use task::{task, Place, Task};
 pub use words::{
     in_numbered, is_feature_id, is_task_id, read, read_in, same_number, task_file, word, PathRead,
-    Unit, Word,
+    Unit, Word, ID_RULE,
 };
 
 // The spec root, from the repository's.

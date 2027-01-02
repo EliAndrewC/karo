@@ -30,8 +30,13 @@ const TOML: Form = Form {
     put: |text, name, entry| settings_file::with(text, name, entry.and_then(Value::as_object)).ok(),
 };
 
-// What is kept of one file: the line that says what it was made of, and the text made.
-type Kept = (String, String);
+// What is kept of one file: the two commits and the tree's own text it was made of, and the text made. The own text stands whole, since a
+// ranking asks the record 143 times and a hash of it at each ask was a thirtieth of the ranking's work (S1002).
+struct Kept {
+    commits: (String, String),
+    own: String,
+    text: String,
+}
 
 thread_local! {
     static KEPT: RefCell<HashMap<PathBuf, Kept>> = RefCell::default();
@@ -54,19 +59,22 @@ pub(super) fn text(root: &Path, rel: &str, own: String, form: &Form) -> String {
     let Some((head, tip)) = at("HEAD").zip(at(*STAGING)).filter(|(h, t)| h != t) else {
         return own;
     };
-    let of = format!("{head} {tip} {}", sha1::hex(own.as_bytes()));
     let path = root.join(rel);
-    let known = KEPT.with_borrow(|k| k.get(&path).filter(|(was, _)| *was == of).cloned());
-    if let Some((_, text)) = known {
+    let commits = (head, tip);
+    let same = |k: &&Kept| k.commits == commits && k.own == own;
+    let known = KEPT.with_borrow(|k| k.get(&path).filter(same).map(|k| k.text.clone()));
+    if let Some(text) = known {
         return text;
     }
+    let (head, tip) = &commits;
+    let of = format!("{head} {tip} {}", sha1::hex(own.as_bytes()));
     let file = kept_at(root, rel);
     let stored = file.as_ref().and_then(|f| std::fs::read_to_string(f).ok());
     let stored = stored.and_then(|s| Some(s.strip_prefix(&of)?.strip_prefix('\n')?.to_owned()));
     let text = match stored {
         Some(text) => text,
         None => {
-            let Some(text) = made(root, rel, &own, form, &head, &tip) else {
+            let Some(text) = made(root, rel, &own, form, head, tip) else {
                 return own;
             };
             if let Some(file) = file {
@@ -76,7 +84,12 @@ pub(super) fn text(root: &Path, rel: &str, own: String, form: &Form) -> String {
             text
         }
     };
-    KEPT.with_borrow_mut(|k| k.insert(path, (of, text.clone())));
+    let kept = Kept {
+        commits,
+        own,
+        text: text.clone(),
+    };
+    KEPT.with_borrow_mut(|k| k.insert(path, kept));
     text
 }
 

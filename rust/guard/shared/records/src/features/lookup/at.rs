@@ -243,17 +243,43 @@ impl At<'_> {
         }
     }
 
-    // Where the standalone task `id` stands: its path from the root and its folder, every place.
+    // What `make` gives as the reader `what`'s of this: of a revision once a reading ([`karo_os::made`]), where git answered it, and of a
+    // tree, whose files may change, each time.
+    pub(super) fn of_commit<T: 'static>(
+        self,
+        what: &'static str,
+        make: impl FnOnce() -> T,
+    ) -> Rc<T> {
+        match self {
+            At::Tree(_) => Rc::new(make()),
+            At::Rev(dir, rev) => {
+                let at = karo_os::ref_tips::pinned(dir, rev);
+                karo_os::made::of_commit(what, &at, || listed::whole(make))
+            }
+        }
+    }
+
+    // Where the standalone task `id` stands: its path from the root and its folder, every place. The names are listed once for every task
+    // looked for: a ranking looks for 48, each among 3,000 names (S1002).
     pub(super) fn standalone(self, id: &str) -> Result<Vec<(String, Folder)>, String> {
+        let names = self.of_commit("the standalone tasks' names", || self.standalone_names());
+        let names = names.as_ref().as_ref().map_err(String::clone)?;
+        let own = |path: &str| same_standalone(path.rsplit('/').next().unwrap_or_default(), id);
+        let found = names.iter().filter(|(path, _)| own(path));
+        Ok(found
+            .map(|(path, folder)| (format!("{path}.md"), *folder))
+            .collect())
+    }
+
+    // Every standalone task's file, its path from the root less its `.md`, and its folder.
+    fn standalone_names(self) -> Result<Vec<(String, Folder)>, String> {
         let mut found = Vec::new();
         for folder in Folder::ALL {
             let dir = folder_path(folder, STANDALONE);
-            for name in self.files_of(&dir)? {
-                let own = name.strip_suffix(".md").filter(|n| is_standalone(n));
-                if own.is_some_and(|n| same_standalone(n, id)) {
-                    found.push((format!("{dir}/{name}"), folder));
-                }
-            }
+            let names = self.files_of(&dir)?;
+            let own = names.iter().filter_map(|n| n.strip_suffix(".md"));
+            let own = own.filter(|n| is_standalone(n));
+            found.extend(own.map(|n| (format!("{dir}/{n}"), folder)));
         }
         Ok(found)
     }

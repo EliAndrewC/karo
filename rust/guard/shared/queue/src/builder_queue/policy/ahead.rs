@@ -141,7 +141,7 @@ impl<'a> Lines<'a> {
         }
         for (rx, word) in [(&*AFTER, "after "), (&*ONCE, "once ")] {
             // neither pattern spans lines, so only a line that can match is given to it
-            for l in title.lines().filter(|l| names_after(l, word)) {
+            for l in lines_naming(title, word) {
                 for c in rx.captures_iter(l).map_while(Result::ok) {
                     let k = own(&of(c.get(1)), &c[2]).0.to_owned();
                     out.push((k, c[2].to_owned(), c[0].to_owned()));
@@ -183,12 +183,19 @@ impl<'a> Lines<'a> {
     }
 }
 
-// Whether `line` holds `word` right before what may open a task's name (`T5`, `S7`, `470 T59`, `F470.T59`): a cheap look before [`AFTER`]
-// and [`ONCE`], which step through a finished task's whole text (S2720).
-fn names_after(line: &str, word: &str) -> bool {
-    line.match_indices(word).any(|(n, _)| {
-        let next = line.as_bytes().get(n + word.len());
-        next.is_some_and(|b| b.is_ascii_digit() || b"FST".contains(b))
+// The lines of `title` that hold `word` right before what may open a task's name (`T5`, `S7`, `470 T59`, `F470.T59`), each once: a cheap look
+// before [`AFTER`] and [`ONCE`], which step through a finished task's whole text (S2720). The title is searched once for all its lines: a
+// search of its own for each of a ranking's 214,880 was 197 of its 7,387 million instructions (S1002).
+fn lines_naming<'t>(title: &'t str, word: &'t str) -> impl Iterator<Item = &'t str> {
+    let mut past = 0;
+    title.match_indices(word).filter_map(move |(n, _)| {
+        let next = title.as_bytes().get(n + word.len());
+        if n < past || !next.is_some_and(|b| b.is_ascii_digit() || b"FST".contains(b)) {
+            return None;
+        }
+        let from = title[..n].rfind('\n').map_or(0, |i| i + 1);
+        past = title[n..].find('\n').map_or(title.len(), |i| n + i);
+        Some(&title[from..past])
     })
 }
 
@@ -198,4 +205,26 @@ fn names_after(line: &str, word: &str) -> bool {
 pub fn names(c: &fancy_regex::Captures<'_>, (k, key, id): (&str, &str, &str)) -> bool {
     let whose = c.get(1).map_or(own(k, &c[2]).0, |f| f.as_str());
     whose == key && id_key(&c[2]) == id_key(id)
+}
+
+#[cfg(test)]
+mod tests {
+    // Would catch: a line given twice, one whose first word is no task's and its second is left out, or one that runs into the next.
+    #[test]
+    fn a_line_that_may_name_a_wait_is_given_once() {
+        let lines = |t: &str| {
+            super::lines_naming(t, "after ")
+                .collect::<Vec<_>>()
+                .join("|")
+        };
+        assert_eq!(
+            lines("a\nb after T5, after S7\nafter all\nc after 470 T59"),
+            "b after T5, after S7|c after 470 T59"
+        );
+        assert_eq!(
+            lines("after that, after F470.T59 é\n"),
+            "after that, after F470.T59 é"
+        );
+        assert_eq!(lines("after "), "");
+    }
 }

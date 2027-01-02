@@ -519,3 +519,23 @@ fn a_moved_branch_s_listing_is_made_of_the_last_by_what_moved() {
     assert_eq!(*second, Files::from(want));
     assert_eq!((now.borrow().2, &third), (2, &first));
 }
+
+// Would catch: the rulings of a task file read from git again though the file was read once as a task.
+#[test]
+fn a_task_files_rulings_are_taken_at_its_first_read() {
+    let paths = vec!["specs/open/features/9-x/tasks/F9.T1.md".to_owned(); LIST_FROM];
+    let parse = |path: &str, _: Option<String>| crate::features::task_file::Listed {
+        path: path.to_owned(),
+        open: true,
+        task: Err(Vec::new()),
+    };
+    let asked = over_turns(|dir| {
+        let [(one, text), _] = TURNS;
+        let taken = |_: &str, text: &str| format!("taken of {text}");
+        let first = super::tasks(dir, &whole(one), &paths, &parse, &taken);
+        assert_eq!(first.unwrap()[0].path, paths[0]);
+        let rows = rows(dir, &whole(one), &paths, &|_, _| "read again".to_owned());
+        assert_eq!(&*rows.unwrap()[0], format!("taken of {text}"));
+    });
+    assert_eq!(asked, (1, 1));
+}

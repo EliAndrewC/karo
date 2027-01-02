@@ -326,8 +326,11 @@ fn read_named(dir: &Path, rev: &str, rels: &[&str]) -> Option<HashMap<String, Op
     asked.sort_unstable();
     asked.dedup();
     if !asked.is_empty() {
-        let mut got = asked.iter().map(|id| ((*id).to_owned(), None)).collect();
-        super::batch(dir, &mut got, &asked, &str::to_owned);
+        let mut got = stored::texts(dir, &asked, &files, stored::MANY, &|ids| {
+            let mut got = ids.iter().map(|id| ((*id).to_owned(), None)).collect();
+            super::batch(dir, &mut got, ids, &str::to_owned);
+            got
+        });
         kept(|k| {
             for id in asked {
                 if let Some(text) = got.remove(id).flatten() {
@@ -345,12 +348,15 @@ fn read_named(dir: &Path, rev: &str, rels: &[&str]) -> Option<HashMap<String, Op
 
 // The task files `paths` (each from the repository's root) of `rev`, in that order, each read once for its object's id, whichever revision
 // asks: a hand-in moves `staging` by a file or two, and each reading after it parsed all 2,800 again (S3496). `parse` reads one path's text.
-// A file kept so leaves its text with this alone, as it holds all of it a reader asks. None where no listing of the revision is to be had.
+// A file kept so leaves its text with this alone, as it holds all of it a reader asks: its rulings' rows, which `rows_of` takes, are kept beside it
+// for [`rows`], which read all 2,974 files of a ranking from git a second time for them (S1002). None where no listing of the revision is to
+// be had.
 pub(in crate::features) fn tasks(
     dir: &Path,
     rev: &str,
     paths: &[String],
     parse: &dyn Fn(&str, Option<String>) -> Listed,
+    rows_of: &dyn Fn(&str, &str) -> String,
 ) -> Option<Vec<Arc<Listed>>> {
     let own = |p: &String| p.strip_prefix("specs/").map(str::to_owned);
     let rels: Vec<String> = paths.iter().map(own).collect::<Option<_>>()?;
@@ -368,18 +374,19 @@ pub(in crate::features) fn tasks(
     let given = paths.iter().zip(&rels).zip(had).map(|((path, rel), had)| {
         had.unwrap_or_else(|| {
             let text = texts.remove(rel).flatten();
-            let whole = text.is_some();
+            let rulings = text.as_deref().map(|text| rows_of(path, text));
             let task = Arc::new(parse(path, text));
-            if let Some(id) = files.get(rel).filter(|_| whole) {
-                new.push((id.clone(), Arc::clone(&task)));
+            if let Some((id, rulings)) = files.get(rel).zip(rulings) {
+                new.push((id.clone(), Arc::clone(&task), rulings));
             }
             task
         })
     });
     let given = given.collect();
     kept(|k| {
-        for (id, task) in new {
+        for (id, task, rulings) in new {
             k.texts.remove(&id);
+            k.rows.insert(id.clone(), rulings.into());
             k.tasks.insert(id, task);
         }
     });
@@ -433,5 +440,6 @@ pub(in crate::features) fn rows(
     }))
 }
 
+mod stored;
 #[cfg(test)]
 mod tests;

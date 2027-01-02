@@ -77,9 +77,12 @@ fn moved_to(at: At, key: &str, id: &str) -> Option<moved::Reference> {
     if let At::Tree(root) = at {
         return moved::moved_to(root, key, id);
     }
-    let (dir, name) = moved::MAP.rsplit_once('/')?;
-    let text = at.texts(dir, &[name.to_owned()]).remove(name).flatten()?;
-    moved::moved_in(&moved::parse(&text).ok()?, key, id)
+    let moves = at.of_commit("the task map", || {
+        let (dir, name) = moved::MAP.rsplit_once('/')?;
+        let text = at.texts(dir, &[name.to_owned()]).remove(name).flatten()?;
+        moved::parse(&text).ok()
+    });
+    moved::moved_in(moves.as_ref().as_ref()?, key, id)
 }
 
 fn standalone(at: At, id: &str) -> Result<Task, Missed<Task>> {

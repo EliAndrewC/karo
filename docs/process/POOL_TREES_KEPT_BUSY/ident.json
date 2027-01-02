@@ -73,6 +73,8 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/guard/shared/queue/src/builder_queue/policy/ahead.rs::a_line_that_may_name_a_wait_is_given_once", "why": "which lines of a title a cheap search hands the wait patterns, a parser's step no card rule states"},
+    {"tests": "rust/guard/shared/records/src/features/tasks/listed/tests.rs::a_task_files_rulings_are_taken_at_its_first_read", "why": "a file read from git once and not twice, a cost no card rule states"},
     {"tests": "rust/gate/crates/task_brief/src/builder_queue/tests.rs::a_wait_on_a_task_of_no_list_is_refused_in_each_of_its_forms", "why": "a WAITS= naming a task that is nowhere, a parser's corner no card rule states"},
     {"tests": "rust/gate/crates/task_brief/src/pool_hold/tests.rs::each_hold_verb_outside_a_repository_is_refused", "why": "every hold verb asked outside any repository, plumbing no card rule states"},
     {

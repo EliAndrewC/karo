@@ -61,6 +61,10 @@ fn digits(text: &str) -> bool {
     !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit())
 }
 
+// This file's text, which says what a task's id is ([`is_task_id`]): for a reader that keeps what it read by that rule, so that another rule
+// is noticed.
+pub const ID_RULE: &str = include_str!("words.rs");
+
 // Whether `word` is a task's id in the form a task's header writes: `S118`, or `F123.T118` of a feature's.
 #[must_use]
 pub fn is_task_id(word: &str) -> bool {

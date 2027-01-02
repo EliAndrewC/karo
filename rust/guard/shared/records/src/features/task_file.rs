@@ -369,7 +369,9 @@ pub fn standalone(dir: &Path, rev: &str) -> Result<Vec<Arc<Listed>>, String> {
             }
             file
         };
-        let Some(files) = super::tasks::listed::tasks(dir, rev, &paths, &parse) else {
+        let Some(files) =
+            super::tasks::listed::tasks(dir, rev, &paths, &parse, &super::rulings::rows_of)
+        else {
             return Ok(listed(at, None)?.into_iter().map(Arc::new).collect());
         };
         found.extend(files);
