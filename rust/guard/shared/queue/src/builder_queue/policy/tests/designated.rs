@@ -501,3 +501,60 @@ fn the_task_a_complaint_waits_on_is_in_the_set_and_goes_first() {
     std::fs::write(&record, r#"{"state":"closed","waits":"F470.T3"}"#).unwrap();
     assert_eq!(why_in(&clone, "470 T3"), None);
 }
+
+// Would catch: what a finished task waited on read again by the next command though its file stands, a kept answer given after the file moved,
+// and a wait met since left out because the answer was kept before it was.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+// SLOW: an object's id is git's listing of a tree by its own, which the repository in memory does not give
+#[test]
+fn what_finished_tasks_waited_on_is_kept_between_commands() {
+    let clone = karo_os::testkit::clone_at("designated-waited");
+    let own =
+        |id: &str, on: &str| format!("---\nid: {id}\ntitle: own\ntype: Lane\n{on}---\n\nWhy.\n");
+    let home =
+        |folder: &str, id: &str| clone.join(format!("specs/{folder}/standalone-tasks/{id}.md"));
+    let git = |args: &[&str]| {
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        let mut git = std::process::Command::new("git");
+        assert!(git
+            .current_dir(&*clone)
+            .args(who)
+            .args(args)
+            .status()
+            .unwrap()
+            .success());
+    };
+    let commit = || {
+        git(&["add", "-A", "specs"]);
+        git(&["commit", "-q", "-m", "one"]);
+        git(&["branch", "-f", "staging"]);
+    };
+    put(&home("closed", "S1"), &own("S1", "waits-on: S2\n"));
+    put(&home("open", "S2"), &own("S2", ""));
+    put(&home("open", "S3"), &own("S3", ""));
+    put(&home("open", "S4"), &own("S4", ""));
+    commit();
+    designate(&clone, &["standalone S1"], &[]);
+    come_of(&clone, "standalone S3", &["standalone S2"], None);
+    let member = |name: &str| why_in(&clone, name).is_some();
+    // S2 is open, so what came of it is not yet in
+    assert!(!member("standalone S3"));
+    std::fs::remove_file(home("open", "S2")).unwrap();
+    put(&home("closed", "S2"), &own("S2", ""));
+    commit();
+    assert!(member("standalone S3"));
+    // marked by hand, the kept answer is read
+    let dir = clone.join(".git").join(crate::builder_queue::between::DIR);
+    let files = std::fs::read_dir(dir).unwrap().map(|f| f.unwrap().path());
+    let file = files
+        .into_iter()
+        .find(|f| f.to_string_lossy().ends_with("-waited-on"))
+        .unwrap();
+    let kept = std::fs::read_to_string(&file).unwrap();
+    assert!(kept.contains("[\"standalone S2\"]"), "{kept}");
+    std::fs::write(&file, kept.replace("[\"standalone S2\"]", "[]")).unwrap();
+    assert!(!member("standalone S3"));
+    put(&home("closed", "S1"), &own("S1", "waits-on: S2, S4\n"));
+    commit();
+    assert!(member("standalone S3"));
+}

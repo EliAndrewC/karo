@@ -10,7 +10,8 @@
 use std::path::Path;
 
 // the reader of a box's line whatever its mark, and staging's branch, for [`mark`]
-use super::super::lasting::Stamped;
+use super::super::between;
+use super::super::lasting::{held, Stamped};
 use super::super::light::Lights;
 use super::super::staging_start::{task_line, task_lines, STAGING};
 use super::designated::{self, Member, Set};
@@ -229,7 +230,7 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
 // [`mark`] of the task `id` of the directory `d`: a standalone one by its own file alone, no other's line made for it (S3558).
 // PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
 pub(super) fn mark_in(d: &Path, id: &str) -> Mark {
-    if !alone(d) {
+    if home_of(d).is_none() {
         return mark_of(boxes_of(d).get(id).map(String::as_str));
     }
     match own_file(d, id) {
@@ -239,10 +240,14 @@ pub(super) fn mark_in(d: &Path, id: &str) -> Mark {
     }
 }
 
-// Whether `d` is the standalone tasks' home and `staging` stands, where each task is a file of its own.
-fn alone(d: &Path) -> bool {
-    let (clone, _) = karo_records::features::spec_dir::tree_of(d);
-    karo_records::features::lookup::is_home_dir(d) && karo_os::work_base::tiered(&clone)
+// The clone `d` stands in, where it is the standalone tasks' home and `staging` stands, where each task is a file of its own. Kept a ranking:
+// one asked it 4,473 times.
+fn home_of(d: &Path) -> Option<std::path::PathBuf> {
+    crate::builder_queue::memo::kept("standalone home", d, || {
+        let (clone, _) = karo_records::features::spec_dir::tree_of(d);
+        let home = karo_records::features::lookup::is_home_dir(d);
+        (home && karo_os::work_base::tiered(&clone)).then_some(clone)
+    })
 }
 
 // What the task `name` (`462 T533`) says of itself under `clone`, read where [`mark`] reads its box: its line, and the text of its own
@@ -292,10 +297,7 @@ pub(super) fn own_file(
     d: &Path,
     id: &str,
 ) -> Option<std::sync::Arc<karo_records::features::task_file::Listed>> {
-    let (clone, _) = karo_records::features::spec_dir::tree_of(d);
-    alone(d)
-        .then(|| karo_records::features::task_view::standalone_own(&clone, *STAGING, id))
-        .flatten()
+    karo_records::features::task_view::standalone_own(&home_of(d)?, *STAGING, id)
 }
 
 // The text of each task of the feature directory `d` that is a file of its own, by its id's key; a malformed one's is none. Kept a ranking:
@@ -377,6 +379,16 @@ fn boxes_of(d: &Path) -> std::sync::Arc<std::collections::HashMap<String, String
         lines.extend(task_lines(&open));
         lines
     };
+    // in a command, as the last one read them of the same objects; the standalone tasks' move with every filing
+    let place = || {
+        let name = karo_records::features::spec_dir::name(d);
+        let ours = !karo_records::features::lookup::is_home_dir(d) && !held();
+        let stamp = ours.then(stamp).flatten()?;
+        let common =
+            crate::builder_queue::common_of(&karo_records::features::spec_dir::tree_of(d).0);
+        between::place(&common, &format!("boxes-{name}"), Some(&stamp))
+    };
+    let read = || between::kept(place(), read);
     crate::builder_queue::memo::kept("box lines", d, || BOXES.get(d, stamp, read))
 }
 

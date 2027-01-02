@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 use serde_json::Value;
 
+use super::between;
 use super::lasting::Lasting;
 use super::Facts;
 use karo_records::features::lookup::{At, Feature};
@@ -34,6 +35,8 @@ pub struct Reads {
     // Each spec file read ([`Reads::spec`]), by its path in the clone: a ranking asks for one feature's `tasks.md` and `plan.md`
     // several times, and each read at `staging` is a git start.
     texts: std::cell::RefCell<BTreeMap<std::path::PathBuf, String>>,
+    // The feature directories read whole already ([`Reads::preload`]).
+    whole: std::cell::RefCell<BTreeSet<PathBuf>>,
     // The git common directory.
     pub(super) common: std::path::PathBuf,
 }
@@ -63,6 +66,7 @@ impl Reads {
             fix_ups: read.done_lines().hand_ins(true),
             refs,
             texts: std::cell::RefCell::default(),
+            whole: std::cell::RefCell::default(),
             common: read.common().to_path_buf(),
         }
     }
@@ -162,6 +166,54 @@ impl Reads {
         if !karo_os::work_base::tiered(clone) {
             return;
         }
+        if whole {
+            self.preload_kept(clone, dirs);
+        } else {
+            self.preload_staged(clone, dirs, false);
+        }
+    }
+
+    // [`Reads::preload`] of `dirs`, each feature's texts from those the last process composed of the same objects ([`between`]), the rest from
+    // git and kept for the next. The standalone tasks' home moves with every filing, so nothing of it is kept.
+    fn preload_kept(&self, clone: &Path, dirs: &[PathBuf]) {
+        let (mut lacking, mut places) = (Vec::new(), Vec::new());
+        for d in dirs {
+            if !self.whole.borrow_mut().insert(d.clone()) {
+                continue;
+            }
+            let place = (!karo_records::features::lookup::is_home_dir(d))
+                .then(|| {
+                    let name = karo_records::features::spec_dir::name(d);
+                    let stamp = karo_records::features::spec_dir::stamp(clone, *STAGING, &name);
+                    between::place(&self.common, &format!("texts-{name}"), stamp.as_deref())
+                })
+                .flatten();
+            let kept = place.as_ref().and_then(between::Place::read);
+            if let Some(kept) = kept {
+                let kept: Vec<(String, String)> = kept;
+                let mut texts = self.texts.borrow_mut();
+                for (name, text) in kept {
+                    texts.entry(d.join(name)).or_insert(text);
+                }
+            } else {
+                lacking.push(d.clone());
+                places.extend(place.map(|p| (d, p)));
+            }
+        }
+        let read = || self.preload_staged(clone, &lacking, true);
+        let ((), good) = karo_records::features::spec_dir::answered(read);
+        let texts = self.texts.borrow();
+        for (d, place) in places.into_iter().filter(|_| good) {
+            let own = texts.iter().filter_map(|(at, text)| {
+                let name = at.strip_prefix(d).ok()?;
+                Some((name.to_string_lossy().into_owned(), text.as_str()))
+            });
+            place.put(&own.collect::<Vec<_>>());
+        }
+    }
+
+    // [`Reads::preload_of`] read from `staging` now.
+    fn preload_staged(&self, clone: &Path, dirs: &[PathBuf], whole: bool) {
         let mut asked: Vec<(std::path::PathBuf, String)> = Vec::new();
         for d in dirs {
             let feature = d.file_name().unwrap_or_default().to_string_lossy();

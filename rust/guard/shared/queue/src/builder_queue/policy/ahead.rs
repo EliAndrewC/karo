@@ -70,6 +70,8 @@ pub struct Lines<'a> {
     read: BTreeMap<String, Boxes>,
     // The features in play, whose lines are read for one that lands before a task.
     pub keys: BTreeSet<String>,
+    // Whether a line read named a range of tasks, which the open boxes of the moment fill.
+    pub ranged: bool,
 }
 
 impl<'a> Lines<'a> {
@@ -79,6 +81,7 @@ impl<'a> Lines<'a> {
             load,
             read: BTreeMap::new(),
             keys: BTreeSet::new(),
+            ranged: false,
         }
     }
 
@@ -125,6 +128,7 @@ impl<'a> Lines<'a> {
                 match n.get(4) {
                     None => out.push((k, format!("T{}{}", &n[2], &n[3]), clause.clone())),
                     Some(hi) => {
+                        self.ranged = true;
                         let range = num(&n[2])..=num(hi.as_str());
                         let open: Vec<String> =
                             self.open(&k).iter().map(|(o, _)| o.clone()).collect();

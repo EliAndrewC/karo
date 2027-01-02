@@ -153,7 +153,7 @@ fn in_order(mut files: Vec<Arc<Listed>>) -> Vec<Arc<Listed>> {
     let closed = files.iter().filter(|f| !f.open);
     let closed: BTreeSet<String> = closed.map(|f| f.id().to_owned()).collect();
     files.retain(|f| !f.open || !closed.contains(f.id()));
-    files.sort_by_key(|f| {
+    files.sort_by_cached_key(|f| {
         let name = f.path.rsplit('/').next().unwrap_or_default();
         let id = name.trim_start_matches('S').trim_end_matches(".md");
         // a late note's `S12a` stands after `S12`

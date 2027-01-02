@@ -67,7 +67,8 @@ fn listed_open(at: At, word: &str) -> bool {
 pub fn nowhere(root: &Path, word: &str) -> bool {
     let staging = staging();
     let staged = At::Rev(root, &staging);
-    missing(At::Tree(root), word) && (staged.listed().is_err() || missing(staged, word))
+    // `staging` first, which holds nearly every task: its names are listed once, the tree's folders at each ask
+    (staged.listed().is_err() || missing(staged, word)) && missing(At::Tree(root), word)
 }
 
 // The words of the `waits-on` of the task file `text`, faulty or not.

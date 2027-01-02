@@ -193,6 +193,7 @@ struct Walk<'a> {
     inside: BTreeMap<String, (String, bool)>,
     todo: Vec<String>,
     last: bool,
+    waited: Waited,
 }
 
 // The set of `d` over what `f` reads.
@@ -215,6 +216,7 @@ pub fn set(f: &From, d: &Designated) -> Set {
         inside: BTreeMap::new(),
         todo: Vec::new(),
         last: false,
+        waited: Waited::read(clone, &reads.common, !d.parents.is_empty()),
     };
     w.named(&d.names);
     for (name, why) in &d.marks {
@@ -236,6 +238,7 @@ pub fn set(f: &From, d: &Designated) -> Set {
     w.last = true;
     w.named(&d.last);
     w.walked();
+    w.waited.keep();
     let inside = std::mem::take(&mut w.inside);
     let mut out = Set {
         inside: inside.keys().cloned().collect(),
@@ -447,6 +450,9 @@ fn whole(key: &str, t: &str) -> String {
     format!("{key} {id}")
 }
 
+mod waited;
+use waited::Waited;
+
 impl Walk<'_> {
     // The line of the task `name` where its box is open.
     fn open(&mut self, name: &str) -> Option<String> {
@@ -561,9 +567,20 @@ impl Walk<'_> {
         let (key, id) = name.split_once(' ').unwrap_or((name, ""));
         let why = format!("{name} waits on it");
         let Some(line) = self.open(name) else {
-            let line = run::said_of(self.clone, name).filter(|_| !self.d.parents.is_empty());
-            let said = self.lines.said(key, &line.unwrap_or_default());
-            let done = said.into_iter().map(|(k, t, _)| format!("{k} {t}"));
+            if self.d.parents.is_empty() {
+                return Vec::new();
+            }
+            let (clone, lines) = (self.clone, &mut self.lines);
+            let said = || {
+                let line = run::said_of(clone, name)?;
+                lines.ranged = false;
+                let said = lines.said(key, &line).into_iter();
+                Some((
+                    said.map(|(k, t, _)| format!("{k} {t}")).collect(),
+                    !lines.ranged,
+                ))
+            };
+            let done = self.waited.on(name, said).into_iter();
             return done
                 .filter(|n| run::mark(self.clone, n) == run::Mark::Ticked)
                 .map(|n| (n, why.clone()))

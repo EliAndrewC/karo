@@ -175,6 +175,7 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
 // A ranking's preload reads each feature's archived tasks at `staging` with its tasks.md and plan.md - the flat file and the archive's
 // index in the same `git cat-file --batch`, the parts the indexes name in one more - so `Reads::done` starts no git after it and
 // answers as `done_text` does. WHY: `done_text_at` starts git twice a feature, which was half of the pool-idle Stop's git starts.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     let tmp = TempDir::new("queue-reads-done");
@@ -208,9 +209,10 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     reads.preload(&dirs);
     let preloaded = asked();
     // the lists and the plans, the archives, and one listing of every feature's task files with one read of them (498 T07);
-    // and first whether there is a `staging`
+    // and first whether there is a `staging`; the two asked for each feature's stamp are six here alone: the repository in memory lists no
+    // tree by its id, where git's one listing serves them all
     let calls = preloaded - before;
-    assert!((1..=5).contains(&calls), "{calls}");
+    assert!((1..=11).contains(&calls), "{calls}");
     let got: Vec<String> = dirs.iter().map(|d| reads.done(d)).collect();
     assert_eq!(got, want);
     // Reads::done started no git after the preload
@@ -306,4 +308,62 @@ fn preload_open_reads_each_feature_s_open_tasks_alone() {
     let texts = reads.into_texts();
     assert_eq!(texts.keys().collect::<Vec<_>>(), [&a.join("tasks.md")]);
     assert!(texts[&a.join("tasks.md")] == whole && whole.contains("T2"));
+}
+
+// Would catch: a command composing again the texts the last one left though no object moved, one reading them after their feature did, and the
+// standalone tasks' home, which moves with every filing, kept as well.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+// SLOW: a stamp is git's listing of a tree by its id, which the repository in memory does not give
+#[test]
+fn a_feature_s_texts_are_kept_between_commands_while_its_objects_stand() {
+    let clone = karo_os::testkit::clone_at("queue-texts-kept");
+    let git = |args: &[&str]| {
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        let mut git = std::process::Command::new("git");
+        assert!(git
+            .current_dir(&*clone)
+            .args(who)
+            .args(args)
+            .status()
+            .unwrap()
+            .success());
+    };
+    let a = clone.join("specs/open/features/1-a");
+    let home = clone.join("specs/open/standalone-tasks");
+    karo_os::testkit::tasks::put(&a, "- [ ] T2 two\n");
+    put(&a.join("plan.md"), "# Plan\n");
+    put(&a.join("tasks-done.md"), "- [x] T1 one\n");
+    put(
+        &home.join("S1.md"),
+        "---\nid: S1\ntitle: own\ntype: Lane\n---\n\nWhy.\n",
+    );
+    let commit = || {
+        git(&["add", "-A"]);
+        git(&["commit", "-q", "-m", "one"]);
+        git(&["branch", "-f", "staging"]);
+    };
+    commit();
+    let common = clone.join(".git");
+    let texts = || {
+        let reads = Reads::of(&clone, &common);
+        reads.preload(&[a.clone(), a.clone(), home.clone()]);
+        let read = |n: &str| reads.spec(&a, n);
+        assert!(reads.spec(&home, "tasks.md").contains("S1"));
+        [read("tasks.md"), read("plan.md"), reads.done(&a)]
+    };
+    let first = texts();
+    assert_eq!(first[1..], ["# Plan\n", "- [x] T1 one\n"]);
+    let files = || {
+        let files = std::fs::read_dir(common.join(super::between::DIR)).unwrap();
+        files.map(|f| f.unwrap().path()).collect::<Vec<_>>()
+    };
+    assert_eq!(files().len(), 1);
+    // what is kept is what is given: marked by hand, the mark is read
+    let kept = std::fs::read_to_string(&files()[0]).unwrap();
+    std::fs::write(&files()[0], kept.replace("# Plan", "# Kept")).unwrap();
+    assert_eq!(texts()[1], "# Kept\n");
+    put(&a.join("plan.md"), "# Moved\n");
+    commit();
+    assert_eq!(texts()[1], "# Moved\n");
+    assert_eq!(files().len(), 1);
 }

@@ -291,12 +291,26 @@ pub fn repair_estimate(common: &Path, repair: &str, since: f64) -> Option<bool> 
 #[must_use]
 pub fn standing(common: &Path, clone: &Path, now: f64) -> Vec<Early> {
     let lane = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
-    let length = std::fs::metadata(&lane).map_or(0, |m| m.len());
+    let held = once((&lane, clone, now), || standing_kept(common, clone, now));
+    held.into_iter().map(|(e, _)| e).collect()
+}
+
+// What `read` gives of the lane's log `lane` at `now`, kept a ranking while that log holds no more and the minute stands: the designated work's
+// set and each step that holds work back ask it, and each made it again, 129 million instructions an ask (S3802).
+fn once(
+    (lane, clone, now): (&Path, &Path, f64),
+    read: impl FnOnce() -> Vec<Lapsing>,
+) -> Vec<Lapsing> {
+    let length = std::fs::metadata(lane).map_or(0, |m| m.len());
     let asked = clone.join(format!("{length}@{}", (now / 60.0).floor()));
-    crate::builder_queue::memo::kept("held early", &asked, || {
-        let held = standing_kept(common, clone, now).into_iter();
-        held.map(|(e, _)| e).collect()
-    })
+    let mut held = crate::builder_queue::memo::kept("held early", &asked, read);
+    unlapsed(&mut held, now);
+    held
+}
+
+// Those of `held` whose time has come by `now` let go.
+fn unlapsed(held: &mut Vec<Lapsing>, now: f64) {
+    held.retain(|(e, lapses)| e.named || lapses.is_none_or(|t| now < t));
 }
 
 // A task held off, with the time its hold lapses by the clock, where a time bounds it.
@@ -327,7 +341,7 @@ fn standing_kept(common: &Path, clone: &Path, now: f64) -> Vec<Lapsing> {
         standing_in(&lines, clone, now)
     });
     // the bound of a hold that names nothing ends at a second, not with the minute
-    held.retain(|(e, lapses)| e.named || lapses.is_none_or(|t| now < t));
+    unlapsed(&mut held, now);
     held
 }
 
@@ -424,11 +438,14 @@ fn held(
 // The tasks held off now, over the ranking's own reading of the lane's log.
 pub(super) fn over(g: &super::Ground) -> Vec<Lapsing> {
     let now = karo_os::iso::now();
+    let common = super::super::common_of(g.clone);
     if lasting::held() {
-        standing_kept(&super::super::common_of(g.clone), g.clone, now)
-    } else {
-        standing_in(g.reads.lane(), g.clone, now)
+        return standing_kept(&common, g.clone, now);
     }
+    let lane = karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG);
+    once((&lane, g.clone, now), || {
+        standing_in(g.reads.lane(), g.clone, now)
+    })
 }
 
 // Each piece of `out` but a lane repair with a task held off, read from the ranking's one reading of the lane's log, dropped and

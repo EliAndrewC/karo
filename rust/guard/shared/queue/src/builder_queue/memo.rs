@@ -45,6 +45,17 @@ impl Scope {
     }
 }
 
+impl Scope {
+    // The scope ended by a command that ends after it: what it kept, the logs' parsed lines and every feature's texts, is left where it stands
+    // for the system to take back at once, since freeing it value by value was 530 of a `make builder-next`'s 7,436 million instructions
+    // (S3802). Never in a process that goes on.
+    pub fn end_of_command(self) {
+        if DEPTH.get() == 1 {
+            std::mem::forget(KEPT.take());
+        }
+    }
+}
+
 impl Drop for Scope {
     fn drop(&mut self) {
         DEPTH.set(DEPTH.get() - 1);
@@ -135,6 +146,21 @@ mod tests {
         assert_eq!(kept("n", at, read), 3);
         drop(outer);
         assert_eq!(kept("n", at, read), 8);
+    }
+
+    // Would catch: a command's end that frees what it kept, or leaves it to be read by a scope begun after, and an inner scope's end taking the
+    // outer's.
+    #[test]
+    fn a_command_s_end_leaves_what_it_kept_unfreed() {
+        let (at, held) = (Path::new("/c"), Rc::new(0));
+        let outer = Scope::begin();
+        kept("rc", at, || Rc::clone(&held));
+        Scope::begin().end_of_command();
+        assert_eq!(kept("rc", at, || Rc::new(1)), held);
+        outer.end_of_command();
+        assert_eq!(Rc::strong_count(&held), 2);
+        let _next = Scope::begin();
+        assert_eq!(*kept("rc", at, || Rc::new(1)), 1);
     }
 
     // Would catch: each asker of a command parsing the lane's logs for itself, or a reading outliving its scope and hiding a later line.

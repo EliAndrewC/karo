@@ -1,0 +1,4 @@
+task S3802
+program karo-gate
+command builder-next standalone-tasks
+least 10

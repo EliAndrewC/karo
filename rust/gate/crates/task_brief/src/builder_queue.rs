@@ -389,7 +389,7 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
         Err(no) => return refused(format!("{verb}: {no}\n")),
     };
     // the ranking, the walk and the count of the builders in flight read the logs once between them: nothing below writes one
-    let _memo = queue::memo::Scope::begin();
+    let memo = queue::memo::Scope::begin();
     let feature = args.first().map_or("", String::as_str);
     // the scheduling policy's handout over the whole clone: F= names the feature preferred, never a rule of its own
     let r = policy::ranked(&p.clone, &feature_key(feature));
@@ -486,6 +486,7 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
         .iter()
         .map(|d| format!("{verb}: FAULT - {}\n", d.said()))
         .collect();
+    memo.end_of_command();
     reply(dead + &out, unknown, 0)
 }
 
