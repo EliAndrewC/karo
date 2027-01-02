@@ -5,6 +5,15 @@
 - **Measurements**: `docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3657-four-notes/results.md`.
 - **Reopens**: a fix called landed while the running tools lacked it for over 30 minutes (GUESS).
 
+## No speed-up compiles a copy of the tools to time it (2027-01-02, S3694, `guard_from_develop`)
+
+- **Asked**: whether `make optimized-build` (S3682, taken out by r831) may compile the tools from a builder's tree, for timing only.
+- **Rejected**, by the GM on 2027-01-02: "my practical objection to that is that allowing tool compiles anywhere but the one place or two places where they
+  are needed has backfired so horribly in the past that it has genuinely set us back by weeks. So, I guess my question is whether it is absolutely necessary".
+- **It is not**: the changed part is timed or counted in its crate's own tests, and after landing `develop`'s two kept builds give old and new. S3694's own
+  record: 2.2 minutes did not hold in use (148.6 s a task, and one of 53 minutes).
+- **Not to be asked again.**
+
 ## A project's own guard suites run beside the tools' (2026-12-30, S2839)
 
 - **Weighed**: a further attempt after S2834, not enough because it left `make hooks-test` starting `tests/hooks/hookrun.sh` from the tree's top, which a
