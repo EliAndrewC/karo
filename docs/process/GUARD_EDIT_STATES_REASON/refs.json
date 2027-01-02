@@ -316,6 +316,7 @@
     "rust/guard/shared/tree_walk/src/tree/program/joins/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/program/lands.rs",
     "rust/guard/shared/tree_walk/src/tree/program/lands/tests.rs",
+    "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/program/tests/bound.rs",
     "rust/guard/shared/tree_walk/src/tree/py_c/files.rs",
     "rust/guard/shared/tree_walk/src/tree/py_c/files/tests.rs",
@@ -1676,6 +1677,10 @@
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/program/lands/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {

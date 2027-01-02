@@ -503,6 +503,7 @@ fn a_phase_task_s_refusals_join_the_first_pass() {
 // The push's own checks before the gate: a row of the push's table and the record gate would each refuse a landing only after its
 // gate had run. The first pass asks both, told what the push is told, and says every refusal with the rest.
 // Asserts FEATURE_CLOSES_WITH_REPORT.push_escape.
+// SLOW: two first passes and the push table
 #[test]
 fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     let mut fx = fx("cheap-push-table");
@@ -558,8 +559,9 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     }
     assert_eq!(fx.log().matches("--skip closing").count(), asked);
     // the rows left to the push are rows of its table, and only the gate's own stamp and the ledger's
+    assert!(no_hold(&[]).is_none());
     let listed =
-        karo_gate_cohort::push::checks_cli(&["--list".to_owned()], &fx.root, true, |_| None).stdout;
+        karo_gate_cohort::push::checks_cli(&["--list".to_owned()], &fx.root, true, no_hold).stdout;
     let skipped: Vec<&str> = super::AFTER_GATE
         .iter()
         .chain(&super::OWN_FORM)
@@ -856,4 +858,9 @@ fn a_gate_s_row_is_the_landing_s_and_a_claim_in_flight_is_none() {
         |flight: &[String]| super::gate_row(super::claims(), "owed (impl-drift) k\n", flight);
     assert!(owed(&[]).is_some_and(|r| r.contains("none is in flight")));
     assert_eq!(owed(&["b".to_owned()]), None);
+}
+
+// The hold of a table that is only listed, which takes none.
+fn no_hold(_: &[&str]) -> Option<karo_os::tool::Held> {
+    None
 }

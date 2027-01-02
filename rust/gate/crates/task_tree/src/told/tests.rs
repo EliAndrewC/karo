@@ -994,3 +994,5 @@ fn an_undescribed_question_is_refused_and_git_is_started_again_after() {
     let version = karo_os::spawn::output(Command::new("git").arg("--version")).unwrap();
     assert!(version.stdout.starts_with(b"git version"));
 }
+
+mod door;

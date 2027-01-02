@@ -138,7 +138,7 @@ impl Land {
             let d = scratch.join(&home);
             // the standalone tasks' home stands whether or not its folder does: git keeps no empty one
             if karo_records::features::lookup::is_home_dir(&d) {
-                std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
+                std::fs::create_dir_all(&d).map_err(super::io)?;
             }
             // a carried finding needs the tasks its box goes among; a drift's row stands in a feature that has none yet
             let (held, want) = if rel.ends_with(*CARRIED) {

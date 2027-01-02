@@ -163,6 +163,7 @@
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/late_notice.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/repeats.rs",
     "rust/guard/shared/tree_walk/src/tree/head.rs",
+    "rust/guard/shared/tree_walk/src/tree/tests.rs",
     "scripts/hooks/finished-run-hooks.sh",
     "tests/hooks/test-finished-run-hooks.sh"
   ],
@@ -507,6 +508,10 @@
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/head.rs",
+      "rule": "LIVE_RUN_NOT_ABANDONED.runs_by_tree"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/tests.rs",
       "rule": "LIVE_RUN_NOT_ABANDONED.runs_by_tree"
     },
     {

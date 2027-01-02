@@ -893,3 +893,53 @@ fn a_cache_on_the_external_drive_has_the_size_of_its_folder_there() {
     let size = super::standing::cache_size(&cache);
     assert!(size.starts_with("3."), "{size}");
 }
+
+// Catches a handout whose tree could not be brought to its base left held, or refused with no word of why.
+// Asserts WORK_COMPARED_WITH_DEVELOP.starts_at_develop.
+// SLOW: a described world of two trees
+#[test]
+fn a_start_that_cannot_be_reached_frees_the_tree_and_says_why() {
+    let (dir, root) = layout_world("pool-unbased");
+    let e = env(&dir);
+    let first = run(&words(&["take", "T01", "9001-x"]), &root, &e);
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    let p = super::pool(&root).unwrap();
+    let tree = PathBuf::from(first.stdout.trim());
+    let start = super::start::Start {
+        sha: String::new(),
+        name: String::new(),
+        builds: false,
+        develop: true,
+        staging: None,
+    };
+    dir.failing("fatal: no config");
+    let tasks = words(&["T01"]);
+    assert!(super::base::based(&p, &tree, &tasks, "9001-x", &start, &e).is_err());
+    let cold = super::base::cold_based(&p, first, &tasks, "9001-x", &start, &e);
+    assert_ne!(cold.code, 0);
+    assert!(
+        cold.stderr.contains("no tree handed out"),
+        "{}",
+        cold.stderr
+    );
+}
+
+// Catches a fix-up's hand-in that owes its merge left out of the lane.
+// Asserts LANDING_ONLY_IN_LANE.lane_tree_only.
+#[test]
+fn a_hand_in_that_went_through_or_owes_its_merge_is_in_the_lane() {
+    use super::stopped_merge::{in_lane, OWED};
+    assert!(in_lane(0) && in_lane(OWED) && !in_lane(1));
+}
+
+// Catches a git directory git alone can name refused, where the tree has a `.git` of its own.
+// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
+// SLOW: a described world
+#[test]
+fn a_git_directory_the_files_do_not_settle_is_named_by_git() {
+    let (_dir, root) = layout_world("pool-unsettled");
+    let inner = root.join("inner");
+    std::fs::create_dir_all(inner.join(".git")).unwrap();
+    let named = super::tree_git_dir(&inner).unwrap();
+    assert_eq!(named, super::tree_git_dir(&root).unwrap());
+}

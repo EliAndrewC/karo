@@ -145,3 +145,21 @@ fn what_only_the_project_can_give_is_said() {
     let exclude = std::fs::read_to_string(clone.join(".git/info/exclude"));
     assert!(!exclude.unwrap_or_default().contains(".worktrees"));
 }
+
+// Catches a git that did not start, and an ignore list that cannot be written, passed over.
+// Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
+// SLOW: a project on disk is made ready
+#[test]
+fn a_step_that_fails_is_named() {
+    let why = super::unstarted(std::io::Error::other("no git"));
+    assert_eq!(why, "git: no git");
+    let (_dir, folder, tools) = project("ready-unwritable");
+    let exclude = folder.join(".git/info/exclude");
+    std::fs::create_dir_all(exclude.parent().unwrap()).unwrap();
+    std::fs::write(&exclude, "").unwrap();
+    // read and not to be written
+    use std::os::unix::fs::PermissionsExt as _;
+    std::fs::set_permissions(&exclude, std::fs::Permissions::from_mode(0o444)).unwrap();
+    let why = ready(&folder, &tools, "2026-12-28T00:00:00Z").unwrap_err();
+    assert!(why.contains(".git/info: "), "{why}");
+}

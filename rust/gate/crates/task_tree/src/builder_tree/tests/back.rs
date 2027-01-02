@@ -417,11 +417,23 @@ fn a_task_moved_since_it_was_turned_back_is_handed_a_rust_tree_with_its_work() {
 
 // Would catch S2931's light1 left held to 2027-01-01 with nothing in it; or a tree freed with a builder's work, or under another task.
 // Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+// SLOW: real git hands out a tree and reads it back
 #[test]
 fn a_held_off_task_s_tree_is_freed_only_as_it_was_handed_out() {
     let (_dir, root, _, tree, start) = lit("pool-unchanged");
     let common = common_of(&root);
     let t01 = words(&["T01"]);
+    let why = crate::builder_tree::back::unpooled(crate::builder_tree::NoPool::NotARepo);
+    assert_eq!(why, "not in a git repository");
+    let unread = crate::builder_tree::rehold::unread(why);
+    assert_eq!(unread, "builder-tree: not in a git repository\n");
+    let held = crate::Reply {
+        code: 2,
+        stdout: String::new(),
+        stderr: "held\n".to_owned(),
+    };
+    let kept = crate::builder_tree::back::freed_or_why(&held);
+    assert_eq!(kept.unwrap_err(), "held");
     let asked = |tasks: &[String]| unchanged(&common, &tree, ("9001", tasks), NOW).unwrap();
     assert!(!asked(&words(&["T02"])));
     put(&tree, "docs/new.md", "a note\n");

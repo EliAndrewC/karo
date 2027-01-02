@@ -352,3 +352,12 @@ fn the_run_s_listed_lines_are_the_ones_shown() {
     }
     assert!(!shown_of_run("noise"));
 }
+
+// Catches a gate that is a program of its own not waited for, or its exit lost.
+// Asserts PUSH_NEEDS_GREEN_GATE.landing_runs_named.
+#[test]
+fn a_gate_that_is_no_stub_is_started_and_waited_for() {
+    let mut fx = crate::tests::fx("land-real-gate");
+    fx.land.make = "/bin/echo".to_owned();
+    assert_eq!(fx.land.run_gate("done"), Ok(0));
+}

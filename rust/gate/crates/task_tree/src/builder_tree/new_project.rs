@@ -29,9 +29,14 @@ const ITS_OWN: [&str; 2] = [".settings/project/build.toml", ".claude/settings.js
 // PROCESS: NONE
 const TRIES: u32 = 100;
 
+// What is said where git itself did not start.
+fn unstarted(e: std::io::Error) -> String {
+    format!("git: {e}")
+}
+
 // What `git <args>` printed in `dir`.
 fn git(dir: &Path, args: &[&str]) -> Result<String, String> {
-    let out = crate::git_out(dir, args).map_err(|e| format!("git: {e}"))?;
+    let out = crate::git_out(dir, args).map_err(unstarted)?;
     if out.status.success() {
         return Ok(text(&out.stdout));
     }

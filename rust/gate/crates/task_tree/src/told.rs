@@ -224,17 +224,15 @@ fn answered(said: Option<Output>, words: &[&str]) -> Output {
 // [`doors`]' answer to the words `form` after the `under` it was made with, asking `git` in the door's tree.
 fn door(git: &dyn Fn(&[&str]) -> Output, under: &str, form: &[&str]) -> Output {
     match form {
-        ["--file-beside" | "--file-onto-staging", _] if under == HOLDING => {
-            said("file-staged: nothing new: every change it holds is held back\nfile-staged: held back, not filed: specs/open/features/467-held (its spec)\n")
-        }
-        ["--file-beside" | "--file-onto-staging", _] if under == REFUSING => {
-            ended(1, "", "file-staged: STOPPED")
-        }
-        ["--file-beside" | "--file-onto-staging", rev] => {
-            let moved = git(&["update-ref", "refs/heads/staging", rev]);
-            assert!(moved.status.success(), "{moved:?}");
-            said(format!("file-staged: filed {rev}\n"))
-        }
+        ["--file-beside" | "--file-onto-staging", rev] => match under {
+            HOLDING => said("file-staged: nothing new: every change it holds is held back\nfile-staged: held back, not filed: specs/open/features/467-held (its spec)\n"),
+            REFUSING => ended(1, "", "file-staged: STOPPED"),
+            _ => {
+                let moved = git(&["update-ref", "refs/heads/staging", rev]);
+                assert!(moved.status.success(), "{moved:?}");
+                said(format!("file-staged: filed {rev}\n"))
+            }
+        },
         _ => {
             assert!(matches!(form, ["--keep", "resolve", _]), "{form:?}");
             let unmerged = || {

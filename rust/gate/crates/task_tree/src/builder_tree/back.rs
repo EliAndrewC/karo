@@ -88,7 +88,7 @@ pub fn given(
         }
         return Ok(());
     };
-    let p = pool(&clone).map_err(|e| e.to_string())?;
+    let p = pool(&clone).map_err(unpooled)?;
     let mut env = Env::at(&clone);
     now.clone_into(&mut env.now);
     stepped(&p, &held, &env)
@@ -114,16 +114,26 @@ pub fn unchanged(
         return Ok(false);
     }
     let clone = Layout::from_common(common).coordinator();
-    let p = pool(&clone).map_err(|e| e.to_string())?;
+    let p = pool(&clone).map_err(unpooled)?;
     let mut env = Env::at(&clone);
     now.clone_into(&mut env.now);
-    let freed = release(&p, tasks, feature, &env);
+    freed_or_why(&release(&p, tasks, feature, &env))
+}
+
+// Whether the release `freed` freed the tree, or why it did not.
+pub(super) fn freed_or_why(freed: &Reply) -> Result<bool, String> {
     if freed.code == 0 {
         return Ok(true);
     }
     Err(format!("{}{}", freed.stdout, freed.stderr)
         .trim()
         .to_owned())
+}
+
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+// Why there is no pool, as the step that asked for one says it.
+pub(super) fn unpooled(e: super::NoPool) -> String {
+    e.to_string()
 }
 
 // [`given`] of the tree `held` as it is held in `p`.

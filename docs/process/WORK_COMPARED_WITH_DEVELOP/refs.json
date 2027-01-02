@@ -170,6 +170,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
     "rust/gate/crates/task_tree/src/builder_tree/base.rs",
     "rust/gate/crates/task_tree/src/builder_tree/start.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/develop.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/staging_start.rs",
     "rust/guard/shared/os/src/work_base.rs",
@@ -2636,6 +2637,10 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/start.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/develop.rs",

@@ -185,3 +185,12 @@ fn a_question_that_cannot_be_answered_is_refused() {
     std::fs::write(d.join("index"), "").unwrap();
     assert!(ask(&d, &DAY).stderr.contains("the index at "));
 }
+
+// Catches a second run that writes the index while the first still holds it.
+#[test]
+fn an_index_another_run_holds_is_not_written() {
+    let d = TempDir::new("bash-calls-held");
+    let _held = karo_os::tool::flock_within(&d.join("lock"), 0.0).unwrap();
+    let said = super::refresh(&d.join("projects"), &d, 0.0, NOW, 0.0).unwrap_err();
+    assert_eq!(said.to_string(), "another run holds it");
+}

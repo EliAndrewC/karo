@@ -359,6 +359,7 @@
     "rust/gate/crates/task_tree/src/builder_tree/tests/branch.rs",
     "rust/gate/crates/task_tree/src/told.rs",
     "rust/gate/crates/task_tree/src/told/tests.rs",
+    "rust/gate/crates/task_tree/src/told/tests/door.rs",
     "rust/gate/crates/trials/src/measure/how_sure/sums.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks.rs",
     "rust/guard/guide/04-writing-a-guard.md",
@@ -4631,6 +4632,10 @@
     {
       "file": "rust/gate/crates/task_tree/src/told/tests.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/told/tests/door.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/how_sure/sums.rs",

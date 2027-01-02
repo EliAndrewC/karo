@@ -102,8 +102,10 @@ pub(in crate::builder_tree) fn resumed(held: &Tree) -> Result<Option<(Before, St
     let refused = |why: &str| {
         format!("builder-tree: refused - a carry of {shown}'s work was cut short, and the work ({work}) could not be put back: {why}. Mend that and ask again\n")
     };
-    let since = since.ok_or_else(|| refused("what the tree holds now could not be kept"))?;
-    put_back(tree, &work, &old).map_err(|why| refused(&why))?;
+    let since = since
+        .ok_or_else(|| "what the tree holds now could not be kept".to_owned())
+        .and_then(|since| put_back(tree, &work, &old).map(|()| since))
+        .map_err(|why| refused(&why))?;
     let listed = how["built_on"].as_array().into_iter().flatten();
     let built_on = listed
         .filter_map(Value::as_str)
@@ -111,7 +113,7 @@ pub(in crate::builder_tree) fn resumed(held: &Tree) -> Result<Option<(Before, St
         .collect();
     // a branch the cut run had dropped already is not gone back to
     let branch = how["branch"].as_str().map(str::to_owned);
-    let branch = branch.filter(|b| git(tree, &["show-ref", "--verify", "-q", b]).0 == Some(0));
+    let branch = branch.filter(|b| git(tree, &["rev-parse", "--verify", "-q", b]).0 == Some(0));
     let said = format!("builder-tree: an earlier carry of {shown}'s work was cut short: the tree is put back as it stood and carried again (what it held in between: {since})\n");
     Ok(Some((Before { built_on, branch }, said)))
 }

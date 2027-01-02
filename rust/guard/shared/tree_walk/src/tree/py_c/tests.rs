@@ -1,6 +1,6 @@
 // The read judgment on program shapes met in real commands, and the writes it must still see.
 
-use super::{call_args, expansions, imports, literal, outside_literals, reads};
+use super::{call_args, expansions, imports, literal, outside_literals, reads, string_end};
 
 // The second heredoc of the command `window_307_runs_as_typed` walks, verbatim: a read that lists tracked files through `git
 // ls-files`.
@@ -743,4 +743,11 @@ fn a_writers_name_is_sought_at_a_words_start_where_it_must_be() {
     ] {
         assert!(reads(body, '\'', None), "{body}");
     }
+}
+
+// Catches a string nothing closes read as closed.
+// Asserts SESSION_WRITES_IN_OWN_TREE.program_judged.
+#[test]
+fn a_string_nothing_closes_has_no_end() {
+    assert_eq!(string_end("'abc", "'"), None);
 }

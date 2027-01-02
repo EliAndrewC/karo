@@ -68,3 +68,35 @@ fn a_time_given_back_is_in_the_index_at_once_or_from_the_next_status() {
     git(&root, &["status", "--porcelain"]);
     assert_eq!(stale(), "");
 }
+
+// Catches a file put back where what the noted commit held cannot be read, or beside a launcher's stamp that cannot be removed.
+// Asserts BUILDER_TREES_FROM_POOL.built_times_kept.
+// SLOW: real git, as the file's other tests
+#[test]
+fn no_time_is_given_back_where_it_could_be_believed_wrongly() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let (dir, root) = layout_world("built-times-unsure");
+    let cache = dir.join("cache/coordinator");
+    put(&cache, "build.log", "");
+    commit(&root, "rust/a.rs", "one\n");
+    let a = root.join("rust/a.rs");
+    aged(&a, 3600);
+    git(&root, &["update-index", "--refresh"]);
+    note(&root, &cache, "HEAD");
+    put(&root, "rust/a.rs", "one\n");
+    let kept = cache.join("kept");
+    put(&kept, ".tools-b1", "");
+    let mode = |m| std::fs::set_permissions(&kept, std::fs::Permissions::from_mode(m)).unwrap();
+    mode(0o555);
+    let given = given_back(&root, &cache);
+    mode(0o755);
+    assert_eq!(given, 0);
+    let file = crate::builder_tree::tree_git_dir(&root)
+        .unwrap()
+        .join("built-times");
+    let text = std::fs::read_to_string(&file).unwrap();
+    let (head, rest) = text.split_once('\n').unwrap();
+    let since = head.rsplit_once(' ').unwrap().0;
+    std::fs::write(&file, format!("{since} {}\n{rest}", "0".repeat(39) + "1")).unwrap();
+    assert_eq!(given_back(&root, &cache), 0);
+}

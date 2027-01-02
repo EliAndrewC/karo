@@ -124,6 +124,7 @@
     "docs/process/worktrees/part-4.md",
     "rust/guard/shared/tree_walk/src/tree.rs",
     "rust/guard/shared/tree_walk/src/tree/bind.rs",
+    "rust/guard/shared/tree_walk/src/tree/bind/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/class.rs",
     "rust/guard/shared/tree_walk/src/tree/git.rs",
     "rust/guard/shared/tree_walk/src/tree/options.rs",
@@ -401,6 +402,10 @@
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/bind.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.text_resolved"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/bind/tests.rs",
       "rule": "SESSION_WRITES_IN_OWN_TREE.text_resolved"
     },
     {

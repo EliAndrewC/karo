@@ -276,11 +276,13 @@ fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_gr
 // It would catch a refused landing counted as a use of the escape, and a refusal that offers the escape it does not take.
 // Asserts LANDING_ONLY_IN_LANE.tickless_in_lane_alone.
 // Asserts LANDING_ONLY_IN_LANE.firings_recorded.
+// SLOW: two landings refused and logged on disk
 #[test]
 fn a_tickless_landing_outside_the_lane_is_logged_as_refused_and_never_as_an_escape() {
     let fx = fx("route-tickless");
     let logs = fx.dir.join("logs");
-    let scripts = |_: &Path| fx.dir.join("tree/scripts");
+    // refused before any scripts are asked for
+    let scripts = Path::to_path_buf;
     let args = ["449".to_owned(), String::new()];
     let batch = ("KARO_LANE_BATCH", "449-1");
     let why = (ESCAPE, "the lane is down for repair");

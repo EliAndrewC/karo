@@ -216,3 +216,20 @@ fn a_row_of_the_standalone_tasks_is_filed() {
     let (_, err) = fx.said();
     assert_eq!(err, "");
 }
+
+// Catches a carried finding of a standalone task stopping the landing where `staging` holds no folder of theirs yet.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging.
+// SLOW: it files onto staging in the held repository
+#[test]
+fn a_standalone_row_is_filed_where_staging_has_no_home_folder() {
+    let fx = staged("carry-filed-standalone");
+    let rel = "specs/open/standalone-tasks/claims-carried.jsonl";
+    put(
+        &fx.root,
+        rel,
+        "{\"kind\": \"known-drift\", \"claim\": \"k\", \"task\": \"S9\"}\n",
+    );
+    assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
+    let err = fx.said().1;
+    assert!(err.is_empty(), "{err}");
+}

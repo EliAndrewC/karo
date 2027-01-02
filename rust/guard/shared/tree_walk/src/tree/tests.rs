@@ -657,3 +657,42 @@ fn a_comments_words_are_no_arguments() {
     assert_eq!(paths("cp /x/a 'b # c'"), ["/m/b # c"]);
     assert_eq!(paths("cp /x/a b#c"), ["/m/b#c"]);
 }
+
+// Catches a reading git that writes a file passed as one that only reads, and another program taken for git.
+// Asserts SESSION_WRITES_IN_OWN_TREE.git_forms_read.
+#[test]
+fn a_reading_git_that_writes_a_file_is_told() {
+    let writes = super::git::git_writes_a_file;
+    assert!(writes("git diff --output=F"));
+    assert!(!writes("git diff") && !writes("cat a") && !writes("git commit -m x"));
+}
+
+// Catches a path placed in the clone above the nearest one that holds it.
+// Asserts LIVE_RUN_NOT_ABANDONED.runs_by_tree.
+#[test]
+fn a_path_belongs_to_the_nearest_tree_that_holds_it() {
+    let d = karo_os::tempdir::TempDir::new("guard-tree-owner");
+    std::fs::create_dir_all(d.join("a/.git")).unwrap();
+    let want = std::fs::canonicalize(d.join("a")).unwrap();
+    assert_eq!(super::head::owner(&d.join("a/b/c")), Some(want));
+}
+
+// Catches a write of the project's records in main's git directory refused, and a write from a directory under main not moved to
+// the same directory of the clone.
+// Asserts SESSION_WRITES_IN_OWN_TREE.records_outside.
+// Asserts SESSION_WRITES_IN_OWN_TREE.write_moved.
+// SLOW: a clone on disk
+#[test]
+fn a_record_is_written_where_it_stands_and_a_write_below_main_is_moved_below_the_clone() {
+    let (_d, main, clone) = mirror("below");
+    std::fs::create_dir_all(format!("{main}/docs")).unwrap();
+    let h = "/home/u";
+    let record = format!("cd {main}/.git && python3 -c \"open('karo-reports/r.md','w')\"");
+    let told = judge(&input(&record, &main), &main, Some(&clone), h);
+    assert_eq!(told.verdict, "allow");
+    let docs = format!("{main}/docs");
+    let moved = judge(&input("echo x > a.txt", &docs), &main, Some(&clone), h);
+    let want = format!("cd {clone}/docs && echo x > a.txt");
+    let got = moved.command;
+    assert_eq!(got, Some(want));
+}

@@ -170,6 +170,11 @@ fn the_table_holds_the_small_tasks_beside_all() {
     std::fs::create_dir_all(&at).unwrap();
     for (name, n, brief) in [("a", 20, BRIEF), ("b", 30, "BUILDER-BRIEF 9 T2 KIND=fix")] {
         let text: Vec<String> = builder(n, brief).iter().map(Value::to_string).collect();
+        let mut text = text;
+        if name == "b" {
+            // its hand-in, at the third turn from the end, went through
+            text[2 * (n - 3) + 2] = result("x committed as 1a2b", false).to_string();
+        }
         std::fs::write(at.join(format!("{name}.jsonl")), text.join("\n")).unwrap();
     }
     let root = d.to_string_lossy().into_owned();
@@ -189,8 +194,8 @@ fn the_table_holds_the_small_tasks_beside_all() {
         "{}",
         got.stdout
     );
-    // none of them handed in with a word that it went through
-    let none = "| a hand-in that went through and after it | 0.00 | 0.00";
-    assert!(got.stdout.contains(none), "{}", got.stdout);
+    // the large task's alone went through
+    let through = "| a hand-in that went through and after it | 0.00 | 3.00";
+    assert!(got.stdout.contains(through), "{}", got.stdout);
     assert_eq!(cli(&[], &d).code, 2);
 }

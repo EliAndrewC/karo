@@ -126,9 +126,15 @@ fn read_on(
 }
 
 // The index brought up to date for a span that begins at `since`; how many transcripts were read.
-fn refresh(projects: &Path, index: &Path, since: f64, now: f64) -> std::io::Result<usize> {
+fn refresh(
+    projects: &Path,
+    index: &Path,
+    since: f64,
+    now: f64,
+    lock_s: f64,
+) -> std::io::Result<usize> {
     // two runs at once would each write the same rows, and the later one's places would lose the other's
-    let _lock = flock_within(&index.join("lock"), LOCK_S)?
+    let _lock = flock_within(&index.join("lock"), lock_s)?
         .map(Held)
         .ok_or_else(|| std::io::Error::other("another run holds it"))?;
     let kept = index.join("places.json");
@@ -364,7 +370,7 @@ fn asked(args: &[String], projects: &Path, now: f64) -> Result<Reply, String> {
         .parse()
         .map_err(|_| "TOP takes a number".to_owned())?;
     let index = Path::new(p.text("--index", ""));
-    let (read, found) = refresh(projects, index, since, now)
+    let (read, found) = refresh(projects, index, since, now, LOCK_S)
         .and_then(|read| Ok((read, search(index, &pattern, since, until)?)))
         .map_err(|e| format!("the index at {}: {e}", index.display()))?;
     if p.has("--out") {

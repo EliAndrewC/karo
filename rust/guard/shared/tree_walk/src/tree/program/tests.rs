@@ -582,3 +582,36 @@ fn a_writer_imported_by_name_is_a_computed_write() {
         assert!(!writes_computed(body), "{body}");
     }
 }
+
+// Catches a literal bound by no plain assignment, or handed to a run that is not closed, taken for one only read.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn a_literal_that_cannot_be_told_as_read_is_not_taken_for_read() {
+    for body in [
+        "a[0] = 'd.rs'",
+        "x = ';a = \"d.rs\"'",
+        "n = 'd.rs'\nq = 'run(['; f(q, n, 1)",
+        "n = 'd.rs'\nrun([x, n, 1)",
+    ] {
+        let read = super::uses::only_read(body, "d.rs", &Default::default());
+        assert!(!read, "{body}");
+    }
+}
+
+// Catches a list left open, or a pair joined into a path, ending the reading.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn a_list_left_open_and_a_joined_pair_are_read_past() {
+    let pair = "open(os.path.join(('a', 'b'), 'd.rs'), 'w')";
+    let got = all_program_names(pair, Some("/w"), true, true, &rs);
+    assert!(got.iter().any(|n| n.ends_with("d.rs")), "{got:?}");
+    // joins nested past the depth the reading goes to
+    let deep = format!(
+        "open({}'a'{} / 'd.rs', 'w')",
+        "Path(".repeat(9),
+        ")".repeat(9)
+    );
+    let _ = super::joined(&deep, Some("/w"), &rs);
+    let open = "open('d.rs', 'w')\nx = [\ngit show";
+    assert!(super::lands_elsewhere(open, "/w", &|_| false));
+}

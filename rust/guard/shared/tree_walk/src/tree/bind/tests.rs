@@ -36,3 +36,13 @@ fn an_element_after_a_word_ending_in_do_is_no_assignment() {
         vec![("D".to_owned(), 15)]
     );
 }
+
+// Catches a closing quote that leaves the quoting open, and a comment read as code.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
+#[test]
+fn a_closed_quote_and_a_comment_stand_as_what_they_are() {
+    use super::Stands;
+    let got = stands("'a' #b\nc");
+    assert!(got[3] == Stands::Bare && got[4] == Stands::Comment && got[5] == Stands::Comment);
+    assert!(got[6] == Stands::Bare && got[7] == Stands::Bare);
+}

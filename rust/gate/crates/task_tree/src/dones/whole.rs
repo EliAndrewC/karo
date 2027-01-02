@@ -342,3 +342,6 @@ fn lost(
     }
     ahead.work(&d.sha)
 }
+
+#[cfg(test)]
+mod tests;

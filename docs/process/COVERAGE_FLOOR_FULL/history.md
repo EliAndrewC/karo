@@ -81,3 +81,12 @@
 - **Rejected**: new tests in `lane_batch` for lines its tests already run.
 - **Reopens**: a coverage red that lists a library line its crate's tests ran, or the next validation listing more than 10 lines of these five crates
   that no later task brought in.
+
+## A closure no test could call gives way to a named function as the lines of four last crates of piece 11 are tested (2027-01-02, 538 T11, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T10, not enough because left by plan (a step of a job cut into steps): piece 11 of 13 holds `land_run`,
+  `task_tree`, `tree_walk` and `measure_session`. **The cause**: closures of a failed read or start, which no test brought about.
+- **Taken**: each line of the list is run by a test of its crate; where a test cannot bring the failure about, the closure became a function a
+  test calls (`unpooled`, `unstarted`, `freed_or_why`) or one path that a reached failure shares (`resumed`).
+- **Rejected**: testing here the lines these crates gained after the list was read: a task of their own holds them, so that this piece ends.
+- **Reopens**: the next validation lists more than 10 lines of these four crates that no later task holds.

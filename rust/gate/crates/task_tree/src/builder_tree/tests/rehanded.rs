@@ -391,3 +391,28 @@ fn a_take_up_of_two_changes_cut_after_the_first_ends_with_both_and_the_work() {
     let all = ["scripts/n.py", "scripts/m.py", "scripts/new.py"].map(read);
     assert_eq!(all, ["n = 1\n", "m = 1\n", "new\n"]);
 }
+
+// Catches a branch a cut carry had dropped already gone back to.
+// Asserts REPAIR_TREE_AT_ITS_REF.taken_up_in_place.
+// SLOW: a described world with a hold
+#[test]
+fn a_cut_carry_goes_back_to_no_branch_that_was_dropped() {
+    let (dir, root) = told::layout_world("pool-cut-parent");
+    let e = staged(&dir);
+    let (tree, _) = plain_first(&root, &e);
+    let held = pool_of(&root).into_iter().find(|t| t.tree == tree).unwrap();
+    let body = format!(
+        "{{\"since\": \"{}\", \"built_on\": [], \"branch\": \"refs/heads/gone\"}}",
+        held.since
+    );
+    let kept = |parents: &[&str]| {
+        let message = format!("work\n\n{body}");
+        let mut ask = vec!["commit-tree", "HEAD^{tree}", "-m", &message];
+        ask.extend(parents);
+        let work = git(&tree, &ask);
+        git(&tree, &["update-ref", cut::REF, &work]);
+    };
+    kept(&["-p", "HEAD"]);
+    let (before, _) = cut::resumed(&held).unwrap().unwrap();
+    assert_eq!(before.branch, None);
+}

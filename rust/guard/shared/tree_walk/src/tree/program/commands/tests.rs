@@ -273,3 +273,22 @@ fn the_forms_a_program_spells_a_command_in_are_read() {
         assert_eq!(commands(body), want, "{body}");
     }
 }
+
+// Catches a format over a list of words, a directory made on either arm, and a loop with nothing to turn over read as a command
+// of their own.
+// Asserts GUARD_EDIT_STATES_REASON.shell_route.
+#[test]
+fn what_cannot_be_told_is_said_unread_and_a_made_directory_is_the_scratch() {
+    let read = |p: &str| commands(p).join(";");
+    let words = read("t = ['a', 'b']\nos.system(t % 'x')");
+    assert_eq!(words, "$UNREAD/_");
+    let made = read("if x:\n    d = mkdtemp()\nelse:\n    d = mkdtemp()\nos.system('rm ' + d)");
+    assert_eq!(made, "rm /tmp/made-by-the-program");
+    for body in [
+        "for a, b in x[]:\n    os.system('rm ' + a)",
+        "for a, b in [()]:\n    os.system('rm ' + a)",
+        "x = x\nfor a, b in x:\n    os.system('rm ' + a)",
+    ] {
+        assert_eq!(read(body), "rm $UNREAD/_", "{body}");
+    }
+}

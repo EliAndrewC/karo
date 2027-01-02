@@ -80,6 +80,7 @@
     "rust/gate/crates/land_run/src/route.rs",
     "rust/gate/crates/land_run/src/route/tests.rs",
     "rust/gate/crates/land_run/src/tests/tickless.rs",
+    "rust/gate/crates/task_tree/src/builder_tree/tests.rs",
     "scripts/make/lane.mk"
   ],
   "names": [
@@ -296,6 +297,10 @@
     {
       "file": "rust/gate/crates/land_run/src/tests/tickless.rs",
       "rule": "LANDING_ONLY_IN_LANE.tickless_in_lane_alone"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/tests.rs",
+      "rule": "LANDING_ONLY_IN_LANE.lane_tree_only"
     },
     {
       "file": "scripts/make/lane.mk",

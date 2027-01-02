@@ -632,3 +632,14 @@ fn a_shell_s_span_says_what_its_step_computed() {
         assert!(of("c")["cpu"] == 2.5 && of("c")["wrote"] == 4096);
     }
 }
+
+// Catches a build whose artifacts name a file told with no drive.
+// Asserts BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive.
+#[test]
+fn a_build_that_names_a_file_says_its_drive() {
+    let d = karo_os::tempdir::TempDir::new("phase-drive");
+    let at = d.join("cargo.json");
+    std::fs::write(&at, "{\"filenames\":[\"/x/lib.rlib\"]}\n").unwrap();
+    let got = super::build_fields(at.to_str(), None).unwrap();
+    assert!(got.iter().any(|(k, _)| k == "drive"), "{got:?}");
+}

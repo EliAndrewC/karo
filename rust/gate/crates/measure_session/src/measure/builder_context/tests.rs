@@ -265,3 +265,21 @@ fn the_tables_group_by_bar_model_and_tree() {
         assert_eq!(ask(wrong).code, 2);
     }
 }
+
+// Catches a row of chains that loses the share read back, or the error of it.
+#[test]
+fn a_row_of_chains_says_the_share_read_back_and_its_error() {
+    let chain = |back: f64| super::Chain {
+        bar: 16_000,
+        files: Default::default(),
+        last: 0,
+        refusals: 1,
+        asked: 100,
+        back,
+        beside: 0,
+        whole: false,
+    };
+    let mut out = String::new();
+    super::chain_row(&mut out, "t", &[&chain(50.0), &chain(100.0)]);
+    assert!(out.starts_with("| t | 2 | 2 | 100 | 75 | 75% ± "), "{out}");
+}

@@ -134,8 +134,7 @@ pub(super) fn worked(
         warm_work(p, &tree, (tasks, feature, &holder), (start, how, keep), env)
     } else if start.builds {
         // the hold stands where they cannot be read: its work is not to be freed for that
-        Ok(named(p, &tree, (tasks, feature), &holder, env)
-            .unwrap_or_else(|why| format!("builder-tree: {why}\n")))
+        Ok(named(p, &tree, (tasks, feature), &holder, env).unwrap_or_else(unread))
     } else {
         Ok(String::new())
     };
@@ -208,4 +207,9 @@ mod tests {
         assert!(asked(&(released + &line("take", "/w/b1")), "standalone S1").is_none());
         assert!(asked("", "standalone S1").is_none());
     }
+}
+
+// The line said in place of the tasks' commits where they cannot be read.
+pub(super) fn unread(why: String) -> String {
+    format!("builder-tree: {why}\n")
 }

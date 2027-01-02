@@ -658,3 +658,40 @@ fn a_landing_the_project_s_program_stopped_pushes_nothing_and_lands_whole_when_r
         .iter()
         .all(|f| given.contains(&(*f).to_owned())));
 }
+
+// Catches a hand-in's pricing that loses the rest of the landing, and the tick checks told the session's gate tree for their own.
+#[test]
+fn a_priced_landing_keeps_its_make_and_its_ticks_read_its_own_tree() {
+    let fx = fx("land-priced");
+    let mut land = fx.land;
+    land.root =
+        karo_text::env::Rooted::with(fx.root.clone(), &[("KARO_GATE_TREE", "/x"), ("A", "b")]);
+    let land = land.priced_from("/h");
+    assert_eq!(land.make_target, "land");
+    let env = land.tick_env();
+    let own = fx.dir.join("tree").to_string_lossy().into_owned();
+    assert_eq!(env("KARO_GATE_TREE"), Some(own));
+    assert_eq!(env("A").as_deref(), Some("b"));
+}
+
+// Catches a fixture on git itself that lost its first commit, its origin or its clone with nothing committed.
+// SLOW: real git makes the template
+#[test]
+fn the_fixture_on_git_holds_its_first_commit_and_its_origin() {
+    let made = crate::testkit::fx("land-on-git");
+    let head = git(&made.root, &["rev-parse", "HEAD"]);
+    assert_eq!(git(&made.root, &["rev-parse", "origin/main"]), head);
+    let bare = crate::testkit::fx_uncommitted("land-on-git-bare");
+    assert!(bare.root.join(".git/HEAD").is_file());
+    assert!(!bare.root.join(".git/refs/heads/main").exists());
+}
+
+// Catches a stub's call that a test gave a script of its own answered without the script running.
+#[test]
+fn a_stub_call_with_a_script_is_left_to_start() {
+    let fx = fx("land-scripted-stub");
+    put(&fx.stub, &format!("{}.sh", key("make x")), "exit 7\n");
+    let mut cmd = std::process::Command::new(&fx.land.make);
+    cmd.arg("x").current_dir(&fx.root).env("STUB_DIR", &fx.stub);
+    assert!(karo_os::spawn::answered(&cmd, "").is_none());
+}

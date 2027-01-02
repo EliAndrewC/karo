@@ -207,3 +207,6 @@ pub fn unbriefed(p: &Pool, tree: &Path, holder: &str) -> bool {
         .is_some_and(|e| starts(e) && e["grown"] != true && e["detail"] == holder)
         && !ours.iter().any(|e| e["event"] == "brief")
 }
+
+#[cfg(test)]
+mod tests;

@@ -534,3 +534,28 @@ fn the_open_standalone_tasks_are_named() {
     let named = open.len() == 1 && open[0].starts_with("- [ ] S7 ");
     assert!(named, "{open:?}");
 }
+
+// Catches the commands listed in another order than the wait they cost.
+#[test]
+fn the_command_waited_for_longest_stands_first() {
+    let call = |s: u32, id: &str, cmd: &str| json!({"type": "assistant", "timestamp": at(s), "message": {"content": [{"type": "tool_use", "id": id, "name": "Bash", "input": {"command": cmd}}]}});
+    let done = |s: u32, id: &str| json!({"type": "user", "timestamp": at(s), "message": {"content": [{"type": "tool_result", "tool_use_id": id}]}});
+    let r = rows(&[
+        call(0, "a", "make quick"),
+        done(6, "a"),
+        call(10, "b", "make slow"),
+        done(40, "b"),
+    ]);
+    let text = time_md(&r, 1, t(0), t(60)).unwrap();
+    assert!(text.find("make slow") < text.find("make quick"), "{text}");
+}
+
+// Catches a list that cannot be read taken for one with no open task.
+#[test]
+fn a_task_list_that_cannot_be_read_is_raised() {
+    let r = crate::checks::scratch("sb-list");
+    let home = r.join("specs/open/features/9-x");
+    std::fs::create_dir_all(&home).unwrap();
+    std::fs::write(home.join("tasks.md"), [0xff, 0xfe]).unwrap();
+    assert!(super::open_tasks(&home).is_err());
+}

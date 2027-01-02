@@ -220,3 +220,6 @@ fn a_wrapper_whose_tree_is_gone_writes_nothing() {
     assert!(!out.status.success());
     assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
 }
+
+#[cfg(test)]
+mod tests;
