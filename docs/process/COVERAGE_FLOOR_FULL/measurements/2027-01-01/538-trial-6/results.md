@@ -27,3 +27,10 @@ One builder, 23:03:59Z to 23:30:36Z, 26 min 41 s, 73 turns, 15.29 M tokens, 204 
 
 T41: 30 of 41 units of the first build came from the shared cache. T42: `make builder-checks` first compiled nothing after coverage.
 No context cap was met: one builder, where trials 4 and 5 needed two.
+
+## The number of coverage runs, which the GM asked about (2027-01-01, 15:09Z and 15:29Z)
+
+15 runs where 1 or 2 were hoped. The five crates stand on one another, so they run lowest first, each level with its own mends.
+From the `cover-build` lines: the first build of each level came to about 390 s of the 570 s, and all the repeats together to about
+180 s, some 3 of the 27 minutes. A validation fix-up over crates that stand on one another would meet the same. Judged not big;
+a rollout piece that loses much more than this to repeats reopens it.
