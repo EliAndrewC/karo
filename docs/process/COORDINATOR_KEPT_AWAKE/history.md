@@ -156,3 +156,12 @@
 - **Rejected**: news on a matter just told dropped: item 1042 held facts item 1041 did not.
 - **Measurements**: `measurements/2027-01-01/s3729-one-event/results.md`.
 - **Reopens**: one event standing or told as two items, or two matters joined into one.
+
+## An owed job that only names the desk goes to the helper that does jobs (2027-01-02, S3225, `desk_answers_first`)
+
+- **Weighed**: a further attempt after S1925, not enough because of a plain bug: its test for a judgment took "desk" and a word such as "check" anywhere in an item. **The
+  cause**: an owed item is long, and both words stand in it for reasons of their own, in a path, an agent's name or a word on what a helper may do.
+- **Measurements**: `measurements/2027-01-02/s3225-jobs-to-the-reader/results.md`: all 6 asks the reader had were jobs, and it did none.
+- **Taken**: the desk at most three words after a word of judging in one sentence, or the desk named and then "read it" or "read its". A path or an agent's name is not the desk.
+- **Rejected**: a mark set when the item is owed: who writes the item would have to know of the reader, and one forgotten gives a judgment to the desk's own kind.
+- **Reopens**: a job given to the reader, or a judgment of the desk that a helper did itself.

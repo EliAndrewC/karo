@@ -1454,6 +1454,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1925"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2266"
     },
     {
@@ -1503,6 +1507,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S3125"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S3225"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2810,6 +2818,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S3225"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S3229"
     },
     {
@@ -3135,6 +3147,14 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-01/s3729-one-event/results.md",
       "name": "S3729"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-02/s3225-jobs-to-the-reader/results.md",
+      "name": "S1925"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2027-01-02/s3225-jobs-to-the-reader/results.md",
+      "name": "S3225"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/CLAUDE.md",

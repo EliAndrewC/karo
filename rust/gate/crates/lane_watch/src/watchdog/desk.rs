@@ -282,22 +282,45 @@ fn prompt(asks: &str, notes: &Path, done: Option<&str>) -> String {
     )
 }
 
-// Whether the line `ask` asks for a judgment of the desk itself: a reminder or a word by hand that names the desk and says to judge it. A
-// helper would judge its own kind's work, and the session what it set up. One read wrongly loses nothing: the reader hands back what is
-// no judgment, and a helper hands back a judgment of the desk (each agent's file).
+// Whether the line `ask` asks for a judgment of the desk itself: a reminder or a word by hand that, in one sentence, has the desk at most
+// [`APART`] words after a word of judging, or names the desk and then says to judge "it" or "its" reports. A helper would judge its own
+// kind's work, and the session what it set up. A job that only names the desk, or a path or an agent named for it, is the helper's: of the
+// seven items that the two words standing anywhere had sent to the reader by 2027-01-02, six were such jobs, which it left to the session.
+// One read wrongly loses nothing: the reader hands back what is no judgment, and a helper hands back a judgment of the desk (each
+// agent's file).
 fn judges(ask: &str) -> bool {
     let low = ask.to_lowercase();
-    let has = |all: &[&str]| {
-        let mut words = low.split(|c: char| !c.is_ascii_alphanumeric());
-        words.any(|w| all.contains(&w))
-    };
     let asked = ["owed: #", "watchdog: owed item due", BY_HAND];
-    asked.iter().any(|a| low.starts_with(a))
-        && has(&["desk"])
-        && has(&[
-            "judge", "audit", "review", "read", "count", "measure", "check",
-        ])
+    if !asked.iter().any(|a| low.starts_with(a)) {
+        return false;
+    }
+    // how many words ago one of judging stood, and whether the desk was named, both in this sentence
+    let (mut since, mut named) = (None, false);
+    for word in low.split_whitespace() {
+        let bare = word.trim_matches(|c: char| !c.is_ascii_alphanumeric());
+        let desk = bare.strip_suffix("'s").unwrap_or(bare) == "desk";
+        let back = named && since == Some(0) && ["it", "its"].contains(&bare);
+        if back || (desk && since.is_some_and(|n| n <= APART)) {
+            return true;
+        }
+        let ends = word.ends_with(['.', ';']);
+        named = !ends && (named || desk);
+        since = match since {
+            _ if ends => None,
+            _ if JUDGING.contains(&bare) => Some(0),
+            since => since.map(|n: usize| n + 1),
+        };
+    }
+    false
 }
+
+// The words that ask for a judgment, and how many others may stand between one and the desk: "read its first reports (desk lines".
+// PROCESS: GUESS
+const JUDGING: &[&str] = &[
+    "judge", "audit", "review", "read", "count", "measure", "check",
+];
+// PROCESS: GUESS
+const APART: usize = 3;
 
 // How a word laid by hand opens.
 const BY_HAND: &str = "asked by hand:";

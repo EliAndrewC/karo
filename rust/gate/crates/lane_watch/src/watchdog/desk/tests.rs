@@ -215,6 +215,34 @@ fn an_ask_that_judges_the_desk_goes_to_a_reader_of_its_own() {
     }
 }
 
+// Would catch a job that only names the desk sent to its reader, which does none: six owed items went there so from 2026-12-28 to 2027-01-02.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
+#[test]
+fn a_job_that_only_names_the_desk_goes_to_the_helper_that_does_jobs() {
+    let w = World::new("desk-job");
+    let job = "watchdog: owed item due - #825 533 T04 was briefed with no wait on T09 (desk note in karo-handoffs/533-T04-notes.md tells its builder to hand in after both): check develop holds 533 T09";
+    assert!(w.step(1.0, vec![finding(find::LANE, job)]).is_empty());
+    assert_eq!(*w.agents.borrow(), [AGENT]);
+    for ask in [
+        "watchdog: owed item due - #616 make semantic-find then prints NOT SEARCHED BY MEANING with a count), run make semantic-index once. A desk helper is ended after 30 minutes. Done when a search prints no such count",
+        "owed: #842 2. file that the watchdog sent #616, a job to run, to desk-read instead of session-desk (search titles first)",
+        "owed: #665 read /karo/.git/karo-reports/desk-first-looks-2026-12-28.md for the figures",
+        "watchdog: owed item due - #678 run S2505 (a desk helper hands it on, never runs it): decide on the fixed read",
+        "watchdog: owed item due - #1048 for the session to remove (a desk helper deletes nothing): no check",
+        "owed: #5 run the check. The desk helper deletes nothing",
+        "owed: #5 run the check; the desk waits",
+    ] {
+        assert!(!judges(ask), "{ask}");
+    }
+    for ask in [
+        "owed: #587 S1844's desk is live: read its first reports (desk lines of watchdog.jsonl)",
+        "asked by hand: Judge whether the desk's reports hold.",
+        "watchdog: owed item due - #9 count what the desk kept back",
+    ] {
+        assert!(judges(ask), "{ask}");
+    }
+}
+
 // A condition that holds is found at each check: it is asked once an hour, not once a minute.
 // Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
 #[test]
