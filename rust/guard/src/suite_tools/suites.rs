@@ -316,9 +316,9 @@ impl Machine for Here {
     }
 
     fn beside(&self, run: &mut dyn FnMut()) -> Option<f64> {
-        let before = karo_os::calm::piece();
+        let before = karo_os::calm::timed(&karo_os::calm::PIECE);
         run();
-        let after = karo_os::calm::piece();
+        let after = karo_os::calm::timed(&karo_os::calm::PIECE);
         karo_os::calm::ratio(&self.common.join("hooks-test/calm"), before, after)
     }
 }

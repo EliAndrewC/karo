@@ -2,7 +2,10 @@
 
 use karo_os::tempdir::TempDir;
 
-use super::{clear, filed, landed, read, set, turned, Named, FILE, FILED_FIRST, PUT_OFF};
+use super::{
+    clear, filed, landed, ranked_first, read, set, turned, Named, BY_PROGRAM, FILE, FILED_FIRST,
+    PUT_OFF,
+};
 
 fn mark(name: &str, words: &str, utc: &str) -> Named {
     Named {
@@ -60,11 +63,13 @@ fn what_a_filing_said_is_no_mark_and_goes_as_the_task_lands() {
     set(t.path(), "502 T44", PUT_OFF, "u1").unwrap();
     set(t.path(), "502 T45", FILED_FIRST, "u1").unwrap();
     set(t.path(), "502 T26", "first", "u2").unwrap();
+    set(t.path(), "502 T46", BY_PROGRAM, "u1").unwrap();
+    assert_eq!(ranked_first(t.path()), ["502 T45", "502 T46"]);
     let his = [mark("502 T26", "first", "u2")];
     assert_eq!(read(t.path()), his);
     assert_eq!(filed(t.path(), PUT_OFF), ["502 T44"]);
     assert_eq!(filed(t.path(), FILED_FIRST), ["502 T45"]);
-    let gone = ["502 T44", "502 T45", "502 T26"].map(str::to_owned);
+    let gone = ["502 T44", "502 T45", "502 T26", "502 T46"].map(str::to_owned);
     landed(t.path(), &gone).unwrap();
     landed(t.path(), &gone).unwrap();
     assert!(filed(t.path(), PUT_OFF).is_empty() && filed(t.path(), FILED_FIRST).is_empty());

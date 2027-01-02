@@ -51,7 +51,8 @@ fn a_ref_is_asked_once_a_reading_and_afresh_in_the_next() {
     let at = Path::new("/no-such-repository");
     let tip = || id(at, *STAGING).unwrap();
     assert_eq!((tip(), tip(), git.asks()), ("one".into(), "one".into(), 2));
-    let outer = Reading::begin();
+    let outer = Reading::joined().unwrap();
+    assert!(Reading::joined().is_none());
     assert_eq!((tip(), tip(), git.asks()), ("one".into(), "one".into(), 3));
     git.moved("two");
     let both = (tip(), now(at, *STAGING).unwrap());

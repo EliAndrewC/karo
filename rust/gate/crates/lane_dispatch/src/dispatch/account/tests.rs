@@ -607,6 +607,13 @@ fn a_key_refused_early_is_tried_again_only_where_it_had_not_served() {
     let launched = karo_lane_facts::launched::path(&common);
     std::fs::create_dir_all(launched.parent().unwrap()).unwrap();
     super::marks::mark(&common, "eli", "2027-01-01T10:00:00Z").unwrap();
+    // with no transcripts' directory no key is seen to have served
+    assert!(!super::spend::served(
+        &common,
+        None,
+        "eli",
+        "2027-01-02T00:00:00Z"
+    ));
     let eli = json!({"utc": "2027-01-01T06:00:00Z", "tree": "/t", "account": "eli"}).to_string();
     let went_on =
         json!({"utc": "2027-01-01T08:00:00Z", "tree": "/t", "account": "julie", "session": "s"});

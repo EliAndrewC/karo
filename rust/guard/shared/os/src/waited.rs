@@ -251,6 +251,12 @@ mod tests {
         assert_eq!(found.inside, BTreeSet::from([2, 3, 5]));
         assert_eq!(found.timers, BTreeMap::from([(5, 5000)]));
         assert_eq!(above(&found, 5), BTreeSet::from([2, 3]));
+        let ring = Look {
+            inside: BTreeSet::from([1, 2]),
+            parents: BTreeMap::from([(1, 2), (2, 1)]),
+            ..Look::default()
+        };
+        assert_eq!(above(&ring, 1), BTreeSet::from([1, 2]));
         assert!(!found.at_work);
         for state in ["R", "D"] {
             put(3, 7, state, "", "bash\0");
@@ -259,6 +265,19 @@ mod tests {
         std::fs::remove_dir_all(dir.path().join("3")).unwrap();
         let after = look(dir.path(), &found, "/test-a.sh");
         assert_eq!(after.inside, BTreeSet::from([2, 5]));
+    }
+
+    // Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.
+    // Would catch a child's output lost to the looks beside it, and its work told as a wait of the program named.
+    // SLOW: it starts a program and waits for one look past its end.
+    #[test]
+    fn a_child_s_output_comes_with_the_seconds_it_waited() {
+        let mut sh = std::process::Command::new("sh");
+        sh.args(["-c", "sleep 0.05; echo said"])
+            .stdout(std::process::Stdio::piped());
+        let child = crate::spawn::spawn(&mut sh).unwrap();
+        let (out, idle) = output(child, "/no-such-suite.sh").unwrap();
+        assert_eq!((out.stdout.as_slice(), idle), (&b"said\n"[..], 0.0));
     }
 
     // Asserts HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused.

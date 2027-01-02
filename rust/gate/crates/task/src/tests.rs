@@ -24,6 +24,7 @@ fn the_binary_s_three_verbs_are_dispatched() {
     assert!(crate::cli("task-withdraw", &[], &root)
         .stderr
         .starts_with("usage: make task-withdraw"));
+    assert_eq!(crate::cli("pool-hold", &[], &root).code, 0);
     assert!(crate::cli("builder-done", &[], &root)
         .stderr
         .starts_with("usage: make builder-done"));

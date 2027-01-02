@@ -96,4 +96,25 @@ mod tests {
         let held = tree(&dir.join("gone").to_string_lossy(), "462", &["T1"]);
         assert!(!Edits::of(&dir).holds(&held, "a.md"));
     }
+
+    // Catches the lane's runner giving the answer it kept once the file it was read from has moved.
+    // Asserts POOL_TREES_KEPT_BUSY.overlap_by_change.
+    #[test]
+    fn the_runner_s_kept_answer_is_made_anew_as_the_file_moves() {
+        crate::builder_queue::lasting::RUNNER.set(true);
+        let dir = karo_os::tempdir::TempDir::new("changed-kept");
+        std::fs::write(dir.join("a.md"), "a").unwrap();
+        let git = |words: &[&str]| {
+            let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+            let all = [&who[..], words].concat();
+            assert!(karo_os::testkit::git::run(&dir.to_string_lossy(), &all).ok());
+        };
+        git(&["init", "-q"]);
+        git(&["add", "-A"]);
+        git(&["commit", "-qm", "x"]);
+        let held = tree(&dir.to_string_lossy(), "462", &["T1"]);
+        assert!(!Edits::of(&dir).holds(&held, "a.md"));
+        std::fs::write(dir.join("a.md"), "moved").unwrap();
+        assert!(Edits::of(&dir).holds(&held, "a.md"));
+    }
 }

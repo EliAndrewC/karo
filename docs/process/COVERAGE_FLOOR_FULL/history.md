@@ -92,3 +92,13 @@
   The figures: `specs/open/features/538-coverage-overhaul/measurements/2027-01-01/closing-run/results.md`.
 - **Rejected**: looking the run's lines up in the list by number alone, which calls a reworded line new.
 - **Reopens**: the next validation names a line of that list.
+
+## The 81 lines that came in after the coverage list was read are tested (2027-01-02, 538 T53, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T50, not enough because a case was left: code landed after the list of 2026-12-31 was read, and the
+  closing run at eb34105af98 found 81 such lines of T53's in 11 crates. **The cause**: only the landing gate asks coverage, so a line landed by
+  another route or after a list stands untested till a closing run.
+- **Taken**: each line is run by a test of its own crate. `calm::piece` became `calm::timed(&calm::PIECE)` and the retry of `cpu::ended` became
+  `interrupted`, so that tests on values reach them; a closure that no case could call in a test became a function of `std` (`str::is_empty`).
+- **Rejected**: a test that times the whole piece of work of `calm`: 70 ms of shell for one line.
+- **Reopens**: the next closing run lists more than 5 lines of these crates that code landed before 538 T53 brought in.

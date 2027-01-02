@@ -99,10 +99,16 @@ pub fn ended(mut child: Child) -> std::io::Result<(ExitStatus, f64, u64)> {
         if unsafe { wait4(pid, &raw mut status, 0, usage.as_mut_ptr()) } == pid {
             return Ok((ExitStatus::from_raw(status), seconds(&usage), bytes(&usage)));
         }
-        let e = std::io::Error::last_os_error();
-        if e.kind() != std::io::ErrorKind::Interrupted {
-            return Err(e);
-        }
+        interrupted(std::io::Error::last_os_error())?;
+    }
+}
+
+// Nothing where a signal cut the wait short, which is then made again; else the error itself.
+fn interrupted(e: std::io::Error) -> std::io::Result<()> {
+    if e.kind() == std::io::ErrorKind::Interrupted {
+        Ok(())
+    } else {
+        Err(e)
     }
 }
 
@@ -283,6 +289,10 @@ mod tests {
         assert_eq!((idles.0.code(), idles.0.signal()), (None, Some(9)));
         assert!(idles.1.unwrap() < first.unwrap());
         assert_eq!(by_waited(|| 7), (7, None));
+        // what the thread had counted before is kept beside what this run waited for
+        let had = WAITED.get().unwrap();
+        let more = by_waited(|| sh("exit 0")).1.unwrap();
+        assert!(WAITED.get().unwrap() >= had + more - 0.001);
     }
 
     // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
@@ -292,5 +302,8 @@ mod tests {
         let mut child = crate::spawn::spawn(&mut std::process::Command::new("true")).unwrap();
         child.wait().unwrap();
         assert!(waited(child).is_err());
+        let of = |kind| interrupted(std::io::Error::from(kind));
+        assert!(of(std::io::ErrorKind::Interrupted).is_ok());
+        assert!(of(std::io::ErrorKind::NotFound).is_err());
     }
 }

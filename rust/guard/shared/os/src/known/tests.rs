@@ -361,6 +361,8 @@ fn a_path_a_commit_lacks_is_kept_for_the_same_words_alone() {
     super::keep(show.clone(), "show main:a", &lacks);
     assert_eq!(super::kept(&show, "show main:a"), Some(lacks));
     assert_eq!(super::kept(&show, "show HEAD:a"), None);
+    // no words ask nothing that an id holds
+    assert!(!super::holds(&[]));
     let (_t, main, _) = laid("known-lacks");
     let batch = |name: &str, n: &str| {
         let asked = of_objects(&git(&main, "cat-file --batch"), name).unwrap();

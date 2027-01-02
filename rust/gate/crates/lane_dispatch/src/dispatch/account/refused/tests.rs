@@ -113,7 +113,7 @@ fn an_end_of_another_kind_marks_no_key() {
     std::fs::write(&file, &text).unwrap();
     assert!(super::last_refused(&file, "2099-01-01T00:00:00Z").is_none());
     let now = karo_gate_core::record::repo::utc_now();
-    assert_eq!(marks::standing(&common, "eli", &now, &|_| false), None);
+    assert_eq!(marks::standing(&common, "eli", &now, &str::is_empty), None);
 }
 
 // A builder with no transcript is read by its output, and given its first prompt again; one whose command is not on record is not started.

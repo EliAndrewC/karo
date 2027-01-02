@@ -392,6 +392,13 @@ fn a_remembered_sched_ok_holds_nothing_and_the_next_write_drops_it() {
     let text = std::fs::read_to_string(path(&common)).unwrap();
     let dropped = !text.contains("468 T228") && !text.contains("state");
     assert!(dropped, "{text}");
+    // a wait for the GM outlives a hold set over it
+    let names = parse("470 T3").unwrap();
+    let on = ["GM:Q1".to_owned()];
+    set_as(&common, &names, ("asked", "t"), (None, &on)).unwrap();
+    set(&common, &names, "a program's", "t2").unwrap();
+    assert!(waits_for_gm(&read(&common), "470 T3").is_some());
+    assert!(waits_for_gm(&read(&common), "470 T2").is_none());
 }
 
 // A soft cap's pause stands while its account's cap is at or under the figure it was made at, and stands no more - for every reader

@@ -339,6 +339,11 @@ fn a_moved_branch_has_the_moved_task_alone_parsed_again() {
     let own = |files: &[Arc<Listed>]| files.iter().find(|f| f.id() == "S9").unwrap().task.is_ok();
     assert!(cut.is_err() || !own(&cut.unwrap()));
     assert!(own(&read(&id())));
+    // one filed with no type is held to it here too
+    let untyped = format!("{open}/S901.md");
+    put(&untyped, "---\nid: S901\ntitle: t\n---\n");
+    let found = read(&id());
+    assert!(found.iter().any(|f| f.id() == "S901" && f.task.is_err()));
 }
 
 // Would catch a header GitHub shows as a YAML error, and a quoted value that a reader gets back with its quotes or changed.

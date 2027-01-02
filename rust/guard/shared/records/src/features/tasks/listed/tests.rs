@@ -309,6 +309,40 @@ fn a_file_s_rows_are_kept_and_not_its_text() {
     assert_eq!(asked, (2, 2));
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Would catch: a file listed whose text git does not give read as holding a row, or ending the reading of the others.
+#[test]
+fn a_file_git_gives_no_text_of_has_no_row() {
+    let [one, two] = ["b1", "b2"].map(|n| n.repeat(20));
+    let (root, kept) = ("a1".repeat(20), one.clone());
+    let answer = move |cmd: &Command, _: &str| {
+        let verb = cmd.get_args().nth(2).unwrap().to_str().unwrap();
+        let said = match verb {
+            "rev-parse" => root.clone(),
+            "ls-tree" => format!("100644 blob {one}\topen/a.md\x00100644 blob {two}\topen/b.md\0"),
+            _ => format!("{kept} blob 4\nheld\n{two} missing\n"),
+        };
+        Some(std::process::Output {
+            status: std::process::ExitStatus::default(),
+            stdout: said.into_bytes(),
+            stderr: Vec::new(),
+        })
+    };
+    let mut paths = vec!["specs/open/a.md".to_owned(); LIST_FROM];
+    paths[1] = "specs/open/b.md".to_owned();
+    let before = karo_os::spawn::answering(Some(std::rc::Rc::new(answer)));
+    let of = |_: &str, text: &str| text.to_owned();
+    let got = rows(
+        Path::new("/no-such-repository/mute"),
+        &whole("1"),
+        &paths,
+        &of,
+    );
+    karo_os::spawn::answering(before);
+    let got = got.unwrap();
+    assert_eq!((&*got[0], &*got[1]), ("held", ""));
+}
+
 // Would catch: a directory beside the spec root, or one whose name only opens with its name, answered from the spec root's listing.
 #[test]
 fn a_directory_outside_the_spec_root_is_left_to_git() {

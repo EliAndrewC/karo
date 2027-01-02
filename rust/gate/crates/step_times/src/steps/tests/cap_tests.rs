@@ -189,6 +189,23 @@ fn a_guard_s_kind_is_told_by_what_it_computed() {
     let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(begins(DAY - 1));
     let all = [("bell-hooks", 0.02, 0.019), ("door-hooks", 0.02, 0.001)];
     karo_os::guard_times::add(&w.at("hooks"), "PreToolUse", &all, at);
+    // another guard with four fast runs and two far past them, all at the low cap: the slow ones are counted among the low
+    for (slot, secs) in [
+        (1, 0.02),
+        (2, 0.02),
+        (3, 0.02),
+        (4, 0.02),
+        (5, 30.0),
+        (6, 30.0),
+    ] {
+        let later = at + std::time::Duration::from_secs(600 * slot);
+        karo_os::guard_times::add(
+            &w.at("hooks"),
+            "PreToolUse",
+            &[("late-hooks", secs, secs * 0.9)],
+            later,
+        );
+    }
     let name = "2026-03-01T00:00:00Z.0";
     let new = std::fs::read(w.at("hooks/guard-seconds").join(name)).unwrap();
     std::fs::create_dir_all(w.at("hooks/guard-times")).unwrap();
@@ -208,4 +225,11 @@ fn a_guard_s_kind_is_told_by_what_it_computed() {
     assert_eq!(cpu, Some(0.019));
     assert_eq!(of("door-hooks"), (Kind::Waits, 0.02113, Some(0.001)));
     assert_eq!(of("aged-hooks"), (Kind::Unknown, 0.02113, None));
+    let late = of("late-hooks");
+    assert_eq!(late.0, Kind::Computes);
+    let row = kept
+        .iter()
+        .find(|r| r.step == "hook:late-hooks:PreToolUse")
+        .unwrap();
+    assert_eq!((row.slow, row.low_slow), (2, Some(2)));
 }

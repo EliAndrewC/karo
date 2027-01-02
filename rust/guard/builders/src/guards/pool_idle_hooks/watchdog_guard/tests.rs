@@ -84,6 +84,24 @@ fn nothing_runs_for_another_session_or_once_its_own_has_ended() {
     assert_eq!(written("/no/such/file"), None);
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.reminder_taken_on.
+// Would catch: the session's own shells not read where a stop on the GM's word is past and an owed item is due, so that no line is said.
+#[test]
+fn an_owed_item_due_past_a_stop_on_the_gm_s_word_wakes_the_session() {
+    let (_dir, common, input) = world("owed");
+    let _hook = testkit::hook(false);
+    let lane = lane_dir(&common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let stop =
+        json!({"t": 1.0, "event": "stop", "reason": "off", "until": 2.0, "gm": "turn it off"});
+    karo_lane::lane_wake::watchdog::record(&common, &stop).unwrap();
+    let item = json!({"note": "ask the GM", "when": "2026-01-01", "state": "open"});
+    std::fs::write(common.join(karo_lane::owed_due::FILE), format!("{item}\n")).unwrap();
+    let woke = cli(&input.to_string());
+    let held = woke.stderr.contains("an owed item is due: #1 ask the GM");
+    assert!(held, "{woke:?}");
+}
+
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
 #[test]
 fn a_session_s_start_and_each_stop_run_it_with_async_rewake() {

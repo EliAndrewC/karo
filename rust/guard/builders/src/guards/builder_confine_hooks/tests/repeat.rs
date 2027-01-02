@@ -28,6 +28,8 @@ fn a_check_repeated_in_a_counted_loop_is_refused_before_it_starts() {
         "make under-load CMD=\"make rust-test CRATE=rust/x FRESH=1\" COPIES=2 LOOPS=9 MAX_MINUTES=5",
         "for i in $(seq 25); do make rust-test CRATE=rust/x || break; done",
         "for i in $(seq 25); do make rust-test CRATE=rust/x || exit 1; done # it goes on",
+        // an escaped `#` opens no comment
+        "for i in 1 2; do echo \\#; make rust-test CRATE=rust/x; done",
         &by_cd,
         &commented,
         &written,

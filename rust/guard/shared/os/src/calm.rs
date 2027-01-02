@@ -8,20 +8,16 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Instant;
 
-// The piece of work: 66 to 83 ms of the processor on a machine at a load of 51 (5 runs, 2026-12-31).
+// The piece of work, as the shell's words: 66 to 83 ms of the processor on a machine at a load of 51 (5 runs, 2026-12-31).
 // PROCESS: GUESS
-const PIECE: &str = "i=0; while [ $i -lt 20000 ]; do i=$((i+1)); done; for n in 1 2 3 4 5 6 7 8 9 10; do /bin/true; done";
+pub const PIECE: [&str; 2] = ["-c", "i=0; while [ $i -lt 20000 ]; do i=$((i+1)); done; for n in 1 2 3 4 5 6 7 8 9 10; do /bin/true; done"];
 // The times kept before the least of them is taken for a calm machine's: the first few may all be a busy one's.
 // PROCESS: GUESS
 const FEW: usize = 10;
 
-// The seconds the piece of work takes now, none where it cannot be started.
+// The seconds a shell given `words` ([`PIECE`], to time the piece of work now) takes, none where it cannot be started or it fails.
 #[must_use]
-pub fn piece() -> Option<f64> {
-    timed(&["-c", PIECE])
-}
-
-fn timed(words: &[&str]) -> Option<f64> {
+pub fn timed(words: &[&str]) -> Option<f64> {
     let from = Instant::now();
     let mut sh = Command::new("/bin/sh");
     sh.args(words).stdin(Stdio::null());
@@ -82,7 +78,7 @@ mod tests {
     // Would catch a piece of work that the shell refuses, which would give every suite no ratio, and a refused one timed.
     #[test]
     fn the_piece_of_work_is_one_the_shell_takes() {
-        assert!(timed(&["-n", "-c", PIECE]).is_some_and(|s| s > 0.0));
+        assert!(timed(&["-n", PIECE[0], PIECE[1]]).is_some_and(|s| s > 0.0));
         assert_eq!(timed(&["-c", "exit 1"]), None);
     }
 }

@@ -214,6 +214,9 @@ fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
     assert_eq!(ids(&of_dir(&d), false), ["S1", "S2"]);
     // and back, from the other folder
     reopen_withdrawn(&d, holding(&of_dir(&d), "S2").unwrap()).unwrap();
+    // opened, it has no closed record to open again, and the file is named
+    let why = reopen_withdrawn(&d, holding(&of_dir(&d), "S2").unwrap()).unwrap_err();
+    assert!(why.contains("S2"), "{why}");
     assert_eq!(ids(&of_dir(&d), false), ["S1"]);
     close(&d, holding(&of_dir(&d), "S2").unwrap(), &[]).unwrap();
     // a copy still open beside its finished file goes alone, the finished one as it was

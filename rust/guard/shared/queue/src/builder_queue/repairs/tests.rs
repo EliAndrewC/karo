@@ -40,6 +40,9 @@ const DONES: &str = concat!(
     "\n",
     r#"{"utc": "2026-11-28T02:00:01Z", "event": "done", "detail": "461 T14", "commit": "bbb", "handed_in": true}"#,
     "\n",
+    // another event's line answers nothing
+    r#"{"utc": "2026-11-28T02:00:03Z", "event": "brief", "detail": "done", "repair_of": "r0"}"#,
+    "\n",
 );
 
 // The coordinator's tree of the develop branch layout whose common directory is `common` (`<checkout>/.git`): where the readers

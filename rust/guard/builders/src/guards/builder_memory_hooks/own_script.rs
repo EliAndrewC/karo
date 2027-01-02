@@ -53,10 +53,7 @@ mod tests {
         };
         decide(&e, &Session::from_input(&e.input))
             .into_iter()
-            .filter_map(|a| match a {
-                Answer::Notice(text) => Some(text),
-                _ => None,
-            })
+            .map(|a| format!("{a:?}"))
             .collect()
     }
 

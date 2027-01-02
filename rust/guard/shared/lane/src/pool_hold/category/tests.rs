@@ -234,6 +234,7 @@ fn a_recorded_category_holds_its_type_domain_or_feature_until_it_is_lifted() {
     std::fs::write(common.join(FILE), "{torn").unwrap();
     assert_eq!(standing(&common), []);
     let gone = common.join("no/such");
+    assert!(super::write(&gone, &[]).unwrap_err().contains(FILE));
     // the log line goes first, and is what fails
     assert!(set(&gone, &all)
         .unwrap_err()

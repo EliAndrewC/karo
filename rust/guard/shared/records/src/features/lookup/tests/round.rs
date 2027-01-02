@@ -32,6 +32,9 @@ fn a_wait_that_leads_back_to_its_task_is_named_with_its_way() {
     );
     let on = |id: &str, w: &str| round(At::Tree(&d), id, &[w.to_owned()]);
     assert_eq!(on("S2", "S1").unwrap(), "S2 waits on S1, which waits on S2");
+    // a task about to be filed is held to the same
+    let filed = crate::features::lookup::round_filed(&d, "S2", &["S1".to_owned()]);
+    assert_eq!(filed, on("S2", "S1"));
     let far = on("F3.T1", "S1").unwrap();
     assert_eq!(
         far,
@@ -58,7 +61,7 @@ fn every_standing_round_is_named_once() {
             (&format!("{ALONE}/S1.md"), &waiting("S1", "S2")),
             (&format!("{ALONE}/S2.md"), &waiting("S2", "S1")),
             (&format!("{ALONE}/S3.md"), &waiting("S3", "S1")),
-            (&format!("{ALONE}/S4.md"), &waiting("S4", "")),
+            (&format!("{ALONE}/S4.md"), &waiting("S4", "S99")),
             ("specs/open/features/3-a/spec.md", "# A\n"),
             (
                 "specs/open/features/3-a/tasks/F3.T1.md",

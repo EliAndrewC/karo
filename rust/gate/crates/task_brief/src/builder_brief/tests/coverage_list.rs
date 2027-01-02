@@ -53,4 +53,14 @@ fn a_coverage_task_is_briefed_with_its_list_carried_to_the_trees_head() {
     assert!(got.contains("3 listed, 2 dropped"), "{got}");
     let want = "  ~ rust/a/src/lib.rs\n  ~ in f:\n  ~ 4 [not run] one();\n  ~ 6 [not run, holds a closure] let g = v.map(|x| x);\n  ~ rust/a/src/m.rs\n  ~ in f:\n  ~ 3 [not run] one();\n";
     assert!(got.ends_with(want), "{got}");
+    // a task that names a list that is not there gets no line
+    let text = std::fs::read_to_string(root.join(task)).unwrap();
+    put(&root, task, &text.replace(list, "specs/none.txt"));
+    assert_eq!(coverage_list::line(&root, &common, "9001", "T01"), "");
+    // a list that cannot be written is said, and the task's own is named
+    put(&root, task, &text);
+    std::fs::remove_dir_all(common.join("karo-coverage")).unwrap();
+    std::fs::write(common.join("karo-coverage"), "").unwrap();
+    let out = coverage_list::line(&root, &common, "9001", "T01");
+    assert!(out.starts_with("LIST: not written ("), "{out}");
 }

@@ -169,6 +169,9 @@ fn a_scratch_clone_goes_with_the_work_trees_inside_it() {
     };
     write(drive.path(), MARKER, "");
     let scratch = clone("scratch");
+    // a folder that cannot be read, or that lies in no scratch folder, is no scratch clone
+    assert!(!super::scratch_alone(Path::new("/no/such")));
+    assert!(!super::scratch_alone(Path::new("/usr")));
     let gone = |at: &str| held_by_dir(&format!("rm -rf {at}"), "/", "").is_none();
     // the test's own folder may itself lie under `/tmp`
     let in_tmp = drive.path().canonicalize().unwrap().starts_with("/tmp");

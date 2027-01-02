@@ -230,6 +230,7 @@ fn a_task_filed_by_hand_and_closed_since_settles_its_finding() {
 
 // Would catch a task left off the GM's list or told to them at each look, one filed into a closed task, and a failed filing, or a failed note, that wakes the session.
 // Asserts TARGET_TIME_RATCHETED.past_figure_worked.
+// SLOW: eight batches of the runner over a real repository
 #[test]
 fn a_listed_task_is_put_on_the_gm_s_list_and_told_once_waking_nobody() {
     let w = World::new("watched-listed");
@@ -300,6 +301,15 @@ fn a_listed_task_is_put_on_the_gm_s_list_and_told_once_waking_nobody() {
     batch(&w, 9800.0, "rust/c/n.rs", "");
     assert_eq!((told(), of(&w, "owed").len()), (None, 0));
     assert!(waiting(&w.common).iter().any(|f| f.key == "n"));
+    // figures its task holds already add nothing to it, and it is put forward all the same
+    let held = format!("{TASKS}/{id}.md");
+    let text = format!("---\nid: {id}\ntitle: a cause\n---\n3.0\n");
+    on_staging(&w.root, &held, Some(&text));
+    let before = filer.count();
+    raised.keep(&w.common).unwrap();
+    batch(&w, 9600.0, "rust/c/f.rs", "");
+    assert_eq!(filer.count(), before);
+    assert!(!waiting(&w.common).iter().any(|f| f.key == "s"));
 }
 
 // The marks of a builders' step have a colon, and S3730 writes such a value quoted. Would catch a finding filed anew at every look since its

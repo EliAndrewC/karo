@@ -518,6 +518,12 @@ fn a_wait_by_the_pid_file_of_a_detached_trial_is_counted() {
         (Some(sh(its)), 2, 13, "ok"),
     ];
     assert_eq!(counted(&rows, its), Some(12.0));
+    // a call that ends with its own `wait` is not detached, and its pid file still names its trial
+    let waited = Some(sh(
+        "make callgrind > log 2>&1 & echo $! > /tmp/470-t06-c.pid; wait",
+    ));
+    let rows = [(waited, 0, 0, "ok"), (Some(sh(named)), 1, 13, "ok")];
+    assert_eq!(counted(&rows, named), Some(12.0));
 }
 
 // Catches S3574's hour: an optimized build of a scratch copy and the waits on it uncounted; with it, a debug build counted.

@@ -4864,6 +4864,10 @@
     },
     {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks/watchdog_guard/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.reminder_taken_on"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/watchdog_guard/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_guarded"
     },
     {

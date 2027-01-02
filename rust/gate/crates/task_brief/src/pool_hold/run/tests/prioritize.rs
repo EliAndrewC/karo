@@ -516,6 +516,31 @@ fn a_task_that_waits_for_the_gm_stays_held_and_off_the_list() {
     assert!(got.stdout.contains("9001 T08 not pulled"), "{}", got.stdout);
     assert!(!pool_hold::run::standing_priority(&common).contains(&name[0]));
     assert_eq!(pool_hold::read(&common)[0].on, on);
+    // nor does the run list lift it
+    let got = run(
+        &root,
+        &super::super::Words {
+            tasks: "9001 T08".to_owned(),
+            ..Words::default()
+        },
+        "u",
+    );
+    assert!(
+        got.stdout.contains("9001 T08 listed and still held"),
+        "{}",
+        got.stdout
+    );
+    // a task whose builder stopped for their word waits for it too, with no hold of its own
+    let stop = serde_json::json!({"utc": "2026-12-21T02:12:00Z", "event": "move", "move": "run-early", "task": "9001 T06", "why": "it needs the GM's yes"});
+    let lane = common.join("karo-lane");
+    std::fs::create_dir_all(&lane).unwrap();
+    std::fs::write(lane.join(karo_text::names::LANE_LOG), format!("{stop}\n")).unwrap();
+    let got = prioritize(&root, "T06", "9001");
+    assert!(
+        got.code == 2 && got.stderr.contains("stopped before building"),
+        "{}",
+        got.stderr
+    );
     // a program's filing is no naming of theirs: it places a task and lifts no hold, then or later
     pool_hold::set(
         &common,

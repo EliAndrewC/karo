@@ -8,7 +8,7 @@ const FILE: &str = "a/set.toml";
 fn git(at: &Path, args: &[&str]) -> String {
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     let said = super::git(at, &[&who[..], args].concat());
-    said.unwrap_or_else(|| panic!("{args:?}")).trim().to_owned()
+    said.unwrap().trim().to_owned()
 }
 
 // `staging` moved onto a commit in which the file reads `to`, none taking it out; the tree put back where it stood, as it read there.

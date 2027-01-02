@@ -256,6 +256,13 @@ fn one_event_in_two_helpers_words_is_one_item_and_a_telling_marks_what_follows()
         stamp(100)
     ));
     assert!(held, "{note}");
+    // of two tellings within the hour, the latest is the one named
+    let mut later = row.clone();
+    later["done"] = json!(stamp(150));
+    std::fs::write(d.join(FILE), format!("{row}\n{later}\n")).unwrap();
+    news::keep(&d, 200, first, false).unwrap();
+    let note = news::untold(&d)[0].1["note"].as_str().unwrap().to_owned();
+    assert!(note.contains(&format!("at {} (#2)", stamp(150))), "{note}");
     // another matter, and an hour on
     news::keep(
         &d,

@@ -35,7 +35,7 @@ fn a_refused_key_stays_marked_till_its_month_turns_or_a_day_at_its_start() {
         let got = standing(&common, "eli", now, &|at| at == refused);
         let same = super::month::of(now) == super::month::of(refused);
         assert_eq!(got.is_some(), same, "{refused} at {now}, served");
-        assert_eq!(standing(&common, "julie", now, &|_| true), None);
+        assert_eq!(standing(&common, "julie", now, &str::is_empty), None);
     }
     // one refusal read twice is one line
     mark(&common, "eli", "2027-02-03T05:01:00Z").unwrap();
@@ -63,6 +63,6 @@ fn a_key_refused_in_one_of_two_projects_is_marked_in_both() {
     }
     let at = "2027-01-15T10:00:00Z";
     mark(&o, "eli", at).unwrap();
-    assert_eq!(standing(&f, "eli", at, &|_| false).as_deref(), Some(at));
-    assert_eq!(standing(&f, "julie", at, &|_| true), None);
+    assert_eq!(standing(&f, "eli", at, &str::is_empty).as_deref(), Some(at));
+    assert_eq!(standing(&f, "julie", at, &str::is_empty), None);
 }

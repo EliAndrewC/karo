@@ -36,6 +36,9 @@ fn a_program_is_started_for_a_wait_alone() {
     }
     // a wait with no program to stand in looks again to its deadline, and what it then says is the lock's own answer
     assert!(within_by(none, &lock, 0.05).unwrap().is_none());
+    // a timeout that is no number is no deadline
+    let free = dir.path().join("sub/free");
+    assert!(within_by(none, &free, f64::NAN).unwrap().is_some());
     // a child that answers neither taken (0) nor held (1) - `expr -x 0` exits 2 - is an error
     assert!(taken("expr", &other, "-x").is_err());
     // let go by name, not by the drop alone: a child another test's thread has forked but not yet exec'd holds a copy of the
@@ -250,16 +253,14 @@ fn a_quiet_tool_that_ignores_term_is_killed_after_the_grace() {
     let d = crate::tempdir::TempDir::new("ignores-term");
     let script = "trap '' TERM; : > trapped; sleep 1200; : > lived";
     // a longer limit only where a loaded host's `sh` had not set its trap within the shorter
-    for limit in LIMITS_MS {
+    let trapped = LIMITS_MS.into_iter().any(|limit| {
         let start = std::time::Instant::now();
         let times = (Duration::from_millis(limit), SHORT_GRACE);
         assert!(!within_grace(d.path(), "sh", &["-c", script], times));
         assert!(start.elapsed() < Duration::from_secs(600));
-        if d.path().join("trapped").exists() {
-            break;
-        }
-    }
-    assert!(d.path().join("trapped").exists() && !d.path().join("lived").exists());
+        d.path().join("trapped").exists()
+    });
+    assert!(trapped && !d.path().join("lived").exists());
 }
 
 // Catches a hook held by a process its program left behind with the output pipe open: past the limit what was said is the answer,
@@ -286,14 +287,11 @@ fn a_tool_whose_child_keeps_its_output_open_is_waited_for_no_longer_than_its_lim
             })
         };
         // a longer limit only where a loaded host's `sh` had not said its word within the shorter
-        let (mut said, mut took) = ask(LIMITS_MS[0]);
-        for limit in &LIMITS_MS[1..] {
-            if said.out == "out" {
-                break;
-            }
+        let mut answers = LIMITS_MS.into_iter().map(|limit| {
             end_left();
-            (said, took) = ask(*limit);
-        }
+            ask(limit)
+        });
+        let (said, took) = answers.find(|(said, _)| said.out == "out").unwrap();
         // still running: neither its end nor a kill of it is what closed the wait
         assert!(end_left());
         assert!(took < Duration::from_secs(600));
