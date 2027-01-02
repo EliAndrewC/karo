@@ -352,14 +352,6 @@
       "name": "scripts/gates/karo-gate.sh"
     },
     {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
-      "name": "S1642"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
-      "name": "S3789"
-    },
-    {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-17/477-t740-measure-split-rss/results.md",
       "name": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t664-crate-peak-rss/results.md"
     },
@@ -5801,6 +5793,10 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/looks.jsonl",
+      "name": "S1642"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/looks.jsonl",
       "name": "S2237"
     },
     {
@@ -5814,6 +5810,10 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/looks.jsonl",
       "name": "S2756"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/looks.jsonl",
+      "name": "S3789"
     }
   ],
   "rules": [

@@ -405,10 +405,6 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
-      "name": "specs/open/features/538-coverage-overhaul/request.md"
-    },
-    {
-      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S1091"
     },
     {
@@ -1254,10 +1250,6 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
       "name": "specs/closed/standalone-tasks"
-    },
-    {
-      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
-      "name": "specs/open/features/538-coverage-overhaul/shape.md"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
