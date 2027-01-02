@@ -127,7 +127,7 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
         return Vec::new();
     }
     let filed = failing(&rows, &lines, clock).map(|since| late(&since).keep(at.common));
-    let unfiled = filed.and_then(Result::err).map(|e| e.to_string());
+    let unfiled = filed.and_then(Result::err).map(crate::failed::said);
     let refused = super::launch::release(at.common, at.env, LOOK).err();
     wrote(
         at,

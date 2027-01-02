@@ -129,7 +129,8 @@ fn one(
     let stays = |task: &str, why: &str| {
         format!("pool-hold: {feature} {task} waits well past the rest of its feature and is still in it: {why}. Move it out once that is over: {}\n", command(task))
     };
-    let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    // a coordinator's tree that stands nowhere is not this one, which does
+    let real = |p: &Path| std::fs::canonicalize(p).ok();
     if real(&Layout::from_common(common).coordinator()) != real(root) {
         return stays(
             task,

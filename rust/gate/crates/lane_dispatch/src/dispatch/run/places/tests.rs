@@ -88,3 +88,31 @@ fn the_next_stopped_task_waits_for_the_place_of_the_one_being_started() {
     assert!(!has(&common, &due, &named("900 T1")));
     assert!(has(&common, &due, &[]));
 }
+
+// Catches a stopped task briefed again under a pause that starts nothing, or one the GM named under the soft cap's that is not.
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
+#[test]
+fn a_stopped_task_is_briefed_again_under_a_pause_only_where_the_gm_named_it() {
+    let (_t, common) = world("t538-paused");
+    assert!(has(&common, &[], &[]), "none to place");
+    let at = karo_os::iso::parse("2026-12-22T04:00:00Z").unwrap();
+    let picked = || stopped::pick(&common, (&[], &[]), (at, 60.0), false).map(|(name, _)| name);
+    karo_lane::pool_hold::pause(&common, "the GM's pause", SINCE).unwrap();
+    assert_eq!(picked(), None);
+    let soft = |start: &str| karo_lane::pool_hold::Pause {
+        start: vec![start.to_owned()],
+        one_by_one: false,
+        reason: "the weekly soft cap (100%) is reached".to_owned(),
+        utc: SINCE.to_owned(),
+        soft_cap: Some(karo_base::soft_cap::SoftCap {
+            account: "t538-none".to_owned(),
+            usage: 100.0,
+            cap: 100.0,
+            resets: None,
+        }),
+    };
+    for (start, goes) in [("900 T9", None), ("900 T1", Some("900 T1"))] {
+        karo_lane::pool_hold::pause_as(&common, &soft(start)).unwrap();
+        assert_eq!(picked().as_deref(), goes);
+    }
+}

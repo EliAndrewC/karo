@@ -91,4 +91,8 @@ fn a_phase_that_is_none_is_refused_and_the_tenth_task_is_asked() {
     assert_eq!(ask("", Some(&d)).unwrap().field, "Target");
     let why = ask("trial", Some(&d)).unwrap_err();
     assert!(why.contains("the feature is Target: give no:"), "{why}");
+    put(&root, &format!("{D}/spec.md"), "**Shape**: Overhaul\n");
+    let why = ask("trial", Some(&d)).unwrap_err();
+    let phases = "give design or reference change or trials or rollout or no:";
+    assert!(why.contains(phases), "{why}");
 }

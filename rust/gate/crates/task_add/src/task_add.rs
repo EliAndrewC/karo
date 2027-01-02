@@ -450,13 +450,14 @@ fn note(
     let title = title.as_str();
     let place = placing(title, asks);
     researched(&root, (false, physical), asks);
-    asks.or(no_task(&root, title, env), &[], || ());
+    asks.or(no_task(&root, title, env), &[], Default::default);
     let (feature, d) = if alone {
         ("standalone", Ok(own_file::folder(&root)))
     } else {
         (args[0].as_str(), placed(&root, &args[0]))
     };
-    let d = asks.or(d, &[], || root.clone());
+    // a refusal ends the filing at `asks.end`, before the folder is read
+    let d = asks.or(d, &[], Default::default);
     let (section, section_path) = asks.section(cwd, section);
     let into = asks.or(fold::into::asked(env, &section, physical), &[], String::new);
     listed(&root, title, &section_path, false, asks);
@@ -607,5 +608,7 @@ mod waits;
 mod wide;
 pub mod wrote;
 
+#[cfg(test)]
+mod error_words_tests;
 #[cfg(test)]
 mod tests;

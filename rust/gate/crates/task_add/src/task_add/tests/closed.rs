@@ -72,6 +72,24 @@ fn a_task_filed_into_a_closed_feature_is_refused_its_successors_named() {
     assert!(!said.stdout.contains("closes it"), "{}", said.stdout);
 }
 
+// Would catch a feature whose folder stands among the closed ones asked for a TYPE= it cannot use, in place of being refused.
+// Asserts FEATURE_TASK_CAP.closed_takes_none.
+// SLOW: a whole filing in a repository
+#[test]
+fn a_feature_in_the_closed_folder_is_refused_with_no_type_asked() {
+    let (_dir, root) = quick_repo("task-add-closed-folder");
+    let d = "specs/closed/features/9004-w";
+    put(&root, &format!("{d}/plan.md"), "");
+    put(&root, &format!("{d}/spec.md"), "# W\n\n**Status**: Done\n");
+    landed(&root);
+    let env = env_of(&[("TASK_TYPE", "")]);
+    let said = super::super::cli_with(&words(&["9004"]), &root, "a late finding", &env);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    let why = super::told(&said);
+    assert!(why.contains("9004-w's spec Status closes it"), "{why}");
+    assert!(!why.contains("TYPE="), "{why}");
+}
+
 // Would catch a cap on how many tasks a feature holds: one of 99 files its 100th, one of 120 its 121st.
 // Asserts FEATURE_TASK_CAP.task_cap.
 #[test]

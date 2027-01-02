@@ -16,6 +16,8 @@ use serde_json::{json, Map, Value};
 
 use crate::log;
 
+mod in_program;
+pub(crate) use in_program::in_program;
 pub mod account;
 pub mod alone;
 pub mod builder;

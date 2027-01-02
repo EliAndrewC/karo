@@ -165,6 +165,7 @@ fn a_task_held_long_after_the_rest_is_moved_out_with_its_hold() {
 
 // Catches a move that takes away what the feature itself waits for, one made in a builder's tree, one of a task a builder has, and a hold of no known length acted on.
 // Asserts FEATURE_TASK_CAP.late_task_split_out.
+// SLOW: a whole move in a repository
 #[test]
 fn a_held_task_that_cannot_be_moved_stays_and_its_command_is_said() {
     let (_told, root, common) = pool("late-stays");
@@ -206,6 +207,11 @@ fn a_held_task_that_cannot_be_moved_stays_and_its_command_is_said() {
         &env_of(&[UNTIL]),
     );
     assert_eq!((bad.code, bad.stdout.as_str()), (2, ""));
+    // as is one asked where there is no repository
+    let out = karo_gate_core::ci::fixtures::no_repo("late-no-repo");
+    let held = reply("held\n".to_owned(), String::new(), 0);
+    let env = env_of(&[("POOL_HOLD_TASKS", "9001 T03"), UNTIL]);
+    assert_eq!(super::held(&out, held, &env).stdout, "held\n");
     let none = [("POOL_HOLD_TASKS", "9009 T01 9001 T77"), UNTIL];
     let said = super::held(
         &root,

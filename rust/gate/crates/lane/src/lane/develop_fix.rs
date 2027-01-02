@@ -37,11 +37,21 @@ pub(super) fn cli(
         now: &crate::hold::now,
         checks: &checks,
         make: &snapshot::make,
-        pause: &|| pause(common, stop_s),
-        resume: &|| check::start(common, &runner::runner_exe(common, exe), "setsid", start_s),
+        pause: &pausing(common, stop_s),
+        resume: &resuming(common, exe, start_s),
         refresh: &snapshot::tools,
     };
     develop_fix(&fix, &ask)
+}
+
+// [`pause`] and the start after it, as the command calls them while it moves `develop`.
+// Named, since a closure in the command's own words runs in a whole walk alone
+fn pausing(common: &Path, stop_s: f64) -> impl Fn() -> Result<bool, String> + '_ {
+    move || pause(common, stop_s)
+}
+
+fn resuming<'a>(common: &'a Path, exe: &'a Path, start_s: f64) -> impl Fn() -> Reply + 'a {
+    move || check::start(common, &runner::runner_exe(common, exe), "setsid", start_s)
 }
 
 // Promotion's runner ended at once: whether one ran, or that it still holds its lock.

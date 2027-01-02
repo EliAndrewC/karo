@@ -141,6 +141,12 @@ fn a_move_cut_short_and_run_again_keeps_the_hold_over_old_and_new() {
             assert!(pool_hold::holding(&held, n).is_some(), "{n}");
         }
     }
+    // a task the move renamed nowhere, and a hold file of no list, give no hold
+    let mut lost = one("S3390", "T12");
+    lost.moved.clear();
+    assert_eq!(carried(&dir, &lost), Ok(Vec::new()));
+    let mut none = json!({});
+    assert!(super::held(&json!({}), &mut none, &one("S3390", "T12")).is_empty());
     // a task nothing holds is given no hold
     assert_eq!(carried(&dir, &one("S3391", "T12")), Ok(Vec::new()));
 }

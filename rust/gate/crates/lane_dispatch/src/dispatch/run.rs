@@ -687,6 +687,15 @@ pub fn handouts_until(
     handed(common, env, now, stopping, None).0
 }
 
+// The sweep's starts beyond its own places: one for each of the other project's `builders`, where there is one (`paired`).
+fn theirs(paired: bool, builders: usize) -> usize {
+    if paired {
+        builders
+    } else {
+        0
+    }
+}
+
 // [`handouts_until`] with at most `bound` starts, and why it began no more: a sweep of one start is another project's scheduler's
 // ([`other::one`]), which sees to the next itself.
 fn handed(
@@ -731,8 +740,7 @@ fn handed(
     let most = karo_text::builder_pool::read(common).len().max(builders)
         + karo_lane::tiers::lights(common);
     let pair = karo_lane::pair::of(common);
-    // a place the other project is to fill is one of the sweep's starts too
-    let theirs = pair.as_ref().map_or(0, |_| builders);
+    let theirs = theirs(pair.is_some(), builders);
     let other = other::Other::of(common, pair, env, (now, retry_s), stopping);
     let filled = several::fill(
         common,
@@ -805,8 +813,9 @@ pub fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
 
 // [`room`] for `builders` more: the one about to start and those under way beside it, whose memory the figures do not show yet.
 fn room_for(common: &Path, env: &dyn Fn(&str) -> Option<String>, builders: usize) -> bool {
-    let own = || crate::gate::exe().map(|_| "/sys/fs/cgroup".to_owned());
-    let cgroup = env(CGROUP).or_else(own);
+    // PROCESS: `COVERAGE_FLOOR_FULL.own_lines_own_tests`: chosen on values, since a closure only the gate's own program runs is reached by no test
+    let gates = crate::gate::exe().is_some();
+    let cgroup = crate::dispatch::in_program(env(CGROUP), gates, "/sys/fs/cgroup");
     cgroup.is_none_or(|c| {
         let (mib, stall_pct) = karo_lane::tiers::start_room(common);
         let asks = mib.saturating_mul(builders as u64);

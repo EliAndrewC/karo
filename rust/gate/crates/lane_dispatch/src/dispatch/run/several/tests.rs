@@ -284,11 +284,8 @@ fn a_start_that_panics_ends_the_sweep_in_its_panic() {
     assert!(words.contains("the start's own"), "{words}");
 }
 
-// Catches room asked for one builder while others under way have not grown yet: 9,240 MiB free hold one start of 5,000 and not two.
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
-#[test]
-fn room_is_asked_for_every_start_under_way() {
-    let p = Pool::new("s1550-room");
+// A cgroup whose 9,240 MiB free hold one start of 5,000 and not two.
+fn room_for_one(p: &Pool) -> PathBuf {
     set(p.dir.path(), START_ROOM_MIB, "5000", BY).unwrap();
     let cg = p.dir.path().join("cg");
     std::fs::create_dir_all(&cg).unwrap();
@@ -299,6 +296,16 @@ fn room_is_asked_for_every_start_under_way() {
         "memory.pressure",
         "full avg10=0.00 avg60=0.00 avg300=0.00 total=1\n".to_owned(),
     );
+    cg
+}
+
+// Catches room asked for one builder while others under way have not grown yet: 9,240 MiB free hold one start of 5,000 and not two.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// SLOW: real starts on their own threads
+#[test]
+fn room_is_asked_for_every_start_under_way() {
+    let p = Pool::new("s1550-room");
+    let cg = room_for_one(&p);
     let briefs = [
         format!("{}{}{}", p.takes(1), p.waits("asked-again"), p.block(1)),
         format!("{}{}", p.takes(2), p.block(2)),
@@ -319,6 +326,32 @@ fn room_is_asked_for_every_start_under_way() {
     assert_eq!(tasks(&made), ["477 T1"]);
     assert_eq!(made[0]["move"], DISPATCHED);
     assert_eq!(*p.picked.lock().unwrap(), ["477 T1"]);
+    // and for the starts the other project's scheduler has under way as it asks for one here
+    // Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+    let p = Pool::new("t538-beside");
+    let cg = room_for_one(&p);
+    let cg = cg.to_string_lossy().into_owned();
+    let briefs = [format!("{}{}", p.takes(1), p.block(1))];
+    let pick = |back: &[String]| p.pick(&briefs, back);
+    // with one under way there, none; with none, this one
+    for (theirs, starts) in [("1", 0), ("0", 1)] {
+        let env = |k: &str| match k {
+            CGROUP => Some(cg.clone()),
+            crate::ask::UNDER_WAY => Some(theirs.to_owned()),
+            _ => Pool::env(k),
+        };
+        let made = dispatch_all(&p.common, &env, NOW, &pick, 1);
+        assert_eq!(made.len(), starts, "{made:?}");
+    }
+}
+
+// Catches the runner reading the registry each millisecond, and a test that waits a tenth of a second for a script that answered at once.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn a_program_looks_ten_times_a_second_and_a_test_each_millisecond() {
+    let ms = std::time::Duration::from_millis;
+    assert_eq!(karo_gate_core::program::as_program(super::look), ms(100));
+    assert_eq!(super::look(), ms(1));
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

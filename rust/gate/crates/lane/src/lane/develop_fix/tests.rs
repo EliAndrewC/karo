@@ -3,7 +3,7 @@
 
 use karo_gate_lane_base::check_lock;
 
-use super::pause;
+use super::{pause, pausing, resuming};
 use crate::asks::tests::repo;
 use crate::lane::tests::{ask, fake};
 
@@ -28,14 +28,18 @@ fn a_mend_s_words_are_read_from_the_environment() {
     assert!(r.stderr.contains("make promotion-mend C="));
 }
 
+// SLOW: a real process is started and ended
 #[test]
 fn promotion_s_runner_is_ended_at_once_and_whether_one_ran_is_told() {
     let dir = repo("lane-develop-fix-pause");
     let common = dir.path().join(".git");
-    assert_eq!(pause(&common, 0.1), Ok(false));
+    assert_eq!(pausing(&common, 0.1)(), Ok(false));
     fake(&common, check_lock::LOCK);
     assert_eq!(pause(&common, 5.0), Ok(true));
     assert_eq!(check_lock::holder(&common), None);
+    // started again, and here there is no program for it
+    let again = resuming(&common, std::path::Path::new("/no/such/karo-gate"), 0.1)();
+    assert!(!again.stderr.is_empty(), "{}", again.stdout);
 }
 
 // The lock held by a process that is no runner's group, so the stop's signals do not reach it.

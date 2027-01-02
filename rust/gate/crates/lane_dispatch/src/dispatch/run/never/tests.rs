@@ -79,3 +79,20 @@ fn a_held_name_is_worded_as_a_wait_words_it() {
     let words: Vec<&str> = words.iter().map(|w| w.as_deref().unwrap_or("-")).collect();
     assert_eq!(words, ["F468.T108", "S12", "F468", "S7", "-"]);
 }
+
+// Catches a hold on a feature's close that is not read as a wait on that feature, or one on another condition read as a wait.
+// Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
+#[test]
+fn a_hold_waits_on_the_feature_it_names_and_on_no_other_condition() {
+    let (t, common) = repo("t538-never-held");
+    let hold = |name: &str, on: &str| {
+        let (names, on) = ([name.to_owned()], [on.to_owned()]);
+        karo_lane::pool_hold::set_as(&common, &names, ("a reason", NOW), (None, &on)).unwrap();
+    };
+    hold("900 T1", "F901");
+    hold("900 T2", "GM");
+    let held = super::unfiled(&common, t.path(), 0.0);
+    let on = |who: &str| held.iter().find(|(w, _)| w == who).unwrap().1.clone();
+    assert_eq!(on("F900.T1"), ["F901"]);
+    assert!(on("F900.T2").is_empty());
+}

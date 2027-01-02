@@ -217,3 +217,34 @@ fn a_filing_from_a_session_the_runner_started_is_no_naming_of_the_gm_s() {
     assert_eq!(by_program, ["9001 T02"]);
     assert!(filed(&common, karo_lane::pool_hold::named::FILED_FIRST).is_empty());
 }
+
+// Catches a follow-up that stands on the list moved by `no`, a filing not asked given a place, and one that cannot be given its place
+// told as done or taken back.
+// Asserts BUILDER_SCHEDULING_POLICY.priority_asked.
+// SLOW: a whole filing in a repository
+#[test]
+fn a_follow_up_on_the_list_keeps_its_place_and_one_that_gets_none_says_the_command() {
+    use super::super::priority::{put as placed, Place};
+    let w = World::new("priority-follow-up");
+    ok(&w.filed("one", "first"));
+    let d = w.root.join("specs/open/features/9001-x");
+    let said = |id: &str, place: &Place| {
+        let filed = crate::reply("filed\n".to_owned(), String::new(), 0);
+        placed((&w.root, &d), (id, "one"), place, filed)
+    };
+    let list = w.list();
+    let kept = said("T02", &Place::No);
+    let words = "its place (PRIORITY=no, a follow-up) - ";
+    assert!(kept.stdout.contains(words), "{}", kept.stdout);
+    assert_eq!(said("T02", &Place::Unasked).stdout, "filed\n");
+    assert_eq!(w.list(), list);
+    let lock = common_of(&w.root).join(karo_lane::pool_hold::lock::FILE);
+    std::fs::remove_file(&lock).ok();
+    std::fs::create_dir(&lock).unwrap();
+    let no = said("T03", &Place::First);
+    assert_eq!((no.code, no.stdout.as_str()), (0, "filed\n"));
+    let words = "T03 filed, but given no place on the priority's list - ";
+    assert!(no.stderr.contains(words), "{}", no.stderr);
+    let command = "make prioritize T=T03 F=9001 puts it first";
+    assert!(no.stderr.contains(command), "{}", no.stderr);
+}

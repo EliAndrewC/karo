@@ -227,6 +227,11 @@ fn the_holder_is_the_tree_by_its_top_s_name_in_a_checkout_under_it_and_in_a_link
     ] {
         assert_eq!(tree_of(&cwd), tree);
     }
+    // one that is gone is named as it was given
+    assert_eq!(
+        tree_of(std::path::Path::new("/no/such")),
+        "the tree /no/such"
+    );
 }
 
 // Asserts LANE_HOLD_RELEASED.runner_held.

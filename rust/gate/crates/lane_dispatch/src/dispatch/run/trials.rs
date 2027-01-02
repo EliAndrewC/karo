@@ -114,7 +114,7 @@ pub fn sweep(at: At<'_>) -> Vec<Value> {
     let refused = super::launch::release(at.common, at.env, LOOK).err();
     made.extend(wrote(
         at,
-        json!({"move": LOOKED, "late": filed && unfiled.is_none(), "refused": refused, "unfiled": unfiled.map(|e| e.to_string())}),
+        json!({"move": LOOKED, "late": filed && unfiled.is_none(), "refused": refused, "unfiled": unfiled.map(crate::failed::said)}),
     ));
     made
 }

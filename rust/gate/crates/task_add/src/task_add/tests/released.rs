@@ -165,6 +165,7 @@ fn a_released_tree_s_own_file_is_committed_and_filed_onto_staging() {
 }
 
 // A note folded from a released tree is committed and filed onto staging as a task is.
+// SLOW: a whole filing in a repository
 #[test]
 fn a_released_tree_s_folded_note_is_committed_and_filed() {
     let (dir, root) = pool("released-fold", &[], 0);
@@ -183,6 +184,18 @@ fn a_released_tree_s_folded_note_is_committed_and_filed() {
     );
     let tasks = super::listed(&root);
     assert!(tasks.contains("      folded in: a late find\n"), "{tasks}");
+    // one under a standalone task, which names no feature
+    let alone = "specs/open/standalone-tasks/S1.md";
+    put(
+        &root,
+        alone,
+        "---\nid: S1\ntitle: a step\ntype: Lane\n---\n",
+    );
+    let env = [("KARO_GATE_BIN", gate.as_str()), ("TASK_FOLD_INTO", "S1")];
+    let said = super::super::cli_with(&[], &root, "a late find", &env_of(&env));
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let subject = head_subject(&root);
+    assert!(subject.starts_with("S1's folded note filed "), "{subject}");
 }
 
 #[test]

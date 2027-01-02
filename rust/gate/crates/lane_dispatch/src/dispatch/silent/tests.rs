@@ -137,6 +137,7 @@ fn a_silent_fix_up_builder_s_repair_is_briefed_again() {
     ] {
         log::append(&common, utc, event, &f).unwrap();
     }
+    assert_eq!(super::super::builder::stranded(&common, proc).len(), 1);
     // ended, but not for its silence: left
     assert!(restart_fixups(&common, &env, "2026-12-14T09:31:00Z", proc).is_empty());
     log::append(&common, "2026-12-14T09:30:00Z", moves::MOVE, &json!({"move": REAP, "why": SILENT, "agent_log": "/a/2.log", "signal": "TERM", "batch": "lane-469", "pid": 1})).unwrap();

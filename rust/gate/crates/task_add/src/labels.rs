@@ -22,6 +22,7 @@ use karo_records::features::{line_tags, task_view};
 use labels::{Labels, Row, FIELD, NONE};
 
 use crate::builder_tree::{pool, refused, Pool};
+use crate::task_add::{lookups::stderr_of, task_move::named};
 use crate::tick::Env;
 use crate::{read_strict, reply, write_file, Reply};
 
@@ -35,7 +36,7 @@ const SHOWN: usize = 15;
 // The verb from `cwd`, its words read from `LABELS_LABEL`, `_WEIGHT`, `_BUGS`, `_NAMES`, `_FILES`, `_WORDS`, `_SWEEP`, `_T` and `_CARRY`.
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
-    cli_with(cwd, &|k| std::env::var(k).ok())
+    cli_with(cwd, &karo_text::env::opt)
 }
 
 fn cli_with(cwd: &Path, env: Env) -> Reply {
@@ -214,11 +215,11 @@ fn write(root: &Path, files: &[(&PathBuf, &Listed, String)], env: Env) -> Result
     for (home, file, value) in files {
         if !held.contains_key(home) {
             let lock = crate::task_add::lock(root, home, env);
-            held.insert(*home, lock.map_err(|r| r.stderr)?);
+            held.insert(*home, lock.map_err(stderr_of)?);
         }
         let path = root.join(&file.path);
         let text = read_strict(&path)?;
-        let new = task_file::with_field(&text, FIELD, value).map_err(|why| why.join("; "))?;
+        let new = task_file::with_field(&text, FIELD, value).map_err(named(&file.path))?;
         write_file(&path, new.as_bytes())?;
     }
     Ok(())

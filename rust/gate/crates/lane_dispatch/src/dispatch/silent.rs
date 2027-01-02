@@ -130,13 +130,13 @@ pub fn restart_fixups(
             .rev()
             .find(|l| l["event"] == moves::MOVE && l["move"] == super::DISPATCH && l[LOG] == out)
             .and_then(|l| l[BRIEF].as_str());
-        let Some(brief) = brief else {
+        let silent = reaped_silent(&lines, out) && ends <= RESTARTS;
+        // one with no brief on record is left to the wake
+        let Some(brief) =
+            brief.filter(|_| silent || super::run::steps::given_back(common, env, now, &x))
+        else {
             continue;
         };
-        let silent = reaped_silent(&lines, out) && ends <= RESTARTS;
-        if !silent && !super::run::steps::given_back(common, env, now, &x) {
-            continue;
-        }
         // the line is a log line, so an object; its own stamp and event and the ended builder's fields are taken out, since it is
         // written again for a new one
         let mut m = x.as_object().cloned().unwrap_or_default();

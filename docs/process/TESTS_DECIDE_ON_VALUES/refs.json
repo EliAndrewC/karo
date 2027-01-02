@@ -317,6 +317,7 @@
     "rust/gate/crates/lane_batch/src/run/bare.rs",
     "rust/gate/crates/lane_batch/src/tests/held.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/several/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/new_project/e2e.rs",
     "rust/gate/crates/lane_dispatch/src/spec_cycle/hands.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/watched.rs",
@@ -4416,6 +4417,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/several/tests.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {

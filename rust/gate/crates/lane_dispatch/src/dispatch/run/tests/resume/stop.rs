@@ -28,7 +28,7 @@ fn stop_on(h: &Held, (task, reason): (&str, &str), proc: &Path, release: &str) -
         "F" => Some("477".to_owned()),
         "REASON" => Some(reason.to_owned()),
         "ON" => Some("session".to_owned()),
-        "LANE_RUN_STOP_TERM_S" => Some("0".to_owned()),
+        "LANE_RUN_STOP_TERM_S" => Some("0.05".to_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),
         _ => None,
     };
@@ -76,6 +76,7 @@ fn refused(r: &Reply, why: &str) {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// SLOW: the wait between the TERM and the KILL is a real one, of one look
 #[test]
 fn a_builder_deaf_to_a_term_and_a_check_that_went_on_without_it_are_both_ended() {
     let h = held("t49-stop", STATE);
@@ -115,6 +116,26 @@ fn a_builder_deaf_to_a_term_and_a_check_that_went_on_without_it_are_both_ended()
     refused(&stop(&h, "T16"), "no run-list builder of it is at work");
 }
 
+// Catches a check begun while the builder ends that outlives it, its tree then freed under it.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_process_begun_while_the_builder_ends_is_ended_with_it() {
+    let h = held("t538-joined", STATE);
+    let builder = stand::shell("sleep 300", MARKER, &h.tree);
+    let mut all = vec![builder];
+    let joined = |all: &mut Vec<u32>| {
+        super::super::super::stop::joined(all, &crate::dispatch::proc(), (&h.tree, MARKER));
+        all.len()
+    };
+    let before = joined(&mut all);
+    let late = stand::shell("sleep 30", MARKER, &h.tree);
+    assert!(joined(&mut all) > before && all.contains(&late));
+    // each once, however often it is looked for
+    let now = all.clone();
+    joined(&mut all);
+    assert_eq!(all, now);
+}
+
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_tree_with_changes_or_whose_release_is_refused_stays_held() {
@@ -137,6 +158,7 @@ fn a_tree_with_changes_or_whose_release_is_refused_stays_held() {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// SLOW: the stop command run whole, once for each refusal
 #[test]
 fn a_stop_with_nothing_to_stop_or_no_right_to_is_refused_and_writes_nothing() {
     let h = held("t49-stop-no", STATE);
@@ -149,6 +171,9 @@ fn a_stop_with_nothing_to_stop_or_no_right_to_is_refused_and_writes_nothing() {
     assert!(r.code == 2 && r.stderr.contains("make run-stop T="));
     assert_eq!(stop(&h, "").code, 2);
     refused(&stop(&h, "T17"), "no run-list builder of it is at work");
+    let gm = stop_on(&h, ("T16", "it waits for the GM's word"), &proc, "exit 0");
+    refused(&gm, "record that on the hold");
+    unwritten(&h);
     // a stop that names no end of its hold, one that names two, and a condition over already
     // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
     for (on, until, no) in [

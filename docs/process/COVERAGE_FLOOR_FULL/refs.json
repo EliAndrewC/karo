@@ -58,6 +58,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run.rs",
+      "citation": "// PROCESS: `COVERAGE_FLOOR_FULL.own_lines_own_tests`: chosen on values, since a closure only the gate's own program runs is reached by no test"
+    },
+    {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -291,6 +295,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/formatted.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/rows/tests.rs",
@@ -376,6 +381,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T02"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T03"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -1171,6 +1180,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T03"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T08"
     },
     {
@@ -1642,6 +1655,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/formatted.rs",
       "rule": "COVERAGE_FLOOR_FULL.unrun_message_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",

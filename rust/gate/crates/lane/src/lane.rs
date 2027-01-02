@@ -238,7 +238,7 @@ pub(crate) fn cli_in(
             )
         }),
         ["spec-cycle", "run", feature] => in_clone(&|c| {
-            karo_gate_lane_dispatch::spec_cycle::hands::cli(c, &|k| karo_text::env::opt(k), feature)
+            karo_gate_lane_dispatch::spec_cycle::hands::cli(c, &karo_text::env::opt, feature)
         }),
         // a script run apart from the session, `make quiet-job SCRIPT= WHAT=`, and that job itself
         ["quiet-job"] => in_clone(&|c| {
@@ -525,11 +525,7 @@ impl Reading {
         // Git was most of this command's time, so every ref `make lane` reads comes from one `for-each-ref`: the hand-in refs (the done
         // refs and the task branches), the tools' branch and the correctness tier's two.
         let (name, rev) = *crate::built::TOOLS_REF;
-        let tools = if rev.starts_with("refs/") {
-            rev.to_owned()
-        } else {
-            format!("refs/remotes/{rev}")
-        };
+        let tools = full_ref::full_ref(rev);
         let tips = Tips(asks.refs(&[
             REFS,
             *TASK_BRANCHES,
@@ -832,6 +828,7 @@ pub fn report(
 }
 
 mod develop_fix;
+mod full_ref;
 mod in_use;
 mod promotion_fix;
 mod stop;

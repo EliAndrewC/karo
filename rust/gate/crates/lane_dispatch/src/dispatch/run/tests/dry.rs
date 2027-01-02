@@ -91,6 +91,31 @@ fn a_list_with_fewer_tasks_to_start_than_free_trees_is_said_once_and_wakes() {
     assert_eq!(moves_named(&common, DRY).len(), 2);
 }
 
+// Would catch the GM told that the list runs dry without what the check of their goals found.
+// Asserts POOL_TREES_KEPT_BUSY.dry_list_said.
+// SLOW: the whole ranking of a repository
+#[test]
+fn a_dry_list_is_said_with_what_the_check_of_the_goals_found() {
+    use karo_gate_task_brief::pool_hold::goals::{self, Goals};
+    let (_t, common) = world("t538-dry-found", 0);
+    run_list(&common, &["451 T1"], "u1");
+    let mv = serde_json::json!({"move": super::super::spent::OUT, "at": "part"});
+    log::append(&common, NOW, moves::MOVE, &mv).unwrap();
+    // asked and not answered: it waits
+    assert!(said(&common, NOW, 0, false).is_empty());
+    let answer = Goals {
+        checked: "2026-12-18T05:10:00Z".to_owned(),
+        none: "seen whole".to_owned(),
+        ..Goals::default()
+    };
+    goals::write(&common, &answer).unwrap();
+    let line = line_of(&said(&common, NOW, 0, false));
+    assert!(
+        line.contains("running dry") && line.contains("seen whole"),
+        "{line}"
+    );
+}
+
 // Asserts POOL_TREES_KEPT_BUSY.dry_list_said.
 #[test]
 fn trees_past_the_count_no_tree_free_a_pause_or_a_landed_list_say_nothing() {

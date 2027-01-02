@@ -100,7 +100,7 @@ fn git(dir: &Path, args: &[&str], stdin: &str, index: Option<&Path>) -> Result<S
         cmd.env("GIT_INDEX_FILE", i);
     }
     let done = karo_gate_core::spawn::fed_bytes(&mut cmd, stdin.as_bytes().to_vec())
-        .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
+        .map_err(crate::failed::at(format!("git {}", args.join(" "))))?;
     if done.status.success() {
         return Ok(String::from_utf8_lossy(&done.stdout).into_owned());
     }

@@ -252,7 +252,10 @@ fn words_of(fields: &[(&str, &str)]) -> String {
 
 // The feature the bare references of the open task `b` are read in. The gather takes no file whose header does not read.
 pub(crate) fn origin_of(b: &super::gather::Open, closing: &str) -> String {
-    let fields = header::split(&b.text).map_or_else(|_| Vec::new(), |(fields, _)| fields);
+    let fields = header::split(&b.text)
+        .ok()
+        .map(|(fields, _)| fields)
+        .unwrap_or_default();
     file_origin(&fields, &b.id, closing)
 }
 

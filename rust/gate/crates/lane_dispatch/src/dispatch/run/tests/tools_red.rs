@@ -308,3 +308,20 @@ fn a_link_that_fails_for_a_symbol_is_the_code_s() {
     w.look();
     assert_eq!(w.open(), ["r1"]);
 }
+
+// Would catch a repair answered by hand that a good build says closed a second time.
+// Asserts HOOK_AND_GUARD_BRANCH.failed_build_opens_repair.
+#[test]
+fn a_good_build_says_nothing_of_a_repair_closed_already() {
+    let w = world("tools-closed");
+    w.fails(&w.moved("bad"), CODE, CARGO);
+    w.look();
+    let batch = repairs::open(&w.common).remove(0).batch;
+    let by_hand = json!({"utc": NOW, "event": "moot", "repair_of": "r1", "moot": "by hand", "batch": batch, "units": []});
+    crate::moot::append(&w.common, &by_hand).unwrap();
+    assert!(w.open().is_empty());
+    let _ = take_unread_split(&w.common);
+    w.builds(&w.moved("mended"));
+    w.look();
+    assert!(take_unread_split(&w.common).is_empty());
+}

@@ -36,7 +36,7 @@ pub(super) fn start(
     mv["pid"] = json!(sent.pid);
     mv["marker"] = json!(agent);
     mv["agent_log"] = json!(sent.log.to_string_lossy());
-    log::append(at.common, at.now, moves::MOVE, &mv).map_err(|e| e.to_string())?;
+    log::append(at.common, at.now, moves::MOVE, &mv).map_err(crate::failed::said)?;
     Ok(mv)
 }
 

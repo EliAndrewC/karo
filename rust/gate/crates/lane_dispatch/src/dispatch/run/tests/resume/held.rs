@@ -279,3 +279,24 @@ fn a_held_off_task_keeps_its_tree_only_where_there_is_work_in_it() {
         assert_eq!(given_back, !work, "{tag}: {w:?}");
     }
 }
+
+// Catches a tree held off with nothing changed in it that cannot be freed, and is not said to be held still.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_held_off_task_s_tree_that_cannot_be_freed_is_said_still_held() {
+    let h = held("t538-unfreed", "stopped before building");
+    git(&h.tree, &["init", "-q"]);
+    let id = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let commit = ["commit", "-q", "--allow-empty", "-m", "base"];
+    git(&h.tree, &[&id[..], &commit[..]].concat());
+    git(&h.tree, &["branch", "-f", "staging"]);
+    // the registry cannot be written
+    let to = format!("{}.tmp", karo_text::builder_pool::FILE);
+    std::fs::create_dir_all(h.common.join(to)).unwrap();
+    let d = json!({"task": h.name, FIELD: h.tree.to_string_lossy()});
+    let said = crate::dispatch::run::early::freed(&h.common, "2026-12-14T09:00:00Z", &d);
+    assert!(
+        said.contains("its tree unchanged and still held ("),
+        "{said}"
+    );
+}

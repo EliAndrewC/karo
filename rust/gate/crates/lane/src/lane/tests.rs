@@ -654,3 +654,20 @@ fn the_status_under_the_staged_tiers_reads_develop_s_tip_for_the_tools() {
     let said = ask(&["status"], dir.path());
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
 }
+
+// The verbs of the session's helper and of a spec's cycle reach their own refusals from the clone.
+// Asserts SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop.
+#[test]
+fn the_desk_s_and_the_spec_cycle_s_verbs_are_asked_of_the_clone() {
+    let dir = repo("lane-desk-cycle");
+    let r = ask(&["desk"], dir.path());
+    assert!(
+        r.code == 2 && r.stderr.contains("desk: give one of"),
+        "{}",
+        r.stderr
+    );
+    assert_eq!(ask(&["spec-cycle"], dir.path()).code, 2);
+    let r = ask(&["spec-cycle", "run", "900"], dir.path());
+    let none = r.stdout.contains("no ask of this feature stands");
+    assert!(r.code == 1 && none, "{}", r.stdout);
+}

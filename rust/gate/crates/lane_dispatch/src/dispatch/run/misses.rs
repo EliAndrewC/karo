@@ -118,6 +118,6 @@ fn start(at: At<'_>, program: &str) -> Result<Value, String> {
     let cmd = agent_command(at, &tree, (program, AGENT));
     let sent = crate::dispatch::start_asked(at.common, &tree, AGENT, &cmd, (prompt, &[]))?;
     let mv = json!({"move": ASKED, "since": at.now, "pid": sent.pid, "marker": AGENT, "agent_log": sent.log.to_string_lossy()});
-    log::append(at.common, at.now, moves::MOVE, &mv).map_err(|e| e.to_string())?;
+    log::append(at.common, at.now, moves::MOVE, &mv).map_err(crate::failed::said)?;
     Ok(mv)
 }

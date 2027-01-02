@@ -368,3 +368,17 @@ fn a_task_that_staging_lacks_after_its_filing_is_said_not_filed_with_the_reason(
         assert!(said.stderr.contains(&not), "{}", said.stderr);
     }
 }
+
+// Catches a fault of the tools' own filed in the project it was found in, its `FACTORY=` misread and not said.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
+#[test]
+fn a_filing_for_the_tools_project_that_cannot_be_made_is_refused() {
+    karo_text::env::set("TASK_FACTORY", "2");
+    let said = super::task_add(&[], std::path::Path::new("/no/such/tree"));
+    karo_text::env::unset("TASK_FACTORY");
+    assert!(
+        said.code != 0 && said.stderr.contains("FACTORY=2"),
+        "{}",
+        said.stderr
+    );
+}

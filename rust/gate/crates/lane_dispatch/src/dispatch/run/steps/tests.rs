@@ -245,4 +245,6 @@ fn a_tick_the_hand_in_made_is_taken_without_running_it() {
     assert!(!taken("/pool/b1", "F=537 T=T1,T4"));
     assert!(!taken("/pool/b1", "F=535 T=T1"));
     assert!(!taken("/pool/b2", "F=537 T=T1"));
+    // one that names no task is no step
+    assert!(!taken("/pool/b1", "F=537"));
 }

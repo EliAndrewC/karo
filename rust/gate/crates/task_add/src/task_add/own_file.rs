@@ -51,6 +51,16 @@ pub(super) fn refusal(why: &str) -> Reply {
     )
 }
 
+// [`refusal`] of words a step handed over.
+pub(super) fn refused(why: String) -> Reply {
+    refusal(&why)
+}
+
+// A filing that raised, not refused.
+pub(super) fn raise_add(why: String) -> Reply {
+    raised("task-add", String::new(), "", &why)
+}
+
 // What a filing writes, with its words less `--form`: a task's own file, or a note under another task. `Homeless` names neither a feature,
 // nor a task to go under, nor `FORM=file`.
 #[derive(Debug, PartialEq, Eq)]
@@ -615,12 +625,12 @@ fn text_of(
     let env = asks.env();
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase
     let feature = home.number.as_ref().map(|_| home.d.as_path());
-    let shape = super::shape::asked(root, feature, env).map_err(|why| refusal(&why));
+    let shape = super::shape::asked(root, feature, env).map_err(refused);
     let shape = asks.or(shape, &["SHAPE"], Default::default);
     let labeled = super::label::asked(root, line, drafted(text, LABELS), env);
     let labeled = labeled.map_err(|why| refusal(&why));
     let labeled = asks.or(labeled, &["LABELS"], String::new);
-    let change = super::change::block(root, line, text).map_err(|why| refusal(&why))?;
+    let change = super::change::block(root, line, text).map_err(refused)?;
     asks.end()?;
     *text += &types.asked.blocks;
     *text += &shape.block;
@@ -831,7 +841,7 @@ fn put(
     wrote: &mut Wrote,
 ) -> Result<(String, Reply), Reply> {
     karo_os::steps::at("task-add:id");
-    let tree = in_flight::hold(root).map_err(|why| raised("task-add", String::new(), "", &why))?;
+    let tree = in_flight::hold(root).map_err(raise_add)?;
     let (own, mut done) = filed(root, (home, &filing.said), quick, asks, wrote)?;
     drop(tree);
     if done.code == 0 {
@@ -883,7 +893,7 @@ fn filed(
         ));
     }
     let (own, id) = home.next(root).map_err(raise)?;
-    free(root, &id).map_err(|why| refusal(&why))?;
+    free(root, &id).map_err(refused)?;
     let (text, mut warned) = composed(said, (&own, &id), env)
         .map_err(|why| refusal(&format!("the task's file would be malformed: {why}")))?;
     // a wait on nothing would hold the task for ever (S3306)

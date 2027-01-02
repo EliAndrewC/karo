@@ -324,6 +324,16 @@ pub fn run(root: &Path, d: &Path, to: &Path, s: &Settings) -> Result<String, Str
     Ok(out)
 }
 
+// What a write or a removal at `path` that failed says.
+pub(super) fn at_path(path: &Path) -> impl FnOnce(std::io::Error) -> String + '_ {
+    move |e| format!("{}: {e}", path.display())
+}
+
+// What the file `file` that was not rewritten says.
+pub(crate) fn named(file: &str) -> impl FnOnce(Vec<String>) -> String + '_ {
+    move |why| format!("{file}: {}", why.join("; "))
+}
+
 // The task `b`'s own file written into the successor `dir` as `new`, its number and the task's id there, waiting on `on` beside what its
 // header says; its name there, for [`staged`].
 fn put_file(
@@ -333,15 +343,15 @@ fn put_file(
     m: &Settled,
     on: &[String],
 ) -> Result<String, String> {
-    let text = rewrite::own_file(&b.text, &b.id, new, &m.closing, &m.moved, on)
-        .map_err(|why| format!("{}: {}", b.file, why.join("; ")))?;
+    let text =
+        rewrite::own_file(&b.text, &b.id, new, &m.closing, &m.moved, on).map_err(named(&b.file))?;
     let mut name = format!("{}.md", rewrite::whole_id(new.0, new.1));
     if !is_home_dir(dir) {
         name = format!("{}/{name}", karo_records::features::tasks::DIR);
     }
     let at = dir.join(&name);
     let folder = at.parent().unwrap_or(dir);
-    std::fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
+    std::fs::create_dir_all(folder).map_err(at_path(folder))?;
     write_file(&at, text.as_bytes())?;
     Ok(name)
 }
@@ -479,7 +489,7 @@ fn closed(
         if let Some((f, n)) = moved.get(&id_key(id)).filter(|_| taken) {
             if taken_out {
                 let at = task_view::on_disk(d, file);
-                std::fs::remove_file(&at).map_err(|e| format!("{}: {e}", at.display()))?;
+                std::fs::remove_file(&at).map_err(at_path(&at))?;
                 let name = at.strip_prefix(d).unwrap_or(&at);
                 gone.push(name.to_string_lossy().into_owned());
                 continue;
@@ -607,7 +617,7 @@ fn finished(root: &Path, d: &Path, mut moved: Reply, env: Env) -> Reply {
 }
 
 // What a move printed, or why it stopped, as the command answers.
-fn answered(ran: Result<String, String>) -> Reply {
+pub(super) fn answered(ran: Result<String, String>) -> Reply {
     match ran {
         Ok(out) => reply(out, String::new(), 0),
         Err(e) if e.starts_with("task-move: refused") => reply(String::new(), format!("{e}\n"), 2),

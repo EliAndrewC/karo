@@ -1,6 +1,7 @@
 // The stand's shell reads the fixtures' forms as the real `sh` does, and its processes stand, take a signal and end as a real agent's
 // would.
 
+use std::panic::AssertUnwindSafe;
 use std::path::Path;
 use std::process::Command;
 
@@ -80,9 +81,9 @@ fn an_agent_stands_until_it_is_signalled_and_its_output_is_there_at_once() {
     assert!(!alive(said.pid));
     // a parent that waits ends with its child, and a signal to its group reaches both
     let parent = run("sleep 30 & wait").unwrap().pid;
-    let [child] = descendants(&t.proc(), parent)[..] else {
-        panic!("one child")
-    };
+    let children = descendants(&t.proc(), parent);
+    assert_eq!(children.len(), 1);
+    let child = children[0];
     assert!(alive(parent) && alive(child));
     assert!(signalled(&[Target::Process(child)], SIGTERM));
     assert!(!alive(parent) && !alive(child));
@@ -105,4 +106,47 @@ fn an_agent_stands_until_it_is_signalled_and_its_output_is_there_at_once() {
     drop(t);
     assert_eq!(crate::dispatch::proc(), Path::new("/proc"));
     assert!(!signalled(&[], SIGTERM));
+}
+
+// Catches a form the shell does not know run as though it did nothing, so that a test passes on a script the real shell reads otherwise.
+#[test]
+fn each_form_the_shell_does_not_know_stops_the_test_with_its_words() {
+    let (t, _) = repo("stand-forms");
+    for (script, said) in [
+        ("echo $(echo", "an open ("),
+        ("echo 'abc", "echo 'abc"),
+        ("printf 'a\\q'", "printf's \\q"),
+        ("printf '%d' 1", "printf's format"),
+        ("echo a >", "in ["),
+        ("case ;; esac", "does not know"),
+        ("> out", "no words"),
+        ("[ a -eq b ]", "[ a -eq b ]"),
+    ] {
+        let ran = std::panic::catch_unwind(AssertUnwindSafe(|| {
+            let mut sh = Command::new("sh");
+            karo_os::spawn::output(sh.args(["-c", script]).current_dir(t.path()))
+        }));
+        let why = ran.expect_err(script);
+        let why = why.downcast_ref::<String>().map_or("", String::as_str);
+        assert!(why.contains(said), "{script}: {why}");
+    }
+}
+
+// Catches a pattern of two words read as its first alone, a test of a word's being there misread, and a command with no folder
+// of its own, or a `sleep` that is the agent itself, not run as the system runs them.
+#[test]
+fn the_forms_the_stand_reads_beside_a_case_s_and_a_test_s() {
+    let (t, common) = repo("stand-case");
+    let mut sh = Command::new("sh");
+    sh.args([
+        "-c",
+        "case b in a|b) echo yes;; esac; [ -n x ] && echo full",
+    ]);
+    let ran = karo_os::spawn::output(sh.current_dir(t.path())).unwrap();
+    assert_eq!(String::from_utf8_lossy(&ran.stdout), "yes\nfull\n");
+    let mut bare = Command::new("sh");
+    let ran = karo_os::spawn::output(bare.args(["-c", "echo here"])).unwrap();
+    assert_eq!(String::from_utf8_lossy(&ran.stdout), "here\n");
+    let asleep = start(&common, "lane-9", &["sleep", "30"].map(str::to_owned)).unwrap();
+    assert!(lives(asleep.pid, "lane-9"));
 }

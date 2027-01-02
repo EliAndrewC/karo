@@ -52,12 +52,9 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
 // Starts the cycle of the ask `v`; one that cannot start is asked again at the next sweep.
 fn start(at: At<'_>, mut v: Value) -> Option<Value> {
     let tree = karo_text::layout::Layout::from_common(at.common).coordinator();
-    let own = crate::gate::exe().map(|_| {
-        karo_os::kept_build::launcher(&tree)
-            .to_string_lossy()
-            .into_owned()
-    });
-    let program = (at.env)(PROGRAM).or(own)?;
+    let launcher = karo_os::kept_build::launcher(&tree);
+    let gates = crate::gate::exe().is_some();
+    let program = dispatch::in_program((at.env)(PROGRAM), gates, &launcher.to_string_lossy())?;
     let feature = text(&v, "feature");
     let cmd = [&program, "lane", "spec-cycle", "run", &feature].map(str::to_owned);
     let told = karo_os::kept_build::told(&tree).map(|(k, t)| (k, t.to_string_lossy().into_owned()));
@@ -98,14 +95,15 @@ fn end(at: At<'_>, v: &Value) -> Vec<Value> {
         str::to_owned,
     );
     let owed = json!({"why": "spec-cycle", "feature": feature, "line": format!("lane: {said}{}", again(v, &said))});
+    // an end whose line is not written is read again at the next sweep, its ask still standing
     let first = log::written(at.common, at.now, "owed", &owed);
-    if first.is_none() {
-        return Vec::new();
-    }
-    let _ = std::fs::remove_file(ask::file(at.common, &feature));
     let mv = json!({"move": ENDED, "feature": feature, "agent_log": out, "said": said});
-    first
-        .into_iter()
-        .chain(log::written(at.common, at.now, moves::MOVE, &mv))
-        .collect()
+    let taken = |line| {
+        let _ = std::fs::remove_file(ask::file(at.common, &feature));
+        [
+            Some(line),
+            log::written(at.common, at.now, moves::MOVE, &mv),
+        ]
+    };
+    first.into_iter().flat_map(taken).flatten().collect()
 }

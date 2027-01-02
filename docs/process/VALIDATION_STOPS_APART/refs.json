@@ -71,6 +71,7 @@
     "rust/gate/crates/lane/src/validation.rs",
     "rust/gate/crates/lane/src/validation/tests.rs",
     "rust/gate/crates/lane_dispatch/src/moves.rs",
+    "rust/gate/crates/lane_dispatch/src/moves/tests.rs",
     "rust/gate/crates/lane_runner/src/runner/validation_tests.rs",
     "rust/gate/crates/lane_runner/src/runner/work_loop.rs",
     "rust/gate/crates/lane_snapshot/src/run.rs",
@@ -168,6 +169,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/moves.rs",
+      "rule": "VALIDATION_STOPS_APART.landing_tier_stopped"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/moves/tests.rs",
       "rule": "VALIDATION_STOPS_APART.landing_tier_stopped"
     },
     {

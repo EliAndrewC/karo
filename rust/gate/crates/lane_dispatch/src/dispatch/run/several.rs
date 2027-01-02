@@ -25,18 +25,18 @@ use super::other::Other;
 use super::{heads, held_back, next, places, room_for, Env, DISPATCHED};
 use crate::log;
 
-// How often the registry is read for the tree of the last start, as its brief runs.
+// How often, in milliseconds, the registry is read for the tree of the last start, as its brief runs.
 // PROCESS: NONE
-const LOOK: Duration = Duration::from_millis(100);
+const LOOK_MS: u64 = 100;
 
-// [`LOOK`] in a program; a millisecond in a test, whose scripts answer at once.
+// [`LOOK_MS`] in a program; a millisecond in a test, whose scripts answer at once.
 // PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
 pub(super) fn look() -> Duration {
-    if karo_gate_core::program::real() {
-        LOOK
+    Duration::from_millis(if karo_gate_core::program::real() {
+        LOOK_MS
     } else {
-        Duration::from_millis(1)
-    }
+        1
+    })
 }
 
 // A pick of the run list given the names held back: its name and its brief command ([`super::pick`]'s).
@@ -219,10 +219,11 @@ pub fn fill(
                     continue;
                 }
                 why = NO_PICK;
-                if under.freed(common, &ends, &seen) {
-                    continue;
+                // a tree that comes free while the others start is picked for again
+                if !under.freed(common, &ends, &seen) {
+                    break;
                 }
-                break;
+                continue;
             };
             why = USED_UP;
             let name = picked.0.clone();

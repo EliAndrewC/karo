@@ -15,6 +15,8 @@ struct Script {
     // The guard's refusals, each taken in turn; it passes once they are spent.
     guard: Mutex<Vec<&'static str>>,
     moved: i32,
+    // The agent that drafts the plan dies.
+    undrafted: bool,
     asked: Mutex<Vec<String>>,
 }
 
@@ -47,6 +49,9 @@ impl Hands for Script {
             .unwrap()
             .push(format!("{} {to}: {}", s.agent, s.prompt));
         if s.name == "plan-draft" {
+            if self.undrafted {
+                return Err("it died".to_owned());
+            }
             return Ok(Said {
                 id: to.to_owned(),
                 text: "COMMIT: none".to_owned(),
@@ -270,6 +275,19 @@ fn a_first_plan_is_drafted_beside_round_one_and_committed_after_faithful() {
         "Draft the first plan on the spec at aaaaaaa1, to /tmp/spec-cycle-900/plan.md alone"
     ));
     assert!(all.contains("Then align the plan's draft at /tmp/spec-cycle-900/plan.md"));
+    // with no draft come back, the plan is asked for whole
+    let s = Script {
+        undrafted: true,
+        ..Script::of(&[D1, D2], &["FAITHFUL"])
+    };
+    let ask = Ask {
+        plan: true,
+        ..asked()
+    };
+    assert!(cycle(&s, &ask).1);
+    assert!(s
+        .said()
+        .contains("Then draft the first plan on the spec as passed"));
 }
 
 // Asserts SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside.

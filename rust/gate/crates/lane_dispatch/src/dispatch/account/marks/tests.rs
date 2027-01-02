@@ -42,3 +42,27 @@ fn a_refused_key_stays_marked_till_its_month_turns_or_a_day_at_its_start() {
     let text = std::fs::read_to_string(dir.join(FILE)).unwrap();
     assert_eq!(text.lines().count(), 1, "{text}");
 }
+
+// Catches a key refused in one of two projects worked that the other tries again: the account is one.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over.
+#[test]
+fn a_key_refused_in_one_of_two_projects_is_marked_in_both() {
+    let t = karo_gate_core::ci::fixtures::no_repo("key-marks-two");
+    let [f, o] = ["f", "o"].map(|n| t.path().join(n));
+    let row = |n: &str, at: &std::path::Path| {
+        let at = at.display();
+        format!("[projects.{n}]\npath = \"{at}\"\nfolder = \"{n}\"\n")
+    };
+    let rows = [row("f", &f), row("o", &o)].concat();
+    std::fs::create_dir_all(f.join(".settings/project")).unwrap();
+    let list = format!("shared = \"/host\"\nfactory = \"f\"\nother = \"o\"\n{rows}");
+    std::fs::write(f.join(".settings/project/projects.toml"), list).unwrap();
+    let [f, o] = [f, o].map(|p| p.join(".git"));
+    for common in [&f, &o] {
+        std::fs::create_dir_all(common.join("karo-lane/agents")).unwrap();
+    }
+    let at = "2027-01-15T10:00:00Z";
+    mark(&o, "eli", at).unwrap();
+    assert_eq!(standing(&f, "eli", at).as_deref(), Some(at));
+    assert_eq!(standing(&f, "julie", at), None);
+}

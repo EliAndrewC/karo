@@ -282,6 +282,27 @@ fn a_continue_whose_run_list_changed_wakes_the_session_with_why() {
     );
 }
 
+// Catches a grant tried again for good though its builder's dispatch is not on the log, or the runner starts no builders any longer.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_grant_with_no_dispatch_or_no_run_to_start_from_is_not_tried_again() {
+    let (_t, common) = super::super::repo("t538-granted");
+    let env = crate::dispatch::tests::no_env;
+    let at = crate::dispatch::run::restart::At {
+        common: &common,
+        env: &env,
+        now: "2026-12-14T09:01:00Z",
+    };
+    let grant = json!({"of": "/a/1.log"});
+    let why = |lines: &[Value]| {
+        crate::dispatch::run::restart::granted(at, "true", lines, (&grant, false)).unwrap_err()
+    };
+    let ends = |why: &str| (why.to_owned(), false);
+    assert_eq!(why(&[]), ends("the lane's log holds no dispatch of it"));
+    let sent = json!({"event": moves::MOVE, "move": DISPATCHED, "agent_log": "/a/1.log"});
+    assert_eq!(why(&[sent]), ends("no run list stands"));
+}
+
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_continue_whose_tree_was_taken_or_briefed_by_hand_wakes_the_session_with_why() {

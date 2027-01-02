@@ -165,17 +165,12 @@ pub fn take(
 // Whether `hand` is a `make tick` of tasks the hand-in of dispatch line `d`'s builder has ticked: each `T=` task of its `F=` is
 // one that a hand-in from its tree since it started completes, or builds inside it. A task the hand-in's message leaves open is not.
 fn ticked_by_hand_in(common: &Path, d: &Value, hand: &str) -> bool {
-    let Some(words) = hand.strip_prefix("make tick F=") else {
+    // the words as [`of`] writes them
+    let words = hand.strip_prefix("make tick F=");
+    let Some((feature, rest)) = words.and_then(|w| w.split_once(" T=")) else {
         return false;
     };
-    let mut words = words.split_whitespace();
-    let (feature, tasks) = (
-        words.next(),
-        words.next().and_then(|w| w.strip_prefix("T=")),
-    );
-    let (Some(feature), Some(tasks)) = (feature, tasks) else {
-        return false;
-    };
+    let tasks = rest.split_whitespace().next().unwrap_or_default();
     let since = started_at(d);
     let mut ticked: Vec<(String, String)> = Vec::new();
     for l in kept::pool_lines(common, &["\"done\""]).iter() {

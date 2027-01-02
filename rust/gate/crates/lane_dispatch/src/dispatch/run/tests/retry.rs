@@ -274,3 +274,102 @@ fn a_repair_is_held_back_by_its_own_name_and_its_task_by_its_own() {
     assert!(super::super::holds(&task, &pick(&["T455"], false)));
     assert!(!super::super::holds(&task, &pick(&["T455"], true)));
 }
+
+// Catches a tree come free that waits out the poll: at an hour's poll only the wake can begin a second handout.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+// SLOW: real sweeps on their own threads, looked at each 20 ms
+#[test]
+fn a_tree_come_free_begins_the_handouts_again_before_their_poll() {
+    use karo_text::builder_pool::{self, Tree};
+    let (t, common) = repo("t538-woken");
+    let runner = karo_lane::tiers::RUN_DISPATCH;
+    karo_lane::tiers::set(t.path(), runner, "runner", super::BY).unwrap();
+    // every thread that asked what the handouts ask once a pass: the ends ask it too, in the one pass an hour's poll gives them
+    let asked = std::sync::Mutex::new(Vec::new());
+    let env = |k: &str| {
+        if k == "LANE_RUN_RETRY_S" {
+            asked.lock().unwrap().push(std::thread::current().id());
+        }
+        None
+    };
+    let twice = || {
+        let asked = asked.lock().unwrap();
+        (1..asked.len()).any(|n| asked[..n].contains(&asked[n]))
+    };
+    let mut trees = Vec::new();
+    let check = crate::supervised::Which::Check;
+    let again = super::super::with_beside_as(&common, check, &env, 3600.0, || {
+        let (bound, every) = (karo_base::poll::HUNG, std::time::Duration::from_millis(20));
+        karo_base::poll::until(bound, every, || {
+            // one more tree free at each look, so that one is free since any pass began
+            let tree = t.path().join(format!("b{}", trees.len()));
+            std::fs::create_dir_all(&tree).unwrap();
+            trees.push(Tree {
+                tree,
+                feature: String::new(),
+                tasks: Vec::new(),
+                since: String::new(),
+            });
+            builder_pool::write(&common, &trees).unwrap();
+            twice()
+        })
+    });
+    assert!(again);
+}
+
+// Catches the lane's own runner leaving a red batch's ended fix-up builder unsaid, or the session's restart unlooked for.
+// Asserts LANE_AGENT_ENDED_BY_RUNNER.silent_work_briefed_again.
+// SLOW: real sweeps on their own threads, a second pass waited for
+#[test]
+fn the_lane_s_runner_sees_to_its_fix_ups_and_the_session_s_restart() {
+    use crate::dispatch::{builder::FIELD, WOKE};
+    use serde_json::json;
+    let (t, common) = repo("t538-lane-beside");
+    let restarts = karo_lane::tiers::SESSION_RESTART;
+    karo_lane::tiers::set(t.path(), restarts, "on", super::BY).unwrap();
+    // with no fix-up builder to see to, the restart's look alone asks for the home
+    let home = std::sync::atomic::AtomicBool::new(false);
+    let env = |k: &str| {
+        home.fetch_or(k == "HOME", std::sync::atomic::Ordering::Relaxed);
+        None
+    };
+    let lane = crate::supervised::Which::Lane;
+    let seen = super::super::with_beside_as(&common, lane, &env, 0.05, || {
+        let (bound, every) = (karo_base::poll::HUNG, std::time::Duration::from_millis(2));
+        let looked = karo_base::poll::until(bound, every, || {
+            home.load(std::sync::atomic::Ordering::Relaxed)
+        });
+        for (event, f) in [
+            ("batch", json!({"batch": "lane-469"})),
+            (
+                "fixup",
+                json!({"batch": "lane-469", "repair": "r515", "ref": "refs/karo/batch/lane-469"}),
+            ),
+            (
+                "owed",
+                json!({"batch": "lane-469", "repair": "r515", "line": "batch lane-469 red", "moved": true, "pid": 1_999_999_999u32, "agent_log": "/a/2.log", FIELD: "/pool/b4"}),
+            ),
+        ] {
+            crate::log::append(&common, "2026-12-14T04:00:00Z", event, &f).unwrap();
+        }
+        let woke = || !moves_named(&common, WOKE).is_empty();
+        looked && karo_base::poll::until(bound, every, woke)
+    });
+    assert!(seen);
+}
+
+// Catches a runner told to stop that first reads every ended builder, each of which may be briefed again.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_runner_that_stops_leaves_the_ends_to_the_next() {
+    let (t, common) = repo("t538-stopping");
+    let mv = serde_json::json!({"move": super::super::DISPATCHED, "task": "477 T1", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/1.log", "marker": "run-x"});
+    let now = "2026-12-13T05:00:00Z";
+    crate::log::append(&common, now, crate::moves::MOVE, &mv).unwrap();
+    let (env, proc) = (crate::dispatch::tests::no_env, t.path().join("proc"));
+    let at: (&std::path::Path, &dyn Fn(&str) -> Option<String>) = (&common, &env);
+    let stopping = || true;
+    assert!(super::super::ended_until(at, now, &proc, &stopping).is_empty());
+    assert!(super::super::ends_until(at, now, &proc, &stopping).is_empty());
+    assert!(moves_named(&common, super::super::ENDED).is_empty());
+}

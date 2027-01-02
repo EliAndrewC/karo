@@ -127,6 +127,7 @@ impl Two {
 
 // Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
 // Catches places left empty while the other project has work, and builders past the one count of both.
+// SLOW: each start is a real shell of the other project
 #[test]
 fn a_factory_with_nothing_ready_gives_its_places_to_the_other_project_up_to_the_one_count() {
     let w = two("other-fills", (2, 0), 4);
@@ -141,9 +142,18 @@ fn a_factory_with_nothing_ready_gives_its_places_to_the_other_project_up_to_the_
     );
     // what each printed is cleared away
     let left = std::fs::read_dir(w.f.join(log::DIR)).unwrap();
-    assert!(!left
-        .flatten()
-        .any(|f| f.path().extension().is_some_and(|e| e == "out")));
+    let left: Vec<_> = left.flatten().collect();
+    assert!(!format!("{left:?}").contains(".out\""), "{left:?}");
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches a place left empty at a tie, where the factory looks first and finds nothing.
+// SLOW: each start is a real shell of the other project
+#[test]
+fn a_place_the_factory_finds_nothing_for_at_a_tie_goes_to_the_other_project() {
+    let w = two("other-fills-tie", (1, 1), 3);
+    let got = w.sweep(&w.takes(), NOW, &|_| None);
+    assert_eq!((w.at_work(), got.why.as_str()), (2, NO_PICK));
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
@@ -162,26 +172,52 @@ fn a_free_place_goes_first_to_the_project_with_fewer_at_work() {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
+// Catches a sweep whose starts are this project's own places alone: with one place that comes free again after each start, a pair of
+// projects starts twice, and a project in no pair has its own places alone.
+// SLOW: each start is a real shell of the other project
+#[test]
+fn the_other_project_s_places_are_among_the_sweep_s_starts() {
+    let w = two("other-theirs", (0, 0), 1);
+    let records = w.dir.path().join("f/.settings/switches.toml");
+    let set = "[run-dispatch]\nstate = \"runner\"\n[builders]\nstate = \"1\"\n[builders-light]\nstate = \"0\"\n";
+    std::fs::write(records, set).unwrap();
+    let mut trees = builder_pool::read(&w.f);
+    trees.truncate(1);
+    builder_pool::write(&w.f, &trees).unwrap();
+    // each builder started there has handed in by the time its start ends, so that no tree is held
+    let sh = w.script("echo 'run-handout: started 1: no more'");
+    let env = |k: &str| (k == SHELL).then(|| sh.clone());
+    let _ = super::super::handouts_until(&w.f, &env, NOW, &|| false);
+    assert_eq!(w.asked().len(), 2);
+    assert_eq!([true, false].map(|p| super::super::theirs(p, 4)), [4, 0]);
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
 // Catches a tie that gives the other project the first place, and the other project's own sweep starting the factory's builders.
 #[test]
 fn a_tie_is_the_factory_s_whose_sweep_alone_starts_both() {
     let level = two("other-tie", (1, 1), 6);
+    let sh = |_: &str| Some("sh".to_owned());
     let other = Other::of(
         &level.f,
         pair::of(&level.f),
-        &|_| Some("sh".to_owned()),
+        &sh,
         (NOW, 60.0),
-        &|| false,
+        &bool::default,
     );
     assert!(!other.unwrap().first());
-    let pair = pair::of(&level.f);
-    let theirs = Other::of(
-        &level.o,
-        pair,
-        &|_| Some("sh".to_owned()),
+    // a test that names no shell starts nothing there
+    let none = |_: &str| None;
+    let other = Other::of(
+        &level.f,
+        pair::of(&level.f),
+        &none,
         (NOW, 60.0),
-        &|| false,
+        &bool::default,
     );
+    assert!(other.is_none());
+    let pair = pair::of(&level.f);
+    let theirs = Other::of(&level.o, pair, &sh, (NOW, 60.0), &bool::default);
     assert!(theirs.is_none());
 }
 
@@ -406,12 +442,16 @@ fn the_other_project_s_runner_starts_its_own_builders_while_the_factory_s_cannot
     karo_os::tool::flock_released(&held);
     assert!(left_to_factory(&w.o));
     // and a project in no pair is its own runner's
-    assert!(!super::scheduled(&w.dir.path().join("s/.git"), &|_| None));
+    assert!(!super::scheduled(
+        &w.dir.path().join("s/.git"),
+        &karo_text::env::opt
+    ));
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.two_projects_one_scheduler.
 // Catches a start that hangs in the other project keeping the factory's promotion runner from its stop or its newer build for ten minutes,
 // and a stop at once of that runner, which ends its process group, ending the other project's start with it.
+// SLOW: a real process of the other project is started and left
 #[test]
 fn a_start_that_hangs_over_there_keeps_no_stop_of_the_factory_s_runner_waiting() {
     let w = two("other-stop", (1, 0), 4);
@@ -431,8 +471,7 @@ fn a_start_that_hangs_over_there_keeps_no_stop_of_the_factory_s_runner_waiting()
     let group = stat.rsplit_once(") ").unwrap().1.split(' ').nth(2);
     assert_eq!(group, Some(pid.to_string().as_str()));
     let left = std::fs::read_dir(w.f.join(log::DIR)).unwrap();
-    assert!(!left
-        .flatten()
-        .any(|f| f.path().extension().is_some_and(|e| e == "out")));
+    let left: Vec<_> = left.flatten().collect();
+    assert!(!format!("{left:?}").contains(".out\""), "{left:?}");
     karo_os::signal::send(super::Target::Group(pid), super::SIGKILL);
 }

@@ -217,6 +217,18 @@ fn the_guard_routes_a_review_or_refuses_it_and_make_and_git_run_in_the_tree() {
     });
 }
 
+// An agent that lives on after its reply is given its grace and then ended, its reply kept.
+// Asserts SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept.
+// SLOW: a real program is given its grace
+#[test]
+fn an_agent_that_lives_on_after_its_reply_is_ended_and_its_reply_kept() {
+    let w = World::new("cycle-lives-on", r#"say "COMMIT: aaaaaa$turn x"; sleep 30"#);
+    w.with(LONG, |h| {
+        let one = h.agent(start("spec-amend", None, Form::SpecAmend)).unwrap();
+        assert_eq!(one.text.trim(), "COMMIT: aaaaaa1 x");
+    });
+}
+
 fn vars<'a>(of: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<String> + 'a {
     move |k| {
         of.iter()
@@ -335,6 +347,7 @@ fn the_runner_starts_an_ask_and_says_its_end() {
 
 // The cycle whole: its tree made by `make`, its agents run, and the tree dropped once all is filed; each thing it lacks is said.
 // Asserts SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop.
+// SLOW: a whole cycle, its `make` and its agents real programs
 #[test]
 fn a_cycle_runs_from_its_ask_to_its_line() {
     let reply =
@@ -345,6 +358,7 @@ fn a_cycle_runs_from_its_ask_to_its_line() {
         hands::paced(&common, env, "900", pace(LONG)).stdout
     };
     assert!(go(&env).contains("no ask of this feature stands"));
+    assert_eq!(hands::cli(&common, &env, "900").stdout, go(&env));
     assert_eq!(ask::cli(&common, &vars(&ASKED), NOW).code, 0);
     let home = karo_text::layout::Layout::from_common(&common).coordinator();
     std::fs::create_dir_all(&home).unwrap();

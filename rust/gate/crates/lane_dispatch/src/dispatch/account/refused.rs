@@ -139,14 +139,14 @@ impl Found {
         let on = at_dispatch(at.common, &env)?;
         let mut prompt = match &self.session {
             Some(_) => told(&self.account, &on.said()),
-            None => std::fs::read_to_string(&self.prompt).map_err(|e| e.to_string())?,
+            None => std::fs::read_to_string(&self.prompt).map_err(crate::failed::said)?,
         };
         prompt.push_str(&finished::refused::kept(&proc(), &self.tree, &self.marker));
         let session = self.session.as_ref();
         let session = session.map(|(id, at)| (id.as_str(), at.as_str()));
         let to = (self.tree.as_path(), self.marker.as_str());
         let sent = alone::resume(at.common, to, (cmd, session), (&prompt, &on));
-        Ok((sent.map_err(|u| format!("{u:?}"))?, on))
+        Ok((sent.map_err(crate::failed::shown)?, on))
     }
 }
 

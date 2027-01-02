@@ -55,6 +55,33 @@ fn a_builder_whose_key_ran_out_is_resumed_and_counts_as_no_try() {
     );
 }
 
+// Catches a repair's builder resumed beside another path that dispatches the repair.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed.
+// SLOW: a whole sweep of the builders that ended
+#[test]
+fn a_repair_s_builder_whose_key_ran_out_is_resumed_under_its_own_name() {
+    let h = super::held_as(
+        "t538-key-repair",
+        "NOT met: a draft",
+        "477 T16 (repair r9)",
+        "",
+    );
+    keys(h.t.path());
+    let out = launched(&h.common, h.t.path(), (&h.tree, "run-477-T16"));
+    dispatch_with(&h, &out, "2026-12-14T08:02:00Z", &json!({}));
+    let first = json!({"move": ENDED, "task": h.name, "agent_log": "/a/1.log", "owes": true});
+    log::append(&h.common, "2026-12-14T08:01:30Z", "move", &first).unwrap();
+    let why = "Credit balance is too low";
+    refused(h.t.path(), &h.tree, "billing_error", why);
+    let _ = swept(&h);
+    let sent = moves_named(&h.common, DISPATCHED);
+    let on = sent.last().unwrap();
+    assert_eq!(
+        (&on["on"], &on["task"]),
+        (&json!("julie's API key"), &json!(h.name))
+    );
+}
+
 // Catches one resumed with no memory for it, or beside another command that has its task, or its end read and lost meanwhile.
 // Asserts BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed.
 #[test]

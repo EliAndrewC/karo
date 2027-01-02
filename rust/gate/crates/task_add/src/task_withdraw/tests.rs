@@ -223,7 +223,7 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     // a file that cannot be read raises, and a held filing lock refuses
     std::fs::write(root.join("specs/open/features/9001-x/plan.md"), [0xff]).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T02"]), &root, WHY, &env).code, 1);
-    dir.held_lock(0, usize::MAX, || {});
+    dir.held_lock(0, usize::MAX, std::thread::yield_now);
     let at_once = env_of(&[("KARO_TASK_ADD_LOCK_WAIT", "0")]);
     let locked = cli_with(&words(&["9001", "T02"]), &root, WHY, &at_once);
     assert!(locked.stderr.contains("still holds"), "{}", locked.stderr);
@@ -372,7 +372,7 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
         &stub("T02", false),
     );
     let why = format!("already built - commit {}", &last[..12]);
-    let out = own(&why).map_err(|r| r.stderr).unwrap();
+    let out = own(&why).ok().unwrap_or_default();
     let named = format!("{why} (its code: {}, {})", &part[..10], &first[..10]);
     assert!(out.contains(&named), "{out}");
     assert!(out.contains("its unfilled plan stub removed"), "{out}");
@@ -819,4 +819,18 @@ fn an_open_copy_beside_a_finished_file_is_removed_and_the_record_kept() {
     );
     assert!(!root.join(open).exists());
     assert_eq!(std::fs::read_to_string(root.join(closed)).unwrap(), record);
+}
+
+// Catches a task read as not ticked by the question another crate asks of it, and a feature that is none read as ticked.
+#[test]
+fn a_ticked_box_is_told_apart_from_an_open_one_and_from_no_feature() {
+    let t = repo("t538-ticked");
+    let root = root_of(&t);
+    task_files(
+        &root.join("specs/open/features/9001-x"),
+        "- [ ] T02 the second\n- [x] T09 done\n",
+    );
+    assert!(super::already_ticked(&root, "9001", "T09"));
+    assert!(!super::already_ticked(&root, "9001", "T02"));
+    assert!(!super::already_ticked(&root, "9999", "T09"));
 }

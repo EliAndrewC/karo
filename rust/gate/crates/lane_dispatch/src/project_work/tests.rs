@@ -87,6 +87,7 @@ fn the_sweep_is_given_a_shell_only_where_a_start_may_be_made() {
 
 // Would catch a program that cannot start leaving the places empty with nobody told.
 // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+// SLOW: a real program is run
 #[test]
 fn what_stands_idle_is_the_program_s_answer_or_that_it_gave_none() {
     let line = r#"{"name": "a", "line": "b {minutes}", "evidence": {"n": 1}}"#;
@@ -105,7 +106,7 @@ fn what_stands_idle_is_the_program_s_answer_or_that_it_gave_none() {
         let said = look();
         assert_eq!(said[0].name, "unanswered");
         assert!(said[0].line.contains(why), "{}", said[0].line);
-        assert!(sweep(&s.common(), &|_| None, AT, &|| false).is_empty());
+        assert!(sweep(&s.common(), &|_| None, AT, &bool::default).is_empty());
     }
     std::fs::remove_file(s.dir.join(".settings/project/lane.toml")).unwrap();
     assert_eq!(look(), []);

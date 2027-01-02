@@ -151,3 +151,13 @@
   round arbiter's ask on the owed line.
 - **Rejected**: lifting the closure to a named function: a test of the whole ejection reaches it, in a world that was already there.
 - **Reopens**: `red.rs` of `lane_snapshot` is listed for these lines again.
+
+## A failure closure at several sites is made by one named function as the lines of three more crates are tested (2027-01-01, 538 T03, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T10, not enough because left by plan (a step of a job cut into steps): piece 3 holds three other
+  crates. **The cause**: a closure in `map_err` or `or_else` that runs only on a failure or in the gate's own program is a function no test calls.
+- **Taken**: in `lane_dispatch` the failures' words are made by `said`, `shown` and `at` of `failed.rs`, each tested once for all its sites, as
+  `at_path`, `named` and `said_of` are in `task_add`; the `gate::exe()` closures are one choice on values, `in_program`, tested in the gate's program and out of it. Every line of the three crates is run.
+- **Rejected**: a fixture for each failing write: most need a filing driven to a failing system call.
+- **Rejected**: filing the lines whose sweeps run on threads as a task of their own: a run at an hour's poll tells them by what it does.
+- **Reopens**: the next validation lists more than 10 lines of these three crates that no later task brought in.

@@ -115,6 +115,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/draft.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/finished.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/retry.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/withdrawn.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/silent.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/silent/tests.rs",
@@ -299,6 +300,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/finished.rs",
       "rule": "LANE_AGENT_ENDED_BY_RUNNER.final_message_is_its_end"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/retry.rs",
+      "rule": "LANE_AGENT_ENDED_BY_RUNNER.silent_work_briefed_again"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/withdrawn.rs",

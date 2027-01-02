@@ -20,8 +20,7 @@ use crate::runner;
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 #[must_use]
 pub fn after_verb(verb: &str, done: Reply, cwd: &Path, exe: &Path) -> Reply {
-    let env = |k: &str| std::env::var(k).ok();
-    after_in(verb, done, exe, (&Programs(cwd), &env))
+    after_in(verb, done, exe, (&Programs(cwd), &karo_text::env::opt))
 }
 
 // [`after_verb`] in the clone `asks` names, the verb's own words read from `env`. A `pool-start` with no pause standing starts its tasks here, and

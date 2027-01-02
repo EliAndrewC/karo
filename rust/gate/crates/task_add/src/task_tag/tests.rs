@@ -92,7 +92,7 @@ fn a_held_lock_refuses_and_an_unreadable_file_raises() {
     let root = root_of(&dir);
     let path = root.join("specs/open/features/9001-x/tasks/F9001.T02.md");
     let was = std::fs::read_to_string(&path).unwrap();
-    dir.held_lock(0, usize::MAX, || {});
+    dir.held_lock(0, usize::MAX, std::thread::yield_now);
     let said = cli_with(
         &words(&["9001", "T02", "blocking"]),
         &root,

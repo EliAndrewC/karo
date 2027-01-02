@@ -15,7 +15,7 @@ fn ask(root: &std::path::Path, pairs: &[(&str, &str)]) -> Reply {
 }
 
 // A world with the labels and three open tasks: one of the page, one of neither, one that names the status line in passing.
-fn world(tag: &str) -> (impl Sized, std::path::PathBuf) {
+fn world(tag: &str) -> (karo_gate_task_tree::told::Told, std::path::PathBuf) {
     let (dir, root) = layout_world(tag);
     labels_put(&root);
     task_files(
@@ -112,6 +112,14 @@ fn a_label_is_added_by_command_and_a_malformed_ask_refused() {
         assert_eq!(no.code, 2, "{}", no.stdout);
         assert!(no.stderr.contains(why), "{why}: {}", no.stderr);
     }
+    // an entry of the record that does not read is said under those that do
+    let record = crate::world::common_of(&root).join(super::labels::FILE);
+    let mut rows = std::fs::read_to_string(&record).unwrap();
+    rows.push_str("no row\n");
+    std::fs::write(&record, rows).unwrap();
+    let all = ask(&root, &[]).stdout;
+    let left = all.contains("labels: hooks: ") && all.ends_with(", left out)\n");
+    assert!(left, "{all}");
     let out = karo_gate_core::ci::fixtures::no_repo("labels-out");
     assert_eq!(super::cli(&out).code, 2);
     std::fs::remove_file(root.join(karo_text::settings_file::LABELS)).unwrap();
@@ -124,7 +132,7 @@ fn a_label_is_added_by_command_and_a_malformed_ask_refused() {
 // Asserts BUILDER_SCHEDULING_POLICY.label_weighted.
 #[test]
 fn a_sweep_writes_what_is_settled_and_names_the_rest() {
-    let (_dir, root) = world("labels-sweep");
+    let (dir, root) = world("labels-sweep");
     let file = |id: &str| {
         let path = root.join(format!("specs/open/features/9001-x/tasks/F9001.{id}.md"));
         std::fs::read_to_string(path).unwrap()
@@ -150,4 +158,13 @@ fn a_sweep_writes_what_is_settled_and_names_the_rest() {
     let after = ask(&root, &[("SWEEP", "write")]).stdout;
     let held_2 = after.contains("the labels of 0 worked out") && after.contains(" 0 name");
     assert!(held_2, "{after}");
+    // a filing of the feature under way holds its lock, and no file of it is written
+    let d = root.join("specs/open/features/9001-x");
+    dir.held_lock(0, usize::MAX, std::thread::yield_now);
+    let no = super::write(
+        &root,
+        &[(&d, &super::open(&root).unwrap()[1].1, "ttt".to_owned())],
+        &crate::tests::env_of(&[("KARO_TASK_ADD_LOCK_WAIT", "0")]),
+    );
+    assert!(no.unwrap_err().contains("still holds"));
 }

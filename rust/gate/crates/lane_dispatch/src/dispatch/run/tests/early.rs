@@ -71,3 +71,28 @@ fn a_builder_stopped_at_its_context_cap_is_not_held_off() {
     let said = made[0]["line"].as_str().unwrap();
     assert!(said.contains("nothing awaited"), "{said}");
 }
+
+// A stop that owes nothing is said as one held off, not as a hand-in; the move keeps how the task's own file reads, so that one
+// changed since is offered again at once.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_stop_that_owes_nothing_is_said_held_off_and_keeps_how_its_task_reads() {
+    let (t, common) = repo("t538-early");
+    let home = "specs/open/features/499-x";
+    karo_gate_core::ci::fixtures::tasks(t.path(), home, &["T63 open"]);
+    super::git(t.path(), &["add", "-A"]);
+    super::git(t.path(), &["commit", "-qm", "tasks"]);
+    super::git(t.path(), &["branch", "-f", "staging"]);
+    let report = common.join("karo-reports/499-T63.md");
+    std::fs::create_dir_all(common.join("karo-reports")).unwrap();
+    std::fs::write(&report, "STATE: 499 T63; stopped before building: too early, not before 2999-01-01T00:00Z; tree released\nFOR THE SESSION: nothing owed\n").unwrap();
+    let mv = json!({"move": DISPATCHED, "task": "499 T63", "run": "u", "pid": 4242, "agent_log": "/a/63.log", FIELD: "/pool/b3", "marker": "run-499-T63", "report": report.to_string_lossy()});
+    log::append(&common, "2026-12-21T02:00:00Z", moves::MOVE, &mv).unwrap();
+    let env = crate::dispatch::tests::no_env;
+    let proc = t.path().join("proc");
+    let made = ended(&common, &env, "2026-12-21T02:12:00Z", &proc);
+    let line = made[0]["line"].as_str().unwrap();
+    assert!(line.contains("stopped and its task is held off"), "{line}");
+    let early = super::moves_named(&common, EARLY);
+    assert!(early[0]["reads"].is_string(), "{early:?}");
+}

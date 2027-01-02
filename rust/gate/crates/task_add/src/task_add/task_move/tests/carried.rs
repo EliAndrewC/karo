@@ -49,6 +49,7 @@ fn told(d: &Path) -> Vec<Value> {
 // qualified and a `moved_from` added, and the old lines kept; a line naming no moved task is left. The open repair entries that
 // name a moved task are renamed to its successor; an answered one, another feature's and one naming none are left.
 // Asserts FEATURE_TASK_CAP.moved_only_at_close.
+// SLOW: a whole move in a repository
 #[test]
 fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     let dir = unborn("task-move-records");
@@ -77,6 +78,8 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
         ),
     );
     put(&to.join("arbiter.jsonl"), "{\"own\": 1}");
+    // a last line that no newline ends, which a copy must not run into
+    put(&to.join("gm-review.jsonl"), "{\"own\": 2}");
     let repairs = [
         json!({"repair": "r1", "feature": "9001-x", "tasks": ["T02", "T03", "T01", "9001:T05", "7:T1"]}),
         json!({"repair": "r2", "feature": "9001-x", "tasks": ["T02"]}),
@@ -128,9 +131,10 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
         json!(["9001 T03", "9001 T05"])
     );
     let reviews = rows(&to.join("gm-review.jsonl"));
-    assert_eq!(reviews[0]["question"], "hold 9002 T07?");
+    assert_eq!(reviews[0], json!({"own": 2}));
+    assert_eq!(reviews[1]["question"], "hold 9002 T07?");
     // a question to the GM stands on his one list, so no row of it is copied
-    assert_eq!(reviews.len(), 1);
+    assert_eq!(reviews.len(), 2);
     // the row alone says that the feature it went to waits on the GM: no box is written of it
     assert!(!read(&to.join("tasks.md")).contains("make gm-reviewed"));
     assert_eq!(read(&d.join("arbiter.jsonl")).lines().count(), 5);

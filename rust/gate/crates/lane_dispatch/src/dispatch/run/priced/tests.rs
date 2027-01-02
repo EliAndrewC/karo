@@ -54,7 +54,7 @@ fn spent(common: &Path, percent: u64) {
 fn swept(common: &Path, now: &str) -> Vec<Value> {
     sweep(At {
         common,
-        env: &|_| None,
+        env: &karo_text::env::opt,
         now,
     })
 }

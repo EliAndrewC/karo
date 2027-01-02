@@ -138,9 +138,7 @@ impl Real<'_> {
                 end(grace);
                 let kept =
                     std::fs::copy(&reply, &last).and_then(|_| std::fs::read_to_string(&reply));
-                return kept
-                    .map(Some)
-                    .map_err(|e| format!("{}: {e}", last.display()));
+                return kept.map(Some).map_err(crate::failed::at(last.display()));
             }
             let moved = std::fs::metadata(&at)
                 .and_then(|m| m.modified())
@@ -164,7 +162,7 @@ impl Real<'_> {
         let two = format!("{}\n{}\n", line("user", s.prompt), line("assistant", reply));
         std::fs::create_dir_all(&kept)
             .and_then(|()| std::fs::write(kept.join(format!("agent-{id}.jsonl")), two))
-            .map_err(|e| format!("{}: {e}", kept.display()))?;
+            .map_err(crate::failed::at(kept.display()))?;
         let at = session_transcript(id, &self.projects()).unwrap_or_default();
         let returned = json!({"agent_type": s.agent, "agent_id": id, "agent_transcript_path": at});
         let now = karo_os::iso::parse(&karo_gate_core::record::repo::utc_now()).unwrap_or(0.0);

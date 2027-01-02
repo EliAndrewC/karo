@@ -60,8 +60,7 @@ fn told(title: &str, parents: &[String], env: Env) -> Result<String, String> {
         ("", None) => return Err(ASKED.to_owned()),
         (word, cause) => {
             let origin = origin::parse(word).map_err(|why| format!("ORIGIN={why}: {ASKED}"))?;
-            let agrees = |c: &Target| matches!(&origin, Origin::Recent(t) if t == c);
-            if cause.is_some_and(|c| !agrees(&c)) {
+            if cause.is_some_and(|c| origin != Origin::Recent(c)) {
                 return Err("ORIGIN= says another thing than the cause that BUGFIX= or REGRESSES= names: give ORIGIN=recent or leave it out".to_owned());
             }
             origin

@@ -107,7 +107,8 @@ fn shelved(tag: &str, tasks: &str) -> (TempDir, std::path::PathBuf) {
 fn report(at: &Path) -> impl Fn(&Path, &str) -> Result<(), String> + '_ {
     move |_: &Path, feature: &str| {
         assert_eq!(feature, "9001");
-        std::fs::write(at.join("report.md"), "# r\n").map_err(|e| e.to_string())
+        std::fs::write(at.join("report.md"), "# r\n").unwrap();
+        Ok(())
     }
 }
 

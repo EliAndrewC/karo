@@ -88,6 +88,10 @@ fn the_origin_is_worked_out_or_asked_in_one_word() {
             &[caused, ("TASK_ORIGIN", "old")][..],
             "says another thing than the cause",
         ),
+        (
+            &[caused, ("TASK_ORIGIN", "recent S9")],
+            "says another thing than the cause",
+        ),
         (&[bug, ("TASK_ORIGIN", "planned")], "`planned` is no origin"),
         (&[bug, ("TASK_ORIGIN", "recent")], "names no task or commit"),
         (

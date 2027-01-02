@@ -232,6 +232,13 @@ fn runs(proc: &Path, pid: u32) -> bool {
         .is_some_and(|(_, rest)| !rest.trim_start().starts_with(['Z', 'X']))
 }
 
+// Each process of the builder's now ([`ours`]) that is none of `all` yet, taken in with them.
+pub(super) fn joined(all: &mut Vec<u32>, proc: &Path, at: (&Path, &str)) {
+    all.extend(ours(proc, None, at));
+    all.sort_unstable();
+    all.dedup();
+}
+
 // Sends the builder's processes ([`ours`]) TERM, then KILL where one still runs after `wait` seconds, and waits as long again;
 // those still running, none where all ended.
 fn ended(proc: &Path, pid: Option<u32>, at: (&Path, &str), wait: f64) -> Vec<u32> {
@@ -244,11 +251,7 @@ fn ended(proc: &Path, pid: Option<u32>, at: (&Path, &str), wait: f64) -> Vec<u32
         let until = std::time::Instant::now() + std::time::Duration::from_secs_f64(wait);
         loop {
             // one it started while it was ending is its too
-            for p in ours(proc, None, at) {
-                if !all.contains(&p) {
-                    all.push(p);
-                }
-            }
+            joined(&mut all, proc, at);
             all.retain(|p| runs(proc, *p));
             if all.is_empty() || std::time::Instant::now() >= until {
                 break;

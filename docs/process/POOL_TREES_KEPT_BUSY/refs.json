@@ -5321,6 +5321,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.named_started_together"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests/account.rs",
       "rule": "POOL_TREES_KEPT_BUSY.named_started_together"
     },
@@ -5361,6 +5365,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/places/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/refused/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
@@ -5391,6 +5399,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/several/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/several/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.two_projects_one_scheduler"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/short.rs",

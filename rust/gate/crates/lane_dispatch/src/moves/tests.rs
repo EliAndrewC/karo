@@ -263,3 +263,23 @@ fn a_lane_end_carry_of_another_commit_carries_nothing_of_this_one() {
 }
 
 mod on_main;
+
+// Catches a runner with nothing stranded and no builder to wake that writes a move all the same.
+// Asserts VALIDATION_STOPS_APART.landing_tier_stopped.
+#[test]
+fn with_nothing_stranded_the_runner_s_fix_up_moves_write_nothing() {
+    let w = world("t538-fixups", true, true);
+    let proc = w.dir.path().join("proc");
+    std::fs::create_dir_all(&proc).unwrap();
+    let env = karo_text::env::opt;
+    assert!(super::fixups(&w.common, &env, NOW, &proc).is_empty());
+    // nor with validation switched off, where no fix-up builder is started again
+    let by = karo_lane::tiers::By {
+        why: "a test",
+        who: "test",
+        utc: NOW,
+    };
+    karo_lane::tiers::set(w.dir.path(), karo_lane::tiers::VALIDATION, "off", by).unwrap();
+    assert!(karo_lane::validation::off(&w.common));
+    assert!(super::fixups(&w.common, &env, NOW, &proc).is_empty());
+}

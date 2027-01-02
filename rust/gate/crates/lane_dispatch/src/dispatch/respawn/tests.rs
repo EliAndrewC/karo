@@ -292,3 +292,12 @@ fn an_attached_terminal_holds_the_restart() {
     w.process(33, 1, &[], "");
     assert!(w.look().is_some());
 }
+
+// Catches a restart's command that is never run where no test stands in for it.
+// Asserts COORDINATOR_KEPT_AWAKE.restart_on_update.
+#[test]
+fn a_command_is_run_where_no_stand_answers_for_it() {
+    let at = std::env::temp_dir();
+    assert!(super::asked(&at, "true", &[]).ok());
+    assert!(!super::asked(&at, "false", &[]).ok());
+}

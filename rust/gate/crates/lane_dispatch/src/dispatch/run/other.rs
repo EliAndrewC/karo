@@ -90,7 +90,8 @@ impl<'a> Other<'a> {
         stopping: &'a dyn Fn() -> bool,
     ) -> Option<Self> {
         let pair = pair.filter(|p| !p.is_other(common))?;
-        let shell = env(SHELL).or_else(|| crate::gate::exe().map(|_| "sh".to_owned()))?;
+        let gates = crate::gate::exe().is_some();
+        let shell = crate::dispatch::in_program(env(SHELL), gates, "sh")?;
         Some(Self {
             common,
             pair,
@@ -195,7 +196,7 @@ impl<'a> Other<'a> {
         let dir = self.common.join(log::DIR);
         let out = dir.join(format!("other-{}-{}.out", std::process::id(), stamp()));
         let file = std::fs::create_dir_all(&dir).and_then(|()| std::fs::File::create(&out));
-        let file = file.map_err(|e| format!("{}: {e}", out.display()))?;
+        let file = file.map_err(crate::failed::at(out.display()))?;
         let mut c = Command::new(&self.shell);
         c.args(["-c", COMMAND]).current_dir(&home);
         crate::ask::no_caller_words(&mut c);

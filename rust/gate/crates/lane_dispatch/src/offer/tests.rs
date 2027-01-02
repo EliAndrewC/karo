@@ -193,6 +193,28 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     std::fs::remove_file(common.join(karo_lane::clone_refused::FILE)).unwrap();
     karo_lane::pool_hold::pause(&common, "the GM's pause", "2026-12-12T12:00:00Z").unwrap();
     assert!(free_pick(&common).is_empty());
+    // the weekly soft cap's pause starts the tasks the GM named under it, and no other
+    let capped = |start: &str| {
+        let cap = karo_base::soft_cap::SoftCap {
+            account: "t538-none".to_owned(),
+            usage: 100.0,
+            cap: 100.0,
+            resets: None,
+        };
+        let soft = karo_lane::pool_hold::Pause {
+            start: vec![start.to_owned()],
+            one_by_one: false,
+            reason: "the weekly soft cap (100%) is reached".to_owned(),
+            utc: "2026-12-12T12:00:00Z".to_owned(),
+            soft_cap: Some(cap),
+        };
+        karo_lane::pool_hold::pause_as(&common, &soft).unwrap();
+        super::free_verdict_at(&common, &|_| false, 0, false)
+            .map(named)
+            .unwrap_or_default()
+    };
+    assert!(capped("451 T9").is_empty());
+    assert_eq!(capped("451 T3"), ["451 T3"]);
     // Of a run list promotion's runner takes (run-dispatch=runner, its lock held), the watchdog's free tree is offered nothing, where the
     // runner's own walk (free_verdict) names the pick it briefs.
     karo_lane::pool_hold::resume(&common).unwrap();

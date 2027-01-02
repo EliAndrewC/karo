@@ -535,7 +535,7 @@ fn grants(at: At<'_>) -> Vec<Value> {
 // Why none was made, and whether it is to be tried again: the lane's log holds no dispatch of it, the run list is gone or (for a
 // CONTINUE) was set again since, its tree is no longer its task's or was briefed by hand since the builder's end (none of these
 // tried again), or the brief itself was refused (tried again).
-fn granted(
+pub(super) fn granted(
     at: At<'_>,
     program: &str,
     lines: &[Value],

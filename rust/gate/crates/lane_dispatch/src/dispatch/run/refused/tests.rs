@@ -11,6 +11,25 @@ use super::{briefing, hands_out, overdue, standing, Standing, FREE_KNOB, STANDS,
 use crate::dispatch::stand::repo;
 use crate::dispatch::PROGRAM;
 
+// Catches a refusal with no run list set that says the list's pace: the stand-in's waits grow.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_task_refused_past_the_bound_with_no_run_list_says_it_is_tried_less_often() {
+    let (t, common) = repo("t538-stand-in-bound");
+    let by = super::super::tests::BY;
+    karo_lane::tiers::set(t.path(), karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
+    let refused = |now: &str| {
+        let cmd = "echo 'builder-tree: refused - its builder still lives'; exit 2";
+        let pick = Some(("497 T16".to_owned(), cmd.to_owned()));
+        next(&common, &env, now, pick)
+    };
+    assert_eq!(refused("2026-12-19T19:46:00Z").len(), 1);
+    assert_eq!(refused("2026-12-19T19:57:00Z").len(), 2);
+    let said = take_unread_split(&common);
+    assert!(said[0].0.contains("less often each time"), "{said:?}");
+}
+
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_task_refused_past_the_bound_is_said_once_owing_nothing() {

@@ -43,7 +43,8 @@ pub fn sweep(
     stopping: &dyn Fn() -> bool,
 ) -> Vec<Value> {
     // a test that names no shell starts nothing
-    let shell = env(SHELL).or_else(|| crate::gate::exe().map(|_| "sh".to_owned()));
+    let gates = crate::gate::exe().is_some();
+    let shell = crate::dispatch::in_program(env(SHELL), gates, "sh");
     let held =
         || karo_lane::lane_hold::winding(common).is_some() || stopping() || !room(common, env);
     let shell = shell.filter(|_| !held());

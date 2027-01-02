@@ -116,13 +116,9 @@ fn a_key_past_its_budget_less_the_margin_is_passed_over_for_the_next() {
     let (_t, common) = clone("account-failover", "julie", Some(KEYS));
     // julie's 90 is at her 100 less the 10 margin: passed over; 89.99 is not
     assert_eq!(
-        choose(&common, &home(&common), NOW, &|a| if a == "julie" {
-            89.99
-        } else {
-            0.0
-        })
-        .unwrap()
-        .name,
+        choose(&common, &home(&common), NOW, &|_| 89.99)
+            .unwrap()
+            .name,
         "julie"
     );
     let c = choose(&common, &home(&common), NOW, &|a| {

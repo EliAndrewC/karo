@@ -145,6 +145,18 @@ fn a_step_refused_after_develop_took_it_is_filed_as_a_task_once() {
     assert!(w.at("2026-12-28T13:07:00Z").is_empty());
 }
 
+// Catches a sweep that goes on with no turn of its own, which would ask a second reader of one row.
+// Asserts BUILDER_STEP_WEIGHED.reader_asked_as_it_lands
+#[test]
+fn a_sweep_that_cannot_take_its_turn_asks_nothing() {
+    let w = World::new("step-readers-turn", "#!/bin/sh\necho ADOPT\n", "");
+    let turn = karo_text::names::lane_dir(&w.common).join("step-readers.lock");
+    std::fs::create_dir_all(&turn).unwrap();
+    assert!(w.at("2026-12-28T13:00:00Z").is_empty());
+    std::fs::remove_dir(&turn).unwrap();
+    assert_eq!(w.at("2026-12-28T13:01:00Z").len(), 1);
+}
+
 // Would catch a reader that fails asked for again at each poll or for ever, a verdict that could not be filed taken for given, and a row nobody read
 // forgotten once `develop` holds it.
 // Asserts BUILDER_STEP_WEIGHED.reader_asked_as_it_lands

@@ -27,6 +27,12 @@ pub fn with_beside<T>(common: &Path, which: Which, poll_s: f64, work: impl FnOnc
 // PROCESS: NONE
 const WOKEN: std::time::Duration = std::time::Duration::from_millis(20);
 
+// A sweep that nothing wakes before its poll.
+// One named function, since a closure at each sweep is called by a run that outlasts a poll alone
+fn never() -> bool {
+    false
+}
+
 // The runner's environment as its sweeps' threads read it.
 pub type Env<'a> = &'a (dyn Fn(&str) -> Option<String> + Sync);
 
@@ -75,7 +81,7 @@ pub fn with_beside_as<T>(
     std::thread::scope(|s| {
         let mut sweeps = Vec::new();
         let ends = s.spawn(|| {
-            beside((common, "ends"), poll_s, (&stop, &|| false), &|now| {
+            beside((common, "ends"), poll_s, (&stop, &never), &|now| {
                 let proc = &crate::dispatch::proc();
                 if starts() {
                     let made = ends_until((common, env), now, proc, &stopping);
@@ -106,7 +112,7 @@ pub fn with_beside_as<T>(
         // on a thread of its own, since a place that comes free while a ranking is made would else wait for it
         let ahead = s.spawn(|| {
             let _one = policy::sweep::Sweep::over(&ranking);
-            beside((common, "ranking"), poll_s, (&stop, &|| false), &|_| {
+            beside((common, "ranking"), poll_s, (&stop, &never), &|_| {
                 if starts() && !super::other::scheduled(common, env) {
                     warm(common, env);
                 }
@@ -115,7 +121,7 @@ pub fn with_beside_as<T>(
         sweeps.push(ahead.thread().clone());
         let telling = s.spawn(|| {
             let poll_s = poll_s.max(TELL_S);
-            beside((common, "tells"), poll_s, (&stop, &|| false), &|now| {
+            beside((common, "tells"), poll_s, (&stop, &never), &|now| {
                 if starts() {
                     let _ = tells(common, env, now, &stopping);
                 }
@@ -126,7 +132,7 @@ pub fn with_beside_as<T>(
             beside(
                 (common, "disk-sweep"),
                 crate::dispatch::disk::CHECK_S,
-                (&stop, &|| false),
+                (&stop, &never),
                 &|_| {
                     crate::dispatch::disk::sweep(common, env);
                     crate::dispatch::git_cleanup::sweep(common);
@@ -138,7 +144,7 @@ pub fn with_beside_as<T>(
         // wait for every brief of a sweep, up to 9 minutes for four trees
         let _beside = (which == Which::Check).then(|| {
             let repairs = s.spawn(|| {
-                beside((common, "repairs"), poll_s, (&stop, &|| false), &|_| {
+                beside((common, "repairs"), poll_s, (&stop, &never), &|_| {
                     let _ = tier::unheld(common, env);
                 });
             });
@@ -151,7 +157,7 @@ pub fn with_beside_as<T>(
                 beside(
                     (common, "respawn"),
                     crate::dispatch::respawn::CHECK_S,
-                    (&stop, &|| false),
+                    (&stop, &never),
                     &|_| {
                         let _ = crate::dispatch::respawn::sweep(common, env);
                     },

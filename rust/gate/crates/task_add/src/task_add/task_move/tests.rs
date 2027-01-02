@@ -332,6 +332,7 @@ fn words(a: &[&str]) -> Vec<String> {
 // The command: its usage, a feature or successor it cannot find, a feature naming none, and a move into the last open successor the
 // closing spec's `**Successors**:` line names.
 // Asserts FEATURE_TASK_CAP.one_successor_takes_all.
+// SLOW: whole moves in a repository
 #[test]
 fn the_command_reads_its_successor_from_the_spec() {
     let dir = crate::held::repo("move-cli");
@@ -382,7 +383,7 @@ fn the_command_reads_its_successor_from_the_spec() {
     );
     // another filing of the feature holding its lock refuses the move
     let wait = crate::tests::env_of(&[("KARO_TASK_ADD_LOCK_WAIT", "0")]);
-    dir.held_lock(0, usize::MAX, || {});
+    dir.held_lock(0, usize::MAX, std::thread::yield_now);
     let refused = super::cli_with(&words(&["9001", "9002"]), &root, &wait);
     assert!(refused.stderr.contains("still holds"), "{}", refused.stderr);
     dir.held_lock(0, 0, || {});

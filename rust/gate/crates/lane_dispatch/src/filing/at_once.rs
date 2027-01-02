@@ -25,7 +25,7 @@ use super::own;
 // the tools' own project's filing (`task_add::factory`).
 #[must_use]
 pub fn task_add(args: &[String], cwd: &Path) -> Reply {
-    let env = |name: &str| std::env::var(name).ok();
+    let env = |name: &str| karo_text::env::opt(name);
     if let Some(away) = karo_gate_task_add::task_add::factory::away(args, cwd, &env) {
         return away;
     }

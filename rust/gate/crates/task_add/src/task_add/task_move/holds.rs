@@ -44,7 +44,7 @@ pub(super) fn carried(common: &Path, m: &Settled) -> Result<Vec<String>, String>
         ready.push((scratch, path));
     }
     for (scratch, path) in ready {
-        std::fs::rename(&scratch, &path).map_err(|e| format!("{}: {e}", path.display()))?;
+        std::fs::rename(&scratch, &path).map_err(super::at_path(&path))?;
     }
     Ok(kept)
 }

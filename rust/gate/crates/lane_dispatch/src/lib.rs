@@ -3,6 +3,7 @@
 // Starting the runner itself belongs to the `lane_runner` crate, which depends on this one.
 
 pub mod dispatch;
+pub(crate) mod failed;
 pub mod filing;
 pub mod moot;
 pub mod moves;

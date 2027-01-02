@@ -52,7 +52,7 @@ fn only_lookups(root: &Path, d: &Path, ticking: &BTreeSet<String>) -> Result<Lea
         return Ok(Leaving::default());
     }
     let name = d.file_name().unwrap_or_default().to_string_lossy();
-    let home = lookup::feature(At::Tree(root), &name).map_err(|why| why.to_string())?;
+    let home = lookup::feature(At::Tree(root), &name).map_err(said_of)?;
     let files = task_file::listed(At::Tree(root), Some(&home))?;
     let looking: BTreeSet<String> = files
         .iter()
@@ -82,6 +82,16 @@ fn only_lookups(root: &Path, d: &Path, ticking: &BTreeSet<String>) -> Result<Lea
     })
 }
 
+// The words of a failure that a step hands on.
+pub(super) fn said_of(why: impl std::fmt::Display) -> String {
+    why.to_string()
+}
+
+// What a refused step printed.
+pub(crate) fn stderr_of(refused: crate::Reply) -> String {
+    refused.stderr
+}
+
 // The open tasks of `feature` in `tree` that only look something up, made standalone where `ticking`, the tasks about to be ticked, are
 // all else it has open: what the move said, or why they stay for one a builder has; none where there is nothing to let go. A hold or a run-list entry of an old id is not renamed, since
 // the caller may yet be refused and put the tree back; the research switch holds the new ones.
@@ -107,7 +117,7 @@ pub fn let_go(
         return Ok(Some(said).filter(|s| !s.is_empty()));
     }
     let to = root.join(lookup::home(Kind::Standalone));
-    let lock = |at: &Path| super::lock(&root, at, env).map_err(|refused| refused.stderr);
+    let lock = |at: &Path| super::lock(&root, at, env).map_err(stderr_of);
     let _held = (lock(&d)?, lock(&to)?);
     let settings = Settings {
         date: utc_text(now_secs())[..10].to_owned(),

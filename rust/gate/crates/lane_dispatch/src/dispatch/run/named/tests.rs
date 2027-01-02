@@ -1,8 +1,9 @@
 // `make builders-start` on a scratch clone with three pool trees: a stand-in shell answers each brief, taking the tree of the
 // task's number, and refuses the tasks numbered 9.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
+use karo_gate_task_tree::told::Told;
 use karo_lane::tiers::{set, RUN_DISPATCH};
 use karo_os::tempdir::TempDir;
 use karo_text::builder_pool::{self, Tree};
@@ -193,4 +194,104 @@ fn lines_logged_at_the_same_moment_each_stay_whole() {
     assert_eq!(log.lines().count(), 800);
     let whole = |l: &str| serde_json::from_str::<serde_json::Value>(l).is_ok_and(|l| l == line);
     assert!(log.lines().all(whole));
+}
+
+// A repository whose 451 T3 and T5 are open, with one free tree and, at `shell`, a brief that takes it for T3; its folder and common dir.
+fn one_free_tree(tag: &str) -> (Told, PathBuf) {
+    use karo_gate_core::ci::fixtures::{git, put};
+    let t = karo_gate_task_tree::told::dir(tag);
+    let repo = t.path().join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    git(&repo, &["init", "-q", "-b", "staging"]);
+    karo_gate_core::ci::fixtures::tasks(
+        &repo,
+        "specs/open/features/451-x",
+        &["T3 open", "T5 open"],
+    );
+    let spec = karo_gate_task_base::testkit::OPEN_SPEC;
+    put(&repo, "specs/open/features/451-x/spec.md", spec);
+    git(&repo, &["add", "-A"]);
+    let id = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let commit = ["-c", "commit.gpgsign=false", "commit", "-qm", "tasks"];
+    git(&repo, &[&id[..], &commit[..]].concat());
+    let common = repo.join(".git");
+    let at = t.path().display().to_string();
+    let tree = |feature: &str, tasks: &[&str]| Tree {
+        tree: t.path().join("repo-b1"),
+        feature: feature.to_owned(),
+        tasks: tasks.iter().map(|s| (*s).to_owned()).collect(),
+        since: String::new(),
+    };
+    std::fs::create_dir_all(t.path().join("repo-b1")).unwrap();
+    builder_pool::write(&common, &[tree("451", &["T3"])]).unwrap();
+    let pool = common.join(builder_pool::FILE);
+    std::fs::copy(&pool, t.path().join("held")).unwrap();
+    builder_pool::write(&common, &[tree("", &[])]).unwrap();
+    let script = format!(
+        "#!/bin/sh\ncp {at}/held {}\necho \"BUILDER-BRIEF 451 T3 KIND=fix JOBS=1 TREE={at}/repo-b1\"\n",
+        pool.display()
+    );
+    karo_gate_core::write_executable(&t.path().join("shell"), &script);
+    set(&repo, RUN_DISPATCH, "runner", BY).unwrap();
+    let names = karo_lane::pool_hold::run::parse("451 T3,451 T5,451 T9").unwrap();
+    karo_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    (t, common)
+}
+
+// What `name` is in [`one_free_tree`]'s world at `at`, its shell the script `shell`.
+fn in_it(at: &Path, shell: &str, name: &str) -> Option<String> {
+    match name {
+        PROGRAM => Some("true".to_owned()),
+        SHELL => Some(at.join(shell).display().to_string()),
+        "HOME" => Some(at.display().to_string()),
+        _ => None,
+    }
+}
+
+// Catches a task the GM put at the front of the queue that is started and not said so, or said started where no builder took it.
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
+// SLOW: a real brief in a real repository
+#[test]
+fn what_the_gm_put_first_is_started_where_a_builder_can_take_it() {
+    let (t, common) = one_free_tree("t538-by-the-gm");
+    let env = |k: &str| in_it(t.path(), "shell", k);
+    let five = ["451 T5".to_owned()];
+    let asked = ["451 T3".to_owned(), "451 T9".to_owned()];
+    let said = super::by_the_gm(&common, &env, NOW, (&asked, "go"));
+    assert!(said.contains("451 T3 - started, in "), "{said}");
+    let held = said.contains("451 T9 - not started, at the front");
+    assert!(held, "{said}");
+    let again = super::by_the_gm(&common, &env, NOW, (&asked[..1], "go"));
+    assert!(again.contains("451 T3 - in hand already, in "), "{again}");
+    // the one tree taken, the next has no builder to take it
+    let full = super::by_the_gm(&common, &env, NOW, (&five, "go"));
+    assert!(full.contains("no free builder can take it"), "{full}");
+    assert_eq!(moves_named(&common, NAMED).len(), 3);
+}
+
+// Catches a task the GM put at the front of the queue that is refused with no reason said, or started while the lane is wound down.
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
+// SLOW: a real brief in a real repository
+#[test]
+fn what_the_gm_put_first_and_no_builder_takes_is_told_why_not() {
+    let (t, common) = one_free_tree("t538-not-by-the-gm");
+    let env = |k: &str| in_it(t.path(), "no", k);
+    // a brief the shell refuses is said with its refusal
+    let refuses = "#!/bin/sh\necho 'builder-brief: refused - its opening check'\nexit 2\n";
+    karo_gate_core::write_executable(&t.path().join("no"), refuses);
+    let five = ["451 T5".to_owned()];
+    let refused = super::by_the_gm(&common, &env, NOW, (&five, "go"));
+    assert!(refused.contains("its opening check"), "{refused}");
+    let hold = karo_lane::lane_hold::Hold {
+        who: "test".to_owned(),
+        reason: "a wind down".to_owned(),
+        utc: NOW.to_owned(),
+        wind_down: true,
+    };
+    karo_lane::lane_hold::write(&common, &hold).unwrap();
+    let wound = super::by_the_gm(&common, &env, NOW, (&["451 T9".to_owned()], "go"));
+    assert!(wound.contains("451 T9 - not started"), "{wound}");
+    let wound = super::by_the_gm(&common, &env, NOW, (&five, "go"));
+    assert!(wound.contains("a wind down"), "{wound}");
+    assert_eq!(moves_named(&common, NAMED).len(), 3);
 }
