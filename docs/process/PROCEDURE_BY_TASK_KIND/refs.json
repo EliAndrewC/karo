@@ -173,10 +173,6 @@
       "name": "528 T105"
     },
     {
-      "file": "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
-      "name": "S2181"
-    },
-    {
       "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/2027-01-02/s2181-by-kind/results.md",
       "name": "S2181"
     },
@@ -207,6 +203,10 @@
     {
       "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/looks.jsonl",
       "name": "S2052"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/looks.jsonl",
+      "name": "S2181"
     },
     {
       "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/looks.jsonl",
