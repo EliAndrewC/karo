@@ -1,0 +1,71 @@
+10632 green builds from 2026-12-26T00:00:11.104Z to 2027-01-02T05:19:31.332Z; left out: 2747 red, 1474 with no crate of today's
+
+builders, 8897 builds,  10465 min of wall,  14345 min of units; a library above starts at the metadata of the one below
+ 2 places: as it is   8989  none waiting   8115  the chains' cost    874 min, 9.7%; a build's middle 0.0 s, slowest tenth 19.1 s, most 465 s
+ 6 places: as it is   6382  none waiting   4693  the chains' cost   1689 min, 26.5%; a build's middle 0.0 s, slowest tenth 38.6 s, most 406 s
+ 99 places: as it is   6183  none waiting   4133  the chains' cost   2050 min, 33.2%; a build's middle 0.0 s, slowest tenth 46.0 s, most 402 s
+
+builders, 8897 builds,  10465 min of wall,  14345 min of units; a library above starts at the whole of the one below
+ 2 places: as it is   9309  none waiting   8115  the chains' cost   1194 min, 12.8%; a build's middle 0.0 s, slowest tenth 26.4 s, most 474 s
+ 6 places: as it is   7707  none waiting   4693  the chains' cost   3014 min, 39.1%; a build's middle 0.0 s, slowest tenth 69.6 s, most 476 s
+ 99 places: as it is   7657  none waiting   4133  the chains' cost   3524 min, 46.0%; a build's middle 0.0 s, slowest tenth 78.8 s, most 734 s
+
+promotion, 1735 builds,   2636 min of wall,   7499 min of units; a library above starts at the metadata of the one below
+ 2 places: as it is   3881  none waiting   3814  the chains' cost     66 min, 1.7%; a build's middle 0.4 s, slowest tenth 7.2 s, most 71 s
+ 6 places: as it is   1750  none waiting   1456  the chains' cost    293 min, 16.7%; a build's middle 3.5 s, slowest tenth 30.5 s, most 132 s
+ 99 places: as it is   1504  none waiting    849  the chains' cost    655 min, 43.5%; a build's middle 6.9 s, slowest tenth 68.7 s, most 441 s
+
+promotion, 1735 builds,   2636 min of wall,   7499 min of units; a library above starts at the whole of the one below
+ 2 places: as it is   3924  none waiting   3814  the chains' cost    110 min, 2.8%; a build's middle 0.7 s, slowest tenth 11.1 s, most 74 s
+ 6 places: as it is   2166  none waiting   1456  the chains' cost    709 min, 32.7%; a build's middle 7.7 s, slowest tenth 74.5 s, most 444 s
+ 99 places: as it is   2097  none waiting    849  the chains' cost   1247 min, 59.5%; a build's middle 11.6 s, slowest tenth 131.7 s, most 906 s
+
+builds in which one library alone had been edited: crate, builds, middle units, middle wall s, all wall min, middle longest chain s
+karo_text                      336   21   126    968    68
+karo_os                        273   19    97    665    57
+karo_records                   230   22   102    550    57
+karo_project                   183   38    74    382    58
+karo_held_git                  137   17   117    351    60
+karo_lane_facts                172   20    72    300    44
+karo_lane                      120   23    74    269    48
+karo_tree_walk                 134   11    61    265    40
+karo_gate_plan                 131   11    55    171    40
+karo_gate_core                  97   21    74    168    50
+karo_base                       87   14    77    161    41
+karo_gate_rustc                149    3    37    148    37
+karo_queue                      84   10    56    116    44
+karo_check_rounds               46    8    47     87    34
+karo_gate_task_tree             52    2    29     57    24
+karo_gate_process_checks        37    3    43     46    35
+karo_gate_checks                37    6    36     41    29
+karo_gate_task_add              33    3    63     40    37
+karo_gate_lane_tier             57    2    23     39    22
+karo_gate_memory                 7   20   224     34   150
+karo_gate_reviews               12   32   176     33   123
+karo_hooks                      33    8    42     31    28
+karo_guard                      40    3    30     31    28
+karo_gate_rustc_base             7    6    74     29    37
+karo_gate_measure_where         21    4    54     27    42
+
+911 dependencies, each left out alone (717 change nothing, the crate being needed by way of another), of 8132 min at 6 places: min spared by not waiting, min spared by not compiling either, compiles spared
+karo_gate_lane_batch>karo_gate_lane_tier               73.1   73.5 0.90% 28
+karo_gate_lane_tier>karo_gate_land_hand_in             60.2   60.6 0.75% 17
+karo_gate_land_run>karo_gate_land_filing               59.5   59.6 0.73% 46
+karo_gate_land_hand_in>karo_gate_land_run              58.6   58.7 0.72% 6
+karo_gate_checks>karo_gate_process_checks              51.2   51.4 0.63% 41
+karo_gate_lane_snapshot>karo_gate_lane_batch           45.9   46.0 0.57% 8
+karo_gate_lane>karo_gate_lane_runner                   43.9   44.7 0.55% 6
+karo_gate_lane_watch>karo_gate_lane_dispatch           42.9   43.8 0.54% 63
+karo_gate_process_checks>karo_gate_plan                41.7   42.1 0.52% 29
+karo_queue>karo_lane                                   36.8   39.0 0.48% 165
+karo_gate_measure_usage>karo_gate_measure_where        38.2   38.7 0.48% 24
+karo_set_down>karo_queue                               33.3   33.5 0.41% 171
+karo_gate_lane_runner>karo_gate_lane_snapshot          31.5   32.1 0.39% 6
+karo_gate_task_add>karo_gate_task_brief                31.2   31.7 0.39% 20
+karo_gate_measure_where>karo_gate_review_ledger        28.2   29.6 0.36% 24
+by waiting alone:
+karo_gate_lane_batch>karo_gate_lane_tier               73.1 0.90%
+karo_gate_lane_tier>karo_gate_land_hand_in             60.2 0.74%
+karo_gate_land_run>karo_gate_land_filing               59.5 0.73%
+karo_gate_land_hand_in>karo_gate_land_run              58.6 0.72%
+karo_gate_checks>karo_gate_process_checks              51.2 0.63%

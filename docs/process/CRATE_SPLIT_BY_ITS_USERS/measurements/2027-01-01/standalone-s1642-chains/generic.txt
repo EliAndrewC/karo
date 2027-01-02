@@ -1,0 +1,17 @@
+89 libraries, 102293461 bytes of functions: the crate's own 32.66%, made from another of our crates 0.59% (1364 functions), from the standard library 62.02%, from outside crates 4.73%
+most from another of our crates:
+  karo_gate_program 6.5% 2893 bytes
+  karo_gate_land 5.8% 1006 bytes
+  karo_gate_lane_runner 5.3% 16358 bytes
+  karo_event_log 2.1% 11788 bytes
+  karo_gate_land_hand_in 2.1% 23511 bytes
+  karo_gate_measure_time 1.9% 42803 bytes
+the functions made most, by bytes:
+  (methods of a type, all together) 189657
+  karo_os::held::made 17898
+  karo_gate_measure_where::measure::where_time::columns::runs 17516
+  karo_gate_measure_where::measure::where_time::columns::flight::flight 16665
+  karo_hooks::protocol::timing::part 12660
+  karo_base::transcript::grown::grown 12646
+  karo_records::features::shelf::settle 10632
+  karo_lane::lane_log::tail::grown::Grown 10630

@@ -1,0 +1,49 @@
+build 1: 227 units, 5344 s in all; wall 701 s, 7.6 at work on average
+build 2: 227 units, 6798 s in all; wall 889 s, 7.6 at work on average
+at the least seconds: 227 units, 4258 s. Our crates: 188 units, 89 libraries 1192 s, tests and programs 2971 s
+libraries compiled twice: none
+of a library's seconds, those before its metadata: middle 0.50 of all seconds 0.48
+1 places: as it is 4164 s, none waiting 4164 s, the chains' cost 0 s
+2 places: as it is 2082 s, none waiting 2082 s, the chains' cost -0 s
+6 places: as it is 698 s, none waiting 694 s, the chains' cost 4 s
+8 places: as it is 528 s, none waiting 521 s, the chains' cost 7 s
+12 places: as it is 361 s, none waiting 347 s, the chains' cost 13 s
+22 places: as it is 287 s, none waiting 190 s, the chains' cost 97 s
+99 places: as it is 276 s, none waiting 128 s, the chains' cost 148 s
+deepest: 23 libraries one on another; 99 tests and programs, each the end of a longest chain: middle 120 s, longest 276 s
+276 s: project 1 > text 2 > os 3 > records 18 > check_rounds 4 > lane 18 > queue 18 > gate_task_base 3 > gate_task_tree 12 > gate_task_brief 13 > gate_task_add 13 > gate_lane_dispatch 18 > gate_lane_watch 47 > gate_lane_watch [lib (test)] 107
+261 s: project 1 > text 2 > os 3 > records 18 > check_rounds 4 > lane 18 > gate_reviews 5 > gate_review_ledger 7 > gate_measure_where 5 > gate_measure_usage 70 > gate_measure_usage [lib (test)] 128
+236 s: project 1 > text 2 > os 3 > records 18 > check_rounds 4 > lane 18 > gate_tree 3 > gate_rustc 66 > gate_rustc [lib (test)] 121
+232 s: project 1 > text 2 > os 3 > records 18 > check_rounds 4 > lane 18 > queue 18 > gate_task_base 3 > gate_task_tree 12 > gate_task_brief 13 > gate_task_add 13 > gate_land_filing 23 > gate_land_run 3 > gate_land_hand_in 11 > gate_lane_tier 7 > gate_lane_batch 7 > gate_lane_snapshot 14 > gate_lane_batch [lib (test)] 63
+229 s: project 1 > text 2 > os 3 > records 18 > check_rounds 4 > lane 18 > queue 18 > gate_task_base 3 > gate_task_tree 12 > gate_task_brief 13 > gate_task_add 13 > gate_land_filing 23 > gate_land_run 3 > gate_land_hand_in 11 > gate_lane_tier 7 > gate_lane_batch 7 > gate_lane_snapshot 4 > gate_lane_runner 5 > gate_lane 17 > gate_lane [lib (test)] 48
+224 s: project 1 > text 2 > os 3 > records 18 > check_rounds 4 > lane 18 > queue 18 > gate_task_base 3 > gate_task_tree 12 > gate_task_brief 13 > gate_task_add 13 > gate_land_filing 23 > gate_land_run 3 > gate_land_hand_in 11 > gate_lane_tier 7 > gate_lane_batch 7 > gate_lane_snapshot 4 > gate_lane_runner 5 > gate_lane 17 > gate_lane_flow [lib (test)] 43
+224 s: project 1 > text 2 > os 3 > records 18 > check_rounds 4 > lane 18 > queue 18 > gate_task_base 3 > gate_task_tree 12 > gate_task_brief 13 > gate_task_add 13 > gate_land_filing 23 > gate_land_run 3 > gate_land_hand_in 11 > gate_lane_tier 7 > gate_lane_batch 7 > gate_lane_snapshot 14 > gate_lane_snapshot [lib (test)] 55
+208 s: project 1 > text 2 > os 3 > records 18 > check_rounds 4 > lane 18 > gate_reviews 5 > gate_plan 15 > gate_process_checks 50 > gate_process_checks [lib (test)] 93
+206 s: project 1 > text 2 > os 3 > records 18 > check_rounds 4 > lane 18 > gate_reviews 5 > gate_review_ledger 7 > gate_measure_where 5 > gate_measure_usage 70 > gate_lane_dispatch [lib (test)] 73
+205 s: project 1 > text 2 > os 3 > records 18 > check_rounds 4 > lane 18 > gate_reviews 5 > gate_review_ledger 7 > gate_measure_where 5 > gate_measure_usage 32 > gate_trials 12 > gate_measure_time 14 > gate_measure_lane 26 > gate_measure [lib (test)] 59
+on how many of those chains each library stands:
+karo_project 99, karo_text 97, karo_os 96, karo_records 90, karo_check_rounds 77, karo_lane 74, karo_queue 38, karo_gate_task_base 24, karo_gate_task_tree 24, karo_gate_task_brief 23, karo_gate_reviews 23, karo_gate_task_add 22, karo_gate_land_filing 16, karo_gate_land_run 15
+
+a change at a foot, all above compiled whole: crate, units, seconds of work, longest chain s, at 6 places s, none waiting at 6 places s
+karo_project                185   4161    276    698    694
+karo_text                   183   4141    275    696    690
+karo_git_seam               183   4131    273    694    689
+karo_os                     181   4112    273    693    686
+karo_records                169   3869    270    662    645
+karo_tree_walk              169   3839    264    652    640
+karo_base                   171   3845    261    648    641
+karo_lane_facts             149   3607    254    607    601
+karo_check_rounds           165   3727    252    626    621
+karo_lane                   137   3414    248    584    569
+karo_hooks                  141   3442    237    576    574
+karo_event_log              118   2970    235    500    495
+karo_gate_core              136   2992    235    506    499
+karo_queue                   82   1784    230    313    297
+
+of 911 dependencies, each left out alone: s off the longest chain, s off the build at 6 places
+karo_gate_lane_watch>karo_gate_lane_dispatch         14.8    0.0
+karo_gate_lane_dispatch>karo_gate_task_add            4.7   -0.0
+karo_gate_task_add>karo_gate_task_brief               4.7   -0.0
+karo_gate_task_brief>karo_gate_task_tree              4.7   -0.1
+karo_queue>karo_lane                                  4.7   -0.0
+karo_check_rounds>karo_records                        3.9   -0.0

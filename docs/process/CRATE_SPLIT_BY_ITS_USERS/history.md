@@ -172,3 +172,13 @@
   (`DECISION_RECORDED_WHERE_MADE.outside_practice_dated`). Answers RN-207 with `users_not_lines`.
 - **Rejected**: a look at a fixed interval: no cut rests on the advice. Who uses which part, and a replay of our own commits, decide each one.
 - **Reopens**: a cut made or declined on that advice alone, or cargo changing what it compiles again after an edit.
+
+## Long chains of crates, and dyn Trait where crates meet (2027-01-01, S1642, `saving_outweighs_cut`)
+
+- **Weighed**: a first attempt at this trouble: cutting a dependency so that two crates compile side by side, and dyn Trait at the boundaries; nobody had measured either (RN-202).
+- **Rejected**: cuts for the sake of a big build: from nothing, on 8 places, chains take 7 s of 528.
+- **Rejected**: dyn Trait against code made again from another crate's generics: 0.59% of our libraries' machine code.
+- **Taken**: the three dependencies that rest on least, at most 1.99% of a week's build minutes together: `karo_gate_lane_batch` on `karo_gate_lane_tier`, one function to move (S3789), and a trial of
+  dyn Trait to part `karo_gate_land_run` from `karo_gate_land_filing` and `karo_gate_checks` from `karo_gate_process_checks` (S3791). Eight others stand over 0.45%, at 0.75% or less, not worked out. Answers RN-202 with `saving_outweighs_cut`.
+- **Measurements**: `measurements/2027-01-01/standalone-s1642-chains/results.md`.
+- **Reopens**: 15 compiler places or more; one of those eight, or a new one over 0.45% in its `real.js`, found to rest on a function or two; or more than 5% (a GUESS) in its `generic.js`.

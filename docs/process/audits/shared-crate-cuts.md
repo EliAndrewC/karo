@@ -48,3 +48,7 @@ The guard's `l7r_guard_run_state`, weighed by S2264 (`docs/process/CRATE_SPLIT_B
 2026-12-28), nothing compiled for the replay. Declined: the six guards that `l7r_guard` alone uses, out of it. It spares 10.7 of 3,938 builders'
 compile minutes since 2026-12-26 12:37Z, 0.27%, where the hours before, at a dearer optimization, had made it 0.52%. What would reopen it:
 `replay.py`, beside that record, run over a later week, showing more than 0.45%.
+
+**dyn Trait against generic code made again where our crates meet, and cuts for the sake of a build from nothing, declined 2027-01-01 by S1642** (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-01/standalone-s1642-chains/results.md`):
+0.59% of our libraries' machine code is made from another crate's generics, and chains take 7 s of a 528 s build from nothing. To part crates that wait for one another in small builds, three cuts are filed, S3789 and S3791, the second by dyn Trait. What would reopen them stands in the history of
+`CRATE_SPLIT_BY_ITS_USERS`.

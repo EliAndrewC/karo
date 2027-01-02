@@ -1,0 +1,3 @@
+karo_gate_lane_batch>karo_gate_lane_tier: 8132 min, 8060 without, 72 spared (0.88%)
+karo_gate_land_run>karo_gate_land_filing, karo_gate_checks>karo_gate_process_checks: 8132 min, 8035 without, 96 spared (1.19%)
+karo_gate_lane_batch>karo_gate_lane_tier, karo_gate_land_run>karo_gate_land_filing, karo_gate_checks>karo_gate_process_checks: 8132 min, 7970 without, 162 spared (1.99%)

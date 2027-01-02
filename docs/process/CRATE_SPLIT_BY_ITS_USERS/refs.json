@@ -217,6 +217,10 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "S1642"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
       "name": "S1906"
     },
     {
@@ -246,6 +250,14 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
       "name": "S3539"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "S3789"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "S3791"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
@@ -338,6 +350,14 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
       "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
+      "name": "S1642"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
+      "name": "S3789"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-17/477-t740-measure-split-rss/results.md",
@@ -5750,6 +5770,30 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/results.md",
       "name": "S2363"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-01/standalone-s1642-chains/read-by-another.md",
+      "name": "S1642"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-01/standalone-s1642-chains/read-by-another.md",
+      "name": "S3789"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-01/standalone-s1642-chains/read-by-another.md",
+      "name": "S3791"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-01/standalone-s1642-chains/results.md",
+      "name": "S1642"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-01/standalone-s1642-chains/results.md",
+      "name": "S3789"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2027-01-01/standalone-s1642-chains/results.md",
+      "name": "S3791"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/looks.jsonl",
