@@ -281,7 +281,7 @@ ttt-shown:     ## [project] the GM's asks for the breakdown of the tasks' time a
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog ttt-shown
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
-passed-over:   ## [project] the tasks started while a weightier one stood free in the queue: a line for each task passed over, its worth and where that was read, its filing, its hours of waiting and the starts before it, then those that could not start and `NUMBER <percent of the starts> WORK <tasks started>` (S2455)   SINCE=<utc> [UNTIL=<utc>, now]
+passed-over:   ## [project] the tasks started while a weightier one stood free in the queue: a line for each task passed over, its worth and where that was read, its filing, its hours of waiting and the starts before it, then those that could not start, each hold on such a task with its reason and whether a message of the GM asked for it, and `NUMBER <percent of the starts> WORK <tasks started>` (S2455)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog passed-over
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved

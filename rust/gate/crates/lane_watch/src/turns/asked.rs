@@ -411,7 +411,7 @@ impl Judged<'_> {
 }
 
 // The time `at` of a [`Line`].
-fn seconds(at: &str) -> f64 {
+pub(super) fn seconds(at: &str) -> f64 {
     karo_os::iso::parse(&format!("{at}Z")).unwrap_or(0.0)
 }
 
@@ -437,16 +437,16 @@ fn instead(said: &str, time: &Regex) -> Option<Answer> {
 }
 
 // One message, by whom and when.
-struct Line {
-    at: String,
-    gm: bool,
+pub(super) struct Line {
+    pub(super) at: String,
+    pub(super) gm: bool,
     // whether it came into a turn that ran, so that it asks for nothing again
     queued: bool,
-    said: String,
+    pub(super) said: String,
 }
 
 #[derive(Default)]
-struct Talk(Vec<Line>);
+pub(super) struct Talk(pub(super) Vec<Line>);
 
 impl Reads for Talk {
     // An ask for later may wait for days.

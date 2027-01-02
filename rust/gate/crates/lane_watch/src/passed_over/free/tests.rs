@@ -6,7 +6,9 @@ use karo_lane::pool_hold::Held;
 use karo_queue::builder_queue::policy::held::Crates;
 use karo_queue::builder_queue::Entry;
 
-use super::{pieces, Ground, Kept, Moment};
+use crate::turns::said::Theirs;
+
+use super::{pieces, Ground, Kept, Moment, Told};
 
 const HELD_AT: &str = "2026-12-28T05:00:00Z";
 
@@ -33,7 +35,30 @@ fn kept(ground: &Ground, line: &str, open: &[&str], urgent: bool) -> Option<Kept
         held: &held,
     };
     let lines = BTreeMap::from([("503 T8".to_owned(), line.to_owned())]);
-    ground.kept("503 T8", &lines, &m, urgent)
+    let why = ground.kept("503 T8", &lines, &m, urgent);
+    // what is told of it says so of each thing that excused nothing, and of nothing that did
+    let told = ground.told("503 T8", &lines, &m, urgent);
+    assert!(why.is_none() || told.iter().all(|(by, _)| *by != Told::Nothing));
+    why
+}
+
+// [`ground`] with the task filed as `line`.
+fn filed(holds: Vec<Held>, line: &str) -> Ground {
+    Ground {
+        filed: BTreeMap::from([("503 T8".to_owned(), line.to_owned())]),
+        ..ground(holds)
+    }
+}
+
+// The hold that a switch makes, which names the tasks open now alone.
+fn switch(name: &str) -> Held {
+    let mut kind = hold(name, "it is off");
+    kind.covers = Some(Covers {
+        tasks: BTreeSet::new(),
+        goes_on: false,
+        lifts: String::new(),
+    });
+    kind
 }
 
 fn ground(holds: Vec<Held>) -> Ground {
@@ -42,6 +67,9 @@ fn ground(holds: Vec<Held>) -> Ground {
         crates: Crates::default(),
         named: RefCell::default(),
         pieces: BTreeSet::new(),
+        filed: BTreeMap::new(),
+        messages: Vec::new(),
+        heard: RefCell::default(),
     }
 }
 
@@ -56,7 +84,7 @@ fn a_piece_waits_for_the_trials_of_its_overhaul() {
     std::fs::write(d.join("shape.md"), "**Trial**: T9\n").unwrap();
     let line = "[shape: Overhaul, rollout] a";
     let lines = ["503 T8", "503 T9"].map(|n| (n.to_owned(), line.to_owned()));
-    let mut g = ground(Vec::new());
+    let mut g = filed(Vec::new(), line);
     assert_eq!(kept(&g, line, &[], false), None);
     g.pieces = pieces(dir.path(), &BTreeMap::from(lines));
     assert_eq!(g.pieces, BTreeSet::from(["503 T8".to_owned()]));
@@ -64,15 +92,15 @@ fn a_piece_waits_for_the_trials_of_its_overhaul() {
 }
 
 // Catches a task counted as passed over that could not have started, and one said to wait on work that is done.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
 fn a_wait_and_a_held_file_keep_a_task_from_starting() {
-    let g = ground(Vec::new());
     for (line, open, want) in [
         ("[touches: none] a", vec![], None),
         ("(waits: T3 lands) a", vec!["503 T3"], Some(Kept::Waits)),
         ("(waits: T3 lands) a", vec!["502 T3"], None),
-        ("(waits: 2026-12-28T07:00Z) a", vec![], Some(Kept::Waits)),
-        ("(waits: 2026-12-28T05:30Z) a", vec![], None),
+        // a date is a hold by another name
+        ("(waits: 2026-12-28T07:00Z) a", vec![], None),
         (
             "[waits-on: S12] a",
             vec!["standalone S12"],
@@ -93,9 +121,21 @@ fn a_wait_and_a_held_file_keep_a_task_from_starting() {
             Some(Kept::PutOff),
         ),
         ("a\n      research: rendering", vec![], None),
+        ("[kind: local/map] a", vec![], Some(Kept::PutOff)),
+        ("[kind: docs/map] a", vec![], None),
     ] {
-        assert_eq!(kept(&g, line, &open, false), want, "{line}");
+        let off = || vec![switch("research"), switch("map")];
+        let got = kept(&filed(off(), line), line, &open, false);
+        assert_eq!(got, want, "{line}");
+        // the same words written after the filing excuse nothing
+        assert_eq!(kept(&filed(off(), "a"), line, &open, false), None, "{line}");
+        // nor does any while the filing is not known
+        assert_eq!(kept(&ground(off()), line, &open, false), None, "{line}");
     }
+    // a search is put off while its switch is off alone
+    let search = "a\n      research: sources";
+    assert_eq!(kept(&filed(Vec::new(), search), search, &[], false), None);
+    let g = filed(Vec::new(), "[touches: scripts/make/lane.mk] a");
     // work that blocks others is started beside a held file
     assert_eq!(
         kept(&g, "[touches: scripts/make/lane.mk] a", &[], true),
@@ -109,16 +149,62 @@ fn a_wait_and_a_held_file_keep_a_task_from_starting() {
         held: &Entry::default(),
     };
     assert_eq!(g.kept("503 T8", &none, &m, false), None);
+    assert!(g.told("503 T8", &none, &m, false).is_empty());
 }
 
-// Catches a hold of the session's own that makes the figure good, and one in the GM's words that makes it bad.
+// Catches a way out that excused nothing left unsaid, so that a wrong one could not be seen.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
-fn only_a_hold_in_the_gm_s_words_or_on_work_they_put_off_excuses_a_task() {
-    let theirs = "until the GM asks for it - the GM, 2026-11-26: I do not want to work that feature anytime soon";
-    let own = "held until validation is back on (the GM's audit, 2026-12-23)";
+fn each_thing_that_excused_nothing_is_told() {
+    let held = Entry {
+        paths: vec!["scripts/make/lane.mk".to_owned()],
+        ..Entry::default()
+    };
+    let open = BTreeSet::from(["503 T3"]);
+    let m = Moment {
+        at: karo_os::iso::epoch("2026-12-28T06:00:00Z"),
+        open: &open,
+        held: &held,
+    };
+    let told = |holds: Vec<Held>, line: &str| {
+        let lines = BTreeMap::from([("503 T8".to_owned(), line.to_owned())]);
+        filed(holds, "a").told("503 T8", &lines, &m, false)
+    };
+    for (line, want) in [
+        ("(waits: 2026-12-28T07:00Z) a", "its wait until a date"),
+        ("(waits: T3 lands) a", "its wait on a task"),
+        ("a\n      research: sources", "its `research: sources`"),
+        (
+            "[touches: scripts/make/lane.mk] a",
+            "the file that a builder held",
+        ),
+    ] {
+        let said = told(Vec::new(), line);
+        let held_2 = said.len() == 1 && said[0].0 == Told::Nothing && said[0].1.starts_with(want);
+        assert!(held_2, "{said:?}");
+    }
+    assert!(told(Vec::new(), "(waits: 2026-12-28T05:30Z) a").is_empty());
+    let said = told(vec![hold("503 T8", "the desk is not ready")], "a");
+    let want = format!("held {HELD_AT} for \"the desk is not ready\": it quotes no words of the GM's with their day");
+    assert_eq!(said, [(Told::Own, want)]);
+}
+
+// Catches a hold of the session's own that makes the figure good, one that cites the GM and a day among them, and one they asked for that
+// makes it bad.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: the first of a run to ask builds the forms of an ask, large patterns
+#[test]
+fn only_a_hold_that_the_gm_asked_for_excuses_a_task() {
+    let theirs = "the GM, 2026-12-28: let feature 503 wait";
+    let own = "after the token savings the GM 2026-12-28 put first";
     let at = karo_os::iso::epoch("2026-12-28T06:00:00Z");
     let put_off = |h: Held| {
-        let g = ground(vec![h]);
+        let mut g = filed(vec![h], "a");
+        g.messages = vec![Theirs {
+            at: at - 7200.0,
+            said: "Let feature 503 wait.".to_owned(),
+            answers: String::new(),
+        }];
         (
             kept(&g, "a", &[], false) == Some(Kept::PutOff),
             g.session_holds("503 T8", at),
@@ -131,13 +217,10 @@ fn only_a_hold_in_the_gm_s_words_or_on_work_they_put_off_excuses_a_task() {
     let mut later = hold("503 T8", theirs);
     later.utc = "2026-12-28T07:00:00Z".to_owned();
     assert_eq!(put_off(later), (false, false));
-    let mut kind = hold("research", "it is off");
-    kind.covers = Some(Covers {
-        tasks: BTreeSet::from(["503 T08".to_owned()]),
-        goes_on: false,
-        lifts: String::new(),
-    });
-    assert_eq!(put_off(kind.clone()), (true, false));
-    kind.name = "/docs".to_owned();
-    assert_eq!(put_off(kind), (false, true));
+    // a category that the session holds is a hold as any other
+    let mut kind = switch("/docs");
+    kind.covers.as_mut().unwrap().tasks = BTreeSet::from(["503 T08".to_owned()]);
+    assert_eq!(put_off(kind.clone()), (false, true));
+    kind.reason = theirs.to_owned();
+    assert_eq!(put_off(kind), (true, false));
 }

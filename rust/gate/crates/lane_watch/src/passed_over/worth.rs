@@ -206,6 +206,11 @@ impl Known {
         self.gives(Some((minutes, "the refused steps that name it".to_owned())));
     }
 
+    // Whether anything gives it a worth at some time.
+    pub fn told(&self) -> bool {
+        self.raised.is_some() || self.minutes.is_some() || !self.called.is_empty()
+    }
+
     // Its weight at `at`, epoch seconds.
     pub fn at(&self, at: f64) -> Weight {
         let minutes = self.minutes.as_ref().map(|(n, _)| Weight::Minutes(*n));

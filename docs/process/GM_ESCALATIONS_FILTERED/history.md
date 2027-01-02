@@ -140,3 +140,18 @@
 - **Weighed**: a light edit of question 4 of `aim.md`, after rows #108, #109 of `make question-misses`. **The cause**: the counts of eight and three were set to hold the cost without naming what they would drop.
 - **Taken**: the words on its page, with no task and no plan review, by the count of its misses.
 - **Reopens**: a later row of `make question-misses` that names one of them.
+
+## A hold, a wait or a file excuses a passed-over task only where the session could not have written it to better the figure (2027-01-01, S2683, `complaint_proved`)
+
+- **Weighed**: a further attempt after S2455, not enough because a case was left: it took a hold whose reason cites the GM and a day for theirs, and 53
+  such holds took its figure from 93.9 to 0.0 with the same tasks never worked. **The cause**: the number believed what the session writes of a task.
+- **Taken**: `complaint_proved` served: a hold excuses where a message the GM typed holds the words it quotes, asks to put off and is of that task.
+  Each hold is printed with its reason and what was found.
+- **Taken**: a wait on a task, a held file, an overhaul's trials and a kind put off excuse where the task was filed so and says so still, by the commit
+  that filed it. `research: sources` excuses while the switch is off alone.
+- **Rejected**: a wait until a date as an excuse, one of the filing too: it is a hold by another name.
+- **Rejected**: the GM's "yes" to a hold the session offers: the words would be the session's again.
+- **Rejected**: every wait as no excuse: a task filed to follow another cannot start before it. A false one written at the filing is S3770.
+- **Measurements**: `measurements/2027-01-01/s2683-holds/results.md`.
+- **Reopens**: a way found to lower the figure with weighty tasks left behind, a hold told as the GM's that they did not ask for, or the GM raising it
+  again while it stands within its bar.

@@ -17,12 +17,13 @@ use std::path::Path;
 
 use karo_gate_core::scatter;
 use karo_gate_core::Reply;
-use karo_lane::pool_hold;
+use karo_lane::pool_hold::{self, Held};
 use karo_os::iso;
 use karo_queue::builder_queue::policy::held::Crates;
 
+use crate::turns::said;
 use crate::watchdog::reply;
-use free::{Ground, Kept, Moment};
+use free::{Ground, Kept, Moment, Told};
 use past::{Asks, Past, STAGING};
 use starts::Starts;
 use worth::{Known, Weight};
@@ -81,6 +82,8 @@ struct Count {
     passed: BTreeMap<String, Passed>,
     // the weightier tasks that could not start, by what kept them, each with at how many starts
     kept: BTreeMap<(String, Kept), usize>,
+    // what was said of the weighty tasks that waited, a hold or a thing that excused nothing, each with at how many starts
+    told: BTreeMap<(String, Told, String), usize>,
 }
 
 // What is known now of each task ever open in `past`'s stretch, from its line there, its line in its own file today and the refused steps
@@ -107,7 +110,12 @@ fn known(
     let ids: Vec<(&String, String)> = past
         .lines
         .keys()
-        .map(|n| (n, file(moved.get(n).unwrap_or(n))))
+        .map(|n| {
+            // its file's own name, with the zeros that a name here has lost
+            let own = || past.paths.get(n).and_then(|p| stem(p));
+            let id = moved.get(n).map(|now| file(now)).or_else(own);
+            (n, id.unwrap_or_else(|| file(n)))
+        })
         .collect();
     let dirs = ["open", "closed"]
         .map(|d| format!("{STAGING}:specs/{d}/standalone-tasks", STAGING = *STAGING));
@@ -173,6 +181,11 @@ fn count(
             .iter()
             .map(|(w, n)| ground.kept(n, &past.lines, &m, w.is_urgent()))
             .collect();
+        for (w, n) in &waiting {
+            for (by, said) in ground.told(n, &past.lines, &m, w.is_urgent()) {
+                *out.told.entry(((*n).to_owned(), by, said)).or_default() += 1;
+            }
+        }
         for task in &start.tasks {
             out.started += 1;
             if starts::is_repair(task) {
@@ -206,43 +219,78 @@ fn count(
     out
 }
 
-// When each of `names` was filed, epoch seconds: seen in the stretch, else the commit that added its own file. None for a task that stood
-// in a feature's list before the stretch began.
-fn filed(asks: &dyn Asks, past: &Past, names: &[&String]) -> BTreeMap<String, f64> {
-    let mut out: BTreeMap<String, f64> = BTreeMap::new();
-    let mut of: BTreeMap<&str, &str> = BTreeMap::new();
+// When each of `names` was filed, epoch seconds, and its line then, by the first commit that added a file of its own, under any name it had
+// (`moved`, a task's old names each with its name today): one closed and opened again, or moved, is no new filing. A task that only ever stood in a feature's list has
+// no line, so nothing said of it excuses it, and a time only where it was seen to come.
+fn filed(
+    asks: &dyn Asks,
+    past: &Past,
+    moved: &BTreeMap<String, String>,
+    names: &[&String],
+) -> BTreeMap<String, (Option<f64>, String)> {
+    let mut out: BTreeMap<String, (Option<f64>, String)> = BTreeMap::new();
+    // each file's name, without its ending, and the task it was
+    let mut of: BTreeMap<String, &String> = BTreeMap::new();
     for name in names {
-        if let Some(at) = past.filed.get(*name) {
-            out.insert((*name).clone(), *at);
-        } else if let Some(path) = past.paths.get(*name).filter(|p| !p.ends_with("/tasks.md")) {
-            of.insert(path, name);
+        let at = past.filed.get(*name).copied();
+        out.insert((*name).clone(), (at, String::new()));
+        of.extend(
+            past.paths
+                .get(*name)
+                .and_then(|p| stem(p))
+                .map(|id| (id, *name)),
+        );
+        for (old, _) in moved.iter().filter(|(_, now)| now == name) {
+            let (key, id) = old.split_once(' ').unwrap_or_default();
+            if key == karo_text::names::STANDALONE {
+                of.insert(id.to_owned(), *name);
+                continue;
+            }
+            let id = id.trim_start_matches('T');
+            of.extend(["", "0", "00"].map(|pad| (format!("F{key}.T{pad}{id}"), *name)));
         }
     }
     if of.is_empty() {
         return out;
     }
-    let mut args = vec![
+    // the whole folder and no pattern a file: git takes 3 s for the one and minutes for the sixty (measured 2027-01-01)
+    let added = asks.git(&[
         "log",
         "--first-parent",
         "-m",
         "--no-renames",
         "--diff-filter=A",
-        "--name-only",
+        "--raw",
+        "--no-abbrev",
         "--format=C %ct",
         *STAGING,
         "--",
-    ];
-    args.extend(of.keys());
-    let mut at = 0.0;
-    for line in asks.git(&args).unwrap_or_default().lines() {
-        if let Some(secs) = line.strip_prefix("C ") {
-            at = secs.parse().unwrap_or(at);
-        } else if let Some(name) = of.get(line) {
-            // the newest commit is said first, so the last to name it is the filing
-            out.insert((*name).to_owned(), at);
+        "specs",
+    ]);
+    // the newest commit is said first, so the last to add a file of a task's is its filing
+    let mut first: BTreeMap<&String, (f64, String, String)> = BTreeMap::new();
+    for added in past::changes(&added.unwrap_or_default()) {
+        let task = stem(&added.path).and_then(|id| Some((*of.get(&id)?, id)));
+        if let (Some((name, id)), Some(blob)) = (task, added.blob) {
+            first.insert(name, (added.at, id, blob));
         }
     }
+    let asked: String = first
+        .values()
+        .map(|(_, _, blob)| format!("{blob}\n"))
+        .collect();
+    let texts = past::blobs(&asks.batch(asked).unwrap_or_default(), first.len());
+    for ((name, (at, id, _)), text) in first.into_iter().zip(texts) {
+        let line = text.and_then(|t| past::line_of(&id, &t));
+        out.insert(name.clone(), (Some(at), line.unwrap_or_default()));
+    }
     out
+}
+
+// The id that a task's own file is named by; none for a feature's list.
+fn stem(path: &str) -> Option<String> {
+    let file = path.rsplit('/').next().filter(|f| *f != "tasks.md")?;
+    file.strip_suffix(".md").map(str::to_owned)
 }
 
 #[expect(
@@ -260,7 +308,7 @@ fn passed_lines(
     c: &Count,
     known: &BTreeMap<String, Known>,
     first: &BTreeMap<String, f64>,
-    filed: &BTreeMap<String, f64>,
+    filed: &BTreeMap<String, (Option<f64>, String)>,
 ) -> String {
     let mut out = String::new();
     let mut all: Vec<(&String, &Passed)> = c.passed.iter().collect();
@@ -269,7 +317,7 @@ fn passed_lines(
         let worth = known[name].said(p.weight.unwrap_or(Weight::Untold));
         let went = first.get(name).filter(|t| **t < s.to);
         let end = went.copied().unwrap_or(s.to);
-        let (when, hours) = filed.get(name).map_or_else(
+        let (when, hours) = filed.get(name).and_then(|(at, _)| *at).map_or_else(
             || {
                 let hours = (end - s.from) / 3600.0;
                 (
@@ -279,7 +327,7 @@ fn passed_lines(
             },
             |at| {
                 (
-                    format!("filed {}", utc(*at)),
+                    format!("filed {}", utc(at)),
                     format!("{:.1}", (end - at) / 3600.0),
                 )
             },
@@ -310,6 +358,17 @@ fn report(
     for ((name, why), n) in &c.kept {
         let _ = writeln!(out, "not counted: {name} at {n} starts, {}", why.said());
     }
+    for ((name, _, said), n) in &c.told {
+        let _ = writeln!(out, "said of {name} at {n} starts: {said}");
+    }
+    let told = |by: Told| c.told.keys().filter(|(_, own, _)| *own == by).count();
+    let _ = writeln!(
+        out,
+        "{} holds on weighty tasks were asked for by the GM, {} were not; {} dates, or words written on such a task after its filing, excused nothing",
+        told(Told::Asked),
+        told(Told::Own),
+        told(Told::Nothing)
+    );
     let open = past.open();
     let untold = open
         .iter()
@@ -383,16 +442,35 @@ fn cli_in(common: &Path, asked: (&str, &str), now: &str, asks: &dyn Asks) -> Rep
     let mut end = past.clone();
     end.go_to(s.to);
     let clone = crate::git::pool_tree(common);
+    let known = known(asks, &end, &moved);
+    let weighty = known.iter().filter(|(_, k)| k.told());
+    let names: Vec<&String> = weighty.map(|(n, _)| n).collect();
+    let filed = filed(asks, &end, &moved, &names);
+    let holds = pool_hold::read(common);
+    let on = |h: &&Held| names.iter().any(|n| free::covers(h, n));
+    let mut messages = Vec::new();
+    for (from, to) in free::theirs::days(holds.iter().filter(on)) {
+        match said::theirs(common, (&utc(from), &utc(to))) {
+            Ok(read) => messages.extend(read),
+            Err(refused) => return refused,
+        }
+    }
+    let as_filed: BTreeMap<String, String> = filed
+        .iter()
+        .map(|(n, (_, line))| (n.clone(), line.clone()))
+        .collect();
+    let now = free::pieces(&clone, &end.lines);
+    let then = free::pieces(&clone, &as_filed);
     let ground = Ground {
-        holds: pool_hold::read(common),
+        holds,
         crates: Crates::newest(&clone),
         named: std::cell::RefCell::default(),
-        pieces: free::pieces(&clone, &end.lines),
+        pieces: now.intersection(&then).cloned().collect(),
+        filed: as_filed,
+        messages,
+        heard: std::cell::RefCell::default(),
     };
-    let known = known(asks, &end, &moved);
     let c = count(&s, past, &starts, &known, &ground);
-    let names: Vec<&String> = c.passed.keys().collect();
-    let filed = filed(asks, &end, &names);
     let lines = passed_lines(&s, &c, &known, &starts.first, &filed);
     reply(report(&s, &c, &end, &known, &lines), String::new(), 0)
 }

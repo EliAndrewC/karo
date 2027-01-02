@@ -4,8 +4,8 @@ use std::path::Path;
 use karo_os::tempdir::TempDir;
 use serde_json::json;
 
-use super::past::Asks;
-use super::{cli, cli_in, Reply};
+use super::past::{Asks, Past};
+use super::{cli, cli_in, filed, Reply};
 
 const SINCE: &str = "2026-12-28T00:00:00Z";
 const UNTIL: &str = "2026-12-28T10:00:00Z";
@@ -16,6 +16,8 @@ struct Repo {
     first: Vec<(&'static str, String)>,
     later: Vec<(u32, &'static str, Option<String>)>,
     today: Vec<(&'static str, String)>,
+    // the files of `first` that were filed otherwise
+    filed: Vec<(&'static str, String)>,
     steps: String,
 }
 
@@ -27,7 +29,9 @@ impl Repo {
     // every content, its place in the list its id
     fn contents(&self) -> Vec<&String> {
         let later = self.later.iter().filter_map(|(_, _, t)| t.as_ref());
-        self.first.iter().map(|(_, t)| t).chain(later).collect()
+        let filed = self.filed.iter().map(|(_, t)| t);
+        let first = self.first.iter().map(|(_, t)| t);
+        first.chain(later).chain(filed).collect()
     }
     fn id(&self, text: &String) -> String {
         let at = self.contents().iter().position(|t| *t == text).unwrap();
@@ -44,7 +48,7 @@ impl Asks for Repo {
                 let _ = writeln!(folded, "100644 blob {}\t{p}", self.id(t));
                 folded
             })),
-            "log" if args.contains(&"--raw") => Some(
+            "log" if args.contains(&"--reverse") => Some(
                 self.later
                     .iter()
                     .map(|(h, p, t)| {
@@ -53,12 +57,33 @@ impl Asks for Repo {
                     })
                     .collect(),
             ),
-            // the filing of a file that stood there already: moved a day before, filed two days before
-            "log" => Some(format!(
-                "C {}\n\n{last}\nC {}\n\n{last}\n",
-                epoch(0) - 86_400.0,
-                epoch(0) - 172_800.0
-            )),
+            // the commits that added each file, the newest first: one that stood there, as `filed` has it or as it stands, was filed two
+            // days before and moved a day before, and one that came later was filed then
+            "log" => {
+                let day = 86_400.0;
+                let mut all: Vec<(f64, &str, String)> = Vec::new();
+                for (p, t) in &self.filed {
+                    all.push((epoch(0) - 2.0 * day, p, self.id(t)));
+                }
+                for (p, t) in &self.first {
+                    let was = self.filed.iter().any(|(own, _)| own == p);
+                    let days = if was { 1.0 } else { 2.0 };
+                    all.push((epoch(0) - days * day, p, self.id(t)));
+                }
+                for (h, p, t) in &self.later {
+                    all.extend(t.as_ref().map(|t| (epoch(*h), *p, self.id(t))));
+                }
+                // one that stands under a new name came there after its filing
+                let moved =
+                    |p: &str| p == S3 && self.filed.iter().any(|(own, _)| own.contains("F502"));
+                for a in &mut all {
+                    a.0 += if moved(a.1) { day } else { 0.0 };
+                }
+                all.sort_by(|a, b| b.0.total_cmp(&a.0));
+                let line =
+                    |(at, p, id): &(f64, &str, String)| format!("C {at}\n\n:0 1 0 {id} A\t{p}\n");
+                Some(all.iter().map(line).collect())
+            }
             "show" if last.ends_with("task-map.tsv") => None,
             _ => Some(self.steps.clone()),
         }
@@ -84,6 +109,17 @@ fn task(id: &str, fields: &str, title: &str) -> String {
     format!("---\nid: {id}\ntitle: {title}\ntype: Check\n{fields}---\n")
 }
 
+// The session's transcript in `dir`: one message of the GM's, sent before the stretch began.
+fn transcript(dir: &Path) {
+    let lane = karo_text::names::lane_dir(dir);
+    std::fs::create_dir_all(&lane).unwrap();
+    let at = dir.join("s.jsonl");
+    let said = json!({"type": "user", "origin": {"kind": "human"}, "message": {"content": "S3 can wait. Savings come first."}, "timestamp": "2026-12-27T20:00:00.000Z"});
+    std::fs::write(&at, format!("{said}\n")).unwrap();
+    let files = json!({at.display().to_string(): {"at": 0}});
+    std::fs::write(lane.join("turns.json"), json!({"files": files}).to_string()).unwrap();
+}
+
 // `repo` counted over the pool's log of `briefs`, each an hour and what it started.
 fn asked(repo: &Repo, briefs: &[(u32, &str)], hold: Option<(&str, &str)>) -> String {
     let dir = TempDir::new("passed-over");
@@ -96,6 +132,7 @@ fn asked(repo: &Repo, briefs: &[(u32, &str)], hold: Option<(&str, &str)>) -> Str
         })
         .collect();
     std::fs::write(dir.join("builder-pool.log"), log).unwrap();
+    transcript(&dir);
     if let Some((name, reason)) = hold {
         let row =
             json!({"tasks": [{"name": name, "reason": reason, "utc": SINCE, "on": ["session"]}]});
@@ -124,6 +161,7 @@ fn plain() -> Vec<(&'static str, String)> {
 // Catches a weightier task that waits seen by its benefit alone: with none, its title, or the row of the step it takes out, tells it. A
 // start before its filing passed nothing over, and with no such task waiting none is bad.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: four whole reports, each from files on the disk
 #[test]
 fn a_start_is_bad_where_a_weightier_task_stood_free_at_that_moment() {
     let briefs = [(1, "standalone S1"), (4, "standalone S2")];
@@ -134,7 +172,7 @@ fn a_start_is_bad_where_a_weightier_task_stood_free_at_that_moment() {
     let said = asked(&repo, &briefs, None);
     assert_eq!(number(&said), "NUMBER 0.0 WORK 2");
     assert!(
-        said.contains("\n0 of the 2 tasks started") && said.starts_with("2 of the 2 tasks open")
+        said.contains("\n0 of the 2 tasks started") && said.contains("\n2 of the 2 tasks open")
     );
     repo.later = vec![(2, S3, Some(task("S3", "", "took 60 minutes on 2026-12-26")))];
     let said = asked(&repo, &briefs, None);
@@ -208,6 +246,7 @@ fn the_bad_starts_that_were_bugs_or_measurements_are_counted_apart() {
 
 // Catches a hold of the session's own that makes the figure good, and a task that could not start left unsaid.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+// SLOW: three whole reports, each from the holds and a transcript on the disk
 #[test]
 fn a_task_that_could_not_start_is_told_apart() {
     let mut repo = Repo {
@@ -228,20 +267,64 @@ fn a_task_that_could_not_start_is_told_apart() {
     let said = asked(&repo, &briefs, None);
     assert_eq!(number(&said), "NUMBER 50.0 WORK 2");
     assert!(said.contains("not counted: standalone S3 at 1 starts, a builder held its files\n"));
-    let said = asked(
-        &repo,
-        &briefs,
-        Some(("standalone S3", "the desk is not ready")),
-    );
+    // one that cites the GM and a day is the session's own all the same
+    let reason = "after the savings the GM 2026-12-27 put first";
+    let said = asked(&repo, &briefs, Some(("standalone S3", reason)));
     assert_eq!(number(&said), "NUMBER 50.0 WORK 2");
     assert!(said.contains("h of waiting, held by the session;"));
-    let said = asked(
-        &repo,
-        &briefs,
-        Some(("standalone S3", "the GM, 2026-12-27: not now")),
-    );
+    let told = format!("said of standalone S3 at 2 starts: held {SINCE} for \"{reason}\": ");
+    assert!(said.contains(&told), "{said}");
+    let asks = "the GM, 2026-12-27: \"S3 can wait\"";
+    let said = asked(&repo, &briefs, Some(("standalone S3", asks)));
     assert_eq!(number(&said), "NUMBER 0.0 WORK 2");
     assert!(said.contains("not counted: standalone S3 at 2 starts, the GM had put it off\n"));
+    assert!(
+        said.contains("\n1 holds on weighty tasks were asked for by the GM, 0 were not; 0 dates")
+    );
+    assert!(said.contains(": THE GM ASKED for it at 2026-12-27T20:00:00Z\n"));
+}
+
+// Catches a task read as it stands for as it was filed, so that a wait written on it since makes the figure good; one moved to another name, or only
+// ever in a feature's list, believed in what was written on it then.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_task_is_known_as_it_was_filed() {
+    let free = |id: &str| task(id, "", "a");
+    let waits = |id: &str| task(id, "waits-on: S4\n", "a");
+    let own = "specs/open/features/502-x/tasks/F502.T07.md";
+    let repo = Repo {
+        first: vec![
+            (S1, waits("S1")),
+            (S2, waits("S2")),
+            (S3, waits("S3")),
+            (
+                "specs/502-x/tasks.md",
+                "- [ ] T4 [waits-on: S4] a\n".to_owned(),
+            ),
+        ],
+        // the first as it was, the third under the name it had
+        filed: vec![(S1, free("S1")), (own, free("F502.T07"))],
+        ..Repo::default()
+    };
+    let past = Past::read(&repo, SINCE, UNTIL).unwrap();
+    let names = ["standalone S1", "standalone S2", "standalone S3", "502 T4"];
+    let names = names.map(str::to_owned);
+    assert!(names.iter().all(|n| past.lines[n].contains("waits-on")));
+    let old = ["502 T7", "standalone S9"].map(|n| (n.to_owned(), names[2].clone()));
+    let moved = old.into();
+    let filed = filed(&repo, &past, &moved, &names.each_ref());
+    let of = |n: &String| (filed[n].0, filed[n].1.contains("waits-on"));
+    let before = Some(epoch(0) - 172_800.0);
+    let want = [
+        (before, false),
+        (before, true),
+        (before, false),
+        (None, false),
+    ];
+    assert_eq!(names.each_ref().map(of), want);
+    assert_eq!(filed["502 T4"].1, "");
+    let none = super::filed(&repo, &past, &moved, &[&names[3]]);
+    assert_eq!(none.len(), 1);
 }
 
 // Catches a stretch that cannot be read answered with a figure.

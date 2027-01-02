@@ -123,10 +123,10 @@ pub fn blobs(out: &[u8], asked: usize) -> Vec<Option<String>> {
 
 // One file's content from a moment on: none where it went.
 #[derive(Clone)]
-struct Change {
-    at: f64,
-    path: String,
-    blob: Option<String>,
+pub struct Change {
+    pub at: f64,
+    pub path: String,
+    pub blob: Option<String>,
 }
 
 // The open tasks of a stretch of time, moved on from its start.
@@ -153,7 +153,7 @@ fn tip(asks: &dyn Asks, by: &str) -> Option<String> {
 }
 
 // The changes that `git log --raw` says, each with its commit's time.
-fn changes(log: &str) -> Vec<Change> {
+pub fn changes(log: &str) -> Vec<Change> {
     let mut at = 0.0;
     let mut out = Vec::new();
     for line in log.lines() {
