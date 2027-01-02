@@ -168,3 +168,13 @@
 - **Rejected**: the usual practice as a reason to take `staging_start` out: it assumes few changes in the queue at once, and S3664 counted the conflicts that the exception spares.
 - **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/standalone-s3656-every-limit/results.md`.
 - **Reopens**: as S3640's entry says.
+
+## A handout applies no done commit that its tree's own start holds (2027-01-02, S3816, `staging_start`)
+
+- **Weighed**: a further attempt after S1881, not enough because a plain bug: `build_on` asked `to_carry` of the coordinator's HEAD alone. In S3801
+  that HEAD stood at `b2c7891f6f7` from 02:43 to 03:27 -0500, before the build half `5931dc12839` of 02:51, while the tree started at `8fbc9fd030d`, which
+  holds it. **The cause**: the coordinator's tree moves only when the coordinator does, and the tree's start at `develop` or `staging` can be ahead of it.
+- **Taken**: `build_on` applies only what the tree's HEAD lacks, as `rehold.rs` `named` does. A held commit is still logged `builds-on`, since the
+  hand-in's `unready` asks the coordinator's HEAD again.
+- **Rejected**: asking `develop` or `staging` in place of the coordinator's HEAD: a tree started at `develop` may lack what `staging` holds.
+- **Reopens**: a handout in conflict with a commit its start holds, or a hand-in refused as "not yet carried" for work its tree started with.

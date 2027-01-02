@@ -94,6 +94,35 @@ fn a_handout_builds_on_its_task_s_done_commit_uncommitted_at_develop_s_tip() {
     assert!(log.contains("\"builds-on\""), "{log}");
 }
 
+// Catches a commit the tree's start holds applied again because the coordinator's HEAD, which lags, lacks it (a closing half left in
+// conflict), or left unlogged, so that the hand-in asks for its carry; and the one the start lacks skipped with it.
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
+// SLOW: a handout on a real pool, whose question is which of two real trees' HEADs holds the commit
+#[test]
+fn a_done_commit_the_tree_s_start_holds_is_not_applied_again_though_the_coordinator_lacks_it() {
+    let (dir, root, mut e, b1) = held("tree-done-start-holds", "T01");
+    e.apply = carrying();
+    put(&b1, "scripts/n.py", "n = 1\n");
+    let first = handed(&root, &e, &b1, "T01", "9001 T01: the build half");
+    git(&root, &["cherry-pick", &first]);
+    // a later task's change of the same lines, and the coordinator's tree left behind both
+    commit(&root, "scripts/n.py", "n = 2\n");
+    crate::world::develops(&root);
+    git(&root, &["reset", "-q", "--hard", "HEAD~2"]);
+    let took = take(&root, &e, &["take", "T01", "9001"]);
+    assert_eq!(took.code, 0, "{}", took.stderr);
+    assert!(
+        took.stderr
+            .contains("held by the tree's start already: not applied again"),
+        "{}",
+        took.stderr
+    );
+    assert!(dir.doored().is_empty());
+    assert_eq!(git(&b1, &["status", "--porcelain"]), "");
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
+    assert!(log.contains("\"builds-on\""), "{log}");
+}
+
 // Catches an apply that did not end verified (its conflict, its failed end, a program that does not start) handing a tree out, or
 // leaving the tree dirty or held.
 #[test]

@@ -187,8 +187,8 @@ pub fn apply_one(tree: &Path, sha: &str, stacked: bool, env: &Env) -> Option<Str
     }
 }
 
-// A handout builds on its tasks' own done commits that are not yet carried: each of [`to_carry`]'s, oldest first, is applied
-// uncommitted onto `tree`, which was just brought to its start and is held for `holder`, and is logged by [`builds_on`]. Returns
+// A handout builds on its tasks' own done commits that are not yet carried: each of [`to_carry`]'s that `tree`'s HEAD lacks, oldest
+// first, is applied uncommitted onto `tree`, which was just brought to its start and is held for `holder`, and is logged by [`builds_on`]. Returns
 // what to say of it. Where an apply does not end verified, returns the refusal instead: the tree is put back clean at its HEAD for
 // the caller to release, and the carry is named as the way on.
 //
@@ -214,17 +214,33 @@ pub fn build_on(
     let all = to_carry(&p.clone, feature, tasks)
         .map_err(|why| format!("builder-tree: refused - no tree handed out: {why}\n"))?;
     let logged = |sha: &str| builds_on(p, tree, holder, sha, env);
-    for (i, (sha, refs)) in all.iter().enumerate() {
+    let named = |sha: &str, refs: &[String]| {
         let subject = text(
             git(&p.clone, &["log", "-1", "--format=%s", sha])
                 .1
                 .as_bytes(),
         );
-        let named = format!(
+        format!(
             "{} ({}, \"{subject}\"), not yet carried",
             refs.join(", "),
             sha.get(..10).unwrap_or(sha)
-        );
+        )
+    };
+    // `all` is what the coordinator's HEAD lacks, and that tree moves only when the coordinator does: the start of this tree, at
+    // `develop` or `staging`, may hold a commit of it already. Applied again it conflicts with whatever changed the same lines since. It
+    // is logged all the same: the tree holds its work, and the hand-in asks the coordinator's tree again
+    // PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start
+    let lacking = to_carry(tree, feature, tasks)
+        .map_err(|why| format!("builder-tree: refused - no tree handed out: {why}\n"))?;
+    let (all, held): (Vec<_>, Vec<_>) = all
+        .into_iter()
+        .partition(|(sha, _)| lacking.iter().any(|(s, _)| s == sha));
+    for (sha, refs) in &held {
+        logged(sha);
+        let _ = writeln!(said, "builder-tree: it builds on {}, but held by the tree's start already: not applied again - the builder's done supersedes it", named(sha, refs));
+    }
+    for (i, (sha, refs)) in all.iter().enumerate() {
+        let named = named(sha, refs);
         // (an empty `apply` never reaches here with a commit: [`handout_waits`] refused the handout first)
         let failed = apply_one(tree, sha, i > 0, env);
         let unmerged = || {

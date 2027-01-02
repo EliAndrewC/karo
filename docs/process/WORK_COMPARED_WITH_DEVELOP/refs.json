@@ -66,6 +66,10 @@
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start"
     },
     {
+      "file": "rust/gate/crates/task_tree/src/dones/build_on.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
       "file": "rust/guard/shared/os/src/work_base.rs",
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper"
     },
@@ -173,6 +177,8 @@
     "rust/gate/crates/task_tree/src/builder_tree/tests.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/develop.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/staging_start.rs",
+    "rust/gate/crates/task_tree/src/dones/build_on.rs",
+    "rust/gate/crates/task_tree/src/dones/tests/build_on.rs",
     "rust/guard/shared/os/src/work_base.rs",
     "rust/guard/shared/os/src/work_base/tests.rs",
     "rust/guard/shared/project/src/text/tests/shell.rs",
@@ -231,6 +237,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
       "name": "S1872"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "S1881"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
@@ -307,6 +317,14 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
       "name": "S3664"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "S3801"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "S3816"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
@@ -499,6 +517,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "S3664"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "S3816"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-26/standalone-s2048-prioritized-starts/results.md",
@@ -2648,6 +2670,14 @@
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/staging_start.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/dones/build_on.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/dones/tests/build_on.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
     },
     {
