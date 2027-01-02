@@ -286,6 +286,7 @@
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
     "docs/process/MEASURED_MAX_BUILDERS/history.md",
+    "docs/process/MEASURED_MAX_BUILDERS/history/02.md",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
@@ -1329,6 +1330,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history/02.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
     },
     {
       "file": "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/CLAUDE.md",

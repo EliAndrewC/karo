@@ -1,6 +1,5 @@
 // The container's memory limit, which the host may lower while work runs, and what the build slots and the compiler tokens become
-// under less; the sampler steps the builder count from the same margin
-// (`rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs`). The counts were all measured under [`FULL`]; under a lower
+// under less. The counts were all measured under [`FULL`]; under a lower
 // limit the work goes on with fewer compilers, so that it leaves the host its memory and is not killed.
 //
 // Two limits hold, and the lower one counts: this container's own `memory.max`, and that of the slice the containers share, which

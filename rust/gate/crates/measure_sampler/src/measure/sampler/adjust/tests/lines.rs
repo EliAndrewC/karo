@@ -1,98 +1,35 @@
-// The lines and waits of the sampler's rule are settings of the record: a set one steps the count at the next sample.
+// The gap between two steps is a setting of the record: a set one holds from the next sample.
 
-use serde_json::{json, Value};
+use serde_json::json;
 
-use super::super::{decide_rule, Adjuster, Deciding, Lines, Owed};
-use super::{busy, calm, hist};
+use super::super::{decide_rule, Deciding, Last, Lines, PIDS_UP_S, STEP_GAP_S};
+use super::hist;
 use karo_os::testkit::knobs::{recorded, write};
 
-// Every setting of the rule at a value that is not its default.
-fn set() -> Value {
-    let state = |v: &str| json!({"state": v, "why": "w", "who": "t", "utc": "u"});
-    json!({
-        "other-cpu-cores": state("2.5"), "other-quiet-s": state("900"), "step-gap-s": state("120"),
-    })
-}
-
-// The knobs' list as the repository tracks it, which a test's repository has none of.
-fn list(clone: &std::path::Path) {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let to = clone.join(".settings/knobs.json");
-    std::fs::create_dir_all(clone.join(".settings")).unwrap();
-    std::fs::copy(root.join(".settings/knobs.json"), to).unwrap();
-}
-
-// Would catch a default moved in the list or in the code alone, and a line still read from its constant.
+// Would catch a default moved in the list or in the code alone, and a gap still read from its constant.
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
-fn each_line_is_its_row_s_default_until_it_is_set_and_an_unread_record_is_the_default() {
+fn the_gap_is_its_row_s_default_until_it_is_set_and_the_rule_waits_by_it() {
     let (t, common) = recorded("adjust-lines", &json!({}));
-    list(t.path());
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    std::fs::create_dir_all(t.path().join(".settings")).unwrap();
+    let list = ".settings/knobs.json";
+    std::fs::copy(root.join(list), t.path().join(list)).unwrap();
     assert_eq!(Lines::of(&common), Lines::UNSET);
-    let state = |name: &str| karo_lane_facts::knobs::value(t.path(), name).unwrap();
-    let quiet = ["other-quiet-s", "step-gap-s"].map(state);
-    assert_eq!(quiet, ["300", "300"]);
-    write(t.path(), &set().to_string());
-    let want = Lines {
-        other_cores: 2.5,
-        quiet_s: 900,
-        gap_s: 120,
-    };
-    assert_eq!(Lines::of(&common), want);
-    assert_eq!((want.longest(), Lines::UNSET.longest()), (900, 600));
-    write(t.path(), "{");
-    assert_eq!(Lines::of(&common), Lines::UNSET);
-}
-
-// Would catch a rule that reads the constant: the container at 2.4 cores that held the count down on 2026-12-21 stays under a line
-// set at 2.5, from the next sample on.
-// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
-#[test]
-fn a_line_set_is_read_at_the_next_sample() {
-    let (t, common) = recorded("adjust-lines-next", &json!({}));
-    list(t.path());
-    let mut row =
-        json!({"host": {"io_full": [0.0, 0.0, 1.0]}, "others": [{"id": "a", "cpu_cores": 2.4}]});
-    let at = 1_795_694_400;
-    let mut under = Adjuster::new();
-    write(t.path(), &set().to_string());
-    assert_eq!(under.after(&common, &mut row, at, 4, 10), None);
-    write(t.path(), "{}");
-    let said = under.after(&common, &mut row, at + 10, 4, 10).unwrap();
-    assert!(said.contains("builders 4 -> 3") && said.contains("2.40 cores (over 2)"));
-}
-
-// The gap and the quiet wait are the set ones in the rule and in its words.
-// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
-#[test]
-fn the_rule_waits_and_speaks_by_the_lines_it_is_given() {
-    let by = |lines| Deciding {
-        lines,
-        ..Deciding::ALL
-    };
-    let ask = |h: &[_], last, deciding| {
-        decide_rule(h, 3, 4, last, 10, Owed::default(), deciding).map(|s| s.why)
-    };
-    // busy until 100 s ago: up at a quiet wait of a minute, not at the default's five
-    let quiet = Lines {
-        quiet_s: 60,
-        gap_s: 120,
-        ..Lines::UNSET
-    };
-    let was = hist(
-        10_000,
-        600,
-        |at| if at < 9_900 { busy(at) } else { calm(at) },
-    );
-    let up = ask(&was, None, by(quiet)).unwrap();
-    assert!(up.starts_with("no other container busy for 1 min"), "{up}");
-    assert_eq!(ask(&was, None, Deciding::ALL), None);
+    let unset = karo_lane_facts::knobs::value(t.path(), "step-gap-s").unwrap();
+    assert_eq!(unset, STEP_GAP_S.to_string());
+    let state = json!({"step-gap-s": {"state": "120", "why": "w", "who": "t", "utc": "u"}});
+    write(t.path(), &state.to_string());
+    let set = Deciding::of(&common);
+    assert_eq!(set.lines, Lines { gap_s: 120 });
     // the last step 130 s ago: past a gap of two minutes, inside the default's
-    let last = Some(super::super::Last {
+    let h = hist(10_000, PIDS_UP_S, |_| 300);
+    let last = Some(Last {
         at: 9_870,
         up: false,
     });
-    assert!(ask(&was, last, by(quiet)).is_some());
-    let calm_long = hist(10_000, 600, calm);
-    assert_eq!(ask(&calm_long, last, Deciding::ALL), None);
+    let ask = |deciding| decide_rule(&h, 3, 4, last, 10, deciding);
+    assert!(ask(set).is_some() && ask(Deciding::ALL).is_none());
+    write(t.path(), "{");
+    assert_eq!(Lines::of(&common), Lines::UNSET);
 }

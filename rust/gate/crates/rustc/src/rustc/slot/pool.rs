@@ -273,8 +273,8 @@ impl Pool {
         Self { lane: true, ..self }
     }
 
-    // The tokens this run may take at this look, `from..count`: fewer under a lowered memory limit, never none. A token held past
-    // the lowered count is kept until its build gives it back.
+    // The tokens this run may take at this look, `from..count`: fewer under a lowered memory limit, never none. While one past
+    // the lowered count is held, what builds grew by goes back between two crates (`Broker::gives_way`); a build's first is kept to its end.
     pub(in crate::rustc) fn range(&self) -> std::ops::Range<usize> {
         let count = self.counted();
         self.from.min(count.saturating_sub(1))..count
@@ -307,8 +307,11 @@ impl Pool {
 
     // A further token free at this instant for a build already running: a common one, else one lent - each kind only while no call
     // that may take it waits for its first. None for an ordinary build while a critical one or a builder's gate build is short of
-    // one.
+    // one, nor for any while a token past a lowered count is held.
     fn grown(&self) -> Option<File> {
+        if self.overfull() {
+            return None;
+        }
         let Some((own, common)) = self.lent else {
             return (!self.wanted()).then(|| self.take_free()).flatten();
         };
@@ -399,6 +402,24 @@ impl Pool {
     // Whether `token` is a common one, which a long build's first may be for good.
     fn is_common(&self, token: &File) -> bool {
         self.lent.zip(index(token)).is_some_and(|(l, i)| i >= l.1)
+    }
+
+    // Whether a token past the count the machine has at this look is held, by whichever build: a limit lowered since it was taken. Another
+    // build's first may be one, so a build on its own tokens within the count can still be one compiler too many.
+    // PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places
+    fn overfull(&self) -> bool {
+        (self.counted()..self.count).any(|i| {
+            self.open(&format!("token-{i}"))
+                .is_some_and(|f| !locked(&f, LOCK_SH | LOCK_NB))
+        })
+    }
+
+    // The one of the further tokens `held` that goes back first while the pool is overfull: one past the count, else the last.
+    fn past(&self, held: &[File]) -> Option<usize> {
+        let count = self.counted();
+        held.iter()
+            .rposition(|t| index(t).is_some_and(|i| i >= count))
+            .or_else(|| held.len().checked_sub(1))
     }
 
     // The ninth token, taken where it is free: a lane build's or a critical one's, where there is room.
@@ -794,19 +815,24 @@ impl Broker {
         Self { way, ..self }
     }
 
-    // How many tokens the build's compiles gave back to calls that waited.
+    // How many tokens the build's compiles gave back.
     pub(in crate::rustc) fn gave(&self) -> usize {
         self.way.as_ref().map_or(0, Way::gave)
     }
 
-    // A common token freed for a call that waits for its first, where one of the build's compiles gave it back; where cargo has returned
-    // every such token since the compile was asked, it goes on at once.
-    // PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back
+    // A token freed where one of the build's compiles gave it back: any while more are held than a lowered count leaves, whoever
+    // waits, else a common one for a call that waits for its first. Where cargo has returned every such token since the compile was asked, it goes on at once.
+    // PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back, COMPILER_PLACES_SHARED.limit_lowers_places
     fn gives_way(&mut self, now: Duration) {
         let Some(way) = &mut self.way else { return };
-        let common = self.held.iter().rposition(|t| self.pool.is_common(t));
-        if way.taken(common.is_some() && self.pool.wanted(), now) {
-            match common {
+        let over = !self.held.is_empty() && self.pool.overfull();
+        let given = if over {
+            self.pool.past(&self.held)
+        } else {
+            self.held.iter().rposition(|t| self.pool.is_common(t))
+        };
+        if way.taken(given.is_some() && (over || self.pool.wanted()), now) {
+            match given {
                 Some(i) => {
                     self.held.remove(i);
                     way.given(now);

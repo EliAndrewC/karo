@@ -89,17 +89,17 @@ the container shows; the memory sampler reads it through `host-diag`, beside the
 two counts.
 
 **What the coordinating session does.** Nothing, and it tells the GM nothing: whoever changed the limit, the GM or the host's timer,
-knows. Each change writes a line of the lane's log opening `lane: the memory limit changed`, with the old limit, the new one and what
-was stepped, marked `info`: it wakes nobody (`COORDINATOR_KEPT_AWAKE.woken_only_to_act`).
+knows. Each change writes a line of the lane's log opening `lane: the memory limit changed`, with the old limit, the new one and the
+places it leaves, marked `info`: it wakes nobody (`COORDINATOR_KEPT_AWAKE.woken_only_to_act`).
 
 **What steps by itself** (489 T76, `rust/gate/crates/memory/src/mem_limit.rs`):
 
 | | at 10 GiB | at 8 GiB |
 |---|---|---|
-| builders | the recorded count, back in one step once the limit has been whole for 10 minutes (the knob `step-up-builders`) | one fewer at once; a further one each 10 minutes while memory in use is over 5 GiB; never under two |
+| builders | the recorded count | the recorded count: no builder is taken away |
 | wide build slots | 2 and the 14 room slots (2 at the build policy `places`) | 1 |
 | compiler tokens | 8 | 4 |
 
-A builder at work keeps its tree and a build under way its place, so memory falls as they end. If no sampler runs (`make sampler`),
+A build under way gives back what it grew by, a crate at a time, and keeps its first place, so memory falls as its crates end. If no sampler runs (`make sampler`),
 only a change to the container's own `memory.max` is seen: `make sampler-start`. Under about 7 GiB the figures leave one slot and one
 token, and the kernel may still end a compile at the cap.

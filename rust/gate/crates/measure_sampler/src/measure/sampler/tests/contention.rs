@@ -1,4 +1,4 @@
-// The sampler's loop with the other containers read through a stand-in `host-diag` and the builder count stepped, its status naming
+// The sampler's loop with the other containers read through a stand-in `host-diag` and the builder count stepped for the process slots, its status naming
 // the stepped count, and the report's lines beneath the table.
 
 use serde_json::json;
@@ -8,8 +8,7 @@ use crate::measure::sampler::{host_diag, utc, work, DIR, PID};
 use karo_lane::builder_auto;
 
 // A stand-in `host-diag`: a script printing a reading of two scopes, this container's (its fixture `memory.current`, 8 GiB) and one
-// busy other, its CPU 3 cores a 10-second sample (its `usage_usec` up 30 s a run, counted in a file beside it; an io wait alone
-// would make no busy container). The host's command is its first argument, which it ignores.
+// busy other, its CPU 3 cores a 10-second sample (its `usage_usec` up 30 s a run, counted in a file beside it). The host's command is its first argument, which it ignores.
 fn stand_in(dir: &std::path::Path) -> String {
     let path = dir.join("host-diag");
     put(
@@ -25,6 +24,8 @@ fn the_loop_reads_the_others_steps_the_count_down_and_takes_its_step_away_at_its
     let (dir, mut env) = world("others");
     env.host_diag = vec![stand_in(&dir)];
     env.max_s = 30;
+    put(&env.cgroup.join("pids.current"), "1900\n");
+    put(&env.cgroup.join("pids.max"), "2048\n");
     let mut at = 1_795_694_390;
     let mut clock = || {
         at += 10;
@@ -44,7 +45,10 @@ fn the_loop_reads_the_others_steps_the_count_down_and_takes_its_step_away_at_its
     );
     assert_eq!(during.unwrap()["count"], 3);
     let log = super::super::read(&env.common.join(DIR).join("sampler.log"));
-    assert!(log.contains("2026-11-26T12:00:20Z builders 4 -> 3 (ceiling 4): another container (bbbbbbbbbbbb) busy"), "{log}");
+    assert!(
+        log.contains("builders 4 -> 3 (ceiling 4): the container's process slots: 1900 of 2048"),
+        "{log}"
+    );
     // the sampler's end removed its pid file and its stepped count with it
     assert!(!stepped.exists() && !env.common.join(PID).exists());
     // the ceiling read from the tiers where no test names it: the coordinator's tree holds no record, so the default

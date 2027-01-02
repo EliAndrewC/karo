@@ -8,13 +8,11 @@ The number of builders at once is a recorded setting, moved on what the machine 
   fall is told as a squeeze. How fast it is raised: `SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly`. No wait sends a count back, nor a kill by the memory guard: what grew is found and mended, the count kept up. That holds after a trial, and keeps nobody from trying fewer while the machine is overloaded (`COORDINATOR_KEPT_AWAKE.overload_answered`).
 - `filled_to_count`: free builder trees are filled up to the count kept filled, the recorded one less the sampler's steps, and none
   past it.
-- `stepped_by_sampler`: the sampler steps the count kept filled down by one, at most every five minutes (the
-  setting `step-gap-s`), while another
-  container is busy or the process slots are past their line. The host's io and the
-  build-slot waits step nothing: they are figures on a step's record. A lowered memory limit takes
-  one step at once, and a further one while the memory in use is past the lowered limit's margin. It steps back up the whole way, or
-  by the knob `step-up-builders` where that is not 0, less the steps whose cause still stands. Never under 2 (a GUESS) nor past the
-  recorded count. The lines: `why.md`. The settings `other-cpu-cores` and `other-quiet-s` are the busy container's line and wait.
+- `stepped_by_sampler`: the sampler steps the count kept filled down by one, at most every five minutes (the setting `step-gap-s`), while
+  the process slots are past their line. Nothing else steps it: a lowered memory limit lowers the compiler places
+  (`COMPILER_PLACES_SHARED.limit_lowers_places`), and it, another container's load, the host's io and the build-slot waits are
+  figures on a step's record. It steps back up the whole way, or by the knob `step-up-builders` where that is not 0, once the slots have
+  been under their line for ten minutes. Never under 2 (a GUESS) nor past the recorded count. The line: `why.md`.
 - `refused_at_count`: `make builder-tree` refuses a new tree, a free warm one too, while the builders' trees held are at or past the
   count kept filled. A tree the tasks already hold is handed back, and so is one freed from them by hand
   with work in it (`BUILDER_TREES_FROM_POOL.freed_work_held_again`). An owed lane repair, a task that

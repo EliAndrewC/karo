@@ -18,22 +18,15 @@ measured and recorded, and the figure itself is a setting.
   carry. A stepped count only ever lowers it: the recorded count is the ceiling someone chose. It is read only while the sampler that
   wrote it lives, since one killed outright would leave its low count behind for good. Which picks pass it is `POOL_TREES_KEPT_BUSY`'s
   `no_handout_passes`.
-- **`stepped_by_sampler`: the load changes by the minute, the recorded count when someone looks.** Another container's compile, a
-  lowered memory limit or a filled process table asks for fewer builders now and for all of them again soon after, so the
-  builders give way and come back with no one stepping the count by hand. It goes down one at a time, since a reading shows what
-  one builder fewer did only some minutes later. It comes back all the way at once, since nothing asks for fewer builders once the
-  cause is gone. A step answers one reading, so that reading's own calm gives it back. A reading steps the count only where it tells
-  of the builders' speed. The host's io was measured and does not, and `count_recorded` lets no wait send a count back,
-  so neither it nor the build-slot waits step anything. The floor of 2 is a GUESS. What each reading is compared with, every figure a GUESS:
-  - Another container is busy while it uses more cores than the setting `other-cpu-cores`, and calm after the setting `other-quiet-s`
-    under that: a build uses many cores, a session at rest a fraction of one. The default of 2 is a GUESS; 4 is the measured line
-    (history.md's entry on that line), since readings of 2 to 4 cores were short bursts that went with no slower build.
+- **`stepped_by_sampler`: a filled process table stops every builder, and no limit on an action keeps it from filling yet.** At the limit
+  nothing can start, and the checks fail or hang, so the builders give way and come back with no one stepping the count by hand. It
+  goes down one at a time, since a reading shows what one builder fewer did only some minutes later. It comes back all the way at once,
+  since nothing asks for fewer builders once the cause is gone. A reading steps the count only where it tells of the builders' speed or
+  where no limit on the action that fills it does the work already. The host's io was measured and slows no build, nor does
+  another container at 2 to 4 cores; over 4, nothing was seen to slow, and nothing was measured. Memory under a lowered limit is filled by the compilers, whose places that limit lowers. `count_recorded` lets no wait send a
+  count back. The floor of 2 is a GUESS.
   - The process slots are past their line in any one sample over 0.7 of the container's limit, 1,433 of 2,048, and calm after 10 minutes
     under it. This GUESS is sized from a measurement: the largest burst seen, 548, still fits above the line.
-  - The memory limit is lowered while it is under the 10 GiB every count was measured at. The first step answers the lowering alone and
-    stands until the limit has been whole for 10 minutes. Each further one, at most every 10 minutes, asks that the memory in use be over the
-    lowered limit less 3 GiB, 5 GiB under a limit of 8, and is given back after 10 minutes within that. At the full limit no step is
-    taken on memory: a builder held adds about 0.1 GiB on the mean, and the compiles that fill the memory are bounded by the build slots.
 - **`refused_at_count`: a builder at work is a tree held.** Every reading that lowers the count is of a load that builders at work add
   to, and one that has its tree compiles when it will, so the handout is the one place to say no without stopping work.
   What passes is what other work waits on, and the runner's builders, whose start is light and whose compiles wait for a
@@ -75,7 +68,7 @@ its owner's to set and to explain.
   `BUILDER_TREES_FROM_POOL.shed_past_count`.
 - A compile: the compiler places, `COMPILER_PLACES_SHARED.one_pool`; the turn in a target directory, `COMPILER_PLACES_SHARED.no_place_held_idle`.
 - The processor: promotion's builds go first, `COMPILER_PLACES_SHARED.builders_yield_cpu`.
-- Memory: the container's limit, of which `stepped_by_sampler` and `COMPILER_PLACES_SHARED.limit_lowers_places` read only a lowered one; one
+- Memory: the container's limit, of which `COMPILER_PLACES_SHARED.limit_lowers_places` reads only a lowered one; one
   builder's own share, warned of and never refused, `BUILDER_MEMORY_WARNED.warned_at_next_call`.
-- The process slots and other containers: `stepped_by_sampler`.
+- The process slots: `stepped_by_sampler`.
 - Its own context: `BUILDER_CONTEXT_CAP.cap`.

@@ -1,6 +1,6 @@
 ---
 kind: adopted
-title: the builder count steps itself down while another container is busy, the build slots' waits run high or the containers' shared memory cap has no room for a compile, and back up once none is
+title: the builder count steps itself down while the process slots are short, and back up once they are not
 for: the builders at once give way when another container on the host contends for disk and CPU, or when the host's build slots keep its builders waiting (461 T244), or when the shared 10.0 GB memory cap every Claude container sits under leaves no room for one more compile (461 T257), and take their trees back when it is done, without the session stepping the count by hand
 measured: 2026-11-30
 measurement: on 2026-11-30 the session stepped from four builders to three by hand when the GM's other container ran; the host reading of about 06:35Z put that container at io full avg60 16.51 and the two idler ones at 1.64 and 4.07 (the 3% line falls between the idle and the compiling); 461 T159's search settled four builders and its stop at host io full avg300 5%; every threshold below is the GM's task line's, unmeasured as a rule; 461 T242 measured the pool trees' build-slot waits at 429 min in the 14.8 h after the three tiers' switch (about 9.7 min a tree-hour at about 3 trees) against 14.3 in the night's 10 h (about 0.4), which SLOT_LINE (3) falls between; 461 T249 measured a compile's peak anonymous memory at 0.69 GiB (a crate's build), 0.94 (its cover-build) and 2.54 at the most (a wide build, the tool build) - COMPILE_PEAK_GIB, the one measured knob; at 2026-11-30 12:45Z character-sheet's 8.3 GB took the shared cap to 9.8 GB (memwatch) and memguard killed this container's l7r-guard, which neither the io nor the slot reading sees; the cap is claude-containers.slice's memory.max, 10737418240 bytes read through host-diag 2026-11-30 about 15:10Z, its use anon + kernel of the slice's memory.stat as memwatch counts it (461 T256)
@@ -26,13 +26,10 @@ covers: start-stall-pct
 covers: start-room-mib
 covers: BACK_MAX_S
 covers: FREE_TRIES
-covers: MEM_UP_S
-covers: OTHER_CPU_CORES
 covers: HOST_DOWN_PCT
 covers: HOST_DOWN_S
 covers: HOST_UP_PCT
 covers: HOST_UP_S
-covers: QUIET_S
 covers: STEP_GAP_S
 covers: STEP_UP_BUILDERS
 covers: FLOOR
@@ -49,7 +46,7 @@ covers: RESERVE_BYTES
 covers: SEED_BYTES
 ---
 
-461 T231 (the GM 2026-11-30, as T230). After each sample the clone's sampler asks the rule over its last twenty minutes of
+Since S2244 (2027-01-01) the process slots alone step the count; what follows on other readings is how it was. 461 T231 (the GM 2026-11-30, as T230). After each sample the clone's sampler asks the rule over its last twenty minutes of
 samples: DOWN one while any other container's io full avg60 is over 3% or its CPU over 2 cores, or while the host's io full
 avg300 has stayed over 5% for ten minutes; UP one once no other container has been busy for ten minutes and the host's io full
 avg300 has stayed under 3% for twenty; never past the tiers' builders setting (`make builders-set`, the ceiling) nor under two;

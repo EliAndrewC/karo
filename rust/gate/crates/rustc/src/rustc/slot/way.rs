@@ -3,9 +3,9 @@
 // byte back from it. So a build of 32 crates kept all it had grown by for its whole length, and a build of one crate that came after
 // it waited minutes for its first (921 s and 553 s on 2026-12-31, with 13 places).
 //
-// What can wait is the compile. While a call waits for its first token, the broker of a build that has grown lays a mark beside its fifo
-// (`<fifo>.yield`). The next compile cargo starts goes through the wrapper (`shared.rs`' `one-path.sh`; the tool refresh's `rustc-yield`),
-// which takes the mark away and reads `<fifo>.go`; one compile alone can take it. The broker sees the mark gone, frees a common token, and
+// What can wait is the compile. While a call waits for its first token, or while any build holds a token past the count a lowered
+// memory limit leaves (S2244), the broker of a build that has grown lays a mark beside its fifo (`<fifo>.yield`). The next compile cargo starts goes through the wrapper (`shared.rs`' `one-path.sh`; the tool refresh's `rustc-yield`),
+// which takes the mark away and reads `<fifo>.go`; one compile alone can take it. The broker sees the mark gone, frees that token, and
 // writes `<fifo>.go` a line once it has one again: a byte cargo returned, or a token it grew by, before cargo is offered any.
 //
 // EVERY BUILD THAT ONLY COMPILES HAS A WRAPPER: where the compiler cache gives it none (a coverage build, a tree no task holds), it has one

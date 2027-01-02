@@ -411,24 +411,10 @@
     "sets": "how many of the tasks filed since the last look its reader types again",
     "why": "A GUESS: about 55 kB of titles, a small part of a builder's context, and one task is one point of the share."
   },
-  "other-cpu-cores": {
-    "takes": "number",
-    "default": "2",
-    "sets": "another container's CPU, in cores, past which the memory sampler reads it as busy and steps the builder count down by one; a changed figure is read from the next sample on",
-    "why": "A GUESS: a build uses many cores, a session at rest a fraction of one.",
-    "place": "general"
-  },
-  "other-quiet-s": {
-    "takes": "seconds",
-    "default": "300",
-    "sets": "the seconds no other container may be busy before the sampler steps the builder count back up",
-    "why": "The GM, 2026-12-21: five minutes in place of ten 'would be a good start'. One 2.06-core reading had held the count at 4 of 6 for over 20 minutes.",
-    "place": "general"
-  },
   "step-gap-s": {
     "takes": "seconds",
     "default": "300",
-    "sets": "the fewest seconds between two steps of the builder count by the sampler, but for a step down after a step up and the first one a lowered memory limit takes",
+    "sets": "the fewest seconds between two steps of the builder count by the sampler, but for a step down after a step up",
     "why": "The GM, 2026-12-21: five minutes in place of ten 'would be a good start'. A pressure average over 300 s needs about that long to show a step.",
     "place": "general"
   },

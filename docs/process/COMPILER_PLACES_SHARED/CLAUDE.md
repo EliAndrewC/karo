@@ -41,8 +41,9 @@ A place is one compiler running at once (a `token` in the code). A build starts 
   none.
 - `abandoned_place_taken_back`: a waiter ends a process that holds a place with its working directory deleted and no compiler under it. A
   holder with a live directory is never touched.
-- `limit_lowers_places`: a memory limit lowered to 8 GiB leaves 4 places, and one counted slot of the two (the setting `build-wide`), for builds
-  that start afterwards.
+- `limit_lowers_places`: a memory limit lowered to 8 GiB leaves 4 places, and one counted slot of the two (the setting `build-wide`), and holds for
+  builds under way: while any place past the count is held, each gives back what it grew by, a crate at a time, and keeps its first. A count
+  set by hand for a run (`KARO_BUILD_TOKENS`) stands.
 - `builders_yield_cpu`: a run in a builder's tree lowers its CPU priority (`KARO_BUILDER_NICE`, 15, on trial); a critical one keeps its own.
 - `coordinator_waits_ahead`: a tool build in the coordinator's tree that waits for a counted slot has the next one freed.
 

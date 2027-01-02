@@ -100,7 +100,7 @@ _build_slot_join() {
   _build_slot_set MAKEFLAGS "-j --jobserver-auth=fifo:$fifo"
   # (its output nowhere, so a caller's `$(...)` never waits on it; the slot and the first token stay the launcher's alone; the
   # launcher's pid read before the fork: a background command's words are expanded in the child, where $BASHPID is its own)
-  _build_slot_broker "$dir" "$fifo" "$from" "$count" "$me" ${lent:+"$reserved" "$common" "$gate" "$([ "$_BUILD_SLOT_TOKEN_NAME" = "token-${spare:-none}" ] && echo lent)"} < /dev/null > /dev/null 2>&1 &
+  _build_slot_broker "$dir" "$fifo" "$from" "$full" "$me" ${lent:+"$reserved" "$common" "$gate" "$([ "$_BUILD_SLOT_TOKEN_NAME" = "token-${spare:-none}" ] && echo lent)"} < /dev/null > /dev/null 2>&1 &
   BUILD_SLOT_BROKER=$! BUILD_SLOT_FIFO=$fifo
   # the wrapper of a build that has no other, by which its compiles give way (S2124)
   BUILD_SLOT_WAY=$(cd "${BASH_SOURCE[0]%/*}" && pwd)/rustc-gives-way.sh; [ -x "$BUILD_SLOT_WAY" ] || BUILD_SLOT_WAY=
@@ -432,6 +432,7 @@ _build_slot_regained() {
 # PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back
 _build_slot_broker() {
   local dir=$1 fifo=$2 from=$3 count=$4 parent=$5 own=${6:-} common=${7:-} gate=${8:-} loan=${9:-} first= want=token-want-more efd sfd gfd held=() names=() waiting=0 ask= asked=0 to word i back got bytes fd now next=0 short= peak=0
+  local full=$4 own0=${6:-} common0=${7:-} limited=0 over=
   # PROCESS: GUESS - `pool.rs`' `TICK` and `QUIET`
   local tick=0.025 quiet=250000
   [ -n "${BUILD_SLOT_FD:-}" ] && exec {BUILD_SLOT_FD}>&-
@@ -448,8 +449,24 @@ _build_slot_broker() {
       fd=${held[-1]}; exec {fd}>&-; unset 'held[-1]' 'names[-1]'; back=$((back - 1))
     done
     now=${EPOCHREALTIME/[.,]/}
-    # the common token it would give back, its place among those held; <common> is empty where none is lent
+    # a limit lowered under this build holds for it too, read once a second (`pool.rs` reads it at each look): while a place past
+    # the lowered count is held, by whichever build, it grows by none and gives back what it grew by, whoever waits
+    # PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places
+    if [ -z "${KARO_BUILD_TOKENS:-}" ] && [ "$((now - limited))" -ge 1000000 ]; then
+      limited=$now; _build_slot_limit "$dir"; count=$(_build_slot_tokens "$full")
+      [ -z "$common0" ] || { common=$((common0 < count ? common0 : count - 1)); own=$((own0 < common ? own0 : common)); }
+      over=; for ((i = count; i < full; i++)); do
+        { exec {fd}<> "$dir/token-$i"; } 2>/dev/null || continue
+        flock -n -s "$fd" 2>/dev/null || over=1; exec {fd}>&-; [ -z "$over" ] || break
+      done
+    fi
+    # the token it would give back, its place among those held: a common one - <common> is empty where none is lent -, and while there are
+    # too many, one past the count, else the last
     i=$((${#held[@]} - 1)); while [ "$i" -ge 0 ] && [ "${names[i]}" -lt "${common:-999}" ]; do i=$((i - 1)); done
+    if [ -n "$over" ]; then
+      i=$((${#held[@]} - 1)); while [ "$i" -ge 0 ] && [ "${names[i]}" -lt "$count" ]; do i=$((i - 1)); done
+      [ "$i" -ge 0 ] || i=$((${#held[@]} - 1))
+    fi
     if [ -n "$ask" ] && [ ! -e "$fifo.yield" ]; then
       ask=
       if [ "$i" -lt 0 ]; then echo >&"$gfd"; else
@@ -458,13 +475,13 @@ _build_slot_broker() {
       fi
     elif [ "$((now - asked))" -ge 1000000 ] && { [ -n "$ask" ] || [ "$i" -ge 0 ]; }; then  # PROCESS: GUESS - `slot/way.rs`' `APART`
       asked=$((now - 750000))  # looked at each quiet: a look starts a process
-      if [ "$i" -ge 0 ] && _build_slot_wanted "$dir"; then [ -n "$ask" ] || { : > "$fifo.yield"; ask=1; }
+      if [ "$i" -ge 0 ] && { [ -n "$over" ] || _build_slot_wanted "$dir"; }; then [ -n "$ask" ] || { : > "$fifo.yield"; ask=1; }
       elif [ -n "$ask" ]; then rm "$fifo.yield" 2>/dev/null && ask=; fi
     fi
     [ "$got" -gt 0 ] && { next=$((now + quiet)); [ -z "$short" ] || { exec {short}>&-; short=; }; }
     [ "$now" -ge "$next" ] || continue
     if [ -n "$first" ] && _build_slot_regained "$dir" "$own" "$common" "$count"; then flock -u "$first"; exec {first}>&-; first=; continue; fi
-    if ! _build_slot_grown "$dir" "$from" "$count" "$own" "$common" "$gate"; then
+    if [ -n "$over" ] || ! _build_slot_grown "$dir" "$from" "$count" "$own" "$common" "$gate"; then
       next=$((now + quiet))
       [ -n "$gate" ] && want=token-want-gate-more
       if [ -z "$short" ] && { [ "$from" -eq 0 ] || [ -n "$gate" ]; } && [ -n "$common" ] && { exec {short}<> "$dir/$want"; } 2>/dev/null; then

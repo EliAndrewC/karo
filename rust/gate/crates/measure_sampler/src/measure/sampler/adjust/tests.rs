@@ -2,109 +2,23 @@
 
 use serde_json::{json, Value};
 
-use super::{decide, seen, Adjuster, Seen, MEM_UP_S, QUIET_S, SLOT_RATE_S, STEP_GAP_S};
+use super::{seen, Adjuster, Seen, PIDS_UP_S, SLOT_RATE_S, STEP_GAP_S};
 use karo_lane::builder_auto;
 
-// A history of samples every ten seconds over `secs`, ending at `end`, each from `f`.
-fn hist(end: u64, secs: u64, f: impl Fn(u64) -> Seen) -> Vec<Seen> {
-    (0..=secs / 10).map(|i| f(end - secs + i * 10)).collect()
+const GIB: u64 = 1 << 30;
+
+// A history of samples every ten seconds over `secs`, ending at `end`, `slots` of 2048 process slots in use at each.
+fn hist(end: u64, secs: u64, slots: impl Fn(u64) -> u64) -> Vec<Seen> {
+    let at = |i| end - secs + i * 10;
+    (0..=secs / 10)
+        .map(|i| seen(&row(slots(at(i))), at(i)))
+        .collect()
 }
 
-fn calm(at: u64) -> Seen {
-    Seen {
-        at,
-        busy: Vec::new(),
-        held: 3,
-        pids: None,
-        mem: None,
-    }
-}
-
-fn busy(at: u64) -> Seen {
-    Seen {
-        busy: vec![("d0f463e1a723".to_owned(), 16.5, 2.4)],
-        ..calm(at)
-    }
-}
-
-// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
-#[test]
-fn another_busy_container_steps_down_at_once_but_never_under_two_nor_within_the_gap() {
-    let h = hist(10_000, 30, busy);
-    let step = decide(&h, 4, 4, None, 10).unwrap();
-    assert_eq!(step.to, 3);
-    assert_eq!(
-        step.why,
-        "another container (d0f463e1a723) busy: 2.40 cores (over 2), io full avg60 16.5% (reported only)"
-    );
-    assert_eq!(decide(&h, 2, 4, None, 10), None);
-    assert_eq!(decide(&h, 3, 4, Some(10_000 - STEP_GAP_S + 10), 10), None);
-    assert_eq!(
-        decide(&h, 3, 4, Some(10_000 - STEP_GAP_S), 10).unwrap().to,
-        2
-    );
-    // a ceiling of one: the floor is the ceiling, no step down
-    assert_eq!(decide(&h, 1, 1, None, 10), None);
-    assert_eq!(decide(&[], 4, 4, None, 10), None);
-}
-
-// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
-#[test]
-fn the_count_steps_back_up_once_quiet_and_calm_for_their_windows_never_past_the_ceiling() {
-    let h = hist(10_000, MEM_UP_S, calm);
-    let up = decide(&h, 3, 4, None, 10).unwrap();
-    assert_eq!(up.to, 4);
-    assert!(
-        up.why.starts_with("no other container busy for 5 min"),
-        "{}",
-        up.why
-    );
-    assert_eq!(decide(&h, 4, 4, None, 10), None);
-    // calm for the quiet window but not the memory limit's and the process slots': no step
-    assert_eq!(
-        decide(
-            &h[h.len() - usize::try_from(QUIET_S / 10 + 1).unwrap()..],
-            3,
-            4,
-            None,
-            10
-        ),
-        None
-    );
-    // a busy container inside the quiet window, gone now: no step up yet
-    let mut was = h.clone();
-    let n = was.len();
-    was[n - 3] = busy(was[n - 3].at);
-    assert_eq!(decide(&was, 3, 4, None, 10), None);
-}
-
-#[test]
-fn a_row_is_read_for_its_busy_others() {
-    let row = json!({"host": {"io_full": [1.0, 2.0, 7.5]}, "others": [
-        {"id": "a", "io_full": [0.0, 1.0, 0.0], "cpu_cores": 0.5},
-        // b's io wait alone is reported, not busy
-        {"id": "b", "io_full": [0.0, 3.5, 0.0]},
-        {"id": "c", "cpu_cores": 2.5}]});
-    assert_eq!(
-        seen(&row, 5, 2.0),
-        Seen {
-            at: 5,
-            busy: vec![("c".to_owned(), 0.0, 2.5)],
-            held: 0,
-            pids: None,
-            mem: None,
-        }
-    );
-    assert_eq!(
-        seen(&json!({"others_unknown": "x"}), 5, 2.0),
-        Seen {
-            at: 5,
-            busy: Vec::new(),
-            held: 0,
-            pids: None,
-            mem: None,
-        }
-    );
+// A calm row with the process slots at `current` of 2048.
+fn row(current: u64) -> Value {
+    json!({"host": {"io_full": [0.0, 0.0, 1.0]}, "others": [], "held": ["a", "b"],
+        "pids": {"current": current, "max": 2048}})
 }
 
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
@@ -114,9 +28,9 @@ fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let mut a = Adjuster::new();
-    let mut hot = json!({"host": {"io_full": [1.0, 2.0, 1.0]}, "others": [{"id": "d0f463e1a723", "io_full": [9.0, 9.0, 9.0], "cpu_cores": 3.0}]});
+    let mut hot = row(1500);
     let said = a.after(&common, &mut hot, 1_795_694_400, 4, 10).unwrap();
-    assert_eq!(said, "2026-11-26T12:00:00Z builders 4 -> 3 (ceiling 4): another container (d0f463e1a723) busy: 3.00 cores (over 2), io full avg60 9.0% (reported only)");
+    assert_eq!(said, "2026-11-26T12:00:00Z builders 4 -> 3 (ceiling 4): the container's process slots: 1500 of 2048 tasks in use (pids.current), over 0.7 of pids.max (1433)");
     let rec = builder_auto::record(&common).unwrap();
     assert_eq!(
         (
@@ -141,8 +55,8 @@ fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
         ),
         (Some("knob"), Some("builders-auto"), Some("4"), Some("3"))
     );
-    assert_eq!(lane["figures"]["others"][0]["id"], "d0f463e1a723");
-    // inside the gap: nothing; past it, still busy: down to the floor, and at the floor nothing more
+    assert_eq!(lane["figures"]["pids"]["current"], 1500);
+    // inside the gap: nothing; past it, still short: down to the floor, and at the floor nothing more
     assert_eq!(a.after(&common, &mut hot, 1_795_694_410, 4, 10), None);
     assert!(a
         .after(&common, &mut hot, 1_795_694_400 + STEP_GAP_S, 4, 10)
@@ -152,8 +66,8 @@ fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
         a.after(&common, &mut hot, 1_795_694_400 + 3 * STEP_GAP_S, 4, 10),
         None
     );
-    // the history is kept to the longest window
-    assert!(a.hist.first().unwrap().at >= 1_795_694_400 + 3 * STEP_GAP_S - MEM_UP_S - 10);
+    // the history is kept to its window
+    assert!(a.hist.first().unwrap().at >= 1_795_694_400 + 3 * STEP_GAP_S - PIDS_UP_S - 10);
     // the lane's log unwritable: the step still lands, and its line says so
     let blocked = dir.join("blocked");
     std::fs::create_dir_all(&blocked).unwrap();
@@ -326,32 +240,35 @@ fn a_log_is_read_only_by_its_whole_lines_and_again_from_its_start_once_rewritten
     assert!(w.waits.is_empty());
 }
 
-// Would catch a step on memory at the whole limit, with the shared cap nearly full or the handout's reading past its line: the
-// compiles that fill the cap wait on the build slots, and a builder held adds only about 0.1 GiB on the mean.
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
-fn no_memory_reading_steps_the_count_down() {
-    let dir = karo_os::tempdir::TempDir::new("adjust-mem");
-    let common = dir.join("git");
-    std::fs::create_dir_all(&common).unwrap();
-    let mut a = Adjuster::new();
-    for i in 0..30 {
-        let mut tight = json!({"host": {"io_full": [1.0, 2.0, 1.0]}, "others": [],
-            "shared": {"max": 10_737_418_240_u64, "used": 10_522_669_875_u64},
-            "mem_use": {"used": 10_522_669_875_u64, "max": 10_737_418_240_u64, "from": "shared", "line": 5_572_423_680_u64, "reserve": 0}});
-        assert_eq!(
-            a.after(&common, &mut tight, 1_795_694_400 + i * 10, 4, 10),
-            None
-        );
+fn a_sampler_re_run_takes_its_history_back_from_its_own_samples_file() {
+    let dir = karo_os::tempdir::TempDir::new("adjust-seed");
+    let file = dir.join("mem-samples.jsonl");
+    let end: u64 = 1_796_200_000;
+    let mut text = String::from("{\"utc\": \"a partial line\"\n");
+    // a row older than the window is left; a row without a time is skipped
+    for at in (end - PIDS_UP_S - 600..end).step_by(10) {
+        let utc = super::super::utc(at);
+        text +=
+            &json!({"utc": utc, "host": {"io_full": [0.0, 0.0, 0.5]}, "others": [], "held": ["a"]})
+                .to_string();
+        text.push('\n');
     }
-    assert!(builder_auto::record(&common).is_none());
+    text += "{\"host\": {}}\nnot json\n";
+    std::fs::write(&file, text).unwrap();
+    let a = Adjuster::seeded(&file, end, 10);
+    assert_eq!(a.hist.first().map(|s| s.at), Some(end - PIDS_UP_S - 10));
+    assert_eq!(a.hist.last().map(|s| s.at), Some(end - 10));
+    assert_eq!(a.hist[0].held, 1);
+    // a fresh adjuster has none, so without the seed a step up would wait its 10 minutes after every re-run
+    assert!(Adjuster::new().hist.is_empty());
+    // a missing file seeds nothing
+    assert!(Adjuster::seeded(&dir.join("none"), end, 10).hist.is_empty());
 }
 
 mod climb;
-mod idle_io;
 mod limit;
 mod lines;
-mod mirror;
 mod pids;
-mod reasons;
 mod reported;

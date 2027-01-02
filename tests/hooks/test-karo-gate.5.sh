@@ -451,6 +451,26 @@ is "a stale sampler's limit: the second slot taken" slot-1 "$(slot_of)"
 rm -f "$SLOTS/mem-limit" "$TMP/cgroup/memory.max"
 is "no limit read: the second slot taken" slot-1 "$(slot_of)"
 release; limit 10
+# a build under way grows by no token past a lowered count, and by them again once the limit is back. Catches the broker that kept the
+# count it began with, or kept what it held: a tool build of ten places went on growing to ten under a limit of four
+# Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
+cat > "$TMP/grower.sh" <<'EOF'
+. "$1/scripts/hooks/lib/build-slot.sh"
+build_slot_take "a build that grows" 900 x x measure
+exec {fifo}<> "$BUILD_SLOT_FIFO"
+grows() { local b; if read -r -N 1 -t "$1" -u "$fifo" b; then printf 'grew '; else printf 'none '; fi; }
+limit() { echo "$(($1 << 30))" > "$KARO_MEM_CGROUP/memory.max"; nap 1.3; }
+nap() { read -r -t "$1" -u "$idle" _; }; exec {idle}<> <(:)
+gives() { local n=0; until [ -e "$BUILD_SLOT_FIFO.yield" ] || [ "$n" -ge 100 ]; do nap 0.05; n=$((n + 1)); done; rm "$BUILD_SLOT_FIFO.yield" 2>/dev/null && printf 'gives '; }
+grows 5; [ ! -e "$BUILD_SLOT_FIFO.yield" ] || printf 'early '
+limit 8; grows 0.6; gives; limit 10
+exec {go}<> "$BUILD_SLOT_FIFO.go"; read -r -t 5 -u "$go" _ && printf 'goes on '
+grows 5
+build_slot_drop
+EOF
+hold token-2 token-3
+is "limit 8 under a build: it grows no further and a compile gives its place back, till the limit is back" "grew none gives goes on grew " "$(timeout 30 bash "$TMP/grower.sh" "$C" 2>/dev/null)"
+release; limit 10
 # a launcher killed mid-build leaves no broker holding tokens: the broker ends once its launcher is gone
 rm -f "$TMP/broker"
 bash -c '. "$1/scripts/hooks/lib/build-slot.sh"; build_slot_take "killed launcher" 900 x x measure; echo "$BUILD_SLOT_BROKER" > "$2"; exec sleep 60' _ "$C" "$TMP/broker" &

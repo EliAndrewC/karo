@@ -597,10 +597,7 @@ pub fn work(
     let mut over = over::Over::default();
     let mut busy = busy::Busy::default();
     let mut leftover = leftover::Leftover::default();
-    let mut adjuster = {
-        let lines = adjust::Lines::of(&env.common);
-        adjust::Adjuster::seeded(&env.samples(), at0, env.every_s, &lines)
-    };
+    let mut adjuster = adjust::Adjuster::seeded(&env.samples(), at0, env.every_s);
     let why = loop {
         let at = clock();
         if read(&pid) != mine {

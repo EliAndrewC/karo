@@ -1,7 +1,7 @@
 // The memory limit as the sampler reads it, and its change said (`karo_gate_memory::mem_limit` says what follows from it): the container's
 // own `memory.max` and the shared slice's, each kept as last read, because a sample whose `host-diag` call failed names no slice,
 // and that is no raised limit. A change writes one `owed` line of the lane's log marked `info`: the GM or the host's timer made it
-// and the counts step themselves, so it asks nothing of the coordinating session and is no news to the GM
+// and the compiler places follow it themselves, so it asks nothing of the coordinating session and is no news to the GM
 // (`docs/process/container.md`, "The memory limit lowered while work runs").
 
 use std::path::Path;
@@ -9,8 +9,6 @@ use std::path::Path;
 use karo_gate_memory::mem_limit;
 use karo_gate_memory::memuse::gib;
 use serde_json::{json, Value};
-
-use super::MEM_UP_S;
 
 // The `why` of the line a changed limit owes.
 pub const WHY: &str = "memory-limit";
@@ -43,33 +41,12 @@ impl Limit {
     }
 }
 
-// A limit that changed (`was`, `now`) recorded with what was stepped: `count` builders to `to` of the
-// recorded `ceiling`, one step up adding at most `climb` (0: all of
-// them), `gap_s` seconds after the last. Returns the line as `sampler.log` keeps it; none where the limit did not change or was not known before.
+// A limit that changed (`was`, `now`) recorded with the wide slots and the compiler places it leaves. Returns the line as `sampler.log`
+// keeps it; none where the limit did not change or was not known before.
 // PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places
 // PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
-pub fn tell(
-    common: &Path,
-    at: u64,
-    (was, now): (Option<u64>, Option<u64>),
-    (count, to, ceiling): (usize, usize, usize),
-    (climb, gap_s): (usize, u64),
-) -> Option<String> {
+pub fn tell(common: &Path, at: u64, (was, now): (Option<u64>, Option<u64>)) -> Option<String> {
     let (was, now) = was.zip(now).filter(|(a, b)| a != b)?;
-    let builders = if count != to {
-        format!("builders {count} to {to}")
-    } else if now >= mem_limit::FULL && to < ceiling {
-        let how = match climb {
-            0 => "in one step".to_owned(),
-            n => format!("{n} at a time, {} min apart,", gap_s / 60),
-        };
-        format!(
-            "builders at {to} of {ceiling}, stepped back up {how} once the limit has been whole for {} min",
-            MEM_UP_S / 60
-        )
-    } else {
-        format!("builders stay at {to}")
-    };
     let tokens = karo_lane::compiler_places::recorded(common);
     let wide = karo_lane::compiler_places::WIDE.recorded(common);
     let of = |limit: u64| {
@@ -80,12 +57,12 @@ pub fn tell(
     };
     let ((w0, t0), (w1, t1)) = (of(was), of(now));
     let line = format!(
-        "lane: the memory limit changed, {} to {} GiB: {builders}; wide build slots {w0} to {w1}, compiler tokens {t0} to {t1}. Recorded alone: the counts step themselves (docs/process/container.md, \"The memory limit lowered while work runs\")",
+        "lane: the memory limit changed, {} to {} GiB: wide build slots {w0} to {w1}, compiler tokens {t0} to {t1}. Recorded alone: the places follow the limit themselves (docs/process/container.md, \"The memory limit lowered while work runs\")",
         gib(was),
         gib(now)
     );
     let utc = super::super::utc(at);
-    let fields = json!({"why": WHY, "from": was, "to": now, "builders": [count, to], "line": line, "info": true});
+    let fields = json!({"why": WHY, "from": was, "to": now, "line": line, "info": true});
     let logged = karo_lane::lane_log::write::append(common, &utc, "owed", &fields)
         .err()
         .map_or_else(String::new, |e| format!(" (the lane's log: {e})"));

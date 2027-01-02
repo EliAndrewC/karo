@@ -1,4 +1,5 @@
-// A GROWN PLACE GIVEN BACK (`slot/way.rs`): a build that has grown frees a token between two crates for a call that waits for its first,
+// A GROWN PLACE GIVEN BACK (`slot/way.rs`): a build that has grown frees a token between two crates for a call that waits for its first
+// or for a lowered memory limit,
 // and the compile that gave it goes on once the build has one again. No broker's thread runs: a test asks each look.
 
 use std::fs::File;
@@ -31,8 +32,16 @@ struct Grown {
 
 impl Grown {
     fn of(dir: TempDir) -> Self {
+        Self::under(dir, None)
+    }
+
+    // The same, its count held to the memory limit of `cgroup`.
+    fn under(dir: TempDir, cgroup: Option<PathBuf>) -> Self {
         std::fs::write(dir.join("compiler-places"), "13").unwrap();
-        let pool = Pool::of(&none, &dir, false).unwrap();
+        let pool = Pool {
+            cgroup,
+            ..Pool::of(&none, &dir, false).unwrap()
+        };
         let first = pool.take_free().unwrap();
         let fifo = dir.join("jobserver-1-0");
         let end = pool::made(&fifo).unwrap();
@@ -149,6 +158,48 @@ fn a_build_on_its_first_token_alone_gives_none_and_a_compile_asked_before_goes_o
     assert!(b.until(|b| !b.mark.exists()));
     assert!(b.pool.take_free().is_some() && b.first.metadata().is_ok());
     drop(want);
+}
+
+// Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
+// Catches a build under way that goes on with every compiler it grew to after the memory limit is lowered, one that keeps or grows by a place
+// within the lowered count while a first past it is held, and a compile left waiting once the limit is whole again.
+#[test]
+fn a_build_gives_back_what_it_grew_by_past_a_lowered_count_with_nobody_waiting() {
+    let cg = scratch("way-limit-cgroup");
+    let limit = |gib: u64| {
+        std::fs::write(cg.join("memory.max"), (gib << 30).to_string()).unwrap();
+    };
+    limit(10);
+    let mut b = Grown::under(scratch("way-limit"), Some(cg.to_path_buf()));
+    b.grows(10);
+    b.now += Duration::from_secs(2);
+    b.broker.look(b.now);
+    assert!(!b.mark.exists(), "within the count");
+    limit(8);
+    assert_eq!(b.pool.range().end, 4);
+    let gives = |b: &mut Grown, n: usize| {
+        assert!(b.until(|b| b.mark.exists()));
+        std::fs::remove_file(&b.mark).unwrap();
+        assert!(b.until(|b| b.broker.gave() == n));
+    };
+    // those past the count first, so the lane's two within it are held yet
+    (1..=8).for_each(|n| gives(&mut b, n));
+    assert!(b.pool.take_free().is_none(), "both of them");
+    // its first, the fifth token, is past the count too
+    (9..=10).for_each(|n| gives(&mut b, n));
+    for _ in 0..3 {
+        b.now += Duration::from_secs(2);
+        b.broker.look(b.now);
+    }
+    assert!(!b.mark.exists() && !b.told(), "on its first alone");
+    // none past the count held: it grows by the two within it, and by no more
+    b.first = File::open("/dev/null").unwrap();
+    (0..2).for_each(|_| assert!(b.until(Grown::told)));
+    b.now += Duration::from_secs(2);
+    b.broker.look(b.now);
+    assert!(!b.mark.exists() && !b.told());
+    limit(10);
+    (0..8).for_each(|_| assert!(b.until(Grown::told)));
 }
 
 // Asserts COMPILER_PLACES_SHARED.grown_place_given_back.

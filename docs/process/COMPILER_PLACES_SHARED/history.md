@@ -176,3 +176,16 @@
 - **Rejected**: how many places one build could have used: cargo does not say, and only an offer it leaves unread shows that it wants none.
 - **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s2659-build-lengths/results.md`.
 - **Reopens**: a line past 2,000 bytes, or the line's writing seen to slow a build.
+
+## A lowered memory limit holds for the builds already running (2027-01-02, S2244, `limit_lowers_places`)
+
+- **Weighed**: a further attempt after 489 T76, not enough because a case was left: a lowered count held for a build that starts, and a
+  build under way kept all it had grown by to its end. **The cause**: cargo gives no place back while it has a crate ready.
+- **Taken**: S2124's way of giving a place back between two crates, asked for while any place past the lowered count is held, and no growth
+  meanwhile. The tool builds' broker, which read the count once at its start, reads it once a second.
+- **Rejected**: only the places numbered past the count given back: 7 compiles ran for 20 s, since others' first places stood past it.
+- **Rejected**: a build's first place given back too: the build would stand still with its work half done.
+- **Measurements**: `measurements/2027-01-01/s2244-four-places/results.md`: five builds, 8 compiles for 28 s after the limit fell, and 4 within 2 s now;
+  by the Rust broker 5, one a build, from 10 s on.
+- **Reopens**: over 5 compilers in more than 5% of the samples taken a minute or more into a lowered limit (`look.py` there), or a build seen to
+  stand still under one.

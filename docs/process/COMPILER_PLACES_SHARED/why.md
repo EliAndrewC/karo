@@ -60,8 +60,11 @@ every build slows. A limit on each build bounds the wrong thing, since a build a
   and its cargo is not. The minute between them has no recorded basis: it is a GUESS. A live directory may mean somebody still waits for it.
 - `limit_lowers_places`: the places are as many as fit under the limit less 3 GiB, by `one_pool`'s line: 8 from 10 GiB down to about 8.7, 4
   at 8, and never under one. The two counted slots, the first of `slots_hold_nothing_back`'s 16, go to one under about 8.9 GiB, and the
-  other 14 are then shut. A build under way keeps what it has. The counts were measured at 10 GiB, and the GM lowers the limit for work of
-  his own on the host while ours goes on. The lowered figures are reckoned from the fitted line, never measured under a lowered limit.
+  other 14 are then shut. A build under way gives back what it grew by, those within the count too while another's
+  first stands past it: with only those past the count given back, 7 compiles ran for 20 s where 4 should. Its first it keeps, or it would
+  stand still, so there run 4, or one for each build under way where those are more. The counts were measured at 10 GiB, and the GM lowers the limit for work of
+  his own on the host while ours goes on. The lowered figures are reckoned from the fitted line; that 4
+  hold is measured (`measurements/2027-01-01/s2244-four-places/results.md`), the memory they then take is not.
 - `builders_yield_cpu`: the pool says how many compilers run, not whose get the cores, and test runs take no place at all. Of its two levers only
   the process's own priority works in the container, so 10 gives promotion 3 times a builder's share of a core and not the 9 the code's comment
   reckons.

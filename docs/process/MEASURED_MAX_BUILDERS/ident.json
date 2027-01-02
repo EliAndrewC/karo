@@ -32,6 +32,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S2244", "rule": "stepped_by_sampler", "past_cases": "caught 20 of 20, stopped 0 of 26", "figures": {"works": {"target": "look-script SCRIPT=docs/process/COMPILER_PLACES_SHARED/measurements/2027-01-01/s2244-four-places/look.py ARGS={start}", "figure": "steps down for another reason than the process slots: ([0-9.]+)", "above": 0, "before": 12, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/COMPILER_PLACES_SHARED/measurements/2027-01-01/s2244-four-places/look.py ARGS={start}", "figure": "with over 5 compilers, percent: ([0-9.]+)", "above": 5, "before": 0.2, "clock": false, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/COMPILER_PLACES_SHARED/measurements/2027-01-01/s2244-four-places/look.py ARGS={start}", "figure": "samples a minute into a lowered limit: ([0-9.]+)", "below": 1, "before": 1879, "clock": false}}},
     {
       "kind": "event",
       "case": "over the last 50 landed tasks a higher count landed no more an hour than the one before it (a GUESS)"
@@ -75,10 +76,6 @@
       "why": "the replay's own arithmetic (its hours, its waits, its door); which trees it leaves out is asserted by the tests that name the rule"
     },
     {
-      "tests": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs::a_row_is_read_for_its_busy_others",
-      "why": "a sample's row parsed; what the reading steps is asserted by the tests that name the rule"
-    },
-    {
       "tests": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs::a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_they_grow",
       "why": "how the slot-wait reading is computed from the event logs, not what it steps"
     },
@@ -93,10 +90,6 @@
     {
       "tests": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs::a_change_is_told_only_where_both_limits_are_known",
       "why": "the line that says the memory limit changed, not a step"
-    },
-    {
-      "tests": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/mirror.rs::a_sampler_re_run_takes_its_history_back_from_its_own_samples_file",
-      "why": "the sampler's history kept over its re-run, plumbing"
     },
     {
       "tests": "rust/guard/shared/queue/src/handout/tests.rs::each_refusal_is_said_in_the_handout_s_words",

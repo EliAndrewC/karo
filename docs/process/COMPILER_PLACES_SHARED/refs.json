@@ -183,7 +183,7 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
-      "citation": "// PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back"
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.grown_place_given_back, COMPILER_PLACES_SHARED.limit_lowers_places"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
@@ -192,6 +192,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
@@ -299,6 +303,10 @@
     },
     {
       "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - a GUESS: `mem_limit.rs`' `FRESH_S`"
     },
     {
@@ -390,7 +398,10 @@
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
     "docs/process/MEASURED_MAX_BUILDERS/history.md",
+    "docs/process/MEASURED_MAX_BUILDERS/history/02.md",
+    "docs/process/MEASURED_MAX_BUILDERS/ident.json",
     "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-27/s2151-steps-by-reading/results.md",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/why.md",
@@ -535,6 +546,10 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S2244"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S2518"
     },
     {
@@ -584,6 +599,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "468 T231"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "489 T76"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -4010,6 +4029,10 @@
       "name": "S3409"
     },
     {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2027-01-01/s2244-four-places/results.md",
+      "name": "S2244"
+    },
+    {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2027-01-01/standalone-s3489-wrapper/wrapper.py",
       "name": "scripts/gates/rustc-placed.sh"
     },
@@ -4084,7 +4107,15 @@
       "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history/02.md",
       "rule": "COMPILER_PLACES_SHARED.one_pool"
     },
     {
@@ -4281,6 +4312,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
     },
     {
@@ -4454,6 +4489,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/way.rs",
       "rule": "COMPILER_PLACES_SHARED.grown_place_given_back"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/way.rs",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/waiting.rs",
