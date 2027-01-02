@@ -367,8 +367,10 @@ fn tasks(
 // Whether a task of this title and `rule` field only splits a file past the line bar.
 fn splits(title: &str, rule: &str) -> bool {
     let has = |words: &str| title.contains(words);
+    // both ways a title has named the bar
+    let bar = has("1,000-line bar") || has("bar of 1,000");
     rule.contains("FILE_LINE_CAP.split_into_directory")
-        || (has("1,000-line bar") && (has("split") || has("past the")))
+        || (bar && (has("split") || has("past the")))
         || (has("check file-scale") && has(" red"))
 }
 
@@ -530,17 +532,20 @@ pub mod tests {
                 "S5",
                 "check file-scale reads no .pl file",
                 "serves FILE_LINE_CAP.over_bar_refused",
-            );
+            )
+            + &of("S6", "d.sh is split: five over the bar of 1,000", "none")
+            + &of("S7", "e.sh is past the bar of 1,000 lines", "none")
+            + &of("S8", "the bar of 1,000 is read off by one", "none");
         let mut all = read_of(&fields, "");
         let mut kept = HashMap::from(["S2", "S5"].map(|id| (id.to_owned(), vec!["S1".to_owned()])));
-        assert_eq!(set_apart(&mut all, &mut kept), 3);
+        assert_eq!(set_apart(&mut all, &mut kept), 5);
         let bugs: Vec<&str> = all
             .iter()
             .filter(|t| t.bug)
             .map(|t| t.id.as_str())
             .collect();
-        assert_eq!(bugs, ["S5"]);
-        assert_eq!(all.iter().filter(|t| t.follows.is_empty()).count(), 3);
+        assert_eq!(bugs, ["S5", "S8"]);
+        assert_eq!(all.iter().filter(|t| t.follows.is_empty()).count(), 5);
         assert_eq!(kept.into_keys().collect::<Vec<_>>(), ["S5"]);
     }
 

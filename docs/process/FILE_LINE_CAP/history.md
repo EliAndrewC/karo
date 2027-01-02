@@ -178,3 +178,13 @@
   and not at later ones, which would let two changes pass it together.
 - **Reopens**: the figures of `.settings/sheets/line-bar-at.md`: no more conflicts met at `validation` than before, or more files owed a split than
   one task can do before validation.
+
+## A split is known by "the bar of 1,000" too (2027-01-01, S3772, `place_is_a_setting`)
+
+- **Weighed**: a further attempt after S3615, not enough because a case was left: `splits` of `task_origins/read.rs` knew a title by
+  "1,000-line bar" alone, so S1849 and S3424, which say "the bar of 1,000", stayed bugs in `make task-origins`. **The cause**: a split is
+  known by its title's words, and a title names the bar in two ways.
+- **Taken**: both ways are read, each only beside `split` or `past the`, so a fault of the check itself stays a bug.
+- **Rejected**: the field `rule` alone, which S3424 and most older splits do not fill with the rule; rewriting the two closed titles.
+- **Measurements**: `measurements/2027-01-01/s3772-bar-titles/results.md`.
+- **Reopens**: a split of a long file filed as a bug whose title names the bar in a third way.

@@ -223,6 +223,10 @@
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "S1849"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
       "name": "S3068"
     },
     {
@@ -251,7 +255,15 @@
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "S3424"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
       "name": "S3615"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "S3772"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
@@ -330,6 +342,10 @@
       "name": "S3615"
     },
     {
+      "file": "docs/process/FILE_LINE_CAP/ident.json",
+      "name": "S3772"
+    },
+    {
       "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3271-rounds-split/results.md",
       "name": "S3271"
     },
@@ -356,6 +372,22 @@
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3615-place/results.md",
       "name": "S3615"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3772-bar-titles/bar-titles.sh",
+      "name": "S3772"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3772-bar-titles/results.md",
+      "name": "S1849"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3772-bar-titles/results.md",
+      "name": "S3424"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3772-bar-titles/results.md",
+      "name": "S3772"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
