@@ -123,12 +123,20 @@
     "reason": "twice what is needed (a GUESS). S1934 reckoned that 90 of every 396 minutes of promotion's compiling have to be (measured 2026-12-26, standalone-s1934-tier-builds), and the 48 hours to 2026-12-26T14:30Z took 1,622 minutes for 515 such changes, 3.1 each (measured 2026-12-26, S1957)"
   },
   {
-    "name": "wait-to-develop-min",
+    "name": "wait-to-develop-no-problem-min",
     "judge": "review-promotion",
-    "says": "Minutes from a change's landing on staging to its reaching develop, the mean of all that promotion carried there in these hours; filings under specs/ alone, records laid onto develop past promotion, and changes taken out again, are not counted",
+    "says": "Minutes from a change's landing on staging to its reaching develop, the median of the changes that promotion carried there in these hours and that waited through no promotion with a problem, which is one with a red check or a repair made for it (make promotion-report); filings under specs/ alone, records laid onto develop past promotion, and changes taken out again, are not counted",
+    "needs": "about 2.5",
+    "limit": 5,
+    "reason": "twice what is needed (a GUESS until a week has shown it). Needed: half a run already under way 0.75, then its own run: compile some 5 changed crates at 15 s, 6 side by side, 0.25; their tests 0.5; some 10 suites that use them at 3 s, the longest 20 s, 0.5; git and text checks 0.25. The GM, 2027-01-02: one limit for promotions with a problem and without, 'like the average of the two doesn't really make sense'"
+  },
+  {
+    "name": "wait-to-develop-problem-min",
+    "judge": "review-promotion",
+    "says": "The same minutes, the median of the changes that waited through a promotion with a problem",
     "needs": "about 5",
-    "limit": 15,
-    "reason": "a change meets a run half done and then has its own, and a run takes 3.3 minutes at the median (measured 2026-12-26, 480 runs, S1957); three times that lets a red run and the search after it pass (a GUESS)"
+    "limit": 10,
+    "reason": "twice what is needed (a GUESS until a week has shown it). Needed: the run up to the red 1.5, finding the change by some 3 reruns of the red part at 30 s and taking it out 1.5, the next run 1.5, half a run already under way 0.75"
   },
   {
     "name": "hook-suites-slower",

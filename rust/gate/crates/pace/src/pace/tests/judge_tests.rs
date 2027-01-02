@@ -110,7 +110,7 @@ fn a_figure_of_the_daily_run_is_told_to_it_alone() {
     );
 }
 
-// Would catch a checklist's look that asks `make` for the session's turns and refusals, or reads the tasks for promotion's two, as it did when each
+// Would catch a checklist's look that asks `make` for the session's turns and refusals, or reads the tasks for promotion's own, as it did when each
 // checklist's call made the whole look; and the look's own reader given less than all.
 // Asserts PROCESS_REVIEWED_DAILY.one_judge_a_figure.
 #[test]
@@ -136,7 +136,7 @@ fn a_checklist_s_look_reads_only_what_its_figures_need() {
     let whole = row(READER);
     assert_eq!(whole["tasks"].as_array().unwrap().len(), 1);
     assert_eq!(whole["turns"]["rate"], 7.0);
-    give(&w, "review-promotion", &[COMPILE, TO_DEVELOP]);
+    give(&w, "review-promotion", &[COMPILE, PASSED]);
     let promoted = row("review-promotion");
     assert_eq!(promoted["tasks"], json!([]));
     assert!(promoted["promotion"].is_object(), "{promoted}");

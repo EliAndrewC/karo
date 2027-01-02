@@ -5,7 +5,7 @@
 // It builds nothing and starts no builder (the GM, 2026-12-26, of a standard change timed over and over: "That sounds really heavy ... we
 // might overfit to that same 4-line change"). It reads what is written down already: the log of finished tasks ([`finished`]), their commits
 // and the crates' manifests ([`crates`]), the build lines ([`lines`]) and the session's turns ([`turns`]). Each task's figures ([`figures`])
-// are held to the limits of `.settings/pace.json` ([`limits`]), and so are the turns, promotion's two ([`promotion`])
+// are held to the limits of `.settings/pace.json` ([`limits`]), and so are the turns, promotion's three ([`promotion`])
 // the crates whose tests grew slow ([`slower`]) and the refused steps that still run ([`refused`]), which are of no task but of the whole look ([`whole`]).
 //
 // A look that the lane's runner started (`make pace KEEP=1`) is a row of `karo-lane/pace.jsonl`, held to the settings of `develop`; any other call
@@ -146,12 +146,13 @@ pub fn page_of(common: &Path, utc: &str) -> PathBuf {
 }
 
 // The figures of the whole look, which no task has.
-const WHOLE: [&str; 8] = [
+const WHOLE: [&str; 9] = [
     turns::NAME,
     refusals::NAME,
     refusals::REPEATS,
     promotion::COMPILE,
-    promotion::WAIT,
+    promotion::PASSED,
+    promotion::PROBLEM,
     slower::NAME,
     slower::SUITES,
     refused::NAME,
@@ -319,7 +320,8 @@ fn look(
         refusals::read(&place.make, &place.tree, (from_then, &from.1))
     });
     let mut gone = None;
-    let promoted = parts.of(&[promotion::COMPILE, promotion::WAIT], || {
+    let own = [promotion::COMPILE, promotion::PASSED, promotion::PROBLEM];
+    let promoted = parts.of(&own, || {
         let (row, lost) =
             promotion::read(&place.common, (&read, &closings), (since, now), &mut spent);
         gone = lost;

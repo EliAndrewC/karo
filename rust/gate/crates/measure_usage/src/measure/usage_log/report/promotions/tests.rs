@@ -834,3 +834,30 @@ fn a_promotion_s_changes_are_dated_by_their_commits() {
     };
     assert!(committed(d.path(), &[p])["check-1"] > 0.0);
 }
+
+// Would catch a promotion with a problem told otherwise to who asks what waited through one than in this report, and the last one, still under way,
+// told as over.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn those_with_a_problem_are_told_with_their_stretch() {
+    let bad: Vec<Promotion> = read::promotions(SAMPLE.0)
+        .into_iter()
+        .filter(Promotion::problem)
+        .collect();
+    let told = with_a_problem(SAMPLE.0);
+    assert!(!bad.is_empty() && told.len() == bad.len());
+    assert!(bad
+        .iter()
+        .zip(&told)
+        .all(|(p, t)| p.from == t.0 && p.to.is_none_or(|to| to == t.1)));
+    let line = |event: &str, id: u8, more: &str| {
+        format!("{{\"utc\":\"2026-12-31T01:0{id}:00Z\",\"event\":\"{event}\",\"id\":\"check-{id}\"{more}}}\n")
+    };
+    let red = ",\"code\":2";
+    let log = [1, 2]
+        .map(|n| line("snapshot", n, "") + &line("run", n, red))
+        .concat();
+    let two = with_a_problem(&log);
+    assert_eq!(two[0].1, two[1].0);
+    assert!(two[1].1.is_infinite());
+}

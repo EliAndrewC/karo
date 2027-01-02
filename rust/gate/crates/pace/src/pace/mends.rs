@@ -40,7 +40,7 @@ const OLD_WITHDRAWN: &str = "DONE. Withdrawn ";
 
 // `figure` in the look `row`: its sum over the tasks finished and how many those were, for the minutes of one size of change those that have it; the session's
 // turns an hour or the crates grown slow, and one; or one of
-// promotion's two over all its changes and how many those were, so that a look with few changes weighs little.
+// promotion's over all its changes of that kind and how many those were, so that a look with few changes weighs little.
 #[must_use]
 pub fn of(row: &Value, figure: &str) -> Option<(f64, f64)> {
     if figure == turns::NAME {
@@ -167,7 +167,9 @@ pub fn judge(
         if at.is_none() {
             row["closed"][&task] = json!(figure);
         }
-        if !limits.iter().any(|l| l.name == figure) {
+        // the tasks filed on the one wait are judged by it still, though its limit is two now
+        let known = figure == promotion::BOTH || limits.iter().any(|l| l.name == figure);
+        if !known {
             row["judged"][&task] = json!(false);
             name(row, of_it, (None, None));
             continue;

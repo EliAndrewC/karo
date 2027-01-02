@@ -124,8 +124,15 @@ fn of_promotion((row, spent): (&Value, &Spent), name: &str, before: &[Value]) ->
         return out + &crates(spent, name, "builds");
     }
     out += "\nThe longest waits:\n\n";
-    for l in p["longest"].as_array().into_iter().flatten() {
+    for l in p["longest_of"][name].as_array().into_iter().flatten() {
         let _ = writeln!(out, "- {}", l.as_str().unwrap_or_default());
+    }
+    let both = |r: &Value| number(r, promotion::BOTH).map(|v| format!("{v:.1}"));
+    let was: Vec<String> = before.iter().filter_map(both).collect();
+    if !was.is_empty() {
+        let was = was[was.len().saturating_sub(BEFORE)..].join(", ");
+        let now = both(row).unwrap_or_else(|| "none".to_owned());
+        let _ = writeln!(out, "\nThe mean wait of both kinds, held to no limit: {now} now; the looks before, the oldest first: {was}");
     }
     out
 }
@@ -191,7 +198,7 @@ fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) ->
         turns::NAME => of_turns(&row["turns"]),
         refusals::NAME => refusals::page(row),
         refusals::REPEATS => refusals::page_of_repeats(row),
-        promotion::COMPILE | promotion::WAIT => of_promotion(seen, name, before),
+        n if promotion::over(n).is_some() => of_promotion(seen, n, before),
         slower::NAME => slower::page(&row["tests"]),
         slower::SUITES => slower::suites_page(&row["suites"]),
         refused::NAME => {
@@ -211,7 +218,8 @@ fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) ->
         turns::NAME => "An hour",
         refusals::REPEATS => "A day",
         refusals::NAME => "For ten messages of the GM's",
-        promotion::COMPILE | promotion::WAIT => "A change",
+        promotion::COMPILE => "A change",
+        promotion::PASSED | promotion::PROBLEM => "The middle change of its kind",
         n if minutes::sized(n) => "A task, over those of that size",
         slower::NAME | slower::SUITES | refused::NAME => "A look",
         _ => "A task, over all that finished",

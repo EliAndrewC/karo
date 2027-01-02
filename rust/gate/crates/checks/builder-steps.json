@@ -203,7 +203,7 @@
       "runs_day": 600,
       "waited": "blocking",
       "measured": "GUESS: 1 s a run, both scans, on about the runs a day of its neighbors",
-      "later": "A red here stops the whole batch from reaching develop, which every builder waits on (wait-to-develop-min 34.5 against 15, the look of 2027-01-01T06:24Z); the writer mends it in a line.",
+      "later": "A red here stops the whole batch from reaching develop, which every builder waits on (a change's mean wait was 34.5 minutes in the look of 2027-01-01T06:24Z); the writer mends it in a line.",
       "approved": "S3498, asked by the look of 2027-01-01T06:24Z; no verdict yet",
       "logged": [
         "builder-checks:check:pipe-race"

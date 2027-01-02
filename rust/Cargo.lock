@@ -948,6 +948,7 @@ version = "0.1.0"
 dependencies = [
  "karo_base",
  "karo_gate_core",
+ "karo_gate_measure_usage",
  "karo_held_git",
  "karo_lane_facts",
  "karo_os",

@@ -49,6 +49,18 @@ const LONG: (f64, f64, usize) = (3.0, 30.0, 3);
 // PROCESS: NONE (a name, not a setting)
 const WHOLE: (&str, String) = ("whole", String::new());
 
+// From when to when each promotion of the lane's log `lines` that had a problem was under way, for who asks what waited through one
+// (`karo_gate_pace`). One that never reached `develop` was over as the next began; the last of the log has no end yet.
+// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+#[must_use]
+pub fn with_a_problem(lines: &str) -> Vec<(f64, f64)> {
+    let all = read::promotions(lines);
+    let next = all.iter().skip(1).map(|p| p.from).chain([f64::INFINITY]);
+    let each = all.iter().zip(next).filter(|(p, _)| p.problem());
+    each.map(|(p, next)| (p.from, p.to.unwrap_or(next)))
+        .collect()
+}
+
 // The one of `sorted` that stands `tenths` of the way.
 fn at_rank<T>(sorted: &[T], tenths: usize) -> Option<&T> {
     sorted.get((sorted.len() * tenths).div_ceil(10).checked_sub(1)?)

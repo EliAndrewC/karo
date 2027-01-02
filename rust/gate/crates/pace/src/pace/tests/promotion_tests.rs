@@ -21,12 +21,12 @@ fn promotion_is_judged_by_the_changes_it_carried_and_not_by_its_length() {
     w.promotes(1, 4, &json!([text, had]));
     let look = w.look(T0);
     let p = &look["promotion"];
-    assert_eq!((&p[COMPILE], &p[TO_DEVELOP]), (&json!(4.0), &json!(70.0)));
+    assert_eq!((&p[COMPILE], &p[PASSED]), (&json!(4.0), &json!(70.0)));
     assert_eq!(
         (&p["changes"], &p["tasks_an_hour"]),
         (&json!(1), &json!(0.25))
     );
-    assert_eq!(look["past"], json!({COMPILE: 0, TO_DEVELOP: 0}));
+    assert_eq!(look["past"], json!({COMPILE: 0, PASSED: 0}));
     let page = w.page(T0);
     for has in [
         "1 changes reached develop in 1 moves, 1 with Rust in them, 0.2 finished tasks an hour",
@@ -74,7 +74,7 @@ fn promotion_is_judged_by_the_changes_it_carried_and_not_by_its_length() {
     let look = w.look("2026-12-26T12:00:00Z");
     let p = &look["promotion"];
     assert_eq!((&p["changes"], &p["code"]), (&json!(6), &json!(5)));
-    assert_eq!((&p[COMPILE], &p[TO_DEVELOP]), (&json!(1.2), &json!(10.0)));
+    assert_eq!((&p[COMPILE], &p[PASSED]), (&json!(1.2), &json!(10.0)));
     assert_eq!(
         (&p["waiting"], &p["waiting_longest"]),
         (&json!(1), &json!(30.0))
@@ -119,7 +119,7 @@ fn promotion_s_inputs_gone_are_said_and_a_lost_move_stops_no_look() {
 #[test]
 fn promotion_s_figure_without_an_answer_is_filed_in_words_that_hold() {
     let w = World::new("pace-promotion-filed");
-    let look = json!({"utc": T0, "past": {TO_DEVELOP: 0, MOVED: 2}});
+    let look = json!({"utc": T0, "past": {PASSED: 0, MOVED: 2}});
     let mut before = look.clone();
     before["utc"] = json!("2026-12-26T04:00:00Z");
     for row in [before, look] {
@@ -128,7 +128,7 @@ fn promotion_s_figure_without_an_answer_is_filed_in_words_that_hold() {
     }
     let notes = watch_filing::waiting(&w.place.common);
     let has = |s: &str| notes.iter().any(|f| f.note.starts_with(s));
-    assert!(has("wait-to-develop-min past its limit at"));
+    assert!(has("wait-to-develop-no-problem-min past its limit at"));
     assert!(has("moved-s past its limit in 2 tasks at"));
 }
 
@@ -136,17 +136,17 @@ fn promotion_s_figure_without_an_answer_is_filed_in_words_that_hold() {
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
 fn promotion_s_figures_are_weighed_by_their_changes_and_named_a_change() {
-    let look = json!({"tasks": [], "totals": {}, "promotion": {COMPILE: 2.0, "code": 3, TO_DEVELOP: 10.0, "changes": 5}});
+    let look = json!({"tasks": [], "totals": {}, "promotion": {COMPILE: 2.0, "code": 3, PASSED: 10.0, "without_problem": 5}});
     let of = |figure| super::super::mends::of(&look, figure);
     assert_eq!(
-        (of(COMPILE), of(TO_DEVELOP)),
+        (of(COMPILE), of(PASSED)),
         (Some((6.0, 3.0)), Some((50.0, 5.0)))
     );
     assert_eq!(
         super::super::mends::of(&json!({"promotion": {"code": 0}}), COMPILE),
         None
     );
-    let row = json!({"mends": {"S1": {"figure": TO_DEVELOP, "before": 20.0, "after": 19.0}}});
+    let row = json!({"mends": {"S1": {"figure": PASSED, "before": 20.0, "after": 19.0}}});
     assert!(super::super::mends::said(&row, "S1").contains("20.0 a change up to its landing"));
 }
 
@@ -196,7 +196,7 @@ fn paperwork_laid_past_promotion_neither_waits_nor_ends_a_stop() {
     let p = &look["promotion"];
     // S1 waited 100 minutes, and the record of 10:08, which was not laid, 92
     assert_eq!((&p["changes"], &p["laid"]), (&json!(2), &json!(2)), "{p}");
-    assert_eq!((&p[TO_DEVELOP], &p["waiting"]), (&json!(96.0), &json!(0)));
+    assert_eq!((&p[PASSED], &p["waiting"]), (&json!(96.0), &json!(0)));
     let stop = &p["stood"]["stretches"];
     assert_eq!(stop.as_array().unwrap().len(), 1, "{stop}");
     assert_eq!(
@@ -209,4 +209,100 @@ fn paperwork_laid_past_promotion_neither_waits_nor_ends_a_stop() {
     // read as it was before the line of 12:10
     let then = w.look(&at("12:05"));
     assert_eq!(then["promotion"]["waiting"], 1);
+}
+
+// Catches one limit held against changes that waited through a red promotion and those that did not, which no figure of either kind is: a kind with
+// no change given a figure; a promotion that only a repair was made for taken for one without a problem; one that never reached `develop` lasting for
+// good; one long wait speaking for its kind, as a mean lets it; and the looks before the two limits no longer told.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_wait_through_a_promotion_with_a_problem_has_a_figure_of_its_own() {
+    use super::waited_tests::{at, change, world};
+    let (w, base) = world("pace-two-waits");
+    let old = json!({"utc": at("07:00"), "promotion": {BOTH: 34.5, "changes": 2}});
+    keep(&w.place.common, &old).unwrap();
+    let snapshot = |id: &str, when: &str| {
+        let line = json!({"id": id, "changes": []});
+        w.lane(&at(when), "snapshot", &line);
+    };
+    let run = |id: &str, when: &str, code: i64| {
+        let line = json!({"id": id, "code": code, "checks": []});
+        w.lane(&at(when), "run", &line);
+    };
+    let moved = |id: &str, when: &str, from: &str, to: &str| {
+        let line = json!({"id": id, "from": from, "snapshot": to});
+        w.lane(&at(when), "moved", &line);
+    };
+    // without a problem: 4, 5 and 60 minutes
+    change(&w, 1, "09:00");
+    change(&w, 2, "09:55");
+    let three = change(&w, 3, "09:56");
+    snapshot("check-1", "09:57");
+    run("check-1", "09:59", 0);
+    moved("check-1", "10:00", &base, &three);
+    let look = w.look(&at("10:05"));
+    let p = &look["promotion"];
+    assert_eq!((&p[PASSED], &p[BOTH]), (&json!(5.0), &json!(23.0)), "{p}");
+    assert_eq!((&p[PROBLEM], &p["with_problem"]), (&Value::Null, &json!(0)));
+    assert_eq!(look["past"], json!({}));
+    // a red promotion given up as the next began, which carried its change and one landed since; a change after it waits through no problem
+    let four = change(&w, 4, "10:10");
+    snapshot("check-2", "10:11");
+    run("check-2", "10:20", 2);
+    let five = change(&w, 5, "10:30");
+    snapshot("check-3", "10:50");
+    let six = change(&w, 6, "10:51");
+    moved("check-3", "10:52", &three, &five);
+    snapshot("check-4", "10:53");
+    moved("check-4", "10:55", &five, &six);
+    // none of its checks was red, yet a repair was made for it
+    let seven = change(&w, 7, "11:00");
+    snapshot("check-5", "11:01");
+    let sent = json!({"id": "check-5", "move": "dispatch", "repair": "r1", "builder": "b1"});
+    w.lane(&at("11:02"), "move", &sent);
+    moved("check-5", "11:50", &six, &seven);
+    let look = w.look(&at("12:00"));
+    let p = &look["promotion"];
+    assert_eq!(
+        (&p[PASSED], &p["without_problem"]),
+        (&json!(4.0), &json!(1)),
+        "{p}"
+    );
+    assert_eq!((&p[PROBLEM], &p["with_problem"]), (&json!(42.0), &json!(3)));
+    assert_eq!(look["past"], json!({PROBLEM: 0}));
+    let named = p["longest_of"][PROBLEM].to_string();
+    assert!(
+        named.contains(&four[..10]) && !named.contains(&six[..10]),
+        "{named}"
+    );
+    assert_eq!(p["longest"].as_array().unwrap().len(), 4);
+    let page = w.page(&at("12:00"));
+    for has in [
+        "1 waited through no promotion with a problem, 3 through one",
+        "- 50 min: ",
+        "The middle change of its kind: 42.0 now; the looks before, the oldest first: none yet",
+        "The mean wait of both kinds, held to no limit: 29.5 now; the looks before, the oldest first: 34.5, 23.0",
+    ] {
+        assert!(page.contains(has), "{has}\n{page}");
+    }
+}
+
+// Catches the tasks filed to lower the one wait, 23 of them closed and not yet judged on 2027-01-02, all named to the look's reader as of a figure
+// that is no more.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_task_filed_on_the_one_wait_is_judged_by_it_still() {
+    let w = World::new("pace-old-wait");
+    let task = "---\nid: S20\nfigure: wait-to-develop-min\n---\n";
+    w.file("specs/closed/standalone-tasks/S20.md", task);
+    w.commit("S20 closed");
+    let look = |mean: f64| json!({"utc": T0, "promotion": {BOTH: mean, "changes": 2}});
+    let mut shut = look(40.0);
+    shut["closed"] = json!({"S20": BOTH});
+    let mut before = vec![look(40.0), shut];
+    before.extend((0..5).map(|_| look(10.0)));
+    let mut row = look(10.0);
+    super::super::mends::judge(&w.place.common, &mut row, &[], &before).unwrap();
+    assert_eq!(row["judged"], json!({"S20": true}));
+    assert!(row["mends"].is_null(), "{row}");
 }

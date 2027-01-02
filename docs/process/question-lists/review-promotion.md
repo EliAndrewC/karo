@@ -23,7 +23,8 @@ each numbered line that the page has under `promotion`. Then answer these six, e
     time is its own work and no such step.
 - **P5. Is there time that no step covers?** The lines `UNCOVERED`.
   - `WRONG` where one is over 30 seconds, or they come to over 5 in 100 of a promotion.
-- **P6. Is a figure a change past its limit?** The report's last part: `compile-min-a-change`, the minutes of compiling over the changes with Rust in them, and `wait-to-develop-min`, how long a change waits for `develop`.
+- **P6. Is a figure a change past its limit?** The report's last part: `compile-min-a-change`, the minutes of compiling over the changes with Rust in them, and how long a change waits for `develop`, the median of each
+  kind: `wait-to-develop-no-problem-min` where no promotion that it waited through had a problem, `wait-to-develop-problem-min` where one had. Each is held to its own limit; `none` means its kind had no change, and is `FINE`.
   - `WRONG` where one is past its limit. Few changes with Rust in them make each dear: where the minutes of compiling themselves did not rise beside the looks before, it is `FINE`.
 
 **Not asked here**, since the four-hourly look judges it (`.claude/agents/pace-look.md`): how long `develop` took no code while a change waited.

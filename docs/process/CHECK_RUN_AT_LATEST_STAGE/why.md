@@ -7,7 +7,7 @@ How long each stage should take, which the GM asked on 2026-11-28 (RN-161), as e
 | stage | expected | where it stands |
 |---|---|---|
 | the hand-in to `staging` | about 1 s | `make:builder-done` in `.settings/step-estimates.json` |
-| `staging` to `develop` | a run about 2 minutes; a change there in about 5, and over 15 is looked into | `promotion:run` in the same file; `wait-to-develop-min` in `.settings/pace.json` |
+| `staging` to `develop` | a run about 2 minutes; a change there in about 2.5, or about 5 where a promotion had a problem; the middle one over 5, or over 10, is looked into (GUESSES, 2027-01-02) | `promotion:run` in the same file; `wait-to-develop-no-problem-min` and `wait-to-develop-problem-min` in `.settings/pace.json` |
 | `develop` to `main` | under an hour, or under two with a red (GUESSES) | question V1 of `docs/process/question-lists/review-validation.md` |
 
 - **`earlier_only_if_develop_breaks`: a late find is not a failure.** Validation is the stage for the many small faults, and it may take long

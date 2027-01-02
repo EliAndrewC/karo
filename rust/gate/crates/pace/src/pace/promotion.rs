@@ -1,11 +1,13 @@
 // PROMOTION, from `staging` to `develop` (`make check-tier`), judged by the changes it carried and never by the length of a run. The GM,
 // 2026-12-26: "greater build efficiency means more changes in each promotion, so theoretically promotion might get "worse" in terms of taking
-// longer because of greater efficiency", which must not lead to builders made slower so that promotion looks faster. So two figures, each a change's:
+// longer because of greater efficiency", which must not lead to builders made slower so that promotion looks faster. So three figures, each a change's:
 //
 // - [`COMPILE`], the minutes of promotion's builds in the look's hours, red runs and searches with them, over the changes with Rust in them that
 //   reached `develop` in those hours;
-// - [`WAIT`], the minutes from a change's landing on `staging` to its reaching `develop`, the mean of all that promotion carried there: what a
-//   growing batch harms. Records and filings are laid onto `develop` past promotion, so they wait for none and are in neither figure, as in
+// - [`PASSED`] and [`PROBLEM`], the minutes from a change's landing on `staging` to its reaching `develop`, which a growing batch harms: of the
+//   changes that waited through no promotion with a problem, and of those that waited through one. The GM, 2027-01-02, on one limit for both:
+//   "having some threshold that's like the average of the two doesn't really make sense." What a problem is, `make promotion-report` says, here as
+//   there. Each is the median of its kind, so that one long standstill does not speak for all, and is left out where its kind had none. Records and filings are laid onto `develop` past promotion, so they wait for none and are in neither figure, as in
 //   [`super::waited`], which reads when each landing got there: they are told beside, and count among the finished tasks.
 //
 // Beside them stand the finished tasks that landed on `develop` an hour, for a stage is not judged without the whole way; and how long `develop`
@@ -22,6 +24,8 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
+use karo_gate_core::measure::median;
+use karo_gate_measure_usage::measure::usage_log::report::promotions;
 use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
@@ -32,7 +36,11 @@ use super::lines::Line;
 use super::{stood, waited};
 
 pub const COMPILE: &str = "compile-min-a-change";
-pub const WAIT: &str = "wait-to-develop-min";
+pub const PASSED: &str = "wait-to-develop-no-problem-min";
+pub const PROBLEM: &str = "wait-to-develop-problem-min";
+// The mean wait of both kinds, which had the one limit until S3804. It has none now: it is kept so that the looks before stay readable beside the
+// new ones, and so that the tasks filed to lower it are still judged by it ([`super::mends`]).
+pub const BOTH: &str = "wait-to-develop-min";
 // The changes that waited longest, kept in the row for the page.
 // PROCESS: NONE - how much a page prints
 const LONGEST: usize = 10;
@@ -50,7 +58,9 @@ pub(super) const BACK: [&str; 3] = [
 pub fn over(figure: &str) -> Option<&'static str> {
     match figure {
         COMPILE => Some("code"),
-        WAIT => Some("changes"),
+        BOTH => Some("changes"),
+        PASSED => Some("without_problem"),
+        PROBLEM => Some("with_problem"),
         _ => None,
     }
 }
@@ -239,26 +249,16 @@ pub fn read(
     }
     carried.sort_by(|a, b| b.0.total_cmp(&a.0));
     let code = carried.iter().filter(|(_, c)| c.rust()).count();
-    let longest: Vec<String> = carried
-        .iter()
-        .take(LONGEST)
-        .map(|(m, c)| {
-            format!(
-                "{m:.0} min: {} {}",
-                c.commit.0.get(..10).unwrap_or_default(),
-                c.commit.1
-            )
-        })
-        .collect();
     let mut row = json!({"moves": moved, "changes": carried.len(), "code": code, "laid": papers.len(), "builds": builds, "compile_min": compiled,
-        "waiting": left.len(), "waiting_longest": left.iter().copied().fold(0.0, f64::max), "longest": longest});
+        "waiting": left.len(), "waiting_longest": left.iter().copied().fold(0.0, f64::max)});
     if code > 0 {
         row[COMPILE] = json!(compiled / count(code));
     }
     if !carried.is_empty() {
         let all: f64 = carried.iter().map(|(m, _)| m).sum();
-        row[WAIT] = json!(all / count(carried.len()));
+        row[BOTH] = json!(all / count(carried.len()));
     }
+    waits(&mut row, &carried, &problems(common));
     let commits = carried.into_iter().map(|(_, c)| c).chain(papers);
     let commits: Vec<Commit> = commits.map(|c| c.commit).collect();
     row["tasks_an_hour"] = json!(
@@ -273,6 +273,38 @@ pub fn read(
         None
     };
     (row, lacks)
+}
+
+// The stretches in which a promotion with a problem was under way, by the lane's log.
+fn problems(common: &Path) -> Vec<(f64, f64)> {
+    let bytes = std::fs::read(lane_dir(common).join("lane.jsonl")).unwrap_or_default();
+    promotions::with_a_problem(&String::from_utf8_lossy(&bytes))
+}
+
+// Writes into `row` the two waits of `carried`, the longest first, each change with its minutes: how many changes there were of each kind, their
+// median, and those that waited longest. A change is of the second kind where one of the stretches `problems` met its wait.
+fn waits(row: &mut Value, carried: &[(f64, Change)], problems: &[(f64, f64)]) {
+    let met = |(m, c): &&(f64, Change)| {
+        let until = m.mul_add(60.0, c.at);
+        problems.iter().any(|(a, b)| *a < until && c.at < *b)
+    };
+    let said = |(m, c): &(f64, Change)| {
+        let hash = c.commit.0.get(..10).unwrap_or_default();
+        format!("{m:.0} min: {hash} {}", c.commit.1)
+    };
+    // those of both kinds, as every look before S3804 kept them: a later look of S3778 reads them in all the rows
+    let longest: Vec<String> = carried.iter().take(LONGEST).map(said).collect();
+    row["longest"] = json!(longest);
+    let (with, without): (Vec<_>, Vec<_>) = carried.iter().partition(met);
+    for (figure, all) in [(PASSED, without), (PROBLEM, with)] {
+        let longest: Vec<String> = all.iter().take(LONGEST).map(|c| said(c)).collect();
+        row["longest_of"][figure] = json!(longest);
+        row[over(figure).unwrap_or_default()] = json!(all.len());
+        let mut each: Vec<f64> = all.iter().map(|(m, _)| *m).collect();
+        if !each.is_empty() {
+            row[figure] = json!(median(&mut each));
+        }
+    }
 }
 
 // How many of the tasks finished from a day before `since` have their commit among `carried`.
@@ -303,6 +335,16 @@ pub fn said(row: &Value) -> Option<String> {
         let _ = write!(
             said,
             "; beside them {laid} of paperwork, laid there past promotion"
+        );
+    }
+    // a look before S3804 did not tell them apart
+    if let Some((without, with)) = p["without_problem"]
+        .as_u64()
+        .zip(p["with_problem"].as_u64())
+    {
+        let _ = write!(
+            said,
+            "; {without} waited through no promotion with a problem, {with} through one"
         );
     }
     Some(said)

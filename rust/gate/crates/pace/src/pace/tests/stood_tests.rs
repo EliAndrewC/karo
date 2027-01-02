@@ -86,7 +86,7 @@ fn a_mend_put_on_develop_ends_a_stop_and_a_part_carries_only_itself() {
     );
     let p = &look["promotion"];
     assert_eq!(p["changes"], 2);
-    assert_eq!(p[super::TO_DEVELOP], 155.0);
+    assert_eq!(p[super::PASSED], 155.0);
 }
 
 // Catches a part whose last commit is not on `staging`, or whose line names no commit it ran at, passed over as no move, and a move carried a second time

@@ -24,7 +24,7 @@ beyond what each one's change needed, by the logs they left. It builds nothing. 
 | `pace/refusals.rs` | the Stops that a hook refused, for every ten messages of the GM's, by rule, which rule refuses in vain, and the most times one spoke in a day |
 | `pace/standing.rs` | the one task of the session's own figures: open, landing, or on `develop` and judged |
 | `pace/mends.rs` | whether a closed speed task lowered the figure it named, and when that is judged |
-| `pace/promotion.rs` | promotion's two figures, each a change's: compiling, and the wait from `staging` to `develop`; the finished tasks landed an hour |
+| `pace/promotion.rs` | promotion's three figures, each a change's: compiling, and the wait from `staging` to `develop` without and with a problem; the finished tasks landed an hour |
 | `pace/stood.rs` | how long `develop` took no code while a change waited, the snapshots red by kind, and the rules' findings filed |
 | `pace/waited.rs` | `make promotion-wait`: the longest that a change waited on `staging` over given hours, what held it, and what was taken out (S2464) |
 | `pace/refused.rs` | the steps that their reader refused and that still run, and those a day after the verdict |
