@@ -96,3 +96,13 @@
 - **Taken**: `idle::proc()` asks `karo_os::own_program::exe()`, which gives none in a test binary. `task_brief`'s three literal `/proc` readings use it too.
 - **Rejected**: a switch on `karo_os`'s `testkit`: `scripts/hooks/karo-guard.sh` builds a used guard with `--examples`, which turns it on.
 - **Reopens**: a used program that counts no live builder, or over 5 tests of `lane_dispatch` at 100 ms by `make test-times`.
+
+## A test that writes to the program's own stdout has its time read, and the list of slow tests has every test read (2027-01-02, F536.T11, `slow_test_rewritten`)
+
+- **Weighed**: a further attempt after F536.T03 and F536.T12, not enough because of a plain bug: a test's time was read from one line, which a program's output handed on in the test parts in two, so three tests of `cohort` had none
+  in any run. **The cause**: what a test prints and the environment of whoever runs it reached into how it is timed; `LIST=1` itself made one test of `lane_flow` wait ten minutes a run.
+- **Taken**: `alive::split` puts the two halves together, for the list and for the refusal of a new test alike. The child of `last_check`'s test gets `PATH`, `HOME` and `TMPDIR` alone.
+- **Taken**: `slow-tests.tsv` as one run over all 89 crates gave it: 3157 rows, 315 of 100 ms or more, no test unread. Both are at least: the time a test sleeps is divided by the machine's slowness too, so one that waits is written too low or left out. Two versions of it are merged by crate and test, as plan D5 of 536 has it.
+- **Rejected**: `LIST` added to the names that test took out of the environment: `last-run.sh` gains knobs, and the next one would hang it again.
+- **Measurements**: `measurements/2027-01-01/f536-t11-list/results.md`.
+- **Reopens**: a test NOT READ because it gave no time; or a listed test refused as slower whose code nobody changed.

@@ -46,28 +46,11 @@ fn briefed_after(w: &World, last: &str) -> String {
     for crates in ["CRATE=b a", "CRATE=a b"] {
         let mut c = Command::new("bash");
         c.arg(&own).args(["builder-checks", crates]);
-        c.current_dir(&w.tree).env("MAKEFILES", &rules);
-        for name in [
-            // the container's file that every bash reads, which may name another makefile
-            "BASH_ENV",
-            "MAKEFLAGS",
-            "MAKELEVEL",
-            "GIT_DIR",
-            "GIT_WORK_TREE",
-            // a hook's gate query's own, which a session started under one hands its builder
-            "KARO_GATE_NO_BUILD",
-        ] {
-            c.env_remove(name);
-        }
-        // every knob `last-run.sh` reads (its `knobs`), whoever runs the test: a batch gate sets some, `make rust-recheck` its `STEP`, and a
-        // builder the lane's runner started inherits its `KARO_GATE_STALE_OK`, which the check's words would then lead with
-        for (name, _) in std::env::vars_os() {
-            let n = name.to_string_lossy();
-            let one = ["CRATE", "ONLY", "STEP", "RUST_OWN", "DEFER_FORM_OK"].contains(&&*n);
-            let of = ["BUILDER_", "KARO_RUST_", "KARO_TESTS_", "KARO_GATE_"];
-            if one || of.iter().any(|p| n.starts_with(p)) {
-                c.env_remove(&name);
-            }
+        c.current_dir(&w.tree).env_clear().env("MAKEFILES", &rules);
+        // none of what runs this test: `last-run.sh` puts every knob it finds (its `knobs`) into the check's words, and under `make test-times
+        // LIST=1` the words waited for below never came, which took ten minutes a run
+        for name in ["PATH", "HOME", "TMPDIR"] {
+            c.envs(std::env::var_os(name).map(|v| (name, v)));
         }
         assert!(c.status().unwrap().success());
     }

@@ -319,6 +319,23 @@ fn the_list_of_git_tests_is_merged_by_crate_and_module() {
     assert_eq!(loose, Err(said.to_owned()));
 }
 
+// Catches two changes that each take a slow test out of the list, one beside the other, stopped as a conflict, and a new time of one test
+// taken for that of another of its crate.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
+#[test]
+fn the_list_of_slow_tests_is_merged_by_crate_and_test() {
+    let list = |rows: &[&str]| format!("# what\n# ms\ncrate\ttest\tms\n{}", rows.concat());
+    let (x, y, z) = ("a\tx\t10.0\n", "a\ty\t11.0\n", "b\tx\t12.0\n");
+    let base = list(&[x, y, z]);
+    let done = |ours: &str, theirs: &str| done(super::SLOW_TESTS, [&base, ours, theirs]);
+    assert_eq!(done(&list(&[y, z]), &list(&[x, z])), Ok(list(&[z])));
+    let faster = "a\ty\t10.5\n";
+    let both = done(&list(&[x, faster, z]), &list(&[y, z, "b\ty\t9.0\n"]));
+    assert_eq!(both, Ok(list(&[faster, z, "b\ty\t9.0\n"])));
+    let other = list(&[x, "a\ty\t30.0\n", z]);
+    assert_eq!(done(&list(&[x, faster, z]), &other), differ("a\ty"));
+}
+
 // Catches a hand-in stopped where two tasks each took out a setting's name of their own, one beside the other, as S1776's did.
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]

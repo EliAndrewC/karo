@@ -430,17 +430,47 @@ pub(super) fn bounded(mut text: String, cap: usize) -> String {
 // again on the next run without it.
 pub(super) const TIMES: [&str; 3] = ["-Z", "unstable-options", "--report-time"];
 
+// The result that ends a per-test line, `ok <0.367s>`, and what stands before it on the line; none where no time ends it.
+fn ending(line: &str) -> Option<(&str, &str)> {
+    let (head, time) = line.rsplit_once(" <")?;
+    time.strip_suffix("s>")?.parse::<f64>().ok()?;
+    let before = ["ok", "FAILED"].iter().find_map(|w| head.strip_suffix(w))?;
+    Some((before, &line[before.len()..]))
+}
+
 // A binary's stdout without its per-test lines, as `-q` would leave the parts the checks read (the `running` and `test result:`
 // lines, a failure's output), and those lines.
+//
+// A test that writes to the program's own stdout, as one whose code hands on a program's output does, parts its line: run one at a time, libtest writes
+// `test <name> ... ` before the test and `ok <0.367s>` after it. The two are put together again and what stood between goes with the rest: read as
+// they stood, such a test had no time in any run alone (three of `cohort`'s, 2027-01-01).
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
 pub(super) fn split(stdout: &str) -> (String, Vec<String>) {
     let mut kept = String::new();
-    let mut tests = Vec::new();
+    let mut tests: Vec<String> = Vec::new();
+    // whether the last of `tests` still waits for its result
+    let mut parted = false;
     for line in stdout.split_inclusive('\n') {
+        let said = line.trim_end();
         if line.starts_with("test ") && line.contains(" ... ") {
-            tests.push(line.trim_end().to_owned());
-        } else {
-            kept.push_str(line);
+            let rest = said.split_once(" ... ").map_or("", |(_, rest)| rest);
+            let whole = ["ok", "FAILED"].contains(&rest) || rest.starts_with("ignored");
+            parted = !whole && ending(said).is_none();
+            if parted {
+                let _ = writeln!(kept, "{rest}");
+            }
+            tests.push(said.to_owned());
+            continue;
         }
+        let end = ending(said).filter(|_| parted);
+        let Some(((before, result), test)) = end.zip(tests.last_mut()) else {
+            kept.push_str(line);
+            continue;
+        };
+        let _ = writeln!(kept, "{before}");
+        let name = test.split(" ... ").next().unwrap_or_default();
+        *test = format!("{name} ... {result}");
+        parted = false;
     }
     (kept, tests)
 }

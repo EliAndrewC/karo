@@ -38,6 +38,8 @@ enum Kind {
     Object,
     // Lines sorted by their first column, the first of them the table's heading where `heading` says so.
     Rows { heading: bool },
+    // The list of the slow unit tests: a row a test under a head of comments and the columns' names, its key the crate and the test.
+    SlowTests,
     // Lines whose order is their own: a map every move appends to.
     Entries,
     // Cargo's lock file, a `[[package]]` table a package.
@@ -54,6 +56,9 @@ enum Kind {
 const STEPS: &str = "rust/gate/crates/checks/builder-steps.json";
 // The modules past the cap on tests that start the real git (`rust/gate/crates/rustc/src/rustc/git_starts.rs`).
 const GIT_STARTS: &str = "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt";
+// The unit tests of 10 ms or more, which `make test-times LIST=1` writes (`rust/gate/crates/rustc/src/rustc/times/list.rs`).
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key
+const SLOW_TESTS: &str = "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv";
 // The names a setting may have, with what each takes and its default: a line a name, which many tasks add to and take from.
 const KNOBS: &str = "rust/guard/shared/lane_facts/src/knobs/built_in.json";
 
@@ -96,6 +101,7 @@ fn kind(path: &str) -> Option<Kind> {
         }
         STEPS => Some(Kind::Steps),
         GIT_STARTS => Some(Kind::Modules),
+        SLOW_TESTS => Some(Kind::SlowTests),
         "rust/Cargo.lock" => Some(Kind::Packages),
         MAP => Some(Kind::Entries),
         SWITCHES | STEP_BACK => Some(Kind::Settings),
@@ -138,7 +144,12 @@ pub fn merged(path: &str, sides: [&str; 3]) -> Option<Result<String, String>> {
         Kind::Claims => merge::index(base, ours, theirs),
         Kind::Store => merge::stores(&[ours.to_owned(), theirs.to_owned()]),
         Kind::Object => object(sides),
-        Kind::Rows { heading } => rows(sides, heading),
+        Kind::Rows { heading } => rows(sides, &|at, _| heading && at == 0, 1),
+        Kind::SlowTests => rows(
+            sides,
+            &|_, l| l.starts_with('#') || l.starts_with("crate\t"),
+            2,
+        ),
         Kind::Entries => entries(sides),
         Kind::Packages => packages(sides),
         Kind::Steps => steps(sides),
@@ -310,16 +321,24 @@ fn object([base, ours, theirs]: [&str; 3]) -> Result<String, String> {
     Ok(format!("{{{}{end}", texts.join(",")))
 }
 
-fn rows(sides: [&str; 3], heading: bool) -> Result<String, String> {
+// The rows by their first `columns` columns, in the order of these; the lines that `heads` names by their place and text are the head.
+fn rows(
+    sides: [&str; 3],
+    heads: &dyn Fn(usize, &str) -> bool,
+    columns: usize,
+) -> Result<String, String> {
     let (head, sides) = read(sides, |text| {
-        let mut lines = text.split_inclusive('\n');
-        let head = if heading { lines.next() } else { None };
-        let mut rows = BTreeMap::new();
-        for line in lines {
-            let key = line.trim_end().split('\t').next().unwrap_or_default();
-            put(&mut rows, key.to_owned(), line.to_owned(), key)?;
+        let (mut head, mut rows) = (String::new(), BTreeMap::new());
+        for (at, line) in text.split_inclusive('\n').enumerate() {
+            if heads(at, line) {
+                head.push_str(line);
+                continue;
+            }
+            let key: Vec<&str> = line.trim_end().split('\t').take(columns).collect();
+            let key = key.join("\t");
+            put(&mut rows, key.clone(), line.to_owned(), &key)?;
         }
-        Ok((head.unwrap_or_default().to_owned(), rows))
+        Ok((head, rows))
     })?;
     let out = by_key(&sides, String::clone)?;
     Ok(head + &out.into_values().collect::<String>())

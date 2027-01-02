@@ -22,6 +22,8 @@ const OPTIONAL: &[&str] = &[
     "self-assessment.md",
     "criteria.md",
     "assessments",
+    // the slow unit tests that stand, a list of TESTS_DECIDE_ON_VALUES that `make test-times LIST=1` writes
+    "slow-tests.tsv",
 ];
 // The labels: how the decision's value is known.
 const LABELS: [&str; 5] = ["MEASURED", "RULED", "CONVENTION", "GUESS", "UNMEASURED"];

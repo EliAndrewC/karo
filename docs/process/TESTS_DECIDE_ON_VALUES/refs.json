@@ -122,6 +122,10 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/git_starts.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
@@ -271,6 +275,7 @@
     }
   ],
   "named_by": [
+    ".gitattributes",
     "docs/generated/make-targets.html",
     "docs/process/BUILDER_MEMORY_WARNED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
@@ -301,6 +306,7 @@
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/new-slow-tests.md",
     "docs/process/process-decisions/part-10.md",
+    "docs/process/process-idents/part-1.md",
     "docs/process/question-lists/checks.md",
     "docs/process/question-lists/expected-times.md",
     "docs/process/rust-code.md",
@@ -310,6 +316,7 @@
     "rust/gate/crates/checks/src/checks/md_size.rs",
     "rust/gate/crates/land_base/src/index_lock.rs",
     "rust/gate/crates/land_base/src/index_lock/tests.rs",
+    "rust/gate/crates/land_carry/src/carry/keyed.rs",
     "rust/gate/crates/land_filing/src/file_staged.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/rows.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs",
@@ -336,6 +343,8 @@
     "rust/gate/crates/plan/src/plan/bundle/tests.rs",
     "rust/gate/crates/plan/src/plan/lint.rs",
     "rust/gate/crates/plan/src/plan/lint/tests/could.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
+    "rust/gate/crates/rustc/src/rustc/alive.rs",
     "rust/gate/crates/rustc/src/rustc/git_starts.rs",
     "rust/gate/crates/rustc/src/rustc/git_starts/tests.rs",
     "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt",
@@ -344,6 +353,7 @@
     "rust/gate/crates/rustc/src/rustc/new_slow.rs",
     "rust/gate/crates/rustc/src/rustc/new_slow/excuse.rs",
     "rust/gate/crates/rustc/src/rustc/new_slow/whose.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/failed.rs",
     "rust/gate/crates/rustc/src/rustc/tests/kept.rs",
     "rust/gate/crates/rustc/src/rustc/tests/lone.rs",
     "rust/gate/crates/rustc/src/rustc/tests/new_slow.rs",
@@ -949,6 +959,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/land_filing"
     },
     {
@@ -1178,6 +1192,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "536 T08"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "536 T11"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -3260,6 +3278,394 @@
       "name": "536 T09"
     },
     {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/again.tsv",
+      "name": "rust/gate/crates/arbiter"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/again.tsv",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/again.tsv",
+      "name": "rust/guard/shared/held_git"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/read-by-another.md",
+      "name": "rust/guard/upkeep"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/read-by-another.md",
+      "name": "536 T04"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/read-by-another.md",
+      "name": "536 T13"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/results.md",
+      "name": "536 T11"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/results.md",
+      "name": "536 T12"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/arbiter"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/checkpoint"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/ci"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/comments"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/diffrun"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/land_base"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/land_filing"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/land_hand_in"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/land_run"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/lane_base"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/lane_batch"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/lane_flow"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/lane_runner"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/lane_snapshot"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/lane_watch"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/measure_lane"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/measure_sampler"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/measure_session"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/measure_usage"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/measure_where"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/memory"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/pace"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/places"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/process_checks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/process_claims"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/process_review"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/review_ledger"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/review_worlds"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/reviews"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/round_marks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/rustc_base"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/spec_files"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/split"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/step_times"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/task_base"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/task_brief"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/task_tick"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/task_tree"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/tree"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/crates/wait_reply"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/programs/checks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/programs/common"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/programs/land"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/programs/lane"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/programs/measure"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/programs/rest"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/programs/reviews"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/gate/programs/task"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/questions"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/run_state"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/session"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/base"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/check_rounds"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/event_log"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/git_seam"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/held_git"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/hooks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/lane"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/lane_facts"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/os"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/paths"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/project"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/records"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/set_down"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/text"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/shared/tree_walk"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/tree_rules"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t11-list/run.txt",
+      "name": "rust/guard/upkeep"
+    },
+    {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2027-01-01/f536-t12-waiting/land-carry-list-before.tsv",
       "name": "rust/gate/crates/land_carry"
     },
@@ -4374,6 +4780,306 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
       "name": "rust/guard/tree_rules/src/guards/ledger_hooks/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/arbiter"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/checkpoint"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/comments"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/diffrun"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/land_base"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/land_filing"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/land_hand_in"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/land_run"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/lane_base"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/lane_batch"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/lane_flow"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/lane_runner"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/lane_snapshot"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/lane_watch"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/measure_lane"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/measure_sampler"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/measure_session"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/measure_usage"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/measure_where"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/pace"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/process_checks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/process_claims"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/review_ledger"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/review_worlds"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/reviews"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/round_marks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/spec_files"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/split"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/step_times"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/task_brief"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/task_tick"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/task_tree"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/tree"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/crates/trials"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/programs/rest"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/gate/programs/reviews"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/questions"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/run_state"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/session"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/base"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/check_rounds"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/event_log"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/held_git"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/hooks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/lane"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/lane_facts"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/os"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/paths"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/project"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/records"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/set_down"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/text"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/shared/tree_walk"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/tree_rules"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "rust/guard/upkeep"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv",
+      "name": "specs/closed/features/491-fast-tests/kept-slow"
     }
   ],
   "rules": [
@@ -4550,6 +5256,10 @@
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/alive.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/git_starts.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
@@ -4579,6 +5289,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/new_slow/whose.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/failed.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {

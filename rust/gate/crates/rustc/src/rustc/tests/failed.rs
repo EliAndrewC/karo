@@ -173,6 +173,35 @@ fn a_red_run_names_its_failed_tests_only_where_it_names_them_all() {
     assert_eq!(end("test", &Ran { code: 0, ..red() }), End::Passed);
 }
 
+// Catches a test that writes to the program's own stdout read as one with no time, so that it is never timed alone, and a line of its output that
+// ends as a result does taken for one where no test waits for it.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn a_test_whose_output_parts_its_line_keeps_its_time_and_its_result() {
+    let said = "running 4 tests\ntest a::one ... lint said\nmore\nok <0.012s>\ntest a::two ... x\nyFAILED <0.200s>\ntest a::three ... ok <0.001s>\ntest a::four ... ignored\nok <9.000s>\n";
+    let (kept, lines) = crate::rustc::alive::split(said);
+    let want = [
+        "test a::one ... ok <0.012s>",
+        "test a::two ... FAILED <0.200s>",
+        "test a::three ... ok <0.001s>",
+        "test a::four ... ignored",
+    ];
+    assert_eq!(lines, want);
+    assert_eq!(
+        kept,
+        "running 4 tests\nlint said\nmore\n\nx\ny\nok <9.000s>\n"
+    );
+    // one that never ended has no result
+    let cut = crate::rustc::alive::split("test a::one ... lint said\nmore\n");
+    assert_eq!(
+        cut,
+        (
+            "lint said\nmore\n".to_owned(),
+            vec!["test a::one ... lint said".to_owned()]
+        )
+    );
+}
+
 // Catches a crate's red or its failed tests' names lost from the answer, or a crate that was not run answered as passed.
 #[test]
 fn each_check_answers_for_each_crate_in_the_one_form() {
