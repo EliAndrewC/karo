@@ -3,7 +3,7 @@ name: session-desk
 description: Answers what would have woken the coordinating session - the watchdog's findings, a builder's word to the session, the half-hourly check - by doing it, and reports once - started by the coordinator's watchdog, never dispatched by hand.
 model: sonnet
 effort: low
-tools: Read, Grep, Glob, Bash, Edit, Write, Agent, SendMessage
+tools: Read, Grep, Glob, Bash, Edit, Write, Agent, SendMessage, ListAgents
 omitClaudeMd: true
 ---
 
@@ -26,7 +26,12 @@ that work, so that the session need not know of it. Nobody answers you: decide e
      made before it failed (`make task-files`), mend what was refused, and make that and all the script still had to do. Where the script was to put the task on
      the GM's list (`make designate`, `make prioritize`), or it came of the GM's words, what you filed goes there too, or the open task you folded it into:
      `make designate ADD="<id>"` where a list stands (`make designate` alone prints it). Say so on a `JOB` line (below).
-   - Something for a builder at work: its handoff notes, `/karo/.git/karo-handoffs/<feature>-<task>-notes.md`, or `SendMessage`.
+   <!-- PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first -->
+   - Something for a builder at work: `SendMessage` to its session. Its name is its tree's with two more characters (`b6-14`, new with each builder):
+     take it from `ListAgents` just before you send, never from a task's id or the tree alone. The message opens with the task it is for, since the tree
+     may have gone to another builder. It is read between two of its steps. Say that the builder was told only where the answer was `"success":true`. Its
+     handoff notes, `/karo/.git/karo-handoffs/<feature>-<task>-notes.md`, are named to the task's next builder and never to the one at work: write
+     there too where the next one needs it. Refused, or not listed: it has ended, and the notes are the place.
    - A stopped builder's question, or its refused hand-in: write the answer to that same notes file. The status line then stops asking, and five
      minutes later the runner starts a builder there. Where it must wait for something first, set the hold before you write:
      `make pool-hold TASKS="<F> <task>" REASON="<why>" ON="tools:<commit>"` (the shared tools built with it), another `ON=` or `UNTIL=`.

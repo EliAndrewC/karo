@@ -17,7 +17,7 @@ Answer them in order. Nothing is stopped or lowered before the first has an answ
    - **DEEPER WHEN**: "other containers' and the host's own" is the most. Then it is not ours to end: `make sampler-report` names the
      containers. Or much "ended too soon to be seen": something starts very many short programs, mostly git or a shell.
 2. **Is any of it work that can wait?** A measurement, a replay, a trial in a scratch copy, a loop that hunts a flaky test.
-   - **DO**: tell its builder, by its handoff notes or `SendMessage`, to run fewer at once or later. End no builder and no command of another's.
+   - **DO**: tell its builder, by `SendMessage` to its session's name in `ListAgents` (its handoff notes reach only the next one), to run fewer at once or later. End no builder and no command of another's.
 3. **Is any of it needless?** A process nobody waits for, a tool that reads the same thing again and again, a check run twice.
    - **DO**: a runaway with no live session or builder above it is a `SESSION:` line with its pid and command. A tool: find the cause, and note it in the
      open task that holds it or file one (`make task-files`, `make task-add`).

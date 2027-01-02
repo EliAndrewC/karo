@@ -39,8 +39,8 @@ as long. Time alone is no fault.
    - **DEEPER WHEN**: fewer runs, a smaller sample or one part of the task would settle it.
 3. **If it has had builders before, why did they not finish?** Their handoff notes and reports say.
    - **DEEPER WHEN**: two stopped for the same reason: the task wants splitting, not one more builder.
-4. **Leave it, or stop it to be briefed again with less?** Leaving it is a sound answer. Nothing it reads while at work can tell it to cut: write what to
-   cut in its handoff notes, which its next builder's brief names, then `make run-stop`. That stop is the session's alone, so a helper that
+4. **Leave it, tell it what to cut, or stop it to be briefed again with less?** Leaving it is a sound answer. A word reaches it at work by `SendMessage`, to its
+   session's name in `ListAgents`. To stop it, write what to cut in its handoff notes, which only its next builder's brief names, then `make run-stop`. That stop is the session's alone, so a helper that
    would stop it writes a `SESSION:` line with these figures.
    A batch's fix-up and a promotion's repair have no such stop, and their work is owed whatever it takes: find what holds the builder up, and mend or file that.
 
