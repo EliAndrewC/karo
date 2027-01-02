@@ -121,6 +121,8 @@
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/why.md",
+    "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/audits/citation-trials.md",
@@ -348,6 +350,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/why.md",
+      "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
       "rule": "RUST_FORMATTED_ON_COMMIT.once_at_commit"
     },
     {
