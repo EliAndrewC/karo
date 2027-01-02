@@ -2,10 +2,10 @@
   "analysis-read": {
     "model": "opus",
     "effort": "low",
-    "why": "it says whether a conclusion follows, which is analytical work the GM keeps on Opus (S2582); low effort as every agent; new, so no run of it is read yet (S2589)",
-    "tried": "no",
-    "when": "",
-    "where": ""
+    "why": "it says whether a conclusion follows, which is analytical work the GM keeps on Opus (S2582); low effort as every agent; ten of its live runs at low, drawn by chance, hold no serious fault (S2783)",
+    "tried": "live",
+    "when": "2027-01-02",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md"
   },
   "builder": {
     "model": "session",
@@ -18,23 +18,23 @@
   "builder-step-check": {
     "model": "sonnet",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
-    "tried": "no",
-    "when": "",
-    "where": ""
+    "why": "low effort for every agent, the GM, 2026-12-29; ten of its live runs at low, drawn by chance, hold no serious fault (S2783); one edge case, a step refused that the GM then ruled stays",
+    "tried": "live",
+    "when": "2027-01-02",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md"
   },
   "complaint-count": {
     "model": "opus",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
-    "tried": "no",
-    "when": "",
-    "where": ""
+    "why": "low effort for every agent, the GM, 2026-12-29; ten of its live runs at low, drawn by chance, hold no serious fault (S2783)",
+    "tried": "live",
+    "when": "2027-01-02",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md"
   },
   "complaint-read": {
     "model": "opus",
     "effort": "low",
-    "why": "its effort was never measured; moved ahead of its reading at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); S2783 reads its live runs, ten first",
+    "why": "its effort was never measured; moved ahead of its reading at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); S3773 reads its live runs, ten first",
     "tried": "no",
     "when": "",
     "where": ""
@@ -42,7 +42,7 @@
   "decision-quiz-grader": {
     "model": "opus",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
+    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S3773 reads its first ten runs",
     "tried": "no",
     "when": "",
     "where": ""
@@ -50,7 +50,7 @@
   "decision-quiz-reader": {
     "model": "sonnet",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
+    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S3773 reads its first ten runs",
     "tried": "no",
     "when": "",
     "where": ""
@@ -58,7 +58,7 @@
   "decision-quiz-writer": {
     "model": "opus",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
+    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S3773 reads its first ten runs",
     "tried": "no",
     "when": "",
     "where": ""
@@ -66,7 +66,7 @@
   "desk-read": {
     "model": "opus",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
+    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S3773 reads its first ten runs",
     "tried": "no",
     "when": "",
     "where": ""
@@ -74,7 +74,7 @@
   "escalation-check": {
     "model": "opus",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
+    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S3773 reads its first ten runs",
     "tried": "no",
     "when": "",
     "where": ""
@@ -90,7 +90,7 @@
   "message-check": {
     "model": "sonnet",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
+    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S3773 reads its first ten runs",
     "tried": "no",
     "when": "",
     "where": ""
@@ -98,31 +98,31 @@
   "note-mark-check": {
     "model": "sonnet",
     "effort": "low",
-    "why": "its effort was never measured; moved ahead of its reading at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); S2783 reads its live runs, ten first",
-    "tried": "no",
-    "when": "",
-    "where": ""
+    "why": "moved at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); ten of its live runs at low, drawn by chance, hold no serious fault (S2783)",
+    "tried": "live",
+    "when": "2027-01-02",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md"
   },
   "pace-look": {
     "model": "opus",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
-    "tried": "no",
-    "when": "",
-    "where": ""
+    "why": "low effort for every agent, the GM, 2026-12-29; ten of its live runs at low, drawn by chance, hold no serious fault (S2783)",
+    "tried": "live",
+    "when": "2027-01-02",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md"
   },
   "plan-review": {
     "model": "sonnet",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
-    "tried": "no",
-    "when": "",
-    "where": ""
+    "why": "low effort for every agent, the GM, 2026-12-29; ten of its live runs at low, drawn by chance, hold no serious fault (S2783)",
+    "tried": "live",
+    "when": "2027-01-02",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md"
   },
   "process-assessor": {
     "model": "opus",
     "effort": "low",
-    "why": "its effort was never measured; moved ahead of its reading at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); S2783 reads its live runs, ten first",
+    "why": "its effort was never measured; moved ahead of its reading at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); S3773 reads its live runs, ten first",
     "tried": "no",
     "when": "",
     "where": ""
@@ -130,7 +130,7 @@
   "process-drift": {
     "model": "opus",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
+    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S3773 reads its first ten runs",
     "tried": "no",
     "when": "",
     "where": ""
@@ -138,7 +138,7 @@
   "process-format": {
     "model": "sonnet",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
+    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S3773 reads its first ten runs",
     "tried": "no",
     "when": "",
     "where": ""
@@ -146,7 +146,7 @@
   "process-measurer": {
     "model": "sonnet",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
+    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S3773 reads its first ten runs",
     "tried": "no",
     "when": "",
     "where": ""
@@ -170,7 +170,7 @@
   "question-miss": {
     "model": "opus",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
+    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S3773 reads its first ten runs",
     "tried": "no",
     "when": "",
     "where": ""
@@ -178,7 +178,7 @@
   "restart-review": {
     "model": "opus",
     "effort": "low",
-    "why": "its effort was never measured; moved ahead of its reading at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); S2783 reads its live runs, ten first",
+    "why": "its effort was never measured; moved ahead of its reading at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); S3773 reads its live runs, ten first",
     "tried": "no",
     "when": "",
     "where": ""
@@ -186,55 +186,55 @@
   "round-arbiter": {
     "model": "opus",
     "effort": "low",
-    "why": "its effort was never measured; low ahead of its reading, the GM asking on 2026-12-29 why it should not be; S2783 reads its live rulings, ten first",
-    "tried": "no",
-    "when": "",
-    "where": ""
+    "why": "low since the GM asked on 2026-12-29 why it should not be; ten of its live runs at low, drawn by chance, hold no serious fault (S2783)",
+    "tried": "live",
+    "when": "2027-01-02",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md"
   },
   "rule-check": {
     "model": "sonnet",
     "effort": "low",
-    "why": "its effort was never measured; moved ahead of its reading at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); S2783 reads its live runs, ten first",
-    "tried": "no",
-    "when": "",
-    "where": ""
+    "why": "moved at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); ten of its live runs at low, drawn by chance, hold no serious fault (S2783)",
+    "tried": "live",
+    "when": "2027-01-02",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md"
   },
   "session-desk": {
     "model": "sonnet",
     "effort": "low",
-    "why": "low at the GM's word of 2026-12-29; not yet read: the live runs S2782 and S3050 read as low all ran at medium (S3057); S2783 reads its first ten runs that really ran at low",
-    "tried": "no",
-    "when": "",
-    "where": ""
+    "why": "low at the GM's word of 2026-12-29; twenty of its live runs at low, drawn by chance, hold one serious fault, a refused step told to nobody (S2783); its words mended once, and S3779 reads ten more: one more such fault puts it back to medium",
+    "tried": "live",
+    "when": "2027-01-02",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md"
   },
   "spec-amend": {
     "model": "opus",
     "effort": "low",
-    "why": "its effort was never measured; moved ahead of its reading at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); S2783 reads its live runs, ten first",
-    "tried": "no",
-    "when": "",
-    "where": ""
+    "why": "moved at the GM's word of 2026-12-29 (low is good enough with detailed instructions, a checklist and tooling); ten of its live runs at low, drawn by chance, hold no serious fault (S2783)",
+    "tried": "live",
+    "when": "2027-01-02",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md"
   },
   "spec-cycle": {
     "model": "sonnet",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
-    "tried": "no",
-    "when": "",
-    "where": ""
+    "why": "low effort for every agent, the GM, 2026-12-29; ten of its live runs at low, drawn by chance, hold no serious fault (S2783)",
+    "tried": "live",
+    "when": "2027-01-02",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md"
   },
   "spec-fidelity": {
     "model": "opus",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
-    "tried": "no",
-    "when": "",
-    "where": ""
+    "why": "low effort for every agent, the GM, 2026-12-29; ten of its live runs at low, drawn by chance, hold no serious fault (S2783)",
+    "tried": "live",
+    "when": "2027-01-02",
+    "where": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md"
   },
   "spec-fidelity-verify": {
     "model": "opus",
     "effort": "low",
-    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S2783 reads its first ten runs",
+    "why": "low effort for every agent, the GM, 2026-12-29: no measurement shows medium better than low; ahead of its reading, S3773 reads its first ten runs",
     "tried": "no",
     "when": "",
     "where": ""

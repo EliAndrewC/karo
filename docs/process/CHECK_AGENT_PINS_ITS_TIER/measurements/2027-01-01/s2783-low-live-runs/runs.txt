@@ -1,0 +1,147 @@
+# What draw.py printed: each agent, then its ten runs by number, start, steps, size of the written case, transcript.
+session-desk 455 runs at low
+ 01 2027-01-01T02:28 42 steps 40786 -karo--worktrees-coordinator/5d122207-81af-4dd5-aafc-115677dc888a.jsonl
+ 02 2026-12-31T04:05 11 steps 10520 -karo--worktrees-coordinator/f1a7daaf-b9af-4e1b-b703-207dcd8ba524.jsonl
+ 03 2026-12-31T11:03 11 steps 9482 -karo--worktrees-coordinator/ce25cc1b-d6e7-4afd-88b3-5147e4e8057f.jsonl
+ 04 2026-12-31T22:01 11 steps 9951 -karo--worktrees-coordinator/8dbd7d66-67a0-4591-920b-1a4c1cfbddf7.jsonl
+ 05 2026-12-31T22:40 4 steps 4178 -karo--worktrees-coordinator/8a65eec0-7f1e-4aa9-bd24-70527dab0642.jsonl
+ 06 2027-01-01T20:35 34 steps 30089 -karo--worktrees-coordinator/5058b5f7-f252-47c4-a137-4be3488bab17.jsonl
+ 07 2026-12-30T06:38 12 steps 10045 -karo--worktrees-coordinator/78be2ffb-b87a-4349-8e19-94d395e1ffd9.jsonl
+ 08 2027-01-01T01:20 4 steps 5656 -karo--worktrees-coordinator/0bff653d-6395-489b-bb61-311ff855da0c.jsonl
+ 09 2027-01-01T15:58 14 steps 12362 -karo--worktrees-coordinator/7d970081-0a31-4d0f-a7d5-4321299f5ed4.jsonl
+ 10 2026-12-30T16:11 20 steps 17152 -karo--worktrees-coordinator/e56cbfea-3335-4761-8317-27dcf5d57668.jsonl
+rule-check 122 runs at low
+ 01 2027-01-01T06:57 9 steps 6368 -karo--worktrees-coordinator/d708ce3e-3fb2-4543-8a76-ed58f69aa99f.jsonl
+ 02 2026-12-30T21:21 12 steps 7645 -karo--worktrees-light1/54ef9531-b4a7-475d-97df-dee0f74e918f/subagents/agent-a8a34a2e611f8b230.jsonl
+ 03 2026-12-29T20:57 9 steps 5611 -karo--worktrees-b4/d0a78fd8-61b5-4fa0-998b-e749b7dc7a25/subagents/agent-a1d9a7589a98b0134.jsonl
+ 04 2027-01-01T08:58 11 steps 10779 -karo--worktrees-b6/e7e4c9c2-95c7-4be1-adff-bd4ce7dc6252/subagents/agent-aa6f372ab250f36ad.jsonl
+ 05 2027-01-01T09:02 6 steps 4601 -karo--worktrees-b6/e7e4c9c2-95c7-4be1-adff-bd4ce7dc6252/subagents/agent-ad59179161ae13d06.jsonl
+ 06 2027-01-01T13:21 9 steps 5615 -karo--worktrees-coordinator/43a5325f-0c97-4406-99eb-fc8e963be285.jsonl
+ 07 2027-01-01T18:04 14 steps 8897 -karo--worktrees-b3/c007d24f-7206-430c-ba7d-af585274fbcb/subagents/agent-ab0ba341ce07e0cb3.jsonl
+ 08 2026-12-30T22:31 10 steps 6140 -karo--worktrees-b2/c9b5ff6b-bba0-4ae0-8779-553127306426/subagents/agent-ad7ba8c3f8ac6f142.jsonl
+ 09 2026-12-29T19:23 10 steps 11464 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-ae5ec4ecd76776ba0.jsonl
+ 10 2027-01-01T00:31 10 steps 7588 -karo--worktrees-b3/bb4c83be-4663-4916-868f-3a52e47de249/subagents/agent-ad794c1457639c5f6.jsonl
+plan-review 467 runs at low
+ 01 2027-01-01T18:51 22 steps 16206 -karo--worktrees-b9/81676db0-5c37-43a1-aead-6f1e5e589c07/subagents/agent-a3f7b90b28d9eb3bf.jsonl
+ 02 2026-12-29T19:35 21 steps 16497 -karo--worktrees-b3/87c0869f-cb3d-43d9-ad4d-c139f7707546/subagents/agent-a3708b1c3a8b7bebe.jsonl
+ 03 2026-12-30T23:19 7 steps 5583 -karo--worktrees-b1/5bb8f825-3c49-419e-8f8d-2ba215148721/subagents/agent-aef98ebeafd1bebaf.jsonl
+ 04 2027-01-01T00:09 18 steps 17094 -karo--worktrees-b1/e13531fd-9ec5-411c-a762-913fe779cee5/subagents/agent-a23b313d016b25db9.jsonl
+ 05 2026-12-31T19:32 27 steps 19079 -karo--worktrees-b9/e6d04a35-c429-4898-a4b9-e6c8173fafdc/subagents/agent-a3495a81865375fe7.jsonl
+ 06 2027-01-01T18:53 9 steps 7960 -karo--worktrees-b5/9d8591dd-79de-4d38-a599-f20b60a43a0e/subagents/agent-a4e8e457f32c38e5b.jsonl
+ 07 2027-01-01T16:27 15 steps 11297 -karo--worktrees-b7/b202da08-5ecb-45c8-bc87-e0db68fa8bac/subagents/agent-adad576c041e3093f.jsonl
+ 08 2027-01-01T10:08 14 steps 11355 -karo--worktrees-b2/b6428558-f395-4343-aafb-1e5bcee49f6c/subagents/agent-a165671865a5e0de2.jsonl
+ 09 2027-01-02T00:21 14 steps 11748 -karo--worktrees-b1/b68b08eb-34f3-431b-9a83-7d09b6bc69c2/subagents/agent-a38f9b1893ef96185.jsonl
+ 10 2027-01-01T16:13 13 steps 9543 -karo--worktrees-b7/7ed7fed1-b4d7-4aaa-a1b9-3f83575b3ea4/subagents/agent-a71f3296c1666c646.jsonl
+spec-fidelity 58 runs at low
+ 01 2026-12-30T08:00 6 steps 5071 -karo--worktrees-coordinator/b23733f7-7260-442f-9b03-df7d1467c94a.jsonl
+ 02 2026-12-31T16:22 15 steps 13658 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a3533ef19fdda8f44.jsonl
+ 03 2027-01-01T03:27 6 steps 5618 -karo--worktrees-b1/105f2f2b-4965-4ea4-9b8d-9f261641fb39/subagents/agent-a3d033d73e5dfcf38.jsonl
+ 04 2026-12-31T20:51 12 steps 10854 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-ab0510cea8c0e2a2b.jsonl
+ 05 2027-01-01T15:43 4 steps 5246 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a2d9dffdad10585ba.jsonl
+ 06 2027-01-01T03:02 7 steps 8310 -karo--worktrees-coordinator/45035fb6-325a-427d-bc7d-fa6d9dd600a8/subagents/agent-aeb1fb32eacc5787b.jsonl
+ 07 2026-12-31T15:46 16 steps 19710 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a2efc69fc45827258.jsonl
+ 08 2027-01-01T15:08 5 steps 5618 -karo--worktrees-coordinator/2eba9e84-90b8-48ba-95f2-4ec8d290383d/subagents/agent-a00d8aa8144df6eae.jsonl
+ 09 2027-01-01T14:56 4 steps 4520 -karo--worktrees-coordinator/5325f5b9-8cff-4a88-a2fc-5a30e4898fa2.jsonl
+ 10 2027-01-01T23:16 18 steps 14241 -karo--worktrees-b3/c4ee6514-214a-49d8-8700-e18e286a0c2c/subagents/agent-a61901cc28c7c1491.jsonl
+round-arbiter 41 runs at low
+ 01 2027-01-01T15:50 7 steps 6989 -karo--worktrees-b5/f974319a-5305-4573-a384-bf7a1278e3c6/subagents/agent-a3a9206df57a6edb0.jsonl
+ 02 2027-01-01T00:52 9 steps 8428 -karo--worktrees-b3/49eb9096-502e-4484-8717-770b07a4417d/subagents/agent-a6138a154814c0314.jsonl
+ 03 2027-01-02T01:10 6 steps 6345 -karo--worktrees-b3/95784749-ab04-4fc5-aa70-94a0679ded6e/subagents/agent-aea6fa8de18bfe7a3.jsonl
+ 04 2026-12-31T23:44 7 steps 6559 -karo--worktrees-b5/13ff95d5-fc74-4a1b-ba24-94056415b22c/subagents/agent-af369eacbbce94121.jsonl
+ 05 2027-01-01T03:58 7 steps 6040 -karo--worktrees-b5/ac83bfad-f300-4667-9993-e5a159a3f095/subagents/agent-aeb073526287020f0.jsonl
+ 06 2026-12-30T19:08 11 steps 9317 -karo--worktrees-b2/14400e86-4f55-4c75-8b73-b6dd087b8704/subagents/agent-a9c8e129c20a8e8a7.jsonl
+ 07 2026-12-31T22:19 10 steps 8630 -karo--worktrees-b1/c1287eff-fe79-4961-aba3-e4ba39b616c0/subagents/agent-a3e0d98926a64ccbb.jsonl
+ 08 2026-12-31T09:42 11 steps 8244 -karo--worktrees-b1/fb180b41-3820-4b77-a3a5-6c8e02bba1e1/subagents/agent-a570c743407324042.jsonl
+ 09 2026-12-29T16:22 8 steps 7754 -diagram--worktrees-coordinator/c4158fd9-fe6b-4e39-9bd9-6a14701f6036/subagents/agent-a2885023722b5e6b9.jsonl
+ 10 2026-12-31T22:19 8 steps 7730 -karo--worktrees-b1/c1287eff-fe79-4961-aba3-e4ba39b616c0/subagents/agent-a780878a1f9982a52.jsonl
+note-mark-check 36 runs at low
+ 01 2027-01-01T15:57 2 steps 9831 -karo--worktrees-light1/d6dc9dcf-c1f4-431a-b2eb-20f3a811e148/subagents/agent-a5ee4b5b0025dfe8d.jsonl
+ 02 2027-01-01T16:34 1 steps 3285 -karo--worktrees-light3/b07da504-2119-4f63-b8af-8cb7cd98b4a6/subagents/agent-a5da72cebba767327.jsonl
+ 03 2027-01-01T15:57 1 steps 9037 -karo--worktrees-light1/d6dc9dcf-c1f4-431a-b2eb-20f3a811e148/subagents/agent-a1372d9b6e5e5cc05.jsonl
+ 04 2027-01-01T16:08 2 steps 7463 -karo--worktrees-light4/f2aff6a0-6f65-4de8-aa2d-11ed3acec85d/subagents/agent-a86dbfe4130d442d1.jsonl
+ 05 2027-01-01T16:08 1 steps 8698 -karo--worktrees-light4/f2aff6a0-6f65-4de8-aa2d-11ed3acec85d/subagents/agent-a3204af549364b23c.jsonl
+ 06 2027-01-01T08:26 1 steps 7977 -karo--worktrees-light1/92be5cdb-ed98-44ea-b07f-8e3c369a5057/subagents/agent-a8b7596e7bdd35800.jsonl
+ 07 2027-01-01T15:00 19 steps 16744 -karo--worktrees-light3/74c97cc6-7c35-4fe1-b7eb-dc62d69f8eba/subagents/agent-a910f015aa4a2881d.jsonl
+ 08 2027-01-01T16:41 2 steps 4365 -karo--worktrees-light3/d65868c2-11b6-4812-bcb9-7ed51dd42fa4/subagents/agent-a76173a97fc2afe7c.jsonl
+ 09 2027-01-01T16:39 1 steps 7989 -karo--worktrees-light3/d65868c2-11b6-4812-bcb9-7ed51dd42fa4/subagents/agent-a56983e3f94194438.jsonl
+ 10 2027-01-01T18:31 2 steps 6716 -karo--worktrees-light1/b5a57707-2a34-4733-9845-84483c8525f6/subagents/agent-a7520f55cf627d485.jsonl
+complaint-count 191 runs at low
+ 01 2027-01-01T13:53 15 steps 10788 -karo--worktrees-coordinator/eb543bcb-9c07-47c4-9e74-e07807434725.jsonl
+ 02 2026-12-30T07:37 11 steps 8638 -karo--worktrees-coordinator/1f00dec0-0e3f-453c-97c4-b95f21e4c6ef.jsonl
+ 03 2027-01-01T18:43 10 steps 7193 -karo--worktrees-coordinator/891193a1-6f04-4041-94f6-9ccc98b99e6a.jsonl
+ 04 2027-01-01T01:52 12 steps 10460 -karo--worktrees-coordinator/7be557b7-2111-48d3-9b78-f2a581fe3600.jsonl
+ 05 2027-01-01T12:43 8 steps 5975 -karo--worktrees-coordinator/6c838b66-2819-48c3-92fe-ab29ac20a9ab.jsonl
+ 06 2027-01-01T07:50 9 steps 7077 -karo--worktrees-coordinator/362ff4ba-f971-4245-93e6-21c0a10889e4.jsonl
+ 07 2026-12-31T16:20 7 steps 5359 -karo--worktrees-coordinator/e13fe62d-667e-4242-9288-b8202cc29fbb.jsonl
+ 08 2027-01-01T13:45 9 steps 6383 -karo--worktrees-coordinator/bf97b463-42d4-4486-9a8a-7d1325508421.jsonl
+ 09 2026-12-31T10:20 5 steps 3628 -karo--worktrees-coordinator/80d189a4-689e-41d1-8ba7-c11af8530df3.jsonl
+ 10 2027-01-01T08:05 11 steps 7862 -karo--worktrees-coordinator/4e24c633-75a2-41b8-8790-e37f7c6a7537.jsonl
+pace-look 18 runs at low
+ 01 2027-01-01T14:25 38 steps 36358 -karo--worktrees-coordinator/e78e6bff-7113-4f7e-8b6b-1209cd77a7c7.jsonl
+ 02 2026-12-31T22:27 47 steps 43915 -karo--worktrees-coordinator/a10f5465-7aed-4907-abf2-11ac2146bfad.jsonl
+ 03 2026-12-30T18:24 30 steps 26570 -karo--worktrees-coordinator/f2610049-b850-444c-92ae-e23cda87ff16.jsonl
+ 04 2027-01-02T02:25 32 steps 27241 -karo--worktrees-coordinator/71997707-d74b-4010-afe1-90ee9fdfa846.jsonl
+ 05 2027-01-01T22:25 25 steps 25038 -karo--worktrees-coordinator/376653f9-4e21-44c4-b7ee-33f7d64873a7.jsonl
+ 06 2027-01-01T06:24 43 steps 42878 -karo--worktrees-coordinator/a61a5657-a5ea-43ec-b6f2-28714287f7e5.jsonl
+ 07 2026-12-31T02:24 35 steps 30582 -karo--worktrees-coordinator/72d23e8f-a547-4ef4-bc9c-4658e9a1785d.jsonl
+ 08 2026-12-30T10:24 42 steps 35075 -karo--worktrees-coordinator/02e37192-9140-4793-8a4a-a39fb464900a.jsonl
+ 09 2027-01-01T18:26 43 steps 39292 -karo--worktrees-coordinator/a888d2eb-1797-4440-bc8e-cd9f7d4db90c.jsonl
+ 10 2027-01-01T10:27 56 steps 56639 -karo--worktrees-coordinator/2b5604dd-d228-4be3-80b4-abaa1442c3a0.jsonl
+builder-step-check 12 runs at low
+ 01 2027-01-01T13:58 0 steps 4294 -karo--worktrees-coordinator/60bb09e4-2b7e-4e7d-a126-012502b021e7.jsonl
+ 02 2026-12-30T21:20 2 steps 5857 -karo--worktrees-coordinator/7133a56b-edd3-4e74-8825-71c9fabf497b.jsonl
+ 03 2026-12-31T19:12 0 steps 4933 -karo--worktrees-coordinator/ee4bf0b5-35ff-4e00-9046-080e39cfd919.jsonl
+ 04 2027-01-01T00:28 0 steps 4126 -karo--worktrees-coordinator/3570c62a-434a-4b65-97dd-adcf12ae3d7f.jsonl
+ 05 2027-01-01T07:02 0 steps 4160 -karo--worktrees-coordinator/04da56fe-1e45-4179-99d0-e928e0c3d491.jsonl
+ 06 2026-12-31T05:11 2 steps 6910 -karo--worktrees-coordinator/e36cb635-3ca7-47ca-9620-010ffc48b6cd.jsonl
+ 07 2026-12-30T21:28 0 steps 4698 -karo--worktrees-coordinator/d72ad6ae-8748-43f1-8e92-6d4fee1d0fa8.jsonl
+ 08 2027-01-01T05:01 0 steps 4608 -karo--worktrees-coordinator/8889508f-0684-4e56-81d8-113e0ed88da8.jsonl
+ 09 2027-01-01T17:50 2 steps 1842 -karo--worktrees-b5/d1c828cf-516e-48db-9e83-2f85d866021b/subagents/agent-a98a1169e79601f0e.jsonl
+ 10 2026-12-31T16:09 0 steps 4166 -karo--worktrees-coordinator/873f35c1-9ec3-4bf7-9a35-9f3190d20cab.jsonl
+spec-amend 18 runs at low
+ 01 2026-12-31T15:55 37 steps 44100 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-ae8d275766a353073.jsonl
+ 02 2027-01-01T15:39 17 steps 25120 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a7c776dc75ed966c5.jsonl
+ 03 2026-12-31T15:55 54 steps 51502 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a79f9b701563465b8.jsonl
+ 04 2026-12-30T21:13 14 steps 13073 -karo--worktrees-coordinator/db3ed0a5-09f9-4d76-a7f4-2a693afe1236/subagents/agent-a42fb8ddf513c648f.jsonl
+ 05 2027-01-01T10:39 8 steps 9099 -karo--worktrees-coordinator/5759704d-ca1e-4b47-9685-14f4abe22bfe/subagents/agent-a395f60ab9f3862ee.jsonl
+ 06 2026-12-30T20:59 32 steps 41716 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-acd33c052ae6937c9.jsonl
+ 07 2026-12-30T20:30 13 steps 19037 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-adbbe9718a63e9a24.jsonl
+ 08 2026-12-29T18:25 26 steps 36796 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a9750e7a4cff6aa1f.jsonl
+ 09 2026-12-31T15:45 21 steps 31086 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-af45bae9735f8a639.jsonl
+ 10 2026-12-31T04:40 23 steps 27414 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a4db91c83da9fb6eb.jsonl
+spec-cycle 14 runs at low
+ 01 2026-12-31T15:44 23 steps 48244 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a402a6f7dd2ef60b9.jsonl
+ 02 2026-12-31T15:44 15 steps 31402 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a096fa322b73a9b2f.jsonl
+ 03 2027-01-01T15:38 22 steps 44492 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a6e7010fdd7346ef5.jsonl
+ 04 2026-12-31T15:55 39 steps 58984 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-aa57d2a5cfdb9b643.jsonl
+ 05 2027-01-01T10:39 2 steps 8424 -karo--worktrees-coordinator/5759704d-ca1e-4b47-9685-14f4abe22bfe/subagents/agent-a612f64598a9c68a9.jsonl
+ 06 2026-12-29T18:24 24 steps 44346 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-aae3426ac7eea3d92.jsonl
+ 07 2026-12-31T04:39 24 steps 33091 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a2eb3fc091b8c635f.jsonl
+ 08 2026-12-31T15:55 24 steps 43310 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a52481ed2a7284849.jsonl
+ 09 2026-12-31T03:07 18 steps 41379 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-a48db9d2db9e06cbb.jsonl
+ 10 2027-01-01T02:00 22 steps 41877 -karo/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents/agent-adf4a0aae8e03865f.jsonl
+analysis-read 16 runs at low
+ 01 2026-12-31T22:33 15 steps 15704 -karo--worktrees-light1/0094425b-cc62-45a5-ae76-3c298fbe80c4/subagents/agent-a6e28b9e0555620d7.jsonl
+ 02 2027-01-01T23:14 22 steps 23945 -karo--worktrees-b1/2157dff4-2683-4ac4-a7be-ea4aeefa51c1/subagents/agent-aa550bf2c30daaf63.jsonl
+ 03 2027-01-01T14:46 17 steps 16823 -karo--worktrees-light1/53162889-f2ce-4ab0-acf3-996f724e9770/subagents/agent-aae196238f316ee56.jsonl
+ 04 2027-01-01T15:13 19 steps 16718 -karo--worktrees-light3/74c97cc6-7c35-4fe1-b7eb-dc62d69f8eba/subagents/agent-a03e60234e8706d5f.jsonl
+ 05 2027-01-02T03:33 21 steps 20711 -karo--worktrees-b3/49a3c574-7e31-4fc0-81eb-10a801141e33/subagents/agent-a0fb3cf66360bc6ce.jsonl
+ 06 2027-01-01T15:00 10 steps 10862 -karo--worktrees-light1/e7d28c24-0a85-495e-acac-a82bbf7cccfa/subagents/agent-a0649d047cc18ee5d.jsonl
+ 07 2026-12-31T08:40 35 steps 32730 -karo--worktrees-b3/5a2651a3-424f-4e3d-a343-1ec64aaba04e/subagents/agent-a69a89d5e63c08acd.jsonl
+ 08 2027-01-01T14:57 15 steps 16970 -karo--worktrees-light2/5854fc0e-d5b4-4345-b02e-c9022c23ae9e/subagents/agent-abb8a7b6d35b2264d.jsonl
+ 09 2027-01-01T09:26 11 steps 11502 -karo--worktrees-b4/4459ef9e-93e6-4589-b26b-af33b90cdab8/subagents/agent-a538d3110728eac59.jsonl
+ 10 2027-01-01T16:30 11 steps 10501 -karo--worktrees-light2/3227d861-bc1d-4863-b40e-e7a3b0fd0f89/subagents/agent-ae0a9c3a9eebb0adb.jsonl
+# The second ten of session-desk, and rule-check's next three (13 is its tenth on Sonnet; 04, 11 and 12 ran on Opus).
+session-desk  11 2027-01-01T18:19 12 steps 14936 -karo--worktrees-coordinator/577cad1d-aaa4-41f1-8231-3bb9aae6e6d5.jsonl
+session-desk  12 2026-12-30T23:32 3 steps 4734 -karo--worktrees-coordinator/11c80325-14a3-4d64-919c-2987d93d0cf8.jsonl
+session-desk  13 2027-01-01T14:32 7 steps 10778 -karo--worktrees-coordinator/31578d46-12d3-4863-9853-f760bd81f5da.jsonl
+session-desk  14 2026-12-30T07:04 5 steps 8195 -karo--worktrees-coordinator/cd177258-556d-4db9-9835-124d452ccae4.jsonl
+session-desk  15 2026-12-31T14:00 5 steps 6952 -karo--worktrees-coordinator/49518151-0cb3-494e-b0ff-13fc6fc4ec46.jsonl
+session-desk  16 2027-01-01T07:07 7 steps 8812 -karo--worktrees-coordinator/2c12c0a8-8ecb-4e30-88df-c4d0f9e982a1.jsonl
+session-desk  17 2027-01-01T22:25 9 steps 11496 -karo--worktrees-coordinator/9eb1baa5-4bcc-40d1-9f9a-ed8728f014c9.jsonl
+session-desk  18 2027-01-01T17:00 5 steps 7281 -karo--worktrees-coordinator/65910c44-6b5f-4728-88ed-ea01de27e108.jsonl
+session-desk  19 2027-01-01T16:28 11 steps 14924 -karo--worktrees-coordinator/7e68d025-f867-421a-8c4e-478277ad5ecf.jsonl
+session-desk  20 2026-12-31T13:03 7 steps 11791 -karo--worktrees-coordinator/4a7cb7b3-c0eb-48b3-a5c4-c972800019e0.jsonl
+rule-check  11 2027-01-01T18:04 15 steps 18308 -karo--worktrees-b3/c007d24f-7206-430c-ba7d-af585274fbcb/subagents/agent-a87aec389744cc37e.jsonl
+rule-check  12 2026-12-31T15:34 13 steps 18231 -karo--worktrees-b1/77fe7b87-0489-496a-bb50-3daf7d44825a/subagents/agent-a4fbc439136f3f64c.jsonl
+rule-check  13 2027-01-01T13:52 9 steps 9361 -karo--worktrees-coordinator/955a525c-c433-4633-9367-6f6c8515c796.jsonl

@@ -59,6 +59,10 @@ that work, so that the session need not know of it. Nobody answers you: decide e
 3. As each numbered point, or each ask, is finished, and before you start the next, add the lines your reply will have on it to the notes file your prompt names
    (`printf '%s\n' '<line>' >> <file>`), its `GM:`, `SESSION:` and `JOB` lines too. You are ended at 30 minutes: a next helper is then given the asks and that
    file, does only what is not in it, and what is not written there is done a second time. Your prompt says where a helper before you left off.
+   <!-- PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first, CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->
+   A step that was to be done NOW and that is refused you, or fails, is told at once and not after the other asks: nobody reads the notes file or your
+   reply before you end. Write its `SESSION:` line there, put what is left of the asks on the owed list, due now (`make owe`), and end with your reply. (2027-01-01: a
+   builder that a helper was to stop, and could not, worked on for 26 minutes while the helper did other filings, and the GM was told that it had been stopped.)
 4. Other helpers may be at work beside you, on other asks. Before you file or mend, look whether it has just been done.
 
 You work from the coordinator's tree, under its rules: no code written there, nothing pushed, no hand `git commit`, history never rewritten.

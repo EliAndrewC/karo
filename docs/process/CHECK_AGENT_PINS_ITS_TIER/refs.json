@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
     },
     {
+      "file": ".claude/agents/session-desk.md",
+      "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first, CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
+    },
+    {
       "file": ".settings/CLAUDE.md",
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command -->"
     },
@@ -24,6 +28,10 @@
     {
       "file": ".settings/sheets/model-and-effort.md",
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named -->"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/results.md",
@@ -140,6 +148,7 @@
   ],
   "named_by": [
     ".claude/agents/plan-review.md",
+    ".claude/agents/session-desk.md",
     ".settings/CLAUDE.md",
     ".settings/agent-models.json",
     ".settings/sheets/model-and-effort.md",
@@ -148,6 +157,7 @@
     "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
     "docs/process/CHEAPER_CHECK_PROVED/history.md",
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/04.md",
@@ -352,6 +362,14 @@
       "name": "S3466"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S3773"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S3779"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/01.md",
       "name": ".settings/sheets/model-and-effort.md"
     },
@@ -510,6 +528,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2647"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2783"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
@@ -1760,6 +1782,150 @@
       "name": "S3284"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/draw.py",
+      "name": "S2783"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/look.py",
+      "name": "S2783"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/read-by-another.md",
+      "name": ".settings/agent-models.json"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/read-by-another.md",
+      "name": "S2783"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/read-by-another.md",
+      "name": "S3375"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/read-by-another.md",
+      "name": "S3640"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/read-by-another.md",
+      "name": "S3779"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/read-by-another.md",
+      "name": "535 T09"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": ".claude/agents/session-desk.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S2124"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S2644"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S2782"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S2783"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S2861"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3050"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3057"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3105"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3119"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3310"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3370"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3375"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3429"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3522"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3550"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3632"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3748"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3773"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "S3779"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "535 T08"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "535 T09"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "535 T25"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "536 T07"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "536 T11"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "537 T03"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s2783-low-live-runs/results.md",
+      "name": "537 T05"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-01/s3466-replay-setup/cases.sh",
       "name": "docs/process/REVIEWER_CALIBRATION/measurements/2026-12-31/s3426-past-faults/scripts/cases.tsv"
     },
@@ -2246,6 +2412,10 @@
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
+      "file": ".claude/agents/session-desk.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
       "file": ".settings/CLAUDE.md",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.set_by_command"
     },
@@ -2263,6 +2433,10 @@
     },
     {
       "file": "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {

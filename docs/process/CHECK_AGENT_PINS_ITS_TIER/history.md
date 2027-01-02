@@ -186,3 +186,15 @@
 - **Rejected**: the tools built at the case's own commit: a compile for each case, and a trial is of today's check.
 - **Measurements**: `measurements/2027-01-01/s3466-replay-setup/results.md`.
 - **Reopens**: a replay refused, or a finding of one that is false, for what its copy holds or lacks.
+
+## Twelve agents stay at low effort, their live runs read, and the desk's words mended once (2027-01-01, S2783, `downgrade_after_trial`)
+
+- **Weighed**: a further attempt after S2782 and S3050, not enough because of a plain bug: the runs they read as `session-desk` at low ran at medium (S3057), and the other agents were
+  not read at all. **The cause**: a run's effort was taken from its agent's file and not from its own replies.
+- **Taken**: low stands for eleven agents, ten runs of each at low holding no serious fault. `session-desk` has one in twenty: a step it was to do now was refused and it told
+  nobody. Its page now has such a step told at once, and S3779 reads ten runs after that. Their rows say `live`. The fourteen with fewer runs are S3773's.
+- **Rejected**: `session-desk` back to medium now: the rule mends the words once first, and they left this open. None in forty at medium does not show that medium would have told it.
+- **Rejected**: a second ten of the other eleven: the GM asks it only of an agent with a serious fault, and ten more would still not show a share under 5%.
+- **Rejected**: a trial or a replay: the GM's words of 2026-12-30, "without having to do the measurements in advance".
+- **Measurements**: `measurements/2027-01-01/s2783-low-live-runs/results.md`.
+- **Reopens**: a serious fault found later in a run of one of the twelve that ran at low; of `session-desk`, in the ten that S3779 reads.

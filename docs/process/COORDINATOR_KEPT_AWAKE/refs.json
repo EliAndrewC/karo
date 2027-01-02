@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first -->"
     },
     {
+      "file": ".claude/agents/session-desk.md",
+      "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first, CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
+    },
+    {
       "file": "docs/instructions/main-session.md",
       "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.quiet_job -->"
     },
@@ -1058,6 +1062,7 @@
     "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/why.md",
+    "docs/process/CHECK_AGENT_PINS_ITS_TIER/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
@@ -3816,6 +3821,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/why.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/refs.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
