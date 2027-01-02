@@ -15,6 +15,7 @@
 // start: after either the runner resumes nothing by itself and wakes the session, whose `make restart-override` alone briefs the task
 // again in the tree (the lane's `dispatch/run/restart.rs`).
 
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
@@ -44,12 +45,22 @@ pub const ENDED: &str = "run-ended";
 pub const TREE: &str = "builder";
 // Where the live builders of the held trees are looked for. A test binary, of this crate or of one built on it, looks where no process is,
 // since the host's table is long and not the test's: a test of what a live builder changes hands a table of its own to [`held_idle`] or
-// [`held_idle_in`]. Asked of the running program and not of a cargo feature: the guard's cheap build takes `--examples`, which turns the
+// [`held_idle_in`], or where the reading is made deep in what it runs, to [`with_proc`]. Asked of the running program and not of a cargo feature: the guard's cheap build takes `--examples`, which turns the
 // test features on in a guard that is used.
 // PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
 #[must_use]
 pub fn proc() -> &'static Path {
-    Path::new(karo_os::own_program::exe().map_or("/proc/no-processes", |_| "/proc"))
+    Path::new(karo_os::own_program::exe().map_or_else(|| GIVEN.get(), |_| "/proc"))
+}
+std::thread_local! {
+    static GIVEN: Cell<&'static str> = const { Cell::new("/proc/no-processes") };
+}
+// What `run` gives, [`proc`] being `at` on this thread meanwhile: for a test that starts a builder of its own. No used program reads it.
+pub fn with_proc<R>(at: &'static str, run: impl FnOnce() -> R) -> R {
+    let was = GIVEN.replace(at);
+    let out = run();
+    GIVEN.set(was);
+    out
 }
 // The restart's moves, each naming the ended builder's output as its `of` (the lane's `dispatch::run::restart`, which writes them by
 // these names): its review asked, the verdict, the session's override and the brief again it came to.
