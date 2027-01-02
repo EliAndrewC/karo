@@ -1126,6 +1126,10 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
       "name": "S1010"
     },
     {
@@ -1174,6 +1178,10 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
+      "name": "S2330"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
       "name": "S2403"
     },
     {
@@ -1199,6 +1207,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
       "name": "S3366"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
+      "name": "S3520"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
