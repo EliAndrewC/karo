@@ -151,11 +151,11 @@ pub fn of(name: &str, text: Option<&str>) -> Option<Value> {
     }
     let stopped = lower.find(STOPPED).map(|at| at + STOPPED.len());
     let built = stopped.is_none();
-    let from = stopped.or_else(|| waiting(name, &lower))?;
+    let estimate = asks::estimate(text);
+    let from = stopped.or_else(|| waiting(name, &lower, estimate.is_some()))?;
     let until = until(&lower[from..]);
     let after = after(name, &state[from..]);
     let waits = !after.is_empty() || gm_word::said(state);
-    let estimate = asks::estimate(text);
     let open = until.is_none() && after.is_empty() && estimate.is_none();
     if (built && open) || (capped(&lower) && !waits) {
         return None;
@@ -186,9 +186,10 @@ pub fn of(name: &str, text: Option<&str>) -> Option<Value> {
 }
 
 // Where the reason starts in the lowercased STATE `lower` of a builder of task `name` that stopped with its work done but for what it
-// waits on: after its `not met`. None where its hand-in was refused or met a conflict, or for a lane repair, which is never held off.
-fn waiting(name: &str, lower: &str) -> Option<usize> {
-    let not = super::repair_of(name).is_some()
+// waits on: after its `not met`. None where its hand-in was refused or met a conflict, or for a lane repair, which is held off only
+// where it `asks` for a suite's estimate.
+fn waiting(name: &str, lower: &str, asks: bool) -> Option<usize> {
+    let not = (super::repair_of(name).is_some() && !asks)
         || lower.contains("refused:")
         || lower.contains("conflict:");
     lower

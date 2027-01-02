@@ -482,6 +482,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/early.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/early/estimate.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
     },
@@ -1265,6 +1269,14 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3788"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3801"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3815"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -3161,6 +3173,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S3788"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S3815"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",

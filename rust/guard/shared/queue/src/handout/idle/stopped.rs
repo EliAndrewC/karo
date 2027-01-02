@@ -154,6 +154,14 @@ pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let secs = secs.unwrap_or_default().as_secs_f64();
     out.retain_mut(|s| {
+        // a repair that asked for a suite's estimate waits for its lines, and that wait was no failed try
+        if let Some(r) = s.brief["repair"].as_str() {
+            match early::repair_estimate(common, r, at(&s.brief).unwrap_or(f64::MAX)) {
+                Some(true) => return false,
+                Some(false) => s.waited = true,
+                None => {}
+            }
+        }
         // PROCESS: `POOL_TREES_KEPT_BUSY.answered_taken_up`
         if answered(common, secs, s) {
             // a refused hand-in was no failed try once what refused it is answered

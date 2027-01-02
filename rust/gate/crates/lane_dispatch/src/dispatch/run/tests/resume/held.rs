@@ -301,15 +301,21 @@ fn a_held_off_task_s_tree_that_cannot_be_freed_is_said_still_held() {
     );
 }
 
-// A builder that asks the session for its new suite's estimate is followed by none till the lines stand in its tree, its end waking the
+// A builder that asks the session for its new suite's estimate, a run-list task's or a lane repair's, is followed by none till the lines stand in its tree, its end waking the
 // session once, though it asks in its STATE alone. Would catch S3793 (2027-01-02), whose second and third builders each stopped at the same
-// missing lines.
+// missing lines, and a repair's builders started till its resumes were used up (S3815).
 // Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 // SLOW: one whole sweep of the runner, whose end, hold and next pick are what is shown together
 #[test]
 fn a_task_that_asks_for_a_suite_s_estimate_is_briefed_again_once_its_lines_are_there() {
+    asks_and_waits("s3801-waits", "477 T16", None);
+    asks_and_waits("s3815-repair", "477 T16 (repair r3)", Some("r3"));
+}
+
+// One such builder of the dispatch `name`, briefed for lane repair `repair` where it is one's.
+fn asks_and_waits(tag: &str, name: &'static str, repair: Option<&str>) {
     let ask = "make expected-suites SUITE=tool-counts";
-    let h = held("s3801-waits", &format!("477 T16; NOT met: no lines: {ask}"));
+    let h = held_as(tag, &format!("477 T16; NOT met: no lines: {ask}"), name, "");
     let state = std::fs::read_to_string(&h.report).unwrap();
     let state = state.lines().next().unwrap();
     std::fs::write(
@@ -318,7 +324,10 @@ fn a_task_that_asks_for_a_suite_s_estimate_is_briefed_again_once_its_lines_are_t
     )
     .unwrap();
     let at = "2026-12-14T08:01:00Z";
-    let brief = json!({"utc": at, "event": "brief", "tree": h.tree, "detail": "477 T16"});
+    let mut brief = json!({"utc": at, "event": "brief", "tree": h.tree, "detail": "477 T16"});
+    if let Some(r) = repair {
+        brief["repair"] = json!(r);
+    }
     std::fs::write(h.common.join("builder-pool.log"), format!("{brief}\n")).unwrap();
     let launched = karo_lane_facts::launched::path(&h.common);
     std::fs::create_dir_all(launched.parent().unwrap()).unwrap();
@@ -338,5 +347,5 @@ fn a_task_that_asks_for_a_suite_s_estimate_is_briefed_again_once_its_lines_are_t
     let file = h.tree.join("tests/hooks/expected-suites.tsv");
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     std::fs::write(file, "tool-counts\t12\tgit 1\t-\twhat\n").unwrap();
-    assert_eq!(due(), ["477 T16"]);
+    assert_eq!(due(), [name]);
 }

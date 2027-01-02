@@ -13,7 +13,7 @@
 // its hold ends it is a stopped builder's task ([`waited`], `crate::handout::idle::stopped`).
 // A WAIT FOR A WORD OF THE GM'S ([`gm_word`]), as the report's reason or the task's title tells it, ends with none of those the move
 // names, with no bound and with no change of the text but the line that lets the task start: a later brief or the lift ends it too.
-// The last move of a task stands. A lane repair is never held so. Without this the runner briefs the same task again within
+// The last move of a task stands. A lane repair is held so for an estimate alone ([`repair_estimate`]). Without this the runner briefs the same task again within
 // minutes, and each builder stops for the same reason.
 
 use std::cell::{OnceCell, RefCell};
@@ -215,10 +215,16 @@ fn stopped(m: &Value) -> &'static str {
 // When each task was last briefed (epoch seconds), by its name.
 type Briefed = HashMap<String, f64>;
 
-// The pool log's line `l` taken into `last`. A lane repair's brief names the tasks it repairs, and is none of theirs. Gathered in one pass: asked
+// The pool log's line `l` taken into `last`. A lane repair's brief names the tasks it repairs, and is none of theirs: it is taken by the
+// repair's id. Gathered in one pass: asked
 // move by move, each looked through every brief again (S2720).
 fn add_brief(last: &mut Briefed, _: usize, l: &Value) {
-    if l["event"] != "brief" || !l["repair"].is_null() {
+    if l["event"] != "brief" {
+        return;
+    }
+    if !l["repair"].is_null() {
+        let id = l["repair"].as_str().zip(at(l));
+        last.extend(id.map(|(r, at)| (r.to_owned(), at)));
         return;
     }
     let holder = l["detail"].as_str().and_then(|d| d.split_once(' '));
@@ -229,7 +235,7 @@ fn add_brief(last: &mut Briefed, _: usize, l: &Value) {
 
 // Whether the task `name` was last briefed after move `m`: its hold was an earlier builder's.
 fn briefed_since(m: &Value, last: &HashMap<String, f64>, name: &str) -> bool {
-    let brief = last.get(name).copied();
+    let brief = last.get(repair_in(name).unwrap_or(name)).copied();
     brief.zip(at(m)).is_some_and(|(brief, hold)| brief > hold)
 }
 
@@ -250,6 +256,33 @@ fn changed(m: &Value, clone: &Path, name: &str) -> bool {
 fn is_repair(name: &str) -> bool {
     name.strip_prefix('r')
         .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+// The lane repair the name of a move serves: `r3` of `499 T5 (repair r3)`.
+fn repair_in(name: &str) -> Option<&str> {
+    let (_, id) = name.split_once(" (repair ")?;
+    id.strip_suffix(')')
+}
+
+// Whether lane repair `repair`, whose builder asked for a suite's estimate at or after `since` (epoch seconds), still waits for it; none
+// where it asked for none. Its tree keeps it from the ranking, so this is what the brief of a stopped repair asks.
+// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
+#[must_use]
+pub fn repair_estimate(common: &Path, repair: &str, since: f64) -> Option<bool> {
+    let lane = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
+    let token = format!("\"{EARLY}\"");
+    let lines = karo_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]);
+    let ours = |name: &str| repair_in(name) == Some(repair);
+    let asked = moves(&lines).into_iter().any(|m| {
+        m["task"].as_str().is_some_and(ours)
+            && m[estimate::ESTIMATE].is_string()
+            && at(m).is_some_and(|t| t >= since)
+    });
+    asked.then(|| {
+        let clone = karo_lane_facts::knobs::clone_of(common);
+        let held = standing(common, &clone, karo_os::iso::now());
+        held.iter().any(|e| ours(&e.name))
+    })
 }
 
 // The tasks held off at `now` under the git common directory `common`, its lane's log read afresh (the module's doc). Within a memo's

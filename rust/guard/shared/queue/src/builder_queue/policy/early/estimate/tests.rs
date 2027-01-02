@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use serde_json::json;
 
-use super::super::held;
+use super::super::{add_brief, briefed_since, held, repair_estimate, Briefed, EARLY};
 use super::*;
 use crate::builder_queue::policy::awaits;
 
@@ -68,4 +68,41 @@ fn the_hold_says_the_command_and_stands_till_it_is_made_and_the_landing_come() {
         ["standalone S128"]
     );
     assert!(held(&both, 0.0, &|_| true, &|_| false).is_some());
+}
+
+// A lane repair's move names the repair after its task. Would catch its hold ended at once, its tree read as another task's, and the
+// brief of the stopped repair made before the lines stand (S3815).
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_repair_waits_for_its_estimate_as_a_task_does() {
+    let (dir, tree, file) = pool("s3815-repair", "S9");
+    // the hold is asked through the repository of the common directory
+    let init = std::process::Command::new("git")
+        .arg("init")
+        .arg("-q")
+        .arg(dir.path())
+        .status();
+    assert!(init.unwrap().success());
+    let common = dir.path().join(".git");
+    let registry = karo_text::builder_pool::FILE;
+    std::fs::copy(dir.path().join(registry), common.join(registry)).unwrap();
+    let mut m = ask(&tree, "tool-counts", 0.0);
+    m["task"] = json!("standalone S9 (repair r3)");
+    assert!(!made(&common, &m));
+    m["event"] = json!("move");
+    m["move"] = json!(EARLY);
+    let lane = karo_text::names::lane_dir(&common);
+    std::fs::create_dir_all(&lane).unwrap();
+    std::fs::write(lane.join(karo_text::names::LANE_LOG), format!("{m}\n")).unwrap();
+    let waits = |r: &str, since: f64| repair_estimate(&common, r, since);
+    assert_eq!(waits("r3", 0.0), Some(true));
+    assert_eq!((waits("r4", 0.0), waits("r3", f64::MAX)), (None, None));
+    std::fs::write(&file, "tool-counts\t1\n").unwrap();
+    assert!(made(&common, &m));
+    // a later brief of the repair ends its hold, as one of a task does
+    let mut last = Briefed::new();
+    let brief = json!({"utc": "2027-01-02T07:00:00Z", "event": "brief", "repair": "r3", "detail": "standalone S9"});
+    add_brief(&mut last, 0, &brief);
+    assert!(briefed_since(&m, &last, "standalone S9 (repair r3)"));
+    assert!(!briefed_since(&m, &last, "standalone S9"));
 }

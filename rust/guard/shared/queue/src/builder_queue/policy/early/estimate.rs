@@ -36,7 +36,10 @@ pub(super) fn made(common: &Path, m: &Value) -> bool {
     };
     let tree = Path::new(m[TREE].as_str().unwrap_or_default());
     let pool = karo_text::builder_pool::read(common);
-    let held = |t: &karo_text::builder_pool::Tree| t.tree == tree && m["task"] == t.holder();
+    // a lane repair's tree is held for its tasks, its move's name saying the repair after them
+    let task = m["task"].as_str().unwrap_or_default();
+    let task = task.split(" (repair ").next().unwrap_or_default();
+    let held = |t: &karo_text::builder_pool::Tree| t.tree == tree && task == t.holder();
     if !pool.iter().any(held) {
         return true;
     }

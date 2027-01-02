@@ -318,7 +318,9 @@ impl<'a> End<'a> {
         owed = owed.filter(|_| !(quiet && text.as_deref().is_some_and(asks::nothing_asked)));
         // the tree is asked, not the report: one with nothing changed goes back though its end still asks the session something (S3194)
         // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
-        let freed = if early {
+        // a repair that waits for an estimate is briefed again in its tree by `stopped`, so it keeps it
+        let waits_there = estimate.is_some() && repair_of(name).is_some();
+        let freed = if early && !waits_there {
             early::freed(common, now, d)
         } else {
             String::new()

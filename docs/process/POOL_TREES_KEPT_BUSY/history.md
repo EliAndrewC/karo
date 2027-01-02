@@ -134,3 +134,16 @@
 - **Rejected**: refusing every mid-title clause: titles quote the form and tell of dates (S1299's).
 - **Measurements**: `measurements/2027-01-02/s3788-misplaced-waits/results.md`.
 - **Reopens**: a task started before one its title names in other words, or a quoted form refused.
+
+## A lane repair whose builder asked for a suite's estimate waits for its lines too (2027-01-02, S3815, `too_early_held_off`)
+
+- **Weighed**: a further attempt after S3801, not enough because a case was left: it held a run-list task, and a lane repair's
+  move, named `<task> (repair r<n>)`, matched no tree in `estimate::made`, so its hold ended at once; `handout::idle::stopped`,
+  which briefs a stopped repair again, read no hold. **The cause**: the hold knew its task by its name alone, and a repair has
+  another name and another brief path. Read in the code, not seen to happen.
+- **Taken**: `estimate::made` reads the task out of a repair's name; `policy::early::repair_estimate` is asked before a stopped
+  repair is briefed again, and that wait counts as no failed try; `dispatch::run` keeps the repair's tree. A later brief of the
+  repair ends the hold.
+- **Rejected**: the hold read by `dispatch::run::resume`: a held-off end never reaches it; `stopped` is what briefs it.
+- **Rejected**: every hold made to stop a repair's brief: a red waits for its repair, and no other wait was seen to loop.
+- **Reopens**: a repair briefed again before the lines stand, or one held after they do.

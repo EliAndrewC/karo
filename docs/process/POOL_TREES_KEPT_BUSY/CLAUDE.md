@@ -75,11 +75,11 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   hold keeps back; it waits for the check of the goals as `designated_short_said` does; under `make designate`, `designated_short_said` says it.
 - `too_early_held_off`: a task whose builder stopped before building is passed over until the time or landings its report names (each on
   `develop`), or 4 hours (a GUESS) where it names none, or until its own line or file changes (a note folded into it aside), a later builder of it is briefed or
-  `make pool-hold CLEAR=1` lifts it; never a lane repair. A hold for a word of the GM's (the report's reason or the title says so) ends with none of the time, landing, bound or
+  `make pool-hold CLEAR=1` lifts it; a lane repair only for an estimate. A hold for a word of the GM's (the report's reason or the title says so) ends with none of the time, landing, bound or
   text change: only with a line starting `MAY START` in the task's file, a later brief or the lift. `make prioritize` lifts none and says each it leaves standing. So is built work whose report says
   `NOT met` and names one. One cut short is not held: stopped at its context cap, or with a handoff and work outside `specs/` and no time named, it is
   briefed again at once where no landing or GM's word is named; a tree with work in it stays, and is briefed there first once the hold ends. A tree with nothing changed in it is freed by the
-  runner as the task is held off, whatever the report says or asks. One whose report asks the session for a guard suite's estimate is held till its lines stand in its tree.
+  runner as the task is held off, whatever the report says or asks. One whose report asks the session for a guard suite's estimate, a lane repair's too, is held till its lines stand in its tree, which it keeps.
 - `answered_taken_up`: a stopped builder's task whose question, or refused hand-in, the session answered in a handoff of the task is briefed
   again in its tree, once the answer has stood 5 minutes (a GUESS) and no hold or named wait stands. An answered refusal is no failed try.
 - `oversized_set_aside`: a task whose own brief the sizing rule refuses is no pick, so the next one is briefed; a listed one is said once
