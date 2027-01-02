@@ -1015,14 +1015,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "rust/gate/crates/lane_snapshot"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/tests/batches.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/git_tests.rs"
     },
     {
@@ -1192,10 +1184,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "536 T12"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "538 T17"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
