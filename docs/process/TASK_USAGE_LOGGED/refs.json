@@ -386,6 +386,7 @@
     "docs/process/REPORT_TO_GM_READS_ALONE/history.md",
     "docs/process/REPORT_TO_GM_READS_ALONE/measurements/looks.jsonl",
     "docs/process/REPORT_TO_GM_READS_ALONE/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2027-01-01/s3625-eight-notes/results.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",

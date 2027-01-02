@@ -170,3 +170,13 @@
 - **Rejected**: asking the GM first: where their own words ask for something, it is adopted.
 - **Measurements**: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/standalone-s3656-every-limit/results.md`.
 - **Reopens**: `note-mark-check` ruling one of the four `PARTIAL` or `MISSED` on the same words.
+
+## An entry says of each earlier attempt what that one did (2027-01-01, S3739, `pointer_names_the_note`)
+
+- **Weighed**: a first attempt at this trouble: the entry of S2661 said of six earlier tasks that each put the list of missing halves right once, and 530 T26 and
+  S2171 never did. **The cause**: one reason was written for all six, and not held against the entry of each.
+- **Taken**: S2661's entry names the four that wrote pointers, and says what the other two did. What it built and decided stands.
+- **Taken**: two entries with the same fault mended: S3370's said that S2171 marked notes, and S3101's in `TASK_USAGE_LOGGED` gave no reason for S3059.
+- **Rejected**: the answers in the closed files of S2661 and S3101 written again: they record what was answered on the day, and the next builder is shown the history.
+- **Rejected**: a new check: the reviewer of small changes found both faults as it stands.
+- **Reopens**: a later attempt that rests on a reason an entry gives for a task, where that task's own entry says otherwise.
