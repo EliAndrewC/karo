@@ -9,8 +9,9 @@
 // the page shows the same error for each. A page with no header, or whose header lost its id or title, counts too, so that the figure does
 // not fall by taking the header away.
 //
-// A WITHDRAWN TASK is no finished work: counted apart, in neither figure. UNKNOWN IS NEVER 0: a finished task with no file of its own is named,
-// and past a tenth of them there is no `NUMBER` line and the exit is 1.
+// A WITHDRAWN TASK counts like any other once its page is closed, since GitHub shows the same error on it (S3762); those marked so are told again
+// beside, and so are all the closed pages there are, in no figure, since an older one may be opened too. UNKNOWN IS NEVER 0: a finished task
+// with no file of its own is named, and past a tenth of them there is no `NUMBER` line and the exit is 1.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -138,6 +139,7 @@ fn closed(path: &str) -> bool {
     path.split('/').any(|part| part == CLOSED)
 }
 
+// Whether the page's header has a line `withdrawn`, whatever it says: it only tells the page beside, and takes it out of no figure.
 fn withdrawn(text: &str) -> bool {
     header(text).is_some_and(|h| fields(h).iter().any(|(name, _)| *name == WITHDRAWN))
 }
@@ -221,7 +223,10 @@ struct Found {
     filed: Told,
     // of those filed, the ones still open at its end
     open: Told,
-    withdrawn: Vec<String>,
+    // of the finished, those marked withdrawn
+    withdrawn: Told,
+    // every closed page at its end, whenever it was closed
+    closed: Told,
     // the finished tasks with no file
     unknown: Vec<String>,
 }
@@ -258,18 +263,19 @@ fn find(root: &Path, (lo, hi): (f64, f64)) -> Result<Found, String> {
         closed(path) && before.get(*id).is_none_or(|p| !closed(p))
     };
     done.extend(now.iter().filter(came).map(|(id, _)| id.clone()));
-    let moved = |(id, _): &(&String, &String)| done.contains(*id) || !before.contains_key(*id);
-    let read: Vec<(&String, &String)> = now.iter().filter(moved).collect();
+    let counts = |(id, path): &(&String, &String)| {
+        closed(path) || done.contains(*id) || !before.contains_key(*id)
+    };
+    let read: Vec<(&String, &String)> = now.iter().filter(counts).collect();
     let paths: Vec<&String> = read.iter().map(|(_, path)| *path).collect();
     let texts = blobs(root, &end, SPECS, &paths);
     for (id, path) in read {
         let text = texts.get(path).and_then(Option::as_deref);
         let text = text.ok_or_else(|| format!("git gave no text of {SPECS}/{path}"))?;
-        if withdrawn(text) {
-            out.withdrawn.push(id.clone());
-            continue;
-        }
         let fault = fault(text);
+        if closed(path) {
+            out.closed.0.insert(id.clone(), fault.clone());
+        }
         if !before.contains_key(id) {
             if !closed(path) {
                 out.open.0.insert(id.clone(), fault.clone());
@@ -277,6 +283,9 @@ fn find(root: &Path, (lo, hi): (f64, f64)) -> Result<Found, String> {
             out.filed.0.insert(id.clone(), fault.clone());
         }
         if done.contains(id) {
+            if withdrawn(text) {
+                out.withdrawn.0.insert(id.clone(), fault.clone());
+            }
             out.finished.0.insert(id.clone(), fault);
         }
     }
@@ -292,18 +301,17 @@ fn render(found: &Found, (lo, hi): (f64, f64)) -> (String, Option<String>) {
     }
     out.push('\n');
     out.push_str(&found.finished.line("Finished"));
+    out.push_str(&found.withdrawn.line("Of the finished, marked withdrawn"));
     out.push_str(&found.filed.line("Filed in the stretch, in no figure"));
     out.push_str(&found.open.line("Of those filed, still open at its end"));
-    for (what, ids) in [
-        ("Withdrawn, in no figure", &found.withdrawn),
-        (
-            "NOT KNOWN, finished with no file of its own",
-            &found.unknown,
-        ),
-    ] {
-        let _ = writeln!(out, "{what}: {} {}", ids.len(), ids.join(", "));
-    }
+    let every = "All closed pages at its end, older ones too, in no figure";
+    out.push_str(&found.closed.line(every));
     let (known, unknown) = (found.finished.0.len(), found.unknown.len());
+    let ids = found.unknown.join(", ");
+    let _ = writeln!(
+        out,
+        "NOT KNOWN, finished with no file of its own: {unknown} {ids}"
+    );
     let all = known + unknown;
     if unknown * UNKNOWN_IN > all {
         let why = format!("{unknown} of {all} finished tasks have no file, so no number is given");

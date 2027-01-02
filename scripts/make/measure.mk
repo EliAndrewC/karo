@@ -138,7 +138,7 @@ format-repeats: ## [project] the times a finished task formats beyond the one at
 
 .PHONY: yaml-errors
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
-yaml-errors:  ## [project] the tasks finished in a stretch whose page on GitHub's develop shows "Error in user YAML", each header read by a YAML parser as it stood at UNTIL: a line for each (its fields with the error, the parser's words), then how many by field, a header missing or without its id or title counted as one; the same percent for the tasks filed in the stretch and for those of them still open, the withdrawn told apart, then `NUMBER <percent of finished tasks with the error> WORK <tasks finished>`; no NUMBER line where over one in ten has no file (S3119)   SINCE=<utc> [UNTIL=<utc>, now]
+yaml-errors:  ## [project] the tasks finished in a stretch whose page on GitHub's develop shows "Error in user YAML", each header read by a YAML parser as it stood at UNTIL: a line for each (its fields with the error, the parser's words), then how many by field, a header missing or without its id or title counted as one; the same percent for the tasks filed in the stretch and for those of them still open, for the finished ones marked withdrawn, which count like the rest, and for all closed pages, then `NUMBER <percent of finished tasks with the error> WORK <tasks finished>`; no NUMBER line where over one in ten has no file (S3119, S3762)   SINCE=<utc> [UNTIL=<utc>, now]
 	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure yaml-errors --root "$$root" --since "$(SINCE)" $(if $(UNTIL),--until "$(UNTIL)",)
 
 .PHONY: high-effort

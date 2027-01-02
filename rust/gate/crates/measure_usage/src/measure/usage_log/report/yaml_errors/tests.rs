@@ -119,8 +119,8 @@ fn task(id: &str, title: &str, more: &str) -> String {
 
 const TICK: &str = "verify: DONE. it runs\n";
 
-// Catches a page read as it is now and not as it was at UNTIL, a withdrawn task in the figure, a task finished before the stretch counted,
-// its stub put back or not, and a task filed in it passed over.
+// Catches a page read as it is now and not as it was at UNTIL, a task finished before the stretch counted, its stub put back or not,
+// that task left out of all the closed pages, and a task filed in the stretch passed over.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
 fn the_finished_tasks_of_a_stretch_are_read_at_its_end() {
@@ -133,7 +133,6 @@ fn the_finished_tasks_of_a_stretch_are_read_at_its_end() {
         &[
             (&open("S1"), &task("S1", bad, "")),
             (&open("S2"), &task("S2", "well", "")),
-            (&open("S3"), &task("S3", bad, "")),
             (&open("S4"), &task("S4", bad, "")),
         ],
         &[],
@@ -141,18 +140,16 @@ fn the_finished_tasks_of_a_stretch_are_read_at_its_end() {
     let s4 = task("S4", bad, TICK);
     // its stub stands open for a while after it is finished
     w.commit(8000, &[(&closed("S4"), &s4)], &[]);
-    let gone = task("S3", bad, "withdrawn: 2026-12-30: no need\n");
     w.commit(
         6000,
         &[
             (&closed("S1"), &task("S1", bad, TICK)),
             (&closed("S2"), &task("S2", "well", TICK)),
-            (&closed("S3"), &gone),
             (&open("S5"), &task("S5", bad, "")),
             (&open("S6"), &task("S6", "well", "")),
             (&closed("S7"), &task("S7", "filed and closed at once", TICK)),
         ],
-        &[&open("S1"), &open("S2"), &open("S3"), &open("S4")],
+        &[&open("S1"), &open("S2"), &open("S4")],
     );
     // mended after the stretch: the page showed the error at its end
     w.commit(1000, &[(&closed("S1"), &task("S1", "well", TICK))], &[]);
@@ -163,7 +160,8 @@ fn the_finished_tasks_of_a_stretch_are_read_at_its_end() {
         "\nFinished: 1 of 3 with the error, 33.3%; the tasks with it by field: title 1; in the title alone 1\n",
         "\nFiled in the stretch, in no figure: 1 of 3 with the error, 33.3%",
         "\nOf those filed, still open at its end: 1 of 2 with the error, 50.0%",
-        "\nWithdrawn, in no figure: 1 S3\n",
+        "\nOf the finished, marked withdrawn: none, so no percent\n",
+        "\nAll closed pages at its end, older ones too, in no figure: 2 of 4 with the error, 50.0%",
         "\nNOT KNOWN, finished with no file of its own: 0 \n",
         "\nNUMBER 33.3 WORK 3\n",
     ] {
@@ -172,6 +170,39 @@ fn the_finished_tasks_of_a_stretch_are_read_at_its_end() {
     let now = w.cli(7200, 0).stdout;
     let held = now.contains("\nFinished: 0 of 3 with the error, 0.0%\n");
     assert!(held, "{now}");
+}
+
+// Catches a page with the error taken out of the figure by a `withdrawn` line, true or not, and a sound one that raises it.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_page_marked_withdrawn_counts_like_any_other() {
+    let w = World::new("yaml-errors-withdrawn");
+    let closed = |id: &str| format!("closed/standalone-tasks/{id}.md");
+    let one = ("open/standalone-tasks/S9.md", &*task("S9", "a", ""));
+    w.commit(9000, &[one], &[]);
+    let (bad, gone) = ("make: it", "withdrawn: 2026-12-30: no need\n");
+    w.commit(
+        3000,
+        &[
+            (&closed("S1"), &task("S1", bad, "withdrawn: no\n")),
+            (&closed("S2"), &task("S2", bad, gone)),
+            (
+                &closed("S3"),
+                &task("S3", "well", "withdrawn: '2026-12-30: no need'\n"),
+            ),
+            (&closed("S4"), &task("S4", "well", TICK)),
+        ],
+        &[],
+    );
+    let out = w.cli(7200, 0).stdout;
+    for line in [
+        "\nS1: title: ",
+        "\nS2: title, withdrawn: ",
+        "\nOf the finished, marked withdrawn: 2 of 3 with the error, 66.7%",
+        "\nNUMBER 50.0 WORK 4\n",
+    ] {
+        assert!(out.contains(line), "{line}{out}");
+    }
 }
 
 // Catches a percent made of no tasks, and a stretch before `develop` began told as a good one.
@@ -206,7 +237,7 @@ fn a_feature_s_task_is_closed_before_its_feature() {
     w.commit(3000, &[(&moved, &text)], &[&at(done)]);
     let told = |since, until| {
         let out = w.cli(since, until).stdout;
-        out.contains("\nWithdrawn, in no figure: 1 F498.T01\n")
+        out.contains("\nOf the finished, marked withdrawn: 0 of 1 with the error, 0.0%")
     };
     assert!(told(7200, 3600));
     assert!(!told(3600, 0));

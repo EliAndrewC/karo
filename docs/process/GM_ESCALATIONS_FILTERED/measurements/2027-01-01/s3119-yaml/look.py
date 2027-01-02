@@ -38,10 +38,9 @@ def closed(at):
     return {name.search(p)[1]: p for p in paths if name.search(p) and "closed" in p.split("/")}
 
 
-# the files come to the closed folder in the stretch, the withdrawn left out
+# the files come to the closed folder in the stretch, the withdrawn with them (S3762)
 was, is_now = closed(start), closed(rev)
 texts = {i: git("show", f"{rev}:{p}") for i, p in is_now.items() if i not in was or i in told}
-mine = {i for i, t in texts.items() if not re.search(r"^withdrawn:", t.split("\n---", 1)[0], re.M)}
-wrong = {i for i in mine if bad(texts[i]) != (i in told)}
-print(f"closed by the folders {len(mine)}, WORK {work}")
+wrong = {i for i in texts if bad(texts[i]) != (i in told)}
+print(f"closed by the folders {len(texts)}, WORK {work}")
 print(f"DIFFERS {len(wrong)} {' '.join(sorted(wrong))}")

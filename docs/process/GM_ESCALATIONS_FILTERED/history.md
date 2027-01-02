@@ -120,3 +120,15 @@
 - **Rejected**: the most in place of the mean: which of them the complaint goes by is for the agent that chooses its number.
 - **Measurements**: `measurements/2027-01-01/s3759-renamed/results.md`.
 - **Reopens**: a way found to lower the figure with formatting still shown again, or the GM raising it again while it stands within its bar.
+
+## A page marked withdrawn counts in the percent of pages that show the YAML error (2027-01-02, S3762, `complaint_proved`)
+
+- **Weighed**: a further attempt after S3119, not enough because a case was left: a finished page with a `withdrawn` line, whatever it said, was in no figure,
+  and 49 of 59 such pages in a day had the error. **The cause**: the count went by what became of the task, and the GM sees the page.
+- **Taken**: `complaint_proved` served: every page closed in the stretch counts, and those marked withdrawn are told again beside. 52.7 of 410
+  becomes 56.5 of 469 for the 24 hours to 2027-01-02T01:26:00Z.
+- **Taken**: all closed pages, older ones too, are told beside in no figure (2413 of 2747), since the GM may open one.
+- **Rejected**: only the line's value read, so that `withdrawn: no` counts and a true one does not: GitHub shows the same error on both.
+- **Rejected**: the older pages in the percent: work of weeks ago would hide what today's pages do.
+- **Measurements**: `measurements/2027-01-02/s3762-withdrawn/results.md`.
+- **Reopens**: a way found to lower the figure with the error still on the pages, or the GM raising it again while it stands within its bar.
