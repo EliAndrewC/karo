@@ -915,6 +915,7 @@
     "rust/gate/crates/lane_watch/src/queued_shown/kept/tests.rs",
     "rust/gate/crates/lane_watch/src/queued_shown/records/stop.rs",
     "rust/gate/crates/lane_watch/src/queued_shown/records/stop/tests.rs",
+    "rust/gate/crates/lane_watch/src/queued_shown/said/tests.rs",
     "rust/gate/crates/lane_watch/src/queued_shown/tests.rs",
     "rust/gate/crates/lane_watch/src/turns/asked.rs",
     "rust/gate/crates/lane_watch/src/turns/asked/covers.rs",
@@ -1044,6 +1045,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": ".settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S1633"
     },
     {
@@ -1141,6 +1146,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3800"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3814"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
@@ -2379,6 +2388,10 @@
       "name": "S3800"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3814"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
       "name": "S2916"
     },
@@ -2717,6 +2730,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/results.md",
       "name": "536 T12"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3814-words/results.md",
+      "name": "S3814"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
@@ -3714,6 +3731,10 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/queued_shown/records/stop/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/queued_shown/said/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

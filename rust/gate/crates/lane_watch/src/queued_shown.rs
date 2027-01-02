@@ -7,8 +7,11 @@
 // Beside the number stand the other ways to be wrong: a task missing that waits only on one under way, the count gone from the line, and
 // the minutes that no record tells of, which are never read as good.
 //
-// A COUNT GONE FROM THE LINE, or told in words nobody can read ([`kept::number`]), leaves the counted tasks to judge the minute by: bad where one
+// A COUNT GONE FROM THE LINE, or told in words nobody can read ([`said::read`]), leaves the counted tasks to judge the minute by: bad where one
 // could not start, else not known, and never good (S3782).
+//
+// EVERY NUMBER OF WAITING TASKS on the line is covered by named tasks ([`said`]): what it calls queued beyond them is bad, and one that nobody
+// can place leaves the minute not known (S3814).
 //
 // A LINE DRAWN SECONDS LATE is told beside the number and is not in it: a start or a close stands on it until it is next drawn ([`LAG_S`], S3800).
 //
@@ -30,9 +33,11 @@ use crate::watchdog::reply;
 pub use kept::keep;
 use kept::Row;
 use records::{Cause, Records, Stood, UNPLACED};
+use said::Said;
 
 mod kept;
 mod records;
+mod said;
 
 // When S2719 reached the tools the line is made with: the count leaves out since then what a stopped builder held off.
 const MENDED: &str = "2026-12-30T16:35:20Z";
@@ -68,12 +73,20 @@ struct Sums {
     worked_out: f64,
 }
 
-// The moment `at` by the log's row `row`.
-fn logged(r: &Records, row: &Row, at: f64) -> Moment {
-    // a row from before S3782 has none where another word than `queued` stood by the number
-    let shown = row
-        .shown
-        .or_else(|| kept::number(&row.said, row.tasks.len()));
+// What the line of `row` said: its words read again where they are kept, as they are where the tasks do not cover them.
+fn words(row: &Row) -> Said {
+    if row.said.is_empty() {
+        return Said {
+            shown: row.shown,
+            unplaced: Vec::new(),
+        };
+    }
+    said::read(&row.said, row.tasks.len())
+}
+
+// The moment `at` by the log's row `row`, which says `words`.
+fn logged(r: &Records, (row, words): (&Row, &Said), at: f64) -> Moment {
+    let Said { shown, unplaced } = words.clone();
     let mut m = Moment {
         said: Some(shown.map_or_else(|| "no count".to_owned(), |n| format!("{n} queued"))),
         unsaid: shown.is_none() && !row.tasks.is_empty(),
@@ -96,8 +109,20 @@ fn logged(r: &Records, row: &Row, at: f64) -> Moment {
     }
     if let Some(n) = shown.filter(|n| *n > row.tasks.len()) {
         let name = format!("{} unnamed", n - row.tasks.len());
+        // a row with no words is from before S3814, its count perhaps from before the tasks were named
+        let cause = if row.said.is_empty() {
+            Cause::Unknown
+        } else {
+            Cause::Unnamed
+        };
         let why = "the log does not name them".to_owned();
-        m.bad.insert(name, (Cause::Unknown, why));
+        m.bad.insert(name, (cause, why));
+    }
+    if !m.unsaid {
+        for words in unplaced {
+            let why = "on the line, and nobody can tell what it counts".to_owned();
+            m.bad.insert(format!("`{words}`"), (Cause::Unknown, why));
+        }
     }
     for t in r.members() {
         let counted = row.tasks.contains(&t) || r.maybe_held(&t, at);
@@ -167,6 +192,7 @@ fn lag_apart(all: &mut [(f64, f64, Moment)]) {
 // The stretch `s` judged from moment to moment, each with its start and end.
 fn judged(s: &Stretch, r: &mut Records, rows: &[Row]) -> (Vec<(f64, f64, Moment)>, Sums) {
     let since: Vec<f64> = rows.iter().map(|w| karo_os::iso::epoch(&w.utc)).collect();
+    let read: Vec<Said> = rows.iter().map(words).collect();
     let mended = karo_os::iso::epoch(MENDED);
     let mut times = r.times();
     times.extend(&since);
@@ -181,7 +207,7 @@ fn judged(s: &Stretch, r: &mut Records, rows: &[Row]) -> (Vec<(f64, f64, Moment)
         r.go_to(at);
         let row = since.partition_point(|t| *t <= at);
         let m = if row > 0 {
-            logged(r, &rows[row - 1], at)
+            logged(r, (&rows[row - 1], &read[row - 1]), at)
         } else if at < mended && !r.designated.is_empty() {
             sums.worked_out += end - at;
             worked_out(r, at)

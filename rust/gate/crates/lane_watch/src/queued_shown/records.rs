@@ -30,12 +30,14 @@ pub enum Cause {
     Pause,
     // a wait its line gives in words alone, such as a number of runs
     Words,
+    // queued by the line's own words, and no task the log names
+    Unnamed,
     // a task the log does not name, or one behind what no record here tells of
     Unknown,
 }
 
 impl Cause {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::OutOfDate,
         Self::Lag,
         Self::HeldOff,
@@ -43,6 +45,7 @@ impl Cause {
         Self::Hold,
         Self::Pause,
         Self::Words,
+        Self::Unnamed,
         Self::Unknown,
     ];
 
@@ -59,6 +62,7 @@ impl Cause {
             }
             Self::Pause => "the pool's pause alone",
             Self::Words => "a wait its line gives in words alone",
+            Self::Unnamed => "queued on the line and no task named for it",
             Self::Unknown => "not known whether it could start",
         }
     }

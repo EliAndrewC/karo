@@ -583,3 +583,34 @@ fn worked_out_tells_a_stop_whose_words_nobody_can_place() {
     let (cause, why) = &super::worked_out(&r, now).bad["standalone S1"];
     assert_eq!(*cause, super::Cause::Unknown, "{why}");
 }
+
+// Would catch: a second count of queued tasks beside the first, none of it named, read as good; one under a word nobody knows read so; a true
+// line with its repairs, its hand-ins and a task left off it read as bad; and a row of the log from before the words were kept read otherwise.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn every_number_of_waiting_tasks_is_covered_by_named_ones() {
+    let names = [1, 2, 3];
+    let mut open: Vec<(u32, &'static str)> = names.iter().map(|n| (*n, "")).collect();
+    open.push((58, "(waits: 2027-01-03T00:00Z)"));
+    let set = json!({"utc": at("00:00"), "event": "designated", "what": "set", "detail": "standalone S1, standalone S58"});
+    let last = |said: &str| {
+        let mut r = row("00:00", Some(3), &names);
+        r["said"] = json!(said);
+        told(&open, std::slice::from_ref(&set), &[], &[r])
+    };
+    let b = "6 / 6 builders active, 3 queued";
+    let out = last(&format!("{b}, 1 designated queued for a date"));
+    assert_eq!(number(&out), "NUMBER 60.0 WORK 0", "{out}");
+    let why = out.contains("4 queued; 1 unnamed: the log does not name them");
+    assert!(why, "{out}");
+    let out = last(&format!("{b}, 1 more waits for a date"));
+    assert!(out.ends_with("no minute of it is known\n"), "{out}");
+    let why = out.contains("`1 more waits for a date`: on the line, and nobody can tell");
+    assert!(why, "{out}");
+    let good = "5 + 1doc + 1rep / 6 builders (handing in: b7), 3 queued · promotion: 3 queued";
+    for said in [good, ""] {
+        let out = last(said);
+        assert_eq!(number(&out), "NUMBER 0.0 WORK 0", "{out}");
+        assert!(out.contains("0.0 of 120.0 minutes not known"), "{out}");
+    }
+}

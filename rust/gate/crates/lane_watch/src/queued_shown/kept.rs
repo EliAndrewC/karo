@@ -5,12 +5,12 @@
 // holds' own records (`make pool-hold`, [`other_hold`]) and not from the count, so that a hold the count misses is seen.
 
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 
-use fancy_regex::Regex;
 use karo_lane::pool_hold;
 use karo_queue::builder_queue::policy::{count, other_hold};
 use serde::{Deserialize, Serialize};
+
+use super::said::Said;
 
 // The log's name in the lane's directory.
 const FILE: &str = "queued-shown.jsonl";
@@ -25,22 +25,19 @@ const LARGE: u64 = 1024 * 1024;
 // PROCESS: GUESS
 const KEPT_S: f64 = 14.0 * 86_400.0;
 
-static COUNT: LazyLock<Regex> = LazyLock::new(|| {
-    karo_text::regex::build(r"(\d+)(?: designated)? queued").unwrap_or_else(|e| unreachable!("{e}"))
-});
-
 // What stood on the line from `utc` on.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct Row {
     pub utc: String,
-    // the number of queued tasks in the words on the builders ([`number`]); none where they give no such number
+    // the number of queued tasks the line shows ([`super::said`]); none where it gives no such number
     pub shown: Option<usize>,
     // the tasks counted, as `standalone S12`
     pub tasks: Vec<String>,
     // those of them that a hold stood on
     pub held: Vec<String>,
     pub paused: bool,
-    // the words on the builders, kept where tasks were counted and no number was shown
+    // the line, kept where the tasks named do not cover all it says of waiting ones, so that the stretch can be judged again; a row from
+    // before S3814 holds the words on the builders, and only where tasks were counted and no number was shown
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub said: String,
 }
@@ -55,31 +52,6 @@ pub fn rows(common: &Path) -> Vec<Row> {
     text.lines()
         .filter_map(|l| serde_json::from_str(l).ok())
         .collect()
-}
-
-// The number of queued tasks in `said`, the words on the builders, where `counted` tasks were: the one before `queued`, else `counted` itself
-// where it stands there as a number, whatever word is beside it, for the line's words are changed with no build. The number of builders
-// is not looked at, up to the comma after it.
-//
-// ITS WEAKNESS: another number there that is the same, as one of the tasks on hold, is taken for the count, and a count just made again is not
-// found by another word. Neither hides a task that could not start: a minute is judged by its tasks, and this only tells good from not known.
-pub fn number(said: &str, counted: usize) -> Option<usize> {
-    let found = COUNT.captures(said).ok().flatten();
-    if let Some(n) = found.and_then(|c| c[1].parse().ok()) {
-        return Some(n);
-    }
-    let parts = said.split(',').filter(|p| !p.contains("builder"));
-    let mut words = parts.flat_map(|p| p.split(|c: char| !c.is_alphanumeric()));
-    words
-        .any(|w| counted > 0 && w.parse() == Ok(counted))
-        .then_some(counted)
-}
-
-// The number of queued tasks that `line` shows where `counted` were, and its words on the builders: the other parts count hand-ins.
-fn shown(line: &str, counted: usize) -> (Option<usize>, &str) {
-    let part = line.split(" · ").find(|p| p.contains("builder"));
-    let part = part.unwrap_or_default();
-    (number(part, counted), part)
 }
 
 // Those of the counted `tasks` that [`other_hold`] finds held. They are looked for once each time the count is made and kept beside it: the line is
@@ -105,7 +77,8 @@ fn other_held(common: &Path, tasks: &[String]) -> Vec<String> {
 // written is no fault of the line's.
 pub fn keep(common: &Path, line: &str, now: f64) {
     let mut tasks = count::names(common);
-    let (shown, said) = shown(line, tasks.len());
+    let Said { shown, unplaced } = super::said::read(line, tasks.len());
+    let covered = unplaced.is_empty() && shown.map_or(tasks.is_empty(), |n| n <= tasks.len());
     tasks.sort();
     let holds = pool_hold::read(common);
     let other = other_held(common, &tasks);
@@ -115,10 +88,10 @@ pub fn keep(common: &Path, line: &str, now: f64) {
         shown,
         held: tasks.iter().filter(holding).cloned().collect(),
         paused: pool_hold::paused(common).is_some(),
-        said: if shown.is_none() && !tasks.is_empty() {
-            said.to_owned()
-        } else {
+        said: if covered {
             String::new()
+        } else {
+            line.to_owned()
         },
         tasks,
     };

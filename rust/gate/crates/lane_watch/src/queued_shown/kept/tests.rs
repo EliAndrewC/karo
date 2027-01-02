@@ -1,6 +1,6 @@
 use karo_os::tempdir::TempDir;
 
-use super::{file, keep, number, rows, KEPT_S, LARGE};
+use super::{file, keep, rows, KEPT_S, LARGE};
 
 const AT: f64 = 1_798_761_600.0;
 
@@ -29,7 +29,7 @@ fn a_row_is_kept_as_what_the_line_says_changes() {
     keep(dir.path(), line, AT + 30.0);
     keep(
         dir.path(),
-        "2 / 6 builders, more wait · 2 queued",
+        "2 / 6 builders, more wait · promotion: 2 queued",
         AT + 45.0,
     );
     let all = rows(dir.path());
@@ -38,28 +38,31 @@ fn a_row_is_kept_as_what_the_line_says_changes() {
     assert_eq!((all[0].shown, all[0].held.len()), (Some(2), 0));
     assert_eq!(all[1].held, ["standalone S2"]);
     assert_eq!(all[2].shown, None);
-    assert_eq!(all[2].said, "2 / 6 builders, more wait");
+    assert_eq!(
+        all[2].said,
+        "2 / 6 builders, more wait · promotion: 2 queued"
+    );
     keep(
         dir.path(),
-        "2 / 6 builders, 2 to come · 9 queued",
+        "2 / 6 builders, 2 to come · promotion: 9 queued",
         AT + 60.0,
     );
-    assert_eq!(rows(dir.path())[3].shown, Some(2));
+    let last = rows(dir.path()).pop().unwrap();
+    assert_eq!((last.shown, last.said.as_str()), (Some(2), ""));
 }
 
-// Would catch: a count lost where its word is changed, the number of builders taken for it, or a part of a tree's name.
+// Would catch: a second count beside the first kept with no words to judge it by.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
-fn the_count_is_read_whatever_word_stands_beside_it() {
-    for (said, counted, is) in [
-        ("1 / 6 builders, 7 designated queued", 3, Some(7)),
-        ("1 / 6 builders (b2, b4), 3 to come", 3, Some(3)),
-        ("1 / 6 builders, to come: 3", 3, Some(3)),
-        ("3 / 6 builders (b3)", 3, None),
-        ("1 / 6 builders, 30 to come", 3, None),
-        ("1 / 6 builders, 0 to come", 0, None),
-    ] {
-        assert_eq!(number(said, counted), is, "{said}");
+fn a_line_its_named_tasks_do_not_cover_is_kept_whole() {
+    let dir = TempDir::new("queued-whole");
+    std::fs::create_dir_all(karo_text::names::lane_dir(dir.path())).unwrap();
+    counted(&dir, "standalone S2,standalone S1");
+    for (second, shown) in [("1 queued for a date", 3), ("1 more waits", 2)] {
+        let line = format!("2 / 6 builders, 2 queued, {second} · promotion: 9 queued");
+        keep(dir.path(), &line, AT);
+        let last = rows(dir.path()).pop().unwrap();
+        assert_eq!((last.shown, last.said), (Some(shown), line));
     }
 }
 

@@ -96,6 +96,22 @@
 - **Measurements**: `measurements/2027-01-01/s2464-waits/results.md`.
 - **Reopens**: a way found to lower the figure with finished work still waiting, or the GM raising it again while it stands within its bar.
 
+## Every number of waiting tasks on the line is covered by named tasks (2027-01-02, S3814, `complaint_proved`)
+
+- **Weighed**: a further attempt after S3098, S3782 and S3800, not enough because a case was left: `57 queued, 1 designated queued for a date` with the one named nowhere
+  read 0.0. **The cause**: what the counter does not read passes as good, and it read one number of the line and stopped.
+- **Taken**: `complaint_proved` served: every number on the line is looked at. What the words call queued beyond the named tasks is bad; a number, or words of waiting
+  with none, that nobody can place leave the minute not known. On a copy of the log given such a second count, all 493.3 minutes went from good to bad.
+- **Taken**: a number that counts no waiting task is known by its place in `.settings/status-line.jinja`, in `queued_shown/said.rs`. A new place on the line is not known
+  until it is added there.
+- **Taken**: `on hold: 97 research` is no count of the queue: the line calls those tasks held, in words of their own, and the GM had them off it by another message.
+  The two categories alone pass; `on hold: 1 designated` does not.
+- **Taken**: the whole line is kept in the log wherever the named tasks do not cover it, and is read again at each count.
+- **Rejected**: any number that stands nobody knows where read as bad: one new word on the line would cry wolf, and its words are kept to be judged.
+- **Measurements**: `measurements/2027-01-02/s3814-words/results.md`.
+- **Reopens**: a way found to lower the figure with such tasks still on the line, such as one added into the hand-ins' own number, or the GM raising it again while it
+  stands within its bar.
+
 ## A stop that names a task is judged by its own words, and the line's lag is told apart (2027-01-02, S3800, `complaint_proved`)
 
 - **Weighed**: a further attempt after S3098 and S3782, not enough because a case was left: S2630's stop for ten runs, given a task's name, took the figure from
