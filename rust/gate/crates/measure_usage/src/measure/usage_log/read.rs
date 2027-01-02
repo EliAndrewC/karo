@@ -278,7 +278,7 @@ impl Index {
     }
 
     // Each of `paths` with its head.
-    fn read(paths: Vec<PathBuf>) -> Self {
+    pub(super) fn read(paths: Vec<PathBuf>) -> Self {
         let heads = beside::each(&paths, |p| head(p));
         Self::made(paths.into_iter().zip(heads).collect())
     }

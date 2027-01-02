@@ -26,6 +26,10 @@
 // reading, after UNTIL too, is spread over the hours it was not read in, and the stretch's share counts ([`late`]): asked again then, a
 // stretch once called cheap says what it cost (S3171). A week that ends before its account is read again is never known.
 //
+// BUILDERS ON AN API KEY raise no percentage: the points that their tokens would have been are added, told apart ([`super::on_keys`]), so that
+// free credits flatter no number. With `BUSIEST` the hours are ranked by both, and one in which a key paid and no percentage was read counts by
+// the key's alone, which can only raise the mean.
+//
 // A TASK FINISHED, here and in the other three, is one that was done: a withdrawn one is none ([`done_alone`]), and each task of a bundle is
 // one, once.
 
@@ -42,6 +46,7 @@ use super::super::super::shared::iso_of;
 use super::super::sources::{hour_of, BUILDERS, HOUR};
 use super::super::{log, secs, utc_of, UNKNOWN};
 use super::busy_spend::{count, Changed, Commits, Key, Worked};
+use super::on_keys::OnKeys;
 use super::seen::or_unknown;
 use super::token_spend::{lines, whole, NO_HOUR};
 use super::{common_of, head, key_of, line, millions, read_at, text, Row, Week, SOURCES};
@@ -317,12 +322,18 @@ pub(in super::super) fn stirred(rows: &[Row], hour: f64) -> bool {
 }
 
 // A line for each clock hour the stretch touches.
-fn hours(out: &mut String, rows: &[Row], (lo, hi): (f64, f64), weeks: &[Course], tasks: &[f64]) {
+fn hours(
+    out: &mut String,
+    (rows, keys): (&[Row], &OnKeys),
+    (lo, hi): (f64, f64),
+    weeks: &[Course],
+    tasks: &[f64],
+) {
     out.push_str(
-        "Points and tasks are the stretch's alone, tokens the whole clock hour's, in millions weighted by price; `-` where the log has \
+        "Points, points' worth and tasks are the stretch's alone, tokens the whole clock hour's, in millions weighted by price; `-` where the log has \
          no line for the hour. A rise stands at the hour it was read in.\n\n",
     );
-    let columns = "hour,points risen,tasks finished,builders' tokens,all others' tokens";
+    let columns = "hour,points risen,points' worth on an API key,tasks finished,builders' tokens,all others' tokens";
     head(out, &columns.split(',').collect::<Vec<_>>());
     let held = lines(rows);
     let mut all = Week::default();
@@ -337,7 +348,8 @@ fn hours(out: &mut String, rows: &[Row], (lo, hi): (f64, f64), weeks: &[Course],
         let row = held.get(at.as_str());
         let none = || ["-", "-"].map(str::to_owned);
         let [builders, others] = row.map_or_else(none, |r| tokens(&mut all, r));
-        line(out, &[at, points, done.to_string(), builders, others]);
+        let key = fixed(keys.in_hour(hour), 2);
+        line(out, &[at, points, key, done.to_string(), builders, others]);
         hour += HOUR;
     }
     all.name_unpriced(out);
@@ -440,7 +452,7 @@ fn even(rate: f64, n: usize) -> f64 {
 // The report of the `n` hours of most points of the stretch at `now`, `changed` finding the tasks' commits, and why it gives no number where
 // it gives none.
 fn busiest(
-    rows: &[Row],
+    (rows, keys): (&[Row], &OnKeys),
     changed: &dyn Fn(&str, &[Key]) -> Commits,
     (lo, hi): (f64, f64),
     (n, now): (usize, f64),
@@ -456,8 +468,9 @@ fn busiest(
         iso_of(lo),
         iso_of(hi)
     );
-    // each clock hour the stretch touches: its start, its points in the stretch where they are known, whether a part of them is spread
-    let mut hours: Vec<(f64, Option<f64>, bool)> = Vec::new();
+    // each clock hour the stretch touches: its start, its points in the stretch where they are known, the points' worth a key paid for, and
+    // whether a part of the points is spread
+    let mut hours: Vec<(f64, Option<f64>, f64, bool)> = Vec::new();
     let mut hour = hour_of(lo);
     while hour < hi {
         let span = (hour.max(lo), (hour + HOUR).min(hi));
@@ -469,30 +482,39 @@ fn busiest(
         let after: f64 = late.iter().map(|l| l.rise.within(span)).sum();
         let points = points + after;
         let spread = after > 0.0 || rises.iter().any(|r| r.at - r.since > OLD_S);
-        hours.push((hour, seen.then_some(points), spread));
+        hours.push((hour, seen.then_some(points), keys.in_hour(hour), spread));
         hour += HOUR;
     }
-    let mut most: Vec<(f64, f64)> = hours.iter().filter_map(|h| Some((h.1?, h.0))).collect();
+    let known = hours.iter().filter(|h| h.1.is_some()).count();
+    let any = hours.iter().filter(|h| h.1.is_some() || h.2 > 0.0);
+    let mut most: Vec<(f64, f64)> = any.map(|h| (h.1.unwrap_or(0.0) + h.2, h.0)).collect();
     most.sort_by(|a, b| b.0.total_cmp(&a.0));
-    let known = most.len();
     most.truncate(n);
     head(
         &mut out,
-        &["hour", "points risen", "", "one of the busiest"],
+        &[
+            "hour",
+            "points risen",
+            "",
+            "points' worth on an API key",
+            "one of the busiest",
+        ],
     );
-    for (hour, points, spread) in &hours {
+    for (hour, points, key, spread) in &hours {
         let taken = most.iter().any(|m| m.1.total_cmp(hour).is_eq());
         let cells = [
             utc_of(*hour),
             points.map_or_else(|| UNKNOWN.to_owned(), |p| fixed(p, 2)),
             if *spread { "spread" } else { "" }.to_owned(),
+            fixed(*key, 2),
             if taken { "yes" } else { "" }.to_owned(),
         ];
         line(&mut out, &cells);
     }
     out.push('\n');
     told(&mut out, rows, (&weeks, &late), (lo, hi));
-    if let Some(why) = unread(&weeks, hi) {
+    keys.tell(&mut out, hours.iter().filter_map(|h| h.1).sum());
+    if let Some(why) = unread(&weeks, hi).or_else(|| keys.unknown()) {
         return (out, Some(why));
     }
     if known < n {
@@ -526,7 +548,7 @@ fn busiest(
 }
 
 // The report of the log's `rows` over the stretch, and why it gives no number where it gives none.
-fn render(rows: &[Row], (lo, hi): (f64, f64)) -> (String, Option<String>) {
+fn render((rows, keys): (&[Row], &OnKeys), (lo, hi): (f64, f64)) -> (String, Option<String>) {
     let weeks = courses(rows, (lo, hi));
     let late = late(&readings(rows), (lo, hi));
     let tasks = finished(rows, (lo, hi));
@@ -535,14 +557,17 @@ fn render(rows: &[Row], (lo, hi): (f64, f64)) -> (String, Option<String>) {
         iso_of(lo),
         iso_of(hi)
     );
-    hours(&mut out, rows, (lo, hi), &weeks, &tasks);
+    hours(&mut out, (rows, keys), (lo, hi), &weeks, &tasks);
     told(&mut out, rows, (&weeks, &late), (lo, hi));
-    if let Some(why) = unread(&weeks, hi) {
+    let read = weeks.iter().map(Course::risen).sum::<f64>() + laid(&late);
+    keys.tell(&mut out, read);
+    if let Some(why) = unread(&weeks, hi).or_else(|| keys.unknown()) {
         return (out, Some(why));
     }
     let last = &weeks[weeks.len() - 1];
     let span = (hi - lo) / HOUR;
-    let rate = (weeks.iter().map(Course::risen).sum::<f64>() + laid(&late)) / span;
+    // what the login's own week rose by, and with what keys paid for
+    let (own, rate) = (read / span, (read + keys.points()) / span);
     // a point for each week read
     let off = weeks.iter().map(|_| 1.0).sum::<f64>() / span;
     let _ = writeln!(
@@ -563,9 +588,9 @@ fn render(rows: &[Row], (lo, hi): (f64, f64)) -> (String, Option<String>) {
     if left > 0.0 {
         let _ = writeln!(
             out,
-            "At that rate {}'s week would stand at {}% when it resets, in {} hours.",
+            "At the rate read {}'s week would stand at {}% when it resets, in {} hours.",
             last.account,
-            fixed(last.to.0 + rate * left, 0),
+            fixed(last.to.0 + own * left, 0),
             fixed(left, 1)
         );
     }
@@ -640,14 +665,16 @@ pub(super) fn unlogged(
     }
 }
 
-// `karo-gate measure week-usage [--busiest <n>] [--root <tree>] --since <utc> [--until <utc>]`, `changed` finding the tasks' commits.
+// `karo-gate measure week-usage [--busiest <n>] [--root <tree>] --since <utc> [--until <utc>]`, the home directory `home`, `changed`
+// finding the tasks' commits.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
-pub fn cli(args: &[String], now: u64, changed: Changed) -> Reply {
+pub fn cli(args: &[String], now: u64, home: &Path, changed: Changed) -> Reply {
     let name = "week-usage";
     let Some(i) = args.iter().position(|a| a == "--busiest") else {
         return stretch(name, args, now, &|at, rows, span| {
-            or_unknown(render(rows, span), (at, rows, changed), span)
+            let keys = OnKeys::of((at.common, home), rows, span);
+            or_unknown(render((rows, &keys), span), (at, rows, changed), span)
         });
     };
     let n = args.get(i + 1).and_then(|n| n.parse::<usize>().ok());
@@ -658,7 +685,8 @@ pub fn cli(args: &[String], now: u64, changed: Changed) -> Reply {
     let rest = [&args[..i], &args[i + 2..]].concat();
     stretch(name, &rest, now, &|at, rows, span| {
         let by_clone = |since: &str, tasks: &[Key]| changed(at.common, since, tasks);
-        let told = busiest(rows, &by_clone, span, (n, secs(now)));
+        let keys = OnKeys::of((at.common, home), rows, span);
+        let told = busiest((rows, &keys), &by_clone, span, (n, secs(now)));
         or_unknown(told, (at, rows, changed), span)
     })
 }

@@ -50,10 +50,6 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     },
     {
-      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
-      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.two_projects_one_scheduler`"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/capped.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     },
@@ -200,6 +196,10 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.out_of_work_checked`"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/keyed.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.two_projects_one_scheduler`"
     },
     {
       "file": "rust/gate/crates/pace/src/pace/held_off.rs",
@@ -796,7 +796,6 @@
     "rust/gate/crates/lane/src/pool_run.rs",
     "rust/gate/crates/lane/src/pool_run/tests.rs",
     "rust/gate/crates/lane/src/segment/tests/outside.rs",
-    "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/capped.rs",
@@ -887,6 +886,7 @@
     "rust/gate/crates/lane_watch/src/watchdog/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/tests/command_tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/tests/report_tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/keyed.rs",
     "rust/gate/crates/pace/src/pace/held_off.rs",
     "rust/gate/crates/process_review/src/run/page.rs",
     "rust/gate/crates/process_review/src/run/tests.rs",
@@ -5306,10 +5306,6 @@
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
     {
-      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.two_projects_one_scheduler"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.two_projects_one_scheduler"
     },
@@ -5804,6 +5800,10 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/tests/report_tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/keyed.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.two_projects_one_scheduler"
     },
     {
       "file": "rust/gate/crates/pace/src/pace/held_off.rs",

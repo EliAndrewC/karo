@@ -33,7 +33,10 @@ fn over(hours: u64, each: &[Value]) -> (String, Option<String>) {
         .iter()
         .map(|r| r.as_object().unwrap().clone())
         .collect();
-    render(&rows, (secs(NOW - hours * 3600), secs(NOW)))
+    render(
+        (&rows, &OnKeys::default()),
+        (secs(NOW - hours * 3600), secs(NOW)),
+    )
 }
 
 fn number(hours: u64, each: &[Value]) -> String {
@@ -156,7 +159,12 @@ fn a_rise_found_after_the_stretch_is_laid_on_the_hours_its_account_was_not_read_
     let span = (secs(NOW - 4 * h), secs(NOW));
     assert_eq!(risen(&rows, span), Ok(8.0));
     let changed = |_: &str, tasks: &[Key]| -> Commits { Ok(vec![None; tasks.len()]) };
-    let (out, _) = busiest(&rows, &changed, span, (1, secs(NOW + 9 * h)));
+    let (out, _) = busiest(
+        (&rows, &OnKeys::default()),
+        &changed,
+        span,
+        (1, secs(NOW + 9 * h)),
+    );
     assert!(out.contains("| spread |"), "{out}");
     // not read since, or no higher: nothing is added; nor for the account in use; a week never read before rose from 0 at its beginning
     let alone = and(&[at(8 * h, "Julie", hers, 50)]);
@@ -237,13 +245,13 @@ fn the_report_says_what_each_hour_and_week_did_and_how_sure_the_rate_is() {
     let (first, second) = (utc(NOW - 7200), utc(NOW - 3600));
     for wanted in [
         "The whole account's, other projects' use with it".to_owned(),
-        format!("| {first} | 5 | 1 | {} | {} |", millions(3e6), millions(2e6)),
-        format!("| {second} | 1 | 0 | - | - |\nNo price is known for claude-opus-5-7: weighed as claude-opus-5-6.\n"),
+        format!("| {first} | 5 | 0.00 | 1 | {} | {} |", millions(3e6), millions(2e6)),
+        format!("| {second} | 1 | 0.00 | 0 | - | - |\nNo price is known for claude-opus-5-7: weighed as claude-opus-5-6.\n"),
         format!("Eli: 10% to 15% of the week that resets {}, 5 points risen. Last read at {}.\n  Last read before the stretch at {}: some", utc(RUNNING), utc(NOW - 60), utc(NOW - 15_000)),
         format!("1 points risen. Last read at {}.\n  Nothing was read of it before the stretch", utc(NOW - 3700)),
         "\n3.00 points an hour over 2.0 hours, up to 1.00 off either way".to_owned(),
         "A week spread evenly is 0.60.\nWARNING: under 3 hours".to_owned(),
-        "At that rate Eli's week would stand at 87% when it resets, in 24.0 hours.\nNUMBER 3.00 WORK 1\n".to_owned(),
+        "At the rate read Eli's week would stand at 87% when it resets, in 24.0 hours.\nNUMBER 3.00 WORK 1\n".to_owned(),
     ] {
         assert!(out.contains(&wanted), "{wanted}\n{out}");
     }
@@ -252,7 +260,7 @@ fn the_report_says_what_each_hour_and_week_did_and_how_sure_the_rate_is() {
     let log = [ended(15_000, 50), ended(9000, 0), ended(60, 4)];
     let (out, _) = over(4, &log);
     assert!(out.contains("50% to 4%") && out.contains("It was set back in the stretch"));
-    assert!(!out.contains("WARNING") && !out.contains("At that rate"));
+    assert!(!out.contains("WARNING") && !out.contains("At the rate read"));
 }
 
 // Catches an account nobody read in the stretch left out, or told as one that rose 0 points; one first read after it is not known then.
@@ -295,7 +303,12 @@ fn the_command_reads_the_repositorys_log_and_says_what_it_lacks() {
     let ask = |at: &str, args: &[&str]| {
         let root = dir.join(at).display().to_string();
         let args = ["--root", &root].into_iter().chain(args.iter().copied());
-        cli(&args.map(str::to_owned).collect::<Vec<_>>(), NOW, &no_lines)
+        cli(
+            &args.map(str::to_owned).collect::<Vec<_>>(),
+            NOW,
+            &dir,
+            &no_lines,
+        )
     };
     let (hour, two, late) = (utc(NOW - 3600), utc(NOW - 7200), utc(NOW + 1));
     let got = ask("repo", &["--since", &two]);
@@ -357,7 +370,12 @@ fn six(hours: u64, each: &[Value]) -> (String, Option<String>) {
         Ok(tasks.iter().map(own).collect())
     };
     let span = (secs(NOW - hours * 3600), secs(NOW));
-    busiest(&rows, &changed, span, (6, secs(NOW + 900)))
+    busiest(
+        (&rows, &OnKeys::default()),
+        &changed,
+        span,
+        (6, secs(NOW + 900)),
+    )
 }
 
 fn last((out, why): (String, Option<String>)) -> String {
@@ -407,9 +425,9 @@ fn six_busy_hours_and_eighteen_idle_read_as_the_busy_six() {
     assert!(out.ends_with("NUMBER 2.67 WORK 0.0\n"), "{out}");
     let row = |ago: u64, rest: &str| format!("| {} | {rest} |", utc(NOW - ago * 3600));
     for wanted in [
-        row(1, "1.00 |  | yes"),
-        row(2, "0.00 |  | "),
-        row(21, "3.00 |  | yes"),
+        row(1, "1.00 |  | 0.00 | yes"),
+        row(2, "0.00 |  | 0.00 | "),
+        row(21, "3.00 |  | 0.00 | yes"),
     ] {
         assert!(out.contains(&wanted), "{wanted}\n{out}");
     }
@@ -427,8 +445,9 @@ fn a_rise_after_a_gap_or_a_figure_that_stood_still_is_not_laid_to_one_hour() {
     let (out, why) = six(9, &gap);
     assert_eq!(why, None);
     assert!(out.ends_with("NUMBER 2.00 WORK 0.0\n"), "{out}");
-    assert_eq!(out.matches("| 2.00 | spread | yes |").count(), 6, "{out}");
-    let held = format!("| {} | unknown |  |  |", utc(NOW - 3 * hours));
+    let most = out.matches("| 2.00 | spread | 0.00 | yes |").count();
+    assert_eq!(most, 6, "{out}");
+    let held = format!("| {} | unknown |  | 0.00 |  |", utc(NOW - 3 * hours));
     assert!(out.contains(&held), "{out}");
     // the same, the old figure read every quarter of an hour
     let mut stood: Vec<Value> = (13..=36).map(|n| eli(n * 900, 10)).collect();
@@ -476,13 +495,23 @@ fn under_six_known_hours_there_is_no_number() {
     let fails = |_: &str, _: &[Key]| Err("git: gone".to_owned());
     let span = (secs(NOW - 9 * 3600), secs(NOW));
     none(
-        busiest(&rows, &fails, span, (6, secs(NOW + 900))),
+        busiest(
+            (&rows, &OnKeys::default()),
+            &fails,
+            span,
+            (6, secs(NOW + 900)),
+        ),
         "git: gone",
     );
     // no whole hour to take the work of
     let short = (secs(NOW - 1800), secs(NOW));
     none(
-        busiest(&rows, &fails, short, (1, secs(NOW + 900))),
+        busiest(
+            (&rows, &OnKeys::default()),
+            &fails,
+            short,
+            (1, secs(NOW + 900)),
+        ),
         "no whole finished hour",
     );
 }
@@ -513,7 +542,12 @@ fn the_command_takes_how_many_hours_the_mean_is_of() {
     let ask = |n: &[&str]| {
         let args = ["--root", &root].into_iter().chain(n.iter().copied());
         let args = args.chain(["--since", &since]);
-        cli(&args.map(str::to_owned).collect::<Vec<_>>(), NOW, &no_lines)
+        cli(
+            &args.map(str::to_owned).collect::<Vec<_>>(),
+            NOW,
+            &dir,
+            &no_lines,
+        )
     };
     let got = ask(&["--busiest", "2"]);
     assert!(got.code == 0 && got.stdout.ends_with("NUMBER 2.00 WORK 0.0\n"));

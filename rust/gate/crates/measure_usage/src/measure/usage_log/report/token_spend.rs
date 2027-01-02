@@ -8,8 +8,8 @@
 // finished. UNKNOWN IS NEVER 0: with no such hour, one the log has no line for, or one whose work's tokens are
 // not seen ([`super::seen`]), there is no `NUMBER` line and the exit is 1.
 //
-// BUILDERS ON A KEY: the starts that two records name, the lane's launches with an `account` and [`STARTS`], which a launcher made by
-// hand wrote. No hour line says what a key paid, so the starts are told and their tokens are not.
+// BUILDERS ON A KEY: the starts that two records name, the lane's launches with an `account` and [`super::super::keyed::BY_HAND`], which a launcher made by
+// hand wrote. What of an hour a key paid for is told by `make week-usage` ([`super::on_keys`]).
 //
 // A POINT OF THE WEEK, for whoever sets a bar: the weighted tokens of each day over the points the week rose in it. Hours in which a
 // builder may have run on a key are left out, since their tokens raise no point.
@@ -24,6 +24,7 @@ use serde_json::Value;
 use super::super::super::events::ts;
 use super::super::super::shared::iso_of;
 use super::super::after::QUIET_S;
+use super::super::keyed::{by_hand, KEYED_H};
 use super::super::list_prices::BASE_DOLLARS;
 use super::super::log;
 use super::super::sources::{hour_of, HOUR, HOUR_UNKNOWN};
@@ -34,14 +35,15 @@ use super::seen::or_unknown;
 use super::{by_source, head, line, millions, text, Row, Week, BASE, FILL, SOURCES};
 use crate::Reply;
 
-// The starts on a key that a launcher made by hand recorded, under the home directory: `<utc> <account> <tree>` a line.
-const STARTS: &str = ".config/l7r/key-starts.log";
-// How many hours after a start on a key a builder may still run on it.
-// PROCESS: GUESS (few builders' tasks take over two hours)
-pub(super) const KEYED_H: f64 = 3.0;
 // How many days before the end of the stretch the tokens a point are read over.
 // PROCESS: GUESS (a week and a half, so that one week's reset leaves the rest)
 const DAYS: u32 = 10;
+// Under how many telling days they are read from further back, a day at a time.
+// PROCESS: GUESS (the middle of two days is neither)
+const ENOUGH: usize = 3;
+// How far back at the most.
+// PROCESS: GUESS (a month back the models were others)
+const FAR: u32 = 30;
 // Under how many points a day tells no ratio.
 // PROCESS: GUESS (a percentage is read in whole points, so one of ten is a tenth off)
 const FEW: f64 = 10.0;
@@ -57,19 +59,14 @@ type Start = (f64, String);
 
 // The starts on a key that both records name.
 pub(super) fn starts(common: &Path, home: &Path) -> Vec<Start> {
-    let read = |path: &Path| std::fs::read_to_string(path).unwrap_or_default();
-    let by_hand = read(&home.join(STARTS));
-    let by_hand = by_hand.lines().filter_map(|l| {
-        let mut words = l.split_whitespace();
-        Some((ts(words.next()?).ok()?, words.next()?.to_owned()))
-    });
-    let lane = read(&launched::path(common));
-    let lane = lane.lines().filter_map(|l| {
-        let row: Value = serde_json::from_str(l).ok()?;
+    let lane = std::fs::read_to_string(launched::path(common)).unwrap_or_default();
+    let lane = lane.lines().filter_map(|l| serde_json::from_str(l).ok());
+    let all = by_hand(home).into_iter().chain(lane);
+    let start = |row: Value| {
         let account = row["account"].as_str()?.to_owned();
         Some((ts(row["utc"].as_str()?).ok()?, account))
-    });
-    by_hand.chain(lane).collect()
+    };
+    all.filter_map(start).collect()
 }
 
 // The weight of every source in the hour's line `row`, added to `all`.
@@ -101,17 +98,22 @@ fn on_key(out: &mut String, starts: &[Start], (lo, hi): (f64, f64)) {
     let by: Vec<String> = by.iter().map(|(a, n)| format!("{n} on {a}'s")).collect();
     let _ = writeln!(
         out,
-        "Builders started on an API key in these hours: {}. The figures above hold their tokens; the log does not say which they are.",
+        "Builders started on an API key in these hours: {}. The figures above hold their tokens, and `make week-usage` says what they come to.",
         by.join(", ")
     );
 }
 
-// The tokens a point of the week went with, on each of the last [`DAYS`] whole days before `hi`.
-fn each_day(rows: &[Row], starts: &[Start], hi: f64) -> Vec<(f64, String)> {
+// The tokens a point of the week went with, on each of the last [`DAYS`] whole days before `hi`, and further back where under [`ENOUGH`] of
+// them tell; and how many days were looked at.
+fn each_day(rows: &[Row], starts: &[Start], hi: f64) -> (Vec<(f64, String)>, u32) {
     let (held, read) = (lines(rows), readings(rows));
     let end = (hi / DAY).floor() * DAY;
-    let mut each = Vec::new();
-    for back in 1..=DAYS {
+    let (mut each, mut looked) = (Vec::new(), 0);
+    for back in 1..=FAR {
+        if back > DAYS && each.len() >= ENOUGH {
+            break;
+        }
+        looked = back;
         let from = end - f64::from(back) * DAY;
         let weeks = courses_of(&read, (from, from + DAY));
         let (mut tokens, mut points) = (0.0, 0.0);
@@ -132,7 +134,7 @@ fn each_day(rows: &[Row], starts: &[Start], hi: f64) -> Vec<(f64, String)> {
         }
     }
     each.sort_by(|a, b| a.0.total_cmp(&b.0));
-    each
+    (each, looked)
 }
 
 // The day in the middle of `each`, in its order; of an even number the two in the middle halved, of none nothing.
@@ -143,7 +145,7 @@ fn middle(each: &[(f64, String)]) -> Option<f64> {
 
 // The weighted tokens a point of the week went with before `hi`, for a report that tells a task's points; none where no day tells.
 pub(super) fn of_a_point(common: &Path, home: &Path, rows: &[Row], hi: f64) -> Option<f64> {
-    middle(&each_day(rows, &starts(common, home), hi))
+    middle(&each_day(rows, &starts(common, home), hi).0)
 }
 
 // The dollars of list price a point of the week went with before `now` (epoch seconds), by the log under `common`; none where no day tells.
@@ -153,28 +155,43 @@ pub fn dollars_of_a_point(common: &Path, home: &Path, now: f64) -> Option<f64> {
     Some(tokens * BASE_DOLLARS[0] / 1e6)
 }
 
-// That, told.
-fn a_point(out: &mut String, rows: &[Row], starts: &[Start], hi: f64) {
-    let each = each_day(rows, starts, hi);
-    let (Some(least), Some(most)) = (each.first(), each.last()) else {
-        let _ = writeln!(
-            out,
-            "No day of the {DAYS} before tells how many tokens a point of the week goes with."
-        );
-        return;
-    };
-    let _ = writeln!(
-        out,
-        "A point of the week went with {} million weighted tokens in the middle of {} days, from {} ({}) to {} ({}): days of the last \
-         {DAYS} with {FEW} points or more, hours with builders on a key left out. Other projects raise points too, and their tokens are \
-         not here.",
-        millions(middle(&each).unwrap_or_default()),
+// That, and the days it was read from in words, for `make week-usage`.
+pub(super) struct Point {
+    pub(super) tokens: f64,
+    pub(super) told: String,
+}
+
+pub(super) fn point(rows: &[Row], starts: &[Start], hi: f64) -> Option<Point> {
+    let (each, looked) = each_day(rows, starts, hi);
+    let (tokens, least, most) = (middle(&each)?, each.first()?, each.last()?);
+    let told = format!(
+        "{} million weighted tokens in the middle of {} days, from {} ({}) to {} ({}): days of the last {looked} with {FEW} points or more, \
+         hours with builders on a key left out",
+        millions(tokens),
         each.len(),
         millions(least.0),
         least.1,
         millions(most.0),
         most.1
     );
+    Some(Point { tokens, told })
+}
+
+// What is said where no day tells it.
+pub(super) fn no_day() -> String {
+    format!("No day of the {FAR} before tells how many tokens a point of the week goes with")
+}
+
+// That, told.
+fn a_point(out: &mut String, rows: &[Row], starts: &[Start], hi: f64) {
+    let _ = match point(rows, starts, hi) {
+        Some(p) => writeln!(
+            out,
+            "A point of the week went with {}. Other projects raise points too, and their tokens are not here.",
+            p.told
+        ),
+        None => writeln!(out, "{}.", no_day()),
+    };
 }
 
 // Why no number is given of a stretch with no whole hour.

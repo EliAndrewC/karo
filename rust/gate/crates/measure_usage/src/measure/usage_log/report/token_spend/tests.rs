@@ -74,7 +74,7 @@ fn every_source_and_model_is_summed_by_its_price_whatever_the_week_did() {
     assert!(out.contains("| builders | 4.00 | 33.3% |"), "{out}");
     assert!(out.contains("No price is known for claude-new-9: weighed as claude-opus-5-5."));
     assert!(out.contains("No builder's start on an API key"));
-    assert!(out.contains("No day of the 10 before tells"));
+    assert!(out.contains("No day of the 30 before tells"));
 }
 
 // Catches a part of an hour counted in the tokens, the tasks or the hours, and a line written again counted twice.
@@ -164,7 +164,7 @@ fn the_command_reads_the_log_and_both_records_of_starts_on_a_key() {
     put(&root.join(".git").join(FILE), &plain(1, 6).to_string());
     let at = utc(NOW - 1800);
     put(
-        &home.join(STARTS),
+        &home.join(super::super::super::keyed::BY_HAND),
         &format!("{at} julie /t\n{at} julie /u\nno time\n\n"),
     );
     let lane = [json!({"utc": at, "account": "eli"}), json!({"utc": at})].map(|l| format!("{l}\n"));

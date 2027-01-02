@@ -49,7 +49,7 @@ pub fn arm(verb: &str) -> Option<Arm> {
             Some((word, rest)) if word == "process-review" => reviewed(rest),
             // the points of the week's usage risen an hour, whose WORK reads those lines too
             Some((word, rest)) if word == "week-usage" => {
-                rate::cli(rest, measure::now_secs(), &changed::changed)
+                rate::cli(rest, measure::now_secs(), &home(), &changed::changed)
             }
             // the tokens of the busiest hours beside the work done, whose lines `pace` reads
             Some((word, rest)) if word == "busy-spend" => {

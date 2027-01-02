@@ -1,3 +1,19 @@
+## The week's points hold what builders on an API key spent (2027-01-02, S3763, `complaint_proved`)
+
+- **Weighed**: a further attempt after S3171, not enough because a case was left: a key's tokens raise no percentage, so while the month's free credits
+  went first `make week-usage BUSIEST=6` read 0.53 with nothing made cheaper. **The cause**: the number reads one login's percentage and is asked of
+  everything that is spent.
+- **Taken**: `complaint_proved` served: the tokens a key paid for count at what a point of the week went with, told apart from the points read. The same
+  hours read 1.56.
+- **Taken**: one reading of a launch's transcript for a key's dollars and its points, and the key's share kept in the hour's line, since a transcript
+  is deleted some ten days on.
+- **Taken**: under three telling days of the last ten the price is read from further back, to thirty; a launch with no transcript, or no day to price by,
+  gives no number.
+- **Rejected**: the spread of the price carried into the number: its two ends are printed beside it.
+- **Rejected**: `make work-price` and `make usage-report`, which read the week the same way, mended here too: each shares its points out its own way (S3794).
+- **Measurements**: `measurements/2027-01-02/s3763-on-a-key/results.md`.
+- **Reopens**: a way found to lower the figure with the week's tokens burnt as fast, or the GM raising it again while it stands within its bar.
+
 ## The formatting a page shows is counted by its words, and a run is marked where the formatter starts (2027-01-01, S3759, `complaint_proved`)
 
 - **Weighed**: a further attempt after S3107, not enough because a case was left: with each step called `format:tree` and unmarked, its figure fell from 3.68 to 0.00

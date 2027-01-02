@@ -75,10 +75,6 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
-      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts`"
-    },
-    {
-      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`"
     },
     {
@@ -100,6 +96,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/offer.rs",
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys`"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/keyed.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts`"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
@@ -153,6 +153,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/spent_key.rs",
     "rust/gate/crates/lane_dispatch/src/offer.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/soft_cap.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/keyed.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/price.rs",
@@ -226,10 +227,6 @@
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
-      "name": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs"
     },
     {
@@ -239,6 +236,10 @@
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/offer/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/keyed.rs"
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
@@ -525,6 +526,10 @@
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/soft_cap.rs",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/keyed.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices.rs",

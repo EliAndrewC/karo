@@ -415,6 +415,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/folders/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/handed/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/keyed/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts/tests.rs",
@@ -424,6 +425,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/as_page.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/hand_ins.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/on_keys/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/laid.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions/tests.rs",
@@ -1964,6 +1966,14 @@
       "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/keyed/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/keyed/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.week_and_hours_logged"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/list_prices/tests.rs",
       "rule": "TASK_USAGE_LOGGED.ttt_line_clear_alone"
     },
@@ -2010,6 +2020,10 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/hand_ins.rs",
       "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/on_keys/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/promotions.rs",

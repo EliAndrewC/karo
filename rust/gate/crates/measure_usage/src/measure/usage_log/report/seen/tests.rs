@@ -97,8 +97,8 @@ fn five_with(
     let most = [&["--busiest".to_owned(), "6".to_owned()], &args[..]].concat();
     let now = NOW + 900;
     vec![
-        ("week-usage", rate::cli(&args, now, &changed)),
-        ("busiest", rate::cli(&most, now, &changed)),
+        ("week-usage", rate::cli(&args, now, &home, &changed)),
+        ("busiest", rate::cli(&most, now, &home, &changed)),
         ("token-spend", token_spend::cli(&args, now, &home, &changed)),
         (
             "throttle-spend",

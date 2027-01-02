@@ -4,7 +4,8 @@
 //
 // A LINE: `utc`, the hour's end; `hour`, its start; `sources`, each source's models with `turns`, `fresh`, `write_5m`, `write_1h`,
 // `cache_read` and `output`. The counts are raw and no price is stored, so a price that changes is applied to old hours too. No
-// `account`: the lines that say the percentage are the others. An hour nobody worked has its line, with no source in it.
+// `account`: the lines that say the percentage are the others. `on_a_key`: what of them API keys paid for, where a builder on one may have
+// run in it ([`super::keyed`]). An hour nobody worked has its line, with no source in it.
 //
 // THE SOURCES: `builders`, a transcript whose prompt holds a brief; `close-outs`, a close-out's agent, one of its workflow or one
 // started under it; `subagents`, any other agent a session or a builder started (a plan review among them), and a session a program
@@ -33,7 +34,7 @@ use super::super::events::ts;
 use super::after::QUIET_S;
 use super::read::{meta, Head, Index};
 use super::report::rate::stirred;
-use super::{append, folders, secs, utc_of, FILE};
+use super::{append, folders, keyed, secs, utc_of, FILE};
 
 pub const COORDINATOR: &str = "coordinator";
 pub const BUILDERS: &str = "builders";
@@ -112,9 +113,13 @@ fn owed(rows: &[Map<String, Value>], from: f64, now: f64) -> (Vec<f64>, Vec<f64>
 }
 
 // The line of the hour that began at `hour`, of the messages `spent`; `rows` tell whether work was done in it, `unseen` the hours whose use
-// is not all seen.
+// is not all seen, `paid` what API keys paid for.
 fn line_of(
-    (rows, unseen): (&[Map<String, Value>], &BTreeMap<String, String>),
+    (rows, unseen, paid): (
+        &[Map<String, Value>],
+        &BTreeMap<String, String>,
+        &keyed::Paid,
+    ),
     spent: &[Message],
     hour: f64,
 ) -> Map<String, Value> {
@@ -147,6 +152,9 @@ fn line_of(
     row.insert("utc".to_owned(), utc_of(hour + HOUR).into());
     row.insert("hour".to_owned(), utc_of(hour).into());
     row.insert("sources".to_owned(), sources.into());
+    if let Some(on_a_key) = paid.of_hour(hour) {
+        row.insert(keyed::FIELD.to_owned(), on_a_key);
+    }
     if let Some(why) = unseen.get(&utc_of(hour)) {
         row.insert(HOUR_UNKNOWN.to_owned(), why.as_str().into());
     } else if !found && stirred(rows, hour) {
@@ -184,7 +192,8 @@ pub fn write(
     // after the first hour is known: the transcripts alone say from when an hour is whole
     spent.extend(asked(common));
     let unseen = folders::unseen(common);
-    let line = |h: &f64| line_of((rows, &unseen), &spent, *h);
+    let paid = keyed::read((common, projects), (first, secs(now)));
+    let line = |h: &f64| line_of((rows, &unseen, &paid), &spent, *h);
     let lacking = owed.iter().map(line);
     let found = unknown.iter().map(line);
     let found = found.filter(|row| !row.contains_key(HOUR_UNKNOWN));
@@ -234,10 +243,11 @@ pub fn again(
     let mut spent = spent(&Index::every(projects, first));
     spent.extend(asked(common));
     let unseen = folders::unseen(common);
+    let paid = keyed::read((common, projects), (first, secs(now)));
     let mut said = Vec::new();
     for hour in hours {
         let at = utc_of(*hour);
-        let mut row = line_of((rows, &unseen), &spent, *hour);
+        let mut row = line_of((rows, &unseen, &paid), &spent, *hour);
         let last = rows.iter().rfind(|r| r.get("hour") == row.get("hour"));
         let (old, new) = (last.map_or(0, turns), turns(&row));
         if new < old {
@@ -281,7 +291,7 @@ pub fn every((common, projects): (&Path, &[PathBuf]), from: f64) -> (Index, Vec<
 }
 
 // Every message of `index`'s transcripts, once.
-fn spent(index: &Index) -> Vec<Message> {
+pub(super) fn spent(index: &Index) -> Vec<Message> {
     let heads: HashMap<&Path, &Head> = index.all.iter().map(|(p, h)| (p.as_path(), h)).collect();
     let mut seen = HashMap::<String, Message>::new();
     for (run, (path, head)) in index.all.iter().enumerate() {

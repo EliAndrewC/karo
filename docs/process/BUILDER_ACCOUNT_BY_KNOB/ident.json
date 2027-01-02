@@ -5,7 +5,7 @@
     {"name": "EARLY_S", "value": 172800, "date": "2027-01-01", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/account/marks.rs:EARLY_S"},
     {"name": "AGAIN_S", "value": 86400, "date": "2027-01-01", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/account/marks.rs:AGAIN_S"},
     {"name": "MARGIN", "value": 0, "date": "2027-01-01", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs:MARGIN"},
-    {"name": "WITHIN_S", "value": 600, "date": "2026-12-20", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs:WITHIN_S"}
+    {"name": "WITHIN_S", "value": 600, "date": "2026-12-20", "measurement": null, "at": "rust/gate/crates/measure_usage/src/measure/usage_log/keyed.rs:WITHIN_S"}
   ],
   "triggers": [
     {"kind": "looks", "task": "S3757", "rule": "spent_key_passed_over", "past_cases": "caught 12 of 12, stopped 0 of 2", "figures": {"works": {"by_hand": "the session: of the launches in karo-lane/agents/launched.jsonl of the git common directory from 2027-01-03T00:00Z to 2027-02-01T05:01Z, those whose account is eli or julie; both keys were used up by 2027-01-02T00:34Z, so above 0 is a miss", "no_command": "no command joins the launches to the refusals", "clock": false}, "unbroken": {"by_hand": "the session: the run-refused moves of karo-lane/lane.jsonl since the landing whose said names builder-account; 0 on 2027-01-02, above 0 is a miss", "no_command": "no command counts the refusals by their words", "clock": false}, "used": {"by_hand": "the session: the run-dispatch moves of karo-lane/lane.jsonl since 2027-01-03T00:22Z whose passed field says a key was refused at a time of 2027-01-01 or 2027-01-02; 0 is a miss", "no_command": "no command counts that field", "clock": false}}},
@@ -20,7 +20,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs chooses the account at each start, passes a spent key over and ends at the login; account/marks.rs and month.rs say how long a key is spent, account/refused.rs resumes its builders, account/spend.rs counts the spending"
+      "what": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs chooses the account at each start, passes a spent key over and ends at the login; account/marks.rs and month.rs say how long a key is spent, account/refused.rs resumes its builders, account/spend.rs counts the spending, its launches matched to transcripts by measure_usage's usage_log/keyed.rs"
     },
     {
       "kind": "tool",

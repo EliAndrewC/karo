@@ -35,6 +35,7 @@ pub mod after;
 mod beside;
 pub mod folders;
 pub mod handed;
+pub mod keyed;
 pub mod list_prices;
 mod parts;
 mod phases;

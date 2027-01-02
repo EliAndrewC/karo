@@ -511,8 +511,9 @@ fn a_key_s_launches_are_read_in_both_projects_worked() {
         other: other.clone(),
         name: "o".to_owned(),
     };
+    use karo_gate_measure_usage::measure::usage_log::keyed;
     let read = |common, pair| {
-        let text = spend::launches(common, pair);
+        let text = keyed::launches(common, pair);
         let mut lines: Vec<_> = text.lines().map(std::path::PathBuf::from).collect();
         lines.sort();
         lines
