@@ -282,10 +282,12 @@ struct Standing {
     key: Option<Key>,
 }
 
-// Each key account of `names` at `now`, by the secrets file's `text` read from `file` ([`choose`]'s `spent`).
+// Each key account of `names` at `now`, by the secrets file's `text` read from `file` and the transcripts under `projects` ([`choose`]'s
+// `spent`).
 fn standings(
     common: &Path,
     (file, text): (&Path, &str),
+    projects: Option<&Path>,
     names: Vec<String>,
     now: &str,
     spent: &dyn Fn(&str) -> f64,
@@ -312,7 +314,10 @@ fn standings(
         Ok(key) => {
             let usd = spent(&account) + key.before;
             let budget = key.budget;
-            let passed = marks::standing(common, &account, now).map_or_else(
+            // what the file says it spent, no launch records: it was before them all
+            let served =
+                |at: &str| key.before > 0.0 || spend::served(common, projects, &account, at);
+            let passed = marks::standing(common, &account, now, &served).map_or_else(
                 || {
                     (usd >= budget - margin).then(|| format!("{account}'s key has spent ${usd:.2} of ${budget:.2} this month (margin ${margin:.2})"))
                 },
@@ -374,7 +379,15 @@ pub fn choose(
             return Ok(on);
         }
     };
-    for s in standings(common, (&file, &text), order(common, &named), now, spent) {
+    let (projects, names) = (spend::projects(env), order(common, &named));
+    for s in standings(
+        common,
+        (&file, &text),
+        projects.as_deref(),
+        names,
+        now,
+        spent,
+    ) {
         on.lacks.extend(s.lacks);
         match (s.passed, s.key) {
             (None, Some(key)) => {
@@ -480,7 +493,15 @@ pub fn shown(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> String {
     let unlisted = RefCell::new(Unlisted::new());
     let spent = dollars(common, env, &now, &unlisted);
     let names = order(common, karo_lane::tiers::INHERIT).split_off(1);
-    for s in standings(common, (&file, &text), names, &now, &spent) {
+    let projects = spend::projects(env);
+    for s in standings(
+        common,
+        (&file, &text),
+        projects.as_deref(),
+        names,
+        &now,
+        &spent,
+    ) {
         if let Some((usd, budget)) = s.dollars {
             let from = month::turn(&month::of(&now));
             out.push_str(&format!(

@@ -113,6 +113,59 @@ pub(super) fn launches(common: &Path, pair: Option<&karo_lane::pair::Pair>) -> S
     format!("{}\n{beside}", of(common))
 }
 
+// The launches of [`launches`], each line that reads.
+fn rows(common: &Path) -> Vec<Value> {
+    launches(common, karo_lane::pair::of(common).as_ref())
+        .lines()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect()
+}
+
+// The transcript of each of `account`'s launches among `rows` begun in the keys' month `month`, and the part of it that launch paid for.
+fn parts<'a>(
+    rows: &'a [Value],
+    projects: &'a Path,
+    account: &'a str,
+    month: &'a str,
+) -> impl Iterator<Item = (PathBuf, Span<'a>)> + 'a {
+    rows.iter().filter_map(move |l| {
+        let utc = l["utc"].as_str().unwrap_or_default();
+        if l["account"] != account || super::month::of(utc) != month {
+            return None;
+        }
+        let session = session_of(projects, l)?;
+        let id = session.file_stem().unwrap_or_default().to_string_lossy();
+        let later = rows.iter().filter(|r| r["session"] == id.as_ref());
+        let later = later.filter_map(|r| r["utc"].as_str());
+        let span = Span {
+            from: l["session"].as_str().map(|_| utc),
+            until: later.filter(|u| *u > utc).min(),
+        };
+        Some((session, span))
+    })
+}
+
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`
+// Whether `account`'s key had served a request before `at`, in the keys' month `at` is in: a turn with tokens in the part of a transcript
+// that one of its launches of that month paid for. Launches are read until one is found, and none begun after `at`.
+#[must_use]
+pub fn served(common: &Path, projects: Option<&Path>, account: &str, at: &str) -> bool {
+    let Some(projects) = projects else {
+        return false;
+    };
+    let mut rows = rows(common);
+    rows.retain(|l| l["utc"].as_str().is_some_and(|u| u < at));
+    let month = super::month::of(at);
+    let found = parts(&rows, projects, account, &month).any(|(session, span)| {
+        let until = span.until.or(Some(at));
+        files(&session).iter().any(|f| {
+            let text = std::fs::read_to_string(f).unwrap_or_default();
+            !count(&text, Span { until, ..span }).is_empty()
+        })
+    });
+    found
+}
+
 // What this month so far was spent by `account`'s builders in the clone of `common`, the launches begun in the keys' month `month` (`YYYY-MM`, [`super::month`]) counted; nothing where
 // `projects` is unknown.
 #[must_use]
@@ -121,32 +174,14 @@ pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str)
     let Some(projects) = projects else {
         return spent;
     };
-    let text = launches(common, karo_lane::pair::of(common).as_ref());
-    let rows: Vec<Value> = text
-        .lines()
-        .filter_map(|l| serde_json::from_str(l).ok())
-        .collect();
+    let rows = rows(common);
     let cache_file = karo_lane_facts::launched::path(common).with_file_name(CACHE);
     let mut cache: Map<String, Value> = std::fs::read_to_string(&cache_file)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_default();
     let before = cache.clone();
-    for l in &rows {
-        let utc = l["utc"].as_str().unwrap_or_default();
-        if l["account"] != account || super::month::of(utc) != month {
-            continue;
-        }
-        let Some(session) = session_of(projects, l) else {
-            continue;
-        };
-        let id = session.file_stem().unwrap_or_default().to_string_lossy();
-        let later = rows.iter().filter(|r| r["session"] == id.as_ref());
-        let later = later.filter_map(|r| r["utc"].as_str());
-        let span = Span {
-            from: l["session"].as_str().map(|_| utc),
-            until: later.filter(|u| *u > utc).min(),
-        };
+    for (session, span) in parts(&rows, projects, account, month) {
         for f in files(&session) {
             spent.add(&cached(&mut cache, &f, span));
         }

@@ -599,3 +599,46 @@ fn a_refused_key_is_passed_over_and_make_tiers_tells_each_key() {
     let held_3 = shown.starts_with("builders start on no account now: ");
     assert!(held_3, "{shown}");
 }
+
+// A key refused in its month's first two days: used up where it had served before that, else late and tried again a day later.
+// Catches a key whose month's credit is gone tried again in the month, or one whose credit came back late lost for it.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over.
+#[test]
+fn a_key_refused_early_is_tried_again_only_where_it_had_not_served() {
+    let (t, common) = clone("account-served", "eli", Some(KEYS));
+    let dir = t.path().join(".claude/projects/-t");
+    std::fs::create_dir_all(&dir).unwrap();
+    let launched = karo_lane_facts::launched::path(&common);
+    std::fs::create_dir_all(launched.parent().unwrap()).unwrap();
+    super::marks::mark(&common, "eli", "2027-01-01T10:00:00Z").unwrap();
+    let eli = json!({"utc": "2027-01-01T06:00:00Z", "tree": "/t", "account": "eli"}).to_string();
+    let went_on =
+        json!({"utc": "2027-01-01T08:00:00Z", "tree": "/t", "account": "julie", "session": "s"});
+    let split = format!("{eli}\n{went_on}");
+    let later = eli.replace("-01T06", "-02T11");
+    let on = |lines: &str, (began, served, tokens): (&str, &str, u64), now: &str| {
+        std::fs::write(&launched, lines).unwrap();
+        let first = json!({"type": "user", "timestamp": began});
+        let turn = json!({"type": "assistant", "timestamp": served, "message": {"id": "a", "model": "claude-opus-5-5", "usage": {"input_tokens": tokens}}});
+        std::fs::write(dir.join("s.jsonl"), format!("{first}\n{turn}\n")).unwrap();
+        choose(&common, &home(&common), now, &none).unwrap().name
+    };
+    let (day, next) = ("2027-01-02T10:00:00Z", "2027-02-01T05:01:00Z");
+    let began = "2027-01-01T06:00:05.1Z";
+    let served = (began, "2027-01-01T09:00:00.1Z", 9);
+    // it had served: marked to the month's turn, no longer
+    assert_eq!(on(&eli, served, day), "julie");
+    assert_eq!(on(&eli, served, "2027-02-01T05:00:59Z"), "julie");
+    assert_eq!(on(&eli, served, next), "eli");
+    // the refusal is its only turn; the session served on the next account alone; it served at the later try; no launch is its own
+    let refused = (began, "2027-01-01T09:00:00.1Z", 0);
+    assert_eq!(on(&eli, refused, day), "eli");
+    assert_eq!(on(&split, served, day), "eli");
+    let tried = ("2027-01-02T11:00:05.1Z", "2027-01-02T11:00:09.1Z", 9);
+    assert_eq!(on(&later, tried, "2027-01-20T10:00:00Z"), "eli");
+    assert_eq!(on("", served, day), "eli");
+    // the file says it spent this month before its launches
+    let keys = KEYS.replace("2026-12:5", "2027-01:5");
+    std::fs::write(path(&home(&common)).unwrap(), keys).unwrap();
+    assert_eq!(on("", served, day), "julie");
+}

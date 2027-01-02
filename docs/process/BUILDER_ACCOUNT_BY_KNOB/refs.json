@@ -78,6 +78,10 @@
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
+      "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/switched.rs",
       "citation": "// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.refused_key_resumed`"
     },
@@ -181,6 +185,10 @@
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
+      "name": "S3757"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
       "name": "499 T26"
     },
     {
@@ -234,6 +242,10 @@
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
       "name": "S3647"
+    },
+    {
+      "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
+      "name": "S3757"
     },
     {
       "file": "docs/process/BUILDER_ACCOUNT_BY_KNOB/measurements/looks.jsonl",
@@ -364,6 +376,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",

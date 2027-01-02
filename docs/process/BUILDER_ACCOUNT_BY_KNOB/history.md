@@ -96,3 +96,16 @@
 - **Rejected**: the error's status alone: a bad request is a 400 too, and a rate limit a 429.
 - **Measurements**: one real refusal, 2026-12-28T00:47:24Z: `billing_error`, status 400, `Credit balance is too low`.
 - **Reopens**: a builder ended by a key out of credit that was not resumed; once (a GUESS).
+
+## A key that had served in the month is used up when refused, however early (2027-01-02, S3757, `spent_key_passed_over`)
+
+- **Weighed**: a further attempt after S3647, not enough because a case was left: a key whose month's credit is used up within two days was
+  taken for one whose credit is late; every case: 2 found by reading `key-spent.jsonl`, the keys eli and julie, 2 mended, 0 filed.
+  **The cause**: the mark was judged by its date alone, and a date does not tell late credit from credit used up.
+- **Taken**: an early refusal is held against the key's launches of that month: a turn with tokens before it, or a
+  `KARO_SPENT_BEFORE_<ACCOUNT>` of that month, and it stands till the month turns. Read from the transcripts, so the marks already
+  written count too.
+- **Rejected**: the early retry dropped: credit that comes back late would be lost for the month.
+- **Rejected**: a field on the mark: the marks that gave rise to this have none.
+- **Rejected**: the month's dollars so far above 0: a key tried again with success would be marked by its old refusal.
+- **Reopens**: a key started in the month after such a refusal, or one whose credit came back late passed over; once (a GUESS).

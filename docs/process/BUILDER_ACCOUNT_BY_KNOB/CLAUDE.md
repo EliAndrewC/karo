@@ -10,8 +10,9 @@ The lane's runner starts builders on the API keys' monthly credit first, from th
 - `keys_in_one_file`: the keys, workspaces and budgets are read from `~/.config/l7r/builder-keys.env` alone, under the runner's `HOME`.
   They are never copied, and a key is never printed.
 - `spent_key_passed_over`: a key the API refused for want of credit is tried by no start till its month turns, at 12:01 AM Eastern
-  (America/New_York) on the 1st; one refused in the month's first two days is tried again a day later. So is a key passed over whose
-  counted spending reached its budget (less `KARO_MARGIN` in the file, 0 where it has none), or that lacks a line of the file.
+  (America/New_York) on the 1st. One refused in the month's first two days is tried again a day later, but not where it had served a
+  request that month before the refusal: it is used up, not late. So is a key passed over whose counted spending reached its budget
+  (less `KARO_MARGIN` in the file, 0 where it has none), or that lacks a line of the file.
 - `login_after_the_keys`: the key named is tried first, then the other, then the login, and the dispatch line says which and why. No start
   is refused for a spent key. What the file lacks, or a file that does not read, is said to the session once a month for the same words.
 - `refused_key_resumed`: a builder whose key runs out under it is resumed at once on the next account, its tree and session kept: no

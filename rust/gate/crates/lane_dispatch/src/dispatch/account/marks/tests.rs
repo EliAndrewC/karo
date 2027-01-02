@@ -29,9 +29,13 @@ fn a_refused_key_stays_marked_till_its_month_turns_or_a_day_at_its_start() {
     ] {
         let _ = std::fs::remove_file(dir.join(FILE));
         mark(&common, "eli", refused).unwrap();
-        let got = standing(&common, "eli", now);
+        let got = standing(&common, "eli", now, &|_| false);
         assert_eq!(got.is_some(), marked, "{refused} at {now}");
-        assert_eq!(standing(&common, "julie", now), None);
+        // one that had served by then: to the turn, whenever it was refused
+        let got = standing(&common, "eli", now, &|at| at == refused);
+        let same = super::month::of(now) == super::month::of(refused);
+        assert_eq!(got.is_some(), same, "{refused} at {now}, served");
+        assert_eq!(standing(&common, "julie", now, &|_| true), None);
     }
     // one refusal read twice is one line
     mark(&common, "eli", "2027-02-03T05:01:00Z").unwrap();

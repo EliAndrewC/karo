@@ -115,5 +115,6 @@ fn a_builder_that_let_its_tree_go_is_not_resumed() {
         .iter()
         .all(|e| e["switched"].is_null()));
     let now = karo_gate_core::record::repo::utc_now();
-    assert!(crate::dispatch::account::marks::standing(&h.common, "eli", &now).is_some());
+    let marked = crate::dispatch::account::marks::standing(&h.common, "eli", &now, &|_| false);
+    assert!(marked.is_some());
 }
