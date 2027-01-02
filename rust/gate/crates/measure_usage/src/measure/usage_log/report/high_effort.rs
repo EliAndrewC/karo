@@ -5,10 +5,12 @@
 // and after its last change of setting. The first alone would call good a kind whose setting says `session` and whose runs are at high; the
 // second alone one that is set at high and has not run. Runs from before the change are told and do not count: that was mended.
 //
-// MAP AND RESEARCH KINDS ([`MAPS`]) are told apart, as the GM asked for the list on 2026-12-29: "Ignoring map and research stuff". Only
-// while none of their runs in the stretch was for other work: a run is taken as other work unless its task says it was for the maps
-// ([`for_maps`]), so to put a kind on the list does not better the figure while it runs here. A run of any kind in the map project's own
-// folder since the two parted is that project's ([`theirs`]): it is in no figure, and how many there were is said.
+// MAP AND RESEARCH KINDS ([`MAPS`]) are told apart, as the GM asked for the list on 2026-12-29: "Ignoring map and research stuff". The list
+// alone sets none apart (S3780), or any kind put on it would leave the figure: its work must be shown to be the maps' ([`Row::apart`]), by
+// runs in the stretch that were all for them, or by its having since moved to the map project ([`set::moved`]). A run is taken as other work
+// unless its task says it was for the maps ([`for_maps`]), and one such run makes the kind count, moved or not. A kind of the list that
+// neither shows counts, and is said to be doubtful. A run of any kind in the map project's own folder since the two parted is that
+// project's ([`theirs`]): it is in no figure, and how many there were is said.
 //
 // UNKNOWN IS NEVER 0: where `staging`'s history does not tell the settings, or the stretch begins before the transcripts still kept, there
 // is no `NUMBER` line and the exit is 1. A run whose lines tell no effort is counted apart.
@@ -20,7 +22,7 @@
 // or whose line is from before it was kept, is told as such, never as "not high".
 
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -137,6 +139,8 @@ struct Row<'a> {
     kind: &'a str,
     set: Option<&'a Set>,
     ran: &'a Ran,
+    // Whether the kind has since moved to the map project.
+    moved: bool,
 }
 
 impl Row<'_> {
@@ -144,8 +148,15 @@ impl Row<'_> {
         self.set.is_some_and(|s| high(s.effort())) || self.ran.still > 0
     }
 
+    // Whether its work is shown to be the maps': it is on their list, no run of it was for other work, and it ran or has moved to them.
+    // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
     fn apart(&self) -> bool {
-        MAPS.contains(&self.kind) && self.ran.other == 0
+        MAPS.contains(&self.kind) && self.ran.other == 0 && (self.ran.runs > 0 || self.moved)
+    }
+
+    // Whether the list of map kinds alone speaks for it.
+    fn doubtful(&self) -> bool {
+        MAPS.contains(&self.kind) && self.ran.runs == 0 && !self.moved
     }
 
     // What it is set at: one word, or what each setting says where they differ.
@@ -204,9 +215,30 @@ fn table(out: &mut String, title: &str, rows: &[&Row]) {
     out.push('\n');
 }
 
-// The report of the kinds as `kinds` sets them and of the `found` runs and the short `reads` of the stretch, `task` giving a task's kind; its last line apart.
+// What tells a map kind at high: how many their runs and the move set apart, and which are doubtful, so counted.
+fn of_maps(maps: &[&Row], counted: &[&Row]) -> String {
+    let by_move = maps.iter().filter(|r| r.ran.runs == 0).count();
+    let doubtful = counted.iter().filter(|r| r.doubtful());
+    let doubtful: Vec<&str> = doubtful.map(|r| r.kind).collect();
+    let mut out = format!(
+        "Kinds of the maps' list at high: {} not counted since all their runs were for the maps, {by_move} not counted since they have moved to \
+         the map project, {} doubtful and counted.\n",
+        maps.len() - by_move,
+        doubtful.len()
+    );
+    for kind in doubtful {
+        let _ = writeln!(
+            out,
+            "Doubtful, so counted: {kind} is on the list of map kinds, but it did not run and is not shown to have moved to the map project."
+        );
+    }
+    out
+}
+
+// The report of the kinds as `kinds` sets them, those of `moved` gone to the map project since, and of the `found` runs and the short
+// `reads` of the stretch, `task` giving a task's kind; its last line apart.
 fn render(
-    kinds: &Kinds,
+    (kinds, moved): (&Kinds, &BTreeSet<String>),
     (found, reads): (&[Run], &[Read]),
     task: &dyn Fn(&str) -> String,
     (since, until): (f64, f64),
@@ -242,6 +274,7 @@ fn render(
         kind,
         set: kinds.get(kind),
         ran,
+        moved: moved.contains(kind),
     });
     let rows: Vec<Row> = rows.collect();
     let (at_high, mended): (Vec<&Row>, Vec<&Row>) = rows.iter().partition(|r| r.at_high());
@@ -263,6 +296,7 @@ fn render(
         "Of the maps and their research, not counted",
         &maps,
     );
+    out.push_str(&of_maps(&maps, &counted));
     for r in mended.iter().filter(|r| r.ran.high > 0) {
         let _ = writeln!(
             out,
@@ -306,6 +340,7 @@ pub fn cli(args: &[String], now: u64, home: &Path) -> Reply {
             Ok(kinds) => kinds,
             Err(why) => return (String::new(), Some(why)),
         };
+        let moved = set::moved(common, until);
         let projects = folders::projects(common, &home.join(".claude/projects"));
         let (found, kept) = runs::all(&projects, (since, until));
         let mut reads = short_reads::efforts(common);
@@ -317,7 +352,7 @@ pub fn cli(args: &[String], now: u64, home: &Path) -> Reply {
             let mut known = known.borrow_mut();
             known.entry(id.to_owned()).or_insert_with(read).clone()
         };
-        let (mut out, number) = render(&kinds, (&found, &reads), &task, (since, until));
+        let (mut out, number) = render((&kinds, &moved), (&found, &reads), &task, (since, until));
         for gone in unread(&projects) {
             let _ = writeln!(
                 out,

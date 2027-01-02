@@ -238,6 +238,14 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/high_effort.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/high_effort/set.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/on_keys.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -916,6 +924,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/busy_spend.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/busy_spend/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/high_effort.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/high_effort/set.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/high_effort/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/on_keys.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/on_keys/tests.rs",
@@ -1030,6 +1039,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3018"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3098"
     },
     {
@@ -1071,6 +1084,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3777"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3780"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -2298,6 +2315,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3780"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S3782"
     },
     {
@@ -2555,6 +2576,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3777-untimed/results.md",
       "name": "S3777"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3780-list/results.md",
+      "name": "S3780"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3782-words/results.md",
@@ -3684,6 +3709,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/high_effort.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/high_effort/set.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

@@ -27,6 +27,11 @@ impl World {
 
     // Commits `files` to `staging`, `ago` seconds before NOW; an empty text deletes its file.
     fn commit(&self, ago: u64, files: &[(&str, &str)]) {
+        self.commit_at(NOW - ago, files);
+    }
+
+    // The same, at the time `at`.
+    fn commit_at(&self, at: u64, files: &[(&str, &str)]) {
         let repo = self.dir.join("repo");
         for (path, text) in files {
             if text.is_empty() {
@@ -39,7 +44,7 @@ impl World {
             let mut cmd = std::process::Command::new("git");
             cmd.arg("-C").arg(&repo).args(["-c", "user.name=t"]);
             cmd.args(["-c", "user.email=t@example.org"]).args(args);
-            cmd.env("GIT_COMMITTER_DATE", format!("@{} +0000", NOW - ago));
+            cmd.env("GIT_COMMITTER_DATE", format!("@{at} +0000"));
             let done = karo_os::spawn::output(&mut cmd).unwrap();
             assert!(done.status.success(), "{args:?}");
         };
@@ -90,7 +95,8 @@ impl World {
         let (found, _) = runs::all(&[self.dir.join("home/.claude/projects")], span);
         let reads = short_reads::efforts(&common);
         let task = |id: &str| set::task_kind(&common, id, secs(NOW));
-        let (out, number) = render(&kinds, (&found, &reads), &task, span);
+        let moved = set::moved(&common, secs(NOW));
+        let (out, number) = render((&kinds, &moved), (&found, &reads), &task, span);
         out + &number
     }
 }
@@ -201,6 +207,50 @@ fn a_map_kind_is_apart_until_it_runs_for_other_work() {
     assert_eq!(number(&w.told()), "NUMBER 1 WORK 2");
 }
 
+// Catches a kind that leaves the figure by being put on the list alone, and one merely deleted, or come back since, taken as moved.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_map_kind_with_no_run_is_apart_only_where_it_moved() {
+    const MOVED_AT: u64 = 1_798_570_678;
+    let w = World::new("high-effort-moved");
+    let file = |kind: &str| format!(".claude/agents/{kind}.md");
+    let high = "---\neffort: high\n---\n";
+    let (moved, gone, back) = (
+        file("size-audit"),
+        file("source-reader"),
+        file("glyph-check"),
+    );
+    // not on the list, though the same commit takes it away
+    let ours = file("fix-check");
+    w.commit(
+        9000,
+        &[(&moved, high), (&gone, high), (&back, high), (&ours, high)],
+    );
+    let out = w.told();
+    assert_eq!(number(&out), "NUMBER 4 WORK 0");
+    assert!(out.contains("they have moved to the map project, 3 doubtful and counted.\n"));
+    w.commit_at(MOVED_AT - 1, &[(&gone, "")]);
+    w.commit_at(MOVED_AT, &[(&moved, ""), (&back, ""), (&ours, "")]);
+    w.commit_at(MOVED_AT + 1, &[(&back, high)]);
+    let out = w.told();
+    assert_eq!(number(&out), "NUMBER 3 WORK 0");
+    for said in [
+        "## Of the maps and their research, not counted: 1\n",
+        "0 not counted since all their runs were for the maps, 1 not counted since they have moved to the map project, 2 doubtful and counted.\n",
+        "Doubtful, so counted: source-reader is on the list",
+        "Doubtful, so counted: glyph-check is on the list",
+    ] {
+        assert!(out.contains(said), "{said}\n{out}");
+    }
+    // a move shows nothing of a setting that stands after it, and a run for other work counts a kind that moved
+    let common = w.dir.join("repo/.git");
+    assert!(set::moved(&common, set::MOVE).is_empty());
+    w.helper("a", "size-audit", 1000, "HEAD", &["low"]);
+    let out = w.told();
+    assert_eq!(number(&out), "NUMBER 4 WORK 1");
+    assert!(out.contains(" 2 doubtful and counted.\n"), "{out}");
+}
+
 // Catches a run of any kind in the map project's own folder counted as ours, and one of ours from before the two parted left out.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
@@ -214,7 +264,12 @@ fn the_map_projects_own_runs_are_in_no_figure() {
     };
     let told = |run: Run| {
         let span = (MAPS_AT.1 - 9.0, MAPS_AT.1 + 9.0);
-        render(&Kinds::new(), (&[run], &[]), &str::to_owned, span)
+        render(
+            (&Kinds::new(), &BTreeSet::new()),
+            (&[run], &[]),
+            &str::to_owned,
+            span,
+        )
     };
     let (out, number) = told(of("-diagram--worktrees-b1", MAPS_AT.1));
     assert_eq!(number, "NUMBER 0 WORK 0\n");

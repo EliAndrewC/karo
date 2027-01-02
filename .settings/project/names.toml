@@ -248,7 +248,8 @@ push-gate-claims = [
 ]
 push-gate-entry = ["{folders.facts}/", "{folders.data}/interactive/"]
 push-gate-cohort = ["{folders.data}/", "{folders.made}/"]
-# The kinds of agent that serve the maps and their research alone, which `make high-effort` tells apart.
+# The kinds of agent that serve the maps and their research alone. `make high-effort` tells one apart only where its runs, or its move to
+# the map project, show that too: a kind put here that has done neither counts.
 kinds-for-maps = [
   "building-review",
   "claims-triage",

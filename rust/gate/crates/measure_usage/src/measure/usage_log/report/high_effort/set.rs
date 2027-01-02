@@ -23,6 +23,9 @@ const ROWS: &str = ".settings/agent-models.json";
 const KNOBS: &str = ".settings/knobs.json";
 // How the name of a knob ends that sets an effort.
 const KNOB: &str = "-effort";
+// When `staging` took the one commit by which the map project's side left, d96f2db62bb (F532.T40), 2026-12-29T18:57:58Z.
+// PROCESS: NONE (when a commit was made, no process decision)
+pub(super) const MOVE: f64 = 1_798_570_678.0;
 // A kind that is set at none: it runs at the user's own.
 pub(super) const SESSION: &str = "session";
 // The builder, whose own file and row say `session` always, and the one that starts on Sonnet, which has knobs of its own.
@@ -203,6 +206,28 @@ pub(super) fn task_kind(common: &Path, id: &str, until: f64) -> String {
     };
     let changes = history(common, &[&at[0], &at[1]], until);
     changes.iter().rev().find_map(kind).unwrap_or_default()
+}
+
+// The kinds that have moved to the map project since `until`: the last that `staging` tells of an agent's file is that the move's own commit
+// ([`MOVE`]) took it away. One deleted by any other commit is merely gone, and one whose file has come back is ours again.
+//
+// ITS WEAKNESS: it goes by the one commit known. A kind that moves later is not seen to have, until its commit is told here, so it counts
+// where it stood at high and did not run: wrong to the safe side. That the map project holds the file today is not looked at, and neither
+// is what else that commit took away: `fix-check` left by it too, so the list of map kinds is asked beside this.
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+pub(super) fn moved(common: &Path, until: f64) -> BTreeSet<String> {
+    if until >= MOVE {
+        return BTreeSet::new();
+    }
+    let mut last = BTreeMap::new();
+    for change in history(common, &[AGENTS], f64::INFINITY) {
+        #[expect(clippy::float_cmp, reason = "a commit's whole seconds")]
+        let left = change.when == MOVE && change.body.is_empty();
+        last.insert(change.path, left);
+    }
+    let gone = last.iter().filter(|(_, left)| **left);
+    let kind = gone.filter_map(|(path, _)| path.strip_prefix(AGENTS));
+    kind.map(|k| k.trim_end_matches(".md").to_owned()).collect()
 }
 
 // Every kind as `staging` had it set at `until`, in the repository whose git common directory is `common`.

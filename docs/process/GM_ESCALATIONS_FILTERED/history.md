@@ -106,3 +106,17 @@
 - **Rejected**: the fallback dropped, so that an untimed number is always taken again: a task that landed before the verdict would open it.
 - **Measurements**: `measurements/2027-01-02/s3777-untimed/results.md`.
 - **Reopens**: a task that landed after a number was called wrong, mending its counter, refused `MENDED=`.
+
+## A kind at high is set apart as the maps' only where its runs or its move show it (2027-01-02, S3780, `complaint_proved`)
+
+- **Weighed**: a further attempt after S3018, not enough because a case was left: `escalation-check` at high with no run left the figure of `make high-effort`
+  once its name was on `kinds-for-maps`, 1 becoming 0. **The cause**: a list that anyone may add to was taken as proof of what a kind is for.
+- **Taken**: `complaint_proved` served: a kind of the list is set apart where it ran in the stretch and for the maps alone, or has moved to the map project since.
+  One that neither shows counts and is named as doubtful.
+- **Taken**: a move is the deletion of the agent's file by the one commit by which the maps left (d96f2db62bb), the file not back since. Its weakness: a later
+  move is not seen until its commit is told in the code, so such a kind counts, which is wrong to the safe side.
+- **Rejected**: any deletion as a move: an agent merely retired here would leave the figures of the days it stood at high.
+- **Rejected**: a file of that name in the map project as a move: it keeps copies of our own agents, `escalation-check` among them.
+- **Rejected**: the list dropped: `fix-check` left by the same commit, and stood in the list the GM complained of.
+- **Measurements**: `measurements/2027-01-02/s3780-list/results.md`.
+- **Reopens**: a way found to lower the figure with agents still at high on the list, or the GM raising it again while it stands within its bar.
