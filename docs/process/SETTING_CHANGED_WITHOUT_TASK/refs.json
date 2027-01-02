@@ -267,6 +267,7 @@
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/history.md",
     "docs/process/COMPILER_PLACES_SHARED/ident.json",
+    "docs/process/COMPILER_PLACES_SHARED/measurements/looks.jsonl",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -1140,6 +1141,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
       "name": "S2655"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
+      "name": "S2659"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
