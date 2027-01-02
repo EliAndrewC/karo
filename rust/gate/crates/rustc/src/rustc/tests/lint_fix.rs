@@ -69,9 +69,9 @@ fn a_fix_runs_every_lint_pass_with_clippys_fix_then_formats_then_lints_each_crat
     };
     assert_eq!(asked(&world), [each("a"), each("b")].concat());
     // each fix pass, and no other call, allows the fixes that are held back, so none is applied (`HELD_BACK`)
-    let left = " -- -A clippy::cmp_owned -A clippy::double_comparisons -A clippy::double_ended_iterator_last -A clippy::filter_map_bool_then -A clippy::let_and_return -A clippy::must_use_candidate -A clippy::wildcard_imports -A unused_imports";
+    let left = " -- -A clippy::cmp_owned -A clippy::double_comparisons -A clippy::double_ended_iterator_last -A clippy::filter_map_bool_then -A clippy::let_and_return -A clippy::must_use_candidate -A clippy::wildcard_imports -A unused_imports --cfg=karo_fix_";
     for call in calls(&world).iter().filter(|c| !c.starts_with("--version")) {
-        assert_eq!(call.ends_with(left), call.contains(" --fix "), "{call}");
+        assert_eq!(call.contains(left), call.contains(" --fix "), "{call}");
     }
     assert!(done.stdout.contains(
         "rust-checks: lint --fix on rust/a: clippy's machine fixes applied, then formatted, and the crate lints clean\n"

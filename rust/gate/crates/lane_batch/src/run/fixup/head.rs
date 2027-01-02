@@ -1,15 +1,15 @@
 // The lane's lint head start. Most lint reds are clippy's own mechanical suggestions, which need no builder's judgment. So for a
 // batch's one fix-up ([`super::owed`]) the lane runs `make lint-fix CRATE=<dir>` (the rustc crate's `lint/fix.rs`: every lint pass
-// with clippy's `--fix`, then the format) over each crate of the attempt's red `lint` and `format` lines, one crate a call, in the
+// with clippy's `--fix`, then the format) over the crates of the attempt's red `lint` and `format` lines, in one call, in the
 // lane's own tree, or in a side tree while a gate still holds that one ([`beside`]), and never in a pool tree, at the base the
-// fix-up's ref holds. What the calls changed is kept as one commit on that base at
+// fix-up's ref holds. What the call changed is kept as one commit on that base at
 // `karo_queue::builder_queue::repairs::linted::KEPT<batch>`, one [`EVENT`] line names it, and the tree is put back at the base. The
 // `owed` line and the brief name `git cherry-pick -n <sha>` as the builder's first step, so the builder is asked only for what is
 // still red.
 //
 // Taken whole: the commit becomes the fix-up itself, and no builder is waited for, where all of this holds:
 //
-// - every call exited 0, which says that its crate now lints clean and is formatted, since `make lint-fix` lints each crate
+// - the call exited 0, which says that every crate now lints clean and is formatted, since `make lint-fix` lints each crate
 //   strictly after its fixes;
 // - no crate was left past [`CAP`];
 // - every unit of the repair's entry is one of this attempt's red `lint` and `format` lines;
@@ -36,8 +36,8 @@
 //   leaves the commit a head start.
 //
 // Nothing is made where no crate is red in lint or format, where the tree holds uncommitted tracked changes (the gate's own, never
-// mixed into the head start), or where the fixes changed nothing. Each call's output is kept beside the attempt's file
-// (`<attempt>.lint-fix`). A failing call is named on the [`EVENT`] line and the rest still run.
+// mixed into the head start), or where the fixes changed nothing. The call's output is kept beside the attempt's file
+// (`<attempt>.lint-fix`). A crate it leaves red is named on the [`EVENT`] line.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -57,10 +57,10 @@ mod step;
 use step::{Desc, Do, End, Left, Outcome, Stand};
 
 // The cap on crates a run (a GUESS knob): the red crates past it are left to the builder whole. Each crate is two or three clippy
-// passes and a format in the small lane (0.08 to 0.66 GiB a pass alone, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/`), run
-// one after another, so the cap bounds the lane's minutes and not its memory. Ten batches red in lint had 1 to 6 such crates, so 8
-// leaves few out.
-pub const CAP: usize = 8;
+// passes and a format, all fixed in one call, so the cap bounds the lane's minutes and not its memory. Ten batches red in lint had 1 to 6
+// such crates and the first batch 19 (534 T25), so 24 leaves few out.
+// PROCESS: GUESS
+pub const CAP: usize = 24;
 // The environment's word for [`CAP`], a count; unset or unread, [`CAP`].
 pub const CAP_KNOB: &str = "KARO_LANE_LINT_CAP";
 
@@ -244,9 +244,11 @@ impl Making<'_> {
         let id = &self.desc.batch;
         let entry = || super::entry_of(l, &self.desc.repair);
         match a {
-            Do::Fix(c) => {
-                let arg = format!("CRATE={c}");
-                let mut run = in_tree(tree, &["--no-print-directory", "lint-fix", &arg], &[]);
+            Do::Fix(crates) => {
+                let arg = format!("CRATE={}", crates.join(" "));
+                // each is red by the gate's own word, so none is linted again to learn it (the rustc crate's `lint/ahead.rs`)
+                let known = [("KARO_LINT_KNOWN_RED", "1")];
+                let mut run = in_tree(tree, &["--no-print-directory", "lint-fix", &arg], &known);
                 let fix = || outcome(karo_os::spawn::output(&mut run));
                 let red = |(code, out, err): &(i32, String, String)| {
                     (*code != 0).then(|| format!("{out}{err}"))
@@ -254,7 +256,7 @@ impl Making<'_> {
                 let (code, out, err) = crate::drive::once_more(tree, fix, red);
                 let _ = writeln!(self.said, "== make lint-fix {arg}: exit {code}\n{out}{err}");
                 let _ = std::fs::write(&self.log, &self.said);
-                Outcome::Fixed(c, code == 0)
+                Outcome::Fixed(left_red(crates, code, &out))
             }
             Do::Read => {
                 let at = format!("{}{id}", super::REF);
@@ -285,6 +287,29 @@ impl Making<'_> {
             Do::Take(sha) => Outcome::Took(put(l.common, id, (base, &sha))),
         }
     }
+}
+
+// The crates of a lint fix that exited `code` and did not come out clean: those its answer does not say passed, and all of them where it
+// says none of them failed, as where it ended on something else.
+fn left_red(crates: Vec<String>, code: i32, out: &str) -> Vec<String> {
+    if code == 0 {
+        return Vec::new();
+    }
+    let passed: Vec<String> = karo_project::answer::read(out)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|a| matches!(a.end, karo_project::answer::End::Passed))
+        .map(|a| a.package)
+        .collect();
+    let red: Vec<String> = crates
+        .iter()
+        .filter(|c| !passed.contains(c))
+        .cloned()
+        .collect();
+    if red.is_empty() {
+        return crates;
+    }
+    red
 }
 
 // Batch `id`'s ref moved from `base` onto `sha` by compare-and-swap: whether it moved.

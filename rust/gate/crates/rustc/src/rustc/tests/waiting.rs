@@ -5,6 +5,7 @@ use super::super::waiting::Broken;
 use super::fakes::{self, errs, Call};
 use super::joined::shape;
 use super::*;
+use crate::rustc::lint::ahead::KNOWN_RED;
 
 const BROKEN: &str =
     "error[E0308]: mismatched types\nerror: could not compile `pkg-plan` (lib) due to 1 previous error\n";
@@ -370,6 +371,8 @@ fn no_crate_above_a_library_that_does_not_compile_is_fixed() {
             }
             fakes::passes(c)
         });
+        // each lint in its turn: side by side, one above the library may begin before the library's own ends (`lint/ahead.rs`)
+        let world = super::lint_ahead::told(world, &root, &[("KARO_LINT_WIDE", "0")]);
         let done = fix_of(&world, &[&ABOVE[..], &[PLAN_DIR]].concat());
         assert_eq!(done.code, 1);
         // the joined pass or passes, which name the library first, then its own
@@ -393,6 +396,7 @@ fn no_crate_above_a_library_that_does_not_compile_is_fixed() {
 fn the_first_crate_fixed_above_a_broken_library_tells_it_for_the_rest() {
     let (root, _) = shape();
     let world = fakes::world_of(&root, linted_as(|_| Some(BROKEN.to_owned())));
+    let world = super::lint_ahead::told(world, &root, &[(KNOWN_RED, "1")]);
     let done = fix_of(&world, &ABOVE);
     // the joined pass over the two of the gate's family, then the first alone
     assert_eq!(linted(&world), ["land", "land"]);

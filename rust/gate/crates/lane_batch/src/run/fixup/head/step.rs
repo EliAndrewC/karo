@@ -2,7 +2,8 @@
 // actor [`super::Making::act`]. The order:
 //
 // 1. Nothing where no crate is red in lint or format, or where the tree holds uncommitted tracked changes.
-// 2. `make lint-fix` over each red crate up to the cap, one a call; a failing one is named and the rest still run.
+// 2. `make lint-fix` over the red crates up to the cap, in one call, which fixes them together and lints them several at once (534 T27); a
+// failing one is named and the rest are fixed all the same.
 // 3. The tree and the repair are read. Where nothing changed there is no head start, which is decided here and not inside the
 // commit's git calls. Else it is asked whether the commit may be taken whole ([`Whole`]); the landing's first pass is asked only
 // where every other condition holds and neither the tooling's crates nor whitespace alone settles it.
@@ -51,8 +52,8 @@ pub struct Left {
 // What the actor does, one call each.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Do {
-    // `make lint-fix` over this crate
-    Fix(String),
+    // `make lint-fix` over these crates
+    Fix(Vec<String>),
     Read,
     // the landing's first pass asked of the fixes, uncommitted, this message the commit's
     Pass(String),
@@ -65,8 +66,8 @@ pub enum Do {
 // What each call returned.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
-    // the crate, and whether its call exited 0
-    Fixed(String, bool),
+    // the crates that did not come out clean
+    Fixed(Vec<String>),
     Read(Left),
     Passed(bool),
     // none where a step failed
@@ -116,7 +117,7 @@ fn tooling(dir: &str) -> bool {
 }
 
 // Whether the head start over `d`, its fixes leaving `left` and the crates `failed`, may be taken whole ([`super`]'s doc). Every
-// call must have exited 0 over every red crate, no builder be at work, the repair's every unit be among the attempt's red lint and
+// red crate must have come out clean, no builder be at work, the repair's every unit be among the attempt's red lint and
 // format lines, and the batch's `fixup` line be at that base and its ref. Then it is settled where every crate is the tooling's, or
 // where every unit is a format's and whitespace alone changed; else it is the first pass's to say.
 fn may(d: &Desc, failed: &[String], left: &Left) -> May {
@@ -138,10 +139,10 @@ fn may(d: &Desc, failed: &[String], left: &Left) -> May {
 // The crates whose call failed among `outs`.
 fn failed(outs: &[Outcome]) -> Vec<String> {
     let of = |o: &Outcome| match o {
-        Outcome::Fixed(c, false) => Some(c.clone()),
+        Outcome::Fixed(red) => Some(red.clone()),
         _ => None,
     };
-    outs.iter().filter_map(of).collect()
+    outs.iter().filter_map(of).flatten().collect()
 }
 
 // Why the commit is taken whole as `outs` have it, where it is.
@@ -171,11 +172,8 @@ pub fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Option<Made>> {
     };
     match outs.last() {
         None if d.dirty || d.lint.crates.is_empty() => Action::End(None),
-        // the fixes: one outcome a crate so far
-        None | Some(Outcome::Fixed(..)) => {
-            let c = now.get(outs.len()).cloned();
-            Action::Do(c.map_or(Do::Read, Do::Fix))
-        }
+        None if !now.is_empty() => Action::Do(Do::Fix(now.to_vec())),
+        None | Some(Outcome::Fixed(_)) => Action::Do(Do::Read),
         // nothing changed: no commit, and no first pass asked of it
         Some(Outcome::Read(left)) if !left.changed => Action::End(None),
         Some(Outcome::Read(left)) if may(d, &failed(outs), left) == May::Ask => {

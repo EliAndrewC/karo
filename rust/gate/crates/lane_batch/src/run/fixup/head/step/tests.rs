@@ -54,9 +54,9 @@ fn walk(d: &Desc, w: &World) -> (Vec<Do>, Option<Made>) {
     let end = drive(d, next, |a| {
         did.push(a.clone());
         Ok(match a {
-            Do::Fix(c) => {
-                let ok = !w.fails.contains(&c.as_str());
-                Outcome::Fixed(c, ok)
+            Do::Fix(mut crates) => {
+                crates.retain(|c| w.fails.contains(&c.as_str()));
+                Outcome::Fixed(crates)
             }
             Do::Read => Outcome::Read(Left {
                 changed: w.changed,
@@ -95,7 +95,7 @@ fn nothing_is_made_with_no_red_crate_over_uncommitted_changes_or_where_the_fixes
     };
     let (did, made) = walk(&desc(&[("lint", TOOL)]), &clean);
     // the fixes and the read alone: no first pass, no commit asked
-    assert_eq!(did, [Do::Fix(TOOL.to_owned()), Do::Read]);
+    assert_eq!(did, [Do::Fix(strings(&[TOOL])), Do::Read]);
     assert_eq!(made, None);
     // a commit git did not make ends it, nothing made
     let outs = [Outcome::Committed(None)];
@@ -103,7 +103,7 @@ fn nothing_is_made_with_no_red_crate_over_uncommitted_changes_or_where_the_fixes
 }
 
 #[test]
-fn each_red_crate_is_fixed_up_to_the_cap_a_failing_one_named_and_the_rest_left() {
+fn the_red_crates_are_fixed_in_one_call_up_to_the_cap_a_failing_one_named_and_the_rest_left() {
     let red = [("lint", "lib"), ("format", "z"), ("lint", "y")];
     let d = Desc {
         cap: 2,
@@ -114,8 +114,9 @@ fn each_red_crate_is_fixed_up_to_the_cap_a_failing_one_named_and_the_rest_left()
         ..well(&["lib lint", "z format", "y lint"])
     };
     let (did, made) = walk(&d, &w);
-    let fixed = [Do::Fix("lib".to_owned()), Do::Fix("z".to_owned()), Do::Read];
-    assert_eq!(did[..3], fixed);
+    // one call over them all, which fixes them together
+    let fixed = [Do::Fix(strings(&["lib", "z"])), Do::Read];
+    assert_eq!(did[..2], fixed);
     let made = made.unwrap();
     assert_eq!((made.end, &made.failed), (End::Pick, &strings(&["lib"])));
     assert_eq!(

@@ -10,7 +10,8 @@
 // (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md`).
 //
 // A JOINED FIX THAT FAILS has all it wrote in the family's crates undone (`undo.rs`), any file edited meanwhile left and named, and each
-// is then fixed alone, so the one that broke its build names itself and is rolled back alone.
+// is then fixed alone, so the one that broke its build names itself and is rolled back alone. Why cargo ended red is said in the
+// call's words (534 T27): two such failures of the practice run told nothing but their exit.
 //
 // A crate that waits on a library an earlier turn found broken is left to its own turn, which tells it so (`waiting.rs`).
 //
@@ -24,7 +25,7 @@ use super::super::cover::package_name;
 use super::super::own_writes::{own, own_in};
 use super::super::{cargo_call, family, phase, run_in, shown, slot};
 use super::super::{Kept, Ran, Reads, Verdict, World};
-use super::fix::{allowed, format_noted, FIX, HELD_BACK};
+use super::fix::{after, format_noted, FIX};
 use super::passes;
 use super::undo::{loud, sources, taken_back, Files, Wrote};
 
@@ -104,7 +105,7 @@ fn machine(
     call: &mut Call<'_>,
 ) -> (i32, BTreeMap<PathBuf, Wrote>) {
     let dirs: Vec<String> = members.iter().map(|(m, _)| shown(world, m)).collect();
-    let after = allowed(&HELD_BACK);
+    let after = after();
     let after: Vec<&str> = after.iter().map(String::as_str).collect();
     let at = |m: &Path| m.parent().unwrap_or(&world.root).to_path_buf();
     let mut wrote: BTreeMap<PathBuf, Wrote> = members
@@ -122,6 +123,11 @@ fn machine(
             }
             taken_back(&ran.stderr, say);
             code = ran.code;
+            if code != 0 {
+                let why = errors(&ran.stderr);
+                let of = of.len();
+                let _ = writeln!(say, "rust-checks: lint --fix: the joined fix of {of} crates ended {code}, so each is fixed alone: {why}");
+            }
         }
     }
     let code = own(world, || {
@@ -141,6 +147,12 @@ fn machine(
         code
     });
     (code, wrote)
+}
+
+// The words of a failed pass from its first error on, past the warnings before it; all of them where it names none.
+fn errors(said: &str) -> &str {
+    let at = said.find("\nerror").map_or(0, |i| i + 1);
+    said[at..].trim_end()
 }
 
 // A pass's words and the crates that take it.

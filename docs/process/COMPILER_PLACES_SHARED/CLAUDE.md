@@ -37,7 +37,8 @@ A place is one compiler running at once (a `token` in the code). A build starts 
   crates, or the guard's. Up to 8 crates (a GUESS), each told to compile alone, are built in turn in the short lane instead. A crate
   built on a library that did not compile is neither built, linted nor lint-fixed: it is red, and told as waiting on it.
 - `large_lint_side_by_side`: validation's lint of 24 crates or more goes three passes at once under one wide slot, each in a target
-  directory of its own; fewer crates go a pass at a time. The setting `KARO_LINT_WIDE` names another width for any count.
+  directory of its own; fewer crates go a pass at a time. A lint fix lints side by side from 3 crates on (a GUESS): first those whose lint
+  is not known, of which it fixes only the red, then the red ones after their fixes. The setting `KARO_LINT_WIDE` names another width for any count.
 - `no_place_held_idle`: a build keeps a place only with its target directory's turn; where another holds that directory it waits with
   none.
 - `abandoned_place_taken_back`: a waiter ends a process that holds a place with its working directory deleted and no compiler under it. A

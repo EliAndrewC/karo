@@ -74,6 +74,10 @@
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/lint/ahead.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.large_lint_side_by_side"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/lint/fix.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
@@ -437,7 +441,6 @@
     "docs/process/process-decisions/part-5.md",
     "docs/process/process-decisions/part-6.md",
     "docs/process/process-decisions/part-7.md",
-    "rust/gate/crates/lane_batch/src/run/fixup/head.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/capped/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs",
     "rust/gate/crates/measure_lane/src/measure/crate_split/build.rs",
@@ -451,6 +454,7 @@
     "rust/gate/crates/rustc/src/rustc/kept/alone.rs",
     "rust/gate/crates/rustc/src/rustc/kept/joined.rs",
     "rust/gate/crates/rustc/src/rustc/lint.rs",
+    "rust/gate/crates/rustc/src/rustc/lint/ahead.rs",
     "rust/gate/crates/rustc/src/rustc/lint/fix.rs",
     "rust/gate/crates/rustc/src/rustc/lint/joined.rs",
     "rust/gate/crates/rustc/src/rustc/lint/wide.rs",
@@ -479,6 +483,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/critical_wait.rs",
     "rust/gate/crates/rustc/src/rustc/tests/joined.rs",
     "rust/gate/crates/rustc/src/rustc/tests/lend.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/lint_ahead.rs",
     "rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs",
     "rust/gate/crates/rustc/src/rustc/tests/lint_wide.rs",
     "rust/gate/crates/rustc/src/rustc/tests/nice.rs",
@@ -528,14 +533,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "scripts/gates/rustc-placed.sh"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "specs/open/features/534-validation-back-on/measurements/2027-01-01/t21-lint-width/results.md"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "specs/open/features/534-validation-back-on/measurements/2027-01-01/t25-practice-run/results.md"
     },
     {
@@ -552,15 +549,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "S2518"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S2659"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "S2891"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -572,22 +561,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "S3418"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "S3448"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "S3488"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "S3489"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S3693"
     },
     {
@@ -596,19 +569,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "468 T225"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "468 T231"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "489 T76"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "497 T54"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -616,27 +577,11 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "499 T53"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "527 T75"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "529 T10"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "530 T13"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "532 T52"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "534 T04"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -935,6 +880,98 @@
       "name": "534 T04"
     },
     {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "scripts/gates/rustc-placed.sh"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "specs/open/features/534-validation-back-on/measurements/2027-01-01/t21-lint-width/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "specs/open/features/534-validation-back-on/measurements/2027-01-02/t27-fixer/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "S1781"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "S2124"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "S2518"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "S2891"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "S3409"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "S3418"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "S3448"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "S3488"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "S3489"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "468 T225"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "468 T231"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "497 T54"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "499 T53"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "527 T75"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "530 T13"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "534 T04"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "534 T19"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "534 T21"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "534 T25"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
+      "name": "534 T27"
+    },
+    {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2027-01-01/s2659-build-lengths/looks.py"
     },
@@ -1033,6 +1070,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "534 T21"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "534 T27"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
@@ -4225,6 +4266,10 @@
       "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/lint/ahead.rs",
+      "rule": "COMPILER_PLACES_SHARED.large_lint_side_by_side"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/lint/fix.rs",
       "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
@@ -4411,6 +4456,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/lend.rs",
       "rule": "COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/lint_ahead.rs",
+      "rule": "COMPILER_PLACES_SHARED.large_lint_side_by_side"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs",

@@ -53,6 +53,7 @@ mod left;
 mod lend;
 mod light;
 mod lint;
+mod lint_ahead;
 mod lint_fix;
 mod lint_imports;
 mod lint_joined;

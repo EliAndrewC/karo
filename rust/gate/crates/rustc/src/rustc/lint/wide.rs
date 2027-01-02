@@ -1,7 +1,7 @@
 // VALIDATION'S LINT IN ONE WIDE SLOT: `rust lint --wide`, which `make static` asks (`scripts/gates/static-run.sh`), runs the passes
 // of `MANY` or more owed crates side by side under ONE wide build slot, `WIDTH` at once; fewer owed take the small lane (on the
-// critical path, its one place) one pass at a time. The builders' lints (`make crate-checks`, `BUILDER_LINT=1`, `make lint-fix`,
-// `make lint-changed`) ask no `--wide`.
+// critical path, its one place) one pass at a time. The builders' lints (`make crate-checks`, `BUILDER_LINT=1`, `make lint-changed`) ask no
+// `--wide`. `make lint-fix` asks none either and lints so from 3 crates on (`ahead.rs`).
 //
 // WHAT IT IS FOR: a lint pass is nearly serial, so one at a time leaves most cores idle while validation waits on it, and over a
 // large batch lint is its longest step (3.1 to 3.6 times the coverage beside it on 52 crates, 534 T04). Three cold passes at once
@@ -55,6 +55,11 @@ pub(in crate::rustc) fn width(world: &World, args: &[String]) -> usize {
     if !asked {
         return 0;
     }
+    at_once(world)
+}
+
+// The width itself, the knob's number or [`WIDTH`], as `lint --fix` takes it too (`ahead.rs`).
+pub(super) fn at_once(world: &World) -> usize {
     world.root.var(KNOB).trim().parse().unwrap_or(WIDTH)
 }
 

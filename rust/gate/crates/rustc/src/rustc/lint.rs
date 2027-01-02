@@ -59,6 +59,7 @@ use std::path::Path;
 
 use super::{names_itself, phase, Kept, Ran, Told, World};
 
+pub(super) mod ahead;
 pub(super) mod fix;
 mod imports;
 mod joined;

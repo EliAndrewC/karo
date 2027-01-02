@@ -1,4 +1,4 @@
-// `karo-gate rust lint --fix --crate DIR...`, behind `make lint-fix CRATE=<dir>`. The lane runs it on a red batch, a crate a call,
+// `karo-gate rust lint --fix --crate DIR...`, behind `make lint-fix CRATE=<dir>`. The lane runs it on a red batch's red crates, in one call,
 // before it asks a fix-up builder for that batch's lint or format reds, and commits what it changed as that builder's head start
 // (`rust/gate/crates/lane_batch/src/run/fixup/head.rs`). WHY: builders do not lint while they work, so a batch is often red on lint at
 // its first attempt, and many of those lints have a fix a machine can apply.
@@ -15,6 +15,9 @@
 // says that its crates lint clean and are formatted, which lets the lane take its commit as the whole fix-up, with no builder. A
 // crate's own passes take the small lane, as any lint pass does (`lint.rs` has the memory it was measured at); a family's joined fix
 // passes run under one wide slot (`joined.rs`).
+//
+// AFTER THE LINT, ON RED CRATES ALONE, AND SIDE BY SIDE (`ahead.rs`, 534 T27): of several crates, those whose lint is not known are linted
+// first and a green one is not fixed, and the strict lints go several at once.
 //
 // EACH CRATE'S VERDICT ON A PHASE LINE: once a crate's verdict is known the call writes one `Phase` line, step [`STEP`], its span the
 // crate's whole turn, its code the crate's and its `verdict` `clean`, `red`, `waits` or `kept` ([`verdict`]). `measure fixup-builders` reads it
@@ -44,6 +47,7 @@ use super::super::own_writes::own;
 use super::super::run::{cargo_fix, Ran};
 use super::super::waiting::{after_those_below, waiting};
 use super::super::{assertline, crates, shown, Kept, Reads, Verdict, World};
+use super::ahead::{self, Judged};
 use super::undo::{loud, sources, taken_back, Files, Wrote};
 use crate::Reply;
 use karo_project::answer::{told, End};
@@ -88,6 +92,21 @@ pub(in crate::rustc) fn allowed(held: &[&str]) -> Vec<String> {
     held.iter()
         .flat_map(|l| ["-A".to_owned(), (*l).to_owned()])
         .collect()
+}
+
+// The words after `--` for every pass of one fix call: the lints held back, and a name of the call's own.
+//
+// WHY THE NAME (534 T27): cargo's fix builds the crates it is asked for anew, but for one it first met as another's dependency, which it
+// takes as fresh where nothing it reads has changed. A library fixed is not byte for byte the one a plain build made, so those taken as
+// fresh no longer fitted the ones built anew (`error[E0460]: found possibly newer version of crate`), and a family's joined fix after
+// another family's ended 101 in 20 seconds. Clippy's words are among what cargo reads of a crate: a name no earlier call had makes every
+// library an earlier one left stale, and cargo then builds them in their order. All the passes of one call share it.
+pub(super) fn after() -> Vec<String> {
+    let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH);
+    let call = now.unwrap_or_default().as_nanos();
+    let mut words = allowed(&HELD_BACK);
+    words.push(format!("--cfg=karo_fix_{call}"));
+    words
 }
 
 // The step of a crate's verdict line (the file's opening comment).
@@ -285,7 +304,7 @@ fn imports(world: &World, manifest: &Path, mut ran: Ran) -> (Ran, usize) {
 // run has told, is told as waiting on it.
 fn machine(world: &World, manifest: &Path, wrote: &mut Wrote, say: &mut String) -> (i32, String) {
     let at = manifest.parent().unwrap_or(&world.root);
-    let after = allowed(&HELD_BACK);
+    let after = after();
     let after: Vec<&str> = after.iter().map(String::as_str).collect();
     for (i, words) in super::passes(manifest).into_iter().enumerate() {
         let all = [loud(words).as_slice(), &FIX].concat();
@@ -318,13 +337,13 @@ struct Own {
 // ([`imports`]) and the sites the call can rewrite rewritten ([`rewrites`]), the strict lint again after each. Returns the exit and words
 // of the first that failed, 0 where none did, and the counts of both; a failure that broke the build undoes what the call wrote
 // ([`failed`]). Where `joined`, the family's call has already made the fixes and the format, which `wrote` holds, so only the strict lint
-// is left. A fix cargo took back is told in `say`.
+// is left, which `known` gives where it is known already. A fix cargo took back is told in `say`.
 fn fixed(
     world: &World,
     manifest: &Path,
     mut wrote: Wrote,
     joined: bool,
-    say: &mut String,
+    (known, say): (&mut dyn FnMut() -> Option<Ran>, &mut String),
 ) -> (i32, String, Own) {
     if !joined {
         let (code, why) = machine(world, manifest, &mut wrote, say);
@@ -333,7 +352,7 @@ fn fixed(
         }
     }
     // the strict lint says what the fix passes' exit cannot (the file's opening comment)
-    let (ran, _) = super::linted(world, manifest, None);
+    let ran = known().unwrap_or_else(|| super::linted(world, manifest, None).0);
     let (ran, imports) = imports(world, manifest, ran);
     let (ran, sites) = rewrites(world, manifest, ran);
     let count = Own { imports, sites };
@@ -373,11 +392,11 @@ fn done(stands: bool, count: &Own) -> String {
 
 // `found` in the order the call takes it: the crates whose lint the gate of the held repair found red, then the others, each group in
 // the order named, but for a crate named before one it is built on.
-fn red_first(world: &World, found: &[PathBuf]) -> [Vec<PathBuf>; 2] {
-    let red = karo_text::layout::common_dir(&world.root)
-        .map(|common| karo_lane::lane_log::promotion::red_lints(&common, &world.root))
-        .unwrap_or_default();
-    let named = |m: &PathBuf| red.contains(&shown(world, m));
+fn red_first(
+    world: &World,
+    found: &[PathBuf],
+    named: impl Fn(&PathBuf) -> bool,
+) -> [Vec<PathBuf>; 2] {
     let (first, rest) = found.iter().cloned().partition(named);
     let ordered = |group| after_those_below(world, group, |m: &PathBuf| m);
     [first, rest].map(ordered)
@@ -398,11 +417,24 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
     let found = crates(&world.root, named);
     let mut inputs = Kept::read(world, "lint", Reads::Source, &found);
     let mut out = Out::default();
-    for group in red_first(world, &found) {
+    let red = karo_text::layout::common_dir(&world.root)
+        .map(|common| karo_lane::lane_log::promotion::red_lints(&common, &world.root))
+        .unwrap_or_default();
+    let in_repair = |m: &PathBuf| red.contains(&shown(world, m));
+    ahead::sorted(world, &found, in_repair, &inputs);
+    for group in red_first(world, &found, in_repair) {
         let mut joined = super::joined::fixed(world, &group, &found, &mut inputs, &mut out.stderr);
+        let fixed: Vec<PathBuf> = joined.keys().cloned().collect();
+        let mut judged = ahead::judged(world, &fixed, &inputs);
         for manifest in &group {
             let pre = joined.remove(manifest);
-            turn(world, manifest, (&found, pre), &mut inputs, &mut out);
+            turn(
+                world,
+                manifest,
+                (&found, pre, &mut judged),
+                &mut inputs,
+                &mut out,
+            );
         }
     }
     let _ = writeln!(
@@ -419,14 +451,20 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
     }
 }
 
-// The crates of the call, and what a crate's family's joined call wrote in it where one fixed it.
-type Found<'a> = (&'a [PathBuf], Option<Wrote>);
+// The crates of the call, what a crate's family's joined call wrote in it where one fixed it, and the strict lints made before the turns.
+type Found<'a> = (&'a [PathBuf], Option<Wrote>, &'a mut Judged);
 
 // One crate's turn: passed over where its lint stands green, red with no pass run where it waits on a broken library, else fixed and judged, and its green kept where it is left clean. `pre` is
 // what its family's joined call wrote in it, none where no such call fixed it. Where the turn moved the crate's files the
 // tree's content ids (`inputs`, of every crate `found`) are read again, so a later crate built on it is asked by what it now reads.
 // PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family
-fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Kept, out: &mut Out) {
+fn turn(
+    world: &World,
+    manifest: &Path,
+    (found, pre, judged): Found<'_>,
+    inputs: &mut Kept,
+    out: &mut Out,
+) {
     let dir = shown(world, manifest);
     let began = karo_event_log::guards::event_log_hooks::began();
     let at = manifest.parent().unwrap_or(&world.root);
@@ -443,11 +481,24 @@ fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Ke
         // what is known of this library is of before its turn: a pass of it says so again where it is still broken
         world.broken.forget(manifest);
         let (joined, wrote) = (pre.is_some(), pre.unwrap_or_default());
-        let (code, why, count) = fixed(world, manifest, wrote, joined, &mut out.stderr);
+        let mut known = || {
+            let asked = judged.of(world, manifest, inputs);
+            // a fix that wrote nothing left the crate's red as it was
+            let same = || (sources(at) == before).then(|| ahead::stood(world, manifest, inputs));
+            let ran = asked.or_else(|| same().flatten())?;
+            world.broken.noted_kept(manifest, &ran.stderr);
+            Some(ran)
+        };
+        let say = (
+            &mut known as &mut dyn FnMut() -> Option<Ran>,
+            &mut out.stderr,
+        );
+        let (code, why, count) = fixed(world, manifest, wrote, joined, say);
         (code, why, false, count)
     };
     said(world, manifest, began, code, verdict(code, kept, &why));
     if sources(at) != before {
+        judged.moved();
         *inputs = Kept::read(world, "lint", Reads::Source, found);
     }
     let done = done(stands, &count);

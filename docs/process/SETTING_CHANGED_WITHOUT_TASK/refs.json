@@ -266,6 +266,7 @@
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/02.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/history.md",
+    "docs/process/COMPILER_PLACES_SHARED/history/05.md",
     "docs/process/COMPILER_PLACES_SHARED/ident.json",
     "docs/process/COMPILER_PLACES_SHARED/measurements/looks.jsonl",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
@@ -1293,7 +1294,7 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/05.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near"
     },
     {

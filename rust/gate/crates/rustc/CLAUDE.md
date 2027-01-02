@@ -19,7 +19,7 @@
 | `rustc/laid_over.rs` | a set of `make agent-model` tried on the tests that read its files, in another tree's programs |
 | `rustc/comments.rs`, `light.rs` | a change of comments alone, which compiles nothing; a light tree, where nothing may |
 | `rustc/start.rs` | the commit a tree's change is read from |
-| `rustc/lint.rs`, `lint/` | the lint's passes; `make lint-fix` and what it rewrites (`fix.rs`, `imports.rs`, `rewrite.rs`, `joined.rs`), and what it undoes of its own writes (`undo.rs`); several at once (`wide.rs`) |
+| `rustc/lint.rs`, `lint/` | the lint's passes; `make lint-fix` and what it rewrites (`fix.rs`, `imports.rs`, `rewrite.rs`, `joined.rs`), and what it undoes of its own writes (`undo.rs`); several at once (`wide.rs`); which crates a fix takes, and its lints side by side (`ahead.rs`) |
 | `rustc/fn_length.rs`, `fn_length/split.rs`, `assertline.rs`, `dead.rs` | a function refused as too long; an assert line no passing test reaches; a `pub fn` nothing calls |
 | `rustc/fmtfile.rs` | `make format FILE=` or `CRATE=` |
 | `rustc/cover.rs`, `cover/past.rs`, `cover/red.rs` | the coverage run, its builds past a crate that does not compile, and which step of it failed |

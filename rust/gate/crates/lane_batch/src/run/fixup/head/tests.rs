@@ -191,7 +191,20 @@ fn a_lint_fix_make_cannot_run_is_not_fixed() {
         log: t.path().join("head.log").to_string_lossy().into_owned(),
         said: String::new(),
     };
-    let fixed = making.act(Do::Fix("lib".to_owned()));
-    assert_eq!(fixed, Outcome::Fixed("lib".to_owned(), false));
-    assert!(making.said.contains("make lint-fix CRATE=lib: exit"));
+    let fixed = making.act(Do::Fix(strings(&["lib", "till"])));
+    assert_eq!(fixed, Outcome::Fixed(strings(&["lib", "till"])));
+    assert!(making.said.contains("make lint-fix CRATE=lib till: exit"));
+}
+
+// One call fixes every red crate, so its answer alone says which came out clean.
+#[test]
+fn the_crates_a_lint_fix_left_red_are_those_its_answer_does_not_say_passed() {
+    let crates = || strings(&["lib", "till"]);
+    let out = "words\nanswer: lint-fix passed\tlib\nanswer: lint-fix broke\ttill\nanswer: lint-fix done 2\n";
+    assert_eq!(left_red(crates(), 2, out), ["till"]);
+    assert_eq!(left_red(crates(), 0, out), Vec::<String>::new());
+    // it died before its answer, or something beside the fixes was red
+    assert_eq!(left_red(crates(), 2, ""), crates());
+    let green = "answer: lint-fix passed\tlib\ttill\nanswer: lint-fix done 2\n";
+    assert_eq!(left_red(crates(), 2, green), crates());
 }

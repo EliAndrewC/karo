@@ -9,10 +9,11 @@ use super::fakes::{errs, passes, says, Call};
 use super::phases::phases;
 use super::slot::quick;
 use super::*;
+use crate::rustc::lint::ahead::KNOWN_RED;
 
 // `land` and `lane` of the gate's family and the guard of another, in a repository, run by the fake cargo `cargo`, which is told
 // the tree's root.
-fn shape(
+pub(super) fn shape(
     cargo: impl Fn(&Path, &Call) -> Ran + Send + Sync + 'static,
 ) -> (TempDir, Held<World>, TempDir) {
     let root = scratch("rustc-lint-joined");
@@ -36,10 +37,10 @@ fn shape(
     (root, world, slots)
 }
 
-const LAND: &str = "rust/gate/crates/land";
-const LANE: &str = "rust/gate/crates/lane";
+pub(super) const LAND: &str = "rust/gate/crates/land";
+pub(super) const LANE: &str = "rust/gate/crates/lane";
 
-fn fix(world: &World, crates: &[&str]) -> crate::Reply {
+pub(super) fn fix(world: &World, crates: &[&str]) -> crate::Reply {
     dispatch(
         world,
         &own(&["lint", "--fix", "--crate", &crates.join(" ")]),
@@ -47,7 +48,7 @@ fn fix(world: &World, crates: &[&str]) -> crate::Reply {
 }
 
 // The cargo calls so far in short: the pass (`fix`, `fix all`, `strict`, `strict all`, `fmt`, a `lib` one so named) and what it was asked of.
-fn asked(world: &World) -> Vec<String> {
+pub(super) fn asked(world: &World) -> Vec<String> {
     let made = calls(world)
         .into_iter()
         .filter(|c| !c.starts_with("--version"));
@@ -77,7 +78,7 @@ fn asked(world: &World) -> Vec<String> {
     .collect()
 }
 
-fn lib(root: &Path, krate: &str) -> String {
+pub(super) fn lib(root: &Path, krate: &str) -> String {
     std::fs::read_to_string(root.join(krate).join("src/lib.rs")).unwrap()
 }
 
@@ -85,6 +86,8 @@ fn lib(root: &Path, krate: &str) -> String {
 #[test]
 fn a_family_is_fixed_by_one_call_a_pass_and_each_crate_is_then_linted_strictly_once() {
     let (root, world, _slots) = shape(|_, c| passes(c));
+    // all three known red, so that none is linted first (`lint_ahead.rs`)
+    let world = super::lint_ahead::told(world, &root, &[(KNOWN_RED, "1")]);
     let done = fix(&world, &[LAND, LANE, "rust/guard"]);
     assert_eq!(done.code, 0, "{}", done.stderr);
     let both = "pkg-land+pkg-lane";
@@ -145,7 +148,9 @@ fn a_joined_fix_that_breaks_a_build_is_put_back_and_the_crate_that_broke_it_name
             std::fs::write(root.join(LAND).join("src/lib.rs"), "// broken\n").unwrap();
             // the builder's edit of the other crate, made while the joined pass compiles: cargo does not name it
             std::fs::write(root.join(LANE).join("src/lib.rs"), "// edited\n").unwrap();
-            return errs(101, "       Fixed crates/land/src/lib.rs (1 fix)\n");
+            let words =
+                "       Fixed crates/land/src/lib.rs (1 fix)\nwarning: w\nerror[E0433]: land\n";
+            return errs(101, words);
         }
         if c.is("", &["--fix", "/lane/Cargo.toml"]) {
             return errs(101, "error[E0432]: lane\n");
@@ -169,6 +174,9 @@ fn a_joined_fix_that_breaks_a_build_is_put_back_and_the_crate_that_broke_it_name
         done.stderr
     );
     assert!(!done.stderr.contains(LAND), "{}", done.stderr);
+    // why the joined call failed, from its first error on
+    let why = "the joined fix of 2 crates ended 101, so each is fixed alone: error[E0433]: land\n";
+    assert!(done.stderr.contains(why), "{}", done.stderr);
     let named = format!("rust-checks: lint --fix: a joined fix undone; left as edited meanwhile: {LANE}/src/lib.rs\n");
     assert!(done.stderr.contains(&named), "{}", done.stderr);
 }
@@ -236,6 +244,25 @@ fn a_red_crate_of_a_joined_fix_is_linted_once_and_a_fix_cargo_took_back_is_said(
     let back = "cargo took back every fix of crate `pkg_land`, as one did not compile (in crates/land/src/lib.rs)";
     assert_eq!(done.stderr.matches(back).count(), 1, "{}", done.stderr);
     assert!(calls(&world).iter().any(|c| c.contains("--keep-going")));
+}
+
+// Cargo takes a library an earlier fix left as fresh where no word of clippy's has changed, and builds the one below it anew: the two then
+// do not fit, and the joined fix ends 101.
+#[test]
+fn the_passes_of_a_fix_share_a_name_that_no_other_fix_has() {
+    let named = |crates: &[&str]| -> Vec<String> {
+        let (_root, world, _slots) = shape(|_, c| passes(c));
+        assert_eq!(fix(&world, crates).code, 0);
+        let fixes = calls(&world).into_iter().filter(|c| c.contains("--fix"));
+        fixes
+            .map(|c| c.split("--cfg=karo_fix_").nth(1).unwrap().to_owned())
+            .collect()
+    };
+    let names = [named(&[LAND, LANE]), named(&[LAND, LANE]), named(&[LAND])];
+    for two in &names {
+        assert_eq!((two.len(), &two[0]), (2, &two[1]), "{names:?}");
+    }
+    assert!(names[0] != names[1] && names[1] != names[2], "{names:?}");
 }
 
 #[test]
