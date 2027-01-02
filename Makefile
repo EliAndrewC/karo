@@ -32,7 +32,7 @@ $(foreach v,$(filter-out MAKE% .% SHELL,$(.VARIABLES)),$(if $(filter default,$(o
 	 switches _switch research-deferred research-open tiers tiers-init \
 	 idle-tests \
 	 help \
-	 ci-status gated-check
+	 ci-status gated-check expedite
 
 # PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
 # A STANDALONE TASK NAMES ITS OWN HOME (498 T24): `T=S123` needs no F=, and an exported SPECIFY_FEATURE, or an F= given, is another

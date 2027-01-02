@@ -131,6 +131,7 @@ fn every_run_of_the_push_script_is_read_and_no_mention_of_it() {
         "(cd specs && ../scripts/sync-with-main.sh push)",
         "bash -c 'scripts/sync-with-main.sh push'",
         "D=specs; cd $D; ../scripts/sync-with-main.sh done",
+        "make expedite REASON='the gate hangs'",
     ] {
         assert_eq!(read(run), 1, "{run}");
     }
@@ -142,6 +143,7 @@ fn every_run_of_the_push_script_is_read_and_no_mention_of_it() {
         "scripts/sync-with-main.sh sync-in",
         "scripts/sync-with-main.sh",
         "make done",
+        "echo make expedite",
         "cd /no/such && scripts/sync-with-main.sh push",
     ] {
         assert_eq!(read(mention), 0, "{mention}");

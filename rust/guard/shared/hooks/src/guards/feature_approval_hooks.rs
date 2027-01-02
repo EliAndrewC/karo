@@ -229,7 +229,11 @@ pub(crate) fn judge_staging<'m>(
     out
 }
 
-// The repositories in which the command runs `sync-with-main.sh done` or `push`, which lands the tree it is run from. A command
+// What a command that lands its tree names.
+const PUSHES: [&str; 2] = ["sync-with-main.sh", "expedite"];
+
+// The repositories in which the command runs `sync-with-main.sh done` or `push`, or `make expedite`, which land
+// the tree they are run from. A command
 // that only mentions the script (`echo`, a quoted string, a comment) runs none.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 fn push_repos(cmd: &str, base: &str) -> BTreeSet<String> {
@@ -241,7 +245,9 @@ fn push_repos(cmd: &str, base: &str) -> BTreeSet<String> {
             .iter()
             .map(String::as_str)
             .collect();
-        if matches!(run[..], [script, "done" | "push", ..] if names(script, "sync-with-main.sh")) {
+        if matches!(run[..], [script, "done" | "push", ..] if names(script, "sync-with-main.sh"))
+            || matches!(run[..], [make, ..] if names(make, "make") && run.contains(&"expedite"))
+        {
             places.insert(here.to_owned());
         }
     });
@@ -585,7 +591,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 
 pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer> {
     let input = event.input.to_string();
-    let wanted = input.contains("sync-with-main.sh")
+    let wanted = PUSHES.iter().any(|p| input.contains(p))
         || (input.contains("git") && (input.contains("add") || input.contains("commit")));
     let cmd = event
         .input
@@ -595,7 +601,7 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
         return Vec::new();
     }
     let mut bad = judge_staging(cmd, base, || session.gm_messages());
-    if cmd.contains("sync-with-main.sh") {
+    if PUSHES.iter().any(|p| cmd.contains(p)) {
         for top in push_repos(cmd, base) {
             bad.extend(reopened(&top, || session.gm_messages()));
         }

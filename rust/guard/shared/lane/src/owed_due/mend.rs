@@ -28,7 +28,7 @@ pub struct Mend<'a> {
 }
 
 // Puts `lines` in the place of the list under `common`.
-fn write(common: &Path, lines: &[String]) -> Result<(), String> {
+pub(super) fn write(common: &Path, lines: &[String]) -> Result<(), String> {
     let path = common.join(FILE);
     let tmp = path.with_extension("jsonl.tmp");
     std::fs::write(&tmp, lines.join("\n") + "\n")
@@ -36,9 +36,16 @@ fn write(common: &Path, lines: &[String]) -> Result<(), String> {
         .map_err(|e| format!("{}: {e}", path.display()))
 }
 
-fn lines(common: &Path) -> Vec<String> {
+pub(super) fn lines(common: &Path) -> Vec<String> {
     let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
     text.lines().map(str::to_owned).collect()
+}
+
+// Marks the item `row` closed at `now`, `why` it ended.
+pub(super) fn ended(row: &mut Value, now: u64, why: &str) {
+    row["state"] = json!("done");
+    row["done"] = json!(stamp(now));
+    row["done_note"] = json!(why);
 }
 
 // Writes `m` on the list at `now`; one of the same commit that stands open takes the new batches and answers.
@@ -95,9 +102,7 @@ pub fn close(common: &Path, now: u64, commit: &str, why: &str) -> Result<(), Str
         let mut all = lines(common);
         for (id, mut row) in open(common) {
             if field(&row, MEND) == commit {
-                row["state"] = json!("done");
-                row["done"] = json!(stamp(now));
-                row["done_note"] = json!(why);
+                ended(&mut row, now, why);
                 all[id - 1] = row.to_string();
             }
         }

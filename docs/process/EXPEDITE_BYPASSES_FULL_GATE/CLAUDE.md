@@ -17,15 +17,16 @@ Rules:
   the runner takes the fix back out of `develop` and `staging` and files its repair. No session has to remember it.
 - `gm_told_each_time`: a line of the lane's tells the session to tell the GM, once when a fix goes in and again if it is taken out.
   Nothing waits for his answer.
-- `gate_excused`: a session sends such a fix to `main` only while validation is on, when a fix of the gate itself would wait behind that gate. Its own
-  tests green, the session pushes it with `EXPEDITE_OK`, which excuses `green-local-since-edit` and `merged-engine-green` and nothing
-  else, tells the GM, then runs the full `make done` on `main` and fixes what it finds.
+- `gate_excused`: a session sends such a fix to `main` only while validation is on, when a fix of the gate itself would wait behind that gate. It goes
+  by `make expedite`, from a tree that holds the fix alone over `origin/main`, as one commit, since the push sends all of HEAD: the tests of its crates first, then the full `make done` written on the owed list, then the push with `EXPEDITE_OK`,
+  which excuses `green-local-since-edit`, `merged-engine-green` and the gate's stamp, and nothing else. The session tells the GM, runs that
+  `make done` on `main`, fixes what it finds and closes the item.
 
 A `[blocking]` task is another matter: its hand-in is put first in its batch, and once promoted promotion's runner tries it on `main` by
 itself (`COVERAGE_FLOOR_FULL.direct_route_unasked`), validation on or off. Use `make develop-fix` where that batch cannot get through.
 
-**Escape**: `EXPEDITE_OK="<reason>"` on the push, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks; it opens `gate_excused`
+**Escape**: `make expedite REASON="<reason>"`, which sets `EXPEDITE_OK` on the push, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks; it opens `gate_excused`
 alone. The rules for `develop` have none: a fix the command refuses waits for its promotion.
 
-Kept by hand, by the session that pushes: the part of `gate_excused` that no push can see, which is when it may be used, the tests before
-it, the GM told and `make done` after.
+Kept by hand, by the session that pushes: the part of `gate_excused` that no push can see, which is whether the fix
+mends the gate, and the GM told. An `EXPEDITE_OK` typed on the push itself still passes, with neither step around it held.

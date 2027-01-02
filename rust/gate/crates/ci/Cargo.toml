@@ -20,6 +20,7 @@ karo_gate_core = { path = "../core" }
 karo_gate_plan = { path = "../plan" }
 karo_gate_tree = { path = "../tree" }
 karo_text = { path = "../../../guard/shared/text" }
+karo_lane = { path = "../../../guard/shared/lane" }
 karo_os = { path = "../../../guard/shared/os" }
 karo_base = { path = "../../../guard/shared/base" }
 karo_records = { path = "../../../guard/shared/records" }

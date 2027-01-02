@@ -13,6 +13,7 @@ use karo_os::log::civil;
 use karo_os::os_lock;
 use karo_os::sha1;
 
+pub mod gate;
 pub mod mend;
 pub mod news;
 

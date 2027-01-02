@@ -3,6 +3,36 @@
   "summary": "A fix of what stops promotion goes onto `develop` at once; a check it skipped is run after, and a red takes it out",
   "triggers": [
     {
+      "kind": "looks",
+      "task": "S1636",
+      "rule": "gate_excused",
+      "past_cases": "none on record: 2026-12-26 on, no push in the guard log took EXPEDITE_OK",
+      "figures": {
+        "works": {
+          "target": "look-script SCRIPT=docs/process/EXPEDITE_BYPASSES_FULL_GATE/measurements/2027-01-02/s1636-expedites/looks.py ARGS={start}",
+          "figure": "pushes past the gate by hand: ([0-9.]+)",
+          "above": 0,
+          "before": 0,
+          "clock": false
+        },
+        "unbroken": {
+          "target": "look-script SCRIPT=docs/process/EXPEDITE_BYPASSES_FULL_GATE/measurements/2027-01-02/s1636-expedites/looks.py ARGS={start}",
+          "figure": "full gates owed over a day: ([0-9.]+)",
+          "above": 0,
+          "ongoing": true,
+          "before": 0,
+          "clock": false
+        },
+        "used": {
+          "target": "look-script SCRIPT=docs/process/EXPEDITE_BYPASSES_FULL_GATE/measurements/2027-01-02/s1636-expedites/looks.py ARGS={start}",
+          "figure": "expedites: ([0-9.]+)",
+          "above": 3,
+          "before": 0,
+          "clock": false
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "a fix put on develop by make develop-fix that mended nothing that stopped promotion, or EXPEDITE_OK used for any fix but one of the gate it could not pass"
     }
@@ -11,6 +41,10 @@
     {
       "kind": "tool",
       "what": "the gated push excuses its two green conditions on EXPEDITE_OK alone (rust/gate/crates/ci/src/ci/gated.rs)"
+    },
+    {
+      "kind": "tool",
+      "what": "make expedite pushes only after the crates' own tests are green and the full gate is on the owed list (rust/gate/crates/ci/src/ci/expedite.rs)"
     },
     {
       "kind": "tool",
@@ -31,6 +65,10 @@
     {
       "tests": "rust/gate/crates/ci/src/ci/gated/tests.rs",
       "why": "the push's route and its conditions with no expedite asked"
+    },
+    {
+      "tests": "rust/gate/crates/ci/src/ci/expedite/tests.rs",
+      "why": "the commands it starts and where it reads its reason"
     },
     {
       "tests": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs::a_fix_built_on_a_change_that_waits_or_that_changes_nothing_is_refused",

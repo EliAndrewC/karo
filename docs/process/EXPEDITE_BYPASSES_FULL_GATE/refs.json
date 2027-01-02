@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it -->"
     },
     {
+      "file": "rust/gate/crates/ci/src/ci/expedite.rs",
+      "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
+    },
+    {
       "file": "rust/gate/crates/ci/src/ci/gated.rs",
       "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
     },
@@ -32,6 +36,14 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/skipped.rs",
       "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.skipped_check_run_after"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/owed_due/gate.rs",
+      "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
     }
   ],
   "named_by": [
@@ -67,13 +79,18 @@
     "docs/process/claims-blocks.json",
     "docs/process/hand-edit-checklist.md",
     "docs/process/question-lists/lane.md",
+    "rust/gate/crates/ci/src/ci/expedite.rs",
+    "rust/gate/crates/ci/src/ci/expedite/tests.rs",
     "rust/gate/crates/ci/src/ci/gated.rs",
     "rust/gate/crates/ci/src/ci/gated/tests.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/develop_fix.rs",
     "rust/gate/crates/lane_tier/src/develop_fix.rs",
     "rust/gate/crates/lane_tier/src/develop_fix/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/skipped.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/tests/skipped.rs"
+    "rust/gate/crates/lane_tier/src/snapshot/tests/skipped.rs",
+    "rust/guard/shared/lane/src/owed_due/gate.rs",
+    "rust/guard/shared/lane/src/owed_due/gate/tests.rs",
+    "scripts/make/gate.mk"
   ],
   "names": [
     {
@@ -83,6 +100,10 @@
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
       "name": "scripts/land-tooling.sh"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "S1636"
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
@@ -170,6 +191,14 @@
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/expedite.rs"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/expedite/tests.rs"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
       "name": "rust/gate/crates/ci/src/ci/gated.rs"
     },
     {
@@ -187,6 +216,14 @@
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/skipped.rs"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
+      "name": "S1636"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/measurements/2027-01-02/s1636-expedites/results.md",
+      "name": "S1636"
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/measurements/looks.jsonl",
@@ -233,6 +270,14 @@
     {
       "file": "docs/process/question-lists/lane.md",
       "rule": "EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/expedite.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/expedite/tests.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
     },
     {
       "file": "rust/gate/crates/ci/src/ci/gated.rs",
@@ -297,6 +342,18 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/skipped.rs",
       "rule": "EXPEDITE_BYPASSES_FULL_GATE.skipped_check_run_after"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/owed_due/gate.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/owed_due/gate/tests.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
     }
   ]
 }

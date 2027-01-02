@@ -13,6 +13,8 @@ the others through `develop`, so that is where such a fix is needed first; `main
 - **`gm_told_each_time`: he gave a standing leave, and this is how he sees it used.**
 - **`gate_excused`: those two conditions are the full gate seen from the push.** The others ask different things: whether the feature is
   done, and whether the merge can be made at all.
-  - The stamp check in the sync script is a separate one with an escape of its own, `GATE_STAMP_OK`; such a push needs both.
-  - Nothing records that the full gate is owed but the line the push prints, so a session that does not read it leaves `main` unchecked: a
-    gap, open only while validation is on.
+  - The push sends the tree's whole HEAD, and `develop` runs thousands of commits ahead of `main`. A fix sent from a tree built on
+    `develop` would take every one of them past the gate, so the command asks for the fix alone.
+  - The stamp check in the sync script is a separate one with an escape of its own, `GATE_STAMP_OK`; `make expedite` gives both.
+  - The gate is written down as owed before the push, so a command cut short cannot leave `main` unchecked and unsaid. It is due at once,
+    so a turn's end is held over it.

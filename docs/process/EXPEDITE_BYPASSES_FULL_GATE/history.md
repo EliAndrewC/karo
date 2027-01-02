@@ -126,3 +126,19 @@
   runner name it, filled in (`standing_red_told_with_fix` of `RED_CHARGED_TO_ITS_CAUSE`, since taken out).
 - **Rejected**: the runner putting each mend onto `develop` by itself: in these four it had nothing to put there.
 - **Reopens**: a stop over 60 minutes whose fault `develop` held, its fix on `staging`, and the command not run.
+
+## One command makes the push to `main` and both steps around it (2027-01-02, S1636, `gate_excused`)
+
+- **Weighed**: a further attempt after 461 T101, 461 T130, 503 T42, 530 T13 and S2197, not enough because nothing enforced the rule: the push's escape stood
+  in the code, and the crates' tests before it and the full gate after it were left to the session's memory. **The cause**: one act in three
+  steps, of which a tool held the middle one.
+- **Taken**: `make expedite`, which does the three in order, for the one case `gate_excused` still has, a fix of the gate itself while
+  validation is on. Off, it is refused, and `make develop-fix` serves. Answers RN-156 with `gate_excused`.
+- **Taken**: the two guards that know a push to `main` by its command know this one, so it goes round neither.
+- **Taken**: a tree that holds more than one commit over `origin/main` is refused, as the plan review found: 4,599 stood there that day.
+- **Rejected**: the command picking the fix onto `main` in a tree of its own, as `make develop-fix` does: no tree is kept at `main` for it, and the
+  case is rare.
+- **Rejected**: `EXPEDITE_OK` refused when typed by hand: a push whose command is itself broken would then have no way through.
+- **Rejected**: the owed gate closed by the next green `make done`: that run may stand on a tree without the change.
+- **Measurements**: `measurements/2027-01-02/s1636-expedites/results.md`.
+- **Reopens**: an expedite whose owed gate was closed and never run, or `EXPEDITE_OK` typed by hand where the command served.

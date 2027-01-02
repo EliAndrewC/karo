@@ -1,7 +1,7 @@
 // UNDER THE TIERS NOBODY BUT THE LANE PUSHES TO MAIN. In the develop branch layout main moves only by the lane landing
 // `develop`'s snapshot; a coordinator's filing goes onto `staging` by `make file-staged`, which the correctness tier promotes to
 // `develop` with the hand-ins. So a session's push to main is refused, naming that command: a `git push` whose refspec writes `main`,
-// `scripts/sync-with-main.sh done` or `push`, and `make land-tooling`. The lane's runner pushes from its own process, never through a
+// `scripts/sync-with-main.sh done` or `push`, and the make targets that push ([`MAKES`]). The lane's runner pushes from its own process, never through a
 // session's Bash call, so this hook never sees it; in a repository of any other shape everything passes. `MAIN_PUSH_OK` with a reason is the
 // escape (a repair the GM asked for by hand).
 //
@@ -18,6 +18,9 @@ use karo_tree_walk::tree;
 // The escape.
 // ESCAPE RECORDED ELSEWHERE: MAIN_PUSH_OK
 pub const TOKEN: &str = "MAIN_PUSH_OK";
+
+// The make targets that push to main.
+const MAKES: [&str; 2] = ["land-tooling", "expedite"];
 
 // A push to main the hook refuses: the command as written and the repository it stands in.
 #[derive(Debug, PartialEq, Eq)]
@@ -76,7 +79,7 @@ fn pushes(words: &[&str], dir: &str) -> Option<String> {
     }
     let at = spelled::command_at(words);
     let word = *words.get(at)?;
-    if spelled::names(word, "make") && words[at + 1..].contains(&"land-tooling") {
+    if spelled::names(word, "make") && words[at + 1..].iter().any(|w| MAKES.contains(w)) {
         let c = words[at + 1..]
             .windows(2)
             .find(|w| w[0] == "-C")
@@ -98,8 +101,11 @@ fn staged(repo: &str) -> bool {
 // The first push to main of `cmd` from such a clone, the shell standing in `standing` ("" where the event named none).
 #[must_use]
 pub fn hit(cmd: &str, standing: &str) -> Option<Push> {
-    // the cheap test first: a command naming none of the three needs no parsing
-    if !(cmd.contains("push") || cmd.contains("sync-with-main") || cmd.contains("land-tooling")) {
+    // the cheap test first: a command naming none of them needs no parsing
+    if !(cmd.contains("push")
+        || cmd.contains("sync-with-main")
+        || MAKES.iter().any(|m| cmd.contains(m)))
+    {
         return None;
     }
     let mut dir = standing.to_owned();

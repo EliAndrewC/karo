@@ -81,10 +81,13 @@ fn excused(c: Condition, expedite: Option<&str>) -> Condition {
     }
 }
 
+// What the picture's text holds where a condition was excused on an expedite.
+pub(super) const EXPEDITED: &str = ": EXPEDITED - ";
+
 // The expedite kept in the guard log at `log`, where the picture's `text` says a condition was excused on it.
 // PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
 fn record_expedite(text: &str, expedite: Option<&str>, log: &Path) {
-    let Some(why) = expedite.filter(|_| text.contains(": EXPEDITED - ")) else {
+    let Some(why) = expedite.filter(|_| text.contains(EXPEDITED)) else {
         return;
     };
     let entry = karo_os::log::Entry {
@@ -141,7 +144,11 @@ fn verdict_of(conditions: &[Condition]) -> String {
 // PROCESS: PAID_CI_RUN_CONDITIONS.all_conditions_shown
 // The whole picture: the text, and the verdict (`PUSH`, or `REFUSE(<the first failing condition>)`).
 // NAMES MAIN: lands on main
-fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), String> {
+pub(super) fn picture(
+    root: &Path,
+    specify: Option<&str>,
+    expedite: Option<&str>,
+) -> Result<(String, String), String> {
     let delta_now = delta::compute_delta(root, karo_project::text("origin/{branches.main}"))?;
     let st = state::read(root)?;
     let lane = stamp::lane_attempt();
@@ -167,17 +174,10 @@ fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), Strin
         }
     };
     let key = delta::engine_key(root, &tree)?;
-    let expedite = std::env::var("EXPEDITE_OK").ok();
     let conditions = [
         feature_complete(&feature),
-        excused(
-            green_since_edit(st.as_ref(), &now, attempt),
-            expedite.as_deref(),
-        ),
-        excused(
-            merged_engine_green(st.as_ref(), &key, attempt),
-            expedite.as_deref(),
-        ),
+        excused(green_since_edit(st.as_ref(), &now, attempt), expedite),
+        excused(merged_engine_green(st.as_ref(), &key, attempt), expedite),
     ];
     for c in &conditions {
         let _ = writeln!(
@@ -192,7 +192,7 @@ fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), Strin
     Ok((text, verdict))
 }
 
-fn fetch(root: &Path) {
+pub(super) fn fetch(root: &Path) {
     let _ = karo_os::spawn::output(
         Command::new("git")
             .arg("-C")
@@ -209,7 +209,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> crate::Reply {
     }
 }
 
-// `karo-gate ci status [--route] | gated-check`.
+// `karo-gate ci status [--route] | gated-check | expedite`.
 // NAMES MAIN: lands on main
 fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -221,14 +221,15 @@ fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
         }
         ["status"] => {
             fetch(root);
-            picture(root, specify).map(|(text, verdict)| {
+            let expedite = std::env::var("EXPEDITE_OK").ok();
+            picture(root, specify, expedite.as_deref()).map(|(text, verdict)| {
                 reply(format!("{text}verdict: {verdict}\n"), String::new(), 0)
             })
         }
         ["gated-check"] => {
             fetch(root);
-            picture(root, specify).map(|(text, verdict)| {
-                let expedite = std::env::var("EXPEDITE_OK").ok();
+            let expedite = std::env::var("EXPEDITE_OK").ok();
+            picture(root, specify, expedite.as_deref()).map(|(text, verdict)| {
                 record_expedite(&text, expedite.as_deref(), &karo_os::log::dir());
                 reply(
                     format!("{text}verdict: {verdict}\n"),
@@ -237,10 +238,11 @@ fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
                 )
             })
         }
+        ["expedite"] => return super::expedite::cli(root, specify),
         _ => {
             return reply(
                 String::new(),
-                "usage: karo-gate ci status [--route] | gated-check\n".to_owned(),
+                "usage: karo-gate ci status [--route] | gated-check | expedite\n".to_owned(),
                 2,
             )
         }

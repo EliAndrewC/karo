@@ -49,6 +49,7 @@ fn every_route_to_main_is_refused_naming_make_file_staged() {
         ),
         ("make land-tooling FILES=scripts/x.sh", root.as_str()),
         (&*format!("make -C {root} land-tooling FILES=x"), "/"),
+        ("make expedite REASON=\"the gate hangs\"", root.as_str()),
         (
             "NO_BRANCH_OK=\"a hand repair\" git push origin HEAD:main",
             root.as_str(),
@@ -85,6 +86,7 @@ fn off_the_layout_on_the_escape_and_off_main_everything_passes() {
         ("scripts/sync-with-main.sh sync-in", root.as_str()),
         ("make land F=464 T=T61", root.as_str()),
         ("echo push to main", root.as_str()),
+        ("make task-add TITLE=\"we expedite it\"", root.as_str()),
         // no place to read: a relative path from nowhere, or no repository there
         ("git push origin HEAD:main", ""),
         ("scripts/sync-with-main.sh done", ""),

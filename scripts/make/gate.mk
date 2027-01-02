@@ -110,6 +110,10 @@ engine-key:      ## [project] the content hash the gate and the push key on   RE
 gated-check:    ## [project] {internal} a gated push may land: its conditions, refused unless each holds. Called by sync-with-main.sh
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" ci gated-check
 
+# PROCESS: EXPEDITE_BYPASSES_FULL_GATE.gate_excused
+expedite:       ## [project] a fix of the gate itself, which would wait behind the gate it mends, sent to main past the full gate (S1636): refused at once with validation off, where make develop-fix serves, with changes uncommitted, in a tree that holds more over origin/main than the fix as one commit, since the push sends all of HEAD, or where the push needs no expedite or would be refused for anything but the green gate; then the tests of the crates it changes, the full make done written on the owed list, and the push with EXPEDITE_OK; a red test or a refused push leaves main and the list as they were. In the command, MAIN_PUSH_OK="<why>" too, as for every push to main by hand   REASON="<the gate's fault, and why its fix cannot pass it>"
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" ci expedite
+
 LOGRUN = "$(TOOLS_AT)/scripts/gates/karo-gate.sh" log run
 
 RUNSTATS = "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure runstats

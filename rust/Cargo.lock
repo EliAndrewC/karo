@@ -245,6 +245,7 @@ dependencies = [
  "karo_gate_plan",
  "karo_gate_tree",
  "karo_held_git",
+ "karo_lane",
  "karo_os",
  "karo_project",
  "karo_records",

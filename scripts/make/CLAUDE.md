@@ -18,7 +18,7 @@ its recipe there (`grep -n -A12 '^<target>:' scripts/make/<file>`), never the wh
 | file | what it holds | targets |
 |---|---|---|
 | `project.mk` | Which files are the project's own: none here; the map project's stand in its repository. | |
-| `gate.mk` | The whole gate and what it runs: make done, make static, make quick, make verify, the push's conditions. | _doc-checks _quick _reference builder-status bypass-audit ci-status diff-run doc-checks done engine-key fresh-tally gated-check guard has-target idle-tests page-check preflight quick rust-tooling static verify verify-wait |
+| `gate.mk` | The whole gate and what it runs: make done, make static, make quick, make verify, the push's conditions. | _doc-checks _quick _reference builder-status bypass-audit ci-status diff-run doc-checks done engine-key expedite fresh-tally gated-check guard has-target idle-tests page-check preflight quick rust-tooling static verify verify-wait |
 | `rust.mk` | The Rust crates' tests, lint, format and compile checks, and what a crate's split would save. | counters-inert crate-* format lint-* rust-changed rust-compiles rust-fill rust-recheck rust-test scratch-build test-times under-load |
 | `switches.mk` | The iteration switches and the validation tiers' settings; the agents' models; the hourly step-back turned off and on. | _switch agent-model builders-set claims-clean claims-report-only port-* research-deferred research-open step-back-* switches tiers |
 | `upkeep.mk` | The disk, the backups, the generated pages, the repository's settings and state. | agent-sync audit audits backup cache-clean disk-* docs docs-audit git-settings help land-tooling scratch-sweep state-* step-back use-feature |
