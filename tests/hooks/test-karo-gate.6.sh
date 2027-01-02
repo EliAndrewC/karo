@@ -135,14 +135,14 @@ crates_world() {
   local w k
   world; develop v31 rust/gate/crates/core/lib.rs v31; laid
   w="$M/.worktrees/dw"; git -C "$C" worktree add -q "$w" develop 2>/dev/null
-  for k in plan task cohort claims measure; do
+  for k in plan task cohort claims measure process_checks; do
     mkdir -p "$w/rust/gate/crates/$k"; echo a > "$w/rust/gate/crates/$k/lib.rs"
     printf '[package]\nname = "%s"\n\n[dependencies]\nkaro_gate_core = { path = "../core" }\n' "$k" > "$w/rust/gate/crates/$k/Cargo.toml"
   done
   printf '[package]\nname = "lane"\n\n[dependencies]\nkaro_gate_task = { path = "../task" }\n' > "$w/rust/gate/crates/lane/Cargo.toml"
   printf '[package]\nname = "rustc"\n\n[dependencies]\nkaro_gate_core = { path = "../core" }\n' > "$w/rust/gate/crates/rustc/Cargo.toml"
   mkdir -p "$w/rust/gate/src"; echo a > "$w/rust/gate/src/lib.rs"
-  { printf '[package]\nname = "gate"\n\n[dependencies]\n'; for k in checks plan lane cohort claims measure; do printf '%s = { path = "crates/%s" }\n' "$k" "$k"; done; } > "$w/rust/gate/Cargo.toml"
+  { printf '[package]\nname = "gate"\n\n[dependencies]\n'; for k in checks plan lane cohort claims measure process_checks; do printf '%s = { path = "crates/%s" }\n' "$k" "$k"; done; } > "$w/rust/gate/Cargo.toml"
   git -C "$w" add -A && git -C "$w" commit -qm manifests; git -C "$C" worktree remove --force "$w"
   develop v32; laid; dev32=$LAID
 }
@@ -651,6 +651,9 @@ reaches() { (. "$ROOT/scripts/hooks/lib/tool-source.sh"; tools_command_paths "$L
 while read -r verb file wanted what; do is "$what" "$wanted" "$(reaches "$verb" "$file")"; done <<'EOP'
 plan gate/crates/checks/lib.rs yes an edit of the checks crate reaches make decide, whose lint it is
 push-checks gate/crates/checks/lib.rs yes a checks edit reaches push-checks, which runs the checks
+check gate/crates/process_checks/lib.rs yes a process check edit reaches a check, whose command line is handed them
+plan gate/crates/process_checks/lib.rs yes a process check edit reaches make decide, whose lint is handed them
+push-checks gate/crates/process_checks/lib.rs yes a process check edit reaches push-checks
 check gate/src/lib.rs yes an edit of the dispatch reaches a check
 check gate/Cargo.toml yes an edit of the gate's manifest reaches a check
 check Cargo.lock yes an edit of the lockfile reaches a check

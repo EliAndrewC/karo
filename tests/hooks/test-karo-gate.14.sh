@@ -115,18 +115,37 @@ named() { awk '/^\[/ { on = /^\[dependencies/ } on' "$PROGRAMS/$1/Cargo.toml" | 
 for v in reviews:reviews lane:lane lane-step:lane land:land tick:land backup-push:land task-add:task builder-done:task queue:task check:checks measure:measure; do
   is "${v%%:*}: every crate its program calls is compared" "" "$( (missed "${v%%:*}" $(named "${v##*:}")) )"
 done
-# `<verb> <crate>...` a line, from `pub use <project>_gate_<crate>::{<names>}` and the arms' `"<verb>" => ...<name>::`
+# `<verb> <crate>...` a line, from `pub use <project>_gate_<crate>::{<names>}`, a crate's full name, and the arms' `"<verb>" => ...<name>::`;
+# a function of the file's own that an arm names (`checked`) counts for what its body calls (S3791), so the file is read twice
 arms() {
-  awk '/^pub use [a-z0-9]+_gate_/ { c = $3; sub(/^[a-z0-9]+_gate_/, "", c); sub(/[:;].*/, "", c); l = $0
-         sub(/^pub use [a-z0-9]+_gate_[a-z_]*(::)?/, "", l); gsub(/[{},;]| as /, " ", l); n = split(l, a, " "); for (i = 1; i <= n; i++) of[a[i]] = c; next }
+  awk 'function calls(l, out,   w, c) {  # out[<n>]: the crates l calls by a name or in full, in order; n of them
+         n = 0
+         while (match(l, /[a-z0-9_]+::/)) {
+           w = substr(l, RSTART, RLENGTH - 2); l = substr(l, RSTART + RLENGTH); c = ""
+           if (w in of) c = of[w]; else if (w ~ /^[a-z0-9]+_gate_/) { c = w; sub(/^[a-z0-9]+_gate_/, "", c) }
+           if (c != "") out[++n] = c
+         }
+         return n
+       }
+       function add(c) { if (!((verb, c) in seen)) { seen[verb, c]; got[verb] = got[verb] " " c } }
+       FNR == 1 { pass++; fn = ""; on = 0 }
+       pass == 1 && /^pub use [a-z0-9]+_gate_/ { c = $3; sub(/^[a-z0-9]+_gate_/, "", c); sub(/[:;].*/, "", c); l = $0
+         sub(/^pub use [a-z0-9]+_gate_[a-z_]*(::)?/, "", l); gsub(/[{},;]| as /, " ", l); k = split(l, a, " "); for (i = 1; i <= k; i++) of[a[i]] = c; next }
+       /^ *\/\// { next }
+       pass == 1 && /^fn / { fn = $2; sub(/[(<].*/, "", fn); if (fn ~ /^arm_/) fn = ""; else body[fn] = "" }
+       pass == 1 { if (fn != "") body[fn] = body[fn] " " $0; if (/^}/) fn = ""; next }
        /^fn / { on = /^fn arm_/ }
        !on { next }
-       /^        "[a-z-]+" =>/ { verb = $1; gsub(/"/, "", verb); verbs[++k] = verb }
+       /^        "[a-z-]+" =>/ { verb = $1; gsub(/"/, "", verb); verbs[++v] = verb }
        /^        _ =>/ { verb = "" }
-       verb != "" { l = $0; while (match(l, /[a-z_]+::/)) { w = substr(l, RSTART, RLENGTH - 2); if (w in of && !((verb, of[w]) in seen)) { seen[verb, of[w]]; got[verb] = got[verb] " " of[w] } l = substr(l, RSTART + RLENGTH) } }
-       END { for (i = 1; i <= k; i++) print verbs[i] got[verbs[i]] }' "$PROGRAMS/rest/src/lib.rs"
+       verb != "" {
+         calls($0, out); for (i = 1; i <= n; i++) add(out[i])
+         l = $0; gsub(/"[^"]*"|::[a-z0-9_]+/, " ", l); gsub(/[^a-z0-9_]+/, " ", l); k = split(l, a, " ")
+         for (j = 1; j <= k; j++) if (a[j] in body) { calls(body[a[j]], out); for (i = 1; i <= n; i++) add(out[i]) }
+       }
+       END { for (i = 1; i <= v; i++) print verbs[i] got[verbs[i]] }' "$PROGRAMS/rest/src/lib.rs" "$PROGRAMS/rest/src/lib.rs"
 }
-read -r _ first < <(arms | grep '^plan '); is "the arms are read: plan's crates" "plan checks" "$first"
+read -r _ first < <(arms | grep '^plan '); is "the arms are read: plan's crates, those of a function it hands on among them" "plan checks process_checks" "$first"
 while read -r verb crates; do
   is "$verb: every crate its arm calls is compared" "" "$( (missed "$verb" $crates) )"
 done < <(arms)
