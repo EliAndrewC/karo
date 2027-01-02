@@ -367,6 +367,7 @@
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2583-reviews-by-type/results.md",
@@ -1816,6 +1817,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history/02.md",
       "rule": "TASK_USAGE_LOGGED.reported_from_log_alone"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "rule": "TASK_USAGE_LOGGED.ttt_told_one_way"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
