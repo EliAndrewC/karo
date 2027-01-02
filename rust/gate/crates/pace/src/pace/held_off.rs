@@ -9,7 +9,7 @@
 // These are the queue's own ends, but for a repair closed in a way that no log dates, whose hold counts for nothing. Of a task whose file was never closed no landing is found, and the brief ends it.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use karo_os::iso::parse;
@@ -20,7 +20,7 @@ use serde_json::Value;
 
 use super::finished::{self, branch, closings, Closings, Done};
 use super::waits::Waits;
-use super::{git, lines, minutes, promotion, utc};
+use super::{git, lines, minutes, promotion, utc, waited};
 
 // How long a hold that names nothing stands: the queue crate's `EARLY_S`, which a test here holds equal. That crate is not built for one number.
 // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
@@ -209,33 +209,53 @@ fn mended(common: &Path) -> (BTreeMap<String, String>, BTreeMap<String, f64>) {
     (commits, moot)
 }
 
-// What tells when a thing waited for was there: the tasks closed and repairs answered by their commits, `develop`'s moves, and the repairs closed
-// as moot.
+// What tells when a thing waited for was there: the tasks closed and repairs answered by their commits, what `develop` held and when, the oldest
+// first, the mends put onto it alone, the commits taken out again, and the repairs closed as moot.
 #[derive(Default)]
 struct Landings {
     closed: Closings,
-    log: promotion::Log,
+    stood: Vec<(f64, String)>,
+    fixes: Vec<(f64, String)>,
+    out: BTreeSet<String>,
     moot: BTreeMap<String, f64>,
 }
 
-// When `develop` took the commit that closed the file `task`, or answered the repair. A task that none is known for has not landed. A repair
-// with neither a commit nor a moot line may be closed in a way that no log dates: the wait for it is told as one, never as held.
+// When `develop` first held a commit that closed the file `task`, or answered the repair. One laid there past promotion stands in two commits,
+// the lane's own on `develop` and `staging`'s, and the earlier counts. A task that none is known for has not landed. A repair with neither
+// a commit nor a moot line may be closed in a way that no log dates: the wait for it is told as one, never as held.
 fn landed(common: &Path, by: &Landings, task: &str) -> f64 {
-    let Some((hash, _)) = by.closed.iter().find(|(_, n)| n.iter().any(|f| f == task)) else {
+    let named = by
+        .closed
+        .iter()
+        .filter(|(_, n)| n.iter().any(|f| f == task));
+    let all: Vec<&String> = named.map(|(hash, _)| hash).collect();
+    if all.is_empty() {
         let unknown = if task.starts_with('r') {
             f64::MIN
         } else {
             f64::MAX
         };
         return by.moot.get(task).copied().unwrap_or(unknown);
+    }
+    let kept = all.into_iter().filter(|hash| !by.out.contains(*hash));
+    kept.map(|hash| reached(common, by, hash))
+        .fold(f64::MAX, f64::min)
+}
+
+// When `develop` first held the commit `hash`. Only what it held since the commit was made is asked, and each in turn: a merge tells of a
+// `develop` that may have moved on a moment before.
+fn reached(common: &Path, by: &Landings, hash: &str) -> f64 {
+    let made = git(common, &["show", "-s", "--format=%ct", hash]).unwrap_or_default();
+    let Ok(made) = made.trim().parse::<f64>() else {
+        return f64::MAX;
     };
-    let holds = |v: &Value| {
-        let asked = ["merge-base", "--is-ancestor", hash, promotion::end(v)];
-        git(common, &asked).is_ok()
-    };
-    let moves = &by.log.moves;
-    let first = moves.partition_point(|(_, v)| !holds(v));
-    moves.get(first).map_or(f64::MAX, |(at, _)| *at)
+    let holds = |rev: &str| git(common, &["merge-base", "--is-ancestor", hash, rev]).is_ok();
+    let from = by.stood.partition_point(|(at, _)| *at < made);
+    let first = by.stood[from..].iter().find(|(_, rev)| holds(rev));
+    // a mend put there alone took none of the commits before it along
+    let fixed = by.fixes.iter().find(|(_, change)| change == hash);
+    let first = first.into_iter().chain(fixed).map(|(at, _)| *at);
+    first.fold(f64::MAX, f64::min)
 }
 
 // The minutes in which each of `done` stood held off, taken out of those between its builders and kept beside them.
@@ -270,7 +290,9 @@ pub fn leave_out(common: &Path, done: &mut [Done], now: f64) {
     if holds.iter().any(|h| !h.on.is_empty()) {
         landings.closed = closings(common, (karo_project::text("{branches.develop}"), &since))
             .unwrap_or_default();
-        landings.log = promotion::log(common, now).unwrap_or_default();
+        let log = promotion::log(common, now).unwrap_or_default();
+        landings.stood = waited::stood(common, &log, &since);
+        (landings.fixes, landings.out) = (log.fixes, log.out);
         let (commits, moot) = mended(common);
         for (repair, commit) in commits {
             landings.closed.entry(commit).or_default().push(repair);

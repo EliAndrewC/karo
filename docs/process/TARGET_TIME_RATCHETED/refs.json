@@ -644,6 +644,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3787"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "532 T26"
     },
     {
@@ -1372,6 +1376,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3787"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "537 T06"
     },
     {
@@ -1569,6 +1577,26 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-02/s3778-laid/results.md",
       "name": "S3778"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-02/s3787-laid-holds/holds.py",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-02/s3787-laid-holds/results.md",
+      "name": "S2322"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-02/s3787-laid-holds/results.md",
+      "name": "S2349"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-02/s3787-laid-holds/results.md",
+      "name": "S2417"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-02/s3787-laid-holds/results.md",
+      "name": "S3787"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",

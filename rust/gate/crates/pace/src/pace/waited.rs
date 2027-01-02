@@ -118,6 +118,32 @@ fn holding(
     Ok(all.lines().filter_map(|h| place.get(h).copied()).max())
 }
 
+// What `develop` held since `since`, the oldest first, each as the time and a commit it stood at or had come from: the lane's moves and laid
+// lines, the lane's own commits that laid paperwork there, and where a move by hand had put it.
+pub(super) fn stood(common: &Path, log: &Log, since: &str) -> Vec<(f64, String)> {
+    let told = log.moves.iter().chain(&log.laid);
+    let mut all: Vec<(f64, String)> = told.map(|(t, v)| (*t, end(v).to_owned())).collect();
+    let since = format!("--since={since}");
+    let grep = BY_HAND.map(|b| format!("--grep=^{b}"));
+    let hand = [
+        &branch(common),
+        "--first-parent",
+        &since,
+        &grep[0],
+        &grep[1],
+    ];
+    let hand = commits(common, &hand).unwrap_or_default();
+    all.extend(hand.iter().map(|c| (c.at, format!("{}^2", c.commit.0))));
+    let (on, grep) = (
+        karo_project::text("{branches.develop}"),
+        format!("--grep=^{}", LAID.0),
+    );
+    let own = commits(common, &[&on, "--no-merges", &since, &grep]).unwrap_or_default();
+    all.extend(own.into_iter().map(|c| (c.at, c.commit.0)));
+    all.sort_by(|a, b| a.0.total_cmp(&b.0));
+    all
+}
+
 // The records and filings of `range` laid onto `develop` as commits of their own: each landing whose every file is among those laid, as they
 // stood at a commit of `staging` that holds it, was on `develop` from then.
 fn laid(common: &Path, range: &str, line: &[Change], at: &mut [Reached]) -> Result<(), String> {

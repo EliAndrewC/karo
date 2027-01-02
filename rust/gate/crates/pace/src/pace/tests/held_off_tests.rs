@@ -128,6 +128,73 @@ fn a_hold_for_a_task_ends_once_develop_holds_it() {
     assert_eq!(split(&w.look(T0)), [(220.0, 180.0), (250.0, 150.0)]);
 }
 
+// SLOW: each way onto `develop` is told by the shape of git's history alone, so the test needs the merges of a real one
+// Catches a hold told on till the next move though the task it waits for was on `develop` before: laid there by a commit of the lane's own or by a
+// `laid` line, put there as a mend, or moved there by hand; and one ended by a closing that was taken out again, or by what a mend left behind.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_hold_for_a_task_ends_when_its_closing_is_laid_onto_develop() {
+    let tasks = ["S1", "S2", "S3", "S4", "S5", "S6"].map(|id| ("standalone", id, 400.0));
+    let w = world("pace-held-laid", &tasks);
+    let tree = &w.place.tree;
+    let own = |n: usize| format!("specs/open/standalone-tasks/S{n}.md");
+    for n in 11..=16 {
+        w.file(&own(n), &format!("// S{n}\n"));
+    }
+    let base = w.lands("a.md", "filed", &at("00:10"));
+    for n in 1..=6 {
+        let on = json!({"after": format!("standalone S{}", n + 10)});
+        early(&w, "01:00", &format!("standalone S{n}"), &on);
+    }
+    let closes = |n: usize, what: &str, clock: &str| {
+        std::fs::remove_file(tree.join(own(n))).unwrap();
+        w.lands(&format!("{}.md", clock.replace(':', "-")), what, &at(clock))
+    };
+    let on = |branch: &str| git(tree, &["checkout", "-q", branch]).unwrap();
+    let merges = |what: &str, clock: &str| {
+        git(tree, &["merge", "-q", "--no-commit", "--no-ff", "develop"]).unwrap();
+        w.lands(&format!("{}.md", clock.replace(':', "-")), what, &at(clock))
+    };
+    git(tree, &["branch", "-f", "develop", &base]).unwrap();
+    // S11: a commit of the lane's own, beside `staging`'s
+    let first = closes(11, "S11 dropped", "01:30");
+    on("develop");
+    let laid = format!("file-staged: staging's {first} laid onto develop {base}, records alone");
+    closes(11, &laid, "02:00");
+    on("staging");
+    merges("file-staged: develop's tip taken into staging", "02:05");
+    // S12: a `laid` line
+    let second = closes(12, "S12 dropped", "02:10");
+    w.lane(&at("02:30"), "laid", &json!({"snapshot": second}));
+    // S16's closing waits while the mend that closes S13 goes ahead of it
+    closes(16, "S16: done", "02:35");
+    let third = closes(13, "S13: a mend", "02:40");
+    w.lane(&at("03:00"), "develop-fix", &json!({"change": third}));
+    // S14: moved by hand, told by the merge alone
+    on("develop");
+    closes(14, "S14: done", "03:10");
+    on("staging");
+    merges(
+        "take develop: the fixed promotion merged into staging",
+        "03:30",
+    );
+    // S15: taken out, and closed again
+    let out = closes(15, "S15: done", "03:40");
+    w.file(&own(15), "// S15\n");
+    let back = w.lands("b.md", "eject: revert S15", &at("03:50"));
+    w.lane(
+        &at("03:50"),
+        "revert",
+        &json!({"reverted": out, "to": back}),
+    );
+    w.moves(&at("04:00"), &base, &back);
+    let last = closes(15, "S15: mended", "04:10");
+    w.moves(&at("05:00"), &back, &last);
+    git(tree, &["branch", "-f", "develop", &last]).unwrap();
+    let held = [60.0, 90.0, 120.0, 150.0, 240.0, 180.0];
+    assert_eq!(split(&w.look(T0)), held.map(|h| (400.0 - h, h)));
+}
+
 // Catches a hold told on past a change of the task's text, which lifts it in the queue, one ended by a note folded into the text or by a change
 // that its move kept nothing to tell by, and one that waits for a lane repair told on past the repair's landing, its moot
 // close, or for as long as no log says what became of it.

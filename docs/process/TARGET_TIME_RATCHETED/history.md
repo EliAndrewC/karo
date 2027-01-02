@@ -171,3 +171,13 @@
 - **Rejected**: laid work counted with the seconds it took: many such would better the mean while promotion is stuck.
 - **Measurements**: `measurements/2027-01-02/s3778-laid/results.md`.
 - **Reopens**: a look whose longest waits name a landing that `develop` held before, or a change on neither side of the count.
+
+## A hold for a task ends when the task's closing is laid onto `develop`, not at the next move (2027-01-02, S3787, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S3778, not enough because left by plan: it filed `landed` of `held_off.rs` as `S3787`. **The cause**: each
+  reading of when work reached `develop` knew `moved` lines alone.
+- **Taken**: `waited::stood` lists what `develop` held and when, by moves, `laid` lines, the lane's own laying commits and moves by hand; `landed`
+  asks it of every commit that closed the task, `make develop-fix` beside it, and passes over a closing taken out again.
+- **Rejected**: `waited::held` here too: it tells of `staging`'s own line since one move, and a hold may wait days for a commit off that line.
+- **Measurements**: `measurements/2027-01-02/s3787-laid-holds/results.md`: no hold had been told too long yet.
+- **Reopens**: a look with a task told as held off past the time `develop` held what it waited for.
