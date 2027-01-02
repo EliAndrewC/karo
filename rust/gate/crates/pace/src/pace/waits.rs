@@ -4,7 +4,7 @@
 // and, after a hold or a light give-back, the queue for as long as no builder place stood empty. Also (S3764) a hold set by `make pool-hold` or
 // `make run-stop`, from its `hold-set` line to the `hold-lifted` one, or to the task's next brief: a task's own hold, its whole feature's
 // (named by the number alone), or a category's (`CATEGORY=` or a switch's `research` and `map`,
-// its `hold-category-set` line naming the tasks), each ended by its own lift.
+// its `hold-category-set` line naming the tasks), each ended by its own lift. Also (S3805) the time the task lay outside the designated work, by [`outside`].
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::BTreeMap;
@@ -21,6 +21,8 @@ use super::{lines, utc};
 const PAUSED: [&str; 2] = ["under the pool's pause", "the pool is paused"];
 
 pub type Span = (f64, f64);
+
+mod outside;
 
 // A hold set or lifted.
 struct Held {
@@ -64,6 +66,8 @@ pub struct Waits {
     pool: Vec<(f64, Value, Vec<String>)>,
     // each setting and lift of a hold
     held: Vec<Held>,
+    // each time that designated work stood
+    designated: Vec<outside::Designation>,
     // in which no builder could be started on any task
     stopped: Vec<Span>,
     // in which every builder place was taken
@@ -118,6 +122,7 @@ impl Waits {
         let held = held.flat_map(|(at, v)| holds(at, &v));
         Waits {
             held: held.collect(),
+            designated: outside::read(common),
             pool,
             stopped,
             full,
@@ -140,10 +145,8 @@ impl Waits {
                 .iter()
                 .filter(|(_, _, of)| of.iter().any(|f| f == task))
         };
-        let briefs: Vec<(f64, &Value)> = own()
-            .filter(|(_, v, _)| v["event"] == "brief")
-            .map(|(at, v, _)| (*at, v))
-            .collect();
+        let started = || own().filter(|(_, v, _)| v["event"] == "brief");
+        let briefs: Vec<(f64, &Value)> = started().map(|(at, v, _)| (*at, v)).collect();
         let next = |from: f64| briefs.iter().find(|(at, _)| *at > from);
         let mut gaps = Vec::new();
         let mut asked = self.stopped.clone();
@@ -157,6 +160,13 @@ impl Waits {
                 continue;
             };
             gaps.push((*at, *brief));
+            if b["repair"].is_null() {
+                // a builder is given all that its brief names, and one of them in has the rest in
+                let with = started().find(|(t, ..)| t == brief);
+                let with = with.map_or(&[][..], |(_, _, of)| of);
+                let gap = (*at, *brief);
+                asked.extend(outside::of(&self.designated, gap, with, &briefs));
+            }
             if event == "light-back" {
                 queued.push(*at);
             } else if event == "done" {

@@ -437,3 +437,132 @@ fn a_whole_features_hold_and_a_categorys_are_not_lost_between_two_builders() {
     let held = [60.0, 120.0];
     assert_eq!(split(&w.look(T0)), held.map(|h| (300.0 - h, h)));
 }
+
+// Catches the days a task lay outside the designated work told as lost (S3805), a wait inside it told as held off, be it in by its name, its
+// feature, an earlier brief or another's sake, and a repair's wait left out.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn time_outside_the_designated_work_is_not_lost_between_two_builders() {
+    // each task's brief an hour on or more, what it says, and the minutes held off
+    let cases = [
+        // named as it waited, and not at all
+        ("standalone", "S1", "04:00", json!("designated"), 120.0),
+        ("standalone", "S2", "04:00", json!("outside"), 180.0),
+        // its feature named at the setting
+        (
+            "530",
+            "T1",
+            "04:00",
+            json!("of feature 530, designated"),
+            0.0,
+        ),
+        // for the sake of one named at 02:00, of one never named, and by a mark no log dates
+        (
+            "standalone",
+            "S3",
+            "04:00",
+            json!("come of standalone S8"),
+            60.0,
+        ),
+        (
+            "standalone",
+            "S4",
+            "04:00",
+            json!("standalone S8 waits on it"),
+            60.0,
+        ),
+        (
+            "standalone",
+            "S5",
+            "04:00",
+            json!("come of standalone S99"),
+            0.0,
+        ),
+        (
+            "standalone",
+            "S6",
+            "04:00",
+            json!("a complaint of the GM's waits on it"),
+            0.0,
+        ),
+        // briefed after the end at 05:00, and under the next designation, whose names are its own
+        ("standalone", "S7", "05:30", Value::Null, 240.0),
+        ("standalone", "S9", "07:00", json!("designated"), 270.0),
+    ];
+    let all = cases.clone().map(|(f, id, ..)| (f, id, 400.0));
+    let more = ["S10", "S11", "S12"].map(|id| ("standalone", id, 400.0));
+    let w = world("pace-outside", &[&all[..], &more[..]].concat());
+    let pool = |clock: &str, mut v: Value| {
+        v["utc"] = json!(at(clock));
+        keep_at(&w.place.common.join("builder-pool.log"), &v);
+    };
+    let set = |clock: &str, what: &str, names: &str| {
+        pool(
+            clock,
+            json!({"event": "designated", "what": what, "detail": names}),
+        );
+    };
+    let started = |clock: &str, task: &str, why: &Value, repair: &Value| {
+        pool(
+            clock,
+            json!({"event": "brief", "detail": task, "designated": why, "repair": repair}),
+        );
+    };
+    let none = Value::Null;
+    // an end with nothing standing
+    set("00:10", "ended", "");
+    set("00:30", "set", "530, standalone S77");
+    started("00:40", "standalone S10", &json!("come of a repair"), &none);
+    for (feature, id, ..) in &cases {
+        pool(
+            "01:00",
+            json!({"event": "release", "detail": format!("{feature} {id}")}),
+        );
+    }
+    for (_, id, _) in more {
+        pool(
+            "01:00",
+            json!({"event": "release", "detail": format!("standalone {id}")}),
+        );
+    }
+    set("02:00", "set", "standalone S8");
+    set("03:00", "set", "standalone S1, standalone S8");
+    for (feature, id, to, why, _) in cases.iter().filter(|c| c.2 < "05:00") {
+        started(to, &format!("{feature} {id}"), why, &none);
+    }
+    started("04:00", "standalone S10", &json!("come of a repair"), &none);
+    started(
+        "04:00",
+        "standalone S11",
+        &json!("an owed repair"),
+        &json!("r5"),
+    );
+    // one of two briefed together, the other named at 02:00
+    started("04:00", "standalone S12, S8", &json!("designated"), &none);
+    set("05:00", "ended", "");
+    started("05:30", "standalone S7", &none, &none);
+    set("06:00", "set", "standalone S78");
+    set("06:30", "set", "standalone S9");
+    started("07:00", "standalone S9", &json!("designated"), &none);
+    let held = cases.iter().map(|c| c.4).chain([0.0, 0.0, 60.0]);
+    let want: Vec<(f64, f64)> = held.map(|h| (400.0 - h, h)).collect();
+    assert_eq!(split(&w.look(T0)), want);
+}
+
+// Catches the word a brief says of work outside changed in the queue crate alone.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn the_word_for_outside_is_the_queues_own() {
+    let at = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../guard/shared/queue/src/builder_queue/policy/designated.rs"
+    );
+    let text = std::fs::read_to_string(at).unwrap();
+    for said in [
+        "pub const OUTSIDE: &str = \"outside\";",
+        "format!(\"come of {name}\")",
+        "format!(\"{name} waits on it\")",
+    ] {
+        assert!(text.contains(said), "{said}");
+    }
+}

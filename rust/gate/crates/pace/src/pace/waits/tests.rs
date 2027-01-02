@@ -21,6 +21,7 @@ fn no_brief_after_or_at_once_leaves_no_wait() {
     let waits = Waits {
         pool: vec![line(100.5, "brief"), line(200.0, "done")],
         held: Vec::new(),
+        designated: Vec::new(),
         stopped: Vec::new(),
         full: vec![(0.0, 300.0)],
         closed: Closings::default(),

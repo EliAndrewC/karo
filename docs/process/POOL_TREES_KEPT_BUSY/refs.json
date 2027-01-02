@@ -206,6 +206,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/waits/outside.rs",
+      "citation": "// PROCESS: POOL_TREES_KEPT_BUSY.designated_only"
+    },
+    {
       "file": "rust/gate/crates/process_review/src/run/page.rs",
       "citation": "// PROCESS: POOL_TREES_KEPT_BUSY.wishes_outside_said"
     },
@@ -888,6 +892,7 @@
     "rust/gate/crates/lane_watch/src/watchdog/tests/report_tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/keyed.rs",
     "rust/gate/crates/pace/src/pace/held_off.rs",
+    "rust/gate/crates/pace/src/pace/waits/outside.rs",
     "rust/gate/crates/process_review/src/run/page.rs",
     "rust/gate/crates/process_review/src/run/tests.rs",
     "rust/gate/crates/task/src/project_add/tests.rs",
@@ -5832,6 +5837,10 @@
     {
       "file": "rust/gate/crates/pace/src/pace/held_off.rs",
       "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/waits/outside.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.designated_only"
     },
     {
       "file": "rust/gate/crates/process_review/src/run/page.rs",

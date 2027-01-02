@@ -87,3 +87,16 @@
 - **Rejected**: a promotion that never reached `develop` left out: what waited through it waited for its fault. It was over as the next began.
 - **Measurements**: `measurements/2027-01-02/s3804-two-waits/results.md`.
 - **Reopens**: a week of looks in which either limit is passed in most of them, or neither in any; or a wait named under the wrong kind.
+
+## The time a task lay outside the designated work is left out of the minutes between two builders (2027-01-02, S3805, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S3767, not enough because a case was left: S3764, S3766 and S3767 read holds alone. **The cause**: a
+  designation keeps the runner from every task outside it as a hold does, and `waits.rs` knew nothing of it.
+- **Taken**: `waits/outside.rs` reads when each designation stood and named what, by the pool's `designated` lines, and why a brief's work was in,
+  by the brief's own word. What lay outside is told as held off until it was named, itself, by its feature or as what it came of.
+- **Taken**: a task in by a mark or a complaint, whose time no log tells, stays counted as lost, so that no real wait is hidden.
+- **Rejected**: the set asked of the queue crate: it is worked out as it stands now and stored nowhere, so it cannot tell a past time.
+- **Rejected**: the record's own `parents` and `marks`: they go with the designation, and a brief before the gap tells the same.
+- **Rejected**: the eight other reasons the ranking passes a task over for, built here: no look has met one that we know of (S3810).
+- **Measurements**: `measurements/2027-01-02/s3805-outside/results.md`: the look of 06:24Z reads 46.1 min a task where it read 190.2.
+- **Reopens**: a look whose reader finds under `between-builders-min` minutes outside a designation, or a member's wait under `held-off-min`.
