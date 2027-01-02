@@ -34,3 +34,26 @@ fn the_account_named_is_the_start_s_whatever_the_setting_says() {
     let why = second["passed"].as_str().unwrap();
     assert!(why.starts_with("julie's key has no "), "{why}");
 }
+
+// Catches a research task briefed on a key: the refusal comes before its brief, and is said.
+// Asserts BUILDER_ACCOUNT_BY_KNOB.research_on_login.
+#[test]
+fn a_research_task_is_not_briefed_on_a_key() {
+    let c = Clone::new("s1112-research");
+    let root = c.dir.path();
+    let keys = root.join(FILE);
+    std::fs::create_dir_all(keys.parent().unwrap()).unwrap();
+    std::fs::write(
+        &keys,
+        "KARO_KEY_ELI=k\nKARO_WORKSPACE_ELI=w\nKARO_BUDGET_ELI=200\n",
+    )
+    .unwrap();
+    let home = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let task = "---\nid: S2\ntitle: the work\nkind: local/map\nresearch: sources\n---\n\nwords\n";
+    std::fs::write(home.join("S2.md"), task).unwrap();
+    let r = c.ask(&[("TASKS", "standalone S2"), ("ACCOUNT", "eli")]);
+    let said = "standalone S2: not started - refused: standalone S2 is research";
+    assert!(r.stdout.starts_with(said), "{}", r.stdout);
+    assert_eq!(c.asked(), "");
+}

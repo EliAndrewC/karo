@@ -2,8 +2,9 @@ The GM asked to choose, as builders are launched, between the logged-in account 
 recorded beyond that.
 
 - `account_by_knob`: read at each start, a change of the setting reaches the next builder with nothing restarted. It is asked before the
-  brief so that a refused start holds no tree. It covers builders because builders are what was asked for. Why the research sessions stay on
-  the login is unexplained, no source giving a reason.
+  brief so that a refused start holds no tree. It covers builders because builders are what was asked for.
+- `research_on_login`: the GM, 2026-12-22: "I think as a general rule, we should never run research tasks on API keys." They gave no reason.
+  It is refused, not put on the login unasked, because the task asked for a refusal.
 - `key_replaces_login`: the header is needed because the keys are not scoped to a workspace: a request without it was refused with a 400
   when tried. Why the login's token is taken out, not left beside the key, is unexplained, no source giving a reason.
 - `keys_in_one_file`: a file outside every repository can never be committed. Why the keys are never copied is unexplained: the source

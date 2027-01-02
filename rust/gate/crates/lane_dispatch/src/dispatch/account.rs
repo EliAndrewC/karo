@@ -27,6 +27,7 @@ use karo_gate_measure_usage::measure::usage_log::list_prices::{aside, Unlisted};
 pub mod marks;
 pub mod month;
 pub mod refused;
+pub mod research;
 pub mod spend;
 
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.keys_in_one_file`

@@ -111,11 +111,14 @@ pub fn stands(said: &str) -> bool {
 // What the brief says of a task already closed.
 pub const TICKED: &str = "is ticked: its work has landed";
 
-// Whether the brief's refusal `said` is of its task alone, so that another task may be briefed at once: one no time clears, or a task
-// already closed. Every other refusal may be of the pool (no tree, no room, handouts paused), which the next brief would meet too.
+// What the runner says of a research task that would start on an API key (`BUILDER_ACCOUNT_BY_KNOB.research_on_login`).
+pub const NO_KEY: &str = "is research, which never runs on an API key";
+
+// Whether the brief's refusal `said` is of its task alone, so that another task may be briefed at once: one no time clears, a task
+// already closed, or research kept off a key. Every other refusal may be of the pool (no tree, no room, handouts paused), which the next brief would meet too.
 #[must_use]
 pub fn of_its_task(said: &str) -> bool {
-    stands(said) || said.contains(TICKED)
+    stands(said) || said.contains(TICKED) || said.contains(NO_KEY)
 }
 
 // A brief's marker: the feature (its number) and task it is for, its kind, its jobs and the pool tree it works in.
@@ -384,6 +387,7 @@ mod tests {
     #[test]
     fn a_refusal_of_a_closed_task_is_of_its_task_alone() {
         assert!(of_its_task(&format!("T1 {TICKED}")));
+        assert!(of_its_task(&format!("standalone S1 {NO_KEY}")));
         assert!(!of_its_task("no tree is free"));
     }
 

@@ -105,6 +105,9 @@ pub(super) fn started(
     // the account is chosen before the brief takes a tree, so a refused one holds none
     let account = super::super::account::at_dispatch(common, env)
         .map_err(|why| launch::Unlaunched::brief(format!("refused: {why}")))?;
+    if let Some(why) = super::super::account::research::refused(common, env, &account, name) {
+        return Err(launch::Unlaunched::brief(format!("refused: {why}")));
+    }
     let before = launch::held(common);
     let (block, tree) = brief_as(common, env, cmd, None)
         .map_err(|why| launch::Unlaunched::brief(format!("refused: {why}")))?;

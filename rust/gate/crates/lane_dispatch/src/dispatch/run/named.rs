@@ -19,7 +19,7 @@ use karo_text::builder_pool::Tree;
 use serde_json::{json, Value};
 
 use super::{launch, places, several, CGROUP, DISPATCHED};
-use crate::dispatch::account::ONE;
+use crate::dispatch::account::{KEY_VAR, ONE};
 use crate::dispatch::{builder, PROGRAM};
 use crate::{log, moves};
 
@@ -37,6 +37,7 @@ const READS: &[&str] = &[
     launch::BRIEFING_KNOB,
     "HOME",
     "CLAUDE_CONFIG_DIR",
+    KEY_VAR,
 ];
 
 // The command's reply: a line for each task named, started or why not. Exit 1 where any did not start, 2 on a wrong ask.

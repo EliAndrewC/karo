@@ -122,3 +122,15 @@
 - **Rejected**: a builder ended with its hand-in under way: the hand-in may let its tree go, so it is left until that ends.
 - **Measurements**: `measurements/2027-01-01/s3756-refused-idle/results.md`.
 - **Reopens**: a builder refused for credit and idle over two minutes with no hand-in under it, or a run of its own lost at the change; once (a GUESS).
+
+## Research never runs on an API key (2027-01-02, S1112, `research_on_login`)
+
+- **Weighed**: a first attempt: 499 T26 chose the account and its card said that research sessions stay on the login, but a run list or `make
+  builders-start` that named a research task would have started its builder on the setting's key. **The cause**: the account was chosen with no
+  look at the task. Every start was read: the run list's, a resume's and a named one pass through one function, mended; a fix-up or repair
+  mends a red check and is no research; a page session is started by the map project, whose half is S3820.
+- **Taken**: the refusal, before the brief, of the task alone; a key in the runner's own environment counts, since a start on the login passes it on.
+- **Rejected**: such a task put on the login unasked: the task asked for a refusal.
+- **Rejected**: the refusal held as one no time clears: it clears once builders start on the login.
+- **Measurements**: `measurements/2027-01-02/s1112-research-on-key/results.md`.
+- **Reopens**: a research task's builder or page session on a key; once (a GUESS).

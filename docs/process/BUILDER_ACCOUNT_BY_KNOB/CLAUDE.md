@@ -2,7 +2,11 @@ The lane's runner starts builders on the API keys' monthly credit first, from th
 
 - `account_by_knob`: the setting `builder-account` (`inherit`, `julie` or `eli`; `make tiers SET=builder-account=<account> REASON=`) is read
   at each start of a run-list builder, a resume, a fix-up or a repair, before its brief takes a tree. `inherit`, the default
-  where nothing is set, is the login; a name is that person's API key. The runner's other agents and its research sessions stay on the login.
+  where nothing is set, is the login; a name is that person's API key. The runner's other agents stay on the login.
+- `research_on_login`: research never runs on an API key. A research task (its `research:` field names `sources`, or its kind is `docs/map`) that
+  would start on one, the setting's or one in the runner's own environment, is refused before its brief, with the reason; the next task starts, and
+  `make builders-start ACCOUNT=inherit` starts it on the login. The map project's page
+  sessions are its own runner's to keep off a key.
 - `named_start_own_account`: `make builders-start ACCOUNT=` puts the builders it starts, and their resumes, on that account, whatever the
   setting says; its key is held to its budget as the setting's is.
 - `key_replaces_login`: on a key the builder is given the key and its workspace's header, and the login's token is taken out of its
