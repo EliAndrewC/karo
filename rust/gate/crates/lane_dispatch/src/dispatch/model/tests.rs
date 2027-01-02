@@ -204,8 +204,8 @@ fn a_small_change_one_builder_stopped_on_stays_on_the_session_s_model() {
     }
 }
 
-// Catches a marked task built on the session's model, one put in the small changes' trial, a repair of one on Sonnet, a second builder
-// on Sonnet after a stop, and a task unmarked or marked by another word that is on Sonnet.
+// Catches a marked task built on the session's model, or not told what such builders left out, one put in the small changes' trial, a
+// repair of one on Sonnet, a second builder on Sonnet after a stop, and a task unmarked or marked by another word that is on Sonnet.
 // Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
 #[test]
 fn a_task_marked_mechanical_is_on_sonnet_until_a_builder_stops_on_it() {
@@ -216,6 +216,7 @@ fn a_task_marked_mechanical_is_on_sonnet_until_a_builder_stops_on_it() {
         model: Some("sonnet"),
         arm: None,
         mends: None,
+        marked: Some(super::MARKED),
     };
     let none = super::Start::default();
     let rule = "title: a\nrule: changes A.b";
@@ -253,8 +254,8 @@ fn a_task_marked_mechanical_is_on_sonnet_until_a_builder_stops_on_it() {
     assert_eq!(on(&[], "standalone S20"), none);
 }
 
-// Catches a model or an arm read and not passed to the builder or kept for the reading after, and a Sonnet builder at the effort
-// trial's low.
+// Catches a model, an arm or a marked task's words read and not passed to the builder, the first two not kept for the reading after, and
+// a Sonnet builder at the effort trial's low.
 // Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
 #[test]
 fn a_start_passes_the_model_and_its_dispatch_line_keeps_it() {
@@ -276,6 +277,7 @@ fn a_start_passes_the_model_and_its_dispatch_line_keeps_it() {
         "standalone S10",
         "standalone S20",
         "standalone S30",
+        "standalone S40",
     ]
     .map(|n| (n.to_owned(), None));
     let set_at = ("the GM's run", "2026-12-28T17:00:00Z");
@@ -294,6 +296,9 @@ fn a_start_passes_the_model_and_its_dispatch_line_keeps_it() {
                     "title: a test of a is red\nrule: unsettled",
                 ),
             );
+        } else if id == "S40" {
+            let more = "title: a\nrule: changes A.b\nmechanical: yes";
+            small(&tree, id, ("Move", "structural/tooling", more));
         } else {
             small(&tree, id, SMALL);
         }
@@ -311,6 +316,7 @@ fn a_start_passes_the_model_and_its_dispatch_line_keeps_it() {
         ("S10", Some("sonnet"), Some("sonnet"), "medium"),
         ("S20", None, Some("session"), "low"),
         ("S30", Some("sonnet"), None, "high"),
+        ("S40", Some("sonnet"), None, "medium"),
     ] {
         let (line, said) = start(id);
         let told = said.contains("THIS RED IS READ AS ONE OF TESTS");
@@ -320,6 +326,7 @@ fn a_start_passes_the_model_and_its_dispatch_line_keeps_it() {
         assert!(said.contains(&format!(" --effort {at}")), "{said}");
         assert_eq!(said.contains(" --model sonnet"), model.is_some(), "{said}");
         assert_eq!(told, id == "S30", "{id}");
+        assert_eq!(said.contains(super::MARKED), id == "S40", "{id}");
     }
 }
 

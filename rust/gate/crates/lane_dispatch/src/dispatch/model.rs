@@ -4,7 +4,7 @@
 // - `measurements-on-sonnet`: a builder whose tasks are all plain measurements ([`plain`]) runs on Sonnet, every other on the
 //   session's. The GM asked for it ahead of a trial (S2591); S2582 reads how it went.
 //   A task marked [`MECHANICAL`] in its own file runs on Sonnet too, under this value and each below (S2864): it moves files, renames, or
-//   repeats a change whose pattern is settled. S2868 reads how it went.
+//   repeats a change whose pattern is settled. It is told after its brief what such builders left out ([`MARKED`]). S3007 reads how it goes.
 // - `small-by-turns`: that, and a trial (S2596): of the tasks whose filing shows a small change to tooling ([`small`]), one whose first
 //   id has a 1 for its second binary digit (2 and 3 of every four ids) is started on Sonnet, any other on the session's model. The
 //   last binary digit, odd or even, is the effort trial's (`super::effort`), so neither trial's arms lean to one of the other's.
@@ -48,6 +48,10 @@ pub const ARM: &str = "small_trial";
 // The field of a task's own file that marks it mechanical, `mechanical: yes`; which tasks are marked is said by
 // docs/process/question-lists/overhaul.md.
 pub const MECHANICAL: &str = "mechanical";
+// What such a builder is told after its brief: the three ways ten of them went wrong, built again on Sonnet
+// (docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md).
+// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial
+pub const MARKED: &str = "\nTHIS TASK IS MARKED MECHANICAL, and ten such tasks tried on your model went wrong in three ways (S2868). Before the hand-in:\n1. SEARCH AGAIN, over the whole tree, for the old path, for the bare file name, and for each name that moved: code, tests, comments, manifests, every `CLAUDE.md` and guide page, and the pages and lists under `docs/` and `.settings/`. Each place that speaks of the tree as it is now follows the move, a table of files too; a dated record of a past day stays.\n2. WHAT WATCHES IT: each check, guard, launcher, list and test that picks files by folder or by name, or lifts a line out of a file you changed. See that it still sees the thing in its new place, and run the tests that read it, in other crates too.\n3. WHO READS ITS ANSWER: where another program now gives the answer, or none may come, name each caller and what it then does. None may skip a step, refuse or permit where it did not before.\nA choice that neither the title nor its example settles: stop there and say which, changing nothing for it. Say in your report what 2 and 3 found.\n";
 // The arm on the session's model.
 const SESSION: &str = "session";
 // How many Sonnet builders of a plain measurement may end with it still to do before the session's model takes it: the GM's.
@@ -61,6 +65,8 @@ pub struct Start {
     pub arm: Option<&'static str>,
     // What it is told of when to give the work back, where it mends failing tests, lint findings or untested lines ([`mends`]).
     pub mends: Option<&'static str>,
+    // What it is told where its tasks are marked as mechanical work ([`MARKED`]).
+    pub marked: Option<&'static str>,
 }
 
 // The effort a Sonnet builder is started at in the clone whose git common directory is `common` ([`EFFORT_KNOB`]); the default where
@@ -86,6 +92,7 @@ pub fn of(common: &Path, tree: &Path, lines: &[Value], name: &str) -> Start {
             model: Some(SONNET),
             arm: None,
             mends: Some(told),
+            marked: None,
         };
     }
     let state = value(&clone_of(common), KNOB).unwrap_or_default();
@@ -105,6 +112,7 @@ pub fn of(common: &Path, tree: &Path, lines: &[Value], name: &str) -> Start {
             model: Some(SONNET),
             arm: None,
             mends: None,
+            marked: None,
         };
     }
     // before the trial's arms are dealt, so that a marked task is in neither
@@ -113,6 +121,7 @@ pub fn of(common: &Path, tree: &Path, lines: &[Value], name: &str) -> Start {
             model: Some(SONNET),
             arm: None,
             mends: None,
+            marked: Some(MARKED),
         };
     }
     // one builder before it, on either model, leaves a small change on the session's: a task's price then belongs to its first one's arm
@@ -124,12 +133,14 @@ pub fn of(common: &Path, tree: &Path, lines: &[Value], name: &str) -> Start {
             model: Some(SONNET),
             arm: Some(SONNET),
             mends: None,
+            marked: None,
         }
     } else {
         Start {
             model: None,
             arm: Some(SESSION),
             mends: None,
+            marked: None,
         }
     }
 }

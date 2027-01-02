@@ -1,0 +1,22 @@
+BLOCKED
+**Figure.** Wrong of the first ten, and serious of them: the record 6 and 2, made again 7 and 3 (8 and 3 with T66), by the runs' last messages and transcripts under `~/.claude/projects/*s2868-trial-s2868-*`, set beside the first builders' reports in `/karo/.git/karo-reports/`, the landed commits and the clones of the second runs of T81 and T67. T81 and T67 are serious as told, and both first builders had those faults before their reviews. The two parts where the count differs:
+- 532 T77 is called right and is not. The landed change (7ab67239780) has `from_before` in `listed_hooks.rs`, so that a tree with an older `guards.toml` is still judged by the 12 guards; Sonnet's has nothing in its place, and its last message says such a tree "gets none of the 12". The landed task counts 11 places that held that list on 2026-12-29. The first builder's plan review BLOCKED on this same fault. By the record's own "right" (every place the landed change made) it is wrong, serious, said so, as T67's second run is "wrong, said so".
+- 532 T66 is called right, though the record says it moved `research_pointers`, which the landed change left to a later task. "Nothing else" is the record's own bar: wrong, edge, or the bar must say why this is let by.
+
+Right would be: wrong 7 or 8 of 10, serious 3 (3 of 10 is 7% to 65%); the first builder before its review serious 3, the same three. The dollars add up (14.21 $ and 3.99 $ from `runs.tsv`; 41.79 $ from the usage log).
+**Cases.**
+- First, 532 T77: not what it is called, as above.
+- Middle, 532 T81: as called. The first run put the files in `rust/maps/shared` and its last message names no loss of the guard-edit reason; the second put two in `rust/maps/record` and wrote "no change in what starts, refuses or is permitted". The first builder's report has the fault as round 1's find.
+- Last, S2834: as called. None of the files its edits name, nor its last message, is one of the two tests that r767 mended (`last_run_hooks/tests/e2e.rs`, `sync-with-main-cases.sync.sh`); the first builder had the same fault.
+
+**Conclusion.** That Sonnet was no worse than the first builders on serious faults before review still holds, with three in place of two. What does not follow:
+1. "A marked task keeps that review", on which Sonnet's stay rests, is not so for all. Of the 13 live marked tasks, 532 T49 and T51 report "PLAN REVIEW: none owed, D17's exception", and T49 is the one the record names for seven suites left behind. Right would be: say which marked tasks go without the review, and either have them owe it or rest their stay on something else (T49 to T52 are a script's edits).
+2. The verdict says one rerun "still had its serious fault". Both serious cases run again did: T67's second run left `switches idle` in the moved module, so with no answer a `make done` by hand is still recorded as the timer's, which grants no push. Its message gives the recording and not the lost push. Right would be: the words mended neither serious case whole, 0 of 2 (the skipped reference step was mended). The sheet's row and the history's entry say it the same way and need the same mend.
+3. T77 was never among the wrong cases, so the reason for leaving cases out of the second round does not cover it: a third serious case was not run again, and the record must say so.
+
+Notes, none of which blocks:
+- "What Sonnet does worse is one thing: the documents" has another cause beside the model: the first prompt left out the move questions that a plan section asks, and the first builders had a plan section. The record says the first half and not that the two sides differ by it.
+- That T34's documents were right the second time stands on a patch the run left in its design folder; its tree holds no such change, as that half was taken back. So "3 of 3" is two trees and one patch.
+- The figures in S2868's answers 1, 5 and 8, the `looks` trigger (60 of the ten) and the history follow from the count and should be read again with it.
+
+**Mended.** T77 is counted wrong and serious and T66 wrong and edge, 8 and 3 of 10, in `results.md`, the sheet, the history, the trigger and the task's answers. The stay on Sonnet rests on the first builders having had the same three faults at the same point, and the record says which marked tasks have no plan review. Both serious cases run again are said not to have come right, and T77 is named as a serious case not run again.

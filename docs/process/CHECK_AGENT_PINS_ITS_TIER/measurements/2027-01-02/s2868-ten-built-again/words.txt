@@ -1,0 +1,5 @@
+THIS TASK IS MARKED MECHANICAL, and ten such tasks tried on your model went wrong in three ways (S2868). Before you call it done:
+1. SEARCH AGAIN, over the whole tree, for the old path, for the bare file name, and for each name that moved: code, tests, comments, manifests, every `CLAUDE.md` and guide page, and the pages and lists under `docs/` and `.settings/`. Each place that speaks of the tree as it is now follows the move, a table of files too; a dated record of a past day stays.
+2. WHAT WATCHES IT: each check, guard, launcher, list and test that picks files by folder or by name, or lifts a line out of a file you changed. See that it still sees the thing in its new place, and run the tests that read it, in other crates too.
+3. WHO READS ITS ANSWER: where another program now gives the answer, or none may come, name each caller and what it then does. None may skip a step, refuse or permit where it did not before.
+A choice that neither the title nor its example settles: stop there and say which, changing nothing for it. Say in your last message what 2 and 3 found.

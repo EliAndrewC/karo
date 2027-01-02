@@ -127,7 +127,7 @@ pub(super) fn started(
             .iter()
             .flat_map(|m| ["--model".to_owned(), (*m).to_owned()]),
     );
-    let told = on.mends.unwrap_or_default();
+    let told = on.mends.or(on.marked).unwrap_or_default();
     let about = handed::about(&block, &tree);
     let fed = format!("{}{about}{told}{then}", prompt(&block, name));
     // launched under the pool's turn, refused where a live builder the runner launched works the tree

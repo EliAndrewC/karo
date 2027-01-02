@@ -38,6 +38,10 @@
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
+    },
+    {
       "file": "docs/process/feature-work/part-2.md",
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
     },
@@ -76,6 +80,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/effort.rs",
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
@@ -231,35 +239,7 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2548"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2560"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2582"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2591"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2596"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2606"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2609"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2610"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -267,27 +247,7 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2625"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2635"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2644"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2645"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2723"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2778"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -311,31 +271,11 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2875"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2876"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2879"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2880"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2887"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2951"
-    },
-    {
-      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
-      "name": "S2990"
+      "name": "S3007"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -478,6 +418,110 @@
       "name": "519 T27"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2548"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2560"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2582"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2591"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2606"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2610"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2625"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2635"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2644"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2723"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2778"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2782"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2783"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2860"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2864"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2868"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2875"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2876"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2879"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2880"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2887"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2951"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S2990"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history/02.md",
+      "name": "S3050"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": ".settings/agent-models.json"
     },
@@ -532,6 +576,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2783"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2868"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
@@ -1970,6 +2018,114 @@
       "name": "532 T48"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/judge.sh",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/judge.sh",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/read-by-another.md",
+      "name": "S2834"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/read-by-another.md",
+      "name": "S2868"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/read-by-another.md",
+      "name": "532 T49"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/read-by-another.md",
+      "name": "532 T66"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/read-by-another.md",
+      "name": "532 T77"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/read-by-another.md",
+      "name": "532 T81"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "docs/process/question-lists/moves.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "S2834"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "S2868"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "S3007"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "519 T26"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "519 T28"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "519 T34"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "532 T19"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "532 T49"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "532 T66"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "532 T67"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "532 T68"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "532 T75"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "532 T77"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/results.md",
+      "name": "532 T81"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/run.sh",
+      "name": "docs/instructions/builder/common.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/run.sh",
+      "name": "docs/instructions/builder/fix.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/runs.tsv",
+      "name": "S2834"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2027-01-02/s2868-ten-built-again/words.txt",
+      "name": "S2868"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/looks.jsonl",
       "name": ".claude/agents"
     },
@@ -2542,6 +2698,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/effort/tests.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
