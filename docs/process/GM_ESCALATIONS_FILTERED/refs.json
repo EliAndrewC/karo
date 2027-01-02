@@ -170,6 +170,14 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/queued_shown.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/queued_shown/records/stop.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/turns/asked.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved, TASK_USAGE_LOGGED.ttt_told_one_way"
     },
@@ -892,6 +900,8 @@
     "rust/gate/crates/lane_watch/src/passed_over/worth/tests.rs",
     "rust/gate/crates/lane_watch/src/queued_shown.rs",
     "rust/gate/crates/lane_watch/src/queued_shown/kept/tests.rs",
+    "rust/gate/crates/lane_watch/src/queued_shown/records/stop.rs",
+    "rust/gate/crates/lane_watch/src/queued_shown/records/stop/tests.rs",
     "rust/gate/crates/lane_watch/src/queued_shown/tests.rs",
     "rust/gate/crates/lane_watch/src/turns/asked.rs",
     "rust/gate/crates/lane_watch/src/turns/asked/covers.rs",
@@ -1031,6 +1041,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2630"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2683"
     },
     {
@@ -1096,6 +1110,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S3794"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S3800"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
@@ -2031,6 +2049,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "rust/gate/crates/lane_watch/src/queued_shown.rs"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "rust/gate/crates/lane_watch/src/turns/screen.rs"
     },
     {
@@ -2322,6 +2344,10 @@
       "name": "S3782"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S3800"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
       "name": "S2916"
     },
@@ -2604,6 +2630,54 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3782-words/results.md",
       "name": "S3782"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/altered.sh",
+      "name": "S2"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/altered.sh",
+      "name": "S2630"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/results.md",
+      "name": "rust/gate/crates/lane_watch/src/queued_shown/records/stop/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/results.md",
+      "name": "S2"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/results.md",
+      "name": "S2561"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/results.md",
+      "name": "S2630"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/results.md",
+      "name": "S2644"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/results.md",
+      "name": "S3781"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/results.md",
+      "name": "S3800"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/results.md",
+      "name": "536 T04"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/results.md",
+      "name": "536 T11"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2027-01-02/s3800-words/results.md",
+      "name": "536 T12"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
@@ -3577,6 +3651,14 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/queued_shown/kept/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/queued_shown/records/stop.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/queued_shown/records/stop/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

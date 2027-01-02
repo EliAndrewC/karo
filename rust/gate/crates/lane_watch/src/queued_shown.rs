@@ -10,6 +10,8 @@
 // A COUNT GONE FROM THE LINE, or told in words nobody can read ([`kept::number`]), leaves the counted tasks to judge the minute by: bad where one
 // could not start, else not known, and never good (S3782).
 //
+// A LINE DRAWN SECONDS LATE is told beside the number and is not in it: a start or a close stands on it until it is next drawn ([`LAG_S`], S3800).
+//
 // BEFORE THE LOG the count is worked out again, up to [`MENDED`] alone: till then it took in each designated task held off by its stopped
 // builder, which is the fault the GM met. From then to the log's first row nothing tells what was shown.
 //
@@ -27,13 +29,18 @@ use crate::passed_over::{stretch, utc, Clone, Stretch};
 use crate::watchdog::reply;
 pub use kept::keep;
 use kept::Row;
-use records::{Cause, Records, Stood};
+use records::{Cause, Records, Stood, UNPLACED};
 
 mod kept;
 mod records;
 
 // When S2719 reached the tools the line is made with: the count leaves out since then what a stopped builder held off.
 const MENDED: &str = "2026-12-30T16:35:20Z";
+
+// The longest a task may stand in the count after its start, its hand-in or its close with none of it in the number, in seconds: twice the
+// longest of the 87 such stretches of the log's first 6.4 hours, which ran from 5 to 56 (S3800, 2027-01-02). One that stands longer counts whole.
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+const LAG_S: f64 = 120.0;
 
 // What one moment of a stretch came to. Two alike are one line of the report.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -116,12 +123,44 @@ fn worked_out(r: &Records, at: f64) -> Moment {
             };
             Some((t, (Cause::HeldOff, why + may)))
         }
+        Stood::Cannot(Cause::Unknown, why) if why.starts_with(UNPLACED) => {
+            Some((t, (Cause::Unknown, why)))
+        }
         _ => None,
     });
     Moment {
         said: Some("worked out again, not read".to_owned()),
         bad: bad.collect(),
         ..Moment::default()
+    }
+}
+
+// Each task of `all` that the line was late to drop, and for no longer than [`LAG_S`] on end, told apart from one it kept.
+fn lag_apart(all: &mut [(f64, f64, Moment)]) {
+    let mut since: BTreeMap<String, usize> = BTreeMap::new();
+    for i in 0..=all.len() {
+        let late = |t: &String| {
+            let m = all.get(i).and_then(|(_, _, m)| m.bad.get(t));
+            m.is_some_and(|(c, _)| *c == Cause::OutOfDate)
+        };
+        let (on, over): (BTreeMap<_, _>, BTreeMap<_, _>) =
+            since.into_iter().partition(|(t, _)| late(t));
+        since = on;
+        for (t, from) in over {
+            if all[i - 1].1 - all[from].0 > LAG_S {
+                continue;
+            }
+            for (_, _, m) in &mut all[from..i] {
+                let why = Cause::Lag.said().to_owned();
+                m.bad.insert(t.clone(), (Cause::Lag, why));
+            }
+        }
+        let Some((_, _, m)) = all.get(i) else { break };
+        for (t, (c, _)) in &m.bad {
+            if *c == Cause::OutOfDate {
+                since.entry(t.clone()).or_insert(i);
+            }
+        }
     }
 }
 
@@ -149,12 +188,19 @@ fn judged(s: &Stretch, r: &mut Records, rows: &[Row]) -> (Vec<(f64, f64, Moment)
         } else {
             Moment::default()
         };
-        sums.add(&m, end - at);
-        match out.last_mut() {
-            Some((_, to, last)) if *last == m => *to = end,
-            _ => out.push((at, end, m)),
-        }
+        out.push((at, end, m));
     }
+    lag_apart(&mut out);
+    for (at, end, m) in &out {
+        sums.add(m, end - at);
+    }
+    out.dedup_by(|next, last| {
+        let same = next.2 == last.2;
+        if same {
+            last.1 = next.1;
+        }
+        same
+    });
     (out, sums)
 }
 
@@ -165,8 +211,9 @@ impl Sums {
         }
         // where the best that can be said is that a task may have been able to start, or that the line showed no count, the minute is not
         // known, and never good
-        let sure = m.bad.values().any(|(c, _)| *c != Cause::Unknown);
-        let good = m.bad.is_empty() && !m.unsaid;
+        let none = [Cause::Unknown, Cause::Lag];
+        let sure = m.bad.values().any(|(c, _)| !none.contains(c));
+        let good = m.bad.values().all(|(c, _)| *c == Cause::Lag) && !m.unsaid;
         self.known += if sure || good { secs } else { 0.0 };
         self.missing += if m.missing.is_empty() { 0.0 } else { secs };
         self.unsaid += if m.unsaid { secs } else { 0.0 };
@@ -175,15 +222,15 @@ impl Sums {
             if n > 0 {
                 *self.causes.entry(c).or_default() += secs;
             }
-            if c != Cause::Unknown {
+            if !none.contains(&c) {
                 #[expect(clippy::cast_precision_loss, reason = "a few hundred tasks")]
                 let n = n as f64;
                 self.task += secs * n;
             }
         }
         let by = |skip: &[Cause]| m.bad.values().any(|(c, _)| !skip.contains(c));
-        self.bad += if by(&[Cause::Unknown]) { secs } else { 0.0 };
-        let paused = [Cause::Unknown, Cause::Pause];
+        self.bad += if by(&none) { secs } else { 0.0 };
+        let paused = [Cause::Unknown, Cause::Lag, Cause::Pause];
         self.unpaused += if by(&paused) { secs } else { 0.0 };
     }
 }
@@ -221,7 +268,7 @@ fn report(s: &Stretch, all: &[(f64, f64, Moment)], sums: &Sums, started: usize) 
     let whole = s.to - s.from;
     let _ = writeln!(
         out,
-        "{:.1} task-minutes in {:.1} minutes, {:.1} of them by more than the pool's pause; the minutes not known whether a task could start are in none of these\n\
+        "{:.1} task-minutes in {:.1} minutes, {:.1} of them by more than the pool's pause; the minutes not known whether a task could start, and the seconds the line lagged, are in none of these\n\
          {:.1} minutes: a designated task behind one under way was missing from the count; one that DROP= took off may be among them\n\
          {:.1} minutes: tasks were counted and the line showed no count\n\
          {:.1} of {:.1} minutes not known, by no record, by tasks nobody can tell of or by a count gone from the line, left out of the hours the number is over",

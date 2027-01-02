@@ -164,6 +164,71 @@ fn a_task_behind_one_under_way_does_not_count() {
     assert_eq!(number(&out), "NUMBER 0.0 WORK 2", "{out}");
 }
 
+// Would catch: the stop the GM's line of 2026-12-30 counted made good by a task named in it, open, closed or unknown; one whose words say no
+// wait read as good; and a wait on a landing alone, or for a date gone by, counted (S3800).
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_stop_that_names_a_task_is_judged_by_its_words() {
+    let runs = "process-format and fix-reader have run 0 times each on Sonnet, ten each are asked";
+    let of = |after: &str, why: &str| {
+        let open = [(1, ""), (3, "")];
+        let shown = [row("00:00", Some(2), &[1, 3])];
+        told(&open, &[], &[early(1, "", after, why)], &shown)
+    };
+    for after in ["standalone S2", "standalone S3"] {
+        let out = of(after, runs);
+        assert_eq!(number(&out), "NUMBER 60.0 WORK 0", "{out}");
+        let held = out.contains("standalone S1: held off until its words are met (process-format");
+        assert!(held, "{out}");
+    }
+    let out = of("standalone S3", "until S3 lands");
+    assert_eq!(number(&out), "NUMBER 0.0 WORK 0", "{out}");
+    let out = of(
+        "standalone S3",
+        "not before 2027-01-01T01:00Z, until S3 lands",
+    );
+    assert_eq!(number(&out), "NUMBER 30.0 WORK 0", "{out}");
+    let out = of(
+        "standalone S3",
+        "S3 is not on develop, not before 2027-01-01T01:00Z",
+    );
+    assert!(out.contains("60.0 minutes: held off by"), "{out}");
+    for why in ["", "needs an Opus builder"] {
+        let out = of("standalone S3", why);
+        assert!(out.contains("120.0 of 120.0 minutes not known"), "{out}");
+        let held = out.contains("standalone S1: its stopped builder's words tell no wait");
+        assert!(held, "{out}");
+    }
+}
+
+// Would catch: the seconds the line takes to be drawn again in the number, tasks that start one after another summed into one long stretch, or
+// a line that never moves on left out of it (S3800).
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_short_lag_is_told_apart_and_a_long_one_counts() {
+    let pool = [
+        brief("00:10", "S1"),
+        brief("00:12", "S2"),
+        brief("00:13", "S4"),
+    ];
+    let open = [(1, ""), (2, ""), (3, ""), (4, "")];
+    let shown = [
+        row("00:00", Some(3), &[1, 2, 3]),
+        row("00:12", Some(2), &[2, 3]),
+        row("00:13", Some(1), &[3]),
+    ];
+    let out = told(&open, &pool, &[], &shown);
+    assert_eq!(number(&out), "NUMBER 0.0 WORK 3", "{out}");
+    let held = out.contains("3.0 minutes: the line was seconds behind a start");
+    assert!(held, "{out}");
+    assert!(out.contains("0.0 of 120.0 minutes not known"), "{out}");
+    let long = [row("00:00", Some(1), &[1]), row("01:10", Some(0), &[])];
+    let out = told(&open, &pool, &[], &long);
+    assert_eq!(number(&out), "NUMBER 30.0 WORK 3", "{out}");
+    let held_2 = out.contains("60.0 minutes: the line was out of date");
+    assert!(held_2, "{out}");
+}
+
 // Would catch: a line kept after its task started read as right.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
@@ -503,4 +568,18 @@ fn worked_out_says_of_a_task_with_no_hold_only_why_it_is_held_off() {
     r.go_to(now);
     let why = &super::worked_out(&r, now).bad["standalone S1"].1;
     assert!(why.ends_with("(data)"), "{why}");
+}
+
+// Would catch: a stop that no record explains read as good for the hours before there was a log (S3800).
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn worked_out_tells_a_stop_whose_words_nobody_can_place() {
+    let past = Past::read(&Open(vec![(1, "")]), SINCE, UNTIL).unwrap();
+    let designated = json!({"utc": SINCE, "event": "designated", "detail": "standalone S1"});
+    let moved = early(1, "", "standalone S2", "needs an Opus builder");
+    let now = karo_os::iso::epoch(SINCE);
+    let mut r = super::Records::new(past, &designated.to_string(), &moved.to_string(), vec![]);
+    r.go_to(now);
+    let (cause, why) = &super::worked_out(&r, now).bad["standalone S1"];
+    assert_eq!(*cause, super::Cause::Unknown, "{why}");
 }

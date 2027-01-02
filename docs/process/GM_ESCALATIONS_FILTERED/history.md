@@ -83,6 +83,20 @@
 - **Measurements**: `measurements/2027-01-01/s2464-waits/results.md`.
 - **Reopens**: a way found to lower the figure with finished work still waiting, or the GM raising it again while it stands within its bar.
 
+## A stop that names a task is judged by its own words, and the line's lag is told apart (2027-01-02, S3800, `complaint_proved`)
+
+- **Weighed**: a further attempt after S3098 and S3782, not enough because a case was left: S2630's stop for ten runs, given a task's name, took the figure from
+  59.8 to 0.7. **The cause**: what the counter does not read passes as good, and it never read a stop's reason.
+- **Taken**: `complaint_proved` served: a stop whose words give a date, a count still to come or the GM's word is bad whatever task it names, open or closed.
+- **Taken**: words that tell neither that nor a landing, and a stop with no words, are not known; 11 of the 40 real stops are so, 27 wait on their tasks.
+- **Taken**: a task that stands on the line up to 120 seconds after its start or close is told beside the number; one that stands longer counts whole. The 87
+  real lags ran from 5 to 56 seconds.
+- **Rejected**: the lag measured by the line: in a busy hour tasks that start one after another would make one long lag.
+- **Rejected**: every stop with a named landing read as a wait on it: a landing added to S2630's words would pass it.
+- **Measurements**: `measurements/2027-01-02/s3800-words/results.md`.
+- **Reopens**: a way found to lower the figure with such tasks still on the line, such as a condition in words that `stop.rs` does not list, or the GM raising it
+  again while it stands within its bar.
+
 ## The queued count is known whatever its word, and a wait told in words counts (2027-01-02, S3782, `complaint_proved`)
 
 - **Weighed**: a further attempt after S3098, not enough because a case was left: with `to come` for `queued` on the line its figure fell from 60.0 to 0.0, and a

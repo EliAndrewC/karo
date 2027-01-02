@@ -12,11 +12,16 @@ use serde_json::Value;
 
 use crate::passed_over::past::{name, name_of, Past};
 use crate::passed_over::starts::named;
+use stop::Words;
+
+mod stop;
 
 // What keeps a counted task from starting, or why it should not be counted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Cause {
     OutOfDate,
+    // as that, for no longer than the line takes to be drawn again ([`super::LAG_S`])
+    Lag,
     // its builder stopped before building, for a date, data or a number of runs
     HeldOff,
     // the time its own line gives
@@ -30,8 +35,9 @@ pub enum Cause {
 }
 
 impl Cause {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::OutOfDate,
+        Self::Lag,
         Self::HeldOff,
         Self::Date,
         Self::Hold,
@@ -43,6 +49,7 @@ impl Cause {
     pub fn said(self) -> &'static str {
         match self {
             Self::OutOfDate => "the line was out of date: started, handed in or closed already",
+            Self::Lag => "the line was seconds behind a start, a hand-in or a close, in no number",
             Self::HeldOff => {
                 "held off by its stopped builder, for a date, data, a number of runs or a word"
             }
@@ -56,6 +63,9 @@ impl Cause {
         }
     }
 }
+
+// How the why of a task opens whose stopped builder's words nobody can place.
+pub const UNPLACED: &str = "its stopped builder's words tell no wait that is known";
 
 // How a task stood.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -72,6 +82,8 @@ struct Move {
     until: Option<f64>,
     after: Vec<String>,
     why: String,
+    // what its words wait for, where it names tasks and no time
+    words: Option<Words>,
 }
 
 // What a task's line waits for.
@@ -198,11 +210,16 @@ impl Records {
             let until = karo_os::iso::parse(text("until"));
             let word = gm_word::said(text("why"));
             let bound = (after.is_empty() && !word).then_some(at + early::EARLY_S);
-            moves.entry(same(text("task"))).or_default().push(Move {
+            let task = same(text("task"));
+            let key = task.split(' ').next().unwrap_or_default();
+            let reads = until.is_none() && !after.is_empty();
+            let words = reads.then(|| stop::read(text("why"), key, &after));
+            moves.entry(task).or_default().push(Move {
                 at,
                 until: until.or(bound),
                 after,
                 why: text("why").to_owned(),
+                words,
             });
         }
         let mut briefs: BTreeMap<String, Vec<f64>> = BTreeMap::new();
@@ -238,7 +255,13 @@ impl Records {
     pub fn times(&self) -> Vec<f64> {
         let moved = self.moves.values().flatten();
         let mut out: Vec<f64> = moved
-            .flat_map(|m| [Some(m.at), m.until])
+            .flat_map(|m| {
+                let told = match m.words {
+                    Some(Words::Date(t)) => Some(t),
+                    _ => None,
+                };
+                [Some(m.at), m.until, told]
+            })
             .flatten()
             .collect();
         let pool = self.pool.as_slice().iter().chain(&self.next);
@@ -416,11 +439,25 @@ impl Records {
         }
         let line = self.waits(task);
         let mut on = line.on.clone();
+        let mut unplaced = None;
         if let Some(m) = self.held_off(task, at) {
             if m.after.is_empty() || m.until.is_some_and(|u| at < u) {
                 let end = m
                     .until
                     .map_or_else(|| "the GM's word".to_owned(), crate::passed_over::utc);
+                return Stood::Cannot(Cause::HeldOff, format!("held off until {end} ({})", m.why));
+            }
+            let end = match m.words {
+                Some(Words::Cannot) => Some("its words are met".to_owned()),
+                Some(Words::Date(t)) if at < t => Some(crate::passed_over::utc(t)),
+                Some(Words::Unplaced) => {
+                    let why = format!("{UNPLACED} ({})", m.why);
+                    unplaced = Some(why);
+                    None
+                }
+                _ => None,
+            };
+            if let Some(end) = end {
                 return Stood::Cannot(Cause::HeldOff, format!("held off until {end} ({})", m.why));
             }
             on.extend(m.after.clone());
@@ -468,7 +505,7 @@ impl Records {
         if line.words {
             return Stood::Cannot(Cause::Words, Cause::Words.said().to_owned());
         }
-        unknown.map_or(Stood::Can { behind }, |why| {
+        unplaced.or(unknown).map_or(Stood::Can { behind }, |why| {
             Stood::Cannot(Cause::Unknown, why)
         })
     }
