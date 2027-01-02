@@ -21,6 +21,10 @@ rust-changed:    ## [tests] the correctness tier's Rust tests (461 T188; the GM 
 rust-changed: RUST_OWN = $(BRANCH_DEVELOP)
 rust-changed: rust-test
 
+rust-fill:       ## [tests] the shared compiler cache filled with this tree's libraries and no test run (S3585; make promotion-fix runs it in promotion's tree before it moves develop): make rust-test RUST_OWN=HEAD, which has no crate's own change to test, and in promotion's tree compiles every library into the cache
+rust-fill: RUST_OWN = HEAD
+rust-fill: rust-test
+
 lint-changed:    ## [tests] the correctness tier's lint (464 T101: lane-26, -27, -29 and -30 each reached develop with a lint red the tier never ran, and turned their batch red at the landing; since 464 T153 its red is REPORTED on the run and moved lines, never ejected, the develop-to-main batch's one fix-up mending it): karo-gate rust lint --own develop, clippy over only the crates whose own files changed since develop - 462 T609's own-crate lint, the landing tier's LINT_OWN - the crates built on them not linted, each crate once; the rest of make static stays at the landing tier
 	"$(TOOLS_AT)/scripts/gates/karo-gate.sh" rust lint --own "$(BRANCH_DEVELOP)"
 

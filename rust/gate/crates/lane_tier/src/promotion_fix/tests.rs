@@ -32,6 +32,10 @@ struct World {
     common: PathBuf,
     // The builder's tree, held for r9.
     tree: PathBuf,
+    // Each commit promotion's tree was brought to for a fill, with `develop` as it then stood.
+    filled: RefCell<Vec<(String, String)>>,
+    // Whether promotion's tree cannot be brought.
+    no_check_tree: bool,
 }
 
 impl World {
@@ -56,6 +60,8 @@ impl World {
             root,
             common,
             tree,
+            filled: RefCell::default(),
+            no_check_tree: false,
         };
         w.on(*DEVELOP, *STAGING, &[("w.rs", "red\n")]);
         let at = w.tree.to_string_lossy().into_owned();
@@ -133,14 +139,29 @@ impl World {
         code: &dyn Fn(&str) -> i32,
     ) -> (Reply, Vec<String>) {
         let did = RefCell::new(Vec::new());
+        // promotion's own tree, which the fill alone asks for
+        let fills = self.root.with_file_name("check");
+        let brought = |to: &str| {
+            let mut all = self.filled.borrow_mut();
+            all.push((to.to_owned(), self.tip(*DEVELOP)));
+            if self.no_check_tree {
+                return Err("no room".to_owned());
+            }
+            Ok(fills.clone())
+        };
         let checks = ["rust-changed", "hooks-changed", "lint-changed"].map(str::to_owned);
         let tier = Tier {
             common: &self.common,
             now: &|| 100.0,
             wait_s: 0.0,
             checks: &checks,
-            tree: &no_tree,
+            tree: &brought,
             make: &|tree, target, attempt| {
+                if target == "rust-fill" {
+                    assert_eq!(tree, fills);
+                    // a fill that fails holds nothing
+                    return 1;
+                }
                 assert_eq!(tree, self.tree);
                 assert!(attempt.ends_with("karo-lane/attempts/promotion-fix-r9.log"));
                 did.borrow_mut().push(target.to_owned());
@@ -239,6 +260,35 @@ fn a_green_tree_is_committed_and_develop_moved_to_it_once_with_no_snapshot() {
     let (r, did) = w.green();
     // the repair is answered and the tree free, so the command is refused there
     assert_eq!((r.code, did.len(), w.tip(*DEVELOP)), (2, 0, to));
+}
+
+// Would catch `develop` moved to libraries the cache was not filled with, or filled only after the move, and a fill's failure holding it.
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+#[test]
+// SLOW: the whole command is run on a repository in memory, twice: with promotion's tree and without
+fn the_cache_is_filled_with_what_develop_takes_before_it_moves() {
+    for no_check_tree in [false, true] {
+        let mut w = World::new(&format!("pfix-fill-{no_check_tree}"));
+        w.no_check_tree = no_check_tree;
+        let d = w.tip(*DEVELOP);
+        let (r, _) = w.green();
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        assert_eq!(*w.filled.borrow(), vec![(w.tip(*DEVELOP), d)]);
+        let run = lines(&w.common).into_iter().find(|l| l["event"] == "run");
+        let checks = run.unwrap()["checks"].as_array().unwrap().clone();
+        let fill = checks.iter().find(|c| c["target"] == "rust-fill").unwrap();
+        let said = if no_check_tree {
+            &fill["not_run"]
+        } else {
+            &fill["code"]
+        };
+        let want = if no_check_tree {
+            json!("no room")
+        } else {
+            json!(1)
+        };
+        assert_eq!(*said, want);
+    }
 }
 
 // Would catch a repair's checks still run in turn where promotion's run at once, and a red of one of them lost.

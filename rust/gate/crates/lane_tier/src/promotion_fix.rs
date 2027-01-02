@@ -11,7 +11,8 @@
 //    builder. Where the merge brought more than documents the checks run again, and `develop` is looked at again.
 // 5. The tree, as it goes onto `develop`, is asked what a snapshot is asked before its checks (`snapshot/questions.rs`): a task id used
 //    twice, a hand-in of `develop`'s reverted, a feature closed with work owed. One that stands ends the command with nothing moved.
-// 6. `develop` is moved by the swap. One lost to a filing goes back to 4. The lines of a green promotion are written, under the red
+// 6. The libraries of the tree are compiled into the shared compiler cache, as a green promotion does before its move ([`filled`]).
+//    `develop` is then moved by the swap. One lost to a filing goes back to 4. The lines of a green promotion are written, under the red
 //    snapshot's id with the repair named, and what follows any move is done ([`after_move`]). What they say is kept in the tree's git
 //    directory from before the swap ([`MOVE`]), so a command killed after it is finished by the next run ([`cut_short`]).
 //
@@ -49,6 +50,11 @@ pub const CONFLICT: i32 = 3;
 const TRIES: usize = 3;
 
 const USAGE: &str = "make promotion-fix MSG=\"<what was mended>\" [GUARD=\"<what an edit of a guard file does, and why>\"]";
+
+// The check by whose presence promotion's tests are this tool's own, whose green fills the cache, and the target that fills it alone.
+// PROCESS: NONE
+const TESTS: &str = "rust-changed";
+const FILL: &str = "rust-fill";
 
 // The operations a builder's own `git revert -n`, `git cherry-pick -n` or a merge leaves in progress, by marker.
 const OPS: [(&str, &str); 3] = [
@@ -122,6 +128,7 @@ fn steps(t: &Tier, cwd: &Path, words: Words) -> Result<Reply, No> {
         }
         let to = tip(tree, "HEAD")?;
         unheld(&fix, (&to, &d))?;
+        filled(&fix, &to, &mut green);
         let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
         let run = ran(&fix, &green, (&d, &to), minutes);
         let under_way = git_dir(tree)?.join(MOVE);
@@ -339,6 +346,22 @@ fn unheld(fix: &Fix, (to, d): (&str, &str)) -> Result<(), No> {
         return Ok(());
     }
     Err(No(1, format!("held for {} - nothing moved, though every check is green: {} - put it right in the tree and run this again", red.join(", "), found.said().join("; "))))
+}
+
+// Step 6, before the swap: the libraries of `to` compiled into the shared cache. This tree cannot do it: it holds a task, so what it
+// changed was compiled past the cache. Promotion's own tree is free for it, since no snapshot is taken while the repair is open, and a
+// run there that tests nothing fills. A red, or a tree that could not be brought, holds nothing: it is said in the attempt's output and
+// on the `run` line, and a builder that needs a library compiles it.
+// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
+fn filled(fix: &Fix, to: &str, green: &mut Green) {
+    let t = fix.t;
+    if !t.checks.iter().any(|c| c == TESTS) {
+        return;
+    }
+    match (t.tree)(to) {
+        Ok(tree) => green.checks.push(timed(t, &tree, FILL, &fix.attempt).1),
+        Err(why) => green.checks.push(json!({"target": FILL, "not_run": why})),
+    }
 }
 
 // Step 6, the `run` line of the move of `develop` from `d` to `to`, with the commit it moved from.

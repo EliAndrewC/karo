@@ -168,3 +168,16 @@
 - **Taken**: coverage instruments test programs alone, and its libraries are asked of the cache, and given up for the cache's copy, as the ordinary ones are.
 - **Measurements**: `docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t41-first-build/results.md`.
 - **Reopens**: a coverage build served under 60 of 100 (a GUESS) of the libraries it has no build of.
+
+## `make promotion-fix` fills the compiler cache before it moves `develop` (2027-01-01, S3585, `unchanged_from_cache`)
+
+- **Weighed**: a further attempt after S1947, not enough because a case was left: the fill ran on `--own` runs of promotion's tree alone, and
+  `make promotion-fix` checks and moves `develop` from its builder's tree. **The cause**: a tree a task holds compiles its own crates past the cache.
+  Builders' trees compiled again up to 24,474 s of such libraries in 45 hours, after 38 of 50 moves.
+- **Taken**: before the swap `promotion-fix` brings promotion's tree to the commit and runs `make rust-fill` there, which tests nothing and fills; that
+  tree takes no snapshot while the repair is open. A failed fill holds nothing.
+- **Rejected**: the repair tree's builds made to store what they compile: its target directory holds its libraries already, so cargo asks for no compile.
+- **Rejected**: the runner filling after the move: trees take `develop` before it is done.
+- **Rejected**: anything for the short fills: 38 of 143 were short, and 0 of 27 after 2027-01-01T18:30Z.
+- **Measurements**: `measurements/2027-01-01/standalone-s3585-unfilled-moves/results.md`.
+- **Reopens**: a promotion-fix move whose `run` line holds no `rust-fill` of exit 0, more than one in ten.
