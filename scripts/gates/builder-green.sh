@@ -29,11 +29,12 @@ CAP=20000  # PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 began=${EPOCHREALTIME/,/.}
 KEEP=50  # PROCESS: GUESS - the greens a tree's record holds, the oldest dropped
 HERE=${BASH_SOURCE[0]%/*}
-top=$(git rev-parse --show-toplevel)
-dir=$(git rev-parse --absolute-git-dir)
+# S3760: it is run two times or more in each make builder-checks, so what the shell can do itself starts no program
+both=$(git rev-parse --show-toplevel --absolute-git-dir)
+top=${both%$'\n'*} dir=${both##*$'\n'}
 
 tree() (
-  index=$(mktemp "$dir/builder-green.XXXXXX")
+  index=$dir/builder-green.$BASHPID.${EPOCHREALTIME/[.,]/}
   trap 'rm -f "$index" "$index.lock"' EXIT
   # the tree's own index as the start, so only what changed is read; its mtime kept (kept_work.rs's `snapshot_by` says why)
   cp -p "$dir/index" "$index"
@@ -49,7 +50,11 @@ tree() (
 )
 
 keep() {
-  { cat "$dir/builder-green" 2>/dev/null || true; echo "$1"; } | tail -n "$KEEP" > "$dir/builder-green.new.$$"
+  local kept=()
+  [ ! -r "$dir/builder-green" ] || mapfile -t kept < "$dir/builder-green"
+  kept+=("$1")
+  [ ${#kept[@]} -le "$KEEP" ] || kept=("${kept[@]: -KEEP}")
+  printf '%s\n' "${kept[@]}" > "$dir/builder-green.new.$$"
   mv "$dir/builder-green.new.$$" "$dir/builder-green"
 }
 
@@ -105,8 +110,8 @@ case ${1:-} in
   record)
     held=$2
     shift 2
-    now=$(tree)
-    moved=$(git -C "$top" diff --name-only --no-renames "$held" "$now" -- . ':(exclude)rust/Cargo.lock')
+    now=$(tree) moved=
+    [ "$now" = "$held" ] || moved=$(git -C "$top" diff --name-only --no-renames "$held" "$now" -- . ':(exclude)rust/Cargo.lock')
     if [ -n "$moved" ] && ! grep -qvE '^(specs|docs)/' <<< "$moved"; then
       [ "${1:-}" != --tests ] || shift
       [ $# -eq 0 ] || keep "$held --tests $*"

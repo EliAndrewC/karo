@@ -386,15 +386,11 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "rust/gate/crates/task_add/src/task_add/quick.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "rust/guard/src/suite_tools/suites.rs"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "scripts/gates/project-suites.sh"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "tests/hooks/expected-rates.tsv"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -430,14 +426,6 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S3300"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S3317"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3368"
     },
     {
@@ -454,31 +442,11 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S3610"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S3618"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S3654"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3661"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3678"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S3704"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "S3709"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -506,55 +474,11 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "467 T38"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "477 T182"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T02"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T07"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "535 T08"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T18"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T21"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T25"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T32"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T42"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T43"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T44"
-    },
-    {
-      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
-      "name": "535 T45"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/01.md",
@@ -1257,6 +1181,102 @@
       "name": "535 T40"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "scripts/gates/project-suites.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "tests/hooks/expected-rates.tsv"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "tests/hooks/expected-suites.tsv"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "S3300"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "S3317"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "S3437"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "S3610"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "S3618"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "S3654"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "S3704"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "S3709"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "467 T38"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "477 T182"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "535 T02"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "535 T07"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "535 T18"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "535 T21"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "535 T25"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "535 T32"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "535 T42"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "535 T43"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "535 T44"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/08.md",
+      "name": "535 T45"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "rust/guard"
     },
@@ -1371,6 +1391,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "S3748"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "S3760"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -4423,6 +4447,42 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3748-decisions-in-rust/results.md",
       "name": "S3760"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3760-fewer-starts/faults.md",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3760-fewer-starts/faults.md",
+      "name": "S3760"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3760-fewer-starts/look.sh",
+      "name": "scripts/make/builder-checks.mk"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3760-fewer-starts/look.sh",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3760-fewer-starts/look.sh",
+      "name": "535 T43"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3760-fewer-starts/results.md",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3760-fewer-starts/results.md",
+      "name": "S3748"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3760-fewer-starts/results.md",
+      "name": "S3760"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3760-fewer-starts/results.md",
+      "name": "535 T43"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",

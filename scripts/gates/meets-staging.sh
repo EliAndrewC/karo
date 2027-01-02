@@ -44,7 +44,8 @@ fi
 # directory is short of ROOM the scratch stands on the disk as before, and what killed asks left there is cleared for the next.
 memory=/dev/shm
 ROOM=16384  # PROCESS: GUESS - the KiB to be free there: an ask holds at most some 11,700, the largest feature a conflict's rules read
-free=$(df --output=avail -k "$memory" 2> /dev/null | tail -n 1)
+free=$(df --output=avail -k "$memory" 2> /dev/null)
+free=${free##*[!0-9]}
 if [ "${free:-0}" -lt "$ROOM" ]; then
   find "$memory" -maxdepth 1 -name 'karo-meets.*' -mmin +5 -exec rm -rf {} + 2> /dev/null
   memory=${TMPDIR:-/tmp}
