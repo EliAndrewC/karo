@@ -8,7 +8,6 @@
   ],
   "triggers": [
     {"kind": "date", "due": "2027-01-31"},
-    {"kind": "looks", "task": "S3431", "rule": "builder_listed_its_agents", "figures": {"works": {"by_hand": "the session: in the report and transcript of S3429's builder, the Agent(note-mark-check) launches refused by permission rule; 1 on 2026-12-31, 1 more is a miss", "no_command": "no make target reads a launch's refusal", "clock": false}, "unbroken": {"by_hand": "the session: builders since the landing whose report says an agent was denied by permission rule, other than one its rules forbid it; 1 on 2026-12-31 (S3429), 1 more is a miss", "no_command": "no make target reads the reports for a refusal", "clock": false}, "used": {"by_hand": "the session: note-mark-check launches by builders since the landing, in the transcript of S3429's builder; 0 once S3429 is closed is a miss", "no_command": "no make target counts one agent's starts by builders", "clock": false}}},
     {"kind": "event", "case": "a repeated block passed on AGENT_PREFIX_OK in more than 20 of the last 200 landed tasks (10%, a GUESS; a bound, each escape taken as a task; 2 measured 2026-12-22)"}
   ],
   "enforcement": [
