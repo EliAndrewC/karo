@@ -86,6 +86,10 @@ to the final message before it. Why it stops there is unexplained. It has no esc
 refused and it "never checked", the thing not filed now being worked, and the read passed it. The GM had to ask what would catch the next. It is a list of
 its own in the prompt, so that what mends a fault is read as before. A wrong figure or judgment is left out: no task remembers it.
 
+`cause_looked_at` exists because 17 of 35 things the session took back in ten days were of a cause or a working. Of the 14 found again, 8 were told with the
+thing itself not looked at: a build's cause inferred from a count, a tool's message not read to its end. No hook holds it, since the readers tried missed most
+of them or cost too much (`measurements/2027-01-02/s2176-causes/results.md`).
+
 `correction_names_question` exists because a correction was mended for the work in hand and never carried to the lists: on the evening of
 2026-12-25 the GM put questions no list had, each after a plan of ours had gone wrong, and asked that the lists be made to ask them. His
 words are read by a model because he corrects in any words, and by the large one, twice, because the small one held plain wishes. It asks

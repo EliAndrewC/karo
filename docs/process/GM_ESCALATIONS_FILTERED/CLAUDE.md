@@ -46,6 +46,9 @@ Findings reach the GM through a check, and a question, offer, promise or fault w
   time: a task, a tool, a setting, a written rule, or why nothing is owed. This one case mended does not answer it. So
   too a thing it had called done, started or moved that was not, because its command did nothing, failed or broke off. In a turn the GM did not start, words that
   own a slip (`lapse/slip.rs`) have the message read. One that names none wakes the session by the same two reads. No escape.
+- `cause_looked_at`: why something happened, or how a tool, a rule or a procedure works, is told to the GM only after a look at that very thing (the code,
+  the log, the rule's page, a message read to its end), or is said to be not looked at. Something near it, one case of it or a helper's word is no such look. Held by
+  nothing but the session: a reader of its messages was tried and not built.
 - `correction_names_question`: where the GM's own words correct the aim or the way of a piece of work, models say so once the turn has
   ended and a row opens in a kept record (`make question-misses`). It wakes nobody and holds no Stop. At most once a day the lane's runner
   starts one helper (`question-miss`), which answers every open row by `make question-miss`: the question of `docs/process/question-lists/`

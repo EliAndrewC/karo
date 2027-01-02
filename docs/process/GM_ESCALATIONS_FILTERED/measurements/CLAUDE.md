@@ -26,3 +26,5 @@
 - `2026-12-31/s3412-slips/` - the messages of eight days' turns the GM did not start that own a slip in set words: how many there are, and which the reader
   held by the prompt before and by the one that asks of a thing told as done that was not.
 - `2027-01-01/s3565-review-returned/` - the refusals over a review's findings, and whether a review had been dispatched before each.
+- `2027-01-02/s2176-causes/` - three designs of a reader for a cause or a working told with nothing looked at behind it, on 14 statements the session took back and 144
+  ordinary messages: why none was built, what the 14 had rested on, and `look.sh`, which counts how often a message to the GM takes something back.

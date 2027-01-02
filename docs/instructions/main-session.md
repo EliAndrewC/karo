@@ -68,6 +68,9 @@ Models read each message once it is sent, and one that misses these wakes you (`
 - Work put off is filed in the same turn (`make task-add`, `make owe` for a one-off), and a lasting promise names what holds it: a task, a tool, a
   setting, a written rule. Else call it an intention.
 - "Done" is said only of what was measured or looked at, and names it: the file read, the command run.
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.cause_looked_at -->
+- So is why something happened, and how a tool or a rule works: look at that very thing first (the code, the log, the rule's page, a message to its end),
+  not at something near it, one case of it or another's word. Not looked at: say so in the same sentence.
 <!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.view_from_the_page -->
 - What a setting should be, or that another value would not help, is said after its page (`.settings/sheets/`) and `make settled SET=<setting>`.
 <!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->

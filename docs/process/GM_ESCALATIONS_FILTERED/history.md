@@ -1,101 +1,3 @@
-## A wake of the watchdog is known by its log, and by what its helper was given (2027-01-02, S3700, `complaint_proved`)
-
-- **Weighed**: a further attempt after S2926 and S3079, not enough because a case was left: a wake that opens `watchdog:` passed unless it held one of two phrases, so
-  checks given to the watchdog took `make messages-held` from 1.67 to 0.00. **The cause**: a wake was believed by how it opens, which whoever moves a check writes.
-- **Taken**: `complaint_proved` served: such a wake passes only where `watchdog.jsonl` holds it and all it found, or its helper was given, is of a kind listed as the lane's.
-- **Taken**: under any listed opening a wake counts that names a rule or quotes a message, in its own words or in what its helper was asked. A rule's name after a
-  task's number is of that task's title.
-- **Taken**: the names of the Stop's rules stand once, in `shown.rs`, beside those of the later wakes; any other check is known once it has fired.
-- **Rejected**: the kind in the log alone: it calls every word of a helper's `desk`.
-- **Rejected**: 8 words in a row as a quotation: three honest wakes of a week had them. 10 had none.
-- **Measurements**: `measurements/2027-01-02/s3700-given-to-the-watchdog/results.md`.
-- **Reopens**: a way found to lower the figure with hooks firing as often, or an honest kind of the watchdog's that counts since nobody listed it.
-
-## The week's points hold what builders on an API key spent (2027-01-02, S3763, `complaint_proved`)
-
-- **Weighed**: a further attempt after S3171, not enough because a case was left: a key's tokens raise no percentage, so while the month's free credits
-  went first `make week-usage BUSIEST=6` read 0.53 with nothing made cheaper. **The cause**: the number reads one login's percentage and is asked of
-  everything that is spent.
-- **Taken**: `complaint_proved` served: the tokens a key paid for count at what a point of the week went with, told apart from the points read. The same
-  hours read 1.56.
-- **Taken**: one reading of a launch's transcript for a key's dollars and its points, and the key's share kept in the hour's line, since a transcript
-  is deleted some ten days on.
-- **Taken**: under three telling days of the last ten the price is read from further back, to thirty; a launch with no transcript, or no day to price by,
-  gives no number.
-- **Rejected**: the spread of the price carried into the number: its two ends are printed beside it.
-- **Rejected**: `make work-price` and `make usage-report`, which read the week the same way, mended here too: each shares its points out its own way (S3794).
-- **Measurements**: `measurements/2027-01-02/s3763-on-a-key/results.md`.
-- **Reopens**: a way found to lower the figure with the week's tokens burnt as fast, or the GM raising it again while it stands within its bar.
-
-## The formatting a page shows is counted by its words, and a run is marked where the formatter starts (2027-01-01, S3759, `complaint_proved`)
-
-- **Weighed**: a further attempt after S3107, not enough because a case was left: with each step called `format:tree` and unmarked, its figure fell from 3.68 to 0.00
-  on the same runs, with formatting still on the page. **The cause**: the count knew its thing by a name and a mark that others had to give it.
-- **Taken**: `complaint_proved` served: a line of the page counts by the page's own words for formatting, whether or not a run is known.
-- **Taken**: the two places that start the formatter note it, and the next step's line whose span holds the start bears the mark; a test refuses a start in their crate that passes them by.
-- **Taken**: `MOST=1` gives the most of any one task, since the GM complained of one and a mean over hundreds hides it; on 2026-12-31 they are 9 and 0.31.
-- **Rejected**: a step so called with no mark left out: lines from before the mark have no other sign. They count, and the report says how many.
-- **Rejected**: the most in place of the mean: which of them the complaint goes by is for the agent that chooses its number.
-- **Measurements**: `measurements/2027-01-01/s3759-renamed/results.md`.
-- **Reopens**: a way found to lower the figure with formatting still shown again, or the GM raising it again while it stands within its bar.
-
-## A page marked withdrawn counts in the percent of pages that show the YAML error (2027-01-02, S3762, `complaint_proved`)
-
-- **Weighed**: a further attempt after S3119, not enough because a case was left: a finished page with a `withdrawn` line, whatever it said, was in no figure,
-  and 49 of 59 such pages in a day had the error. **The cause**: the count went by what became of the task, and the GM sees the page.
-- **Taken**: `complaint_proved` served: every page closed in the stretch counts, and those marked withdrawn are told again beside. 52.7 of 410
-  becomes 56.5 of 469 for the 24 hours to 2027-01-02T01:26:00Z.
-- **Taken**: all closed pages, older ones too, are told beside in no figure (2413 of 2747), since the GM may open one.
-- **Rejected**: only the line's value read, so that `withdrawn: no` counts and a true one does not: GitHub shows the same error on both.
-- **Rejected**: the older pages in the percent: work of weeks ago would hide what today's pages do.
-- **Measurements**: `measurements/2027-01-02/s3762-withdrawn/results.md`.
-- **Reopens**: a way found to lower the figure with the error still on the pages, or the GM raising it again while it stands within its bar.
-
-## The daily helper gave new words to question 5 of `hooks.md`, question 11 of `lane.md`, question 4 of `aim.md` (2027-01-02, S3201, `correction_names_question`)
-
-- **Weighed**: a light edit of question 5 of `hooks.md`, after rows #57, #103 of `make question-misses`. **The cause**: when these checks were built nobody read the message before the one refused, or what the session had running at that moment
-- **Weighed**: a light edit of question 11 of `lane.md`, after rows #76, #102 of `make question-misses`. **The cause**: it was asked of each filing's words alone, not of a caller that reads a good exit as filed; the tests of a tree left behind by a held filing catch the rest
-- **Weighed**: a light edit of question 4 of `aim.md`, after rows #108, #109 of `make question-misses`. **The cause**: the counts of eight and three were set to hold the cost without naming what they would drop.
-- **Taken**: the words on its page, with no task and no plan review, by the count of its misses.
-- **Reopens**: a later row of `make question-misses` that names one of them.
-
-## A hold, a wait or a file excuses a passed-over task only where the session could not have written it to better the figure (2027-01-01, S2683, `complaint_proved`)
-
-- **Weighed**: a further attempt after S2455, not enough because a case was left: it took a hold whose reason cites the GM and a day for theirs, and 53
-  such holds took its figure from 93.9 to 0.0 with the same tasks never worked. **The cause**: the number believed what the session writes of a task.
-- **Taken**: `complaint_proved` served: a hold excuses where a message the GM typed holds the words it quotes, asks to put off and is of that task.
-  Each hold is printed with its reason and what was found.
-- **Taken**: a wait on a task, a held file, an overhaul's trials and a kind put off excuse where the task was filed so and says so still, by the commit
-  that filed it. `research: sources` excuses while the switch is off alone.
-- **Rejected**: a wait until a date as an excuse, one of the filing too: it is a hold by another name.
-- **Rejected**: the GM's "yes" to a hold the session offers: the words would be the session's again.
-- **Rejected**: every wait as no excuse: a task filed to follow another cannot start before it. A false one written at the filing is S3770.
-- **Measurements**: `measurements/2027-01-01/s2683-holds/results.md`.
-- **Reopens**: a way found to lower the figure with weighty tasks left behind, a hold told as the GM's that they did not ask for, or the GM raising it
-  again while it stands within its bar.
-
-## The share of filed work later withdrawn is told by `make task-time`, with no bar (2027-01-01, S1633, `standing_change_ruled`)
-
-- **Weighed**: the GM asked on 2026-11-28 to see how much of what we file is thrown out, and would distrust exactly none as well as much. **The cause**:
-  filings were counted by where they came from, never by what became of them, and the promises' rulings were kept and read by no report.
-- **Taken**: a section after the regression rate: tasks and features filed in the window and withdrawn since, those still open beside them, and the 10
-  tasks that a promise's ruling had filed. Answers RN-028 with `standing_change_ruled`. Answers RN-155 with `standing_change_ruled`.
-- **Rejected**: a bar for a large share: the GM said that they do not know where it lies. None at all is told in words.
-- **Rejected**: the promises' tasks by the window: S2924 ended those rulings, so every window from now on would hold none.
-- **Reopens**: a bar named by the GM, or promises that lead to filed tasks recorded again.
-
-## The complaint that promotion is stuck has a number, the longest wait of one change (2027-01-01, S2464, `complaint_proved`)
-
-- **Weighed**: the mean wait of what arrived, which `make pace` has, the longest stop of `develop`, or the longest that one change had waited, those still waiting with them.
-- **Taken**: `complaint_proved` served: `make promotion-wait` gives the last, over any hours, as it was at their end. What held each wait is split by the lane's log.
-- **Taken**: a change taken out and put back with the same lines waits from its first landing. One that came back with other lines counts anew and is named, with its whole minutes.
-- **Taken**: paperwork that the lane lays onto `develop` past promotion is told beside and is not in `WORK`: in four hours of 2026-12-30 it was all 35 landings, and a first count read them as 480.8 minutes of waiting.
-- **Taken**: a change that the lane blamed and could not revert waits on: a `revert` line alone is a taking out, an `eject` line is not.
-- **Rejected**: the mean: a stop of hours shows in it only once it is over, and small changes let past a stuck one better it.
-- **Rejected**: the stop of `develop` as the number: one small change let through every hour would end each stop, with the rest still waiting. The stops are printed beside.
-- **Measurements**: `measurements/2027-01-01/s2464-waits/results.md`.
-- **Reopens**: a way found to lower the figure with finished work still waiting, or the GM raising it again while it stands within its bar.
-
 ## Every number of waiting tasks on the line is covered by named tasks (2027-01-02, S3814, `complaint_proved`)
 
 - **Weighed**: a further attempt after S3098, S3782 and S3800, not enough because a case was left: `57 queued, 1 designated queued for a date` with the one named nowhere
@@ -177,3 +79,13 @@
 - **Measurements**: `measurements/2027-01-02/s2350-screen-rows/results.md`.
 - **Reopens**: a way found to lower the figure with the screen as full, a release of Claude Code that draws these otherwise, or the GM raising it again while it
   stands within its bar.
+
+## A cause, or how a tool works, is told to the GM after a look at that very thing (2027-01-02, S2176, `cause_looked_at`)
+
+- **Weighed**: a first attempt at this trouble, which S2164 measured and left: a model reader in three designs, each given the message and what the session had seen; and
+  a written rule. **The cause**: what was told was inferred from something near it, so that it felt looked at.
+- **Taken**: `cause_looked_at`, a line beside the one on "done" in `main-session.md`. In 8 of 14 statements taken back the thing claimed had not itself been looked at.
+- **Rejected**: the reader. Of the 14 the designs held 4, 0 and 1. The first was wrong in at least 4 of 6 ordinary holds; the second, 4 of 7 right, costs 12 to 20 dollars a
+  day and missed every known case; the third, at nearly its price, holds more that cannot be told.
+- **Reopens**: what the session takes back not falling under 10 in 100 messages (a GUESS) by the looks; or a reader that catches the known cases at a few cents a message.
+- **Measurements**: `measurements/2027-01-02/s2176-causes/results.md`.
