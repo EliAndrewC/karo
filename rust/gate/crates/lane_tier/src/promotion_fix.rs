@@ -352,10 +352,15 @@ fn unheld(fix: &Fix, (to, d): (&str, &str)) -> Result<(), No> {
 // changed was compiled past the cache. Promotion's own tree is free for it, since no snapshot is taken while the repair is open, and a
 // run there that tests nothing fills. A red, or a tree that could not be brought, holds nothing: it is said in the attempt's output and
 // on the `run` line, and a builder that needs a library compiles it.
+//
+// ONCE for each green: a fill takes minutes, and a filing moves `develop` within about half of such spans, so that one made again for each
+// swap lost to a filing could lose the next swap too, until the tries are spent. Where more than documents came, the checks ran again and the
+// green is a new one, with no fill yet.
 // PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
 fn filled(fix: &Fix, to: &str, green: &mut Green) {
     let t = fix.t;
-    if !t.checks.iter().any(|c| c == TESTS) {
+    let had = green.checks.iter().any(|c| c["target"] == FILL);
+    if had || !t.checks.iter().any(|c| c == TESTS) {
         return;
     }
     match (t.tree)(to) {

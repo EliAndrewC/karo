@@ -191,3 +191,14 @@
 - **Rejected**: `rust-fill` in promotion's tree while the runner is paused, as `filled` does: it delays the one move that is urgent, to save nothing seen.
 - **Measurements**: `measurements/2027-01-01/standalone-s3758-develop-fix-fill/results.md`.
 - **Reopens**: over 600 s a day (a GUESS) of library compiles in builders' trees after `develop-fix` moves, by its `count.js`.
+
+## `make promotion-fix` is given promotion's tree, and fills once for each green (2027-01-01, S3765, `unchanged_from_cache`)
+
+- **Weighed**: a further attempt after S3585, not enough because a plain bug: `lane/src/lane/promotion_fix.rs` went on handing the command a stand-in that
+  refuses any tree, so 0 of 3 moves filled, and S3585's test handed in a tree of its own. **The cause**: the command was tested apart from its wiring.
+- **Taken**: the wiring brings promotion's tree as the runner's does, and a test runs the command through it. A swap lost to a filing makes no second
+  fill, since `develop` moves within 48% of the spans a fill takes and there are three tries.
+- **Taken**: S3585's look is taken out for this one's: it had the sides of its lines turned round, and counted moves from before this mend.
+- **Rejected**: a repair held until its fill is green: a library missing from the cache costs a compile, a held repair costs every promotion.
+- **Measurements**: `measurements/2027-01-01/standalone-s3765-fill-wired/results.md`.
+- **Reopens**: two or more moves with no fill of exit 0, or a fill over 10 minutes (a GUESS), by its `look.sh`.

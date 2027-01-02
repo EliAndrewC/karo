@@ -451,6 +451,7 @@ fn a_conflict_on_the_way_back_into_staging_is_finished_by_the_same_command_with_
 }
 
 // Would catch a filing that wins the swap undone by the move, and a command that never ends beside a busy `develop`.
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 #[test]
 fn a_lost_swap_is_made_again_over_what_won_it_and_given_up_after_the_tries() {
     let w = World::new("promotion-fix-swap");
@@ -465,6 +466,8 @@ fn a_lost_swap_is_made_again_over_what_won_it_and_given_up_after_the_tries() {
         (w.holds(*DEVELOP, FILED), w.holds(*DEVELOP, "w.rs")),
         ("filed".into(), "red".into())
     );
+    // fails with: a fill for each try, whose minutes lose the next swap to the next filing
+    assert_eq!(w.filled.borrow().len(), 1);
     // `develop` goes between two filings for as long as it is asked
     let w = World::new("promotion-fix-swaps");
     let d = w.tip(*DEVELOP);

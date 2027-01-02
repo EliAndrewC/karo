@@ -29,7 +29,7 @@ fn holds(w: &World, branch: &str, file: &str) -> bool {
 }
 
 // Would catch a red searched or ejected, work that lands beside the fix taken into it or lost, and a fixed tree promoted a second time.
-// Asserts RED_BATCH_SEARCH.red_promotion_given_whole.
+// Asserts RED_BATCH_SEARCH.red_promotion_given_whole, RUST_BUILD_SETTINGS.unchanged_from_cache.
 #[test]
 fn a_red_promotion_is_mended_whole_put_onto_develop_and_taken_back_into_staging() {
     let w = World::new("flow-red-whole");
@@ -81,6 +81,13 @@ fn a_red_promotion_is_mended_whole_put_onto_develop_and_taken_back_into_staging(
     let all = crate::log::read(&w.common);
     let of = |event: &str| all.iter().filter(|l| l["event"] == event).count();
     assert_eq!((of("snapshot"), of("moved")), (2, 2));
+    // fails with: promotion's own tree never brought, so that the cache was not filled before the repair's move (S3765)
+    let fix = all
+        .iter()
+        .find(|l| l["event"] == "run" && l["repair"].is_string());
+    let checks = fix.unwrap()["checks"].as_array().unwrap();
+    let fill = checks.iter().find(|c| c["target"] == "rust-fill").unwrap();
+    assert_eq!(fill["code"], 0, "{fill}");
     assert_eq!(of("eject") + of("attribute") + of("probe"), 0);
     assert!(all.iter().all(|l| l["prefix"].is_null()));
 }
