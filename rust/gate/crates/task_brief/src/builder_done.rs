@@ -45,6 +45,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use karo_gate_core::measure::sized::{files_of, of_files, Size};
+use karo_gate_core::measure::taken_out::{TakenOut, ASK};
 use karo_gate_core::Reply;
 use karo_hooks::guards::conflict_marker_hooks::has_conflict;
 use serde_json::json;
@@ -741,7 +742,8 @@ impl Found {
     }
 
     // The lines, files and crates that the hand-in `sha` changed, with those of the tasks' earlier hand-ins that it stands on, so that the last
-    // line of a task holds all of it and a report over weeks reads no diff; none where git does not answer.
+    // line of a task holds all of it and a report over weeks reads no diff; one taken out again since is left out, its lines handed in anew with
+    // this one. None where git does not answer.
     // PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
     fn size(&self, sha: &str) -> Option<Size> {
         let git = |args: &[&str]| (self.doors.git)(&self.tree, args);
@@ -750,6 +752,10 @@ impl Found {
             if !commits.contains(&had) && git(&["merge-base", "--is-ancestor", &had, sha]).0 {
                 commits.push(had);
             }
+        }
+        if commits.len() > 1 {
+            let (_, reverts, _) = git(&[&ASK[..], &[sha]].concat());
+            commits = TakenOut::read(&reverts).standing(commits, |c| c, |_| true);
         }
         let mut ask = vec!["show", "--numstat", "--format="];
         ask.extend(commits.iter().map(String::as_str));

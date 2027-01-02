@@ -269,6 +269,7 @@ fn look(
     let commits = finished::commits(&place.common, on, (&done, &closings))?;
     let hashes: Vec<&str> = commits.iter().map(|c| c.0.as_str()).collect();
     let sizes = minutes::code_lines(&place.common, &hashes)?;
+    let out = finished::taken_out(&place.common, &rev)?;
     let tree = crates::Crates::at(&place.common, &rev)?;
     let read = lines::read(&place.common, (since - lines::BACK_S, now));
     let (read, beside): (Vec<_>, Vec<_>) = read.into_iter().partition(lines::Line::built);
@@ -287,7 +288,7 @@ fn look(
     for d in &done {
         let (commit, files) = d.change(&commits, &closings);
         let own = tree.changed(&files);
-        let lines = d.lines(&commits, &closings, &sizes);
+        let lines = d.lines(&commits, &closings, &sizes, &out);
         let work = figures::Work {
             done: d,
             own: &own,

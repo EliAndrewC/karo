@@ -4,14 +4,17 @@
 // UNKNOWN IS TOLD APART FROM NOTHING CHANGED: a task whose commits hold documents alone changed 0 lines, and one with no commit of its work has
 // none to read. The commit that filed a task names it too and is no work of it, so a task is known by the commit that closed it, or by one of its
 // own that changed a file outside `specs/`.
+//
+// A landing taken out and handed in again counts once (S3795): a commit that a revert names is left out where another of the task's stands.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use karo_gate_core::measure::sized::crate_of;
 
-use super::finished::{branch, closings, commits, Done, Owners};
+use super::finished::{branch, closings, commits, taken_out, Done, Owners};
 use super::minutes::{file_rows, lines_of, new_place, Lines};
 
 // A task: its feature and its ids, several where they were handed in as one.
@@ -112,16 +115,21 @@ fn found(common: &Path, since: &str, tasks: &[Key]) -> Result<Found, String> {
     let all = commits(common, on, (&done, &closings))?;
     let hashes: Vec<&str> = all.iter().map(|c| c.0.as_str()).collect();
     let rows = file_rows(common, &hashes)?;
-    // of each task its commits, and whether one of them is its work
-    let mut own = vec![(Vec::new(), false); done.len()];
+    let out = taken_out(common, &rev)?;
+    // of each task its commits, each with whether it is its work
+    let mut own: Vec<Vec<(String, bool)>> = vec![Vec::new(); done.len()];
     let owners = Owners::of(&done);
     for (hash, subject, files) in &all {
         let code = files.iter().any(|f| !f.starts_with("specs/"));
         for n in owners.owning((hash, subject), &closings) {
-            own[n].0.push(hash.clone());
-            own[n].1 |= code || done[n].closed_by(hash, &closings);
+            let work = code || done[n].closed_by(hash, &closings);
+            own[n].push((hash.clone(), work));
         }
     }
-    let of = |(own, known): (Vec<String>, bool)| known.then_some(own);
+    let of = |own: Vec<(String, bool)>| {
+        let own = out.standing(own, |c| &c.0, |c| c.1);
+        let known = own.iter().any(|c| c.1);
+        known.then(|| own.into_iter().map(|c| c.0).collect())
+    };
     Ok((own.into_iter().map(of).collect(), rows))
 }

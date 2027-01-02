@@ -3,7 +3,7 @@
 use karo_gate_core::ci::fixtures::git;
 use serde_json::{json, Value};
 
-use super::{cli, one, sizes};
+use super::{cli, one, sizes, TakenOut};
 
 const AT: &str = "2026-12-28T03:00:00.000Z";
 
@@ -150,12 +150,14 @@ fn only_a_fix_builder_of_the_window_with_turns_enough_is_counted() {
     assert_eq!(one(&[], ""), None);
 }
 
-// Catches tests, documents and a binary file counted as code, and a commit that names no task.
+// Catches tests, documents and a binary file counted as code, a commit that names no task, and a change counted again at the landing that was taken out.
 #[test]
 fn a_tasks_size_is_its_code_lines_alone() {
-    let log = "@S1a: a\n\n3\t5\trust/a.rs\n9\t0\trust/a/tests.rs\n9\t0\tdocs/a.json\n-\t-\tx.json\n@S1a repair r1: b\n2\t0\tMk/a.mk\n@none\n4\t0\tb.sh\n";
-    let got = sizes(log);
+    let log = "@aaaaaaa1 S1a: a\n\n3\t5\trust/a.rs\n9\t0\trust/a/tests.rs\n9\t0\tdocs/a.json\n-\t-\tx.json\n@aaaaaaa2 S1a repair r1: b\n2\t0\tMk/a.mk\n@aaaaaaa3 none\n4\t0\tb.sh\n";
+    let got = sizes(log, &TakenOut::default());
     assert_eq!((got["S1a"], got.len()), (7, 2));
+    let gone = TakenOut::read("\u{1e}ee\neject: revert x S1a (aaaaaaa1) of snapshot b - red\n");
+    assert_eq!(sizes(log, &gone)["S1a"], 2);
 }
 
 // Catches a small task left out of its column, and a transcript of the window not read.

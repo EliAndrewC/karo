@@ -13,6 +13,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use karo_gate_core::measure::taken_out::{TakenOut, ASK};
 use karo_gate_core::scatter;
 use serde_json::Value;
 
@@ -169,21 +170,35 @@ fn one(records: &[Value], since: &str) -> Option<Counted> {
     (all >= LEAST && began >= since).then_some((brief, n, through))
 }
 
-// Each task's code lines, over the commits of `staging` whose subject opens with it.
-fn sizes(log: &str) -> BTreeMap<String, u64> {
-    let (mut out, mut task) = (BTreeMap::new(), String::new());
+// Each task's code lines, over the commits of `staging` whose subject opens with it, those `gone` names as taken out again left aside.
+fn sizes(log: &str, gone: &TakenOut) -> BTreeMap<String, u64> {
+    // a task's commits, each its hash and its lines
+    let mut own: BTreeMap<String, Vec<(String, u64)>> = BTreeMap::new();
+    let (mut sha, mut task) = (String::new(), String::new());
     for line in log.lines() {
-        if let Some(subject) = line.strip_prefix('@') {
+        if let Some((at, subject)) = line.strip_prefix('@').and_then(|l| l.split_once(' ')) {
+            at.clone_into(&mut sha);
             let found = SUBJECT.find(subject).ok().flatten();
             task = found.map_or_else(String::new, |m| m.as_str().to_owned());
-        } else if let [added, gone, path] = line.split('\t').collect::<Vec<_>>()[..] {
+        } else if let [added, deleted, path] = line.split('\t').collect::<Vec<_>>()[..] {
             let count = |s: &str| s.parse::<u64>().unwrap_or(0);
             if hit(&CODE, path) {
-                *out.entry(task.clone()).or_default() += count(added).max(count(gone));
+                let lines = count(added).max(count(deleted));
+                own.entry(task.clone())
+                    .or_default()
+                    .push((sha.clone(), lines));
             }
         }
     }
-    out
+    let lines = |of| {
+        gone.standing(of, |c: &(String, u64)| &c.0, |_| true)
+            .iter()
+            .map(|c| c.1)
+            .sum()
+    };
+    own.into_iter()
+        .map(|(task, of)| (task, lines(of)))
+        .collect()
 }
 
 fn count(n: usize) -> f64 {
@@ -215,17 +230,17 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
         .filter_map(|p| one(&records_of(p), since))
         .collect();
     let since = format!("--since={since}");
-    let size = sizes(&git(
-        Path::new(root),
-        &[
-            "log",
-            &since,
-            "--no-merges",
-            "--format=@%s",
-            "--numstat",
-            karo_project::text("{branches.staging}"),
-        ],
-    ));
+    let staging = karo_project::text("{branches.staging}");
+    let log = [
+        "log",
+        &since,
+        "--no-merges",
+        "--format=@%H %s",
+        "--numstat",
+        staging,
+    ];
+    let gone = git(Path::new(root), &[&ASK[..], &[staging]].concat());
+    let size = sizes(&git(Path::new(root), &log), &TakenOut::read(&gone));
     let small = |t: &str| size.get(t).is_some_and(|n| (1..=10).contains(n));
     let few = found.iter().filter(|b| small(&b.0)).count();
     let mut out = format!(

@@ -12,6 +12,10 @@
 // repair ...`) and the session's coverage repair (`451: T492's and T495's coverage repair ...`). A cherry-picked carry keeps its subject and
 // its files, and a carry finished by hand is that same commit, so it is read once.
 //
+// A COMMIT TAKEN OUT AGAIN is left out where another of the task's stands: a repair puts the whole change back, and the two together read twice
+// as large as it is (S3795). Which are out, the reverts say: `karo_gate_core`'s `measure/taken_out.rs`. A size kept on the line of a hand-in
+// is not taken either where one of the hand-ins it may hold is out.
+//
 // A BUNDLE's commit is not split: its whole diff is under each task it names, marked shared, since no record says which of its lines are
 // whose. A landing's tick commit (`<feature>: T507 T508 ticked (make land)`) only moves task and plan text to the done files, which is
 // not the task's work, and is left out.
@@ -24,7 +28,7 @@
 //
 // PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 use std::process::Command;
 
@@ -34,6 +38,8 @@ use karo_text::py_text::{is_standalone, is_task};
 pub use karo_gate_core::measure::sized::{
     class_of, files_of, inline_tests, of_files, renamed_to, Class, File, Lines, Size,
 };
+
+use karo_gate_core::measure::taken_out::{TakenOut, ASK};
 
 use super::super::events::{git, ts};
 use super::bases;
@@ -84,8 +90,8 @@ fn number(w: &str) -> Option<String> {
 #[must_use]
 pub fn named(subject: &str) -> Option<(String, Vec<String>)> {
     let mut words: Vec<&str> = subject.split(' ').collect();
-    // a standalone task's id names it alone: `S12: ...`
-    if is_standalone(words[0].trim_end_matches(':')) {
+    // a standalone task's id names it alone: `S12: ...`, `S12, S13 repair r7: ...`
+    if is_standalone(words[0].trim_end_matches([':', ','])) {
         words.insert(0, STANDALONE);
     }
     let first = words.first().copied().unwrap_or_default();
@@ -204,8 +210,13 @@ fn key_in<'a>(landed: &'a [Key], (number, t): &(String, String)) -> Option<&'a K
         .find(|k| k.1 == *t && k.0.split('-').next() == Some(number.as_str()))
 }
 
+// Whether `c` changes more than a task's text, as its filing does not.
+fn built(c: &Commit) -> bool {
+    c.files.iter().any(|f| !f.0.starts_with("specs/"))
+}
+
 // Each landed task's size from `commits`, `root` the tree whose files are read for inline tests, `done` the hand-ins' done commits
-// ([`handed_in`]) that read a subject naming no task.
+// ([`handed_in`]) that read a subject naming no task, `out` the commits taken out again.
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the report's own maps, one hasher")]
 pub fn of_commits(
@@ -213,6 +224,7 @@ pub fn of_commits(
     landed: &[Key],
     root: &Path,
     done: &HashMap<String, Vec<(String, String)>>,
+    out: &TakenOut,
 ) -> HashMap<Key, Size> {
     let mut of: HashMap<&Key, Vec<(&Commit, Vec<(String, String)>)>> = HashMap::new();
     for c in commits {
@@ -222,6 +234,7 @@ pub fn of_commits(
         }
     }
     let size = |(key, own): (&Key, Vec<(&Commit, Vec<(String, String)>)>)| {
+        let own = out.standing(own, |(c, _)| &c.sha, |(c, _)| built(c));
         let files: Vec<File> = own.iter().flat_map(|(c, _)| c.files.clone()).collect();
         let named = own.iter().map(|(_, tasks)| tasks.as_slice());
         let size = told(of_files(&files, root), &key.1, named);
@@ -248,8 +261,11 @@ fn told<'a>(
 }
 
 // The size that the last of the hand-ins `own` of `task` kept; none where it kept none, or an earlier one was not of all its tasks, whose
-// commit it then leaves out.
-fn kept(own: &[&HandIn], task: &str) -> Option<Size> {
+// commit it then leaves out, or one of them is `out` and another stands.
+fn kept(own: &[&HandIn], task: &str, out: &TakenOut) -> Option<Size> {
+    if stand(own, out).len() < own.len() {
+        return None;
+    }
     let last = own.iter().max_by(|a, b| a.at.total_cmp(&b.at))?;
     let size = last.size.clone()?;
     let whole = |h: &&HandIn| last.tasks.iter().all(|t| h.tasks.contains(t));
@@ -262,12 +278,26 @@ fn kept(own: &[&HandIn], task: &str) -> Option<Size> {
     })
 }
 
+// The hand-ins of `own` that make up their task's change.
+fn stand<'a>(own: &[&'a HandIn], out: &TakenOut) -> Vec<&'a HandIn> {
+    out.standing(own.to_vec(), |h| &h.commit, |_| true)
+}
+
+// The commits that a revert took out, on `root`'s HEAD, `develop` or `staging`, where a landing is taken out first.
+#[must_use]
+pub fn taken_out(root: &Path) -> TakenOut {
+    let on = ["{branches.develop}", "{branches.staging}"].map(karo_project::text);
+    let ask = [&ASK[..], &["--ignore-missing", on[0], on[1], "HEAD"]].concat();
+    TakenOut::read(&git(root, &ask).unwrap_or_default())
+}
+
 // Each landed task's size: what its last hand-in kept, else from the commits of `root`'s HEAD and of `develop` since `since` (an ISO time), none
 // where git cannot be read. The commits are listed first and only such a task's are diffed, since a diff is all but a hundredth of the
 // work and most commits (a filing, a staged file, a ledger's row) are no task's.
 #[must_use]
 pub fn sizes(root: &Path, since: &str, landed: &[Key], done: &[HandIn]) -> HashMap<Key, Size> {
     let pairs = handed_in(done);
+    let gone = taken_out(root);
     let mut commits = made(root, since);
     let in_keys =
         |tasks: &[(String, String)], keys: &[Key]| tasks.iter().any(|t| key_in(keys, t).is_some());
@@ -286,7 +316,7 @@ pub fn sizes(root: &Path, since: &str, landed: &[Key], done: &[HandIn]) -> HashM
         let more = |(sha, tasks): &(String, Vec<_>)| {
             in_keys(tasks, one) && !own.iter().any(|h| h.commit == *sha)
         };
-        let size = kept(&own, &key.1).filter(|_| !named.iter().any(more));
+        let size = kept(&own, &key.1, &gone).filter(|_| !named.iter().any(more));
         match size {
             Some(size) => {
                 out.insert(key.clone(), size);
@@ -297,7 +327,13 @@ pub fn sizes(root: &Path, since: &str, landed: &[Key], done: &[HandIn]) -> HashM
     commits.retain(|c| in_keys(&tasks_of(c, &pairs), &unread));
     let hashes: Vec<&str> = commits.iter().map(|c| c.sha.as_str()).collect();
     let files = diffs(root, &hashes);
-    out.extend(of_commits(&once(commits, files), &unread, root, &pairs));
+    out.extend(of_commits(
+        &once(commits, files),
+        &unread,
+        root,
+        &pairs,
+        &gone,
+    ));
     out
 }
 
@@ -371,7 +407,28 @@ fn together(root: &Path, row: &[Key], commits: &[Commit], done: &[HandIn]) -> Op
     if own.is_empty() || files.len() < own.len() {
         return None;
     }
-    let own = once(own, files);
+    let mut own = once(own, files);
+    let out = taken_out(root);
+    let of = |c: &Commit, t: &Key| {
+        let own = tasks_of(c, &pairs);
+        let handed = pairs.get(&c.sha).into_iter().flatten();
+        own.iter()
+            .chain(handed)
+            .any(|o| key_in(std::slice::from_ref(t), o).is_some())
+    };
+    // by task, since a change taken out may have come back beside another task's that did not
+    let stands: BTreeSet<String> = row
+        .iter()
+        .flat_map(|t| {
+            out.standing(
+                own.iter().filter(|c| of(c, t)).collect(),
+                |c| &c.sha,
+                |c| built(c),
+            )
+        })
+        .map(|c| c.sha.clone())
+        .collect();
+    own.retain(|c| stands.contains(&c.sha));
     let all: Vec<File> = own.iter().flat_map(|c| c.files.clone()).collect();
     Some(Size {
         commits: own.len(),
@@ -399,12 +456,14 @@ pub fn waiting(
     }
     let last = |of: &[&HandIn]| of.iter().map(|h| h.at).fold(0.0, f64::max);
     own.retain(|_, of| last(of) >= lo);
-    let unread = own.iter().filter(|(t, of)| kept(of, &t.1).is_none());
+    let gone = taken_out(root);
+    let unread = own.iter().filter(|(t, of)| kept(of, &t.1, &gone).is_none());
     let hashes: Vec<&str> = unread
         .flat_map(|(_, of)| of.iter().map(|h| h.commit.as_str()))
         .collect();
     let files = diffs(root, &hashes);
     let read = |t: &(String, String), of: &[&HandIn]| {
+        let of = stand(of, &gone);
         let all: Option<Vec<&Vec<File>>> = of.iter().map(|h| files.get(&h.commit)).collect();
         let all: Vec<File> = all?.into_iter().flatten().cloned().collect();
         let commits = of.iter().map(|h| h.tasks.as_slice());
@@ -415,7 +474,7 @@ pub fn waiting(
         .map(|(t, of)| Waiting {
             at: last(&of),
             task: t.clone(),
-            size: kept(&of, &t.1).or_else(|| read(t, &of)),
+            size: kept(&of, &t.1, &gone).or_else(|| read(t, &of)),
         })
         .collect();
     out.sort_by(|a, b| a.at.total_cmp(&b.at));

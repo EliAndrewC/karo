@@ -39,6 +39,8 @@ pub struct Says {
     pub numstat: String,
     // The commit that the one handed in stands on.
     pub stands_on: String,
+    // The reverts behind the commit handed in, as git prints them.
+    pub reverts: String,
     // Why git refuses the commit, cannot read its HEAD, cannot undo it, and cannot name the tree's git directory.
     pub commit: Option<String>,
     pub head: Option<String>,
@@ -302,6 +304,7 @@ fn answer(s: &Says, acts: &RefCell<Vec<String>>, args: &[&str]) -> (bool, String
         "diff-tree" => return yes(&s.added),
         // a row for each commit asked for, so that a commit left out shows
         "show" => return yes(&s.numstat.repeat(args.len() - 3)),
+        "log" => return yes(&s.reverts),
         "merge-base" => return (args[2] == s.stands_on, String::new(), String::new()),
         "rev-parse" => return or(&s.head, &format!("{SHA}\n")),
         "add" | "commit" | "reset" | "update-ref" => {}

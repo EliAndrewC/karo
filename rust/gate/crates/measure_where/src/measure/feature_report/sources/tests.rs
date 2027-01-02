@@ -27,6 +27,25 @@ fn a_log_is_no_hand_written_file_wherever_it_stood() {
     }
 }
 
+// Catches a change told twice where its first landing was taken out and a repair handed it in again.
+// Asserts GATE_TIME_ATTRIBUTED.size_beside_time.
+#[test]
+fn a_change_taken_out_and_handed_in_again_has_its_lines_once() {
+    let d = tree("measure-sources-out");
+    let land = |subject: &str, text: &str| {
+        let when = "2026-11-02T08:00:00Z";
+        put(&d, "karo/y.py", text);
+        git(&d, when, &["add", "-A"]);
+        git(&d, when, &["commit", "-q", "-m", subject]);
+        git(&d, when, &["rev-parse", "HEAD"])
+    };
+    let first = land("901 T02: a change", "a\nb\n");
+    let eject = format!("eject: revert 901-s T02 ({first}) of snapshot x - red");
+    land(&eject, "");
+    let again = land("901 T02 repair r1: the change again", "a\nb\n");
+    assert_eq!(diff_lines(&d, &[&first, &again]).unwrap(), 2);
+}
+
 #[test]
 fn the_commits_their_lines_and_their_gates_are_read() {
     let d = tree("measure-sources-git");

@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use karo_gate_core::ci::fixtures::{git, put, repo};
+use karo_gate_core::ci::fixtures::{git, git_at, held_repo, put, repo};
 
 use super::{cli, holds};
 use crate::Reply;
@@ -225,4 +225,36 @@ fn a_window_or_a_place_that_cannot_be_read_is_said() {
     assert!(ask(&root, &[]).stderr.contains("builder-pool.log"));
     let outside = karo_os::tempdir::TempDir::new("builders-table-outside");
     assert!(ask(&outside, &[]).stderr.contains("is in no repository"));
+}
+
+// Catches a task's lines told twice where its first landing was taken out and a repair handed the change in again.
+// Asserts GATE_TIME_ATTRIBUTED.size_beside_time.
+#[test]
+fn a_change_handed_in_again_after_a_revert_has_its_lines_once() {
+    let root = held_repo("builders-table-out");
+    put(&root, "rust/low/src/lib.rs", "// one\n");
+    git_at(&root, NOW, &["add", "-A"]);
+    git_at(&root, NOW, &["commit", "-qm", "the crate"]);
+    let change = |text: &str, subject: &str| {
+        put(&root, "rust/low/src/lib.rs", text);
+        git_at(&root, NOW, &["commit", "-qam", subject]);
+        git_at(&root, NOW, &["rev-parse", "HEAD"])
+    };
+    let first = change("// one\n// two\n", "S1: a change");
+    let eject = format!("eject: revert standalone-tasks S1 ({first}) of snapshot x - red");
+    change("// one\n", &eject);
+    let again = change("// one\n// two\n", "S1 repair r1: the change again");
+    let [first, again] = [first, again].map(|sha| format!(",\"commit\":\"{sha}\""));
+    let log = pool(&[
+        ("10:00:00", "take", "standalone S1", ""),
+        ("10:10:00", "done", "standalone S1", &first),
+        ("10:10:00", "release", "standalone S1", ""),
+        ("10:20:00", "take", "standalone S1", ""),
+        ("10:30:00", "done", "standalone S1", &again),
+        ("10:30:00", "release", "standalone S1", ""),
+    ]);
+    std::fs::write(root.join(".git").join(karo_text::names::POOL_LOG), log).unwrap();
+    let said = ask(&root, &[]);
+    let cells = row(&said, "standalone S1");
+    assert!(cells.contains("| 1 / 0 |"), "{cells}");
 }

@@ -13,6 +13,7 @@ pub mod tool_inventory;
 
 // The size of a task's change: its lines, files and crates.
 pub mod sized;
+pub mod taken_out;
 
 // What each figure of a report that states time is: waited on, beside the work, or not measured.
 pub mod time_kind;

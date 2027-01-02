@@ -4,6 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
+use karo_gate_core::measure::taken_out::{TakenOut, ASK};
 use karo_text::names::STANDALONE;
 use serde_json::Value;
 
@@ -301,16 +302,20 @@ impl Done {
         !names.is_empty() && self.files().iter().all(|f| names.contains(f))
     }
 
-    // The lines of its commits, by `lines` of each.
+    // The lines of its commits, by `lines` of each, those `out` names as taken out again left aside: the repair after it holds them anew.
+    // PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
     #[must_use]
     pub fn lines(
         &self,
         commits: &[Commit],
         closings: &Closings,
         lines: &BTreeMap<String, Lines>,
+        out: &TakenOut,
     ) -> Lines {
         let own = commits.iter().filter(|c| self.owns(&c.0, &c.1, closings));
-        own.filter_map(|c| lines.get(&c.0))
+        let own = out.standing(own.collect(), |c| &c.0, |c| built(c));
+        own.into_iter()
+            .filter_map(|c| lines.get(&c.0))
             .fold(Lines::default(), |sum, l| sum.plus(*l))
     }
 
@@ -328,6 +333,19 @@ impl Done {
         files.dedup();
         (commit, files)
     }
+}
+
+// Whether `c` changed more than the text of tasks, as a filing does not.
+fn built(c: &Commit) -> bool {
+    c.2.iter().any(|f| !f.starts_with("specs/"))
+}
+
+// The commits that a revert on `rev` took out.
+//
+// # Errors
+// Git's own words.
+pub fn taken_out(common: &Path, rev: &str) -> Result<TakenOut, String> {
+    Ok(TakenOut::read(&git(common, &[&ASK[..], &[rev]].concat())?))
 }
 
 // The commits on `rev` since `since` that closed tasks.

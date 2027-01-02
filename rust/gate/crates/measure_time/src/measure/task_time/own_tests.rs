@@ -4,6 +4,7 @@
 
 use std::collections::HashMap;
 
+use karo_gate_core::measure::taken_out::TakenOut;
 use serde_json::{json, Value};
 
 use super::super::events::{ts, Event};
@@ -79,6 +80,7 @@ fn its_size_and_its_table_s_end_are_found_under_its_own_key() {
         std::slice::from_ref(&own),
         std::path::Path::new("/nonexistent"),
         &HashMap::new(),
+        &TakenOut::default(),
     );
     assert_eq!((sizes[&own].code.add, sizes[&own].code.del), (7, 2));
     let b = Batch {
@@ -132,7 +134,13 @@ fn a_done_commit_with_no_feature_in_its_subject_is_read_under_its_hand_in() {
     );
     let commits = super::sized::parse(&text);
     assert_eq!(commits[0].sha, t36);
-    let sizes = of_commits(&commits, &rows, std::path::Path::new("/nonexistent"), &done);
+    let sizes = of_commits(
+        &commits,
+        &rows,
+        std::path::Path::new("/nonexistent"),
+        &done,
+        &TakenOut::default(),
+    );
     let t = &sizes[&key(f, "T36")];
     assert_eq!((t.commits, t.test.add, t.test.del), (1, 9, 5));
     for id in ["T18", "T34", "T39", "T47", "T49"] {

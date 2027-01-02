@@ -22,6 +22,10 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
+      "file": "rust/gate/crates/core/src/measure/taken_out.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/core/src/measure/time_kind.rs",
       "citation": "// PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`"
     },
@@ -78,6 +82,10 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
     {
+      "file": "rust/gate/crates/measure_where/src/measure/feature_report/sources.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/measure_where/src/measure/shared/sized.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
     },
@@ -120,6 +128,14 @@
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/changed.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/finished.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
@@ -211,6 +227,8 @@
     "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
     "rust/gate/crates/core/src/measure/sized.rs",
     "rust/gate/crates/core/src/measure/sized/tests.rs",
+    "rust/gate/crates/core/src/measure/taken_out.rs",
+    "rust/gate/crates/core/src/measure/taken_out/tests.rs",
     "rust/gate/crates/core/src/measure/time_kind.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/stretches.rs",
     "rust/gate/crates/land_run/src/phase.rs",
@@ -231,6 +249,8 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/held.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
+    "rust/gate/crates/measure_where/src/measure/feature_report/sources.rs",
+    "rust/gate/crates/measure_where/src/measure/feature_report/sources/tests.rs",
     "rust/gate/crates/measure_where/src/measure/shared/sized.rs",
     "rust/gate/crates/measure_where/src/measure/where_time.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/columns.rs",
@@ -242,6 +262,9 @@
     "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/columns/waits_tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
+    "rust/gate/crates/pace/src/pace/changed.rs",
+    "rust/gate/crates/pace/src/pace/finished.rs",
+    "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
     "rust/gate/crates/plan/src/plan/tests.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/rustc/src/rustc/tests/asleep.rs",
@@ -274,6 +297,10 @@
   "names": [
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S1059"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S1270"
     },
     {
@@ -283,6 +310,18 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S1590"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S1610"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S2093"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S2134"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -343,6 +382,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S3785"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S3795"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -594,6 +637,10 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S1059"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S1270"
     },
     {
@@ -619,6 +666,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S3785"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S3795"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -1129,6 +1180,34 @@
       "name": "S3663"
     },
     {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2027-01-02/s3795-taken-out/results.md",
+      "name": "S131"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2027-01-02/s3795-taken-out/results.md",
+      "name": "S1059"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2027-01-02/s3795-taken-out/results.md",
+      "name": "S1610"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2027-01-02/s3795-taken-out/results.md",
+      "name": "S2093"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2027-01-02/s3795-taken-out/results.md",
+      "name": "S2134"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2027-01-02/s3795-taken-out/results.md",
+      "name": "S3795"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2027-01-02/s3795-taken-out/reverts.py",
+      "name": "S3795"
+    },
+    {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
       "name": "docs/process/audits/citation-trials"
     },
@@ -1311,6 +1390,14 @@
       "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
+      "file": "rust/gate/crates/core/src/measure/taken_out.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
+      "file": "rust/gate/crates/core/src/measure/taken_out/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/core/src/measure/time_kind.rs",
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
@@ -1427,6 +1514,14 @@
       "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
+      "file": "rust/gate/crates/measure_where/src/measure/feature_report/sources.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/feature_report/sources/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/measure_where/src/measure/shared/sized.rs",
       "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
     },
@@ -1509,6 +1604,18 @@
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/changed.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/finished.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/changed_tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/tests.rs",

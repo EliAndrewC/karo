@@ -135,7 +135,7 @@ fn a_hand_in_s_done_line_names_the_commit_its_base_stood_at_and_no_list() {
 }
 
 // Catches a hand-in whose change's size is not kept, one kept for a commit that is no hand-in or for a batch's fix-up, and one guessed
-// where git does not answer; and a later hand-in's size that lacks the earlier one it stands on, or holds one it does not stand on.
+// where git does not answer; and a later hand-in's size that lacks the earlier one it stands on, or holds one it does not stand on or one taken out since.
 // Asserts GATE_TIME_ATTRIBUTED.size_beside_time.
 #[test]
 fn a_hand_in_s_done_line_keeps_the_size_of_its_change() {
@@ -163,6 +163,12 @@ fn a_hand_in_s_done_line_keeps_the_size_of_its_change() {
     let of = |k: &str| both[k].clone();
     assert_eq!((of("commits"), of("code_files")), (json!(2), json!(1)));
     assert_eq!(both["code"], json!({"add": 6, "del": 2}));
+    // the one before was taken out since, so this one holds its lines again
+    w.says.borrow_mut().reverts = format!(
+        "\u{1e}{}\neject: revert 9001-x T01 ({OLD}) of snapshot x - red\n",
+        "e".repeat(40)
+    );
+    assert_eq!(kept(Some("staged"))["size"], want);
     w.repair(&["T01"], OLD);
     w.log("brief", "9001 T01", &json!({"kind": "fix", "repair": "r1"}));
     let line = kept(Some("staged"));

@@ -82,14 +82,17 @@ pub fn commits(
     Ok(out)
 }
 
-// Lines added and removed by the feature's commits in hand-written files outside `specs/`.
+// Lines added and removed by the feature's commits in hand-written files outside `specs/`, a landing taken out again left aside: handed in anew,
+// it is one change.
+// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
 //
 // # Errors
 //
 // A git run that could not be read.
 pub fn diff_lines(root: &Path, shas: &[&str]) -> Result<u64, Raised> {
+    let out = super::super::shared::sized::taken_out(root);
     let mut total = 0;
-    for sha in shas {
+    for sha in shas.iter().filter(|sha| !out.holds(sha)) {
         for raw in py_lines(&git(root, &["show", "--numstat", "--format=", sha])?) {
             let parts: Vec<&str> = raw.split('\t').collect();
             if parts.len() == 3

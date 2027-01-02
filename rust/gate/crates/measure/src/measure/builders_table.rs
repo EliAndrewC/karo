@@ -19,13 +19,14 @@ use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::path::Path;
 
+use karo_gate_core::measure::taken_out::TakenOut;
 use karo_gate_core::record::args::{parse, Spec};
 use karo_gate_measure_where::measure::shared::since_of;
 use serde_json::Value;
 
 use super::events::{git, ts};
 use super::reply;
-use super::task_time::sized::{of_files, parse as commits, File, Size};
+use super::task_time::sized::{of_files, parse as commits, taken_out, File, Size};
 use super::usage_log::totals;
 use crate::Reply;
 
@@ -108,8 +109,8 @@ struct Row {
     did: Did,
 }
 
-// The size of the commits `shas`, and the files they changed; none where git holds none of them.
-fn sizes(root: &Path, shas: &[&str]) -> Option<(Size, Vec<String>)> {
+// The size of a task's commits `shas`, those `out` names as taken out again left aside, and the files that all of them changed, each built at its time; none where git holds none of them.
+fn sizes(root: &Path, shas: &[&str], out: &TakenOut) -> Option<(Size, Vec<String>)> {
     if shas.is_empty() {
         return None;
     }
@@ -117,9 +118,14 @@ fn sizes(root: &Path, shas: &[&str]) -> Option<(Size, Vec<String>)> {
     args.push("--format=%x1e%s%n%H");
     args.extend(shas);
     let found = commits(&git(root, &args).ok()?);
-    let files: Vec<File> = found.into_iter().flat_map(|c| c.files).collect();
-    let size = of_files(&files, root);
-    (!files.is_empty()).then(|| (size, files.into_iter().map(|f| f.0).collect()))
+    let changed: Vec<String> = found
+        .iter()
+        .flat_map(|c| &c.files)
+        .map(|f| f.0.clone())
+        .collect();
+    let own = out.standing(found, |c| &c.sha, |_| true);
+    let files: Vec<File> = own.into_iter().flat_map(|c| c.files).collect();
+    (!files.is_empty()).then(|| (of_files(&files, root), changed))
 }
 
 // The report over `lo` to `hi`, `now` the end of a hold that lasts.
@@ -145,6 +151,7 @@ fn report(root: &Path, (lo, hi): (f64, f64), now: f64) -> Result<String, String>
     let mut lines = compiled::read(&common.join("karo-events"), &spans);
     let crates = Crates::of(root);
     let used = totals::of(&common);
+    let out = taken_out(root);
     let rows: Vec<Row> = order
         .iter()
         .map(|task| {
@@ -157,7 +164,7 @@ fn report(root: &Path, (lo, hi): (f64, f64), now: f64) -> Result<String, String>
                 .iter()
                 .filter_map(|(_, h)| h.commit.as_deref())
                 .collect();
-            let size = sizes(root, &shas);
+            let size = sizes(root, &shas, &out);
             let changed = size.as_ref().map(|(_, files)| crates.changed(files));
             let did: Vec<_> = own
                 .iter()

@@ -50,6 +50,8 @@ fn a_subject_names_its_tasks_in_the_builders_and_the_repairs_forms() {
     for subject in ["S12: x", "standalone S12: x", "S12 the rest"] {
         assert_eq!(named(subject), one("standalone", &["S12"]), "{subject}");
     }
+    let both = "S12, S13 repair r7: x";
+    assert_eq!(named(both), one("standalone", &["S12", "S13"]));
     for none in [
         "451-time-retro-and-efficiency: T507 T508 ticked (make land)",
         "451: the plan review's verdict on T490's removed stub block",

@@ -1,6 +1,8 @@
 // The lines that given tasks changed, over a scratch clone.
 
 use super::super::changed::{changed, rust, sizes, Key};
+use super::super::finished;
+use super::super::minutes::code_lines;
 use super::World;
 
 fn key(feature: &str, ids: &[&str]) -> Key {
@@ -91,4 +93,44 @@ fn whether_a_task_changed_rust_code_is_told_by_its_files() {
     let asked = ["S1", "S2", "S3"].map(|id| key("standalone", &[id]));
     let of = rust(&w.place.common, "2026-01-01T00:00:00Z", &asked).unwrap();
     assert_eq!(of, [Some(true), Some(false), None]);
+}
+
+// Catches a change told twice where its first landing was taken out and a repair handed it in again: in `make ttt`, and in the lines that `make pace`
+// holds a task to.
+// Asserts GATE_TIME_ATTRIBUTED.size_beside_time.
+#[test]
+fn a_change_taken_out_and_handed_in_again_is_counted_once() {
+    let w = World::new("pace-taken-out");
+    let (file, text) = ("rust/gate/low/src/a.rs", "let x = 1;\nlet y = 2;\n");
+    w.file(file, text);
+    let first = w.commit("S1: the code");
+    w.file(file, "");
+    w.commit(&format!(
+        "eject: revert standalone-tasks S1 ({first}) of snapshot {first} - red"
+    ));
+    w.file(file, text);
+    let again = w.commit("S1 repair r1: the code again");
+    let since = "2026-01-01T00:00:00Z";
+    let asked = [key("standalone", &["S1"])];
+    let of = sizes(&w.place.common, since, &asked).unwrap();
+    assert_eq!(of, [Some([1, 2, 0, 0, 1, 0])]);
+
+    let common = &w.place.common;
+    let rev = finished::branch(common);
+    let out = finished::taken_out(common, &rev).unwrap();
+    let of =
+        |hash: &String, subject: &str| (hash.clone(), subject.to_owned(), vec![file.to_owned()]);
+    let commits = [of(&again, "S1 repair r1: x"), of(&first, "S1: x")];
+    let lines = code_lines(common, &[&first, &again]).unwrap();
+    let done = finished::Done {
+        feature: "standalone".to_owned(),
+        tasks: vec!["S1".to_owned()],
+        utc: String::new(),
+        turns: 0.0,
+        tokens: None,
+        of_builders: None,
+        clock: None,
+    };
+    let lines = done.lines(&commits, &finished::Closings::new(), &lines, &out);
+    assert_eq!((lines.code, lines.tests()), (2, 0));
 }

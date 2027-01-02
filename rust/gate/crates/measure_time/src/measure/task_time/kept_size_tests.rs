@@ -207,3 +207,57 @@ fn a_row_of_several_tasks_has_the_size_of_all_their_commits() {
     let lost = done(2, "451 T1", &"1".repeat(40), None);
     assert_eq!(told(&[early, lost])[0], "-, -, -");
 }
+
+// Catches a change told twice where a landing was taken out and a repair or a second hand-in put the whole of it back: in a landed task's size,
+// in the one its last hand-in kept, in a waiting task's and in a row of several tasks, where a task of which the filing
+// alone stands keeps its own.
+// Asserts GATE_TIME_ATTRIBUTED.size_beside_time.
+#[test]
+fn a_change_taken_out_and_landed_again_is_counted_once() {
+    let dir = held_repo("taken-out-size");
+    let root: &std::path::Path = &dir;
+    let when = "2026-12-02T08:00:00Z";
+    let land = |task: &str, subject: &str, text: &str| {
+        let file = format!("rust/a/src/{task}.rs");
+        commit(root, subject, &[(&file, text)])
+    };
+    let out = |task: &str, sha: &str| {
+        let file = format!("rust/a/src/{task}.rs");
+        git_at(root, when, &["rm", "-q", &file]);
+        let short = &sha[..10];
+        let said = format!("eject: revert 451-x {task} ({short}) of snapshot {short} - red");
+        git_at(root, when, &["commit", "-q", "-m", &said]);
+    };
+    let one = land("T1", "451 T1: a change", "1\n2\n");
+    let two = land("T2", "451 T2: another", "1\n2\n3\n");
+    put(root, "specs/t2.md", "its text\n");
+    git_at(root, when, &["add", "specs"]);
+    git_at(root, when, &["commit", "-q", "-m", "451 T2 filed"]);
+    out("T1", &one);
+    out("T2", &two);
+    land("T1", "451 T1 repair r1: the change again", "1\n2\n4\n5\n");
+    let keys = [key("451-x", "T1"), key("451-x", "T2")];
+    let read = rows(&[
+        done(1, "451 T1", &one, Some(2)),
+        done(2, "451 T2", &two, Some(3)),
+    ]);
+    let got = sizes(root, SINCE, &keys, &read);
+    let of = |s: &Size| (s.code.add, s.commits);
+    assert_eq!((of(&got[&keys[0]]), of(&got[&keys[1]])), ((4, 1), (3, 2)));
+    let log = root.join(".git").join(karo_text::names::POOL_LOG);
+    std::fs::write(&log, "").unwrap();
+    let both = of_rows(root, SINCE, &[keys.to_vec()]);
+    assert_eq!(of(both[0].as_ref().unwrap()), (7, 3));
+
+    // handed in again by no repair, its line holding the first hand-in's lines too
+    let again = land("T2", "451 T2: another, again", "1\n2\n3\n4\n");
+    let read = rows(&[
+        done(5, "451 T2", &two, Some(3)),
+        done(6, "451 T2", &again, Some(7)),
+    ]);
+    let got = sizes(root, SINCE, &keys[1..], &read);
+    assert_eq!(of(&got[&keys[1]]), (4, 2));
+    let at = |hour: u32| ts(&format!("2026-12-02T{hour:02}:00:00Z")).unwrap();
+    let waits = waiting(root, (at(4), at(12)), "", &[], &read);
+    assert_eq!(of(waits[0].size.as_ref().unwrap()), (4, 1));
+}

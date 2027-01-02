@@ -138,3 +138,16 @@
   not built on the reader's old one either, so the report that is kept would have had no size.
 - **Rejected**: a sum of the sizes in the row `all`: rows that share a commit each have all its lines.
 - **Reopens**: a task's size that differs between two reports, or these two slowed by it once the hand-ins keep their sizes.
+
+## A landing that was taken out and handed in again counts once in its task's size (2027-01-02, S3795, `size_beside_time`)
+
+- **Weighed**: a further attempt after S3785, not enough because a case was left: S1059 with S2134 read 984 / 687 lines, each of the two landed,
+  taken out and put back whole by a repair. **The cause**: a size adds up every commit that names the task, and nothing asked which still stand.
+- **Taken**: one reader of the reverts (`karo_gate_core`'s `measure/taken_out.rs`), asked by every report that adds up commits, `make ttt` and
+  `make pace` with them as the reviews found, and by the hand-in that keeps a size. The two read 465 / 342, their repairs' own lines; 29 of the week's 1,999 rows changed, and each still has a size.
+- **Taken**: a commit taken out is kept where no other of its task's stands but its filing, so that work which came back under no name has a size.
+- **Taken**: a subject that opens `S1610, S2093 repair ...` names its tasks; the comma had hidden that repair.
+- **Rejected**: two commits of near the same files taken as one: a repair often differs from what it puts back, and a later piece may not.
+- **Rejected**: the lane's log read for the reverts: git's history holds them already, the older ones too.
+- **Measurements**: `measurements/2027-01-02/s3795-taken-out/results.md`.
+- **Reopens**: a revert in words that `taken_out.rs` does not read, or a task's size smaller than the change that stands.
