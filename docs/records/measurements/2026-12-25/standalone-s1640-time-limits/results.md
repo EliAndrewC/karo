@@ -80,10 +80,44 @@ from the code or the words of the limit as they stood in this tree on 2027-01-01
 | Claims round, 1,200 s | 405 T50 | 20 minutes, 1 | the landing, so every task in it |
 | Tree's commit lock, 300 s | 477 T211 | 5 minutes, 1 | the waiting writer |
 | Edit hook's fetch, 10 s | 494 T45 | 20 seconds, 2 | the fetch |
-| Hook entries | not traced | none of ours | |
+| Hook entries | 60 s: 449 T005; 600 s: 449 T040; 2,760 s: 451 T201 T202; 86,400 s: 477 T488; 900 s: a commit with no task id (`93b3d9fed83`) | none of ours | that hook's process |
 
-Who set the limits of the other two tables, and of the rest of `every-time-value.tsv`, and whether each of those stops one part or more, was not
-traced (S3774).
+Who set the other limits, and whether each stops one part or more, is in the next section.
+
+## Who set the other limits, and what each stops (added 2027-01-02, S3774)
+
+`set-by.tsv` has one row for each row of `every-time-value.tsv` (395): whether it is a limit, the task that set it, the commit, and for a
+limit whether it stops one part or more. The rows: 122 limits that are not among the 14 above, 14 rows of the 14, and 259 that stop
+nothing (how often a tool looks, how long something is kept or counts, when something is said, a default that is no time).
+
+**Of the 122 limits, 114 stop the one call, wait or process that ran out. Eight stop more:**
+
+| Limit | Value | Set by | What it stops beside the part that ran out |
+|---|---|---|---|
+| A test program (`alive.rs`, `CEILING`) | 900 s | 461 T107 | every process under it; the whole gate run is red |
+| Reading a plan's history (`plan/history.rs`) | 300 s | 477 T530 | the whole gate run is red |
+| A filing a pass was left for (`FILING_WAIT_DAYS`) | 1 day | 502 T71 | the session's whole filing is refused |
+| The runner asking git for a tree's git dir (`GIT_DIR_WAIT_S`) | 30 s | 462 T637 | the runner's batch step |
+| The edit hook's sync-in (`SYNC_BOUND_S`) | 25 s | 500 T70 | the edit is refused, not only the sync |
+| A disk sweep's run (`SECS`) | 900 s | "A disk sweep that a busy machine can run" (`b1534d8382d`) | everything the sweep had not begun |
+| A batch's bar of minutes (`repeat.rs`, `MINUTES`) | 90 min | 499 T36 | the whole runner stops, its batch left open |
+| A process a test left (`left.rs`, `GRACE`) | 1 s | 451 T470 | the process is ended and the crate's run is red |
+
+**One of the eight has stopped something, and the tables above miss it:** the 90-minute bar stopped the runner 5 times on batch `lane-634` on
+2026-12-21 (`grep "past its bar" lane.jsonl`, the `owed` lines). The other seven were not searched for past what the tables above say.
+
+**How each was found.** The setter is the first commit whose diff adds a declaration of the name, a move between files followed (one pass
+of `git log -p` over `rust/`). A second reader found setters that were only a move's commit; those named were mended, and others may stand.
+Where that commit is a port of 449, the task is the one whose script held the name first. A shell default,
+a hook entry and a setting: the commit that first wrote the name or number. A commit with no task id is named by its subject. "Stops" was
+read from the code's use of the value and the comment beside it, by hand, one line a limit, and not by running it; a hook entry's is Claude
+Code's own handling of a hook that runs out, not read.
+
+**Limits of this reading.** The rows marked as stopping nothing were sorted by their comments, not by every use of each, and the second
+reader's finds among them were moved; more may be misplaced. A limit ported or renamed under another name is credited to the commit that renamed it. The map project's code
+left this repository on 2026-12-29 (`d96f2db62bb`), so its limits (browser, search server, archive, pages, sources) are traced but no longer
+stand here; their use was read at the commit before, or from their comment. The guard wrapper's defaults are now in `karo-guard.sh` under
+`KARO_` names. A time written straight into a call has no name and is in neither list.
 
 ## Limits not seen to stop anything
 

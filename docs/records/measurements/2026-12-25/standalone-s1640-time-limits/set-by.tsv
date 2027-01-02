@@ -1,0 +1,396 @@
+row	name	value	file	kind	set by	commit	scope	stops
+1	ANSWER	Duration::from_secs(90)	rust/browser/src/cdp.rs:19	limit	449 T146	436a5f9b222	one	one browser call
+2	CLOSE_WAIT	Duration::from_secs(5)	rust/browser/src/cdp.rs:29	limit	449 T146	436a5f9b222	one	the wait for a browser to close
+3	CLOSE_WAIT	Duration::from_secs(60)	rust/browser/src/cdp.rs:35	limit	449 T146	436a5f9b222	one	the wait for a browser to close
+4	REAP_STEP	Duration::from_millis(1)	rust/browser/src/cdp.rs:37	stops nothing	462 T575	b0afdf976fb		
+5	READY_WAIT	Duration::from_secs(60)	rust/browser/src/lit.rs:58	limit	451 T54	edbbb085e4f	one	one page's raster
+6	SETTLE	Duration::from_millis(120)	rust/browser/src/lit.rs:61	stops nothing	451 T54	edbbb085e4f		
+7	SETTLE	Duration::from_millis(1)	rust/browser/src/lit.rs:63	stops nothing	451 T54	edbbb085e4f		
+8	BODY_WAIT	Duration::from_secs(30)	rust/browser/src/serve.rs:19	limit	449 T146	436a5f9b222	one	one page's body
+9	QUIET	Duration::from_secs(10)	rust/embed/src/host.rs:35	limit	502 T27	626619ce0e3	one	one caller's connection to the search server
+10	LOOK	Duration::from_millis(20)	rust/embed/src/host.rs:39	stops nothing	502 T27	626619ce0e3		
+11	YIELD	Duration::from_secs(2)	rust/embed/src/host.rs:45	stops nothing	502 T27	626619ce0e3		
+12	POLL	Duration::from_millis(500)	rust/embed/src/places.rs:26	stops nothing	501 T97	376e0cd428f		
+13	NOTICE	Duration::from_secs(60)	rust/embed/src/places.rs:29	stops nothing	501 T97	376e0cd428f		
+14	FRESH	Duration::from_secs(3)	rust/embed/src/places.rs:32	stops nothing	502 T27	626619ce0e3		
+15	START	Duration::from_secs(60)	rust/embed/src/relay.rs:17	limit	502 T27	626619ce0e3	one	one call's wait for the server to start
+16	LOOK	Duration::from_millis(20)	rust/embed/src/relay.rs:21	stops nothing	502 T27	626619ce0e3		
+17	HOST_GAP	Duration::from_secs(1)	rust/gate/crates/archive/src/client.rs:20	stops nothing	449 T146	436a5f9b222		
+18	RETRY_WAIT	Duration::from_secs(30)	rust/gate/crates/archive/src/client.rs:21	stops nothing	449 T146	436a5f9b222		
+19	WHOLE	Duration::from_secs(1_800)	rust/gate/crates/archive/src/client.rs:25	limit	454 T17	d52ccaa5357	one	one fetch
+20	CACHE_ANY_AGE_DAYS	365.0 * 100.0	rust/gate/crates/archive/src/manifest.rs:24	stops nothing	Feature 309	8e29fc18fc4		
+21	LOCK_WAIT	600.0	rust/gate/crates/archive/src/manifest.rs:28	limit	449 T146	436a5f9b222	one	the waiting writer of the archive
+22	CROP_TIMEOUT	Duration::from_secs(180)	rust/gate/crates/bundle/src/record/bundle/depiction.rs:30	limit	449 T88	f0c9bcc5aab	one	one crop
+23	CROP_TIMEOUT	Duration::from_secs(30)	rust/gate/crates/bundle/src/record/bundle/depiction.rs:35	limit	449 T88	f0c9bcc5aab	one	one crop
+24	CROP_POLL	Duration::from_millis(50)	rust/gate/crates/bundle/src/record/bundle/depiction.rs:38	stops nothing	449 T167	c8dc231abba		
+25	CROP_POLL	Duration::from_millis(1)	rust/gate/crates/bundle/src/record/bundle/depiction.rs:42	stops nothing	449 T167	c8dc231abba		
+26	SAMPLED_S	10.0	rust/gate/crates/checks/src/checks/builder_steps/cost.rs:31	stops nothing	516 T08	88aa3e890bf		
+27	MAX_AGE_S	1200.0	rust/gate/crates/claims/src/claims/flight.rs:15	stops nothing	426 T01	39f3a05b0f1		
+28	LIMIT_S	60	rust/gate/crates/core/src/word_origin.rs:26	limit	no task id: "make word-origin: the commit that brought a word in, from th"	eeecf490ae3	one	one search of the history
+29	WAIT_S	50.0	rust/gate/crates/core/src/word_origin.rs:30	limit	no task id: "make word-origin: the commit that brought a word in, from th"	eeecf490ae3	one	the waiting search
+30	SECOND	Duration::from_secs(1)	rust/gate/crates/diffrun/src/run.rs:111	stops nothing	449 T160	5cc98f58ffb		
+31	SECOND	Duration::from_millis(50)	rust/gate/crates/diffrun/src/run.rs:113	stops nothing	449 T160	5cc98f58ffb		
+32	STAGE_BACKUP_S	3600	rust/gate/crates/land_base/src/backup.rs:41	stops nothing	461 T145	73a340a286f		
+33	LOCK_WAIT_S	1.0	rust/gate/crates/land_base/src/backup.rs:56	limit	464 T22	92dc350735c	one	one backup child
+34	REF_LOCK_WAIT_MS	10_000	rust/gate/crates/land_base/src/branches.rs:34	limit	494 T53	e5d4cb8a59d	one	one ref swap, refused
+35	WAITED_IN_TESTS_MS	2_000	rust/gate/crates/land_base/src/branches.rs:39	stops nothing	S134	b79ef10f9d6		
+36	FILING_WAIT_DAYS	1	rust/gate/crates/land_filing/src/file_staged/own_passes.rs:21	limit	502 T71	79b00dd89cd	more	the session's whole filing is refused once a pass is a day old
+37	EVERY	Duration::from_secs(60)	rust/gate/crates/land_filing/src/file_staged/steps.rs:12	stops nothing	S1551	d26aa7599cd		
+38	CLAIMS_WAIT_S	1200.0	rust/gate/crates/land_run/src/lib.rs:75	one of the 14	405 T50	177098da7cf		see results.md
+39	CLAIMS_POLL_S	15.0	rust/gate/crates/land_run/src/lib.rs:76	stops nothing	405 T50	177098da7cf		
+40	GROUP_PAUSE	std::time::Duration::from_millis(10)	rust/gate/crates/land_run/src/long_runs.rs:286	stops nothing	no task id: "land: T241's ejected change restored - a cohort's group sent"	18a6c1daf7a		
+41	MEMWATCH_FRESH_S	900.0	rust/gate/crates/land_run/src/memory.rs:18	stops nothing	no task id: "land: the landing cohort's workers fit the containers' share"	51535d0315c		
+42	STOP_WAIT	std::time::Duration::from_secs(10)	rust/gate/crates/land_run/src/stop.rs:135	limit	461 T185	026c5c7b338	one	the stop command; the landings are left as they are
+43	HANDOFF_FRESH_S	24 * 3600	rust/gate/crates/land_run/src/writers.rs:26	stops nothing	451 T242	06e9c9e668e		
+44	ASKING_S	15.0 * 60.0	rust/gate/crates/lane/src/segment/active.rs:77	stops nothing	no task id: "quiet notices: the watchdog's light trees and explained prio"	0a8d4554cc8		
+45	FRESH	Duration::from_secs(10)	rust/gate/crates/lane/src/segment/kept.rs:37	stops nothing	470 T162	9a42657cf76		
+46	STALE	Duration::from_secs(120)	rust/gate/crates/lane/src/segment/kept.rs:41	stops nothing	470 T162	9a42657cf76		
+47	WAIT	Duration::from_millis(200)	rust/gate/crates/lane/src/segment/kept.rs:45	limit	470 T162	9a42657cf76	one	one redraw of the status line
+48	ORDINARY_HOLD	Duration::from_secs(5)	rust/gate/crates/lane/src/segment/tree_hold.rs:22	stops nothing	470 T161	c37808e0d96		
+49	WAIT_S	30.0	rust/gate/crates/lane_base/src/clone_of.rs:19	limit	462 T641	9323d7921df	one	one question to git
+50	LANE_IDLE_S	3600.0	rust/gate/crates/lane_base/src/locks.rs:25	stops nothing	461 T12	c1ea68801bb		
+51	POLL_S	5.0	rust/gate/crates/lane_base/src/locks.rs:29	stops nothing	461 T12	c1ea68801bb		
+52	START_WAIT_S	5.0	rust/gate/crates/lane_base/src/locks.rs:33	limit	461 T12	c1ea68801bb	one	the start command says it failed
+53	DEAD_GRACE_S	30.0	rust/gate/crates/lane_base/src/locks.rs:38	stops nothing	461 T20	c0293480f4a		
+54	STOP_WAIT_S	10.0	rust/gate/crates/lane_base/src/locks.rs:41	limit	461 T12	c1ea68801bb	one	the lane's runner, killed after TERM under NOW=1
+55	SAID_S	120.0	rust/gate/crates/lane_batch/src/lock_wait.rs:23	stops nothing	502 T38	f29a0beef05		
+56	LOOK_S	5.0	rust/gate/crates/lane_batch/src/lock_wait.rs:26	stops nothing	502 T38	f29a0beef05		
+57	UNSEEN_S	15.0	rust/gate/crates/lane_batch/src/lock_wait.rs:30	stops nothing	502 T38	f29a0beef05		
+58	GATE_POLL_S	1.0	rust/gate/crates/lane_batch/src/run/bring.rs:13	stops nothing	464 T82	a232a6f1d98		
+59	OWED_S	15.0 * 60.0	rust/gate/crates/lane_batch/src/run/declines.rs:27	stops nothing	477 T314	267642a60cd		
+60	FIXUP_UNBUILT_S	45.0 * 60.0	rust/gate/crates/lane_batch/src/run/fixup/stuck.rs:45	stops nothing	464 T158	379c61d408b		
+61	GATE_LOCK_POLL_S	1.0	rust/gate/crates/lane_batch/src/run/gate_lock.rs:28	stops nothing	464 T91	5f4f7601bf5		
+62	GIT_DIR_WAIT_S	30.0	rust/gate/crates/lane_batch/src/run/gate_lock.rs:32	limit	462 T637	95972648e60	more	the runner's batch step, not only the git call
+63	MINUTES	90.0	rust/gate/crates/lane_batch/src/run/repeat.rs:39	limit	499 T36	89d0df14878	more	the whole runner stops with its batch open
+64	HOLD_RECHECK_S	300.0	rust/gate/crates/lane_batch/src/run/snapshot_base.rs:67	stops nothing	464 T01	c547ea8aa76		
+65	EVERY_S	5.0	rust/gate/crates/lane_batch/src/run/stream.rs:68	stops nothing	468 T18	9b9c0d84b2c		
+66	WAKE_S	90.0	rust/gate/crates/lane_batch/src/run/stream.rs:73	stops nothing	468 T37	221cfae2aa6		
+67	MAIN_S	30.0	rust/gate/crates/lane_batch/src/run/stream.rs:78	stops nothing	468 T166	88010b485d4		
+68	TICK	Duration::from_millis(100)	rust/gate/crates/lane_batch/src/run/stream.rs:80	stops nothing	468 T18	9b9c0d84b2c		
+69	SETTLE	std::time::Duration::from_secs(2)	rust/gate/crates/lane_dispatch/src/dispatch.rs:318	limit	no task id: "lane: a started agent read alive at once - start_in waits fo"	1134d813ce7	one	the wait for a started agent, which goes on
+70	WITHIN_S	600.0	rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs:27	stops nothing	no task id: "builders run on the account builder-account names: the login"	b005dd17f0b		
+71	ENDED_MS	10_000	rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs:432	limit	468 T201	ca20cfe4360	one	the restart's wait, which goes on
+72	CHECK_S	60.0	rust/gate/crates/lane_dispatch/src/dispatch/disk.rs:20	stops nothing	no task id: "The lane's runners start the disk sweep each hour, or at onc"	c1f1d48c2fe		
+73	EVERY_S	3600.0	rust/gate/crates/lane_dispatch/src/dispatch/disk.rs:23	stops nothing	no task id: "The lane's runners start the disk sweep each hour, or at onc"	c1f1d48c2fe		
+74	AGAIN_S	600.0	rust/gate/crates/lane_dispatch/src/dispatch/disk.rs:32	stops nothing	no task id: "The lane's runners start the disk sweep each hour, or at onc"	c1f1d48c2fe		
+75	FINAL_S	30.0	rust/gate/crates/lane_dispatch/src/dispatch/finished.rs:34	limit	494 T90	2bbf7cd068b	one	one finished builder's process
+76	REAP_S	15.0 * 60.0	rust/gate/crates/lane_dispatch/src/dispatch/reap.rs:45	one of the 14	477 T05	e6de040d276		see results.md
+77	KILL_S	60.0	rust/gate/crates/lane_dispatch/src/dispatch/reap.rs:48	limit	477 T05	e6de040d276	one	one agent's process, killed
+78	CHECK_S	60.0	rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs:32	stops nothing	494 T91	2d3fccafc68		
+79	QUIET_S	600.0	rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs:35	stops nothing	494 T91	2d3fccafc68		
+80	LIMIT	Duration::from_secs(60)	rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs:38	limit	494 T91	2d3fccafc68	one	one claude command
+81	RETRY_S	60.0	rust/gate/crates/lane_dispatch/src/dispatch/run.rs:93	stops nothing	477 T453	470b606d509		
+82	BACK_MAX_S	600.0	rust/gate/crates/lane_dispatch/src/dispatch/run.rs:225	stops nothing	511 T23	1d1b48ef5c0		
+83	POLL_MIN_S	0.1	rust/gate/crates/lane_dispatch/src/dispatch/run/beside.rs:42	stops nothing	491 T57	d260b1cfefa		
+84	WAIT_S	120.0	rust/gate/crates/lane_dispatch/src/dispatch/run/one_path.rs:40	limit	462 T641	9323d7921df	one	one waiting dispatch
+85	FREE_S	600.0	rust/gate/crates/lane_dispatch/src/dispatch/run/refused.rs:20	stops nothing	497 T16	b979058609e		
+86	CHECKING_S	5400.0	rust/gate/crates/lane_dispatch/src/dispatch/run/report.rs:29	limit	497 T22	2f6882df067	one	the hold on one builder's end
+87	REVIEW_S	1800.0	rust/gate/crates/lane_dispatch/src/dispatch/run/restart.rs:57	limit	489 T98	e8beffda186	one	one reviewer
+88	QUIET_S	10.0	rust/gate/crates/lane_dispatch/src/dispatch/run/restart.rs:61	limit	489 T98	e8beffda186	one	one reviewer's lingering process
+89	LOOK	Duration::from_millis(100)	rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs:27	stops nothing	S1550	0dd4e9bfc7d		
+90	WEEK_S	7.0 * 86_400.0	rust/gate/crates/lane_dispatch/src/dispatch/run/soft_cap.rs:60	stops nothing	511 T23	1d1b48ef5c0		
+91	TERM_S	10.0	rust/gate/crates/lane_dispatch/src/dispatch/run/stop.rs:41	limit	494 T49	04956d82ef9	one	one builder's process, killed
+92	AGAIN	std::time::Duration::from_secs(600)	rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs:40	stops nothing	no task id: "develop's shared tools that do not build open one repair, an"	e303837123b		
+93	HANDING_IN_S	1800.0	rust/gate/crates/lane_dispatch/src/dispatch/silent.rs:43	one of the 14	477 T515	90f1884a89c		see results.md
+94	GRACE_S	10.0 * 60.0	rust/gate/crates/lane_dispatch/src/offer.rs:27	stops nothing	470 T39	7b6048db876		
+95	RETRY_S	600.0	rust/gate/crates/lane_dispatch/src/research/start.rs:44	stops nothing	not traced			
+96	TAKE_S	1.0	rust/gate/crates/lane_runner/src/runner.rs:74	limit	461 T12	c1ea68801bb	one	one start, left to the holder
+97	KILL_WAIT_S	10.0	rust/gate/crates/lane_runner/src/runner.rs:464	limit	462 T639	7827d4ac824	one	the stop's wait
+98	GRACE_S	30.0	rust/gate/crates/lane_runner/src/runner/check/revive.rs:31	stops nothing	470 T39	7b6048db876		
+99	ERROR_WAIT_S	120.0	rust/gate/crates/lane_runner/src/runner/check/revive.rs:38	stops nothing	477 T433	e94cdb30cc3		
+100	SETTLE_S	2.0	rust/gate/crates/lane_runner/src/runner/settle.rs:9	limit	464 T121	a2983e5add9	one	the stop's wait
+101	HOLD_WAIT_S	3600.0	rust/gate/crates/lane_snapshot/src/run/snapshot.rs:91	stops nothing	464 T01	c547ea8aa76		
+102	LIMIT_S	"600"	rust/gate/crates/lane_tier/src/snapshot/again.rs:44	limit	525 T01	f3271773072	one	one filing
+103	SOON_S	7.0 * 86_400.0	rust/gate/crates/lane_tier/src/snapshot/again.rs:48	stops nothing	525 T01	f3271773072		
+104	AGAIN_S	60.0 * 60.0	rust/gate/crates/lane_tier/src/snapshot/reverts.rs:240	stops nothing	477 T637	1980f071a31		
+105	WAIT_S	30.0	rust/gate/crates/lane_watch/src/turns.rs:41	limit	524 T13	ebaab51a963	one	one count of turns
+106	WAIT_POLL_S	5.0	rust/gate/crates/lane_watch/src/wake.rs:67	stops nothing	461 T20	c0293480f4a		
+107	STALL_S	45.0 * 60.0	rust/gate/crates/lane_watch/src/wake.rs:71	stops nothing	461 T107	5f63243115b		
+108	FIXUP_STALL_S	3.0 * 60.0 * 60.0	rust/gate/crates/lane_watch/src/wake.rs:76	stops nothing	461 T120	f76ff225020		
+109	SETTLE_S	30.0	rust/gate/crates/lane_watch/src/wake.rs:81	stops nothing	468 T47	0748f09c5dd		
+110	UNHELD_S	15.0 * 60.0	rust/gate/crates/lane_watch/src/wake/promotion.rs:24	stops nothing	477 T104	54ccbeb8db2		
+111	ASK_S	60.0	rust/gate/crates/lane_watch/src/wake/promotion.rs:30	stops nothing	477 T104	54ccbeb8db2		
+112	EVERY_S	60.0	rust/gate/crates/lane_watch/src/watchdog.rs:66	stops nothing	477 T398	a0e662636e7		
+113	IDLE_S	60.0	rust/gate/crates/lane_watch/src/watchdog.rs:72	stops nothing	477 T398	a0e662636e7		
+114	ACT_S	600.0	rust/gate/crates/lane_watch/src/watchdog.rs:77	stops nothing	477 T398	a0e662636e7		
+115	HANDOVER_S	30.0	rust/gate/crates/lane_watch/src/watchdog.rs:82	limit	502 T36	5cc57ed6e37	one	one watchdog's start, refused
+116	STALE_S	10_800.0	rust/gate/crates/lane_watch/src/watchdog/disk.rs:17	stops nothing	no task id: "The lane's runners start the disk sweep each hour, or at onc"	c1f1d48c2fe		
+117	SLOW_S	3.0	rust/gate/crates/lane_watch/src/watchdog/hooks.rs:29	stops nothing	no task id: "the prompt waits for no reading of what is owed, and the wat"	fd68a0afba3		
+118	QUIET_S	86_400.0	rust/gate/crates/lane_watch/src/watchdog/hooks.rs:33	stops nothing	no task id: "the prompt waits for no reading of what is owed, and the wat"	fd68a0afba3		
+119	WORTH_S	30.0	rust/gate/crates/lane_watch/src/watchdog/hooks.rs:37	stops nothing	no task id: "the prompt waits for no reading of what is owed, and the wat"	fd68a0afba3		
+120	PROMPT_S	10.0	rust/gate/crates/lane_watch/src/watchdog/hooks.rs:40	stops nothing	no task id: "the prompt waits for no reading of what is owed, and the wat"	fd68a0afba3		
+121	LATE_S	60.0	rust/gate/crates/lane_watch/src/watchdog/hooks.rs:47	stops nothing	no task id: "the prompt waits for no reading of what is owed, and the wat"	fd68a0afba3		
+122	IDLE_S	3.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/idle.rs:31	stops nothing	no task id: "The watchdog says promotion idle 3 minutes after work waits "	84823523214		
+123	AGAIN_S	10.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/idle.rs:35	stops nothing	no task id: "The watchdog says promotion idle 3 minutes after work waits "	84823523214		
+124	LINE_S	600.0	rust/gate/crates/lane_watch/src/watchdog/line.rs:34	stops nothing	511 T21	581ff9c9914		
+125	PRIORITY_S	3600.0	rust/gate/crates/lane_watch/src/watchdog/line.rs:39	stops nothing	511 T21	581ff9c9914		
+126	GAP_S	300.0	rust/gate/crates/lane_watch/src/watchdog/line.rs:44	stops nothing	511 T21	581ff9c9914		
+127	ORPHAN_S	600.0	rust/gate/crates/lane_watch/src/watchdog/orphan.rs:19	stops nothing	477 T487	bb0f7733fd9		
+128	LIGHT_S	3600.0	rust/gate/crates/lane_watch/src/watchdog/pick.rs:26	stops nothing	no task id: "quiet notices: the watchdog's light trees and explained prio"	0a8d4554cc8		
+129	SLOW_S	30.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/progress.rs:32	stops nothing	no task id: "A lane hold silences the alarms of the tier it holds and not"	0917e76fd86		
+130	UNMOVED_S	60.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/progress.rs:37	stops nothing	501 T34	c9858a36358		
+131	WAIT_S	90.0	rust/gate/crates/lane_watch/src/watchdog/restart.rs:31	limit	no task id: "The watchdog's guard: the session woken where no watchdog ru"	6368bbd47c2	one	the restart command
+132	POLL_S	1.0	rust/gate/crates/lane_watch/src/watchdog/restart.rs:33	stops nothing	no task id: "The watchdog's guard: the session woken where no watchdog ru"	6368bbd47c2		
+133	TIER_RED_S	20.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/stall.rs:29	stops nothing	477 T617	6aef7c1f5aa		
+134	HAND_IN_S	60.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/stall.rs:33	stops nothing	477 T617	6aef7c1f5aa		
+135	QUEUED_S	30.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/stall.rs:38	stops nothing	477 T617	6aef7c1f5aa		
+136	AGAIN_S	60.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/stall.rs:42	stops nothing	477 T617	6aef7c1f5aa		
+137	STILL_S	1200.0	rust/gate/crates/lane_watch/src/watchdog/still.rs:32	stops nothing	489 T78	f256b86bda4		
+138	BEHIND_S	12.0 * 60.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/stray.rs:32	stops nothing	no task id: "The watchdog says old code still run and tools built for nob"	802a06dac7d		
+139	BUILDS_S	60.0 * 60.0	rust/gate/crates/lane_watch/src/watchdog/stray.rs:41	stops nothing	no task id: "The watchdog says old code still run and tools built for nob"	802a06dac7d		
+140	RECORD_WAIT_S	"900"	rust/gate/crates/measure/src/preflight.rs:27	limit	511 T93	31a5fcf49c1	one	one wait for a record place
+141	MAX_S	4.0 * 3600.0	rust/gate/crates/measure_lane/src/measure/census.rs:27	limit	461 T210	7abaf05a25d	one	a longer census, refused when asked
+142	EVERY_S	2.0	rust/gate/crates/measure_lane/src/measure/census.rs:29	stops nothing	461 T210	7abaf05a25d		
+143	DEFAULT_SECS	3.0 * 86_400.0	rust/gate/crates/measure_lane/src/measure/check_changes.rs:37	stops nothing	no task id: "file-staged: the clone's fc33c5d4fd filed onto staging 04d79"	f33eaec548c		
+144	DAY_S	86_400.0	rust/gate/crates/measure_lane/src/measure/fixup_builders.rs:42	stops nothing	468 T264	e277152f57d		
+145	LAUNCH_S	300.0	rust/gate/crates/measure_lane/src/measure/fixup_builders/transcript.rs:12	stops nothing	468 T264	e277152f57d		
+146	DEFAULT_SECS	2.0 * 86_400.0	rust/gate/crates/measure_lane/src/measure/holders.rs:38	stops nothing	470 T50	315267b5a75		
+147	SHORTEST_S	20.0	rust/gate/crates/measure_lane/src/measure/holders/report.rs:10	stops nothing	470 T50	315267b5a75		
+148	BASE_S	30.0	rust/gate/crates/measure_lane/src/measure/holders/report.rs:12	stops nothing	470 T50	315267b5a75		
+149	DEFAULT_SECS	2.0 * 86_400.0	rust/gate/crates/measure_lane/src/measure/pool_count.rs:26	stops nothing	470 T67	2ec5e4b8284		
+150	LEAD_SECS	86_400.0	rust/gate/crates/measure_lane/src/measure/pool_count.rs:28	stops nothing	470 T67	2ec5e4b8284		
+151	WAIT_BEFORE	1.5	rust/gate/crates/measure_lane/src/measure/tool_builds/count.rs:25	stops nothing	499 T79	a4cbbee9028		
+152	WAIT_AFTER	5.0	rust/gate/crates/measure_lane/src/measure/tool_builds/count.rs:28	stops nothing	499 T79	a4cbbee9028		
+153	KEEP_S	7 * 86_400	rust/gate/crates/measure_sampler/src/measure/sampler.rs:61	stops nothing	477 T630	77e62177f88		
+154	EVERY_S	10	rust/gate/crates/measure_sampler/src/measure/sampler.rs:66	stops nothing	451 T274	f40606920e1		
+155	SLOT_RATE_S	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs:68	stops nothing	461 T244	828cb7a2f74		
+156	SLOT_DOWN_S	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs:70	stops nothing	461 T244	828cb7a2f74		
+157	SLOT_UP_S	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs:72	stops nothing	461 T244	828cb7a2f74		
+158	PIDS_UP_S	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs:76	stops nothing	463 T108	50c47b45ec1		
+159	MEM_UP_S	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs:80	stops nothing	489 T76	330233305fd		
+160	HOST_DOWN_S	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs:15	stops nothing	461 T230	b384bac6d4b		
+161	HOST_UP_S	600	rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs:20	stops nothing	461 T230	b384bac6d4b		
+162	QUIET_S	300	rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs:23	stops nothing	461 T230	b384bac6d4b		
+163	STEP_GAP_S	300	rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs:26	stops nothing	461 T230	b384bac6d4b		
+164	TIMEOUT_MS	5000	rust/gate/crates/measure_sampler/src/measure/sampler/others.rs:37	limit	461 T230	b384bac6d4b	one	one call; the reading is unknown
+165	GAP_S	120.0	rust/gate/crates/measure_sampler/src/measure/sampler/report.rs:41	stops nothing	451 T274	f40606920e1		
+166	BESIDE_S	1.0	rust/gate/crates/measure_session/src/measure/event_log/refile/by_tools.rs:24	stops nothing	470 T81	daf3568b808		
+167	HOURS	168.0	rust/gate/crates/measure_session/src/measure/pre_review.rs:51	stops nothing	477 T296	1f709da343a		
+168	TOO_NEW_DAYS	7.0	rust/gate/crates/measure_session/src/measure/tool_yield.rs:27	stops nothing	406	8a2caef3c56		
+169	CEILING	1200.0	rust/gate/crates/measure_session/src/measure/turn_time.rs:24	stops nothing	449 T120	1f4ec1243d5		
+170	CAP_S	3600.0	rust/gate/crates/measure_time/src/measure/task_time/lints.rs:33	stops nothing	462 T585	223cd7d6675		
+171	QUIET_S	600.0	rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:28	stops nothing	494 T87	920b55edccf		
+172	SWEEP_S	2.0 * 86_400.0	rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:32	stops nothing	494 T87	920b55edccf		
+173	EVERY_S	300	rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:35	stops nothing	494 T87	920b55edccf		
+174	SWEEP_LOCK_S	1.0	rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:207	limit	494 T87	920b55edccf	one	one sweep of the usage log
+175	LOCK_S	60.0	rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:210	limit	494 T87	920b55edccf	one	one fill
+176	HAND_IN_S	1800.0	rust/gate/crates/measure_usage/src/measure/usage_log/after.rs:222	stops nothing	494 T87	920b55edccf		
+177	IDLE_CAP_S	3600.0	rust/gate/crates/measure_where/src/measure/events.rs:28	stops nothing	Feature 375	1384a1888ea		
+178	SLACK_S	3600.0	rust/gate/crates/measure_where/src/measure/where_time/columns.rs:204	stops nothing	462 T544	1cd7df88958		
+179	NOOP_BELOW_S	1.0	rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs:35	stops nothing	451 T522	3ede9f6d3ec		
+180	SPELL_S	900.0	rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs:217	stops nothing	477 T297	e39be1e1566		
+181	FRESH_S	60	rust/gate/crates/memory/src/mem_limit.rs:59	stops nothing	489 T76	330233305fd		
+182	FRESH_S	60	rust/gate/crates/memory/src/memuse.rs:34	stops nothing	470 T25	2d9104a58e7		
+183	ROUND_GAP_S	600.0	rust/gate/crates/owed/src/record/owed/ruled.rs:106	stops nothing	477 T534	0b45859b95c		
+184	HOLD_WAIT_S	2.0	rust/gate/crates/pages/src/research_claims/moving.rs:35	limit	463 T104	b21edcb1d46	one	one waiting writer
+185	LOCK_S	10.0	rust/gate/crates/pages/src/taken.rs:25	limit	527 T17	b1be5f5cab9	one	one claim
+186	LIMIT	Duration::from_secs(300)	rust/gate/crates/plan/src/plan/history.rs:49	limit	477 T530	8913f78ed52	more	git is killed and the whole gate run is red
+187	POLL	Duration::from_secs(1)	rust/gate/crates/record/src/record/places.rs:62	stops nothing	not traced			
+188	NOTICE	Duration::from_secs(60)	rust/gate/crates/record/src/record/places.rs:65	stops nothing	not traced			
+189	MAX_AGE_DAYS	7.0	rust/gate/crates/research/src/pages.rs:23	stops nothing	288	172993ade44		
+190	PENDING_DAYS	7	rust/gate/crates/research/src/record/archive.rs:30	stops nothing	Feature 309	8e29fc18fc4		
+191	TIMEOUT	20	rust/gate/crates/research/src/verbatim/fetch.rs:370	limit	251	7f0987404df	one	one page fetch
+192	IDLE_S	20.0 * 60.0	rust/gate/crates/review_owed/src/reviews/checkpoint.rs:29	stops nothing	not traced			
+193	SAME_MESSAGE_S	5.0	rust/gate/crates/review_owed/src/reviews/checkpoint.rs:32	stops nothing	385 T05	4b3361ca3f2		
+194	OWN_BUILD_LIMIT	std::time::Duration::from_secs(10)	rust/gate/crates/review_owed/src/reviews/checkpoint.rs:520	limit	r378	5461b540cc7	one	one build of its own
+195	GLYPH_HOUR_S	3600.0	rust/gate/crates/review_owed/src/reviews/glyph.rs:17	stops nothing	375 amendment 9	525932f953d		
+196	WAIT	300.0	rust/gate/crates/reviews/src/reviews/clone_lock.rs:19	one of the 14	477 T211	db20bde162e		see results.md
+197	LOCK_WAIT_S	120.0	rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs:40	limit	S1579	fcdfb89fb47	one	one filing
+198	WAIT	30.0	rust/gate/crates/reviews/src/reviews/tier_review/carrying.rs:27	limit	468 T182	d925bdafc2f	one	one waiting writer
+199	AFTER	Duration::from_secs(30)	rust/gate/crates/rustc/src/rustc/alive.rs:32	stops nothing	451 T463	5e0e3812fa6		
+200	CEILING	Duration::from_secs(15 * 60)	rust/gate/crates/rustc/src/rustc/alive.rs:40	limit	461 T107	5f63243115b	more	the test program and all under it; the whole gate run is red
+201	DRAIN	Duration::from_millis(250)	rust/gate/crates/rustc/src/rustc/drain.rs:23	limit	451 T364	e2e186676b9	one	the reading of one run's pipe, which another process holds
+202	AGAIN	Duration::from_millis(50)	rust/gate/crates/rustc/src/rustc/drain.rs:29	stops nothing	451 T535	bba50212b2e		
+203	GRACE	Duration::from_secs(1)	rust/gate/crates/rustc/src/rustc/left.rs:21	limit	451 T470	f2c03eff6fe	more	the process a test left is ended and the crate's run is red
+204	AGAIN	std::time::Duration::from_millis(110)	rust/gate/crates/rustc/src/rustc/nice.rs:48	stops nothing	501 T37	3c93aa58890		
+205	UNSAID	Duration::from_secs(1)	rust/gate/crates/rustc/src/rustc/phase.rs:47	stops nothing	S135	7278191c3f2		
+206	CEILING_S	1800	rust/gate/crates/rustc/src/rustc/runlock.rs:25	one of the 14	451 T23	5e01eae1ef9		see results.md
+207	SAY_EVERY	Duration::from_secs(30)	rust/gate/crates/rustc/src/rustc/runlock.rs:28	stops nothing	451 T23	5e01eae1ef9		
+208	POLL	Duration::from_millis(500)	rust/gate/crates/rustc/src/rustc/runlock.rs:30	stops nothing	451 T23	5e01eae1ef9		
+209	MUTEX_S	10.0	rust/gate/crates/rustc/src/rustc/runlock.rs:32	limit	451 T23	5e01eae1ef9	one	one waiter on the run record
+210	CEILING_S	900	rust/gate/crates/rustc/src/rustc/slot.rs:129	one of the 14	451 T284	e152e607497		see results.md
+211	NOTICE	Duration::from_secs(60)	rust/gate/crates/rustc/src/rustc/slot.rs:131	stops nothing	451 T284	e152e607497		
+212	POLL	Duration::from_millis(500)	rust/gate/crates/rustc/src/rustc/slot.rs:133	stops nothing	451 T284	e152e607497		
+213	LEND_DEFAULT	Duration::from_secs(10)	rust/gate/crates/rustc/src/rustc/slot/policy.rs:46	stops nothing	no task id: "One idle compile place is lent to the long build that has wa"	e0e10b551cc		
+214	TICK	Duration::from_millis(25)	rust/gate/crates/rustc/src/rustc/slot/pool.rs:141	stops nothing	477 T700	4f0020e8806		
+215	QUIET	Duration::from_millis(250)	rust/gate/crates/rustc/src/rustc/slot/pool.rs:144	stops nothing	477 T700	4f0020e8806		
+216	STALE	Duration::from_secs(30)	rust/gate/crates/rustc/src/rustc/slot/ticket.rs:25	limit	511 T22	1ab9fefcfc4	one	one waiter's turn, passed over
+217	LOCK_S	120.0	rust/gate/crates/rustc/src/rustc/stale.rs:38	limit	451 T336	f5007f94d3e	one	one cargo call's wait
+218	MAX_MINUTES_CAP	60.0	rust/gate/crates/rustc/src/rustc/under_load.rs:45	limit	462 T321	018be208d60	one	a longer bound, refused when asked
+219	GRACE_S	10.0	rust/gate/crates/rustc/src/rustc/under_load.rs:52	limit	462 T321	018be208d60	one	one bounded run, killed after TERM
+220	SEEN_DAYS	1	rust/gate/crates/semantic/src/search.rs:34	stops nothing	447 amendment 3	c73f9840dea		
+221	LOCK_WAIT_S	120.0	rust/gate/crates/task_add/src/task_add.rs:668	one of the 14	451 T84	a08216cd2b1		see results.md
+222	HELD_S	86_400	rust/gate/crates/task_add/src/task_add/close_out.rs:21	stops nothing	527 T63	392f1f7b652		
+223	WAIT_S	900.0	rust/gate/crates/task_add/src/task_add/in_flight.rs:26	limit	468 T36	e34d1e82f19	one	the waiting filing or hand-in
+224	BRIEFING_WAIT_S	5.0	rust/gate/crates/task_base/src/run_held.rs:86	limit	477 T611	fad1890f88f	one	one briefing, left for a later look
+225	TURN_WAIT_S	120.0	rust/gate/crates/task_base/src/run_held.rs:171	limit	494 T49	04956d82ef9	one	the waiting release, hold or stop
+226	CLOCK_SLACK_S	0.1	rust/gate/crates/task_base/src/run_held.rs:315	stops nothing	499 T43	9576ca4e18f		
+227	ALLOW_MINUTES	10	rust/gate/crates/task_tick/src/phase_sources.rs:31	stops nothing	no task id: "phase-source guard: while a phase task runs, its stage's old"	46cccfc54ed		
+228	FILING_S	1800	rust/gate/crates/task_tree/src/builder_tree/env.rs:222	limit	S1550	0dd4e9bfc7d	one	one filing
+229	POLL	std::time::Duration::from_secs(5)	rust/gate/crates/trials/src/measure/model_trial/runs.rs:20	stops nothing	449 T77	7b8403bb835		
+230	POLL	std::time::Duration::from_millis(5)	rust/gate/crates/trials/src/measure/model_trial/runs.rs:22	stops nothing	449 T77	7b8403bb835		
+231	WINDOW_S	300.0	rust/gate/crates/trials/src/measure/subagent_cache.rs:20	stops nothing	383 amendment 6	f55454028c1		
+232	WAIT	Duration::from_secs(160)	rust/gate/crates/wait_reply/src/wait_reply.rs:25	limit	468 T33	f8b1563bc67	one	one call's wait, asked again
+233	STEP	Duration::from_secs(2)	rust/gate/crates/wait_reply/src/wait_reply.rs:28	stops nothing	468 T33	f8b1563bc67		
+234	TIMEOUT_MS	600_000	rust/guard/builders/src/guards/builder_confine_hooks/background.rs:34	one of the 14	468 T263	b7907ed8daa		see results.md
+235	ASK_LIMIT	Duration::from_secs(40)	rust/guard/builders/src/guards/builder_stop_hooks.rs:67	limit	451 T84	a08216cd2b1	one	one question to the gate
+236	WAIT_S	170	rust/guard/builders/src/guards/builder_stop_hooks/background.rs:40	limit	464 T83	61734172dd6	one	one wait, asked again
+237	WINDOW_S	3_600	rust/guard/builders/src/guards/pool_idle_hooks/amending.rs:52	stops nothing	477 T295	b6fd96bb7c1		
+238	STANDBY_S	60.0	rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs:67	limit	477 T569	f2cefa378eb	one	one start's wait for the watchdog before it
+239	STANDBY_POLL	std::time::Duration::from_millis(100)	rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs:80	stops nothing	477 T569	f2cefa378eb		
+240	RESTART_WAIT	std::time::Duration::from_secs(1)	rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs:112	stops nothing	502 T36	5cc57ed6e37		
+241	GONE_S	60	rust/guard/builders/src/guards/pool_idle_hooks/launched.rs:111	stops nothing	477 T543	861d2933a07		
+242	START_WAIT_S	0.0	rust/guard/builders/src/guards/pool_idle_hooks/starting.rs:25	stops nothing	477 T560	5ff75d1af79		
+243	POLL	Duration::from_millis(50)	rust/guard/builders/src/guards/pool_idle_hooks/starting.rs:28	stops nothing	477 T560	5ff75d1af79		
+244	HANDOVER_S	5.0	rust/guard/builders/src/guards/pool_idle_hooks/watchdog_guard.rs:25	stops nothing	no task id: "The watchdog's guard: the session woken where no watchdog ru"	6368bbd47c2		
+245	CEILING_TOKENS	340_000	rust/guard/command_rules/src/guards/context_cap_hooks/band.rs:29	stops nothing	451 T417	84e61811d49		
+246	PERMIT_SECONDS	3600.0	rust/guard/command_rules/src/guards/guard_file_hooks.rs:36	stops nothing	170 amendment 1	7207248618a		
+247	POLL_CHECK_S	60	rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs:42	stops nothing	451 T14	e595724855d		
+248	PARSE_LIMIT	Duration::from_secs(10)	rust/guard/command_rules/src/guards/shell_check_hooks.rs:50	limit	449 T035	92bbc064617	one	one parse; nothing is refused
+249	LIMIT	Duration::from_secs(60)	rust/guard/questions/src/guards/escalation_hooks/lapse.rs:45	limit	no task id: "a message to the GM that admits a lapse of the session's own"	17e5dc0852b	one	one read
+250	HOLD_MINUTES	60	rust/guard/questions/src/guards/escalation_hooks/owed.rs:40	stops nothing	461 T143	c6935eb960e		
+251	WAIT_MINUTES	10	rust/guard/questions/src/guards/escalation_hooks/owed.rs:45	limit	461 T143	c6935eb960e	one	a Stop's wait for one check that is out
+252	LOST_S	600	rust/guard/questions/src/guards/escalation_hooks/owed/reads.rs:34	limit	no task id: "the prompt waits for no reading of what is owed, and the wat"	fd68a0afba3	one	one reading, taken as lost
+253	SINCE_SLACK	std::time::Duration::from_secs(5)	rust/guard/run_state/src/guards/finished_run_hooks.rs:339	stops nothing	477 T288	68f4257ba9d		
+254	KEPT_S	7 * 24 * 3600	rust/guard/run_state/src/guards/finished_run_hooks/background.rs:33	stops nothing	522 T53	ef531019136		
+255	PARALLEL_SPAN_S	60	rust/guard/run_state/src/guards/pair_hooks/state.rs:69	stops nothing	248	25f5722ac34		
+256	WAVE_S	10.0	rust/guard/session/src/guards/agent_prefix_hooks.rs:52	stops nothing	383 amendment 7	3fddff1d156		
+257	PERMIT_SECONDS	600.0	rust/guard/session/src/guards/coordinator_hooks.rs:96	stops nothing	449 T029	d67c7c95c09		
+258	SPAWN_PAUSE_MS	50	rust/guard/shared/base/src/spawn.rs:18	stops nothing	462 T638	bafd09e28f0		
+259	WAIT_CEILING_S	90 * 60	rust/guard/shared/base/src/wait.rs:129	limit	no task id: "no-poll: every wait ends, and none finds itself (GM 2026-09-"	535223b8112	one	one waiting command
+260	ENDED_S	6.0 * 3600.0	rust/guard/shared/check_rounds/src/checks/arbiter/ended.rs:14	stops nothing	477 T312	5f7409f5489		
+261	BATCHES_FRESH_S	7200.0	rust/guard/shared/check_rounds/src/checks/handle.rs:591	stops nothing	449 T86	fd06351124a		
+262	HOLD_MAX_S	1800.0	rust/guard/shared/check_rounds/src/checks/planhold.rs:19	limit	385 T85	f8e394e7688	one	one plan review's hold
+263	PENDING_S	60.0	rust/guard/shared/check_rounds/src/checks/planhold.rs:21	limit	Feature 375 T13	e22d68d3b99	one	one dispatch, no longer counted as running
+264	STALE_S	90.0 * 60.0	rust/guard/shared/check_rounds/src/checks/rounds.rs:40	stops nothing	375 T13	e22d68d3b99		
+265	PENDING_S	120.0	rust/guard/shared/check_rounds/src/checks/rounds.rs:43	limit	Feature 375 T13	e22d68d3b99	one	one dispatch, no longer counted as running
+266	WAVE_PENDING_S	30.0 * 60.0	rust/guard/shared/check_rounds/src/checks/rounds.rs:48	limit	383 amendment 7	3fddff1d156	one	one dispatch, no longer counted as running
+267	WAVE_WAIT_S	6.0 * 3600.0	rust/guard/shared/check_rounds/src/checks/rounds.rs:54	limit	451 T505	1e6c9ba0e7a	one	one dispatch, no longer counted as running
+268	COUNT_WAIT_S	0.05	rust/guard/shared/check_rounds/src/checks/rounds/freeze.rs:216	limit	502 T40	78582704bb9	one	one count
+269	KEPT_S	2.0 * 86400.0	rust/guard/shared/check_rounds/src/checks/store.rs:27	stops nothing	502 T44	d622de8893d		
+270	WINDOW_S	300.0	rust/guard/shared/event_log/src/guards/event_log_hooks/dispatches.rs:32	stops nothing	451 T09	19de0f1d0c4		
+271	REPLY_WAIT	Duration::from_millis(1000)	rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs:350	limit	451 T56	61edde981d0	one	one hook's reading of an agent's cost
+272	REPLY_POLL	Duration::from_millis(5)	rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs:352	stops nothing	451 T56	61edde981d0		
+273	STALE_START_S	72.0 * 3600.0	rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs:62	stops nothing	451 T09	19de0f1d0c4		
+274	FRESH_SECS	24 * 3600	rust/guard/shared/event_log/src/guards/event_log_hooks/launch.rs:14	stops nothing	501 T08	813608219c9		
+275	SWEEP_AGE	std::time::Duration::from_secs(3600)	rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs:59	stops nothing	451 T438	710151af5c1		
+276	SLOW_SECS	1.0	rust/guard/shared/hooks/src/protocol/timing.rs:30	stops nothing	477 T284	7530be67f63		
+277	ROW_SECS	0.1	rust/guard/shared/hooks/src/protocol/timing.rs:35	stops nothing	no task id: "the prompt waits for no reading of what is owed, and the wat"	fd68a0afba3		
+278	STOP_BUDGET_SECS	1.0	rust/guard/shared/hooks/src/protocol/timing.rs:81	stops nothing	477 T648	11eae7fdc12		
+279	REMIND_S	2.0 * 60.0 * 60.0	rust/guard/shared/lane/src/deliberate.rs:32	stops nothing	477 T750	4dcf538c452		
+280	SAID_AGAIN_S	24.0 * 60.0 * 60.0	rust/guard/shared/lane/src/deliberate.rs:132	stops nothing	no task id: "quiet notices: OWED_OK and UNFILED_OK read no more, page rou"	3f3fea0ab06		
+281	STALE_S	30.0 * 60.0	rust/guard/shared/lane/src/lane_hold.rs:36	stops nothing	Feature 375 T13	e22d68d3b99		
+282	REPAIRS_LOCK_S	30.0	rust/guard/shared/lane/src/lane_log/write.rs:216	limit	lane-72	6edb180b7a3	one	one writer, refused
+283	LOCK_S	5.0	rust/guard/shared/lane/src/lane_wake.rs:30	limit	461 T20	c0293480f4a	one	one reader, which leaves the lines to the holder
+284	HEARTBEAT_S	60.0 * 60.0	rust/guard/shared/lane/src/lane_wake/heartbeat.rs:45	stops nothing	464 T160	2f07544b2b6		
+285	SILENT_S	600.0	rust/guard/shared/lane/src/lane_wake/silent.rs:24	one of the 14	477 T515	90f1884a89c		see results.md
+286	MAKING_S	600.0	rust/guard/shared/lane/src/lane_wake/silent.rs:30	one of the 14	477 T515	90f1884a89c		see results.md
+287	DOWN_S	600.0	rust/guard/shared/lane/src/lane_wake/watchdog.rs:35	stops nothing	502 T36	5cc57ed6e37		
+288	AGAIN_S	3600.0	rust/guard/shared/lane/src/lane_wake/watchdog.rs:38	stops nothing	502 T36	5cc57ed6e37		
+289	POLL_S	60.0	rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs:37	stops nothing	no task id: "The watchdog's guard: the session woken where no watchdog ru"	6368bbd47c2		
+290	DOWN_S	180.0	rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs:41	stops nothing	no task id: "The watchdog's guard: the session woken where no watchdog ru"	6368bbd47c2		
+291	AGAIN_S	600.0	rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs:45	stops nothing	no task id: "The watchdog's guard: the session woken where no watchdog ru"	6368bbd47c2		
+292	POLL_S	15	rust/guard/shared/lane/src/wait_for.rs:33	stops nothing	477 T397	ef91afd8663		
+293	CEILING_S	5400	rust/guard/shared/lane/src/wait_for.rs:40	limit	477 T397	ef91afd8663	one	one wait
+294	LIVE_SECS	600	rust/guard/shared/lane_facts/src/builder_brief/live.rs:18	stops nothing	477 T489	fa6b5df1aa6		
+295	FOREGROUND_S	5	rust/guard/shared/lane_facts/src/knobs.rs:56	stops nothing	501 T30	4cbe4fdebaf		
+296	MINUTES_PER_TURN	1.0	rust/guard/shared/queue/src/builder_queue/policy/benefit.rs:18	stops nothing	461 T220	faf574ebb35		
+297	COUNT_KEPT_S	300.0	rust/guard/shared/queue/src/builder_queue/policy/count.rs:19	stops nothing	no task id: "The pool log's readers take a hand-in's `built_on` from its "	50f4e1c7838		
+298	EARLY_S	4.0 * 3600.0	rust/guard/shared/queue/src/builder_queue/policy/early.rs:23	stops nothing	499 T73	f75cb4e339e		
+299	RACY_SECS	2	rust/guard/shared/queue/src/builder_queue/policy/kept.rs:50	stops nothing	477 T335	b19d1a6ad39		
+300	HELD_SECS	60	rust/guard/shared/queue/src/builder_queue/policy/kept.rs:56	stops nothing	no task id: "the lane's runner keeps its ranking and its last walk in mem"	42c963b3fd6		
+301	LIVE_S	900	rust/guard/shared/queue/src/handout/idle/at_work.rs:20	stops nothing	477	0cb920db29a		
+302	MOVED_S	30.0	rust/guard/shared/queue/src/handout/idle/hand.rs:31	stops nothing	501 T09	01a6187729e		
+303	GRACE_S	300.0	rust/guard/shared/queue/src/handout/idle/stopped.rs:33	stops nothing	501 T68	a237db333ed		
+304	LAPSE_SECS	4 * 3600	rust/guard/shared/queue/src/sched_pass.rs:27	stops nothing	no task id: "a SCHED_OK pass lapses after a bound, builder-next lists the"	76e2e3ef20a		
+305	STALE_SECS	3600	rust/guard/shared/queue/src/sched_pass.rs:31	stops nothing	no task id: "a SCHED_OK pass lapses after a bound, builder-next lists the"	76e2e3ef20a		
+306	SETTLED	Duration::from_secs(2)	rust/guard/shared/records/src/attempts/uncited.rs:21	stops nothing	not traced			
+307	WAIT	30.0	rust/guard/shared/records/src/features/review_record.rs:28	limit	S1498	9d2c38b3574	one	one writer
+308	WAIT	30.0	rust/guard/shared/records/src/features/rulings.rs:34	limit	S1526	56886750439	one	one writer
+309	BACK_S	3.0 * 3600.0	rust/guard/shared/records/src/gm_questions/due.rs:9	stops nothing	S1530	9aae84aa039		
+310	URGENT_S	3600.0	rust/guard/shared/records/src/gm_questions/due.rs:12	stops nothing	S1530	9aae84aa039		
+311	IDLE_SECS	300	rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:47	stops nothing	451 T183	16653e2226f		
+312	MONITOR_SECS	1_800	rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:56	stops nothing	451 T201	f655d290afa		
+313	RECHECK_SECS	60	rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:69	stops nothing	451 T193	1d4ef72608f		
+314	STALL_SECS	600	rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs:31	stops nothing	451 T193	1d4ef72608f		
+315	KEPT_FOR	Duration::from_secs(3600)	rust/guard/tree_rules/src/guards/ledger_hooks.rs:45	stops nothing	no task id: "Revert "eject: revert   (5b6a96c29e) of snapshot c4ab3ddc9a "	9498236f0ab		
+316	WAIT	Duration::from_secs(1)	rust/guard/tree_rules/src/guards/ledger_hooks.rs:48	limit	no task id: "Revert "eject: revert   (5b6a96c29e) of snapshot c4ab3ddc9a "	9498236f0ab	one	one commit's wait for a listing
+317	GRACE	Duration::from_secs(600)	rust/guard/tree_rules/src/guards/spec_commit_hooks/swept.rs:174	stops nothing	477 T48	4dc6cc4d78e		
+318	SYNC_BOUND_S	25	rust/guard/upkeep/src/guards/clone_sync_hooks.rs:345	limit	500 T70	24c934bef29	more	the sync-in is ended and the edit that asked for it refused
+319	IDLE_HOURS	12.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:42	stops nothing	451 T158	312f0bda380		
+320	STALE_HOURS	48.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:50	stops nothing	451 T515	b2f7e9c1a7a		
+321	TMP_HOURS	24.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:54	stops nothing	451 T158	312f0bda380		
+322	SNAPSHOT_DAYS	7.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:63	stops nothing	451 T246	93baad330e0		
+323	EVERY	Duration::from_secs(3600)	rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low.rs:22	stops nothing	451 T245	3c51981c5f1		
+324	RETRY	Duration::from_secs(600)	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs:57	stops nothing	494 T97	4f49172d965		
+325	WAIT	1.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs:62	limit	494 T97	4f49172d965	one	one unit of the sweep
+326	INCREMENTAL_HOURS	6.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:42	stops nothing	no task id: "A disk sweep that a busy machine can run: make disk-sweep (5"	b1534d8382d		
+327	OLD_HOURS	24.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:45	stops nothing	no task id: "A disk sweep that a busy machine can run: make disk-sweep (5"	b1534d8382d		
+328	SCRATCH_HOURS	6.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:49	stops nothing	no task id: "A disk sweep that a busy machine can run: make disk-sweep (5"	b1534d8382d		
+329	KEPT_DAYS	3.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:52	stops nothing	no task id: "A disk sweep that a busy machine can run: make disk-sweep (5"	b1534d8382d		
+330	SECS	900.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:55	limit	no task id: "A disk sweep that a busy machine can run: make disk-sweep (5"	b1534d8382d	more	everything the sweep had not begun
+331	LOCK_SECS	600.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:59	limit	527 T04	ef38f2d3cff	one	one sweep
+332	SLACK_SECS	300.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:63	stops nothing	527 T04	ef38f2d3cff		
+333	PAUSE_MS	500.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs:66	stops nothing	no task id: "A disk sweep that a busy machine can run: make disk-sweep (5"	b1534d8382d		
+334	SIZING_SECS	120.0	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly/passed.rs:15	limit	no task id: "The watchdog says a disk sweep that ends and frees next to n"	ae340f31d9d	one	the sizing; the folders left are counted
+335	SAME_NUMBER	Duration::from_secs(86_400)	rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs:29	stops nothing	451 T158	312f0bda380		
+336	L7R_GUARD_COLD_SECS	600	Makefile:620	limit	451 T286	0283fc691e9	one	one fresh tree's wait for a never-built guard
+337	CLOSING_CHECKS_KEEP_MIN	360	scripts/gates/closing-checks.sh:57	stops nothing	451 T60	69a652dc691		
+338	L7R_LAST_RUN_WATCH_S	30	scripts/gates/last-run.sh:71	stops nothing	489 T68	c7e1c25edf0		
+339	L7R_LAST_RUN_LOOK_S	2	scripts/gates/last-run.sh:72	stops nothing	489 T68	c7e1c25edf0		
+340	VERIFY_WAIT_S	5400	scripts/gates/verify_wait.sh:27	limit	no task id: "make verify: each gate its own log, verify-gate.log links to"	8f6b30a3d10	one	the wait, not the gate it waits on
+341	VERIFY_WAIT_STEP_S	15	scripts/gates/verify_wait.sh:33	stops nothing	no task id: "make verify: each gate its own log, verify-gate.log links to"	8f6b30a3d10		
+342	L7R_GUARD_BUILD_SECS	45	scripts/hooks/l7r-guard.sh:231	limit	449 T004	f4d3d53c12d	one	one hook's wait; the build goes on
+343	L7R_GUARD_STALE_SECS	0	scripts/hooks/l7r-guard.sh:232	stops nothing	not traced			
+344	L7R_GUARD_RUN_GONE_SECS	120	scripts/hooks/l7r-guard.sh:317	limit	527 T01	44b301aa2d0	one	one build made for a suite that has ended
+345	L7R_GUARD_DETACHED_SECS	600	scripts/hooks/l7r-guard.sh:334	one of the 14	449 T004, detached by 451 T452			see results.md
+346	L7R_GUARD_BUILD_SECS	45	scripts/hooks/l7r-guard.sh:494	limit	449 T004	f4d3d53c12d	one	one hook's wait; the build goes on
+347	L7R_GUARD_BUILD_SECS	45	scripts/hooks/l7r-guard.sh:500	limit	449 T004	f4d3d53c12d	one	one hook's wait; the build goes on
+348	L7R_GUARD_BUILD_SECS	45	scripts/hooks/l7r-guard.sh:502	limit	449 T004	f4d3d53c12d	one	one hook's wait; the build goes on
+349	L7R_BUILD_SLOT_NOTICE	60000000	scripts/hooks/lib/build-slot-pool.sh:38	stops nothing	not traced			
+350	_BUILD_SLOT_FIFO_N	0	scripts/hooks/lib/build-slot-pool.sh:113	stops nothing	not traced			
+351	_BUILD_SLOT_WAITS_N	0	scripts/hooks/lib/build-slot.sh:206	stops nothing	not traced			
+352	L7R_BUILD_SLOT_CEILING	900	scripts/hooks/lib/build-slot.sh:212	one of the 14	451 T284			see results.md
+353	L7R_BUILD_SLOTS_SMALL	2	scripts/hooks/lib/build-slot.sh:214	stops nothing	not traced			
+354	L7R_BUILD_SLOTS_CRITICAL	1	scripts/hooks/lib/build-slot.sh:243	stops nothing	not traced			
+355	L7R_TOOLS_WAIT_SECS	1800	scripts/hooks/lib/tool-refresh.sh:26	limit	464 T62	7df6cdccd74	one	one wait for the shared tools
+356	L7R_TOOLS_LOOK_SECS	1	scripts/hooks/lib/tool-refresh.sh:91	stops nothing	not traced			
+357	L7R_TOOLS_SHELL_SECS	30	scripts/hooks/lib/tool-refresh.sh:175	limit	no task id: "The hooks run develop's scripts, not the main checkout's"	32c6918df6e	one	one trial of a built tool
+358	L7R_TOOLS_WAIT_SECS	1800	scripts/hooks/lib/tool-refresh.sh:485	limit	464 T62	7df6cdccd74	one	one wait for the shared tools
+359	L7R_TOOLS_WAIT_SECS	1800	scripts/hooks/lib/tool-source.sh:319	limit	464 T62	7df6cdccd74	one	one wait for the shared tools
+360	L7R_TOOLS_WAIT_SECS	1800	scripts/hooks/lib/tool-source.sh:932	limit	464 T62	7df6cdccd74	one	one wait for the shared tools
+361	L7R_TOOLS_WAIT_SECS	1800	scripts/hooks/lib/tool-store.sh:127	limit	464 T62	7df6cdccd74	one	one wait for the shared tools
+362	L7R_TOOLS_STORE_KEEP	6	scripts/hooks/lib/tool-store.sh:321	stops nothing	not traced			
+363	L7R_TOOLS_STORE_HOURS	8	scripts/hooks/lib/tool-store.sh:321	stops nothing	not traced			
+364	L7R_TOOLS_STORE_MOST	64	scripts/hooks/lib/tool-store.sh:321	stops nothing	not traced			
+365	SYNC_LOCK_WAIT	30	scripts/sync-with-main.sh:81	limit	no task id: "Prompt hook timeout: cache the hand-drawn sheets, render in "	8da94f7ad4c	one	only the mirror's refresh; the merge goes on
+366	SYNC_HOOK_LOCK_WAIT	5	scripts/sync-with-main.sh:86	limit	500 T70	24c934bef29	one	only the mirror's refresh; the merge goes on
+367	SYNC_FETCH_SECS	10	scripts/sync-with-main.sh:91	one of the 14	494 T45			see results.md
+368	SYNC_BACKUP_SECS	120	scripts/sync-with-main.sh:782	limit	463 T069	84436a31e37	one	one git call
+369	SYNC_BACKUP_SECS	120	scripts/sync-with-main.sh:783	limit	463 T069	84436a31e37	one	one git call
+370	HOOKS_STAMP_KEEP	6	tests/hooks/hookrun.sh:86	stops nothing	not traced			
+371	HOOKS_SUITE_TIMEOUT_S	1200	tests/hooks/hookrun.sh:158	one of the 14	469 T09			see results.md
+372	SessionStart setup	900	.claude/settings.json	limit	no task id: "A fresh container provisions itself; the test workers trim t"	93b3d9fed83	one	that hook's process
+373	SessionStart SessionStart	60	.claude/settings.json	limit	449 T005	833374f3d16	one	that hook's process
+374	SessionStart Watchdog	86400	.claude/settings.json	limit	477 T488	0ae6fc93120	one	that hook's process
+375	SessionStart WatchdogGuard	86400	.claude/settings.json	limit	no task id: "The watchdog's guard: the session woken where no watchdog ru"	6368bbd47c2	one	that hook's process
+376	UserPromptSubmit UserPromptSubmit	60	.claude/settings.json	limit	449 T005	833374f3d16	one	that hook's process
+377	PreToolUse PreToolUse	600	.claude/settings.json	limit	449 T040	ad583509cc8	one	that hook's process
+378	SubagentStart SubagentStart	60	.claude/settings.json	limit	449 T005	833374f3d16	one	that hook's process
+379	SubagentStop SubagentStop	60	.claude/settings.json	limit	449 T005	833374f3d16	one	that hook's process
+380	PostToolUseFailure PostToolUseFailure	60	.claude/settings.json	limit	449 T005	833374f3d16	one	that hook's process
+381	PostToolUse PostToolUse	60	.claude/settings.json	limit	449 T005	833374f3d16	one	that hook's process
+382	Stop Stop	60	.claude/settings.json	limit	449 T005	833374f3d16	one	that hook's process
+383	Stop Idle	2760	.claude/settings.json	limit	451 T201	f655d290afa	one	that hook's process
+384	Stop Watchdog	86400	.claude/settings.json	limit	477 T515	90f1884a89c	one	that hook's process
+385	Stop WatchdogGuard	86400	.claude/settings.json	limit	no task id: "The watchdog's guard: the session woken where no watchdog ru"	6368bbd47c2	one	that hook's process
+386	check-tier-wait-s	0	docs/settings/knobs.json	stops nothing	519 T27	cc9dde5949b		
+387	land-tier-wait-s	0	docs/settings/knobs.json	stops nothing	519 T27	cc9dde5949b		
+388	restart-s	300	docs/settings/knobs.json	stops nothing	519 T27	cc9dde5949b		
+389	restart-window-s	3600	docs/settings/knobs.json	stops nothing	519 T27	cc9dde5949b		
+390	coordinator-foreground-s	5	docs/settings/knobs.json	stops nothing	not traced			
+391	docs-apart-min	10	docs/settings/knobs.json	stops nothing	not traced			
+392	other-quiet-s	300	docs/settings/knobs.json	stops nothing	not traced			
+393	step-gap-s	300	docs/settings/knobs.json	stops nothing	not traced			
+394	host-io-up-s	600	docs/settings/knobs.json	stops nothing	not traced			
+395	host-io-down-s	600	docs/settings/knobs.json	stops nothing	not traced			
