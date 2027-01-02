@@ -54,6 +54,8 @@ stops at the first red (468 T230), and takes the greens you have; asked before t
 - **Lines that stand together go in one test.** One case usually runs a whole branch, and a table of inputs runs its variants.
 - **A new test starts no real git.** A module may hold 5 tests that do, and a sixth makes the checks red. Use the git held in memory
   (`rust/guard/shared/held_git/`), as the tests beside yours do.
+- **A choice written on one line needs both sides asserted.** An `if`/`else`, an `a.and(b)` or an `&&` on one line counts as run whichever side is
+  taken, so a clean coverage says nothing of the other (538 T03). Give a case for each side and assert its answer.
 - **A line that nothing can reach is dead: delete it, after a search of all of `rust/`** for its name (`git grep -n '<name>' -- rust`), and not of its own
   crate alone. A test helper often serves another crate's tests: S3324 deleted one so, and the crate `arbiter` stopped compiling. Such a helper gets a
   test in its own crate (`rust/gate/crates/core/src/kit_tests.rs` holds some).

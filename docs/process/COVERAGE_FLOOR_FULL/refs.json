@@ -170,6 +170,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/cover/tries.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/fmtfile.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named"
     },
@@ -484,6 +488,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T27"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T31"
     },
     {
@@ -497,6 +505,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T43"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T45"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -1408,6 +1420,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T45"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T46"
     },
     {
@@ -1537,6 +1553,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t42-checks/results.md",
       "name": "538 T42"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t45-refusals/results.md",
+      "name": "538 T45"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-trial-6/results.md",

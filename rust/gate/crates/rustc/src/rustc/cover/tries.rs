@@ -17,7 +17,7 @@ use karo_text::layout::log_path_in;
 use serde_json::{json, Value};
 
 use super::{cover_dir, kept_as, order, red};
-use crate::rustc::{crates, shown, World};
+use crate::rustc::{crates, own_writes, shown, World};
 use crate::Reply;
 
 // The words after which a run is run although it would be held: two words or more.
@@ -235,6 +235,18 @@ fn held_back(world: &World, was: &State, asked: &[String]) -> BTreeMap<String, V
     held
 }
 
+// A refused run's reply. What it turns on - a lower crate's clean run, a passed test - is not the code, so its output is not kept to
+// answer the same command again (538 T45: a run freed since was refused from the kept output).
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+fn held_off(world: &World, stderr: String) -> Reply {
+    own_writes::unkept(world);
+    Reply {
+        stdout: String::new(),
+        stderr,
+        code: 1,
+    }
+}
+
 // Before a coverage run over `crates`: its refusal where it would tell nothing new, else whether the escape let it go, with the last
 // run's marks cleared.
 pub(in crate::rustc) fn begin(world: &World, crates: &[PathBuf], ok: &str) -> Result<bool, Reply> {
@@ -248,16 +260,15 @@ pub(in crate::rustc) fn begin(world: &World, crates: &[PathBuf], ok: &str) -> Re
             escaped = given;
             if !escaped {
                 logged(world, &hold, &asked, &held, (true, false));
-                return Err(Reply {
-                    stdout: String::new(),
-                    stderr: format!(
+                return Err(held_off(
+                    world,
+                    format!(
                         "rust-checks: cover not run - these tests failed in the last coverage run, nothing but their own files has \
                          changed since, and no test run has passed them:\n{}Run that until they pass, then ask for coverage again; \
                          the lines the last run listed stand (COVER_OK=\"<reason>\" runs it now)\n",
                         lines(&held)
                     ),
-                    code: 1,
-                });
+                ));
             }
         }
         let clean = |dir: &str| {
@@ -269,11 +280,7 @@ pub(in crate::rustc) fn begin(world: &World, crates: &[PathBuf], ok: &str) -> Re
             escaped = given;
             if !escaped {
                 logged(world, &hold, &asked, &BTreeMap::new(), (true, false));
-                return Err(Reply {
-                    stdout: String::new(),
-                    stderr,
-                    code: 1,
-                });
+                return Err(held_off(world, stderr));
             }
         }
     }

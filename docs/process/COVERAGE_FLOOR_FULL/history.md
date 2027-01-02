@@ -175,3 +175,13 @@
 - **Taken**: `laid` hands `standalone_tasks` the id it read, so `standalone_id` is gone; the other lines are each run by a test of the crate.
 - **Rejected**: a test of `standalone_id` alone for its feature arm: no caller could give it such a path.
 - **Reopens**: the next validation lists more than 3 of the lines `F538.T52.md` names.
+
+## A refused coverage run is not kept as the answer of its code, and the page says a one-line choice needs both sides (2027-01-01, 538 T45, `own_lines_own_tests`)
+
+- **Weighed**: a first attempt at both troubles, seen in 538 T03: `look()` of `several.rs` folded into one line with a side untested, and a refusal
+  of `lane_dispatch` printed again after `task_add` ran clean. **The cause**: a line counts as run by either side, and `last-run.sh` keeps any red
+  by the code, while a refusal of 538 T27 or T33 turns on runs, not code.
+- **Taken**: both refusals leave the state file empty (`held_off`, `cover/tries.rs`); `filling-coverage.md` asks a case for each side.
+- **Rejected**: telling the page's reader to give `LAST_RUN_OK`: it leaves the wrong answer in place.
+- **Measurements**: `measurements/2027-01-01/538-t45-refusals/results.md`.
+- **Reopens**: a coverage refusal printed again after what freed it.

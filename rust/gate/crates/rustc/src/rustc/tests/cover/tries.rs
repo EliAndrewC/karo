@@ -4,6 +4,7 @@ use std::path::Path;
 
 use super::super::super::cover::part::{built, parted};
 use super::super::super::cover::tries::{begin, files_of, passed};
+use super::super::super::own_writes::STATE;
 use super::super::fakes::{self, lcov_cargo, world_of};
 use super::super::{answer, calls, two_crates, World};
 use karo_project::answer::End;
@@ -59,7 +60,10 @@ const LINE: &str = "make rust-test CRATE=rust/a ONLY=\"tests::one\"";
 // Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
 #[test]
 fn a_repeat_run_with_the_same_failing_tests_is_answered_with_their_test_line() {
-    let (_root, world, a) = failing_world();
+    let (root, mut world, a) = failing_world();
+    // the file a stand-in's run keeps its output by (`last-run.sh`): left empty by a refusal, so that no later ask is answered with it
+    let state = root.join("state");
+    world.root = karo_text::env::Rooted::with(&*root, &[(STATE, state.to_str().unwrap())]);
     let first = cover(&world).stderr;
     assert!(first.contains("---- tests::one stdout ----"), "{first}");
     assert!(
@@ -71,7 +75,9 @@ fn a_repeat_run_with_the_same_failing_tests_is_answered_with_their_test_line() {
 
     std::fs::write(a.with_file_name("src").join("tests.rs"), "// mended\n").unwrap();
     let was = builds(&world);
+    std::fs::write(&state, "the code").unwrap();
     let again = cover(&world);
+    assert_eq!(std::fs::read_to_string(&state).unwrap(), "");
     assert_eq!((again.code, builds(&world)), (1, was), "{}", again.stderr);
     assert!(
         again.stderr.contains("cover not run") && again.stderr.contains(LINE),

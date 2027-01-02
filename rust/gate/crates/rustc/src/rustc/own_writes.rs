@@ -119,6 +119,11 @@ fn same(a: &str, b: &str) -> Option<bool> {
     (!a.is_empty() && !b.is_empty()).then(|| a == b)
 }
 
+// The run's output is kept for no later ask: the file is left empty. Outside a stand-in's run, nothing.
+pub(super) fn unkept(world: &World) {
+    say(world, Some(false));
+}
+
 // Whether the code, before a rewrite, is what the file says of it; nothing where one of the two is not known, or outside a stand-in's run.
 fn stood(world: &World) -> Option<bool> {
     let file = world.root.opt(STATE)?;
