@@ -166,6 +166,7 @@ fn the_watchdog_s_verbs_are_asked(at: &std::path::Path, common: &std::path::Path
     // no SINCE= is given
     assert_eq!(ask(&["watchdog", "screen-turns"], at).code, 2);
     assert_eq!(ask(&["watchdog", "screen-drawn"], at).code, 2);
+    assert_eq!(ask(&["watchdog", "screen-rows"], at).code, 2);
     assert_eq!(ask(&["watchdog", "messages-held"], at).code, 2);
     assert_eq!(ask(&["watchdog", "ttt-shown"], at).code, 2);
     assert_eq!(ask(&["watchdog", "passed-over"], at).code, 2);

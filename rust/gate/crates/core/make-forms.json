@@ -28,6 +28,7 @@
     "lane watchdog overload",
     "lane watchdog report",
     "lane watchdog screen-drawn",
+    "lane watchdog screen-rows",
     "lane watchdog screen-turns",
     "lane watchdog slow-run",
     "lane watchdog turns",

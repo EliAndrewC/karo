@@ -35,7 +35,7 @@
 |  | `turns/once.rs`: a record that two copies of a transcript hold, counted once |  |
 |  | `turns/waits.rs`: how long the GM's messages stood queued; `turns/bought.rs` that and the tokens read a closed task, `make session-turns` |  |
 |  | `turns/screen.rs`: the turns that drew a line on the GM's screen, `make screen-turns` |  |
-|  | `turns/drawn.rs`: everything drawn that the GM did not ask for, `make screen-drawn` |  |
+|  | `turns/drawn.rs`: everything drawn that the GM did not ask for, `make screen-drawn`; `drawn/rows.rs` the rows of the screen it takes, `make screen-rows` |  |
 |  | `turns/objected.rs`: the hooks that fired at a message to the GM, `make messages-held` |  |
 |  | `turns/asked.rs`: the GM's asks for the breakdown of the tasks' time, met or not, `make ttt-shown`; `asked/told.rs` how a message or a page tells a task, `asked/covers.rs` whether a page is of the tasks asked for |  |
 |  | `queued_shown.rs`: the minutes in which the line counted as queued a task that could not start, `make queued-unstartable`; `kept.rs` the log of what the line said, `said.rs` each number of waiting tasks in its words, `records.rs` what the logs say of each task at a moment, `records/stop.rs` what a stopped builder's words wait for |  |

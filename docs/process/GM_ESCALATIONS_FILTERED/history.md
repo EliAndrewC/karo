@@ -163,3 +163,17 @@
 - **Rejected**: the list dropped: `fix-check` left by the same commit, and stood in the list the GM complained of.
 - **Measurements**: `measurements/2027-01-02/s3780-list/results.md`.
 - **Reopens**: a way found to lower the figure with agents still at high on the list, or the GM raising it again while it stands within its bar.
+
+## The complaint of chatter is counted by the rows it fills on the screen (2027-01-02, S2350, `complaint_proved`)
+
+- **Weighed**: a further attempt after S1877 and those its own entry lists, not enough because a case was left: a text counted a line however far it wraps, and each call of a run that
+  the screen draws as one row, so texts joined and calls chained passed it with every word still shown. **The cause**: both numbers before this
+  one were made from the form of the transcript's records and never held against the screen.
+- **Taken**: `complaint_proved` served: `make screen-rows`, on the same reading as `make screen-drawn`, counts rows at 100 columns (a GUESS). What draws a row was
+  read off the Claude Code installed, 2.1.358, replaying the session's own minutes that the GM had pasted: a run of calls one row; a held Stop all of its
+  hook's words; summaries of the thinking, files changed by a call and calls refused counted too, each on a line of its own.
+- **Rejected**: `make screen-drawn` changed: it stands on the complaint's record as a number called wrong, and S1877's looks read it.
+- **Rejected**: the screen itself recorded as it is drawn: it would say nothing of the hours already complained of.
+- **Measurements**: `measurements/2027-01-02/s2350-screen-rows/results.md`.
+- **Reopens**: a way found to lower the figure with the screen as full, a release of Claude Code that draws these otherwise, or the GM raising it again while it
+  stands within its bar.

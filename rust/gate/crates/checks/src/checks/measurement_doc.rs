@@ -77,6 +77,8 @@ pub(super) const NAMED: &[Entry] = &[
     Entry::Subcommand("lane watchdog screen-turns"),
     // everything drawn on the GM's screen that they did not ask for
     Entry::Subcommand("lane watchdog screen-drawn"),
+    // the rows of the screen that it takes
+    Entry::Subcommand("lane watchdog screen-rows"),
     // the asks for the breakdown of the tasks' time that were not met
     Entry::Subcommand("lane watchdog ttt-shown"),
     // what each priced feature spent of the week

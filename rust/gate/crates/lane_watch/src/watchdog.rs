@@ -915,6 +915,14 @@ pub fn screen_drawn_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now
     turns::drawn::cli(common, (&of("SINCE"), &of("UNTIL")), now)
 }
 
+// `karo-gate lane watchdog screen-rows` (`make screen-rows SINCE= [UNTIL=]`): the rows of the screen that it takes
+// ([`turns::drawn::rows`]).
+#[must_use]
+pub fn screen_rows_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {
+    let of = |k: &str| env(k).unwrap_or_default().trim().to_owned();
+    turns::drawn::rows::cli(common, (&of("SINCE"), &of("UNTIL")), now)
+}
+
 // `karo-gate lane watchdog messages-held` (`make messages-held SINCE= [UNTIL=]`): the hooks that fired at a message to the GM
 // ([`turns::objected`]).
 #[must_use]

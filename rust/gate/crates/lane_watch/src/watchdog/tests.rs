@@ -503,6 +503,7 @@ fn each_report_s_command_refuses_a_stretch_that_is_no_time() {
         super::passed_over_cli,
         super::queued_unstartable_cli,
         super::screen_drawn_cli,
+        super::screen_rows_cli,
         super::messages_held_cli,
         super::ttt_shown_cli,
     ] {

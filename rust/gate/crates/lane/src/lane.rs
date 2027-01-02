@@ -32,7 +32,7 @@ use crate::supervised::Which;
 use crate::wake;
 use crate::watchdog::apart;
 
-const USAGE: &str = "usage: karo-gate lane status|start [--tier lane|check|--mended]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report|turns|screen-turns|queued-unstartable|screen-drawn|messages-held|ttt-shown|passed-over|slow-run|overload]|hold|release|end|eject|develop-fix|promotion-mend|quiet-job|desk|spec-cycle|builders-start|run-handout|run-stop|restart-override|restart-reviews|work-price|segment|tiers [set <knob>=<value> --why <reason>] ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=] [WORDS=], make watchdog-restart, make watchdog-report, make slow-run [RUN=], make overload [DID= WHY=], make session-turns [DAYS=], make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make promotion-mend C= [BATCH=] [ANSWERS=], make quiet-job SCRIPT= WHAT=, make desk ASK=|EVERY=, make spec-cycle F= WHAT= HEADING=, make restart-override T= F= REASON=, make restart-reviews, make work-price, make tiers [SET=<knob>=<value> REASON=], make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
+const USAGE: &str = "usage: karo-gate lane status|start [--tier lane|check|--mended]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report|turns|screen-turns|queued-unstartable|screen-drawn|screen-rows|messages-held|ttt-shown|passed-over|slow-run|overload]|hold|release|end|eject|develop-fix|promotion-mend|quiet-job|desk|spec-cycle|builders-start|run-handout|run-stop|restart-override|restart-reviews|work-price|segment|tiers [set <knob>=<value> --why <reason>] ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=] [WORDS=], make watchdog-restart, make watchdog-report, make slow-run [RUN=], make overload [DID= WHY=], make session-turns [DAYS=], make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make promotion-mend C= [BATCH=] [ANSWERS=], make quiet-job SCRIPT= WHAT=, make desk ASK=|EVERY=, make spec-cycle F= WHAT= HEADING=, make restart-override T= F= REASON=, make restart-reviews, make work-price, make tiers [SET=<knob>=<value> REASON=], make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
 
 // The coordinator watchdog's verbs: the watch itself, one read of its own that it asks of a child of its program, its stop with the
 // session's reason, its restart, the share of its wakes acted on, and the session's turns a day.
@@ -56,6 +56,10 @@ fn watchdog(words: &[&str], common: &Path, env: &dyn Fn(&str) -> Option<String>)
         ["screen-drawn"] => {
             let now = karo_gate_core::record::repo::utc_now();
             crate::watchdog::screen_drawn_cli(common, env, &now)
+        }
+        ["screen-rows"] => {
+            let now = karo_gate_core::record::repo::utc_now();
+            crate::watchdog::screen_rows_cli(common, env, &now)
         }
         ["messages-held"] => {
             let now = karo_gate_core::record::repo::utc_now();
@@ -154,6 +158,7 @@ pub(crate) fn cli_in(
                     | "turns"
                     | "screen-turns"
                     | "screen-drawn"
+                    | "screen-rows"
                     | "messages-held"
                     | "ttt-shown"
                     | "passed-over"

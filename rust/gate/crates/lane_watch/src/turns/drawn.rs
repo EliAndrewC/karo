@@ -15,6 +15,9 @@
 // of itself is left out: its recap of the session, its warnings.
 //
 // The last line is `NUMBER <a figure> WORK <a count>`, as [`super::screen`] has it.
+//
+// The same reading counts the rows that each takes on the screen, `make screen-rows` ([`rows`], S2350): this figure passes with every word
+// still shown, once texts are joined into one line and calls chained into one.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -24,9 +27,12 @@ use karo_gate_core::Reply;
 use karo_lane_facts::shown;
 use serde_json::Value;
 
+use self::rows::Pending;
 use super::screen::{read, Reads};
 use super::{cause, commands, holds, notified, text};
 use crate::watchdog::reply;
+
+pub mod rows;
 
 pub(super) const WATCHDOG: &str = "watchdog";
 pub(super) const NEWS: &str = "news";
@@ -52,13 +58,20 @@ const KINDS: [(&str, &str); 12] = [
     (LINE, "lines of a hook's own"),
 ];
 
+type Tally = HashMap<&'static str, [u64; 2]>;
+
 // What a transcript drew within the window, and how the turn stands where it is read to.
 #[derive(Default)]
 struct Drawn {
     // whether the line now read stands within the window; the lines are not all in order of time, so one from before it may come after one within
     inside: bool,
     // by kind: how many in all, and how many of them within a turn of the GM's
-    things: HashMap<&'static str, [u64; 2]>,
+    things: Tally,
+    // the same of the screen's rows that they take
+    rows: Tally,
+    // the calls whose result has not come, by their ids, and whether a run of calls is the last thing drawn
+    pending: HashMap<String, Pending>,
+    run: bool,
     // whether the GM did not start the turn, and whether what it draws now is unasked: so in one of theirs too once a notice came into it
     not_theirs: bool,
     unasked: bool,
@@ -68,17 +81,21 @@ struct Drawn {
 }
 
 impl Drawn {
-    fn count(&mut self, kind: &'static str, n: u64) {
+    // `things` of a kind drawn, on `rows` of the screen.
+    fn count(&mut self, kind: &'static str, things: u64, rows: u64) {
         if !self.inside {
             return;
         }
-        let [all, within] = self.things.entry(kind).or_default();
-        *all += n;
-        *within += if self.not_theirs { 0 } else { n };
+        for (tally, n) in [(&mut self.things, things), (&mut self.rows, rows)] {
+            let [all, within] = tally.entry(kind).or_default();
+            *all += n;
+            *within += if self.not_theirs { 0 } else { n };
+        }
     }
 
-    // What came: a turn's start, a Stop held, or a notice into a turn that runs.
-    fn came(&mut self, by: &'static str, opens: bool) {
+    // What came, on `rows` of the screen: a turn's start, a Stop held, or a notice into a turn that runs.
+    fn came(&mut self, by: &'static str, opens: bool, rows: u64) {
+        self.run = false;
         if by == "gm" {
             (self.not_theirs, self.unasked) = (false, false);
             (self.held, self.woken) = (false, false);
@@ -90,36 +107,40 @@ impl Drawn {
             self.held &= !opens;
             self.woken = [WATCHDOG, NEWS, HOOK].contains(&by);
         }
-        self.count(by, 1);
+        self.count(by, 1, rows);
     }
 
-    // The lines of `said` that the screen shows. Of a text held back, that is a wake's one verdict.
-    fn shows(&mut self, said: &str) -> u64 {
+    // The lines of `said` that the screen shows, and the rows they take. Of a text held back, that is a wake's one verdict.
+    fn shows(&mut self, said: &str) -> [u64; 2] {
         if !self.held || shown::marked(said) {
-            return lines(said);
+            return [lines(said), rows::text(said)];
         }
-        let verdict = self.woken && shown::verdict(said).is_some();
-        self.woken &= !verdict;
-        u64::from(verdict)
+        let verdict = shown::verdict(said).filter(|_| self.woken);
+        self.woken &= verdict.is_none();
+        verdict.map_or([0, 0], |v| [1, rows::text(&v)])
     }
 
     fn add(&mut self, r: &Value) {
         if let Some((by, opens)) = arrival(r) {
-            self.came(by, opens);
+            self.came(by, opens, rows::notice(r, by));
         }
         self.held |= holds(r);
         if r["attachment"]["type"] == "hook_system_message" {
             let said = text(&r["attachment"]["content"]).unwrap_or_default();
-            self.count(LINE, lines(&said));
+            let event = r["attachment"]["hookEvent"].as_str().unwrap_or_default();
+            let rows = rows::under(&format!("{event} says: {said}"));
+            self.count(LINE, lines(&said), rows);
         }
         if r["type"] == "assistant" && self.unasked {
             let blocks = r["message"]["content"].as_array().into_iter().flatten();
             for said in blocks.filter_map(|b| b["text"].as_str()) {
-                let n = self.shows(said);
-                self.count(TEXT, n);
+                let [lines, rows] = self.shows(said);
+                self.run &= rows == 0;
+                self.count(TEXT, lines, rows);
             }
-            self.count(CALL, commands(r));
+            self.count(CALL, commands(r), 0);
         }
+        self.rows_alone(r);
     }
 }
 
@@ -175,26 +196,35 @@ pub(super) fn arrival(r: &Value) -> Option<(&'static str, bool)> {
 // `make screen-drawn SINCE=<utc> [UNTIL=<utc>]`, `now` where the second is left out.
 #[must_use]
 pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
-    let (hours, read) = match read::<Drawn>(common, "screen-drawn", asked, now) {
-        Ok(read) => read,
-        Err(refused) => return refused,
+    match read::<Drawn>(common, "screen-drawn", asked, now) {
+        Ok((hours, read)) => report(&read, hours, &KINDS, ("things", |d| &d.things), ""),
+        Err(refused) => refused,
+    }
+}
+
+// How many `read` drew of each of `kinds`, by the count that `unit` names and takes from a reading, then `apart`, which is in no sum, and
+// the figure an hour.
+fn report(
+    read: &[Drawn],
+    hours: f64,
+    kinds: &[(&'static str, &str)],
+    (unit, tally): (&str, fn(&Drawn) -> &Tally),
+    apart: &str,
+) -> Reply {
+    let sum = |of: fn(&Drawn) -> &Tally, kind: &str| {
+        let each = read.iter().filter_map(|d| of(d).get(kind));
+        each.fold([0, 0], |[a, b], n| [a + n[0], b + n[1]])
     };
     let mut said = String::new();
     let [mut all, mut within] = [0, 0];
-    // the jobs and agents that ended
-    let mut ended = 0;
-    for (kind, name) in KINDS {
-        let of = |i: usize| -> u64 {
-            let each = read.iter().filter_map(|d| d.things.get(kind));
-            each.map(|n| n[i]).sum()
-        };
-        let _ = writeln!(said, "{name}: {}, {} in the GM's own turns", of(0), of(1));
-        all += of(0);
-        within += of(1);
-        if ["command", "agent"].contains(&kind) {
-            ended += of(0);
-        }
+    for (kind, name) in kinds {
+        let [n, theirs] = sum(tally, kind);
+        let _ = writeln!(said, "{name}: {n}, {theirs} in the GM's own turns");
+        all += n;
+        within += theirs;
     }
+    // the jobs and agents that ended
+    let ended = sum(|d| &d.things, "command")[0] + sum(|d| &d.things, "agent")[0];
     #[allow(
         clippy::cast_precision_loss,
         reason = "a count of a list's entries, far below 2^52"
@@ -202,7 +232,7 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
     let rate = all as f64 / hours;
     let _ = writeln!(
         said,
-        "{all} things drawn that the GM did not ask for, {within} of them in their own turns, in {hours:.1} hours\nNUMBER {rate:.1} WORK {ended}"
+        "{apart}{all} {unit} drawn that the GM did not ask for, {within} of them in their own turns, in {hours:.1} hours\nNUMBER {rate:.1} WORK {ended}"
     );
     reply(said, String::new(), 0)
 }
