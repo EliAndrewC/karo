@@ -147,3 +147,15 @@
 - **Rejected**: the hold read by `dispatch::run::resume`: a held-off end never reaches it; `stopped` is what briefs it.
 - **Rejected**: every hold made to stop a repair's brief: a red waits for its repair, and no other wait was seen to loop.
 - **Reopens**: a repair briefed again before the lines stand, or one held after they do.
+
+## A task whose builder asked for a suite's estimate is held till the lines stand in its tree (2027-01-02, S3801, `too_early_held_off`)
+
+- **Weighed**: a first attempt at this trouble; S3815, filed by this task's build half and landed before its closing half, did the same for a lane
+  repair. **The cause**: a hold knew only times, landings and the GM's word, so a `NOT met` that waited on an act of the session's was
+  briefed again at once. S3793 had three builders on 2027-01-02, each stopped at the same missing lines.
+- **Taken**: a report that names `make expected-suites SUITE=<suites>` while stopped makes the hold. It ends once each suite has a line in that
+  tree's `expected-suites.tsv` and the file was written after the report, since a suite with lines may be asked for again.
+- **Rejected**: the runner having the estimate made: two more agents started in a builder's tree, where the hold, its wake and its resume stood.
+- **Rejected**: a changed task text ending this hold, as it ends the others: it makes no suite's lines.
+- **Measurements**: `measurements/2027-01-02/s3801-estimate-asks/results.md`.
+- **Reopens**: a second builder ended on the same ask, or a task still held after its lines were written.
