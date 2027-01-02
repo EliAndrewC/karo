@@ -572,7 +572,13 @@ run_it() {
   export KARO_GATE_BUILD  # empty for a binary built before T197: it records no build
   # GUARD_EDIT_OK: feature 449 T205 - KARO_GATE_PRINT_FRESH=1: the binary, built above when stale, printed where it is now fresh
   # (exit 1 where it is not: a failed build, or STALE_OK's stale binary), for `make hooks-test` to export as KARO_GATE_FRESH
-  if [ -n "${KARO_GATE_PRINT_FRESH:-}" ]; then [ "$RUN" = "$BIN" ] && stale && exit 1; printf '%s\n' "$RUN"; exit 0; fi
+  # A build that `make hooks-test` named for its whole run is named again and not judged anew, as its other calls run it (r839): `rust-changed`, which
+  # promotion-fix runs beside the suites, gives files a new time as it asks a red test again, and two suites were handed an empty name
+  # GUARD_EDIT_OK: r839 - which build a suite run names; no refusal changed
+  if [ -n "${KARO_GATE_PRINT_FRESH:-}" ]; then
+    [ "$RUN" = "$BIN" ] && { [ -z "${KARO_GATE_FRESH_ALL:-}" ] || [ "${KARO_GATE_FRESH:-}" != "$RUN" ]; } && stale && exit 1
+    printf '%s\n' "$RUN"; exit 0
+  fi
   export KARO_GATE_TREE="$TREE"  # the gate's own tree (closing list, review state), which a fixture repository it runs in lacks
   export KARO_GATE_STARTED="$RUN"
   named "$RUN"

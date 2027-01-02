@@ -75,7 +75,8 @@ fn the_sweep_briefs_it_again(
         _ => None,
     };
     let sent = || {
-        let made = handouts(&w.common, &env, now);
+        // its builder is a real process, whose life says whether the tree is at work
+        let made = karo_queue::handout::idle::with_proc("/proc", || handouts(&w.common, &env, now));
         let all = made.into_iter().filter(|l| l["move"] == DISPATCHED);
         all.collect::<Vec<_>>()
     };

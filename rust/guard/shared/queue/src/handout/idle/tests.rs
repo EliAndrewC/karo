@@ -361,3 +361,14 @@ fn the_count_holds_a_tree_under_review_and_frees_it_on_a_stop() {
     write(&lines);
     assert_eq!(count(), None);
 }
+
+// Catches a test whose own live builder the queue cannot see (r839: its tree read as idle, and the next task was offered too soon), and a table
+// that stays handed to the thread's next test.
+// Asserts TESTS_DECIDE_ON_VALUES.slow_test_rewritten.
+#[test]
+fn a_test_with_a_builder_of_its_own_hands_over_a_table() {
+    let none = Path::new("/proc/no-processes");
+    assert_eq!(super::proc(), none);
+    assert_eq!(super::with_proc("/proc", super::proc), Path::new("/proc"));
+    assert_eq!(super::proc(), none);
+}

@@ -777,7 +777,7 @@ mod tests;
 
 #[cfg(test)]
 mod passed_tests {
-    use super::{answer, Answer, Ask, End, Line, Pages, Reads as _, Talk};
+    use super::{seconds, Ask, End, Judged, Line, Pages, Reads as _, Talk};
 
     // Catches a torn line read as a message, two pages told in no order, and a reply with no list and no link taken for an answer.
     // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
@@ -791,15 +791,16 @@ mod passed_tests {
         for name in ["ttt.a.html", "ttt.b.html"] {
             std::fs::write(d.join(super::PAGES).join(name), "").unwrap();
         }
-        let pages = Pages::of(d.path());
+        let pages = Pages::of(d.path(), 0.0);
         assert_eq!(pages.all.len(), 2);
-        let ask = Ask {
-            later: false,
-            names: Vec::new(),
-            on_screen: false,
+        let judged = Judged {
+            ask: &Ask::default(),
+            asked: 0.0,
+            links: &[],
+            before: 0,
+            pages: &pages,
         };
-        let got = answer(&ask, "2027-01-01T00:00:00Z", "done", &pages);
-        assert!(!matches!(got, Some(Answer::Met)));
+        assert!(judged.answer("2027-01-01T00:00:00", "done").is_none());
     }
 
     // Catches an ask for later left waiting though a link showed the page that has its task, or ended by a page of another's.
@@ -810,7 +811,7 @@ mod passed_tests {
         std::fs::create_dir_all(d.join(super::PAGES)).unwrap();
         let text = "<h2>1 min: S1</h2>\n<ul>\n<li><b>1 min: reading</b> (1 turn)</li>\n</ul>\n";
         std::fs::write(d.join(super::PAGES).join("ttt.a.html"), text).unwrap();
-        let pages = Pages::of(d.path());
+        let pages = Pages::of(d.path(), 0.0);
         let line = |gm: bool, said: String| Line {
             at: "2026-12-30T01:00:00".to_owned(),
             gm,
@@ -823,9 +824,11 @@ mod passed_tests {
             let ask = Ask {
                 later: true,
                 names: vec![task.to_owned()],
-                on_screen: false,
+                ..Ask::default()
             };
-            matches!(talk.end(0, &ask, &pages), End::Waits)
+            let until = seconds("2026-12-30T02:00:00");
+            let end = talk.end((0, &ask), &talk.links(), &pages, until);
+            matches!(end, End::Waits)
         };
         assert!(!waits("S1") && waits("S2"));
     }

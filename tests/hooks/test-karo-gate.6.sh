@@ -263,6 +263,11 @@ is "print-fresh in a builder's tree that edited a tool source: its cheap binary"
 is "built once, asked twice; none at the tool profile's place or in the store" "$TMP/b1-target/cheap/karo-gate 1 no 0" \
   "$(KARO_GATE_PRINT_FRESH=1 lgate) $(owns) $([ -e "$TMP/b1-target/tool/karo-gate" ] && echo yes || echo no) $(grep -lx 'echo "cheap $\*"' "$TOOLS"/store/*/* "$TOOLS"/good.*/* 2>/dev/null | wc -l)"
 is "the run it names (KARO_GATE_FRESH) runs it" "cheap x 1" "$(KARO_GATE_FRESH="$TMP/b1-target/cheap/karo-gate" lgate x) $(owns)"
+# A SUITE RUN'S CALLS RUN THE BUILD THE RUN NAMED, though a source is given a new time meanwhile (r839): else each call judged it again, and the
+# one that met it stale named none, so test-land-tooling.sh and test-sync-with-main.sh were red on an empty name
+touch "$L/rust/gate/lib.rs"
+is "a suite run's own build, a source touched since: named and run, none built" "$TMP/b1-target/cheap/karo-gate cheap x 1" \
+  "$(export KARO_GATE_FRESH_ALL=1 KARO_GATE_FRESH="$TMP/b1-target/cheap/karo-gate"; KARO_GATE_PRINT_FRESH=1 lgate) $(KARO_GATE_FRESH_ALL=1 KARO_GATE_FRESH="$TMP/b1-target/cheap/karo-gate" lgate x) $(owns)"
 # A LAUNCHER ENDED BETWEEN CARGO AND THE COPY LEAVES THE OLD BINARY STALE (S3233): with the green stamp written before the copy, the
 # next call took the old binary for current. The copy is failed here; a timeout ending the launcher there leaves the same files
 # Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built.
