@@ -18,7 +18,6 @@ conflict-marker-hooks 3.9 standing
 context-cap-hooks 11.7 real starts of the launcher and of the whole chain of guards, and make context-ok with the guard, which only a run proves (535 T11)
 coordinator-hooks 2.0 real starts of the launcher and of the whole chain of guards, which only a run proves, and cases that write the rows the log on disk is asked for (535 T13)
 escalation-hooks 2.7 five real starts of the launcher, one real hook for each form of answer, make over the real Makefile, and git for the filings that staging lacks; at a load of 35 to 43 (535 T11, T30)
-event-log-hooks 2.0 standing
 feature-approval-hooks 7.2 standing
 finished-run-hooks 17.2 real processes read from /proc, each waited for till it stands (535 T11)
 foreground-hooks 1.3 standing
@@ -27,21 +26,12 @@ gate-write-hooks 6.1 standing
 gm-tree-hooks 2.6 standing
 guard-log 9.2 one start of the guard for each guard, since each case asks that the log on disk gets the entry of that guard (535 T12, T13)
 idle-tests-hooks 10.1 real detached timers, a real lock and clock: each wait left ends on what it waits for, or is the wait the case is about; at a load near 50 (535 T15)
-karo-gate.13 24.6 some fifty real launches, refreshes and builds beside each other, each the question of a case, 129 of 187 traced seconds; the check of the compiled-in files is one pass since 535 T25; a start that builds and stores runs 63 programs for 104 since 535 T42
-karo-gate.14 5.0 standing
-karo-gate.15 2.3 standing
-karo-gate.16 11.2 some twenty real background refreshes, each the question of a case, and four sleeps that each show nothing happens (535 T12, T13)
-karo-gate.17 9.7 the bash launchers under 16 fake suites, each start the question of a case (535 T12, T13)
 karo-gate.18 14.0 27 real starts of a build in turn and real processes waiting in one line for a build slot, which is what it tests (535 T12, T13, T25)
 karo-gate.20 15.1 a dozen real refreshes and the builds waited for, each the thing tested; no wait in it runs out (535 T10, T11)
-karo-gate.21 10.5 standing
-karo-gate.23 7.5 standing
 karo-gate.25 13.4 real builds that take, wait for and give back real locks, each the thing tested; traced, at a load of 41 (535 T22, T34)
-karo-gate.4 6.8 standing
 karo-gate.5 47.8 thirteen whole fake builds, twelve real launches, refreshes, and waits for a slot or a token that only a run proves; traced, at a load of 23 (535 T22, T36)
 karo-gate.6 60.1 88 starts of the launcher, each named with what only it shows in starts.tsv of 535 T36, and twelve real refreshes; traced, at a load of 25; a start was made cheaper by F535.T32 after that trace (535 T22, T34, T36)
 karo-gate.8 21.2 some sixty starts of the gate's launcher, one or two for each case that asks whether a build is owed; the build before each case is laid from a copy since 535 T25, and a start that builds runs 24 programs for 46 since 535 T42
-karo-guard 53.3 some 190 real starts of the guard's launcher, which is what it tests; a start's cost is S3535's, and its waits show that nothing happens past a limit (535 T23)
 karo-hook 10.5 standing
 land-tooling 12.9 some twenty-five real landings in scratch repositories, each some sixty starts of git, the gate and the shell; one green run at a load of 34, 0.9 s above its bar (535 T23)
 last-run-hooks 3.3 standing
@@ -57,7 +47,6 @@ placed-cargo 3.2 standing
 plan-gate 2.7 standing
 pool-idle-hooks 5.1 standing
 project-suites 7.9 eleven whole runs of a project's suites, each some four starts of the two launchers, half of what it was (535 T25)
-project-tools 39.1 some forty real starts of the launcher, and the detached builds they start, which run at a low priority and are waited for by their lock (535 T25)
 review-gate 10.1 some 90 runs of the gate, each with six to eight questions of the program, a start each, and the fixture repositories of its cases; the gate itself launches once for them all since 535 T18
 review-round-hooks 4.0 real starts of the launcher, one search through the gate's launcher and the plan tool's recorder run with the guard, which only a run proves; at a load near 50 (535 T15)
 set-down-hooks 7.6 standing
