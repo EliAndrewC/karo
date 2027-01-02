@@ -977,7 +977,15 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": ".settings/builder-policy.toml"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
       "name": ".settings/project/projects.toml"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": ".settings/task-labels.toml"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
@@ -986,6 +994,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
       "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": "specs/task-map.tsv"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
@@ -1118,6 +1130,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
       "name": "S3353"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": "S3359"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
