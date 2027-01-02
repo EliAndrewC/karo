@@ -245,7 +245,9 @@ RUN="$N/.git/karo-records/run-log/1.json"; mkdir -p "${RUN%/*}"
 jq -nc --arg u "$(date -u -d '4 hours ago' +%Y-%m-%dT%H:%M:%SZ)" '{utc: $u, target: "done", scope: "reference", seconds: 212, result: "failed", commit: "abc1234"}' > "$RUN"
 printf '%s' "$RUN" > "$(git -C "$C" rev-parse --absolute-git-dir)/last-run-record"
 fires finished-run-hooks reminded finished-not-running prompt "$(stop_in)"
-fires clone-sync-hooks blocked old-layout-path pretool "$(edit_in "$N/.clones/worker/a.txt" x)" CLONE_MAIN="$N"
+# a refusal that the kept tools of before S1512 make too, since promotion runs this suite on them: the coordinator's tree, clean and behind develop
+g -C "$MIRROR" update-ref refs/heads/develop "$(g -C "$MIRROR" commit-tree -p HEAD -m b 'HEAD^{tree}')"
+fires clone-sync-hooks blocked stale-head pretool "$(edit_in "$MIRROR/.worktrees/worker/f" x)" CLONE_MAIN="$MIRROR"
 AT=$R
 printf 'done:\n\t@sleep 600\n' > "$R/Makefile"; (cd "$R" && exec make done) >/dev/null 2>&1 & MADE=$!
 for _ in $(seq 300); do (cd "$R" && "$HERE/../../scripts/gates/karo-gate.sh" own-make done) && break; sleep 0.1; done

@@ -310,7 +310,7 @@ fn the_detached_runner_takes_its_lock_runs_the_step_and_ends_idle() {
         "lane: the correctness tier's runner stopped (idle)\n"
     );
     // The pool made the tier's tree under the tier's reserved name.
-    assert!(w.root.with_file_name("clone-check").is_dir());
+    assert!(w.root.join(".worktrees/check").is_dir());
     let pool = karo_text::builder_pool::read_all(&w.common);
     assert!(pool.iter().any(karo_text::builder_pool::Tree::check));
     assert!(!super::super::held_at(&lock_path(&w.common)));
