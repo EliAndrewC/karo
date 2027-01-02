@@ -41,6 +41,7 @@ mod first;
 mod fmtfile;
 mod fn_length;
 mod fn_split;
+mod formats;
 mod given_back;
 mod held_crates;
 mod hold_mark;
@@ -171,6 +172,7 @@ fn world_at(root: &Path, target: &Path, cargo: String) -> World {
         unnamed: None,
         tmpfs: super::tmpfs::Tmpfs::off(),
         shared: super::shared::Shared::default(),
+        formats: crate::rustc::formats::Formats::default(),
     }
 }
 
@@ -739,6 +741,7 @@ fn the_real_cargo_tests_a_real_crate() {
         unnamed: None,
         tmpfs: super::tmpfs::Tmpfs::off(),
         shared: super::shared::Shared::default(),
+        formats: crate::rustc::formats::Formats::default(),
     };
     let got = answer(&world, "test", &[], false);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);

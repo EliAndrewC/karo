@@ -66,6 +66,13 @@ pub fn said(table: &str, key: &str) -> &'static str {
     pair(table, key).map_or("", |p| p.0)
 }
 
+// The keys of the table `table`, those in force and the built-in ones.
+pub fn keys(table: &str) -> Vec<&'static str> {
+    let all = NOW.get().into_iter().chain([&*BUILT_IN]);
+    let all = all.filter_map(|w| w.get(table)?.as_object());
+    all.flat_map(|t| t.keys().map(String::as_str)).collect()
+}
+
 // The figures of the word `word`, each with what stands before it, and what stands after the last.
 fn figures(word: &str) -> (Vec<(&str, &str)>, &str) {
     let (mut out, mut rest) = (Vec::new(), word);

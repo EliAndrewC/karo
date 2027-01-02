@@ -108,3 +108,15 @@
 - **Rejected**: writing the task into `pool-designated.json` and `pool-priority.json` as it is named: a later `WORK=`, `DROP=` or `LEAVE=` takes it off.
 - **Rejected**: adding it to a standing run list: that list is the GM's or the session's own choice of all that is worked.
 - **Reopens**: a complaint that stands two days with its counting task open and unbriefed.
+
+## The formatting a page shows is counted by its words, and a run is marked where the formatter starts (2027-01-01, S3759, `complaint_proved`)
+
+- **Weighed**: a further attempt after S3107, not enough because a case was left: with each step called `format:tree` and unmarked, its figure fell from 3.68 to 0.00
+  on the same runs, with formatting still on the page. **The cause**: the count knew its thing by a name and a mark that others had to give it.
+- **Taken**: `complaint_proved` served: a line of the page counts by the page's own words for formatting, whether or not a run is known.
+- **Taken**: the two places that start the formatter note it, and the next step's line whose span holds the start bears the mark; a test refuses a start in their crate that passes them by.
+- **Taken**: `MOST=1` gives the most of any one task, since the GM complained of one and a mean over hundreds hides it; on 2026-12-31 they are 9 and 0.31.
+- **Rejected**: a step so called with no mark left out: lines from before the mark have no other sign. They count, and the report says how many.
+- **Rejected**: the most in place of the mean: which of them the complaint goes by is for the agent that chooses its number.
+- **Measurements**: `measurements/2027-01-01/s3759-renamed/results.md`.
+- **Reopens**: a way found to lower the figure with formatting still shown again, or the GM raising it again while it stands within its bar.

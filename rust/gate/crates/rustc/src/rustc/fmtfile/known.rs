@@ -11,7 +11,6 @@
 use std::collections::{BTreeMap, HashSet};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
 
 use karo_base::sha256;
@@ -42,8 +41,6 @@ pub(super) struct Known {
     stood: HashSet<String>,
     places: Mutex<Places>,
     new: Mutex<Vec<String>>,
-    // whether a rustfmt was started over a text of this run
-    started: AtomicBool,
 }
 
 // The nearest file of `names` in `dir` or above it.
@@ -84,7 +81,6 @@ impl Known {
             at,
             places: Mutex::default(),
             new: Mutex::default(),
-            started: AtomicBool::default(),
         })
     }
 
@@ -99,7 +95,7 @@ impl Known {
             .versions
             .entry(nearest(dir, ["rust-toolchain", "rust-toolchain.toml"]))
             .or_insert_with(|| {
-                rustfmt(world, dir, &["--version"], "")
+                rustfmt(world, dir, &["--version"], ("", None))
                     .ok()
                     .filter(|said| !said.trim().is_empty())
             })
@@ -121,14 +117,6 @@ impl Known {
         let mut line = sha256::hex([&place, edition, text].join("\0").as_bytes());
         line.truncate(32);
         Some(line)
-    }
-
-    pub(super) fn starts(&self) {
-        self.started.store(true, Ordering::Relaxed);
-    }
-
-    pub(super) fn started(&self) -> bool {
-        self.started.load(Ordering::Relaxed)
     }
 
     // Whether `line` was kept before this run.

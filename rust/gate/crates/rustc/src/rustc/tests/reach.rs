@@ -378,6 +378,7 @@ pub(super) fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
         unnamed: None,
         tmpfs: super::super::tmpfs::Tmpfs::off(),
         shared: crate::rustc::shared::Shared::default(),
+        formats: crate::rustc::formats::Formats::default(),
     }
 }
 

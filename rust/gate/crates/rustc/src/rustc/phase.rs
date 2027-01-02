@@ -269,7 +269,16 @@ pub(super) fn stopped<P: AsRef<Path>>(
     let crates: Vec<String> = manifests.iter().map(|m| shown(world, m.as_ref())).collect();
     let mut fields = serde_json::Map::from_iter([("crates".to_owned(), json!(crates))]);
     scratched(world, step, &mut fields);
-    steps::writer(&world.root, "rust", &world.make, fields)
+    let (root, make, formats) = (
+        world.root.clone(),
+        world.make.clone(),
+        world.formats.clone(),
+    );
+    std::sync::Arc::new(move |ended| {
+        let mut fields = fields.clone();
+        fields.extend(formats.mark(ended.span.0));
+        steps::writer(&root, "rust", &make, fields)(ended);
+    })
 }
 
 // One step's line, written at its end: its crates by their directories from the tree's root, `began` its start, `code` how it went. Its
@@ -350,31 +359,25 @@ fn drive(world: &World) -> String {
     karo_lane_facts::builds_outside::drive(target.as_ref().unwrap_or(&world.target))
 }
 
-// The mark of a step that ran the formatter, whatever the step is called: `asked` where it only said whether files are formatted, `wrote` where it
-// may have formatted them. `make format-repeats` knows a run by it, so a step that comes to start the formatter carries it too (S3107).
-// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
-pub(super) fn formatter(asked: bool) -> (String, Value) {
-    let did = if asked { "asked" } else { "wrote" };
-    ("formatter".to_owned(), json!(did))
-}
-
-// `wrote`, for a run of the formatter ([`formatter`]).
+// `wrote`, for a run of the formatter, whose mark [`put`] adds as it does any line's.
 pub(super) fn wrote_format<P: AsRef<Path>>(
     world: &World,
     step: &str,
     manifests: &[P],
     ran: (SystemTime, i32),
-    asked: bool,
 ) {
     let crates = manifests.iter().map(|m| shown(world, m.as_ref()));
     let crates = json!(crates.collect::<Vec<_>>());
     let drive = json!(drive(world));
-    let fields = [
-        ("crates".to_owned(), crates),
-        ("drive".to_owned(), drive),
-        formatter(asked),
-    ];
+    let fields = [("crates".to_owned(), crates), ("drive".to_owned(), drive)];
     wrote_with(world, step, ran, fields.into_iter().collect());
+}
+
+// The line of a run of the formatter that no step's own line told, at the end of its command, which ended with `code`.
+pub(super) fn left_format(world: &World, code: i32) {
+    if let Some(began) = world.formats.first() {
+        wrote_format::<&Path>(world, "format", &[], (began, code));
+    }
 }
 
 // `wrote`, for a compile: its `compiled` count where cargo gave one, and its `units`.
@@ -462,8 +465,10 @@ pub(super) fn suspended(step: &str, row: &serde_json::Map<String, Value>) -> Opt
     Some(format!("rust-checks: the machine was suspended for {} min {} s of this {step} step - it did not hang, and its work took the rest of its time", slept / 60, slept % 60))
 }
 
-// `row` told ([`suspended`]) and written.
-fn put(world: &World, step: &str, row: serde_json::Map<String, Value>) {
+// `row`, begun at `began`, told ([`suspended`]), marked where the formatter started in its span (`formats.rs`), and written.
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+fn put(world: &World, step: &str, began: SystemTime, mut row: serde_json::Map<String, Value>) {
+    row.extend(world.formats.mark(began));
     suspended(step, &row)
         .iter()
         .for_each(|said| eprintln!("{said}"));
@@ -487,7 +492,7 @@ pub(super) fn wrote_with(
     );
     row.extend(fields);
     alone(step, began, &mut row);
-    put(world, step, row);
+    put(world, step, began, row);
 }
 
 // A step of [`ALONE`] told what the process used since it `began`.
@@ -553,5 +558,5 @@ fn write<P: AsRef<Path>>(
     }
     row.extend(spent::wrote(began).map(|b| ("wrote".to_owned(), json!(b))));
     alone(step, began, &mut row);
-    put(world, step, row);
+    put(world, step, began, row);
 }

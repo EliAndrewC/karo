@@ -34,6 +34,7 @@ mod failed;
 mod fill;
 mod fmtfile;
 mod fn_length;
+mod formats;
 mod git_starts;
 mod given_back;
 mod held_crates;
@@ -155,6 +156,8 @@ pub struct World {
     tmpfs: tmpfs::Tmpfs,
     // The compiler cache the trees share (`shared.rs`).
     shared: shared::Shared,
+    // Each start of the formatter that no phase line bears yet (`formats.rs`).
+    formats: formats::Formats,
 }
 
 fn own(words: &[&str]) -> Vec<String> {
@@ -350,13 +353,7 @@ fn stepped(
         _ => (check(world, cmd, manifest, formatting_check), None, None),
     };
     if cmd == "format" {
-        phase::wrote_format(
-            world,
-            cmd,
-            &[manifest],
-            (began, done.code),
-            formatting_check,
-        );
+        phase::wrote_format(world, cmd, &[manifest], (began, done.code));
     } else if let Some(step) = phase::step_of(cmd) {
         // a red test run's output is kept and named (`failed.rs`)
         let failed = (step == "test")
@@ -858,6 +855,7 @@ fn world_in(tree: PathBuf, make: String) -> World {
         cover_next: false,
         read: None,
         unnamed: None,
+        formats: formats::Formats::default(),
     }
 }
 
@@ -867,6 +865,7 @@ fn dispatch(world: &World, args: &[String]) -> Reply {
     match named::resolve(&world.root, args) {
         Ok((args, said)) => {
             let mut reply = routed(world, &args);
+            phase::left_format(world, reply.code);
             reply.stdout.insert_str(0, &said);
             reply
         }

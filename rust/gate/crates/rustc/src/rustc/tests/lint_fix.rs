@@ -348,7 +348,9 @@ fn each_crate_s_verdict_is_written_on_a_phase_line_of_its_own() {
         .filter(|l| l["step"] == "lint-fix")
         .map(|l| {
             assert!(l["cpu"].is_f64(), "{l}");
-            assert_eq!(l["formatter"], "wrote");
+            // the crate whose fix pass failed came to no format, and the clean one did (`make format-repeats` reads it)
+            let formatted = l["verdict"] == "clean";
+            assert_eq!(l["formatter"] == "wrote", formatted, "{l}");
             let krate = l["crates"][0].as_str().unwrap_or_default().to_owned();
             let verdict = l["verdict"].as_str().unwrap_or_default().to_owned();
             (krate, verdict, l["code"].as_i64().unwrap_or(-1))

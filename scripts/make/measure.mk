@@ -133,8 +133,8 @@ busy-spend:  ## [project] the tokens spent an hour in the six busiest clock hour
 	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure busy-spend --root "$$root" --since "$(SINCE)" $(if $(UNTIL),--until "$(UNTIL)",)
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
-format-repeats: ## [project] the times a finished task formats beyond the one at its hand-in, over any stretch: a line for each task (the lines of make ttt's page that tell it, each task told as the page tells one; the formatter's runs, which of them wrote and what started each), the runs by what started them, the most of one task, the tasks with no Rust code and those not known, then `NUMBER <times a task> WORK <tasks finished that changed Rust code>`; no NUMBER line where over one in ten is not known (S3107)   SINCE=<utc> [UNTIL=<utc>, now]
-	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure format-repeats --root "$$root" --since "$(or $(SINCE),24h)" $(if $(UNTIL),--until "$(UNTIL)",)
+format-repeats: ## [project] the times a finished task formats beyond the one at its hand-in, over any stretch: a line for each task (the lines of make ttt's page that tell it, each task told as the page tells one; the formatter's runs, which of them wrote and what started each), the runs by what started them, the most of one task, the steps the page calls formatting with no mark of a run, the tasks with no Rust code and those not known, then `NUMBER <times a task> WORK <tasks finished that changed Rust code>`, with MOST=1 the most of any one task as the `NUMBER`; no NUMBER line where over one in ten is not known (S3107)   SINCE=<utc> [UNTIL=<utc>, now] [MOST=1]
+	@root="$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure format-repeats --root "$$root" --since "$(or $(SINCE),24h)" $(if $(UNTIL),--until "$(UNTIL)",) $(if $(MOST),--most,)
 
 .PHONY: yaml-errors
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved

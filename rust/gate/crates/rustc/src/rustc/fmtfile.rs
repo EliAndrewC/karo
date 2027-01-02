@@ -113,8 +113,17 @@ fn owner(root: &Path, file: &Path) -> Result<(PathBuf, String), String> {
     }
 }
 
-// rustfmt with `words`, `text` on its standard input, from `dir`: its output, or its words where it failed.
-fn rustfmt(world: &World, dir: &Path, words: &[&str], text: &str) -> Result<String, String> {
+// rustfmt with `words`, `text` on its standard input, from `dir`: its output, or its words where it failed. `asked` is whether it only says if the
+// text is formatted, none where it is given no text: a start over one is noted here, whoever asks it (`formats.rs`).
+fn rustfmt(
+    world: &World,
+    dir: &Path,
+    words: &[&str],
+    (text, asked): (&str, Option<bool>),
+) -> Result<String, String> {
+    if let Some(asked) = asked {
+        world.formats.starts(asked);
+    }
     let exe = rustfmt_exe(&world.path_dir);
     // a test's fake rustfmt answers here, nothing started; no other build asks
     #[cfg(test)]
@@ -164,16 +173,13 @@ fn answer(
     known: Option<&Known>,
     dir: &Path,
     edition: &str,
-    text: &str,
+    (text, check): (&str, bool),
 ) -> Result<String, String> {
     let line = known.and_then(|k| Some((k, k.line(world, dir, edition, text)?)));
     if line.as_ref().is_some_and(|(k, line)| k.has(line)) {
         return Ok(text.to_owned());
     }
-    if let Some(k) = known {
-        k.starts();
-    }
-    let got = rustfmt(world, dir, &["--edition", edition], text);
+    let got = rustfmt(world, dir, &["--edition", edition], (text, Some(check)));
     if let (Some((k, line)), true) = (line, got.as_ref().is_ok_and(|g| g == text)) {
         k.keep(line);
     }
@@ -199,12 +205,14 @@ struct Source {
     manifest: PathBuf,
     edition: String,
     text: String,
+    // whether it is only asked if it is formatted
+    check: bool,
     // whether the coverage report counts it
     counted: bool,
 }
 
 impl Source {
-    fn of(world: &World, named: &str) -> Result<Self, String> {
+    fn of(world: &World, named: &str, check: bool) -> Result<Self, String> {
         let file = world.root.join(named);
         if !file.is_file() {
             return Err(format!("{named}: no such file"));
@@ -222,13 +230,14 @@ impl Source {
             manifest,
             edition,
             text,
+            check,
         })
     }
 
     // What rustfmt makes of `text` where this file stands ([`answer`]).
     fn answer(&self, world: &World, known: Option<&Known>, text: &str) -> Result<String, String> {
         let dir = self.file.parent().unwrap_or(&world.root);
-        answer(world, known, dir, &self.edition, text)
+        answer(world, known, dir, &self.edition, (text, self.check))
     }
 
     // PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named
@@ -261,7 +270,7 @@ fn one(
     head: &str,
     known: Option<&Known>,
 ) -> Result<Done, String> {
-    let source = Source::of(world, named)?;
+    let source = Source::of(world, named, check)?;
     let (shown, text) = (source.shown.clone(), &source.text);
     let unrun = |formatted: &str| {
         if check {
@@ -365,7 +374,7 @@ pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
     let ran = at_once(jobs, |(named, head): (&String, String)| {
         one(world, named, check, &head, known.as_ref())
     });
-    let started = known.as_ref().is_none_or(Known::started);
+    let started = world.formats.first().is_some();
     known.into_iter().for_each(Known::close);
     let mut manifests = BTreeSet::new();
     for ran in ran {
@@ -383,7 +392,7 @@ pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
     }
     let (code, manifests) = (i32::from(bad > 0), Vec::from_iter(manifests));
     if started {
-        phase::wrote_format(world, "format", &manifests, (world.began, code), check);
+        phase::wrote_format(world, "format", &manifests, (world.began, code));
     }
     Reply {
         stdout,

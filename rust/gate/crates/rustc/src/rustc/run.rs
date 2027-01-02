@@ -139,6 +139,9 @@ pub(super) fn cargo_call(
     after: &[&str],
     tmp: Option<&Path>,
 ) -> (Vec<String>, BTreeMap<String, String>) {
+    if args.first() == Some(&"fmt") {
+        world.formats.starts(args.contains(&"--check"));
+    }
     let mut all = own(args);
     all.push("--manifest-path".to_owned());
     all.push(manifest.display().to_string());

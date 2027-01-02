@@ -91,8 +91,13 @@ fn three_runs_before_the_hand_in_are_three_by_whatever_name() {
     assert!(old.stdout.contains("runs 4 (0 wrote, 0 only asked, 4 not told which), started by builder-checks 3, builder-done 1\n"));
     let renamed = ask(&four("tidying", "asked"), &[]).stdout;
     assert!(renamed.ends_with("NUMBER 3.00 WORK 1\n"), "{renamed}");
+    assert!(renamed.contains("counted all the same: 0 \n"));
     let held = renamed.contains("runs 4 (0 wrote, 4 only asked, 0 not told which)");
     assert!(held, "{renamed}");
+    // a part of the step with no mark and no word of its own, which the page calls by the word of its whole
+    let part = ask(&four("format:tree", ""), &[]).stdout;
+    assert!(part.ends_with("NUMBER 3.00 WORK 1\n"), "{part}");
+    assert!(part.contains("counted all the same: 4 format:tree 4\n"));
     // a step that no list names and that bears no mark is none of it
     let other = ask(&four("tidying", ""), &[]).stdout;
     let held_2 =
@@ -106,7 +111,7 @@ fn three_runs_before_the_hand_in_are_three_by_whatever_name() {
 #[test]
 fn one_run_at_the_hand_in_is_none_and_only_tasks_of_rust_code_count() {
     let one = [ran("s-T1", 1, "builder-done", "format", "wrote")];
-    let said = ask(&world(&["T1", "T9"], &[DONE], &one), &[]).stdout;
+    let said = ask(&world(&["T1", "T9"], &[DONE], &one), &["--most"]).stdout;
     assert!(said.ends_with("NUMBER 0.00 WORK 1\n"), "{said}");
     assert!(said.contains("in neither figure: 1 F494.T9\n"), "{said}");
     let held = said.contains("runs of the commit hook before now");
@@ -168,18 +173,17 @@ fn the_crates_of_one_make_are_one_run() {
         step(1, (2.5, 3.0), "asked"),
         step(1, (9.0, 9.5), "asked"),
     ];
-    let got = runs(&all.iter().collect::<Vec<_>>());
+    let got = runs(&all.iter().collect::<Vec<_>>(), &spoken());
     let wrote: Vec<Option<bool>> = got.iter().map(|r| r.wrote).collect();
     assert_eq!(wrote, [Some(true), Some(false), Some(false)]);
 }
 
-// One run drawn as two lines counts by its lines. Catches a line of a group or of a title missed, words that only hold the name counted, and a
-// name shared with another step told as formatting.
+// One run drawn as two lines counts by its lines. Catches a line of a group or of a title missed, one missed since no run is known, and words that
+// only hold the name counted.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
 fn each_line_that_names_the_step_is_one() {
-    let own = step(1, (0.0, 1.0), "wrote");
-    let names = names(&[&own]);
+    let names = spoken();
     assert_eq!(names, BTreeSet::from(["formatting".to_owned()]));
     let told = "* **1.0 s: running the checks: formatting** (1 turn)\n  * 0.5 s: formatting\n  * 0.5 s: compiling\n  * 2 s: reformatting a page\n  * formatting: no time\n  the formatting hook\n";
     assert_eq!(lines(told, &names), 2);
@@ -192,16 +196,6 @@ fn each_line_that_names_the_step_is_one() {
         ..Counted::default()
     };
     assert_eq!(twice.times(), 1);
-    let shared = Step {
-        formatter: "wrote".to_owned(),
-        step: "unwired".to_owned(),
-        ..Step::default()
-    };
-    let other = Step {
-        formatter: String::new(),
-        ..shared.clone()
-    };
-    assert!(super::names(&[&shared, &other]).is_empty());
 }
 
 // Catches the commit hook's own line read as no run of the formatter, and its runs told as unknown though they were logged all along.
@@ -217,6 +211,31 @@ fn the_commit_hook_s_run_is_one() {
     super::super::tests::git(&root, &utc(NOW - 90_000), &["commit", "-q", "-m", "x"]);
     let since = hook_since(&root);
     assert!(since.is_some());
-    let (said, _) = render(&Found::default(), (since.unwrap(), secs(NOW)), since);
+    let (said, _) = render(&Found::default(), (since.unwrap(), secs(NOW)), since, false);
     assert!(!said.contains("commit hook"), "{said}");
+}
+
+// The GM complained of one task: a mean over the tasks beside it hides the one that formats twelve times. Catches `MOST` giving the mean, and the
+// plain call changed by it.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn the_most_of_one_task_is_not_lost_among_the_others() {
+    let of = |n: usize| Counted {
+        told: n,
+        ..Counted::default()
+    };
+    let mut counted = vec![of(12)];
+    counted.resize_with(100, Counted::default);
+    let found = Found {
+        counted,
+        ..Found::default()
+    };
+    let last = |found: &Found, most| {
+        let (said, why) = render(found, (0.0, 1.0), Some(0.0), most);
+        assert!(why.is_none());
+        said.lines().last().unwrap_or_default().to_owned()
+    };
+    assert_eq!(last(&found, true), "NUMBER 12.00 WORK 100");
+    assert_eq!(last(&found, false), "NUMBER 0.12 WORK 100");
+    assert_eq!(last(&Found::default(), true), "NUMBER 0.00 WORK 0");
 }
