@@ -57,13 +57,17 @@ run_parts() {
     best=0; for ((k = 1; k < parts; k++)); do [ "${LOAD[k]}" -lt "${LOAD[best]}" ] && best=$k; done
     LOAD[best]=$((LOAD[best] + w)); PART[best]="${PART[best]} $c"
   done < <(for c in "${CASES[@]}"; do echo "${WEIGHT[$c]:-10} $c"; done | sort -rn)
+  # the count's path and the case's name are held in names no case uses: a case runs in its part's own shell, and one that set `k` or `W` had the part's
+  # count, its failures too, written where none read it (r843: 44 of the 123 checks of test-parts.3.sh uncounted, and the suite green)
+  local parts_case parts_count
   for ((k = 0; k < parts; k++)); do
     [ -n "${PART[k]}" ] || continue
+    parts_count="$W/$k.counts"
     ( T=$(mktemp -d -p "$W") && [ -n "$T" ] || { echo "run_parts: a part got no folder of its own in $W, so none of its cases ran"; exit 1; }  # S3724
       trap 'rm -rf "$T"' EXIT; export GUARD_LOG_DIR="$T/guard-log" HOME=$T; PASS=0; FAIL=0
       declare -F part_env >/dev/null && part_env
-      for c in ${PART[k]}; do timed_case "$c" "$cases"; echo "@@reported $c"; done
-      echo "$PASS $FAIL" > "$W/$k.counts"; rm -rf "$T" ) > "$W/$k.log" 2>&1 &
+      for parts_case in ${PART[k]}; do timed_case "$parts_case" "$cases"; echo "@@reported $parts_case"; done
+      echo "$PASS $FAIL" > "$parts_count"; rm -rf "$T" ) > "$W/$k.log" 2>&1 &
     PIDS+=($!)
   done
   wait
@@ -71,8 +75,9 @@ run_parts() {
     [ -n "${PART[k]}" ] || continue
     grep -v '^@@reported ' "$W/$k.log"
     if [ -f "$W/$k.counts" ]; then read -r p f < "$W/$k.counts"; PASS=$((PASS + p)); FAIL=$((FAIL + f))
-    else
+    else f=$FAIL
       for c in ${PART[k]}; do grep -qx "@@reported $c" "$W/$k.log" || { echo "FAIL  $c never reported - its part ended before it finished"; FAIL=$((FAIL + 1)); }; done
+      [ "$FAIL" != "$f" ] || { echo "FAIL  run_parts: a part left no count of its checks"; FAIL=$((FAIL + 1)); }
     fi
   done
   [ "$dealt" -eq "${#CASES[@]}" ] || { echo "FAIL  run_parts: dealt $dealt of ${#CASES[@]} cases, so the others never ran"; FAIL=$((${FAIL:-0} + 1)); }
