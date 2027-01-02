@@ -14,7 +14,7 @@ fn a_crate_s_commonest_reason_comes_first() {
     let mut of = Of::default();
     of.why.insert("rare".to_owned(), 1);
     of.why.insert("often".to_owned(), 5);
-    let told = of_crate((&"x".to_owned(), &of), "tasks");
+    let told = of_crate((&"x".to_owned(), &of), "tasks", 3);
     assert!(told.find("often") < told.find("rare"), "{told}");
 }
 

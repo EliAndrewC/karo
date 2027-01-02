@@ -9,6 +9,7 @@ use karo_text::names::STANDALONE;
 use serde_json::Value;
 
 use super::git;
+use super::lines::Line;
 use super::minutes::{Clock, Lines};
 
 // One finished task, or several handed in as one.
@@ -300,6 +301,23 @@ impl Done {
     pub(super) fn closed_by(&self, hash: &str, closings: &Closings) -> bool {
         let names = closed_in(hash, closings);
         !names.is_empty() && self.files().iter().all(|f| names.contains(f))
+    }
+
+    // Whether `l` is a line of it: run in a tree of the pool, in its feature's log.
+    #[must_use]
+    pub fn ran(&self, l: &Line) -> bool {
+        let task = l.task.as_deref().unwrap_or_default();
+        let number = self.feature.split('-').next().unwrap_or_default();
+        self.tasks.iter().any(|t| t == task) && l.log.starts_with(number) && l.in_pool()
+    }
+
+    // Whether a commit of its work is among `commits`: one that closed it, or one of its own that changed more than the text of tasks. The commit
+    // that filed it names it too.
+    #[must_use]
+    pub fn worked(&self, commits: &[Commit], closings: &Closings) -> bool {
+        let own = |c: &&Commit| self.owns(&c.0, &c.1, closings);
+        let mut own = commits.iter().filter(own);
+        own.any(|c| built(c) || self.closed_by(&c.0, closings))
     }
 
     // The lines of its commits, by `lines` of each, those `out` names as taken out again left aside: the repair after it holds them anew.

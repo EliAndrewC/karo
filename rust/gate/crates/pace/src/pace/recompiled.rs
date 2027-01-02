@@ -184,7 +184,7 @@ pub fn recompiled(
     own: Option<&Path>,
     span: (f64, f64),
 ) -> Result<HashMap<Build, Kinds>, String> {
-    let tree = Crates::at(common, &branch(common))?;
+    let tree = Crates::over(common, &branch(common), span)?;
     let mut lines = read_compiles(common, span);
     if let Some(own) = own {
         let kept = read_compiles(own, span);

@@ -56,13 +56,13 @@ pub fn is_closed(files: &str, id: &str) -> bool {
     files.lines().any(is)
 }
 
-// A crate and the seconds it took, in how many of `unit`.
-fn of_crate((name, of): (&String, &Of), unit: &str) -> String {
+// A crate and the seconds it took, in how many of `unit`, with the `most` reasons cargo gave most often.
+pub(super) fn of_crate((name, of): (&String, &Of), unit: &str, most: usize) -> String {
     let mut why: Vec<(&String, &usize)> = of.why.iter().collect();
     why.sort_by_key(|(_, n)| std::cmp::Reverse(**n));
     let why: Vec<String> = why
         .iter()
-        .take(3)
+        .take(most)
         .map(|(w, n)| format!("{w} {n}"))
         .collect();
     let tasks = of.tasks.len();
@@ -82,7 +82,7 @@ fn crates(spent: &Spent, name: &str, unit: &str) -> String {
         let _ = writeln!(out, "\nWhere it went, of {} crates:\n", crates.len());
     }
     for c in crates.into_iter().take(NAMED) {
-        let _ = writeln!(out, "{}", of_crate(c, unit));
+        let _ = writeln!(out, "{}", of_crate(c, unit, 3));
     }
     out
 }

@@ -21,7 +21,7 @@ use serde_json::Value;
 
 use super::finished::branch;
 use super::promotion::{commits, end, landings, log, Change, Log, BACK};
-use super::{git, utc};
+use super::{git, stretch, utc};
 
 // How far before the stretch the moves are read: the reading begins at what `develop` held then, so a change that waited longer is still in it.
 // PROCESS: GUESS
@@ -609,19 +609,7 @@ fn report(
 // # Errors
 // The two are no stretch of time, the lane's log cannot be read or begins after it, or git's own words.
 pub fn cli(common: &Path, (since, until): (&str, &str), now: f64) -> Result<String, String> {
-    let end_of = if until.is_empty() {
-        Some(now)
-    } else {
-        karo_os::iso::parse(until).map(|t| t.min(now))
-    };
-    let hours = karo_os::iso::parse(since)
-        .zip(end_of)
-        .filter(|(a, b)| a < b);
-    let (since, until) = hours.ok_or_else(|| {
-        format!(
-            "SINCE=\"{since}\" UNTIL=\"{until}\" is no stretch of time, as 2026-12-28T04:58:37Z"
-        )
-    })?;
+    let (since, until) = stretch((since, until), now)?;
     let log = log(common, until).ok_or("karo-lane/lane.jsonl cannot be read")?;
     let first = log
         .moves

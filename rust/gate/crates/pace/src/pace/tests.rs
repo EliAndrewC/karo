@@ -33,6 +33,7 @@ mod held_off_tests;
 mod judge_tests;
 mod judged_tests;
 mod minutes_tests;
+mod needless_tests;
 mod promotion_tests;
 mod recompiled_tests;
 mod refused_tests;

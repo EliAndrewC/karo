@@ -302,6 +302,10 @@ promotion-wait: ## [project] the longest that a finished change waited on stagin
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure pace wait "$(SINCE)" "$(UNTIL)"
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+needless-compile: ## [project] what the tasks finished in a stretch compiled that they had no need to, in minutes: a line a task (libraries, and tools whose code it did not change), the libraries by crate with cargo's reasons, the tools by the launcher's, and apart what could not be judged or was due, then `NUMBER <minutes a task> WORK <tasks that compiled a crate or built a tool>` (S2132)   SINCE=<utc> [UNTIL=<utc>, now]
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure pace needless "$(SINCE)" "$(UNTIL)"
+
+# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 queued-unstartable: ## [project] the minutes in which the status line's queued count took in a task that could not start, for a date, data, a number of runs or a hold, or that had started over two minutes before, or more tasks than the log names: a line for each stretch (from, to, the count, each such task and what it waited for), the minutes of each cause, those in which a task that waits only on one under way was missing from the count, those not known, a stop whose words nobody can place and a number of the line that nobody can place among them, and those the line lagged by seconds, then `NUMBER <minutes an hour> WORK <builders started>` (S3098, S3800, S3814)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane watchdog queued-unstartable
 

@@ -47,6 +47,8 @@ pub mod limits;
 pub mod lines;
 pub mod mends;
 pub mod minutes;
+pub mod needless;
+pub mod own_tool;
 pub mod page;
 pub mod promotion;
 pub mod recompiled;
@@ -244,6 +246,44 @@ impl Parts<'_> {
     }
 }
 
+// What the figures of the finished tasks are read from.
+struct Seen {
+    done: Vec<finished::Done>,
+    closings: finished::Closings,
+    commits: Vec<finished::Commit>,
+    tree: crates::Crates,
+    // the lines that compiled, tested or waited, and those of checks and hand-ins that did none of it
+    read: Vec<lines::Line>,
+    beside: Vec<lines::Line>,
+}
+
+impl Seen {
+    // Of the hours `since` to `now`; with no task where `tasks` is false.
+    fn of(common: &Path, (since, now): (f64, f64), tasks: bool) -> Result<Self, String> {
+        let mut done = Vec::new();
+        if tasks {
+            done = finished::between(common, (&utc(since), &utc(now)));
+            held_off::leave_out(common, &mut done, now);
+        }
+        let rev = finished::branch(common);
+        let back = since - lines::BACK_S;
+        let on = (rev.as_str(), &*utc(back));
+        let closings = finished::closings(common, on)?;
+        let commits = finished::commits(common, on, (&done, &closings))?;
+        let tree = crates::Crates::over(common, &rev, (back, now))?;
+        let read = lines::read(common, (back, now));
+        let (read, beside) = read.into_iter().partition(lines::Line::built);
+        Ok(Self {
+            done,
+            closings,
+            commits,
+            tree,
+            read,
+            beside,
+        })
+    }
+}
+
 // The look at `now` over the tasks finished since `since`: its row, and where the time went, by figure. The row names a figure past its limit
 // where `judge` is asked of it; what each task was past is of them all. Only the look's own reader gets every part: a checklist of the daily run
 // is asked of a few figures, and a part that none of them is read from is left out, null and not lacking ([`Parts`]).
@@ -259,21 +299,17 @@ fn look(
         asked: &asked,
     };
     let from = (utc(since), utc(now));
-    let mut done = Vec::new();
-    if parts.tasks() {
-        done = finished::between(&place.common, (&from.0, &from.1));
-        held_off::leave_out(&place.common, &mut done, now);
-    }
-    let rev = finished::branch(&place.common);
-    let on = (rev.as_str(), &*utc(since - lines::BACK_S));
-    let closings = finished::closings(&place.common, on)?;
-    let commits = finished::commits(&place.common, on, (&done, &closings))?;
+    let Seen {
+        done,
+        closings,
+        commits,
+        tree,
+        read,
+        beside,
+    } = Seen::of(&place.common, (since, now), parts.tasks())?;
     let hashes: Vec<&str> = commits.iter().map(|c| c.0.as_str()).collect();
     let sizes = minutes::code_lines(&place.common, &hashes)?;
-    let out = finished::taken_out(&place.common, &rev)?;
-    let tree = crates::Crates::at(&place.common, &rev)?;
-    let read = lines::read(&place.common, (since - lines::BACK_S, now));
-    let (read, beside): (Vec<_>, Vec<_>) = read.into_iter().partition(lines::Line::built);
+    let out = finished::taken_out(&place.common, &finished::branch(&place.common))?;
     // what was compiled before is asked of a task alone
     let earlier = if parts.tasks() { &read[..] } else { &[] };
     let before = before::Before::of(earlier, &tree);
@@ -470,6 +506,21 @@ fn time(t: &str) -> Result<f64, String> {
     karo_os::iso::parse(t).ok_or_else(|| format!("{t:?} is no time, as 2026-12-26T05:00:00Z"))
 }
 
+// The hours that `SINCE=` and `UNTIL=` name, to `now` where the second is left out or still to come.
+fn stretch((since, until): (&str, &str), now: f64) -> Result<(f64, f64), String> {
+    let end = if until.is_empty() {
+        Some(now)
+    } else {
+        karo_os::iso::parse(until).map(|t| t.min(now))
+    };
+    let hours = karo_os::iso::parse(since).zip(end);
+    hours.filter(|(a, b)| a < b).ok_or_else(|| {
+        format!(
+            "SINCE=\"{since}\" UNTIL=\"{until}\" is no stretch of time, as 2026-12-28T04:58:37Z"
+        )
+    })
+}
+
 // `make pace SINCE= UNTIL=`: a look over hours gone by, printed.
 fn past(place: &Place, from: &str, to: &str) -> Result<String, String> {
     shown(place, &[], (time(from)?, time(to)?))
@@ -577,7 +628,7 @@ fn report(place: &Place) -> Result<String, String> {
     Ok(out)
 }
 
-// `karo-gate measure pace look [<since> <until> [<judge>]]|keep|report [<since>]|wait <since> <until>|starts|crate-users <crate>...|crate-costs [<1: file>]|answered <look> <log>`, in `place`.
+// `karo-gate measure pace look [<since> <until> [<judge>]]|keep|report [<since>]|wait <since> <until>|needless <since> <until>|starts|crate-users <crate>...|crate-costs [<1: file>]|answered <look> <log>`, in `place`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place) -> Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -595,12 +646,13 @@ pub fn cli(args: &[String], place: &Place) -> Reply {
             None => Err(format!("{from:?} is no time, as 2026-12-26T05:00:00Z")),
         },
         ["wait", from, to] => waited::cli(&place.common, (from, to), karo_os::iso::now()),
+        ["needless", from, to] => needless::cli(&place.common, (from, to), karo_os::iso::now()),
         ["starts"] => Ok(starts::report(&place.common, karo_os::iso::now())),
         ["crate-users", ref asked @ ..] => crates::report(&place.tree, asked),
         ["crate-costs", file] => costly::report(place, karo_os::iso::now(), !file.is_empty()),
         ["answered", look, log] => answers::take(&place.common, look, Path::new(log)),
         _ => {
-            let usage = "usage: karo-gate measure pace look [<since> <until> [<judge>]]|keep|report [<since>]|wait <since> <until>|starts|crate-users <crate>...|crate-costs <1: file>|answered <look's utc> <its reader's log> (make pace, pace-report, promotion-wait, test-starts, crate-users, crate-costs, pace-answered)\n";
+            let usage = "usage: karo-gate measure pace look [<since> <until> [<judge>]]|keep|report [<since>]|wait <since> <until>|needless <since> <until>|starts|crate-users <crate>...|crate-costs <1: file>|answered <look's utc> <its reader's log> (make pace, pace-report, promotion-wait, needless-compile, test-starts, crate-users, crate-costs, pace-answered)\n";
             return reply(String::new(), usage.to_owned(), 2);
         }
     };

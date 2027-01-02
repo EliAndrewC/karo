@@ -84,12 +84,10 @@ fn run_of(l: &Line, place: usize) -> Run {
 }
 
 impl Work<'_> {
-    // Whether `l` is a line of this task: run in a tree of the pool, before its hand-in, in its feature's log.
+    // Whether `l` is a line of this task ([`Done::ran`]).
     #[must_use]
     pub fn has(&self, l: &Line) -> bool {
-        let task = l.task.as_deref().unwrap_or_default();
-        let number = self.done.feature.split('-').next().unwrap_or_default();
-        self.done.tasks.iter().any(|t| t == task) && l.log.starts_with(number) && l.in_pool()
+        self.done.ran(l)
     }
 
     // The figures, by name, from `lines`; what went past need is added to `spent`.
@@ -142,12 +140,13 @@ impl Work<'_> {
         of.insert(REDS, count(reds.len()));
         let waits = mine.iter().filter(|l| l.is("slot-wait"));
         of.insert(WAIT, waits.map(|l| l.took()).sum());
-        let tools = mine.iter().filter(|l| then.needless_tool(l));
+        let tools = mine.iter().filter(|l| l.makes_tool());
+        let tools = tools.filter(|l| then.needless_tool(l));
         of.insert(TOOLS, count(tools.count()));
         of
     }
 
-    // Whether `l` built a tool again though nothing the task changed is in it. A call that found it as it should be compiled nothing.
+    // Whether `l`, which built a tool, built it again though nothing the task changed is in it.
     // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
     fn needless_tool(&self, l: &Line) -> bool {
         // what is in a tool is the crates below it too: one built again because a crate it stands on is the task's was due,
@@ -159,7 +158,7 @@ impl Work<'_> {
         // the line's own reason names a file, which tells it where no crate it lists does
         let edited = |f: &str| !self.own.is_disjoint(&self.tree.changed(&[f.to_owned()]));
         let its = its || l.newer().is_some_and(edited);
-        l.is("tool-build") && !l.rebuilt.is_empty() && (l.unchanged() || !its)
+        l.unchanged() || !its
     }
 
     // The figures of what `mine` compiled, the runs `tries` among them being trials or over planted faults.

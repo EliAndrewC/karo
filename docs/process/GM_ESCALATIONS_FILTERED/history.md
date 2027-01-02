@@ -89,3 +89,14 @@
   day and missed every known case; the third, at nearly its price, holds more that cannot be told.
 - **Reopens**: what the session takes back not falling under 10 in 100 messages (a GUESS) by the looks; or a reader that catches the known cases at a few cents a message.
 - **Measurements**: `measurements/2027-01-02/s2176-causes/results.md`.
+
+## The complaint of needless recompiling has a number, the minutes a task that compiled spent on it (2027-01-02, S2132, `complaint_proved`)
+
+- **Weighed**: a first number for complaint #2. `moved-s` of `make pace` is a mean over all finished tasks, holds our own crates alone, and read 0 before the crates were renamed.
+- **Taken**: `complaint_proved` served: `make needless-compile` gives the minutes of libraries, ours and outside ones, and of tools that a finished task built with no need to, over the tasks that compiled.
+- **Taken**: outside libraries are alike by cargo's own hash, since their lines hold no text. They were left out at first, and the plan's review found the number low for it: 0.15 where it is 0.20 over 24 hours, 0.15 where it is 0.25 over 6.
+- **Taken**: the crates are read as they were named in those hours, here and in `make pace`.
+- **Taken**: what is in no number stands beside it with its minutes: compiling due since others' work changed what a library stands on, tools built for a reason given, and tasks with no commit.
+- **Rejected**: the mean over all finished tasks as the number: a run of tasks of documents would lower it with nothing mended. It is printed above.
+- **Measurements**: `measurements/2027-01-02/s2132-needless/results.md`.
+- **Reopens**: a way found to lower the figure with builders compiling as much again, or the GM raising it again while it stands within its bar.

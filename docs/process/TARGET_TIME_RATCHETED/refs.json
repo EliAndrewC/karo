@@ -110,6 +110,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/crates.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/figures.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
@@ -470,6 +474,7 @@
     "rust/gate/crates/pace/src/pace/tests/judge_tests.rs",
     "rust/gate/crates/pace/src/pace/tests/judged_tests.rs",
     "rust/gate/crates/pace/src/pace/tests/minutes_tests.rs",
+    "rust/gate/crates/pace/src/pace/tests/needless_tests.rs",
     "rust/gate/crates/pace/src/pace/tests/promotion_tests.rs",
     "rust/gate/crates/pace/src/pace/tests/refused_tests.rs",
     "rust/gate/crates/pace/src/pace/tests/slower_tests.rs",
@@ -2420,6 +2425,10 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/tests/minutes_tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/needless_tests.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {

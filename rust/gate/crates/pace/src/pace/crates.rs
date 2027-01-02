@@ -25,6 +25,15 @@ pub struct Crates {
     given: BTreeSet<String>,
     // every file under `rust/`
     files: Arc<HashSet<String>>,
+    // where the hours read began with crates under names gone by their end ([`Self::over`]): those names, and every crate's directory then
+    gone: BTreeSet<String>,
+    was: Vec<(String, String)>,
+}
+
+// The crate of `dirs` that `file` is in, by the deepest directory.
+fn deepest<'d>(dirs: &'d [(String, String)], file: &str) -> Option<&'d String> {
+    let held = dirs.iter().filter(|(d, _)| file.starts_with(d.as_str()));
+    held.max_by_key(|(d, _)| d.len()).map(|(_, n)| n)
 }
 
 // Whether the file `path` is part of a program that links its crate's library.
@@ -91,6 +100,55 @@ impl Crates {
         Ok(all)
     }
 
+    // The crates over the hours `from` to `to`: as `branch` held them at the end, and beside them each that it held at the start under a name gone
+    // by then. Read as the branch is now, every build before the renaming of 2026-12-29 was of crates that nobody knew, and no figure told it.
+    // A name that came and went within the hours is not seen.
+    //
+    // # Errors
+    // Git's own words, which are none where no manifest stands at the end.
+    // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+    pub fn over(common: &Path, branch: &str, (from, to): (f64, f64)) -> Result<Self, String> {
+        let stood = |t: f64| {
+            let until = format!("--until={}", super::utc(t));
+            let words = ["log", branch, "--first-parent", &until, "-1", "--format=%H"];
+            git(common, &words).map(|said| said.trim().to_owned())
+        };
+        let (start, end) = (stood(from)?, stood(to)?);
+        // a branch younger than the hours is read as it is
+        let end = if end.is_empty() { branch } else { &end };
+        let mut all = Self::at(common, end)?;
+        if !start.is_empty() && start != end {
+            // a start with no manifest has no crate to add
+            all.with_gone(Self::at(common, &start).unwrap_or_default());
+        }
+        Ok(all)
+    }
+
+    // Adds the crates of `old` whose names these have no more: the crates themselves, and what stood on them.
+    fn with_gone(&mut self, old: Self) {
+        let gone: BTreeSet<String> = old.names.difference(&self.names).cloned().collect();
+        if gone.is_empty() {
+            return;
+        }
+        for (now, then) in [
+            (&mut self.on, old.on),
+            (&mut self.optional, old.optional),
+            (&mut self.tests, old.tests),
+        ] {
+            for (name, mut on) in then {
+                // one that stands still has its dependencies of the end, and of the start only those on a name that is gone
+                on.retain(|d| gone.contains(&name) || gone.contains(d));
+                if !on.is_empty() {
+                    now.entry(name).or_default().extend(on);
+                }
+            }
+        }
+        self.programs
+            .extend(old.programs.intersection(&gone).cloned());
+        self.names.extend(gone.iter().cloned());
+        (self.gone, self.was) = (gone, old.dirs);
+    }
+
     // The crates as they stood where `lines` were built: with each dependency that cargo gave as its reason to make a crate again, though the
     // manifests read name it no more. None where the reasons tell nothing new. A tree builds by the manifests it has then, and another's
     // landing may take a dependency out before the task's own commit does (S2363's and S2370's, 2026-12-28).
@@ -133,14 +191,22 @@ impl Crates {
         has(&self.on) || tests && has(&self.tests)
     }
 
-    // The crates that `files` are in, each by the deepest directory.
+    // The crates that `files` are in, each by the deepest directory: under its name at the end of the hours read, and under the one it had at
+    // their start where that is gone.
     #[must_use]
     pub fn changed(&self, files: &[String]) -> BTreeSet<String> {
         let of = |f: &String| {
-            let held = self.dirs.iter().filter(|(d, _)| f.starts_with(d.as_str()));
-            held.max_by_key(|(d, _)| d.len()).map(|(_, n)| n.clone())
+            let was = deepest(&self.was, f).filter(|n| self.gone.contains(*n));
+            deepest(&self.dirs, f).into_iter().chain(was).cloned()
         };
-        files.iter().filter_map(of).collect()
+        files.iter().flat_map(of).collect()
+    }
+
+    // The directories of the crates under `dir`, each with its slash.
+    #[must_use]
+    pub fn dirs_in(&self, dir: &str) -> BTreeSet<&str> {
+        let all = self.dirs.iter().chain(&self.was).map(|(d, _)| d.as_str());
+        all.filter(|d| d.starts_with(dir)).collect()
     }
 
     // Whether `name` has a program of its own, or tests beside its source.

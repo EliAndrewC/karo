@@ -14,6 +14,10 @@
       "citation": "// PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/own_tool.rs",
+      "citation": "// PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
       "file": "rust/guard/shared/os/src/listed.rs",
       "citation": "// PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
@@ -169,6 +173,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/needless.rs",
     "rust/gate/crates/lane_watch/src/watchdog/needless/tests.rs",
     "rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs",
+    "rust/gate/crates/pace/src/pace/own_tool.rs",
+    "rust/gate/crates/pace/src/pace/tests/needless_tests.rs",
     "rust/gate/crates/rustc/src/rustc/side.rs",
     "rust/guard/shared/hooks/src/guards/listed_hooks/tests.rs",
     "rust/guard/shared/os/src/listed.rs",
@@ -1411,6 +1417,14 @@
     },
     {
       "file": "rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/own_tool.rs",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/needless_tests.rs",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {

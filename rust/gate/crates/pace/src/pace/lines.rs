@@ -68,6 +68,8 @@ pub struct Unit {
     pub profile: String,
     features: Vec<String>,
     content: Option<String>,
+    // cargo's own hash of it, which its version, profile and features are in, and its text is not
+    unit: Option<String>,
     secs: Option<f64>,
     // the shared compiler cache had it, so nothing was compiled
     served: bool,
@@ -114,6 +116,13 @@ impl Unit {
     #[must_use]
     pub fn content(&self) -> Option<&str> {
         self.content.as_deref()
+    }
+
+    // Whether `self` and `e` are one outside crate at one version and setting: their lines hold no text, so cargo's hash tells it. A crate of
+    // ours has its text there, or no hash.
+    #[must_use]
+    pub fn same_outside(&self, e: &Self) -> bool {
+        self.content.is_none() && self.unit.is_some() && self.unit == e.unit
     }
 
     // The seconds it was compiled in: none where the shared cache served it.
@@ -181,6 +190,26 @@ impl Line {
     pub fn unchanged(&self) -> bool {
         let why = self.kept_why.as_deref();
         why.is_some_and(|w| w.ends_with(" (tool unchanged)"))
+    }
+
+    // Whether the launcher found the same and was given a reason: its builder's `OWN_BUILD_OK=`, or that `develop` did not hold the command yet.
+    #[must_use]
+    pub fn given_reason(&self) -> bool {
+        let why = self.kept_why.as_deref();
+        why.is_some_and(|w| w.contains(" (tool unchanged, built for: "))
+    }
+
+    // Whether it built a tool: a call that found it as it should be compiled nothing.
+    #[must_use]
+    pub fn makes_tool(&self) -> bool {
+        self.is("tool-build") && !self.rebuilt.is_empty()
+    }
+
+    // Why a tool was built, in the launcher's words: why no kept build ran, and what was not as it should be.
+    #[must_use]
+    pub fn tool_why(&self) -> String {
+        let why = [self.kept_why.as_deref(), self.wide.as_str()];
+        why.into_iter().flatten().collect::<Vec<_>>().join("; ")
     }
 
     // Whether promotion's own test of `staging` ran it.
