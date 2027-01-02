@@ -23,6 +23,7 @@ pub static BUILDS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
         "quick",
         "rust-changed",
         "rust-compiles",
+        "rust-fill",
         "rust-recheck",
         "rust-test",
         "static",
