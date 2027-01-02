@@ -2,6 +2,22 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/silent.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.silent_agent_woken"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/silent.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.silent_agent_woken"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/silent.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.silent_agent_woken"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/silent.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.silent_agent_woken"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
       "citation": "// PROCESS: AGENT_STALL_REPORTED.ack_ends_it"
     },
@@ -43,15 +59,15 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
-      "citation": "// PROCESS: AGENT_STALL_REPORTED.stall_shape"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
       "citation": "// PROCESS: AGENT_STALL_REPORTED.watched_midturn"
     },
     {
       "file": "rust/guard/shared/os/src/transcript.rs",
       "citation": "// PROCESS: AGENT_STALL_REPORTED.moved_alone_read"
+    },
+    {
+      "file": "rust/guard/shared/os/src/transcript.rs",
+      "citation": "// PROCESS: AGENT_STALL_REPORTED.stall_shape"
     },
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
@@ -113,9 +129,13 @@
     "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
+    "docs/process/STALLED_SESSION_MARKED/refs.json",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/audits/citation-trials/502-T59.md",
     "docs/process/claims-index.json",
+    "rust/gate/crates/lane_watch/src/watchdog/silent.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/silent/tests.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/tests/command_tests.rs",
     "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
     "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
     "rust/guard/shared/os/src/transcript.rs",
@@ -144,6 +164,10 @@
     {
       "file": "docs/process/AGENT_STALL_REPORTED/history.md",
       "name": "scripts/hooks/agent-stall-hooks.sh"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/history.md",
+      "name": "S856"
     },
     {
       "file": "docs/process/AGENT_STALL_REPORTED/history.md",
@@ -207,6 +231,10 @@
     },
     {
       "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/silent.rs"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
       "name": "rust/guard/run_state/src/guards/agent_stall_hooks.rs"
     },
     {
@@ -230,8 +258,16 @@
       "name": "tests/hooks/test-set-down-hooks.sh"
     },
     {
+      "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
+      "name": "S856"
+    },
+    {
       "file": "docs/process/AGENT_STALL_REPORTED/measurements.jsonl",
       "name": "451 T193"
+    },
+    {
+      "file": "docs/process/AGENT_STALL_REPORTED/measurements/2027-01-02/s856-silences/results.md",
+      "name": "S856"
     },
     {
       "file": "docs/process/AGENT_STALL_REPORTED/why.md",
@@ -274,6 +310,18 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "AGENT_STALL_REPORTED.watched_midturn"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/silent.rs",
+      "rule": "AGENT_STALL_REPORTED.silent_agent_woken"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/silent/tests.rs",
+      "rule": "AGENT_STALL_REPORTED.silent_agent_woken"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/tests/command_tests.rs",
+      "rule": "AGENT_STALL_REPORTED.silent_agent_woken"
     },
     {
       "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
@@ -334,6 +382,10 @@
     {
       "file": "rust/guard/shared/os/src/transcript.rs",
       "rule": "AGENT_STALL_REPORTED.moved_alone_read"
+    },
+    {
+      "file": "rust/guard/shared/os/src/transcript.rs",
+      "rule": "AGENT_STALL_REPORTED.stall_shape"
     },
     {
       "file": "rust/guard/shared/os/src/transcript/tests.rs",

@@ -324,6 +324,37 @@ fn the_command_wakes_over_a_command_that_stands_still_in_the_clone() {
     assert!(woke.stdout.contains(&said), "{}", woke.stdout);
 }
 
+// The command reads its own session's agents: one that is hung inside a tool call, past a bound of 0, wakes it.
+// Asserts AGENT_STALL_REPORTED.silent_agent_woken.
+// SLOW: it runs the whole command once over a repository's files, the one test that the session's transcript reaches the check
+#[test]
+fn the_command_wakes_over_an_agent_of_its_session_gone_silent() {
+    let t = karo_gate_task_tree::told::repo("lane-watchdog-silent-live");
+    let common = t.path().join(".git");
+    lane(&common);
+    let sid = "00000000-0000-4000-8000-000000000002";
+    let project = t.path().join(".claude/projects/p");
+    let agents = project.join(sid).join("subagents");
+    std::fs::create_dir_all(&agents).unwrap();
+    let launched = r#"{"toolUseResult": {"status": "async_launched", "agentId": "a1"}}"#;
+    std::fs::write(project.join(format!("{sid}.jsonl")), launched).unwrap();
+    let call = r#"{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {}}]}}"#;
+    std::fs::write(agents.join("agent-a1.jsonl"), call).unwrap();
+    let env = |n: &str| match n {
+        "LANE_WATCHDOG_S" | "LANE_WATCHDOG_IDLE_S" | "LANE_WATCHDOG_SILENT_S" => {
+            Some("0".to_owned())
+        }
+        "HOME" => Some(t.path().display().to_string()),
+        "CLAUDE_CODE_SESSION_ID" => Some(sid.to_owned()),
+        _ => None,
+    };
+    let _host = described::host(|_| {});
+    let woke = cli(&common, &env);
+    assert_eq!(woke.code, 0, "{}", woke.stderr);
+    let said = "your agent a1 (\"no description\") has written nothing for 0 minutes - its last tool Bash has given no result";
+    assert!(woke.stdout.contains(said), "{}", woke.stdout);
+}
+
 // The command names an orphaned hold with its report's STATE line, and a slow run of the tier with what its attempt log says.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.

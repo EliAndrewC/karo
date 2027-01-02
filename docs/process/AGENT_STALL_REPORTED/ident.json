@@ -9,16 +9,19 @@
     {"name": "SETTLED_SECS", "value": 7200, "date": "2026-12-25", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:SETTLED_SECS"},
     {"name": "STALL_SECS", "value": 600, "date": "2026-11-23", "measurement": 1, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs:STALL_SECS"},
     {"name": "RECHECK_SECS", "value": 60, "date": "2026-11-23", "measurement": null, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:RECHECK_SECS"},
-    {"name": "WAIT_SECS", "value": 86040, "date": "2026-12-25", "measurement": null, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:WAIT_SECS"}
+    {"name": "WAIT_SECS", "value": 86040, "date": "2026-12-25", "measurement": null, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:WAIT_SECS"},
+    {"name": "SILENT_S", "value": 900, "date": "2027-01-02", "measurement": 2, "at": "rust/gate/crates/lane_watch/src/watchdog/silent.rs:SILENT_S"}
   ],
   "triggers": [
     {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 1 agent reported as stalled that then went on by itself, each taken as a task of its own: over 2% of tasks, a bound from above, since the guard log names no task (a GUESS)"},
     {"kind": "event", "case": "a stalled agent found by hand that neither the prompt, a running watch nor the idle check reported"},
-    {"kind": "event", "case": "a builder the idle check named as stalled while it was at work"}
+    {"kind": "event", "case": "a builder the idle check named as stalled while it was at work"},
+    {"kind": "looks", "task": "S856", "rule": "silent_agent_woken", "past_cases": "caught 0 of 0, stopped 3 of 1134", "figures": {"works": {"target": "look-script SCRIPT=docs/process/AGENT_STALL_REPORTED/measurements/2027-01-02/s856-silences/count.py ARGS={start}", "figure": "of them named by no line: ([0-9]+)", "above": 0, "before": 3}, "unbroken": {"target": "look-script SCRIPT=docs/process/AGENT_STALL_REPORTED/measurements/2027-01-02/s856-silences/count.py ARGS={start}", "figure": "named that went on by themselves: ([0-9]+)", "above": 2, "before": 0}, "used": {"by": 3, "target": "look-script SCRIPT=docs/process/AGENT_STALL_REPORTED/measurements/2027-01-02/s856-silences/count.py ARGS={start}", "figure": "^named: ([0-9]+)", "below": 1, "before": 0}}}
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/run_state/src/guards/agent_stall_hooks.rs finds the stalls and reports them at a prompt; its watch, pending and ack modes run through scripts/hooks/agent-stall-hooks.sh"},
-    {"kind": "tool", "what": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs finds the stalled builders and the idle check beside it, idle.rs, names them"}
+    {"kind": "tool", "what": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs finds the stalled builders and the idle check beside it, idle.rs, names them"},
+    {"kind": "tool", "what": "rust/gate/crates/lane_watch/src/watchdog/silent.rs finds the session's silent agents, and make watchdog wakes the session with them"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the guard log's agent-stall reports since the last run, each agent's transcript read for a record written after its report; recorded under measurements/results/"}

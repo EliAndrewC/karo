@@ -7,8 +7,8 @@ certificate wrote no further record, and its session took it to be running for t
   - A workflow's agent asked for a structured answer finishes on that answer's tool result, which the harness marks `toolEndsTurn`,
     so the mark means that it has ended.
   - An agent that was stopped ends on `[Request interrupted by user`. Nothing is owed to it, so it is not reported.
-  - An agent hung inside a tool call ends on the `assistant` record that made the call, so it is not reported. A long call at work
-    looks the same.
+  - An agent hung inside a tool call ends on the `assistant` record that made the call, so a prompt does not report it. A long call at work
+    looks the same for as long as it may run; past that, `silent_agent_woken` names it.
   - No source gives a reason for the 300 s or the 2 days; both are GUESSes. Past the 2 days a stall goes unreported even if it was
     never acknowledged.
 - `stall_reported`: a prompt is the first moment a hook can speak to a session that has ended its turn. Between prompts nothing is
@@ -50,6 +50,14 @@ certificate wrote no further record, and its session took it to be running for t
   work goes on with no turn of the session's. The end of a background shell reaches only the builder that started it, so the check
   has to look. It wakes the session for no builder at work, since that asks nothing of it. A turn of the session's own ends the
   check, and so does the end of the day, in silence: a builder that stalls later is named after the next Stop.
+- `silent_agent_woken`: an agent hung inside a tool call was named by nothing, and one that the model never answered only when the GM
+  next wrote. On 2026-12-17 they had to ask whether anything looks for stuck agents.
+  - At 900 s no call at work is left to mistake: the longest silence of 1,500 agents at work was 601 s, the Bash tool's own limit
+    (`measurements.jsonl`, 2027-01-02). One pause of 1,298 s, three agents' together, would have been named; so would a sleep of the machine.
+  - The session is woken and no helper of its desk, because only the session that launched an agent can stop it.
+  - Agents launched by agents count because they are about half: 575, beside 595 of the session's own (2027-01-02).
+  - Not seen: an agent launched in the foreground. Its starter waits in that call, and is named itself where it is an agent; the session
+    could not be woken in it. An agent of a headless builder is the runner's to see.
 - `status_on_ask`: a builder's last message says what it meant to do, not whether it still runs. The probe reads the list of running
   work that the session's last Stop gave, again at the moment it is asked, so it cannot disagree with the idle check; before a first
   Stop there is no list, and it says so. It marks nothing as said.

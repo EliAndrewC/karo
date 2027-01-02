@@ -67,6 +67,7 @@ pub mod pick;
 pub mod progress;
 pub mod restart;
 pub mod served;
+pub mod silent;
 pub mod stall;
 pub mod still;
 pub mod stray;
@@ -548,6 +549,7 @@ struct Knobs {
     idle_s: f64,
     orphan_s: f64,
     still_s: f64,
+    silent_s: f64,
     strayed: stray::Bounds,
     hook_s: f64,
 }
@@ -558,6 +560,7 @@ impl Knobs {
         let (every_s, idle_s, _) = knobs(env)?;
         let orphan_s = locks::knob(env, orphan::ORPHAN_KNOB, orphan::ORPHAN_S)?;
         let still_s = locks::knob(env, still::STILL_KNOB, still::STILL_S)?;
+        let silent_s = locks::knob(env, silent::SILENT_KNOB, silent::SILENT_S)?;
         locks::knob(env, refused::FREE_KNOB, refused::FREE_S)?;
         let (_, _, _, strayed, _) = all_bounds(env)?;
         let hook_s = locks::knob(env, hooks::SLOW_KNOB, hooks::SLOW_S)?;
@@ -566,6 +569,7 @@ impl Knobs {
             idle_s,
             orphan_s,
             still_s,
+            silent_s,
             strayed,
             hook_s,
         })
@@ -605,7 +609,13 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
         busy: &|| live.busy(),
         orphans: &|| live.orphans(now(), k.orphan_s, proc.as_path()),
         state: &|t| orphan::state(common, t),
-        still: &|| stood_still(common, env, now(), k.still_s),
+        still: &|| {
+            let t = now();
+            let mut out = stood_still(common, env, t, k.still_s);
+            let log = state::since(common, t - stall::AGAIN_S);
+            out.extend(silent::silent(transcript.as_deref(), (t, k.silent_s), &log));
+            out
+        },
         line: &|| asked.findings(apart::LINE),
         stray: &|| {
             let at = (common, proc.as_path(), tools.as_path());

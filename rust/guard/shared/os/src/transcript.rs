@@ -163,6 +163,29 @@ pub fn gm_wrote(rec: &Value) -> bool {
     }
 }
 
+// The kind of a record that waits for the model's reply, and of a `user` record that no reply is owed to.
+pub const WAITING: &str = "user";
+pub const ENDED: &str = "ended";
+
+// A record's `type`, but for two. An `api-request`, which the harness writes as it asks the model for a turn, is [`WAITING`] as the
+// `user` record before it is. A `user` record that ends its agent's work is [`ENDED`]: the harness marks the result of a tool that
+// ends the turn (`toolEndsTurn`, a workflow agent's structured answer), and writes `[Request interrupted by user...]` as the last
+// word of an agent that was stopped.
+// PROCESS: AGENT_STALL_REPORTED.stall_shape
+#[must_use]
+pub fn kind_of(record: &Value) -> Option<&str> {
+    let kind = record["type"].as_str().filter(|t| !t.is_empty())?;
+    let ends = record["toolEndsTurn"] == true
+        || record["message"]["content"][0]["text"]
+            .as_str()
+            .is_some_and(|t| t.starts_with("[Request interrupted by user"));
+    Some(match kind {
+        "api-request" => WAITING,
+        "user" if ends => ENDED,
+        other => other,
+    })
+}
+
 // The first read back from a transcript's end: about two of the median last line, which is 2.1 KB.
 // PROCESS: GUESS - a knob: a short last record in one read, a long one in a few doubling reads.
 const FIRST_STEP: u64 = 4_096;

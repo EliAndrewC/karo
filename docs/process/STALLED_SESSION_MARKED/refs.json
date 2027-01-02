@@ -121,6 +121,8 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-131.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
+    "docs/process/AGENT_STALL_REPORTED/history.md",
+    "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",

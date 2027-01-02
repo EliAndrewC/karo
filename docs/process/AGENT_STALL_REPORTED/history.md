@@ -143,3 +143,15 @@
 - **Rejected**: the wake kept and made rarer: it would still ask for nothing.
 - **Rejected**: the wake dropped and the wait left at 2,400 s: a builder that stalled later would be named by no check.
 - **Reopens**: a stalled builder found by hand that no check named, or a harness that stops honoring a long `timeout`.
+
+## 2027-01-02: the watchdog names a silent agent (S856)
+
+- **Weighed**: a further attempt after the prompt's guard (2026-08-28), 451 T193, 451 T201, 502 T62 and S1794, not enough because each left a
+  case: an agent hung inside a tool call, one that stalls between prompts, one that is no builder. The GM, 2026-12-17: an agent's entry showed as running 18 hours after it had ended, and "Do we have anything that, like, checks for stuck
+  subagents?". The prompt's report speaks only when the GM writes, and passes over an agent hung inside a tool call.
+- **Taken**: `silent_agent_woken`, in the watchdog, which runs between prompts and wakes the session.
+- **Rejected**: a lower bound at the prompt for an agent inside a tool call: 25 of 33,115 calls ran over 300 s, each at work.
+- **Rejected**: the stall watchdog of `STALLED_SESSION_MARKED`, which marks a terminal tab and asks after a whole session.
+- **Rejected**: a change to the status line. Its segment holds counts alone, and no form of it named an agent (`git log -S subagents`
+  over its script and `segment.rs`): the entry that stood 18 hours is Claude Code's own panel, which nothing here draws.
+- **Reopens**: an agent named that was at work, or one found stuck by hand that the watchdog had not named.

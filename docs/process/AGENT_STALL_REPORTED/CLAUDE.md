@@ -25,6 +25,10 @@ A background agent that stalls is reported to its session, never assumed to be r
   does; a hold on the feature's new work does not.
 - `looks_outlast_a_watch`: that check looks again, each 60 s (`RECHECK_SECS`, a GUESS) while a builder's own work runs, for up to
   86,040 s (`WAIT_SECS`, a GUESS), a day less its first wait. It says nothing of work still running, then or before.
+- `silent_agent_woken`: the watchdog names, then hourly, an agent of the session's, of its agents' or of a workflow's, told no end of,
+  that has written nothing for 900 s (`SILENT_S`) and stands inside a tool call or waits for the model's reply, with its last tool and
+  the minutes. It wakes the session itself, no helper, and stops nothing. Where that is no long call at work, do what the line says;
+  `ack_ends_it` silences it.
 - `status_on_ask`: `make builder-status` gives the idle check's reading when asked: each builder of a task in progress, working or
   stalled; any other builder whose transcript moved within the 600 s, with its tree; each waiter on a dead producer. Read a builder's
   state there, never from its last message.

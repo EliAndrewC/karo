@@ -743,6 +743,7 @@ dependencies = [
  "fancy-regex",
  "karo_base",
  "karo_check_rounds",
+ "karo_event_log",
  "karo_gate_core",
  "karo_gate_land_base",
  "karo_gate_lane_base",

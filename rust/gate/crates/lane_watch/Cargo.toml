@@ -20,6 +20,7 @@ karo_gate_process_checks = { path = "../process_checks" }
 karo_text = { path = "../../../guard/shared/text" }
 karo_os = { path = "../../../guard/shared/os" }
 karo_base = { path = "../../../guard/shared/base" }
+karo_event_log = { path = "../../../guard/shared/event_log" }
 karo_lane = { path = "../../../guard/shared/lane" }
 karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
 karo_queue = { path = "../../../guard/shared/queue" }

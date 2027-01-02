@@ -113,8 +113,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   what the last leaves, or an ask no helper could be started on, wakes the session, with what was finished. With three helpers at work (GUESS) an ask waits for
   one, 10 minutes at most (GUESS), then wakes it. An ask that judges the desk goes to a reader that did none of its work (`desk-read`).
   A thing goes to one helper, and to another only if it still stands an hour later or its words change. An owed agent's start, a question of
-  the GM's not put to them, a lost priority of theirs, a standstill past its helper's time, news for them that has waited its time and the
-  watchdog's own waiter gone an hour skip the desk. `make desk ASK=` lays an ask, `EVERY=<file>` one
+  the GM's not put to them, a lost priority of theirs, a standstill past its helper's time, news for them that has waited its time, an
+  agent of the session's gone silent and the watchdog's own waiter gone an hour skip the desk. `make desk ASK=` lays an ask, `EVERY=<file>` one
   each 30 minutes. No escape: `run-dispatch` at `session` turns it off.
 - `asks_nothing_kept`: a process change's damage, whose task is filed already, and the watchdog's own waiter gone, which the next turn's end
   starts again, are logged as `kept` and wake nobody; the waiter still gone an hour on (GUESS) wakes the session. News for the GM wakes the session once, all of it together, 4 hours (GUESS) after the

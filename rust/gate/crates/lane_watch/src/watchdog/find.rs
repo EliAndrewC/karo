@@ -6,7 +6,7 @@
 // - a free tree with work offered (`lane_dispatch::offer::free_pick`), which the lane's runner has not filled within its bound
 //   where it is the one that hands the work out (`super::pick`);
 // - a builder tree held past a limit with no live builder ([`super::orphan`]);
-// - a session's command that stands still ([`super::still`]), asked whether or not a lane hold stands;
+// - a session's command that stands still ([`super::still`]) and an agent of the session's own gone silent ([`super::silent`]), asked whether or not a lane hold stands;
 // - the stalls that the lane's records show ([`super::stall`]) and its lack of progress ([`super::progress`]), but those of a tier that a
 //   lane hold holds ([`tier_of`]);
 // - promotion standing idle with changes waiting ([`super::idle`]), which names a hold that holds promotion;
@@ -50,7 +50,8 @@ pub struct Readers<'a> {
     pub orphans: &'a dyn Fn() -> Vec<karo_text::builder_pool::Tree>,
     // The STATE line of the report that an orphan's hold left, if any ([`super::orphan::state`]).
     pub state: &'a dyn Fn(&karo_text::builder_pool::Tree) -> Option<String>,
-    // The sessions' commands that have stood still past their bound, not said this hour ([`super::still`]).
+    // The sessions' commands that have stood still, and the session's own agents silent, past their bounds, not said this hour
+    // ([`super::still`], [`super::silent`]).
     pub still: &'a dyn Fn() -> Vec<Finding>,
     // The lane's stalls and lack of progress past their bounds, not said this hour ([`super::stall`], [`super::progress`]).
     pub stalls: &'a dyn Fn() -> Vec<Finding>,
