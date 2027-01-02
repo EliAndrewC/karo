@@ -71,3 +71,16 @@ fn a_closing_feature_owes_what_the_project_of_its_own_tree_says() {
     let gone = root.join("specs/open/features/9002-y");
     assert!(owed(&[&gone]).unwrap_err().contains("9002-y"));
 }
+
+// Would catch a program asked of tasks it is not handed.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn the_tasks_asked_of_are_handed_to_the_program() {
+    let dir = held_repo("project-tasks");
+    let root = root_of(&dir);
+    listed(&root, "may-start", "cat");
+    let tasks = [("T1".to_owned(), "the first".to_owned())];
+    let said = ask(&root, "may-start", "9001-x", &tasks).unwrap().unwrap();
+    assert!(said.contains("\"id\":\"T1\""), "{said}");
+    assert!(said.contains("\"text\":\"the first\""), "{said}");
+}

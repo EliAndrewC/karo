@@ -195,6 +195,17 @@ fn git_searches(rest: &[&str]) -> bool {
 
 #[cfg(test)]
 mod tests {
+    // Would catch a search, or a program named, missed behind a wrapper.
+    // Asserts GUARD_ESCAPE_STATES_REASON.used_not_mentioned.
+    #[test]
+    fn a_command_is_asked_what_it_runs() {
+        use super::{runs, searches};
+        assert!(searches(&["timeout", "5", "grep", "x"]));
+        assert!(!searches(&["ls"]));
+        assert!(runs(&["timeout", "5", "make", "x"], "make"));
+        assert!(!runs(&["echo", "make"], "make"));
+    }
+
     use super::super::{drop_search_segments, reason, used};
 
     // The commands of `cmds` whose GATE_OK is read as a use, or as none, against `wanted`.

@@ -823,3 +823,12 @@ fn what_a_round_leaves_behind_for_the_next_one() {
         "1\n"
     );
 }
+
+// Would catch a reply that says it gives no verdict read as the verdict it names.
+#[test]
+fn a_reply_that_gives_no_verdict_has_none() {
+    assert_eq!(
+        verdict_of("No verdict recorded. Neither FAITHFUL nor BLOCKED."),
+        ""
+    );
+}

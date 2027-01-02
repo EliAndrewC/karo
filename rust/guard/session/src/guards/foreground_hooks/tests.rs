@@ -218,3 +218,17 @@ fn a_failed_quiet_job_is_told_at_the_next_call_of_any_tool() {
     assert!(told(&after("PostToolUse", moved)).is_some());
     assert!(super::kept::file(&common).exists());
 }
+
+// Would catch the guard's own entry answering a call that is none of its matter, and an answer that rewrites nothing read as a rewrite.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn.
+#[test]
+fn a_call_that_is_no_command_is_passed_over() {
+    assert_eq!(rewritten(&[Answer::Notice(String::new())]), None);
+    karo_os::log::quiet();
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": "Read", "tool_input": {}, "session_id": "s1"}),
+    };
+    let got = (super::GUARD.decide)(&e, &Session::from_input(&e.input));
+    assert!(got.is_empty());
+}

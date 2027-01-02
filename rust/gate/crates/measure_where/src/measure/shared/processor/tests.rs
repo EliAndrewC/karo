@@ -73,3 +73,28 @@ fn a_line_holds_the_speed_the_heat_the_fans_the_limit_and_the_throttling_and_lea
         json!({"cpu_ghz": 0.6, "cpu_temp_c": 81.0, "cpu_limit_w": 17.5, "fan_rpm": 4795.0, "pkg_throttle_ms": 40})
     );
 }
+
+// Would catch a sensor that is not coretemp read as the processor's, a core's hotter figure taken over the package's, and a core's
+// throttled time left out.
+#[test]
+fn the_package_sensor_wins_and_core_throttling_is_summed() {
+    let sys = TempDir::new("processor-package");
+    put(&sys.join("class/hwmon/hwmon0/name"), "nvme\n");
+    let hw = sys.join("class/hwmon/hwmon1");
+    put(&hw.join("name"), "coretemp\n");
+    put(&hw.join("temp1_label"), "Package id 0\n");
+    put(&hw.join("temp1_input"), "61000\n");
+    put(&hw.join("temp2_input"), "90000\n");
+    assert_eq!(cpu_temp_c(&sys), 61.0);
+    for cpu in ["cpu0", "cpu1"] {
+        let t = sys.join("devices/system/cpu").join(cpu);
+        put(
+            &t.join("thermal_throttle/core_throttle_total_time_ms"),
+            "3\n",
+        );
+    }
+    assert_eq!(
+        Value::Object(super::throttle_ms(&sys)),
+        json!({"core": 6, "package": 0})
+    );
+}

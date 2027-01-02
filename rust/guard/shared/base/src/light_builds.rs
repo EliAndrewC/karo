@@ -34,3 +34,14 @@ pub static BUILDS: karo_project::Kept<Vec<&str>> = karo_project::Kept::new(|| {
     all.extend(karo_project::here().list_or_own("compiling-targets"));
     all
 });
+
+#[cfg(test)]
+mod tests {
+    // Would catch the list a light tree refuses by lost a target that compiles, or given one that does not.
+    // Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
+    #[test]
+    fn the_targets_that_build_are_listed() {
+        assert!(super::BUILDS.contains(&"rust-test"));
+        assert!(!super::BUILDS.contains(&"builder-checks"));
+    }
+}

@@ -301,3 +301,17 @@ fn the_switches_are_read_from_the_environment() {
     assert_eq!(switches(&set), (Some(12.5), true, true));
     assert_eq!(switches(&|_| None), (None, false, false));
 }
+
+// Would catch a wave let through by its reason and no longer passed, or recorded by a path that fails.
+// Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
+#[test]
+fn a_wave_with_its_reason_is_let_through() {
+    karo_os::log::quiet();
+    let d = store("wave-judged");
+    for n in 0..3 {
+        at(&d, "quote-check", &format!("unit {n}"), 101.0);
+    }
+    let e = event("quote-check", "go WAVE_OK: a seeded batch");
+    let session = Session::from_input(&e.input);
+    assert!(judge(&e, &session, &d, 103.0, false, false).is_empty());
+}

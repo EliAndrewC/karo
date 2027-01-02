@@ -138,3 +138,15 @@ fn what_cannot_be_read_is_said() {
     let none = ask(root, &["--labels", "/no/such/file"]);
     assert!(none.stderr.contains("/no/such/file: "), "{}", none.stderr);
 }
+
+// Would catch a look that could not be written down and was reported as kept.
+// Asserts TASK_IS_ITS_OWN_FILE.labels_looked_at.
+#[test]
+fn a_look_that_cannot_be_written_is_said() {
+    let dir = TempDir::new("filing-labels-blocked");
+    let root = dir.path();
+    world(root);
+    put(root, RESULTS, "a file where the folder goes\n");
+    let why = record(root, &[], &[]).unwrap_err();
+    assert!(why.starts_with(RESULTS), "{why}");
+}

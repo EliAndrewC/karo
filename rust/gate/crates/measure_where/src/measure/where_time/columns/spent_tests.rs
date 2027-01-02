@@ -634,3 +634,17 @@ fn a_usage_row_outside_the_window_is_passed_over_by_its_raw_time() {
     tokens.read(Path::new("subagents/agent-a1.jsonl"), &rows, window);
     assert_eq!(tokens.calls()["a1"], 3);
 }
+
+// Would catch one set of calls added to another with a model's count or tokens lost.
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+#[test]
+fn the_calls_of_two_sets_are_added_model_by_model() {
+    use crate::measure::where_time::columns::spent::{add_call, add_models, Models, Tok};
+    let (mut a, mut b) = (Models::new(), Models::new());
+    let tok = Tok::default();
+    add_call(&mut a, "m", tok);
+    add_call(&mut b, "m", tok);
+    add_call(&mut b, "n", tok);
+    add_models(&mut a, &b);
+    assert_eq!((a["m"].0, a["n"].0), (2, 1));
+}

@@ -90,3 +90,13 @@
   test calls (`unpooled`, `unstarted`, `freed_or_why`) or one path that a reached failure shares (`resumed`).
 - **Rejected**: testing here the lines these crates gained after the list was read: a task of their own holds them, so that this piece ends.
 - **Reopens**: the next validation lists more than 10 lines of these four crates that no later task holds.
+
+## A closure of a failed read, write or spawn gives way to a named function as the lines of five more crates are tested (2027-01-02, 538 T12, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T10, not enough because left by plan (a step of a job cut into steps): this is piece 12 of 13,
+  the 212 lines of `measure_where`, `karo_base`, `task_base`, `arbiter` and the session guard. **The cause**: the lines landed before each
+  crate was held to its own tests.
+- **Taken**: a test of its own crate for each listed line, and for those `log_starts` and `origin_of` gained since. Closures no test could
+  call became `failed` of `box_log.rs` and `stored.rs`, `overflow` and `unrun`.
+- **Rejected**: leaving the later lines of `task_base` and `measure_where` to a task of their own: they were a few, in crates already open.
+- **Reopens**: the next validation lists more than 10 lines of these five crates that no later task brought in.

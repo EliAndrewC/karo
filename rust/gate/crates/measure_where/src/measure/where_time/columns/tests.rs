@@ -547,3 +547,34 @@ fn a_run_keeps_its_failure_and_a_carry_its_tree() {
         ]
     );
 }
+
+// Would catch a background run with no notice booked open where a later turn's list no longer names it, and a note on the window's
+// waits that does not say it is the window's.
+// Asserts GATE_TIME_ATTRIBUTED.time_by_piece.
+#[test]
+fn a_background_run_with_no_notice_ends_where_it_left_the_list() {
+    let stream: Vec<Event> = [
+        json!({"t": at("00:00:00"), "ev": "PreToolUse", "tool": "Bash", "id": "a", "sid": "s"}),
+        json!({"t": at("00:00:01"), "ev": "PostToolUse", "tool": "Bash", "id": "a", "bg": "b1", "sid": "s"}),
+        json!({"t": at("00:00:05"), "ev": "Stop", "sid": "s", "inflight": [{"id": "b1"}]}),
+        json!({"t": at("00:00:09"), "ev": "SubagentStop", "sid": "s", "inflight": []}),
+    ]
+    .iter()
+    .map(ev)
+    .collect();
+    let aside = vec![ev(
+        &json!({"t": at("00:00:03"), "ev": "BgEnd", "id": "other", "exit": 1}),
+    )];
+    let (none, stopped) = (HashMap::new(), HashMap::new());
+    let w = Window {
+        end: 1.0e10,
+        enqueued: &none,
+        stopped: &stopped,
+        queued: &none,
+        goal: "",
+    };
+    let got = runs(&stream, &aside, &[], &w).unwrap();
+    assert!((got.runs[0].t1 - got.runs[0].t0 - 9.0).abs() < 1e-9);
+    let note = scratch_note(&[(5.0, 65.0)], 0.0);
+    assert!(note.contains("1 in the window (1.0 min)"), "{note}");
+}

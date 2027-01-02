@@ -148,3 +148,28 @@ fn what_runs_apart_from_the_command_is_left_running() {
         assert!(!leaves_running(cmd, tail), "{cmd}");
     }
 }
+
+// Would catch a run started out of the harness's sight read as tracked, and a comment, a newline, an `&&` or an escaped quote that
+// throws the walk off its place.
+// Asserts NO_POLLING.untracked_runs.
+#[test]
+fn a_run_out_of_sight_is_named_past_comments_and_joins() {
+    assert_eq!(detached("nohup make static"), Some("detached-nohup"));
+    assert_eq!(detached("make static & disown"), Some("detached-disown"));
+    assert_eq!(
+        detached("# a note\n\nls &&\n  make static &"),
+        Some("detached-amp")
+    );
+    assert_eq!(detached("ls || make static & wait"), None);
+    assert_eq!(
+        detached("bash -c 'echo \"a\\\"b\"' ; make static &"),
+        Some("detached-amp")
+    );
+    assert_eq!(
+        detached("echo \"a\\\"b\"; make static &"),
+        Some("detached-amp")
+    );
+    assert_eq!(detached("make static x&>log"), None);
+    // a quote never closed is left in the scan, and passed over
+    assert_eq!(detached("make static & echo \"a\\b"), Some("detached-amp"));
+}

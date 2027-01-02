@@ -898,3 +898,11 @@ fn a_pipe_inside_a_word_with_a_quote_in_it_is_neutralized() {
     let got = super::cond_grammar(r"grep -q 'it'\''s a|b' f");
     assert_eq!(got.as_deref(), Some(r"grep -q it\'s ab f"));
 }
+
+// Would catch a backslash that escapes nothing in double quotes dropped from the string it stands in.
+// Asserts NO_POLLING.file_waits.
+#[test]
+fn a_backslash_before_a_plain_letter_is_kept() {
+    let (value, _) = super::open_string("echo \"a\\qb").unwrap();
+    assert_eq!(value, "a\\qb");
+}

@@ -54,16 +54,14 @@ fn a_further_job_in_a_turn_that_a_job_opened_goes_to_the_desk() {
     };
     let gm = || opens("human", "How is it going?");
     // refused by another guard, a job is not counted
-    let [Answer::OnPass(_)] = &asked(&clone, &turn(gm(), KEPT))[..] else {
-        panic!("the first is let by");
-    };
+    let first = asked(&clone, &turn(gm(), KEPT));
+    // fails with: the first is let by
+    assert!(matches!(first[..], [Answer::OnPass(_)]));
     assert!(ask(&clone, &turn(job_end(), KEPT)).is_empty());
     for cmd in [KEPT, "bash /x/more.sh"] {
         let got = ask(&clone, &turn(job_end(), cmd));
-        let [Answer::Refuse(text)] = &got[..] else {
-            panic!("{cmd}: {got:?}");
-        };
-        assert!(text.contains("make desk ASK=\""), "{text}");
+        let desk = matches!(&got[..], [Answer::Refuse(t)] if t.contains("make desk ASK=\""));
+        assert!(desk, "{cmd}: {got:?}");
         // the GM waits for this one
         assert!(ask(&clone, &turn(gm(), cmd)).is_empty());
     }

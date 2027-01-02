@@ -38,6 +38,10 @@
       "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->"
     },
     {
+      "file": "rust/gate/crates/arbiter/src/arbiter/filed.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/coverage_marks.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
@@ -301,6 +305,7 @@
     "docs/process/process-decisions/part-7.md",
     "docs/process/rust-code.md",
     "rust/Cargo.toml",
+    "rust/gate/crates/arbiter/src/arbiter/filed.rs",
     "rust/gate/crates/checks/rust-tooling.md",
     "rust/gate/crates/checks/src/checks/coverage_marks.rs",
     "rust/gate/crates/checks/src/checks/coverage_marks/tests.rs",
@@ -417,6 +422,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T11"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T12"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -1280,6 +1289,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T12"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T24"
     },
     {
@@ -1711,6 +1724,10 @@
     {
       "file": "rust/Cargo.toml",
       "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/filed.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "rust/gate/crates/checks/rust-tooling.md",

@@ -164,6 +164,16 @@ mod tests {
         assert_eq!(added(&|_| None, "aa", "staging"), []);
     }
 
+    // Would catch a look filed with an answer `make task-add` asks left out, or with another count than was read.
+    // Asserts TASK_IS_ITS_OWN_FILE.labels_looked_at.
+    #[test]
+    fn the_look_s_task_is_filed_with_every_answer_asked() {
+        let got = answers(7);
+        assert_eq!(got.len(), 9);
+        assert_eq!(got[0].0, "TASK_TITLE");
+        assert!(got[0].1.contains("the 7 tasks"), "{}", got[0].1);
+    }
+
     // Would catch a look that is due at every filing where no setting can be read.
     // Asserts TASK_IS_ITS_OWN_FILE.labels_looked_at.
     #[test]

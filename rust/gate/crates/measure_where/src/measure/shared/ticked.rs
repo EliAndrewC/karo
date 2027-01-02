@@ -42,7 +42,7 @@ fn feature_of(path: &str) -> Option<(String, bool)> {
 
 // One commit's diff `lines` (`-U0`, `specs/` only): the open boxes that left a `tasks.md` and were not added back open, in order,
 // and the ticked boxes it added (no withdrawal).
-fn boxes_of(lines: &str) -> (Vec<Key>, BTreeSet<Key>) {
+pub(super) fn boxes_of(lines: &str) -> (Vec<Key>, BTreeSet<Key>) {
     let (mut left, mut open, mut ticked) = (Vec::new(), BTreeSet::new(), BTreeSet::new());
     let mut file: Option<(String, bool)> = None;
     for line in lines.lines() {

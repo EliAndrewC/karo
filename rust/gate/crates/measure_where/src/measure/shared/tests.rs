@@ -279,3 +279,31 @@ fn a_task_s_own_file_ticks_as_it_moves_to_closed() {
     assert!(both && all.len() == 2, "{all:?}");
     assert_eq!(ticked::ticks(&d, window, "standalone").unwrap(), [own]);
 }
+
+// Would catch a review's target booked as another's, a run's own targets passed over for its command's, and a command with no make
+// booked as unread.
+#[test]
+fn a_run_that_names_its_targets_or_runs_no_make_is_booked() {
+    assert_eq!(cats::review_kind("other"), "review: other commands");
+    let mut named = run_of("r");
+    named.makes = vec!["land".to_owned()];
+    assert_eq!(cats::ran(&named, &HashMap::new()), ["land"]);
+    assert_eq!(cats::run_cat(&named, &HashMap::new()).0, "landing");
+    let commands = HashMap::from([("r".into(), "ls -l".into())]);
+    assert_ne!(cats::run_cat(&run_of("r"), &commands).0, cats::UNREAD);
+}
+
+// Would catch a task landed with no tick lost from the window's count.
+#[test]
+fn a_landing_no_tick_names_stands_at_its_own_time() {
+    let got = ticked::with(vec![(50.0, key("a", "T9"))], &[], 10.0);
+    assert_eq!(got, [(50.0, key("a", "T9"))]);
+}
+
+// Would catch a box struck from a file that is no task list, or before any file, counted as a task that left the open list.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
+#[test]
+fn a_box_struck_outside_a_task_list_is_no_task_left() {
+    let diff = "-- [ ] T9 before any file\ndiff --git a/specs/open/features/470-x/plan.md b/specs/open/features/470-x/plan.md\n-- [ ] T1 one\n";
+    assert!(ticked::boxes_of(diff).0.is_empty());
+}

@@ -125,3 +125,26 @@ fn a_linked_tree_s_places_are_read_with_no_git() {
     assert_eq!(crate::place::repo_root(&tree), tree);
     assert_eq!(asked(), before);
 }
+
+// Would catch the fixture the crates above stand on made with no commit or no `origin/main`.
+// SLOW: it makes the repository with git, the fixture it tests
+#[test]
+fn the_repository_fixture_holds_its_commit_and_its_origin() {
+    let dir = crate::testkit::repo("fixture");
+    let root = crate::testkit::root_of(&dir);
+    assert!(root.join("scripts/a.py").is_file());
+    assert!(root.join(".git/refs/remotes/origin/main").is_file());
+    assert!(dir.join("origin.git/refs/heads/main").is_file());
+}
+
+// Would catch a bundle's first task logged before the others, so another is read as in force, and a log that cannot be written passed
+// over.
+#[test]
+fn a_bundle_s_first_task_is_logged_last_and_a_failed_log_is_said() {
+    let dir = karo_os::tempdir::TempDir::new("task-starts");
+    crate::log_starts(&dir, "9001-x", &["T1", "T2"], "now", &dir).unwrap();
+    let log = std::fs::read_to_string(dir.join(karo_records::features::marks::STARTS)).unwrap();
+    assert!(log.find("T2").unwrap() < log.find("T1").unwrap(), "{log}");
+    let why = crate::log_starts(&dir.join("none"), "9001-x", &["T1"], "now", &dir).unwrap_err();
+    assert!(why.contains("none"), "{why}");
+}

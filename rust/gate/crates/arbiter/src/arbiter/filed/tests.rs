@@ -315,3 +315,11 @@ fn a_ruling_in_a_task_s_file_is_filed_unless_the_file_is_being_edited() {
     assert_eq!(committed(), format!("{SUBJECT}\n"));
     assert_eq!(out(&d, &["status", "--porcelain"]), format!(" M {TASK}\n"));
 }
+
+// Would catch a git that did not start told as a commit made.
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time.
+#[test]
+fn a_git_that_does_not_start_is_said() {
+    let why = super::unrun(std::io::Error::other("no git"));
+    assert_eq!(why, "git could not run: no git");
+}

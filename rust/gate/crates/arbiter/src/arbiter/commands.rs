@@ -60,7 +60,7 @@ fn plan_accept(d: &Path, row: &Value) -> String {
 }
 
 // The file of feature directory `d` that the ruling on `trigger` stands in, from the root.
-fn stands_in(d: &Path, trigger: &str) -> String {
+pub(super) fn stands_in(d: &Path, trigger: &str) -> String {
     let at = karo_records::features::rulings::found(d, trigger);
     at.map_or_else(|| home::name_of(d), |(file, _)| file)
 }

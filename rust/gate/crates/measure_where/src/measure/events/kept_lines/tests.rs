@@ -159,9 +159,7 @@ struct Parts(Vec<Vec<u8>>);
 
 impl std::io::Read for Parts {
     fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
-        let Some(part) = self.0.first_mut() else {
-            return Ok(0);
-        };
+        let part = &mut self.0[0];
         if part.is_empty() {
             self.0.remove(0);
             return Ok(0);
@@ -251,14 +249,13 @@ fn an_error_is_raised_and_nothing_kept() {
     let (logs, cache, _dir) = dirs("kept-lines-errors");
     let log = logs.join("a.jsonl");
     std::fs::write(&log, line(0, 0) + "[4]\n").unwrap();
-    let mut none = |_| Ok(());
-    let e = read(&log, ALL, &mut none).unwrap_err();
+    let mut no = |_| Err("no".to_owned());
+    let e = read(&log, ALL, &mut no).unwrap_err();
     assert_eq!(e, "AttributeError: an event log line is no object");
     std::fs::write(&log, line(0, 0)).unwrap();
-    let mut no = |_| Err("no".to_owned());
     assert_eq!(read(&log, ALL, &mut no), Err("no".to_owned()));
     assert!(!cache.exists());
-    let e = read(&logs.join("none.jsonl"), ALL, &mut none).unwrap_err();
+    let e = read(&logs.join("none.jsonl"), ALL, &mut no).unwrap_err();
     assert!(e.starts_with("OSError: "), "{e}");
     // kept lines raise the caller's error too, and a log elsewhere is read and keeps nothing
     ids(&log, ALL);
@@ -338,4 +335,36 @@ fn past_the_streams_end_only_the_set_aside_lines_are_given() {
         ..ALL
     };
     assert_eq!(ids(&log, cut).0, ["Stop1", "Phase3", "BgEnd3"]);
+}
+
+struct Broken;
+
+impl std::io::Read for Broken {
+    fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+        Err(std::io::Error::other("cut off"))
+    }
+}
+
+// Would catch a log that breaks off read as one that ended, and a kept file begun where none can stand taken as written.
+// Asserts HOOK_EVENTS_LOGGED.report_reads_log.
+#[test]
+fn a_log_that_breaks_off_and_a_place_that_takes_no_file_are_errors() {
+    let (logs, _cache, _dir) = dirs("kept-lines-broken");
+    let log = logs.join("a.jsonl");
+    std::fs::write(&log, "").unwrap();
+    let file = File::open(&log).unwrap();
+    let mut lines = std::io::BufReader::new(Broken);
+    let mut given = 0;
+    let give = &mut |_: &[u8]| {
+        given += 1;
+        Ok(())
+    };
+    let mut kept = 0;
+    let mut keep = |_: &Head, _: &[u8]| kept += 1;
+    let text = line(0, 0);
+    added(&mut text.as_bytes(), (&file, 0), &mut keep, give).unwrap();
+    let why = added(&mut lines, (&file, 0), &mut keep, give).unwrap_err();
+    assert_eq!((given, kept), (1, 1));
+    assert_eq!(why, "OSError: an event log: cut off");
+    assert!(Keeping::new(Path::new(""), None, [0, 0]).begun().is_err());
 }

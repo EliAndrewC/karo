@@ -322,6 +322,10 @@
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/filed/tests.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
     },
     {

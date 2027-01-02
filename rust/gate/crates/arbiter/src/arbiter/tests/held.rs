@@ -308,3 +308,11 @@ fn a_repair_s_round_is_bundled_with_the_repair_s_own_rounds() {
     let (r, _) = bundled(&coord, &round.replace("r640", "r641"), &[]);
     assert!(r.stderr.contains("0 of the 2 rounds"), "{}", r.stderr);
 }
+
+// Would catch a ruling that stands nowhere told as in some other file than the feature's own.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds.
+#[test]
+fn a_ruling_found_nowhere_is_named_by_its_feature() {
+    let d = Path::new("/no/such/specs/open/features/999-x");
+    assert_eq!(super::super::commands::stands_in(d, "ask:none"), "999-x");
+}

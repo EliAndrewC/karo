@@ -80,3 +80,34 @@ fn a_carried_copy_is_found_in_the_kept_history_and_in_git_s() {
         assert_eq!(found, [(one.clone(), copy.clone())], "{rev}");
     }
 }
+
+// Would catch a branch that names no commit answered with a history.
+#[test]
+fn a_branch_that_names_no_commit_has_no_history() {
+    let dir = held_repo("history-absent");
+    let root = dir.join("repo");
+    assert_eq!(of(&root, STAGING), None);
+}
+
+// Would catch a history git could not read answered as an empty one.
+#[test]
+fn a_history_git_cannot_log_is_none() {
+    use std::os::unix::process::ExitStatusExt as _;
+    let dir = held_repo("history-unlogged");
+    let root = dir.join("repo");
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let held = karo_os::spawn::answering(None);
+    let given = move |cmd: &std::process::Command, _: &str| {
+        let status = std::process::ExitStatus::from_raw(256);
+        let (stdout, stderr) = (Vec::new(), Vec::new());
+        let failed = std::process::Output {
+            status,
+            stdout,
+            stderr,
+        };
+        cmd.get_args().any(|a| a == "log").then_some(failed)
+    };
+    karo_os::spawn::answering(Some(std::rc::Rc::new(given)));
+    assert_eq!(of(&root, STAGING), None);
+    karo_os::spawn::answering(held);
+}

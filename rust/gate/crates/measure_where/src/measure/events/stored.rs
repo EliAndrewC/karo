@@ -44,7 +44,7 @@ impl Writing {
             .read(true)
             .write(true)
             .open(dir.join("lines"))
-            .map_err(|e| raised(&e))?;
+            .map_err(failed)?;
         Ok(Self {
             dir,
             file: BufWriter::with_capacity(BLOCK, file),
@@ -61,11 +61,11 @@ impl Writing {
         let from = self.at;
         for e in lines {
             let bytes = e.bytes();
-            let size = u32::try_from(bytes.len()).map_err(|e| format!("OverflowError: {e}"))?;
+            let size = u32::try_from(bytes.len()).map_err(overflow)?;
             self.file
                 .write_all(&size.to_le_bytes())
                 .and_then(|()| self.file.write_all(bytes))
-                .map_err(|e| raised(&e))?;
+                .map_err(failed)?;
             self.at += (SIZE + bytes.len()) as u64;
         }
         Ok((from, self.at))
@@ -75,7 +75,11 @@ impl Writing {
     //
     // The file cannot be written.
     pub fn done(self) -> Result<Stored, Raised> {
-        let file = self.file.into_inner().map_err(|e| raised(e.error()))?;
+        let flushed = self
+            .file
+            .into_inner()
+            .map_err(std::io::IntoInnerError::into_error);
+        let file = flushed.map_err(failed)?;
         Ok(Stored {
             _dir: self.dir,
             file,
@@ -83,6 +87,16 @@ impl Writing {
             failed: RefCell::new(None),
         })
     }
+}
+
+// [`raised`], of an error that is given up.
+#[expect(clippy::needless_pass_by_value, reason = "what `map_err` hands over")]
+fn failed(e: std::io::Error) -> Raised {
+    raised(&e)
+}
+
+fn overflow(e: std::num::TryFromIntError) -> Raised {
+    format!("OverflowError: {e}")
 }
 
 // The bytes before a line that say how long it is.

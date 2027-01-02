@@ -27,7 +27,6 @@ pub fn box_log(root: &Path, args: &[&str]) -> Result<Vec<(f64, String)>, Raised>
     let format = format!("--format={COMMIT}%ct");
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(root).args(["log", &format]).args(args);
-    let failed = |e: std::io::Error| format!("FileNotFoundError: git: {e}");
     let started = karo_os::spawn::started(&mut cmd).map_err(failed)?;
     let mut out: Vec<(f64, String)> = Vec::new();
     let done = match started {
@@ -50,6 +49,11 @@ pub fn box_log(root: &Path, args: &[&str]) -> Result<Vec<(f64, String)>, Raised>
     } else {
         Vec::new()
     })
+}
+
+// What is said of a git that cannot be started or waited on.
+fn failed(e: std::io::Error) -> Raised {
+    format!("FileNotFoundError: git: {e}")
 }
 
 // `log` read into `out` for [`box_log`], a commit's line or a file's diff at a time.
@@ -127,6 +131,24 @@ mod tests {
         assert!(read(b"@@commit 1\n\xff\n")
             .unwrap_err()
             .contains("UnicodeDecodeError"));
+    }
+
+    struct Broken;
+
+    impl std::io::Read for Broken {
+        fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+            Err(std::io::Error::other("cut off"))
+        }
+    }
+
+    // Red if a git that cannot be started, or a log that breaks off, were read as one that holds nothing.
+    // Asserts HOOK_EVENTS_LOGGED.report_reads_log.
+    #[test]
+    fn a_git_that_cannot_be_read_is_said() {
+        let broken = std::io::BufReader::new(Broken);
+        assert_eq!(file_diffs(broken, &mut Vec::new()).unwrap_err(), "cut off");
+        let why = failed(std::io::Error::other("none"));
+        assert_eq!(why, "FileNotFoundError: git: none");
     }
 
     // Red if what a git that fails printed were taken for a log.

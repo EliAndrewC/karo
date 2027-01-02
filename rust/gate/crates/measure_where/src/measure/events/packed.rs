@@ -579,6 +579,18 @@ mod tests {
         v.as_object().unwrap().clone().into()
     }
 
+    // Would catch a text too long to be shared read as another, and a number read as a shared text.
+    // Asserts HOOK_EVENTS_LOGGED.report_reads_log.
+    #[test]
+    fn a_long_text_is_read_in_place_and_a_number_is_no_shared_text() {
+        let long = "y".repeat(SHARED_MAX + 1);
+        let e = event(&json!({"said": long, "n": 1}));
+        assert_eq!(e.text("said"), Some(long.as_str()));
+        assert!(e.is("said", &long));
+        let n = number(&KEYS, "n").unwrap();
+        assert_eq!(shared_in(e.bytes(), n), None);
+    }
+
     #[test]
     fn every_kind_of_value_comes_back_as_it_was_written() {
         let long = "x".repeat(SHARED_MAX + 1);

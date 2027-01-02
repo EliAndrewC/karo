@@ -201,6 +201,7 @@
     "rust/gate/crates/measure_where/src/measure/where_time/columns/flight/tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/columns/ran_tests.rs",
+    "rust/gate/crates/measure_where/src/measure/where_time/columns/spent_tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/columns/waits_tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
@@ -1345,6 +1346,10 @@
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran_tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/spent_tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs",

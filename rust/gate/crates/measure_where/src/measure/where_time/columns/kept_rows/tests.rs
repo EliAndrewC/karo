@@ -97,17 +97,13 @@ fn every_row_comes_back_as_it_was_read() {
             Said::Stopped(id("toolu_s"), id("b7")),
         ]
     );
-    let Some(Said::Usage(first)) = got.first() else {
-        panic!("{got:?}")
-    };
-    assert_eq!(first.uses, [(id("toolu_a"), vec![id("T5")])]);
-    assert_eq!(
-        first.tok.adv,
-        Some(Adv {
-            input: 7.0,
-            out: 2.0
-        })
-    );
+    let calls = vec![(id("toolu_a"), vec![id("T5")])];
+    let adv = Some(Adv {
+        input: 7.0,
+        out: 2.0,
+    });
+    let first = got.first();
+    assert!(matches!(first, Some(Said::Usage(u)) if u.uses == calls && u.tok.adv == adv));
     // an agent's calls name no tools, and an agent has no queue
     let agent = rows_of(&every_kind(), "agent-a.jsonl", false);
     assert!(agent

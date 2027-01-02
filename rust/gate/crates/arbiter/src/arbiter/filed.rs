@@ -117,6 +117,11 @@ fn row_alone(tree: &Path, rel: &str) -> bool {
     bare(&now).trim_end() == bare(&was).trim_end()
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+fn unrun(e: std::io::Error) -> String {
+    format!("git could not run: {e}")
+}
+
 // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
 // The files `rels` of `tree` committed on its HEAD as `msg`, every other change, staged or not, left as it stands. The tree's commit
 // lock is held for it, so no filing has HEAD mid-move; the filing that follows takes the lock itself. Where the holder it waited on
@@ -132,7 +137,7 @@ fn committed_alone(tree: &Path, rels: &[String], msg: &str) -> Result<(), String
     for args in [&["add", "--"][..], &commit[..]] {
         let mut git = Command::new("git");
         let ran = karo_os::spawn::output(git.arg("-C").arg(tree).args(args).args(rels));
-        let ran = ran.map_err(|e| format!("git could not run: {e}"))?;
+        let ran = ran.map_err(unrun)?;
         if !ran.status.success() {
             return Err(String::from_utf8_lossy(&ran.stderr).trim().to_owned());
         }

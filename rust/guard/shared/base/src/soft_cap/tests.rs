@@ -137,3 +137,27 @@ fn an_account_whose_cap_is_off_has_none() {
     assert_eq!(got.map(f64::to_bits), want.map(f64::to_bits));
     assert_eq!(lifted, [Some("off".to_owned()), None]);
 }
+
+// Would catch an older session's figure taken over a newer one's, a file that is no reading read as one, and a reset lost.
+#[test]
+fn the_newest_live_reading_wins_and_gives_its_reset() {
+    let dir = TempDir::new("soft-cap-newest");
+    let at = |name: &str, text: &str, secs: u64| {
+        let path = dir.join(name);
+        std::fs::write(&path, text).unwrap();
+        let file = std::fs::File::options().append(true).open(path).unwrap();
+        let when = std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs);
+        file.set_modified(when).unwrap();
+    };
+    let reading = |usage: f64| {
+        json!({"seven_day": usage, "seven_day_resets_at": 900.0, "account": {"uuid": "u1"}})
+            .to_string()
+    };
+    at("latest-old.json", &reading(10.0), 100);
+    at("latest-new.json", &reading(20.0), 200);
+    at("caps.json", "{}", 300);
+    let got = super::newest(&dir, 500.0).unwrap();
+    assert!(near(got.usage, 20.0));
+    assert_eq!(super::resets(&dir, 500.0), Some(900));
+    assert_eq!(super::newest(&dir.join("none"), 500.0), None);
+}

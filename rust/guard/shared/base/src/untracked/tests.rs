@@ -309,3 +309,14 @@ fn git_is_asked_once_whether_it_holds_the_tree_read() {
     assert!(!holds(at, &"0".repeat(40)));
     assert!(!holds(held_tree("untracked-held-elsewhere").path(), id));
 }
+
+// Would catch a tree whose new files stand in no new directory read short.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn new_files_beside_no_new_directory_are_named() {
+    let root = held_tree("untracked-flat");
+    let at = root.path();
+    git_z(at, &["add", "-A"]).unwrap();
+    put(at, &["flat.rs"]);
+    assert_eq!(files(at).unwrap(), ["flat.rs"]);
+}

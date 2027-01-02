@@ -156,6 +156,10 @@
     "docs/process/audits/citation-trials/522-T64.md",
     "docs/process/claims-index.json",
     "rust/gate/crates/measure_where/src/measure/events.rs",
+    "rust/gate/crates/measure_where/src/measure/events/box_log.rs",
+    "rust/gate/crates/measure_where/src/measure/events/kept_lines/tests.rs",
+    "rust/gate/crates/measure_where/src/measure/events/packed.rs",
+    "rust/gate/crates/measure_where/src/measure/events/stored/tests.rs",
     "rust/gate/crates/measure_where/src/measure/events/tests.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
@@ -433,6 +437,22 @@
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/events.rs",
+      "rule": "HOOK_EVENTS_LOGGED.report_reads_log"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/events/box_log.rs",
+      "rule": "HOOK_EVENTS_LOGGED.report_reads_log"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/events/kept_lines/tests.rs",
+      "rule": "HOOK_EVENTS_LOGGED.report_reads_log"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/events/packed.rs",
+      "rule": "HOOK_EVENTS_LOGGED.report_reads_log"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/events/stored/tests.rs",
       "rule": "HOOK_EVENTS_LOGGED.report_reads_log"
     },
     {

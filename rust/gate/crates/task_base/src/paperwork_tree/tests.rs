@@ -80,6 +80,8 @@ fn a_tree_is_made_at_staging_s_tip_marked_and_listed() {
 #[test]
 fn a_tree_with_no_mark_or_a_mark_that_does_not_read_is_no_paperwork_tree() {
     let dir = world("paperwork-unmarked");
+    // fails with: no worktrees
+    assert_eq!(ask(&dir, &["list"]).stdout, "paperwork-tree: none\n");
     assert_eq!(of(&dir), None);
     git(
         &dir,
@@ -265,4 +267,16 @@ fn the_cli_stamps_the_clock_s_time() {
     assert!(of(&paper(&dir, "c")).unwrap().since.starts_with("20"));
     let said = super::cli(&["list".to_owned()], &dir);
     assert!(said.stdout.starts_with("c\t"), "{}", said.stdout);
+}
+
+// Would catch a worktree with no mark listed as a paperwork tree.
+// Asserts WHO_MAY_WRITE_WHERE.paperwork_own_tree.
+#[test]
+fn an_unmarked_worktree_is_not_listed() {
+    let dir = world("paperwork-unmarked");
+    // fails with: no worktrees
+    assert_eq!(ask(&dir, &["list"]).stdout, "paperwork-tree: none\n");
+    let gitdir = format!("{}\n", dir.join("other/.git").display());
+    put(&dir, ".git/worktrees/other/gitdir", &gitdir);
+    assert_eq!(ask(&dir, &["list"]).stdout, "paperwork-tree: none\n");
 }

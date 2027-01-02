@@ -78,3 +78,13 @@ fn a_file_cut_short_is_an_error() {
     let what = "OSError: the report's own file of lines";
     assert_eq!(&said[..what.len()], what);
 }
+
+// Would catch a failed write told without what failed.
+// Asserts HOOK_EVENTS_LOGGED.report_reads_log.
+#[test]
+fn a_file_that_fails_is_told_with_what_failed() {
+    let why = super::failed(std::io::Error::other("no room"));
+    assert!(why.contains("no room"), "{why}");
+    let long = u32::try_from(u64::MAX).unwrap_err();
+    assert!(super::overflow(long).starts_with("OverflowError: "));
+}

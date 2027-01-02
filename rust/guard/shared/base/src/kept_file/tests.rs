@@ -247,5 +247,19 @@ fn a_reading_back_goes_only_as_far_as_what_it_must_hold() {
     assert_eq!(back(100, "\"35\""), from(34), "twice as far");
     assert_eq!(back(0, "none"), from(0), "the whole log");
     let missing = common.join("none.jsonl");
-    assert_eq!(text_kept_back(&missing, &common, &TOKENS, 9, |_| true), "");
+    assert_eq!(
+        text_kept_back(&missing, &common, &TOKENS, 9, str::is_empty),
+        ""
+    );
+}
+
+// Would catch an unended last line that names a token left out of a reading back.
+#[test]
+fn an_unended_line_that_names_a_token_is_read_back() {
+    use super::text_kept_back;
+    let t = TempDir::new("kept-back-unended");
+    let (log, common) = setup(&t);
+    std::fs::write(&log, "{\"batch\":\"00\"}\n{\"batch\":\"01\"}").unwrap();
+    let got = text_kept_back(&log, &common, &TOKENS, 1, |_| false);
+    assert_eq!(got, "{\"batch\":\"00\"}\n{\"batch\":\"01\"}");
 }

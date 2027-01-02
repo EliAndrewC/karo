@@ -383,3 +383,36 @@ fn a_moved_feature_is_found_and_its_paths_named() {
         ["specs/open/standalone-tasks"]
     );
 }
+
+// Would catch a line the caller does not keep being loaded, and one of the stream past its end.
+// Asserts HOOK_EVENTS_LOGGED.report_reads_log.
+#[test]
+fn a_line_not_kept_and_one_past_the_stream_s_end_are_left_out() {
+    let d = crate::checks::scratch("measure-events-cut");
+    let log = put(
+        &d,
+        "a.jsonl",
+        concat!(
+            r#"{"t": "2026-11-01T08:00:01Z", "ev": "Stop", "sid": "s"}"#,
+            "\n",
+            r#"{"t": "2026-11-01T08:00:02Z", "ev": "PreToolUse", "id": "x"}"#,
+            "\n",
+            r#"{"t": "2026-11-01T08:00:09Z", "ev": "Stop", "sid": "s"}"#,
+            "\n",
+        ),
+    );
+    let keep = |e: &Event| !e.is("ev", "PreToolUse");
+    let got = load_cut(&[log], &[], ("", ""), "2026-11-01T08:00:05Z", keep).unwrap();
+    assert_eq!(got.stream.len(), 1);
+    assert!(got.stream[0].is("t", "2026-11-01T08:00:01Z"));
+}
+
+// Would catch a transcript's line past the stream's end taken into it.
+// Asserts HOOK_EVENTS_LOGGED.report_reads_log.
+#[test]
+fn a_line_taken_past_the_stream_s_end_is_dropped() {
+    let mut kept = Kept::default();
+    let late = ev(&json!({"t": "2026-11-01T08:00:09Z", "ev": "Stop", "sid": "s"}));
+    kept.take(late, (("", ""), "2026-11-01T08:00:05Z")).unwrap();
+    assert!(kept.stream.is_empty());
+}

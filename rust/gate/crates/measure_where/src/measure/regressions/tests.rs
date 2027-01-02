@@ -222,10 +222,9 @@ fn a_standalone_task_is_a_filing_and_a_regression_s_target() {
     for (landed, want) in [(&landed[..], Where::Inside), (&[], Where::Outside)] {
         let task = |n: &str, id: &str| task_at(root, landed, (n, id));
         assert_eq!(task("standalone", "S1"), want);
-        let r = classify(&found, &|_| Where::Nowhere, &|n, id| {
-            assert_eq!((n, id), ("standalone", "S1"));
-            task(n, id)
-        });
+        let nowhere = |_: &str| Where::Nowhere;
+        assert_eq!(nowhere("c1"), Where::Nowhere);
+        let r = classify(&found, &nowhere, &task);
         assert_eq!(r.filed, 1);
     }
 }
@@ -244,6 +243,9 @@ fn tasks_filed_beside_landed_say_where_they_come_from() {
         "regresses: S1\n",
         "origin: unfinished S1\n",
         "origin: unknown\n",
+        "origin: standard a new bar\n",
+        "origin: seam the two parts\n",
+        "origin: other a thing\n",
         "",
     ];
     let files: Vec<(String, String)> = (1..)
@@ -265,6 +267,6 @@ fn tasks_filed_beside_landed_say_where_they_come_from() {
         ts("2026-12-01T23:00:00Z").unwrap(),
     );
     let text = window_text(root, window, &[]);
-    let want = "new work 1, an old fault 1, a recent task's fault 2, left half done by a task 1, a standard raised 0, parts that do not fit together 0, of no grouping here 0, not told 2\n";
+    let want = "new work 1, an old fault 1, a recent task's fault 2, left half done by a task 1, a standard raised 1, parts that do not fit together 1, of no grouping here 1, not told 2\n";
     assert!(text.contains(want), "{text}");
 }

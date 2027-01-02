@@ -625,3 +625,34 @@ fn a_plan_review_shows_the_edits_of_its_tasks_own_file() {
     assert_eq!(shown(feature, Some("T01"), &[]), plan);
     assert_eq!(shown(home, Some("S7"), &["a.md"]), ["a.md"]);
 }
+
+// Would catch the commits made since a unit's verdict left out of what the arbiter is shown, and a subject that names no task
+// read as one with rounds.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
+#[test]
+fn a_unit_s_commits_since_its_verdict_are_shown() {
+    let dir = karo_os::tempdir::TempDir::new("arbiter-unit-edits");
+    let root = dir.path();
+    karo_gate_core::ci::fixtures::held(root, &["-b", "main"]);
+    let put = |rel: &str, text: &str| karo_gate_core::ci::fixtures::put(root, rel, text);
+    put(
+        ".settings/project/bundles.toml",
+        "unit-files = \"echo a.md\"\n",
+    );
+    put("a.md", "the unit\n");
+    karo_gate_core::ci::fixtures::git(root, &["add", "-A"]);
+    karo_gate_core::ci::fixtures::git(root, &["commit", "-qm", "the unit changed"]);
+    let subject = "claims--unit";
+    put(&format!(".git/review-verdicts/{subject}.json"), "{}\n");
+    let rec = root.join(format!(".git/review-verdicts/{subject}.json"));
+    let old = std::fs::File::options().append(true).open(rec).unwrap();
+    old.set_modified(std::time::UNIX_EPOCH).unwrap();
+    let out = root.join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    super::reviews::review_verdicts(root, &out, subject)
+        .ok()
+        .unwrap();
+    let edits = std::fs::read_to_string(out.join("edits-since-verdict.diff")).unwrap();
+    assert!(edits.contains("the unit changed"), "{edits}");
+    assert!(super::reviews::task_rounds(root, "no task").is_empty());
+}
