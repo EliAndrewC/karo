@@ -121,3 +121,11 @@
 - **Taken**: `report_named` as it stands: `expected-suites` and `suite-lines` entered in `NAMED`, the others given lines in part 5.
 - **Rejected**: naming `doc-checks` as a report: it runs checks and prints no figure.
 - **Reopens**: S1493 landed and a target still reaching `develop` unnamed.
+
+## Two more targets that landed without a line (2027-01-01, S3744, `report_named`)
+
+- **Weighed**: a further attempt after S162, S72, S2018, S2706 and S3251, not enough because nothing enforced the rule, which S1493 is to mend.
+  **The cause**: the check is not asked where a target is added. S3098 and S3107 each added a report the same day S3251 had cleared the list.
+- **Taken**: `report_named` as it stands: `queued-unstartable` entered in `NAMED` with a line in part 4, `format-repeats` given a line in part 5.
+- **Rejected**: `queued-unstartable` ruled out: its help line says it prints a figure, the minutes an hour.
+- **Reopens**: S1493 landed and a target still reaching `develop` unnamed.

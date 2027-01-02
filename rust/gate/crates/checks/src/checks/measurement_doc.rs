@@ -85,6 +85,8 @@ pub(super) const NAMED: &[Entry] = &[
     Entry::Subcommand("lane watchdog messages-held"),
     // the share of the starts that passed over a weightier free task
     Entry::Subcommand("lane watchdog passed-over"),
+    // the minutes the status line counted as queued a task that could not start
+    Entry::Subcommand("lane watchdog queued-unstartable"),
     // who uses the processor, memory and disk, over ten seconds
     Entry::Subcommand("lane watchdog overload"),
     // a slow run's figures, one for each question asked of it

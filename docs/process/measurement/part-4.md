@@ -30,6 +30,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make messages-held` | how often an hour a hook fired at a message to the GM (S2926) | `rust/gate/crates/lane_watch/src/turns/objected.rs` |
 | `make ttt-shown` | how often the GM asked for the breakdown of the tasks' time and was not given it as asked (S3019) | `rust/gate/crates/lane_watch/src/turns/asked.rs` |
 | `make passed-over` | how often a task was started while a weightier one stood free in the queue: each one passed over, and the percent of the starts (S2455) | `rust/gate/crates/lane_watch/src/passed_over.rs` |
+| `make queued-unstartable` | for how many minutes an hour the status line counted as queued a task that could not start, by cause (S3098) | `rust/gate/crates/lane_watch/src/queued_shown.rs` |
 | `make builder-steps-cost DAY=` | what did each step every builder pays for take on a day, all builders together, against what its row states (516 T08) | `rust/gate/crates/checks/src/checks/builder_steps/cost.rs` |
 | `make work-price` | what has each priced feature spent of the week, with what came of it, beside its price and the share of its work done (S2865) | `rust/gate/crates/lane_dispatch/src/dispatch/run/priced.rs` |
 | `make restart-reviews` | does the restart reviewer stop the right tasks: how many reviews of a run-list task's restart gave each verdict, how many the session overrode, and each one's reasons (489 T98) | `rust/gate/crates/lane_dispatch/src/dispatch/run/restart/over.rs` |

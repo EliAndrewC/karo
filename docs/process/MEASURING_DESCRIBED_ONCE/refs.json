@@ -136,7 +136,19 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "S3098"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "S3107"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
       "name": "S3251"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "S3744"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
@@ -197,6 +209,10 @@
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
       "name": "S3251"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
+      "name": "S3744"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/2026-12-28/s2300-processor-speed/results.md",
@@ -285,6 +301,14 @@
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/s3251-look.sh",
       "name": "S3251"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/s3744-look.sh",
+      "name": "scripts/gates/karo-gate.sh"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/s3744-look.sh",
+      "name": "S3744"
     }
   ],
   "rules": [

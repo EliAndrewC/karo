@@ -54,3 +54,4 @@ them again, for the `measure spec` commands.
   (`rust/gate/crates/trials/src/measure/reviewer_step.rs`).
 - `make expected-suites`: what each guard suite should take beside its least green time; `READ=<suite>` for one.
 - `make suite-lines`: where a guard suite's seconds go, line by line.
+- `make format-repeats`: how many times a finished task formats beyond the one at its hand-in, and what started each run of the formatter (S3107).
