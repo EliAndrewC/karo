@@ -20,12 +20,19 @@
 // WHERE THE CHANGE IS OF COMMENTS ALONE NOTHING IS PICKED, BUILT OR TESTED (`comments.rs`), and the run ends before any lock or slot. In a
 // light tree any other change is refused, as every step that compiles is (`light.rs`).
 //
+// A CRATE THAT HOLDS ANOTHER'S CASE TABLE runs it where that code changed, named or not: `[package.metadata.karo] case_tests` are the
+// filters, owed where a file under one of its `tests_of` paths that is a guard's own (`src/guards/`) moved. A builder names the crate
+// changed, and the four guards' cases stand in the guard crate, built on it (S3716). The shared modules of `tests_of` are left to
+// promotion: they would compile the whole guard crate for most guard work.
+//
 // WHAT IT MISSES is `kept/reach.rs`'s list - a trait's function the language calls (`Display::fmt`, `Drop::drop`), a re-export
 // under another name - so a green here is no crate's green: the correctness tier runs each changed crate whole (`make rust-changed`) before develop moves. `make rust-test CRATE=` is the whole run by hand.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+
+use karo_gate_rustc_base::metadata_list;
 
 use super::kept::{self, declared_readers, depended, rel_dir, Kept};
 use super::only::first_three;
@@ -132,6 +139,19 @@ pub(super) fn routed(
     Some(reply)
 }
 
+// The crates of `all` that owe their case tables for the change `files`, each with its filters.
+// PROCESS: CHECK_RUN_AT_LATEST_STAGE.earlier_only_if_develop_breaks
+fn cased(all: &[PathBuf], files: &BTreeSet<String>) -> Vec<(PathBuf, Vec<String>)> {
+    let own = |of: &String| {
+        of.contains("/src/guards/") && files.iter().any(|f| f.starts_with(of.as_str()))
+    };
+    all.iter()
+        .filter(|m| metadata_list(m, "tests_of").iter().any(own))
+        .map(|m| (m.clone(), metadata_list(m, "case_tests")))
+        .filter(|(_, filters)| !filters.is_empty())
+        .collect()
+}
+
 // What one named crate runs.
 enum Pick {
     // Every test, and why.
@@ -140,6 +160,8 @@ enum Pick {
     Part(Vec<String>, usize, usize),
     // None of its tests, of how many: its compile.
     Compiled(usize),
+    // The filters of its case tables alone, where it is not named.
+    Cases(Vec<String>),
 }
 
 // The Rust files of `files` that another crate holds and `manifest`'s sources load as modules by a `#[path]`: its scan reads them as it
@@ -201,8 +223,8 @@ struct Picks {
 
 // Why there is no pick.
 enum Unpicked {
-    // Every crate runs whole, and why.
-    Whole(String),
+    // Every crate runs whole, and why; and the case tables owed beside them.
+    Whole(String, Vec<(PathBuf, Vec<String>)>),
     // Nothing is built: the run's whole reply.
     Unbuilt(Reply),
 }
@@ -252,7 +274,7 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
     let root: &Path = &world.root;
     let base = base_of(root);
     let (files, shift) = changed::delta(root, "test", &base)
-        .map_err(|_| Unpicked::Whole("no commit to take the change from".to_owned()))?;
+        .map_err(|_| Unpicked::Whole("no commit to take the change from".to_owned(), Vec::new()))?;
     if let Some(said) = unbuilt(root, &base, &files) {
         return Err(Unpicked::Unbuilt(said));
     }
@@ -267,7 +289,20 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
             owed.push(m.clone());
         }
     }
-    if owed.is_empty() && !standing.is_empty() {
+    // asked of the change and not of the named crates' greens, which a red case table leaves standing
+    let mut cases = Vec::new();
+    for (m, filters) in cased(&inputs.all, &files) {
+        // a named one runs whole: a file of its `tests_of` is a file of its own (`changed.rs`)
+        if found.contains(&m) {
+            continue;
+        }
+        if let Some(line) = kept::reached::stands(world, &m, &base, inputs) {
+            stood.push_str(&line);
+        } else {
+            cases.push((m, filters));
+        }
+    }
+    if owed.is_empty() && cases.is_empty() && !standing.is_empty() {
         return Err(Unpicked::Unbuilt(Reply {
             stdout: format!("{stood}rust-checks: no test picked, and nothing built: nothing that the {} crate(s) named read has moved since\n", found.len()),
             stderr: String::new(),
@@ -310,11 +345,12 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
         beyond(root, inputs, m, (&files, &shift), (reads, &followed))
     };
     let (names, each) = kept::own_reached(root, &starts, &base).map_err(|at| {
-        Unpicked::Whole(format!(
+        let why = format!(
             "{at} changed outside every function and item, so what it reaches cannot be told"
-        ))
+        );
+        Unpicked::Whole(why, cases.clone())
     })?;
-    let picks: Vec<Pick> = found
+    let mut picks: Vec<Pick> = found
         .iter()
         .zip(each)
         .map(|(m, (_, tests))| {
@@ -344,6 +380,10 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
             }
         })
         .collect();
+    for (m, filters) in cases {
+        owed.push(m);
+        picks.push(Pick::Cases(filters));
+    }
     Ok(Picks {
         names,
         each: owed.into_iter().zip(picks).collect(),
@@ -380,7 +420,10 @@ fn stands(
 fn owed_of(found: &[PathBuf], got: &Result<Picks, Unpicked>) -> Option<Vec<PathBuf>> {
     match got {
         Ok(picks) => Some(picks.each.iter().map(|(m, _)| m.clone()).collect()),
-        Err(Unpicked::Whole(_)) => Some(found.to_vec()),
+        Err(Unpicked::Whole(_, cases)) => {
+            let beside = cases.iter().map(|(m, _)| m);
+            Some(found.iter().chain(beside).cloned().collect())
+        }
         Err(Unpicked::Unbuilt(_)) => None,
     }
 }
@@ -432,8 +475,14 @@ fn tested(
     } = match got {
         Ok(got) => got,
         Err(Unpicked::Unbuilt(said)) => return said,
-        Err(Unpicked::Whole(why)) => {
-            let mut whole = run(&world, "test", &dirs);
+        Err(Unpicked::Whole(why, cases)) => {
+            let mut world = world;
+            let mut all = dirs.clone();
+            for (manifest, filters) in cases {
+                all.push(shown(&world, &manifest));
+                world.each.insert(manifest, filters);
+            }
+            let mut whole = run(&world, "test", &all);
             whole.stdout.insert_str(
                 0,
                 &format!(
@@ -444,7 +493,7 @@ fn tested(
             return whole;
         }
     };
-    let count = picks.len();
+    let count = picks.iter().filter(|(m, _)| found.contains(m)).count();
     let names = if names.is_empty() {
         "nothing a test can see".to_owned()
     } else {
@@ -456,7 +505,10 @@ fn tested(
     let mut asked = Vec::new();
     for (manifest, pick) in picks {
         let dir = shown(&world, &manifest);
-        asked.push((manifest.clone(), matches!(pick, Pick::Compiled(_))));
+        // a run of the case tables alone is no green of what reaches the crate's change, so none is kept
+        if !matches!(pick, Pick::Cases(_)) {
+            asked.push((manifest.clone(), matches!(pick, Pick::Compiled(_))));
+        }
         let _ = match pick {
             Pick::Whole(why) => {
                 each.insert(manifest, Vec::new());
@@ -468,6 +520,12 @@ fn tested(
                 each.insert(manifest, filters);
                 tests.push(dir.clone());
                 writeln!(stdout, "rust-checks: test on {dir}: {runs} of {all} test(s) reach the change or read the tree - {first}")
+            }
+            Pick::Cases(filters) => {
+                let first = first_three(&filters);
+                each.insert(manifest, filters);
+                tests.push(dir.clone());
+                writeln!(stdout, "rust-checks: test on {dir}: its case tables alone, the tests of a guard that changed - {first}")
             }
             Pick::Compiled(all) => {
                 beside.push(dir.clone());

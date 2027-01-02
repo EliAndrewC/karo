@@ -118,6 +118,10 @@
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in, CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/reaching.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.earlier_only_if_develop_breaks"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/untested.rs",
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
     },
@@ -276,6 +280,7 @@
     "rust/gate/crates/rustc/src/rustc/comments.rs",
     "rust/gate/crates/rustc/src/rustc/listed.rs",
     "rust/gate/crates/rustc/src/rustc/listed/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/reaching.rs",
     "rust/gate/crates/rustc/src/rustc/start/asks/tests.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs",
@@ -333,6 +338,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "rust/guard"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -412,6 +421,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S3436"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S3611"
     },
     {
@@ -429,6 +442,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S3651"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S3716"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -741,6 +758,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S3632"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S3716"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
@@ -2037,6 +2058,10 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.untested_code_refused"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/reaching.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.earlier_only_if_develop_breaks"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/start/asks/tests.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
     },
@@ -2067,6 +2092,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.earlier_only_if_develop_breaks"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/standing.rs",

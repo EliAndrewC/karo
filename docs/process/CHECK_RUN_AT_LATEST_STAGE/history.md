@@ -164,3 +164,11 @@
 - **Rejected**: reading why each crate was red: the kept logs say what failed, not whether the change did it. Each is listed with its batch.
 - **Measurements**: `measurements/2027-01-01/s3632-validation-weeks/results.md`.
 - **Reopens**: more than one such crate in a week once validation runs again, which is the threshold of `docs/process/audits/builder-dependents-tests.md`; builders ran these tests until 2026-12-23, so the count so far is kind to the rule.
+
+## A changed guard's case table is run by its builder, named or not (2027-01-01, S3716, `earlier_only_if_develop_breaks`)
+
+- **Weighed**: a further attempt after S3436, not enough because a case was left: the four tables became Rust tests of `rust/guard`, which a
+  builder who changes a guard does not name. **The cause**: `CRATE=` picks the tests run, and the table stands in a crate built on the code.
+- **Taken**: `reaching.rs` runs a crate's `case_tests` where a `src/guards/` file of its `tests_of` changed.
+- **Rejected**: the shared modules of `tests_of` too: they would compile the whole guard crate for most guard work.
+- **Reopens**: promotion reds on a table for a shared module's change, more than once a week (a GUESS).

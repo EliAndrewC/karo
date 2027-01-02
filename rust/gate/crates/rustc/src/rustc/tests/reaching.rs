@@ -850,3 +850,79 @@ fn a_light_tree_s_change_of_code_is_refused_unbuilt() {
     assert!(done.stderr.contains("is a light tree"), "{}", done.stderr);
     assert_eq!(calls(&world).len(), before);
 }
+
+// Catches a guard changed and handed in with no case of it run, its table standing in a crate nobody named; that crate built for a
+// shared module's change; and a run of the table alone kept as that crate's green.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.earlier_only_if_develop_breaks.
+// SLOW: five runs over a scratch repository, each reading git
+#[test]
+fn a_changed_guard_runs_its_case_table_in_the_crate_that_holds_it() {
+    let (root, world) = shape();
+    let b = root.join("rust/b/Cargo.toml");
+    let text = std::fs::read_to_string(&b).unwrap();
+    let meta = "[package.metadata.karo]\ncase_tests = [\"tests::through\"]\ntests_of = [\"rust/a/src/guards/g.rs\", \"rust/a/src/warm.rs\"]\n";
+    std::fs::write(&b, text + meta).unwrap();
+    write(
+        &root,
+        "rust/a/src/guards/g.rs",
+        "pub fn g() -> u8 {\n    1\n}\n",
+    );
+    edit(
+        &root,
+        "rust/a/src/lib.rs",
+        "pub mod warm;",
+        "pub mod warm;\npub mod guards {\n    pub mod g;\n}",
+    );
+    fakes::commit(&root, "cases");
+    // a file of `tests_of` that is no guard's own leaves the crate out
+    edit(&root, "rust/a/src/warm.rs", "    1\n", "    2 - 1\n");
+    let (done, exes, _) = reaching(&root, &world, "rust/a");
+    assert!(!done.stdout.contains("case tables"), "{}", done.stdout);
+    assert!(!exes.iter().any(|e| e.starts_with("b-lib")), "{exes:?}");
+    edit(&root, "rust/a/src/guards/g.rs", "    1\n", "    2 - 1\n");
+    let (done, exes, _) = reaching(&root, &world, "rust/a");
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert!(
+        done.stdout
+            .contains("test on rust/b: its case tables alone"),
+        "{}",
+        done.stdout
+    );
+    assert!(
+        exes.contains(&"b-lib tests::through".to_owned()),
+        "{exes:?}"
+    );
+    // named, it runs whole, its table among its tests; and its green then stands for the table
+    let (done, exes, _) = reaching(&root, &world, "rust/b");
+    assert!(
+        done.stdout.contains("test on rust/b: whole"),
+        "{}",
+        done.stdout
+    );
+    assert_eq!(exes, ["b-lib"]);
+    let (done, exes, _) = reaching(&root, &world, "rust/a");
+    assert!(
+        !exes.iter().any(|e| e.starts_with("b-lib")),
+        "{exes:?} {}",
+        done.stdout
+    );
+    // where what the change reaches cannot be told, the table is still run beside the crates named
+    edit(
+        &root,
+        "rust/a/src/guards/g.rs",
+        "pub fn g",
+        "std::thread_local!();\n\npub fn g",
+    );
+    let (done, exes, _) = reaching(&root, &world, "rust/a");
+    assert!(
+        done.stdout.contains("changed outside every function"),
+        "{}",
+        done.stdout
+    );
+    // the fake build's program is the same bytes each time, so its last green may stand for the run: the crate is in it either way
+    assert!(
+        done.stdout.contains("on rust/b"),
+        "{exes:?} {}",
+        done.stdout
+    );
+}

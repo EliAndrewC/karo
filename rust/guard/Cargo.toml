@@ -29,6 +29,9 @@ readers = [
   "tests::the_wakeup_guard_and_its_marker_stand_together",
 ]
 
+# The case tables, which `make builder-checks` runs where a guard's own module of `tests_of` changed (S3716).
+case_tests = ["guards::case_tables::"]
+
 # The code the case tables are the tests of (S3436): the four guards' own modules and the shared modules these read, where a change
 # wakes this crate's tests at promotion as one of its own files does (`rustc/changed.rs`). Held to the tree by
 # `suite_tools::deps::own::tests::the_case_tables_wake_with_what_their_guards_are_made_of`.
