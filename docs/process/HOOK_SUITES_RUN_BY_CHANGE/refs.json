@@ -262,6 +262,9 @@
     "docs/process/GUARD_MESSAGE_TERSE/CLAUDE.md",
     "docs/process/GUARD_MESSAGE_TERSE/history.md",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3749-followed/results.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
@@ -4639,6 +4642,14 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/CLAUDE.md",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3749-followed/results.md",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused"
     },
     {

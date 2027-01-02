@@ -370,6 +370,10 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/rule_history/followed.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/rule_history/left_out.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
@@ -568,6 +572,7 @@
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/history.md",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
@@ -682,6 +687,8 @@
     "rust/gate/crates/plan/src/plan/rule_first/rounds/tests.rs",
     "rust/gate/crates/plan/src/plan/rule_first/tests.rs",
     "rust/gate/crates/plan/src/plan/rule_history.rs",
+    "rust/gate/crates/plan/src/plan/rule_history/followed.rs",
+    "rust/gate/crates/plan/src/plan/rule_history/followed/tests.rs",
     "rust/gate/crates/plan/src/plan/rule_history/left_out.rs",
     "rust/gate/crates/plan/src/plan/rule_history/left_out/tests.rs",
     "rust/gate/crates/plan/src/plan/rule_history/places.rs",
@@ -788,6 +795,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2462"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2550"
     },
     {
@@ -844,7 +855,15 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S3749"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "483 T19"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "529 T01"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -1924,6 +1943,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S3749"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "529 T17"
     },
     {
@@ -2725,6 +2748,30 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3646-named-rest/split.py",
       "name": "S2188"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3749-followed/count.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3749-followed/count.py",
+      "name": "docs/process/reviewer-notes"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3749-followed/results.md",
+      "name": "S2462"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3749-followed/results.md",
+      "name": "S3661"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3749-followed/results.md",
+      "name": "S3749"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2027-01-01/s3749-followed/results.md",
+      "name": "503 T28"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/CLAUDE.md",
@@ -5854,6 +5901,14 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule_history.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_history/followed.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_history/followed/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
     {

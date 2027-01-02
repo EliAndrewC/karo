@@ -17,7 +17,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   entry is left to `block_asked`, and a rule that is `unsettled`, cannot be read or is not named to `unnamed_refused`.
 - `earlier_attempts_printed`: `make rule-history RULE=<IDENT>.<rule> [FILES="<paths>"]` prints each
   history entry to look at, by its heading and `Reopens` line or whole, newest first. To read first: those that name the rule, and those of any decision whose heading shares a reviewer
-  note or a task with the heading of one of them, a note counting the tasks its own text names. Near: the decision's others, and those that name a rule the files
+  note or a task with the heading of one of them, a note counting the tasks its own text names;
+  and those of a task that an entry whose heading names the rule says it is `a further attempt after`. Near: the decision's others, and those that name a rule the files
   cite. The bundle of `rule-check` holds the same for each rule its tasks name, in the file opened last, those to read first with all their words.
   A builder runs nothing for it and opens no page of the decision: until question 2 is answered `make plan-section` shows, for each rule its task names, its
   words on the card, those to read first, the ones that name the rule whole while 6,000 bytes hold them, how many others the decision holds, and

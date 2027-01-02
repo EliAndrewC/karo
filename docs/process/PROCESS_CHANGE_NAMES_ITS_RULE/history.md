@@ -98,3 +98,14 @@
 - **Rejected**: `left by plan` asked of whoever takes up the rest: the writer of the later entry would have to know the count, and the earlier page already says it.
 - **Measurements**: `measurements/2027-01-01/s3646-named-rest/results.md`.
 - **Reopens**: tasks named on a page that could as well have been done in the same work, or the share above 25% once the attempts are older.
+
+## An attempt that an entry at the rule says it follows is printed with the rest (2027-01-01, S3749, `earlier_attempts_printed`)
+
+- **Weighed**: a further attempt after 529 T01, whose `Reopens` line came true, not enough because a case was left: an earlier attempt was found by the rule's name or a task of a heading,
+  and S2462's entry, in another decision, held neither for `HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused`. **The cause**: an entry says in words what it follows, and no program read them.
+- **Taken**: the tasks between `a further attempt after` (or `at`) and `not enough`, or the end of the clause, of each entry whose heading names the rule. Over the 1,677 rules
+  it adds 389 entries to 8,630, at 127 rules.
+- **Rejected**: the same of every entry that names the rule: 1,847 more, up to 47 at one rule, most of them followed for another rule that the entry also names.
+- **Rejected**: every task of an entry's text, which 529 T01 had built and taken out.
+- **Measurements**: `measurements/2027-01-01/s3749-followed/results.md`.
+- **Reopens**: an earlier attempt that only an entry with no rule in its heading leads to, missed by a builder; or the entries so added past a tenth of the rest.

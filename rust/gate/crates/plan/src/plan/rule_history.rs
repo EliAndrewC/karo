@@ -4,7 +4,7 @@
 //
 // TWO PARTS. To read first: each entry that names the rule, in its own decision or another's, and each of any decision that shares a
 // reviewer note (`RN-253`) or a task with one of those, since an attempt at the same trouble often stands in another decision's history
-// under a rule of its own. Near: the decision's other entries, and those that name a rule cited in the files named.
+// under a rule of its own; and each that an entry at the rule says it follows (`followed.rs`). Near: the decision's other entries, and those that name a rule cited in the files named.
 //
 // An entry's notes and tasks are those its heading names. Read from its whole text, they gave 24 entries for one
 // rule in place of 14, the rest by tasks that an entry names only in passing.
@@ -35,6 +35,7 @@ use karo_gate_core::checks::git_text;
 use super::histories::{self, Texts};
 use super::rule::{card, card_path, cited, split, HOME};
 
+mod followed;
 mod left_out;
 mod places;
 mod same_files;
@@ -98,6 +99,11 @@ fn whole(text: &str, cited: &str) -> bool {
     })
 }
 
+// Does `text` name `rule` of `ident`: cited whole anywhere, or bare in backticks where it is the decision's `own`?
+fn named_in(text: &str, own: bool, (ident, rule): (&str, &str)) -> bool {
+    whole(text, &format!("{ident}.{rule}")) || (own && text.contains(&format!("`{rule}`")))
+}
+
 impl Entry {
     fn new(ident: &str, at: String, heading: &str) -> Self {
         let days = DATE.find_iter(heading).map_while(Result::ok);
@@ -118,10 +124,9 @@ impl Entry {
         }
     }
 
-    // Does it name `rule` of `ident`: cited whole anywhere, or bare in backticks in the decision's own history?
+    // Does it name `rule` of `ident`, in its heading or below it?
     fn names(&self, ident: &str, rule: &str) -> bool {
-        whole(&self.text, &format!("{ident}.{rule}"))
-            || (self.ident == ident && self.text.contains(&format!("`{rule}`")))
+        named_in(&self.text, self.ident == ident, (ident, rule))
     }
 }
 
@@ -265,14 +270,19 @@ fn parted<'e>(
 ) -> Parts<'e> {
     let naming: Vec<&Entry> = entries.iter().filter(|e| e.names(ident, rule)).collect();
     let shared = shared(root, &naming);
+    let followed = followed::followed(&naming, (ident, rule));
     let beside = beside(root, files);
     let (mut first, mut near) = (Vec::new(), Vec::new());
     for e in entries {
         let of: Vec<String> = e.sources.intersection(&shared).cloned().collect();
+        let after: Vec<String> = e.sources.intersection(&followed).cloned().collect();
         if e.names(ident, rule) {
             first.push((e, "names the rule".to_owned()));
         } else if !of.is_empty() {
             first.push((e, format!("shares {}", of.join(", "))));
+        } else if !after.is_empty() {
+            let after = after.join(", ");
+            first.push((e, format!("followed by one that names the rule: {after}")));
         } else if e.ident == ident {
             near.push((e, SAME.to_owned()));
         } else if let Some((i, r)) = beside.iter().find(|(i, r)| e.names(i, r)) {
@@ -370,7 +380,7 @@ pub(super) fn report(
     };
     let to_read: String = first.iter().map(|(e, why)| one(e, why)).collect();
     let beside: String = near.iter().map(|(e, why)| printed(e, why)).collect();
-    let _ = write!(md, "\nTO READ FIRST, the entries that name the rule or share a reviewer note or a task with one that does: {}\n{to_read}", first.len());
+    let _ = write!(md, "\nTO READ FIRST, the entries that name the rule or share a reviewer note or a task with one that does, and those one at the rule says it follows: {}\n{to_read}", first.len());
     let _ = write!(
         md,
         "\nNEAR, the decision's other entries and those naming a rule the files cite: {}\n{beside}",
