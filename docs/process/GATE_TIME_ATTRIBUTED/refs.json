@@ -1245,6 +1245,10 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
+      "name": "S1059"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
       "name": "S1259"
     },
     {
@@ -1334,6 +1338,14 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
       "name": "S3785"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
+      "name": "S3795"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
+      "name": "S3803"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
