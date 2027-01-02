@@ -100,3 +100,12 @@
   call became `failed` of `box_log.rs` and `stored.rs`, `overflow` and `unrun`.
 - **Rejected**: leaving the later lines of `task_base` and `measure_where` to a task of their own: they were a few, in crates already open.
 - **Reopens**: the next validation lists more than 10 lines of these five crates that no later task brought in.
+
+## Piece 13 is handed in with what its tests reach, and the rest filed as a task of its own (2027-01-02, 538 T13, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T12, not enough because left by plan (a step of a job cut into steps): piece 13 of 13 holds `process_checks`,
+  `questions`, `land_filing`, `guard`, `upkeep` and `check_rounds`. **The cause**: failure branches and closures that no test gave or called.
+- **Taken**: the lines of `guard` and `upkeep` and most of `questions` and `land_filing` are run by a test of their crate; closures no test could call
+  became named functions (`named`, `wall`, `slept`) or plain code. `check_rounds` ran clean unchanged. The rest is F538.T51.
+- **Rejected**: holding the hand-in for `process_checks`: its 72 lines need their own fixtures, and the done part would wait on them.
+- **Reopens**: the next validation lists more than 10 lines of these crates that neither F538.T51 nor a later task holds.

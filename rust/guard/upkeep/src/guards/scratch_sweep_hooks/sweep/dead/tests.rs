@@ -476,3 +476,22 @@ fn a_prompt_starts_it_and_the_floor_and_the_eviction_take_it_first() {
     assert!(swept.stdout.contains(WHY), "{}", swept.stdout);
     assert_eq!(standing(&live_of(&p)), vec![true; 9]);
 }
+
+// A folder a suite builds into has no Cargo.lock of its own to judge by: it is passed over.
+// Asserts DISK_SWEPT_BY_AGE.dead_builds
+#[test]
+fn a_folder_with_no_lock_of_its_own_is_passed_over() {
+    let (_base, c) = world();
+    builds(&c.cargo.join("clone").join("debug"));
+    assert!(super::sweep(&c, true, false).is_empty());
+}
+
+// A tree whose lock has not moved since its sweep is not read again by the sweep that a prompt starts.
+// Asserts DISK_SWEPT_BY_AGE.dead_builds
+#[test]
+fn a_tree_swept_since_its_lock_was_written_is_passed_over_by_a_start() {
+    let (_base, c) = world();
+    tree(&c, "pool-a", NEW);
+    assert!(!super::sweep(&c, false, true).is_empty());
+    assert!(super::sweep(&c, false, true).is_empty());
+}

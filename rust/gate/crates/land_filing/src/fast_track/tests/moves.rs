@@ -489,3 +489,38 @@ fn a_move_waits_where_the_size_baseline_names_a_file_of_it() {
         assert!(said.contains("names a file of it there"), "{said}");
     }
 }
+
+// A filing of a close that stands, one refused for what names no feature, and a rest that stands: the rest and the good close are
+// laid together once more. Would catch either held back by the bad close.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.move_laid_whole, FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break.
+// SLOW: the landing's first pass asked of each part of a close over a repository
+#[test]
+fn what_stands_beside_a_refused_close_is_laid_together() {
+    let (_d, root) = laid("fast-track-close-beside");
+    let before = git(&root, &["rev-parse", *DEVELOP]);
+    // T9 of 451 on a finished line, on both branches, so that a file of it is its second line
+    let list = format!("{}/tasks.md", open(X));
+    let ticked = TASKS.replace("- [ ] T9 nine", "- [x] T9 nine");
+    let start = commit(&root, &before, "T9 done", &[(&list, &ticked)], &[]);
+    git(&root, &["update-ref", *DEVELOP, &start]);
+    let [a, x] = ["460-a", X].map(|n| [open(n), closed(n)]);
+    let [a, x] = [
+        [a[0].as_str(), a[1].as_str()],
+        [x[0].as_str(), x[1].as_str()],
+    ];
+    let twice = format!("{}/tasks/F451.T9.md", x[0]);
+    let to = commit(
+        &root,
+        &start,
+        "a task and two closes",
+        &[(S7, &task("S7")), (&twice, &task("F451.T9"))],
+        &[a, x],
+    );
+    let said = filed(&root, &start, &to).unwrap();
+    assert!(
+        matches!(&said, Track::Moved { held, .. } if held.len() == 1),
+        "{said:?}"
+    );
+    stands(&root, "460-a", a);
+    assert_eq!(under(&root, *DEVELOP, x[0]), under(&root, &start, x[0]));
+}

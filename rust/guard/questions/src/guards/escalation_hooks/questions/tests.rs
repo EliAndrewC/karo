@@ -46,12 +46,15 @@ fn end(root: &Path, said: &str, at: f64) -> String {
         input: json!({"session_id": "t", "last_assistant_message": said}),
     };
     let got = stop(&event, &Session::from_input(&event.input), root, at);
-    got.into_iter()
-        .map(|a| match a {
-            Answer::Refuse(t) => t,
-            _ => String::new(),
-        })
-        .collect()
+    got.into_iter().map(refused).collect()
+}
+
+// The words of a refusal; none of any other answer.
+fn refused(answer: Answer) -> String {
+    match answer {
+        Answer::Refuse(t) => t,
+        _ => String::new(),
+    }
 }
 
 // Asserts GM_REVIEW_AFTER_LANDING.whole_list_on_return.
@@ -271,4 +274,26 @@ fn the_hooks_hand_him_the_list_on_his_return_and_refuse_an_answer_without_it() {
     };
     let held = matches!(&got[..], [Answer::Refuse(t)] if both(t));
     assert!(held, "{got:?}");
+}
+
+// Would catch a filter's return that leaves the Stop waiting for it, and a wait set by its knob not read.
+// Asserts GM_REVIEW_AFTER_LANDING.said_until_answered
+#[test]
+fn the_filter_s_return_ends_the_wait_for_it() {
+    let (_d, root, _common) = world("filter-back");
+    write_fields(&root, &[("filter_out", "100".to_owned())]);
+    let state = || crate::guards::escalation_hooks::read_state(&root);
+    karo_text::env::set("KARO_PROMISE_WAIT_MINUTES", "1");
+    assert!(super::filter_awaited(&state(), 159.0));
+    assert!(!super::filter_awaited(&state(), 161.0));
+    let event = Event {
+        name: "SubagentStop".to_owned(),
+        input: json!({"session_id": "t", "agent_type": "escalation-check"}),
+    };
+    judge(&event, &Session::from_input(&event.input), &root);
+    assert!(!super::filter_awaited(&state(), 101.0));
+    // outside a repository the Stop reads no list
+    let bare = TempDir::new("no-repository");
+    assert!(end(bare.path(), "Which wall?", 0.0).is_empty());
+    assert_eq!(refused(Answer::Print("a note".to_owned())), "");
 }

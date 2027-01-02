@@ -516,11 +516,7 @@ fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
     let said = super::worst::worst(&crates, &d);
     assert_eq!(said.len(), 6);
     for (m, keyed) in &said {
-        let budget = if m.kind == "notice" {
-            NOTICE_BUDGET
-        } else {
-            REFUSE_BUDGET
-        };
+        let budget = [REFUSE_BUDGET, NOTICE_BUDGET][usize::from(m.kind == "notice")];
         let (n, text) = (m.chars, &m.text);
         assert!(n <= budget, "{n}: {text}");
         assert_eq!(m.chars, m.text.chars().count());

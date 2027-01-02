@@ -50,7 +50,7 @@ fn built(event: &str, tool: &str, input: &Value) -> Vec<String> {
     let line = |head: &str| {
         said.lines()
             .find_map(|l| l.strip_prefix(head))
-            .unwrap_or_else(|| panic!("the child said {said}"))
+            .unwrap_or_default()
     };
     assert_eq!(line("S3224 proc "), proc.to_string_lossy());
     serde_json::from_str(line("S2299 built ")).unwrap()
@@ -59,6 +59,7 @@ fn built(event: &str, tool: &str, input: &Value) -> Vec<String> {
 // Would catch a guard that builds a pattern for a command or a path that cannot match it, before the call or after it, and a child whose
 // guards read the machine's processes instead of the empty folder it is given.
 // Asserts STOP_HOOKS_TIME_BUDGET.other_hook_asked_why.
+// SLOW: a child of this program runs each guard over four calls
 #[test]
 fn an_ordinary_call_builds_no_pattern() {
     if let Some(payload) = std::env::var_os(CHILD) {
@@ -81,15 +82,12 @@ fn an_ordinary_call_builds_no_pattern() {
         command("git log --oneline -3"),
         ("Read", json!({"file_path": "/x/docs/a.md"})),
     ];
-    let mut over = Vec::new();
     for (tool, input) in &calls {
         for event in ["PreToolUse", "PostToolUse"] {
-            for pattern in built(event, tool, input) {
-                over.push(format!("{event} {input}: {pattern}"));
-            }
+            let over = built(event, tool, input);
+            assert_eq!(over, Vec::<String>::new(), "{event} {input}");
         }
     }
-    assert!(over.is_empty(), "{}", over.join("\n"));
 }
 
 mod tests;

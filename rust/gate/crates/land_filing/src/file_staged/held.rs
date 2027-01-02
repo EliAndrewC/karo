@@ -118,9 +118,9 @@ fn written_before(
     written(tree, at, &stood, files, into)?;
     for (was, now) in stood.iter().zip(dirs).filter(|(was, now)| was != now) {
         let now = into.join(now);
-        std::fs::create_dir_all(now.parent().unwrap_or(into))
-            .and_then(|()| std::fs::rename(into.join(was), &now))
-            .map_err(|e| format!("{}: {e}", now.display()))?;
+        let moved = std::fs::create_dir_all(now.parent().unwrap_or(into))
+            .and_then(|()| std::fs::rename(into.join(was), &now));
+        crate::named(&now.display(), moved)?;
     }
     Ok(())
 }
@@ -354,7 +354,7 @@ pub(super) fn without(
                 .is_ok_and(|(rc, _)| rc == 0)
                 .then(|| p.to_owned())
         });
-        let at = at.unwrap_or_else(|| size_row::BASELINE.to_owned());
+        let at = at.as_deref().unwrap_or(size_row::BASELINE).to_owned();
         edits.put_texts(tree, &[("100644".to_owned(), at, text)])?;
     }
     let filtered = edits.made(tree, to)?;

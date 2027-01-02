@@ -51,11 +51,7 @@ fn synced(tree: &Path, words: &[&str]) -> Said {
     if own.join("sync-ff").is_file() {
         let develop = "refs/heads/develop";
         let made = git(tree, &["rev-parse", "--verify", "-q", develop]).ok();
-        let base = if made {
-            develop
-        } else {
-            "refs/remotes/origin/main"
-        };
+        let base = ["refs/remotes/origin/main", develop][usize::from(made)];
         git(tree, &["merge", "-q", "--ff-only", base]);
     }
     let rc = std::fs::read_to_string(own.join("sync-rc")).unwrap_or_default();

@@ -576,10 +576,8 @@ impl Tree {
 // The tree a tool works on: the wrapper's `KARO_GUARD_TREE`, else this directory.
 #[must_use]
 pub fn tool_root() -> PathBuf {
-    std::env::var("KARO_GUARD_TREE").map_or_else(
-        |_| std::env::current_dir().unwrap_or_default(),
-        PathBuf::from,
-    )
+    let here = std::env::current_dir().unwrap_or_default();
+    std::env::var("KARO_GUARD_TREE").map_or(here, PathBuf::from)
 }
 
 // `karo-guard deps`: `--all`, `--check` ([`check`]), `--keys <guard>...`, `--own <changed-paths file> <guard>...` ([`own`]), `--deps <guard>`, or `<guard>`'s

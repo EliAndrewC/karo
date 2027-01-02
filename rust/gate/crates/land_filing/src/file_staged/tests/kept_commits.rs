@@ -173,3 +173,33 @@ fn a_left_commit_the_tree_stands_on_again_is_the_filing_s_own() {
     assert_eq!(file_committed(&w.root, None).code, 0);
     assert!(under(&w.root, LEFT).is_empty());
 }
+
+// Would catch a tool's commit that `staging` holds already brought onto it again, and one that no filing can take said as filed.
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept
+// SLOW: three commits brought onto staging over a repository
+#[test]
+fn a_commit_brought_alone_is_none_where_staging_holds_it_and_says_why_it_stops() {
+    let w = World::new("kept-held", UNSET);
+    let sha = by_tool(&w, ROWS, "{}\n");
+    assert!(matches!(
+        super::super::kept_commits::alone(&w.root, &w.rev(*STAGING)),
+        Ok(Ok(None))
+    ));
+    w.hand_in(&[(ROWS, "{}\n")]);
+    assert_eq!(
+        super::super::kept_commits::alone(&w.root, &sha),
+        Ok(Ok(None))
+    );
+    // two tasks that wait on each other
+    let waits = |id: &str, on: &str| format!("---\nid: {id}\ntitle: t\nwaits-on: {on}\n---\n");
+    for (id, on) in [("S1", "S2"), ("S2", "S1")] {
+        let path = format!("specs/open/standalone-tasks/{id}.md");
+        put(&w.root, &path, &waits(id, on));
+    }
+    git(&w.root, &["add", "-A", "--", "specs/open/standalone-tasks"]);
+    git(&w.root, &["commit", "-qm", "a round of waits"]);
+    let why = super::super::kept_commits::alone(&w.root, &w.rev("HEAD"))
+        .unwrap()
+        .unwrap_err();
+    assert!(why.contains("S1 waits on S2, which waits on S1"), "{why}");
+}

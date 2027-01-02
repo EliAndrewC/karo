@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::guards::escalation_hooks::owed::{cli_held, list};
+use crate::guards::escalation_hooks::owed::{cli, list};
 use karo_base::state::field;
 
 fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
@@ -17,7 +17,7 @@ fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
 fn owe(d: &Path, what: &str, note: &str, when: &str, why: &str) -> (String, i32) {
     let at = d.to_string_lossy();
     let words = ["owe", &at, note, when, what, why];
-    let r = cli_held(&words.map(str::to_owned), &|| ()).unwrap();
+    let r = cli(&words.map(str::to_owned)).unwrap();
     (r.stdout + &r.stderr, r.code)
 }
 

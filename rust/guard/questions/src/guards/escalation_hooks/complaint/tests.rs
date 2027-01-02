@@ -770,3 +770,22 @@ fn a_number_that_waits_on_a_counter_names_it_till_it_lands() {
         "is ticked on develop",
     );
 }
+
+// Would catch the first of two messages with the same words taken where the other is nearer the time given, and a feature's task read as a
+// standalone one.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved
+#[test]
+fn of_two_messages_with_the_words_the_nearer_one_is_the_moment() {
+    let d = world();
+    let far = "2026-12-25T19:59:48Z";
+    let near = "2026-12-25T20:00:42Z";
+    wrote(&d, &[(far, "again"), (near, "again")]);
+    let found = super::moment::of(&d.join(".git"), Some("2026-12-25T20:00:30Z"), "again");
+    assert_eq!(found, Ok(near.to_owned()));
+    // as near as each other: the later one
+    let early = "2026-12-25T20:00:20Z";
+    wrote(&d, &[(early, "again"), (near, "again")]);
+    let found = super::moment::of(&d.join(".git"), Some("2026-12-25T20:00:31Z"), "again");
+    assert_eq!(found, Ok(near.to_owned()));
+    assert!(!super::tick::ticked_at(&d, "HEAD", "F451.T9"));
+}

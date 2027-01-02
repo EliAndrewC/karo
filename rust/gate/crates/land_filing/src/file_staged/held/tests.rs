@@ -238,14 +238,13 @@ fn a_batch_s_newly_closed_features_that_owe_are_named_with_the_commit_that_close
     let to = head();
     let chain = [noted.clone(), closing.clone(), to.clone()];
     let found = turned(dir.path(), &from, &to, &chain).unwrap();
-    let [Turned {
+    assert_eq!(found.len(), 1, "{found:?}");
+    let Turned {
         dir: named,
         change,
         reasons,
-    }] = found.as_slice()
-    else {
-        panic!("{found:?}")
-    };
+    } = &found[0];
+    assert_eq!(super::closing::closed_at(dir.path(), &to, &[]), Ok(vec![]));
     assert_eq!(
         (named.as_str(), change),
         ("specs/closed/features/407-a", &closing)

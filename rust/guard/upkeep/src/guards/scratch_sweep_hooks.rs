@@ -481,9 +481,11 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
 fn dead_builds(c: &Config, dry: bool, by: &str) -> Vec<sweep::Item> {
     // a prompt's own start reads only the trees that moved; the others, asked for space, read all
     let moved = by == "dead-builds" && !dry;
-    let mut items = sweep::dead_builds(c, dry, moved);
-    for o in c.outside_there() {
-        items.extend(sweep::dead_builds(&o, dry, moved));
+    let mut items = Vec::new();
+    // the account's own builds, then each folder of builds outside it that is there
+    let outside = c.outside_there();
+    for at in std::iter::once(c).chain(&outside) {
+        items.extend(sweep::dead_builds(at, dry, moved));
     }
     for item in items.iter().filter(|_| !dry) {
         record(

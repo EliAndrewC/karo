@@ -125,8 +125,9 @@ pub(super) fn asked(
     if let Some(index) = index {
         git.env("GIT_INDEX_FILE", index);
     }
-    let done = karo_os::spawn::fed_bytes(&mut git, input.as_bytes().to_vec())
-        .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
+    let of = format!("git {}", args.join(" "));
+    let fed = karo_os::spawn::fed_bytes(&mut git, input.as_bytes().to_vec());
+    let done = crate::named(&of, fed)?;
     if done.status.success() {
         return Ok(String::from_utf8_lossy(&done.stdout).into_owned());
     }

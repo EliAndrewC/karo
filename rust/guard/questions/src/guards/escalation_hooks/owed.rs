@@ -172,9 +172,10 @@ pub(crate) fn remind(
     if !late.is_empty() {
         change(clone, |items| {
             for &i in &late {
-                if let Some(row) = items.get_mut(i) {
+                // none where another writer has taken the row out meanwhile
+                for row in items.get_mut(i) {
                     mark_held(row, now);
-                    if let Some(utc) = &capped {
+                    for utc in &capped {
                         row[CAP_NAMED] = json!(utc);
                     }
                 }
@@ -697,18 +698,23 @@ fn scan(path: &str, day: &str) -> Reply {
 
 // The commands, each `<name> <clone> ...`; None for a word that is none of them.
 pub(crate) fn cli(args: &[String]) -> Option<Reply> {
-    let clock = || {
-        let d = SystemTime::now().duration_since(UNIX_EPOCH);
-        d.map_or(0, |d| d.as_secs())
-    };
-    let sleep = |s: u64| std::thread::sleep(std::time::Duration::from_secs(s));
     cli_by(
         args,
         Pace {
-            clock: &clock,
-            sleep: &sleep,
+            clock: &wall,
+            sleep: &slept,
         },
     )
+}
+
+// The second the machine's clock reads.
+fn wall() -> u64 {
+    let d = SystemTime::now().duration_since(UNIX_EPOCH);
+    d.unwrap_or_default().as_secs()
+}
+
+fn slept(s: u64) {
+    std::thread::sleep(std::time::Duration::from_secs(s));
 }
 
 // [`cli`] with a wait that takes no time: each sleep runs `meanwhile` and moves the clock on by its seconds.

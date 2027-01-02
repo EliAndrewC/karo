@@ -21,7 +21,7 @@ pub(super) fn sizes(tree: &Path, rev: &str, paths: &[&str]) -> Result<Vec<Option
         .fold(String::new(), |all, p| all + rev + ":" + p + "\n");
     let mut git = Command::new("git");
     git.arg("-C").arg(tree).args(["cat-file", "--batch-check"]);
-    let said = karo_os::spawn::fed(&mut git, ask).map_err(|e| format!("git cat-file: {e}"))?;
+    let said = crate::named(&"git cat-file", karo_os::spawn::fed(&mut git, ask))?;
     let said = String::from_utf8_lossy(&said.stdout).into_owned();
     // `<id> blob <bytes>`, or `<what was asked> missing`
     let out: Vec<Option<usize>> = said

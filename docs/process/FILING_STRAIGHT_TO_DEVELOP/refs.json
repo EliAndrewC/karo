@@ -410,6 +410,10 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track/tests.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track/tests.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.own_change_alone"
     },
     {

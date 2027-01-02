@@ -108,7 +108,7 @@ pub fn turned(tree: &Path, from: &str, to: &str, chain: &[String]) -> Result<Vec
 }
 
 // Those of `dirs` that read closed at the commit `at`, one that stood in the other folder there read from it.
-fn closed_at(tree: &Path, at: &str, dirs: &[String]) -> Result<Vec<String>, String> {
+pub(super) fn closed_at(tree: &Path, at: &str, dirs: &[String]) -> Result<Vec<String>, String> {
     if dirs.is_empty() {
         return Ok(Vec::new());
     }

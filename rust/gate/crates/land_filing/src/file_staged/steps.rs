@@ -31,7 +31,12 @@ pub(super) struct Watch {
 
 // This thread's filing watched from now on, its lines on stderr.
 pub(super) fn watch() -> Watch {
-    watch_by(EVERY, |line| eprintln!("{line}"))
+    watch_by(EVERY, said)
+}
+
+// Where a watched filing's lines go.
+fn said(line: &str) {
+    eprintln!("{line}");
 }
 
 fn watch_by(every: Duration, say: impl Fn(&str) + Send + 'static) -> Watch {

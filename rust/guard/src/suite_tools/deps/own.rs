@@ -186,7 +186,7 @@ pub(super) fn select(
 // `deps --own <list> <guard>...`: the paths read from `list`, one a line, and the selected guards printed one a line.
 #[must_use]
 pub(super) fn cli(tree: &Tree, list: &str, guards: &[String]) -> Reply {
-    let as_text = std::env::var(RUST_AS_TEXT).is_ok_and(|v| v == "text");
+    let as_text = std::env::var(RUST_AS_TEXT).ok().as_deref() == Some("text");
     answer(tree, list, guards, as_text)
 }
 

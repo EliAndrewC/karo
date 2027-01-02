@@ -53,10 +53,10 @@ pub(super) fn beside(
     };
     let done = ticks();
     if wrote && done.code != 0 && open(&dir, task) {
-        let gone = std::fs::remove_file(dir.join("report.md"));
-        gone.map_err(|e| format!("{}: {e}", dir.join("report.md").display()))?;
+        let report = dir.join("report.md");
+        crate::named(&report.display(), std::fs::remove_file(&report))?;
         if !had_parts && parts.is_dir() {
-            std::fs::remove_dir_all(&parts).map_err(|e| format!("{}: {e}", parts.display()))?;
+            crate::named(&parts.display(), std::fs::remove_dir_all(&parts))?;
         }
     }
     Ok(done)

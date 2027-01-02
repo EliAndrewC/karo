@@ -859,3 +859,17 @@ fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {
     let nowhere = w.dir.join("nowhere");
     assert_eq!(super::file_committed(&nowhere, None).code, 1);
 }
+
+// Would catch a coverage or a file-scale refusal that says nothing of what stopped.
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests
+#[test]
+fn a_coverage_or_scale_stop_says_its_own_lines() {
+    let stops = [
+        super::Stop::Coverage,
+        super::Stop::Scale,
+        super::Stop::Forms,
+    ];
+    for stop in stops {
+        assert_eq!(stop(vec!["a line".to_owned()]).said(), ["a line"]);
+    }
+}

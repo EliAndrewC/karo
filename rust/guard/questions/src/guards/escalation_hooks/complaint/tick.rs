@@ -54,7 +54,7 @@ pub(super) fn landed_since(clone: &Path, task: &str, called: &str) -> bool {
     ticked(clone, task) && (then.is_empty() || !ticked_at(clone, then, task))
 }
 
-fn ticked_at(clone: &Path, rev: &str, task: &str) -> bool {
+pub(super) fn ticked_at(clone: &Path, rev: &str, task: &str) -> bool {
     let (feature, id) = if is_standalone(task) {
         (STANDALONE, task)
     } else {

@@ -369,3 +369,12 @@ fn a_draft_that_is_no_light_edit_is_refused() {
     std::fs::create_dir(file(&w.d).with_extension("jsonl.tmp")).unwrap();
     refused("hooks", "2", SECOND, "the record could not be written");
 }
+
+// Would catch a rewording that drops a marking comment a tool reads.
+// Asserts GM_ESCALATIONS_FILTERED.correction_names_question
+#[test]
+fn a_rewording_keeps_the_question_s_marking_comment() {
+    let old = "## A question\n<!-- MARK: kept -->\nOld words.\n";
+    let why = super::text::faulty(old, "## A question\nNew words.\n").unwrap();
+    assert!(why.contains("it lost `<!-- MARK: kept -->`"), "{why}");
+}

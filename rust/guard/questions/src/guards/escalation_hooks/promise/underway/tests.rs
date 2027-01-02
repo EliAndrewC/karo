@@ -209,7 +209,7 @@ fn the_escape() {
         "a cron wakes it",
     ];
     let args = args.map(str::to_owned);
-    assert_eq!(super::owed::cli_held(&args, &|| ()).unwrap().code, 0);
+    assert_eq!(super::owed::cli(&args).unwrap().code, 0);
     assert_eq!(stop(&d, SAID, &json!([])), [""; 0]);
     let other = "I'm testing the lane now.";
     assert_eq!(stop(&d, other, &json!([])).len(), 1);

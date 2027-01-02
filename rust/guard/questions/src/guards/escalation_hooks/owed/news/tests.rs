@@ -270,6 +270,7 @@ fn short_news_is_held_by_its_own_words() {
 
 // Would catch news left among the uncounted rest at the GM's prompt, or let stand by every Stop.
 // Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+// SLOW: whole prompts and Stops over an owed list and its transcript
 #[test]
 fn it_is_named_first_at_a_prompt_and_holds_a_stop_after_an_hour() {
     let w = World::new("named");
@@ -285,9 +286,7 @@ fn it_is_named_first_at_a_prompt_and_holds_a_stop_after_an_hour() {
         "UserPromptSubmit",
         json!({"session_id": "s", "prompt": "morning"}),
     );
-    let [Answer::Print(said), ..] = &said[..] else {
-        panic!("nothing said")
-    };
+    let said = worded(said.first());
     let first = format!("make owed-done ID=<n>`:\n  #5 news for the GM: {SPLIT} (since 1970-01-01T00:16:40Z: say it to the GM");
     assert!(said.contains(&first), "{said}");
     assert!(said.contains("and 2 more due"), "{said}");
@@ -296,9 +295,8 @@ fn it_is_named_first_at_a_prompt_and_holds_a_stop_after_an_hour() {
     assert!(w.turn(&["Good morning."]).is_empty());
     karo_text::env::set("KARO_OWED_NOW", "4600");
     let held = w.turn(&["Good morning."]);
-    let Some(Answer::Refuse(why)) = held.first() else {
-        panic!("not held")
-    };
+    let why = worded(held.first());
+    assert_eq!(worded(None), "");
     assert!(why.contains("OWED, DUE"), "{why}");
     assert!(why.contains("#5 news for the GM"), "{why}");
     // once: hours on it holds no other, and the prompt names it still
@@ -347,4 +345,30 @@ fn news_not_yet_due_is_named_at_the_gm_s_own_prompt_alone_and_all_of_it() {
     let his = owed::note(&w.0, &reads, true).unwrap();
     assert!(all.iter().all(|t| his.contains(t)), "{his}");
     assert!(!his.contains("more due"), "{his}");
+}
+
+// Would catch a tool call of the turn read as something the GM was told.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept
+#[test]
+fn only_the_turn_s_texts_are_what_the_gm_was_told() {
+    let d = karo_os::tempdir::TempDir::new("guard-told");
+    let check = json!({"subagent_type": "escalation-check"});
+    let call = json!({"type": "tool_use", "id": "a", "name": "Agent", "input": check});
+    let said = json!({"type": "text", "text": "Done."});
+    let turn = json!({"type": "assistant", "message": {"content": [said, call]}});
+    let path = d.join("t.jsonl");
+    std::fs::write(&path, format!("{turn}\n")).unwrap();
+    let event = Event {
+        name: "Stop".to_owned(),
+        input: json!({"transcript_path": path.to_string_lossy()}),
+    };
+    assert_eq!(super::told(&event), ["", "Done."]);
+}
+
+// What an answer says to the session; none where there is none.
+fn worded(answer: Option<&Answer>) -> &str {
+    match answer {
+        Some(Answer::Print(t) | Answer::Refuse(t)) => t,
+        _ => "",
+    }
 }

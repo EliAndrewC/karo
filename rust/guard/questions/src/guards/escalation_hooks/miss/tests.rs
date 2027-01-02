@@ -401,3 +401,13 @@ fn a_task_the_helper_answers_with_takes_the_question_s_misses() {
     assert_eq!(sent, vec![json!("S7"); 3]);
     assert!(!listed(&d).contains("due new words"));
 }
+
+// Would catch a message that corrects nothing opened as a row.
+// Asserts GM_ESCALATIONS_FILTERED.correction_names_question
+#[test]
+fn a_message_that_a_reader_holds_for_no_correction_opens_nothing() {
+    let d = TempDir::new("miss-none");
+    let read = |_: &str, _: &str, _: &str| Some(serde_json::json!({}));
+    assert_eq!(super::heard(&d, "go on", "done", &read), Ok(()));
+    assert!(!super::file(&d).exists());
+}

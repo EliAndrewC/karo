@@ -101,7 +101,7 @@ fn left(tree: &Path, head: &str, reply: &mut Reply) -> Result<(), String> {
 }
 
 // The commit `sha` alone brought onto `staging`: the new tip, none where `staging` holds its change already; or why it stops.
-fn alone(tree: &Path, sha: &str) -> Result<Result<Option<String>, String>, String> {
+pub(super) fn alone(tree: &Path, sha: &str) -> Result<Result<Option<String>, String>, String> {
     let tip = must(tree, &["rev-parse", *STAGING])?;
     if filing_held(tree, sha, &tip)? {
         return Ok(Ok(None));

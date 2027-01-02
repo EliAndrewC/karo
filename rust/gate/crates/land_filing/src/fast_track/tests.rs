@@ -11,6 +11,7 @@ use super::{
     carried, commit, filed, lacks_code, must, not_spec, promotable, promote, spec_only,
     under_staging, Track, Unmoved,
 };
+use karo_gate_land_base::branches::Swap;
 use karo_gate_land_base::testkit::{held, TASKS};
 
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
@@ -812,4 +813,30 @@ fn a_commit_lacks_code_where_develop_holds_a_mend_and_none_where_it_holds_filing
         &[(note, "ours\n"), ("rust/x.rs", "fn x2() {}\n")],
     );
     assert_eq!(lacks_code(&root, &s, &now), Ok(false));
+}
+
+// A fix of `staging`'s put onto `develop`: `staging` takes it first. Would catch `develop` moved with `staging` left behind it.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings
+#[test]
+fn a_fix_is_put_onto_develop_with_staging_taking_it_first() {
+    let (_d, root) = tiers("fast-track-put");
+    let d = git(&root, &["rev-parse", *DEVELOP]);
+    let fix = on(&root, &d, &[("rust/f.rs", "fn f() {}\n")]);
+    git(&root, &["update-ref", *STAGING, &fix]);
+    let c = on(&root, &d, &[("rust/c.rs", "fn c() {}\n")]);
+    let (swap, staging) = super::put(&root, &d, &fix, &c).unwrap();
+    assert!(matches!(swap, Swap::Moved));
+    assert_eq!(git(&root, &["rev-parse", *DEVELOP]), c);
+    assert!(holds(&root, &c, &staging));
+}
+
+// Would catch a tree made without a file it was asked to take.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.move_laid_whole
+#[test]
+fn a_file_the_commit_does_not_hold_is_said_and_no_tree_made() {
+    let (_d, root) = tiers("fast-track-lacked");
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    let lacked = ["docs/none.md".to_owned()];
+    let why = super::spec_files::moved(&root, &head, &head, &[], &lacked).unwrap_err();
+    assert_eq!(why, format!("{head} holds no docs/none.md"));
 }

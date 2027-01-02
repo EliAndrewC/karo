@@ -125,14 +125,18 @@ fn an_owe_on_a_condition_is_recorded_read_at_once_and_waits_on_nothing() {
     opens(&out, &head);
     ends(&out, "do it now, then: make owed-done ID=1\n");
     // not yet: recorded, and the call ends at once with no sleep; the watchdog wakes the session once it holds
-    let slept = || panic!("make owe waited");
+    let sleeps = std::cell::Cell::new(0);
+    let slept = || sleeps.set(sleeps.get() + 1);
     let (out, _, code) = run_while(
         &["owe", &at, "brief T39", &format!("ref:develop {b}")],
         &slept,
     );
     assert_eq!(code, 0);
     ends(&out, "close it with: make owed-done ID=2\n");
-    assert_eq!(list(&d).len(), 2);
+    assert_eq!((list(&d).len(), sleeps.get()), (2, 0), "make owe waited");
+    // the count does see a sleep
+    slept();
+    assert_eq!(sleeps.get(), 1);
     // the item's wait reads its own condition
     git(&d, &["update-ref", "refs/heads/develop", &b]);
     let (out, _, code) = run(&["wait-for", &at, "2"]);

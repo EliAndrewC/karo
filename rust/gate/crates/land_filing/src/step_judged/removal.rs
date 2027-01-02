@@ -23,8 +23,13 @@ pub(super) fn placed(tree: &Path, text: &str, step: &str, utc: &str) -> String {
     };
     let name = listed(id);
     let common = karo_gate_core::codeid::common_git_dir(tree).unwrap_or_default();
-    let list =
-        || run::worked(&common).map_or_else(|| run::standing_priority(&common), |r| r.priority);
+    let list = || {
+        let stands = || run::Run {
+            priority: run::standing_priority(&common),
+            ..run::Run::default()
+        };
+        run::worked(&common).unwrap_or_else(stands).priority
+    };
     let marked = named::read(&common).iter().any(|n| n.name == name);
     if marked && list().contains(&name) {
         return format!("; {name}, which takes it out, is on the list on the GM's word already");

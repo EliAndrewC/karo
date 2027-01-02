@@ -65,3 +65,19 @@ fn a_verdict_on_a_row_not_handed_in_stands_in_its_tree() {
     assert_eq!(asked(&w, ["one", "maybe", "r1", ""]).code, 2);
     assert_eq!(cli(&w.root, &[]).code, 2);
 }
+
+// Would catch a commit that made nothing, or a filing that stopped, said as filed.
+// Asserts BUILDER_STEP_WEIGHED.verdict_files_itself
+#[test]
+fn a_commit_of_nothing_and_a_stopped_filing_are_said() {
+    let w = World::new("step-judged-nothing", UNSET);
+    let why = committed(&w.root, "nothing").unwrap_err();
+    assert!(why.starts_with("its commit failed: "), "{why}");
+    let done = || "filed".to_owned();
+    assert_eq!(told(None, done()), Ok(done()));
+    let stopped = told(Some("no merge".to_owned()), done());
+    assert_eq!(
+        stopped,
+        Err("not filed, staging unmoved: no merge".to_owned())
+    );
+}

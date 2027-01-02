@@ -22,6 +22,7 @@ fn a_filing_still_at_work_says_its_step_until_it_ends() {
     step("after the end");
     // a filing that ends within the minute says nothing
     drop(watch());
+    super::said("file-staged: a line on stderr");
 }
 
 #[test]

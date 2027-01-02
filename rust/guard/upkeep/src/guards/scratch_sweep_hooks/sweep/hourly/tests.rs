@@ -562,9 +562,9 @@ fn a_sweep_records_its_start_before_the_lock_and_then_its_end_or_why_it_gave_up(
     let lock = flock_within(&c.state.join("lock"), 60.0).unwrap().unwrap();
     let r = run(&c, at(30), true);
     assert!(r.code == 1 && r.stderr.contains("another sweep holds the lock"));
-    let [start, end] = &lines(&c)[..] else {
-        panic!("not two lines");
-    };
+    let said = lines(&c);
+    assert_eq!(said.len(), 2, "not two lines");
+    let (start, end) = (&said[0], &said[1]);
     // no line that only starts or gives up reads as an end; the limit is 0 + 900 + 120 + 300 s
     assert!(start["utc"].is_null() && end["utc"].is_null());
     assert_eq!(start["limit"], 1320.0);

@@ -62,3 +62,12 @@ fn the_coordinator_s_own_files_and_a_dispatch_s_pages_are_asked_nothing() {
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(said.stderr.contains("code, by hand"), "{}", said.stderr);
 }
+
+// Would catch a filing with nothing of its own to file asked about `HEAD`'s commit.
+// Asserts HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit
+#[test]
+fn a_filing_with_no_commit_of_its_own_asks_for_no_answers() {
+    let w = World::new("file-staged-hand-none", UNSET);
+    let asked = super::super::hand_answers::refusal(&w.root, &w.rev(*STAGING));
+    assert!(matches!(asked, Ok(None)));
+}

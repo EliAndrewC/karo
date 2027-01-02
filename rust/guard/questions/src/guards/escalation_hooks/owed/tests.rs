@@ -463,3 +463,15 @@ fn the_prompt_leaves_out_a_trigger_whose_task_is_ticked_on_staging() {
     owe(&["T1"]);
     assert_eq!(arbiter(&d, &Reads::made(&d, ""), None), None);
 }
+
+// Would catch a wait whose clock stands at no time, and a prompt's reads refused as no command.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept
+#[test]
+fn the_wait_s_clock_and_a_prompt_s_reads_are_served() {
+    assert!(super::wall() > 1_000_000_000);
+    super::slept(0);
+    let d = karo_os::tempdir::TempDir::new("guard-prompt-reads");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let args = ["prompt-reads", &d.to_string_lossy(), ""].map(str::to_owned);
+    assert_eq!(super::cli(&args).map(|r| r.code), Some(0));
+}

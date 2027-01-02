@@ -146,10 +146,8 @@ fn dirty(clone: &Path) -> bool {
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let tree = std::env::var("KARO_GUARD_TREE").map_or_else(
-        |_| std::env::current_dir().unwrap_or_default(),
-        karo_base::kept_tree::files,
-    );
+    let here = std::env::current_dir().unwrap_or_default();
+    let tree = std::env::var("KARO_GUARD_TREE").map_or(here, karo_base::kept_tree::files);
     judge(&Ctx {
         event,
         session,

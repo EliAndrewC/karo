@@ -1,6 +1,6 @@
 // A landing said in words, as `make owe` reads its `WHEN=`.
 
-use super::super::{cli_held, list};
+use super::super::{cli, list};
 use super::worded;
 use crate::guards::escalation_hooks::builds::matched;
 
@@ -15,7 +15,7 @@ fn an_owe_whose_words_name_a_landing_is_refused_with_its_condition() {
     let at = d.canonicalize().unwrap();
     let owe = |when: &str| {
         let args = ["owe", &at.to_string_lossy(), "x", when].map(str::to_owned);
-        cli_held(&args, &|| ()).unwrap()
+        cli(&args).unwrap()
     };
     let r = owe("490 T51 landed");
     assert_eq!(r.code, 2);

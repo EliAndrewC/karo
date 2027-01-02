@@ -176,12 +176,13 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
         );
         if d.join(plan_parts::PLAN).is_file() {
             let parts = plan_parts::write(&d)?;
-            if !parts.is_empty() {
-                said.push(format!(
+            let rolled = || {
+                format!(
                     "{home}/plan.md was past the {MD_BOUND}-byte md-size bar, so it rolled over (make plan-split, 477 T328): its oldest open sections moved whole into {}",
                     parts.iter().map(|p| format!("{home}/{p}")).collect::<Vec<_>>().join(", ")
-                ));
-            }
+                )
+            };
+            said.extend((!parts.is_empty()).then(rolled));
         }
         must(aside, &["add", "-A", "--", &home])?;
     }

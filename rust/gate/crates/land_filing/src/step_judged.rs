@@ -97,15 +97,29 @@ fn filed(
     let Some(new) = judged(&text, (step, key), (verdict, by, &now[..10]))? else {
         return Ok(format!("staging holds {verdict} on {step:?} already"));
     };
-    std::fs::write(&list, new).map_err(|e| format!("{PATH}: {e}"))?;
-    let subject = format!("{SUBJECT}{step:?} - {verdict} by its reader ({by})");
-    let (rc, out) = git(at, &["commit", "-q", "-m", &subject, "--", PATH])?;
+    crate::named(&PATH, std::fs::write(&list, new))?;
+    committed(
+        at,
+        &format!("{SUBJECT}{step:?} - {verdict} by its reader ({by})"),
+    )?;
+    let head = git(at, &["rev-parse", "HEAD"])?.1;
+    let done = format!("{step:?} - {verdict}, by {by}, filed onto staging");
+    told(file_rows(at, head.trim())?, done)
+}
+
+// The list committed in `at` under `subject`.
+fn committed(at: &Path, subject: &str) -> Result<(), String> {
+    let (rc, out) = git(at, &["commit", "-q", "-m", subject, "--", PATH])?;
     if rc != 0 {
         return Err(format!("its commit failed: {}", out.trim()));
     }
-    let head = git(at, &["rev-parse", "HEAD"])?.1;
-    match file_rows(at, head.trim())? {
-        None => Ok(format!("{step:?} - {verdict}, by {by}, filed onto staging")),
+    Ok(())
+}
+
+// `done`, unless the filing stopped at `stop`.
+fn told(stop: Option<String>, done: String) -> Result<String, String> {
+    match stop {
+        None => Ok(done),
         Some(stop) => Err(format!("not filed, staging unmoved: {stop}")),
     }
 }

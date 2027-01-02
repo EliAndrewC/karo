@@ -220,11 +220,25 @@ fn a_carried_backfill_past_the_bar_with_an_uncommitted_edit_refuses_the_msg_fili
 // Would catch a filing that takes a roll-over the session staged for work somebody began, or work beside it for a roll-over; and one that
 // takes a program's silence for its word.
 // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+// SLOW: the project's roll-over programs run over a repository
 #[test]
 fn a_staged_roll_over_of_the_project_s_file_is_its_program_s_to_tell() {
     use super::super::rolled::{only, rolled};
     let w = with_a_foreign_draft("file-staged-backfill-alone");
     assert!(!only(&w.root, BACKFILL_MD), "a file of nobody's");
+    // a plan.md is its feature's whole text's to tell: alone while the index reads as HEAD does
+    put(&w.root, PLAN_MD, &plan_of(32..=33));
+    git(&w.root, &["add", "--", PLAN_MD]);
+    git(&w.root, &["commit", "-qm", "a plan"]);
+    assert!(only(&w.root, PLAN_MD));
+    put(&w.root, PLAN_MD, &plan_of(32..=34));
+    git(&w.root, &["add", "--", PLAN_MD]);
+    assert!(!only(&w.root, PLAN_MD));
+    // a file past the bar whose program moves nothing: no part is written or staged
+    rolls(&w, "");
+    put(&w.root, ".git/over.sh", "true");
+    put(&w.root, BACKFILL_MD, &backfill_of(40));
+    assert_eq!(rolled(&w.root, &[BACKFILL_MD.to_owned()]), Ok(Vec::new()));
     let part = BACKFILL_MD.replace(".md", "/44.md");
     rolls(&w, "cat");
     assert!(only(&w.root, BACKFILL_MD) && only(&w.root, &part));

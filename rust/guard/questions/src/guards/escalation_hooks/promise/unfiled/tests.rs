@@ -580,3 +580,25 @@ fn a_copy_of_what_staging_holds_passes_beside_a_kept_ref() {
     git(&d, &["commit", "-q", "-m", "the tree's copy"]);
     assert_eq!(idle(&d), "");
 }
+
+// Would catch a commit read as filed where `staging` lacks a line it added or still holds one it took out.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions
+#[test]
+fn a_change_is_held_where_staging_has_its_lines_among_others() {
+    let d = world("held-lines");
+    let main = checkout(&d);
+    let filed = |tree: &Path, text: &str, subject: &str| {
+        write(tree, "other.md", text);
+        git(tree, &["add", "other.md"]);
+        git(tree, &["commit", "-q", "-m", subject]);
+    };
+    filed(&d, "a\nold\n", "base lines");
+    git(&d, &["update-ref", "refs/heads/staging", "HEAD"]);
+    filed(&d, "a\nnew\n", "the change");
+    let sha = git_stdout(&d, &["rev-parse", "HEAD"]);
+    git(&main, &["checkout", "-q", "staging"]);
+    filed(&main, "a\nnew\nmore\n", "beside another's line");
+    assert!(super::held::held(&d, &sha));
+    filed(&main, "a\nold\nnew\n", "the taken line back");
+    assert!(!super::held::held(&d, &sha));
+}

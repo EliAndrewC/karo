@@ -604,3 +604,11 @@ fn the_words_that_point_back() {
         assert!(!super::earlier::points_back(s), "{s}");
     }
 }
+
+// Would catch a message read at a Stop where the read cannot be recorded, which would hold every Stop after it.
+// Asserts GM_ESCALATIONS_FILTERED.correction_names_question
+#[test]
+fn a_message_is_not_taken_where_its_reading_cannot_be_kept() {
+    let bare = karo_os::tempdir::TempDir::new("lapse-no-repository");
+    assert!(!super::taken(bare.path(), "s", "key"));
+}

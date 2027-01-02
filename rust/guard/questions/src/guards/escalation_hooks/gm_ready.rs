@@ -81,7 +81,7 @@ pub(super) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
 
 #[cfg(test)]
 mod tests {
-    use super::{named, Ready};
+    use super::{named, task, Ready};
 
     // A ready task is named by its feature and id whole: not inside a longer id, before or after.
     // Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
@@ -97,5 +97,19 @@ mod tests {
         assert!(named("your review (495 T43) waits", &r));
         assert!(!named("1495 T43 is ready", &r));
         assert!(!named("the task 495 T430", &r));
+    }
+
+    // Would catch a standalone task given a feature in `WHERE=`, which `make gm-answered` would not find.
+    // Asserts GM_REVIEW_AFTER_LANDING.ready_task_named
+    #[test]
+    fn a_task_is_given_as_where_takes_it() {
+        let of = |feature: &str, id: &str| Ready {
+            feature: feature.to_owned(),
+            id: id.to_owned(),
+            question: String::new(),
+            words: String::new(),
+        };
+        assert_eq!(task(&of("495", "T43")), "F495.T43");
+        assert_eq!(task(&of("standalone", "S3")), "S3");
     }
 }

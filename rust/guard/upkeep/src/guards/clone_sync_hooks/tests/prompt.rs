@@ -35,4 +35,11 @@ fn a_prompt_starts_no_sync_and_asks_git_once() {
     let before = git(&w.clone, &["rev-parse", "HEAD"]).out;
     quiet("behind");
     assert_eq!(git(&w.clone, &["rev-parse", "HEAD"]).out, before);
+    // the stand-in does catch a gate asked
+    let gate = w.tree.join(super::GATE);
+    let bash = std::process::Command::new("bash");
+    let words = [&*gate.to_string_lossy(), "own-make"];
+    let said = karo_os::tool::in_memory(&bash, &w.tree, &words).unwrap();
+    assert_eq!(said.code, 1);
+    assert_eq!(std::fs::read_to_string(&asked).unwrap(), "own-make\n");
 }

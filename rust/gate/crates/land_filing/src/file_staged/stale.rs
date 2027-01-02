@@ -65,9 +65,10 @@ pub(super) fn put_right(tree: &Path) -> Result<Vec<String>, String> {
     // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
     let _lock = clone_lock::held(tree, "make file-staged", clone_lock::WAIT)?;
     let stale = found(tree)?;
-    if !stale.is_empty() {
+    // in chunks, so that no path at all runs no command: a reset given none takes the whole index
+    for some in stale.chunks(500) {
         let mut args = vec!["--literal-pathspecs", "reset", "-q", "HEAD", "--"];
-        args.extend(stale.iter().map(String::as_str));
+        args.extend(some.iter().map(String::as_str));
         must(tree, &args)?;
     }
     Ok(stale)

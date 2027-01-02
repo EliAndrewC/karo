@@ -132,7 +132,7 @@ impl Config {
             })
             .collect();
         let pwd = std::env::current_dir().unwrap_or_default();
-        let own = std::env::var("KARO_GUARD_TREE").map_or_else(|_| pwd.clone(), PathBuf::from);
+        let own = std::env::var("KARO_GUARD_TREE").map_or(pwd.clone(), PathBuf::from);
         Self::from_vars(&vars, &own, &pwd.to_string_lossy())
     }
 
