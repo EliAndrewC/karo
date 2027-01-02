@@ -104,3 +104,17 @@
   tag and the file. `one_decision_in_scope`, `ident_held_at_filing` and `queued_at_filing` are taken out: each held a conversion's line alone.
 - **Rejected**: dropping the frame too: that no procedure stands does not settle what he asked for. S3515 asks it.
 - **Reopens**: a procedure written for another kind, or S3515 ruled.
+
+## No kind needs a procedure now, and how procedures stand to the kinds (2027-01-02, S2181)
+
+- **Weighed**: a procedure for implementation, tooling, documentation or research, which still share one opening and one close; and the GM's wish
+  that procedures be grouped under the kinds of change, so that kinds can be compared, split and joined (RN-189, RN-190).
+- **Measurements**: `measurements/2027-01-02/s2181-by-kind/` - of the tasks finished since 2026-12-26, no kind spent over 6.0% of its minutes on
+  the plan review and no type over 8.1%. The conversion that had prompted the proposal spent 13%, its hand-in and claims triage counted in.
+- **Taken**: no procedure is written now, as `small_change_unreviewed` of `PLAN_REVIEWED_BEFORE_TICK` has since taken the review off most tasks. Whether the
+  frame itself stays is S3515's question, for the GM.
+- **Taken**: the grouping as he asked it: one procedure may serve several kinds, and each task is counted under its own. `types.md` says so, and
+  names the command or script for each comparison. Answers RN-189 with `own_procedure_named`. Answers RN-190 with `own_procedure_named`.
+- **Rejected**: a standing report by procedure, or a bar at which a kind is split or joined: no procedure stands to be counted, and no kind's
+  figures have yet asked for either.
+- **Reopens**: a kind or type of 50 tasks or more (a GUESS) that spends over 13% of its minutes on the plan review, by the same script.

@@ -130,7 +130,7 @@ feature's `shape.md` names, read on `staging`.
 
 # Rollout: the rest of them
 
-No rollout has been run under these questions yet, so these two are mostly judgment and not experience.
+One rollout has been run under these questions, 538's.
 
 ## 9. What will stop the rollout, and how much would then be redone?
 
@@ -138,7 +138,7 @@ No rollout has been run under these questions yet, so these two are mostly judgm
   batch is small enough that redoing all of it would be bearable.
 - **DEEPER WHEN**: a batch meets a fault the trials did not. Then stop, fix it as in question 6, and check the pieces already done
   for that one fault.
-- **What happened**: nothing yet.
+- **What happened**: 538's rollout met no such fault. Its eight pieces took 25 minutes each at the mean, where the first trial had taken 101.
 - **From**: RN-227, RN-228: measure twice where a wrong guess is repeated a hundred times. Answers RN-228.
 
 ## 10. Is the old form gone everywhere?
@@ -191,9 +191,11 @@ hand. It keeps the checks and the plan review that any task of its size owes.
 
 # What this draft does not show
 
-- **It has not been tried on another overhaul.** A test on the conversions would prove nothing, as the questions were written from
-  them. The port to Rust, now counted as a changeover, is the nearest thing to try it on: it did its map
-  engine on a pilot first.
-- **Whether 14 trials is too many.** Questions 4 and 6 would likely have saved some. We cannot say how many.
+- **It has been tried from design to rollout on one other overhaul**, 538, where it was asked from the start; 532 was asked only how a rollout ends.
+- **Whether 14 trials is too many** (the GM's question, RN-227; S2181). Many is normal while each trial finds a fault that every piece would
+  meet, and a sign of something wrong earlier once a check over all the pieces could have found them. Both were so for the conversions: most of
+  the 52 fixes were to tools that all our work uses, and question 4's script, run only after trial 11, found three more at once. 538 asked
+  question 4 first and mended each cause before the next trial: 6 trials, with 4, 5, 3, 4, 2 and 0 faults that counted. One case each way, of
+  work that differs, so no number of trials is called too many: faults that stop falling are the sign (question 7).
 - **An overhaul can spread over several features.** This one runs through seven, some of which also hold tasks of other kinds. The
   answers have to move with the work, or each new feature will be asked again.

@@ -238,13 +238,15 @@ Two overlaps are worth knowing:
 - The kind **docs** covers measurements, records and documents together. Types part them, because a figure and a written rule go
   wrong in different ways.
 
-**Procedures stay under a change kind**, as the GM asked on 2026-12-12 (485's request.md). A procedure is the steps of work already
-understood; a question list is what must be thought about. So a task runs at most one procedure, found through its kind, and is
-asked the questions of every type it has. The two written first, both under `docs`, are retired (S2629):
+<!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->
+**Procedures stay under a change kind**, as the GM asked on 2026-12-12 (485's request.md). Answers RN-190. A procedure is the steps of work already
+understood; a question list is what must be thought about. So a task runs at most one procedure, and is asked the questions of every
+type it has. One procedure may serve tasks of several kinds, by its tag, and is counted under the kind each task carries. None stands now: the
+two written, for the decisions' conversion, ended with it (S2629), and no kind needs one (S2181).
 
-- **Process-decision conversion** was for tasks of the type Rule text. Of the 19 finished conversion tasks, 18 were filed as `local`,
-  though, so comparing the kinds would count their cost in the wrong place.
-- **Verdict-apply** was one step inside a conversion's close-out. It was never a task, so it carried no kind and no type.
+**What the kinds and types are compared by**, for when one should be split or two joined: tokens by `make usage-report` (by first type),
+follow-ups by `make pre-review-figures` (by kind), minutes and turns by the script of
+`docs/process/PROCEDURE_BY_TASK_KIND/measurements/2027-01-02/s2181-by-kind/`. Bugs are counted by no kind.
 
 The five sorts of task first named for 485 find their place as follows. Conversion is a procedure. Research and documentation are
 types (Research, Rule text). "Tooling" is half of the kind label already (`/tooling` or `/map`). "Implementation" is too wide for

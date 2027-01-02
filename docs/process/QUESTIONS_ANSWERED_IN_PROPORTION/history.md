@@ -86,3 +86,12 @@
 - **Rejected**: the bar kept beside the judgment: the GM's words end the trials on the judgment "regardless of what the actual time thresholds are".
 - **Rejected**: a bar of three coverage runs: the GM put the judgment in its place; it stays a flag in `overhaul.md` question 7.
 - **Reopens**: a rollout stopped by a fault its last trial had shown though the line said none was left.
+
+## How an overhaul is recognized, and whether 14 trials is too many (2027-01-02, S2181, `shape_asked_once_a_phase`)
+
+- **Weighed**: what RN-227 left open: how a later feature is known for an overhaul, and whether that many trials is normal.
+- **Taken**: the first is S1091's: a spec says its shape. The six specs that carry the line say Overhaul, Changeover, Target or none.
+- **Taken**: an answer to the second in `overhaul.md`, from the conversions' 14 trials and 538's 6: no number is too many, and faults that stop falling
+  are the sign. The page had still said that it was tried on no other overhaul. Answers RN-227 with `overhaul_proven_before_rollout`.
+- **Rejected**: a bar on the number of trials: two overhauls are too few to draw it from, and the GM has ruled that no count ends them (2027-01-01).
+- **Reopens**: an overhaul asked question 4 first that still takes more than 14 trials.

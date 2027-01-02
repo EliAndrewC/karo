@@ -6,6 +6,12 @@
     {
       "kind": "event",
       "case": "more than 5% of the last 50 tasks closed by a procedure mended later for a fault a plan review reads for (a GUESS); or a self-assessment run that finds a brief refused for a fault its filing should have held"
+    },
+    {
+      "kind": "looks",
+      "task": "S2181",
+      "rule": "own_procedure_named",
+      "minor": "document: pages that say how procedures stand to the kinds of task, with the figures behind it; nothing runs differently"
     }
   ],
   "enforcement": [
