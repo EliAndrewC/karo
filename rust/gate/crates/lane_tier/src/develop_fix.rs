@@ -17,6 +17,9 @@
 //    snapshot in flight lacks the fix. `staging` takes the new commit, `develop` is moved to it (`fast_track::put`), and the runner is
 //    started again whatever came of the move. A skipped check is written down as owed before the move, and promotion's runner runs it
 //    once it works again and takes the fix back out where it is red (`snapshot/skipped.rs`). A filing of documents that moved `develop` meanwhile has the fix picked again, untested.
+//    The shared compiler cache is not filled before this move, unlike `promotion_fix.rs`: the runner, started at once, fills it within
+//    minutes, and a fill here would hold the fix off `develop` for as long as a fill takes (S3758, measured).
+//    PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
 // 5. One `develop-fix` line is written, one `owed` line that the session passes on to the GM, who is asked nothing, and the tools'
 //    refresh started, as at any move of `develop`. Main takes nothing here.
 

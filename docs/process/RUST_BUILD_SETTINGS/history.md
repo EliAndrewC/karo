@@ -181,3 +181,13 @@
 - **Rejected**: anything for the short fills: 38 of 143 were short, and 0 of 27 after 2027-01-01T18:30Z.
 - **Measurements**: `measurements/2027-01-01/standalone-s3585-unfilled-moves/results.md`.
 - **Reopens**: a promotion-fix move whose `run` line holds no `rust-fill` of exit 0, more than one in ten.
+
+## `make develop-fix` moves `develop` with no fill of the compiler cache (2027-01-01, S3758, `unchanged_from_cache`)
+
+- **Weighed**: a further attempt after S3585, not enough because a case was left: it filled before `make promotion-fix`'s move and did not look at
+  `make develop-fix`, whose scratch tree stores nothing either. **The cause**: a tree that is not promotion's compiles past the cache.
+- **Taken**: no fill. 2 moves since 2026-11-28, and neither had a library of its scratch tree's compiled again before promotion's next fill, which ended
+  under 2 minutes later with 88 of 88 standing. A fill would hold the fix off `develop`, the runner stopped, a median 148 s.
+- **Rejected**: `rust-fill` in promotion's tree while the runner is paused, as `filled` does: it delays the one move that is urgent, to save nothing seen.
+- **Measurements**: `measurements/2027-01-01/standalone-s3758-develop-fix-fill/results.md`.
+- **Reopens**: over 600 s a day (a GUESS) of library compiles in builders' trees after `develop-fix` moves, by its `count.js`.

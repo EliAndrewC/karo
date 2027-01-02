@@ -30,6 +30,10 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.few_lints_allowed"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
+      "citation": "//    PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/promotion_fix.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
@@ -172,6 +176,7 @@
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
     "rust/gate/crates/lane/src/lane.rs",
+    "rust/gate/crates/lane_tier/src/develop_fix.rs",
     "rust/gate/crates/lane_tier/src/promotion_fix.rs",
     "rust/gate/crates/lane_tier/src/promotion_fix/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/served.rs",
@@ -335,6 +340,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S3585"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S3758"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -655,6 +664,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S3585"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S3758"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
@@ -1845,6 +1858,18 @@
       "name": "S3585"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3758-develop-fix-fill/count.js",
+      "name": "S3585"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3758-develop-fix-fill/results.md",
+      "name": "S3585"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2027-01-01/standalone-s3758-develop-fix-fill/results.md",
+      "name": "S3758"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",
       "name": "S3326"
     },
@@ -2061,6 +2086,10 @@
     {
       "file": "rust/gate/crates/lane/src/lane.rs",
       "rule": "RUST_BUILD_SETTINGS.few_lints_allowed"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/promotion_fix.rs",
