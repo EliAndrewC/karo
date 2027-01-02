@@ -138,3 +138,14 @@
 - **Rejected**: the past holds dated from the session's calls: no log of the pool tells them.
 - **Measurements**: `measurements/2027-01-01/s3764-hold-set/results.md`.
 - **Reopens**: a look whose reader finds under `between-builders-min` minutes in which a named hold stood, or a real wait under `held-off-min`.
+
+## A hold of a whole feature or of a category is left out of the minutes between two builders, as a task's own is (2027-01-01, S3766, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S3764, not enough because a case was left: it logged and read a task's own hold, and
+  `category::set` wrote no line while `waits.rs` read a hold named `417` as no task. **The cause**: each kind of hold is set and read by its own code.
+- **Taken**: `category::set` and `category::clear` write `hold-category-set`, with the open tasks covered, and `hold-category-lifted`;
+  `waits.rs` reads a bare feature number as its every task, and ends each hold by its own lift.
+- **Rejected**: the `hold-set` event for a category too: its other readers would take the covered tasks for tasks held or lifted by name.
+- **Rejected**: pace asking which tasks a category takes: a task filed under the hold has had no builder, so the list at the setting is enough.
+- **Measurements**: `measurements/2027-01-01/s3766-hold-kinds/results.md`.
+- **Reopens**: a look whose reader finds under `between-builders-min` minutes in which a category's or a whole feature's hold stood.

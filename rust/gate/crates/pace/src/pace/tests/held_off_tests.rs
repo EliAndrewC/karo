@@ -341,3 +341,32 @@ fn a_hold_the_pools_log_tells_as_set_is_not_lost_between_two_builders() {
     let held = [120.0, 0.0, 60.0];
     assert_eq!(split(&w.look(T0)), held.map(|h| (300.0 - h, h)));
 }
+
+// Catches a hold of a whole feature or of `make pool-hold CATEGORY=` told as lost time (S3766), and one of two holds of a task ended by the
+// other's lift.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_whole_features_hold_and_a_categorys_are_not_lost_between_two_builders() {
+    let all = [("417", "T1", 300.0), ("standalone", "S1", 300.0)];
+    let w = world("pace-held-whole", &all);
+    let pool = |clock: &str, mut v: Value| {
+        v["utc"] = json!(at(clock));
+        keep_at(&w.place.common.join("builder-pool.log"), &v);
+    };
+    for task in ["417 T1", "standalone S1"] {
+        pool("01:00", json!({"event": "release", "detail": task}));
+        brief(&w, "04:00", task, &Value::Null);
+    }
+    pool("01:00", json!({"event": "hold-set", "names": ["417"]}));
+    pool("02:00", json!({"event": "hold-lifted", "names": ["417"]}));
+    let lane = |event: &str, names: Value| json!({"event": event, "category": "type:Lane", "names": names});
+    pool("01:00", lane("hold-category-set", json!(["standalone S1"])));
+    // another hold's lift, which ends nothing of the category's
+    pool(
+        "01:30",
+        json!({"event": "hold-lifted", "names": ["standalone S1"]}),
+    );
+    pool("03:00", lane("hold-category-lifted", json!([])));
+    let held = [60.0, 120.0];
+    assert_eq!(split(&w.look(T0)), held.map(|h| (300.0 - h, h)));
+}

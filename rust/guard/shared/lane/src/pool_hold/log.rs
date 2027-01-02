@@ -13,6 +13,27 @@ pub const EVENT: &str = "hold-lifted";
 // That of a setting's line.
 pub const SET: &str = "hold-set";
 
+// The events of a category's hold ([`super::category`]): names of their own, so that no reader of the two above takes a category's tasks
+// for tasks held or lifted by name.
+pub const CATEGORY_SET: &str = "hold-category-set";
+pub const CATEGORY_LIFTED: &str = "hold-category-lifted";
+
+// The hold of `category` about to be set (`event` [`CATEGORY_SET`], `tasks` the open tasks it covers then, `for` its reason) or lifted.
+//
+// # Errors
+// The log's path and the write's error.
+pub(super) fn category(
+    common: &Path,
+    event: &str,
+    (category, tasks): (&str, &[&str]),
+) -> Result<(), String> {
+    let utc = karo_os::iso::utc(karo_os::iso::now_secs());
+    line(
+        common,
+        &json!({"utc": utc, "event": event, "category": category, "names": tasks}),
+    )
+}
+
 // The holds of `names` under `common` about to be set for `reason`, ending at `until` (epoch seconds) or by the conditions `on`.
 //
 // # Errors

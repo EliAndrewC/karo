@@ -205,7 +205,16 @@ fn write(common: &Path, all: &[Category]) -> Result<(), String> {
 // # Errors
 // The file's path and the write's error.
 pub fn set(common: &Path, new: &[Category]) -> Result<(), String> {
+    // read before the lock: it asks git
+    let open = open_tasks(common);
     let _lists = super::lock::taken(common)?;
+    // those filed later are not listed: a task filed under the hold has had no builder, so pace has no gap of its to leave out
+    // PROCESS: `TARGET_TIME_RATCHETED.finished_tasks_looked_at`
+    for c in new {
+        let own = open.iter().filter(|w| c.takes(w));
+        let own: Vec<&str> = own.map(|w| w.name.as_str()).collect();
+        super::log::category(common, super::log::CATEGORY_SET, (&c.name, &own))?;
+    }
     let mut all = recorded(common);
     all.retain(|c| !new.iter().any(|n| n.name == c.name));
     all.extend(new.iter().cloned());
@@ -222,6 +231,9 @@ pub fn clear(common: &Path, names: &[String]) -> Result<Vec<String>, String> {
         .into_iter()
         .partition(|c| names.contains(&c.name));
     if !gone.is_empty() {
+        for c in &gone {
+            super::log::category(common, super::log::CATEGORY_LIFTED, (&c.name, &[]))?;
+        }
         write(common, &kept)?;
     }
     Ok(gone.into_iter().map(|c| c.name).collect())

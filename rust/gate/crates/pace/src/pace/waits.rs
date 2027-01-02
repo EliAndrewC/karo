@@ -2,13 +2,14 @@
 // [`super::held_off`], each cut to the task's own gaps, from a hand-in, a given tree or a light give-back to its next brief: the runner switched
 // off; the pool paused for the account's cap; a hand-in awaiting promotion, until the repair it brought is filed; a finished task briefed again;
 // and, after a hold or a light give-back, the queue for as long as no builder place stood empty. Also (S3764) a hold set by `make pool-hold` or
-// `make run-stop`, from its `hold-set` line to the `hold-lifted` one, or to the task's next brief.
+// `make run-stop`, from its `hold-set` line to the `hold-lifted` one, or to the task's next brief: a task's own hold, its whole feature's
+// (named by the number alone), or a category's (`CATEGORY=`, its `hold-category-set` line naming the tasks), each ended by its own lift.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use karo_text::names::{lane_dir, LANE_LOG, POOL_LOG};
+use karo_text::names::{is_key, lane_dir, LANE_LOG, POOL_LOG, STANDALONE};
 use serde_json::Value;
 
 use super::finished::{branch, closings, Closings};
@@ -20,11 +21,48 @@ const PAUSED: [&str; 2] = ["under the pool's pause", "the pool is paused"];
 
 pub type Span = (f64, f64);
 
+// A hold set or lifted.
+struct Held {
+    at: f64,
+    set: bool,
+    // which hold: a lift ends the setting of the same one alone
+    key: String,
+    // the task files a setting holds; a whole feature's is `F<n>.`, what each of its files opens with
+    of: Vec<String>,
+}
+
+// The holds that the line `v` of the pool's log at `at` sets or lifts: one for each name held, one for a category.
+fn holds(at: f64, v: &Value) -> Vec<Held> {
+    let (set, category) = match v["event"].as_str() {
+        Some("hold-set") => (true, false),
+        Some("hold-lifted") => (false, false),
+        Some("hold-category-set") => (true, true),
+        Some("hold-category-lifted") => (false, true),
+        _ => return Vec::new(),
+    };
+    let names = v["names"].as_array().into_iter().flatten();
+    let names = names.filter_map(Value::as_str);
+    let of = |n: &str| match is_key(n) && n != STANDALONE {
+        true => vec![format!("F{n}.")],
+        false => files(n, ""),
+    };
+    let held = |key: &str, of| Held {
+        at,
+        set,
+        key: key.to_owned(),
+        of,
+    };
+    match v["category"].as_str() {
+        Some(c) if category => vec![held(&format!("category {c}"), names.flat_map(of).collect())],
+        _ => names.map(|n| held(n, of(n))).collect(),
+    }
+}
+
 pub struct Waits {
     // each line of the pool's log about the look's tasks, with their files
     pool: Vec<(f64, Value, Vec<String>)>,
-    // when a hold was set (true) or lifted, on which task files
-    held: Vec<(f64, bool, Vec<String>)>,
+    // each setting and lift of a hold
+    held: Vec<Held>,
     // in which no builder could be started on any task
     stopped: Vec<Span>,
     // in which every builder place was taken
@@ -76,15 +114,7 @@ impl Waits {
         let filed = logged(&lane, "\"eject\"").into_iter();
         let filed = filed.filter_map(|(at, v)| Some((v["repair"].as_str()?.to_owned(), at)));
         let held = logged(&common.join(POOL_LOG), "\"hold-").into_iter();
-        let held = held.filter_map(|(at, v)| {
-            let set = match v["event"].as_str()? {
-                "hold-set" => true,
-                "hold-lifted" => false,
-                _ => return None,
-            };
-            let names = v["names"].as_array()?.iter().filter_map(Value::as_str);
-            Some((at, set, names.flat_map(|n| files(n, "")).collect()))
-        });
+        let held = held.flat_map(|(at, v)| holds(at, &v));
         Waits {
             held: held.collect(),
             pool,
@@ -148,15 +178,16 @@ impl Waits {
             let turn = self.full.iter().map(|(a, b)| (a.max(from), b.min(*brief)));
             asked.extend(turn.filter(|(a, b)| a < b));
         }
-        let of_it = || {
-            self.held
-                .iter()
-                .filter(|(.., of)| of.iter().any(|f| f == task))
-        };
-        for (from, ..) in of_it().filter(|(_, set, _)| *set) {
-            let lift = of_it().find(|(at, set, _)| !*set && at >= from);
-            let to = lift.map_or(f64::MAX, |(at, ..)| *at);
-            asked.push((*from, next(*from).map_or(to, |(brief, _)| to.min(*brief))));
+        let holds_it = |f: &String| f == task || (f.ends_with('.') && task.starts_with(f.as_str()));
+        for set in self
+            .held
+            .iter()
+            .filter(|h| h.set && h.of.iter().any(holds_it))
+        {
+            let lifts = |h: &&Held| !h.set && h.key == set.key && h.at >= set.at;
+            let to = self.held.iter().find(lifts).map_or(f64::MAX, |h| h.at);
+            let till = next(set.at).map_or(to, |(brief, _)| to.min(*brief));
+            asked.push((set.at, till));
         }
         let mut out = Vec::new();
         for (from, to) in asked {

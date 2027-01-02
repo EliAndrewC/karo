@@ -166,10 +166,30 @@ fn a_recorded_category_holds_its_type_domain_or_feature_until_it_is_lifted() {
     assert_eq!(lifted, ["/tooling", "F417"]);
     clear(&common, &words(&["type:Lane"])).unwrap();
     assert!(!common.join(FILE).exists());
+    // each setting and lift is a line of the pool's log, which pace reads (S3766)
+    // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+    let text = std::fs::read_to_string(common.join(karo_text::names::POOL_LOG)).unwrap();
+    let lines: Vec<serde_json::Value> = text
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let of_lane: Vec<_> = lines
+        .iter()
+        .filter(|v| v["category"] == "type:Lane")
+        .collect();
+    let told: Vec<_> = of_lane
+        .iter()
+        .map(|v| v["event"].as_str().unwrap())
+        .collect();
+    assert_eq!(told, ["hold-category-set", "hold-category-lifted"]);
+    assert_eq!(of_lane[0]["names"], json!(["standalone S4"]));
     std::fs::write(common.join(FILE), "{torn").unwrap();
     assert_eq!(standing(&common), []);
     let gone = common.join("no/such");
-    assert!(set(&gone, &all).unwrap_err().contains(FILE));
+    // the log line goes first, and is what fails
+    assert!(set(&gone, &all)
+        .unwrap_err()
+        .contains(karo_text::names::POOL_LOG));
 }
 
 // Catches a word read as a category it does not name, and a switch's own category given a second record.

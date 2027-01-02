@@ -290,6 +290,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.target_is_a_row"
     },
     {
+      "file": "rust/guard/shared/lane/src/pool_hold/category.rs",
+      "citation": "// PROCESS: `TARGET_TIME_RATCHETED.finished_tasks_looked_at`"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/figure.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
@@ -468,6 +472,8 @@
     "rust/gate/crates/tree/src/measure/ratchet.rs",
     "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/unasked/tests.rs",
+    "rust/guard/shared/lane/src/pool_hold/category.rs",
+    "rust/guard/shared/lane/src/pool_hold/category/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/tests.rs",
     "rust/guard/shared/lane_facts/src/figure.rs",
     "rust/guard/shared/lane_facts/src/shown.rs",
@@ -600,6 +606,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S3764"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S3766"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -1319,6 +1329,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S3766"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "537 T06"
     },
     {
@@ -1496,6 +1510,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3764-hold-set/results.md",
       "name": "S3764"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/2027-01-01/s3766-hold-kinds/results.md",
+      "name": "S3766"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
@@ -2310,6 +2328,14 @@
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/unasked/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.past_figure_worked"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/category.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/category/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
       "file": "rust/guard/shared/lane/src/pool_hold/tests.rs",
