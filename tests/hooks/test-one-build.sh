@@ -7,7 +7,8 @@
 # or `$TOOLS/good/<name>` - unless the GM agrees an exception, whose reason is then its row.
 # ASKED AND REFUSED (the GM, 2027-01-02, S3694): no speed-up compiles a copy of the tools to time it - "allowing tool compiles anywhere but
 # the one place or two places where they are needed has backfired so horribly in the past that it has genuinely set us back by weeks". Do not ask
-# again: time or count the changed part in its crate's tests, and compare develop's two kept builds after landing.
+# again: time or count the changed part in its crate's tests; develop's two kept builds are counted after landing (make kept-counts). A cargo that
+# would compile such a copy is refused (scripts/hooks/lib/tool-compile.sh, its cases in test-placed-cargo.sh, S3793).
 # Reads every file of: scripts/ Makefile
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 set -uo pipefail

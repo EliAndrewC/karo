@@ -16,6 +16,12 @@ ulimit -S -d hard # the bound of an own script whose cargo this serves (placed/o
 [ -n "${CARGO_CRATE_NAME:-}" ] && [ -z "${KARO_BUILD_SLOT_HELD:-}" ] || exec "$@"
 case $f in */.cache/karo-build-slots/jobserver-*) [ -d "/proc/${p%%-*}" ] && exec "$@" ;; esac
 
+# its cargo's own words and folder: a copy of the tools is compiled by no cargo but the launchers', which never come this far
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+if . "${BASH_SOURCE[0]%/*}/../hooks/lib/tool-compile.sh" 2>/dev/null && mapfile -d '' -t asked < "/proc/$PPID/cmdline"; then
+  ! tool_compile_refused "$(readlink "/proc/$PPID/cwd")" "${asked[@]:1}" || exit 1
+fi
+
 was= out=
 for a; do [ "$was" != --out-dir ] || out=$a; was=$a; done
 out=${out%/deps} out=${out%/examples} out=${out%/build/*}

@@ -398,6 +398,7 @@
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
     "docs/process/MEASURED_MAX_BUILDERS/history.md",
     "docs/process/MEASURED_MAX_BUILDERS/history/02.md",

@@ -456,6 +456,10 @@ tools_refresh() {
   fi
   # the link swapped in one rename: a call never finds no good build mid-move; the build before is kept (a runner may still run it)
   ln -sfn "good.$sha" "$TOOLS/good.link" && mv -T "$TOOLS/good.link" "$TOOLS/good" || return 1
+  # a speed-up that landed between the two builds is counted on both, which are linked aside before the pruning
+  # PROCESS: HOOK_AND_GUARD_BRANCH.kept_builds_counted
+  local counts=$TOOLS/good/scripts/hooks/lib/tool-counts.sh
+  [ -z "$good" ] || [ ! -x "$counts" ] || KARO_TOOLS_DIR=$TOOLS "$counts" lay "$clone" "$good" "$sha" < /dev/null
   tools_prune "$clone" "$sha" "$good"
   tools_replaced "$TOOLS/target"
   rm -f "$TOOLS/failed" "$TOOLS/notice"

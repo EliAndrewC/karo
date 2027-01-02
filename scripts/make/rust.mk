@@ -91,7 +91,7 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 scratch-build: export KARO_SCRATCH_DIR = $(value DIR)
 scratch-build: export KARO_SCRATCH_CARGO = $(value CARGO)
 scratch-build: export KARO_SCRATCH_TARGET = $(value TARGET)
-scratch-build:    ## [project] a cargo call in a scratch copy or a toy crate OUTSIDE this tree, on a compiler place as every build is; stopped, it ends its compilers too (S3448). This tree's own code is built by make rust-test and make builder-checks   DIR=<dir> CARGO="build -p <package>" [TARGET=<target dir>]
+scratch-build:    ## [project] a cargo call in a scratch copy or a toy crate OUTSIDE this tree, on a compiler place as every build is; stopped, it ends its compilers too (S3448). This tree's own code is built by make rust-test and make builder-checks; a program of the tools, or any compile by --profile tool, is refused wherever the folder is (S3793)   DIR=<dir> CARGO="build -p <package>" [TARGET=<target dir>]
 	@"$(TOOLS_AT)/scripts/gates/scratch-build.sh"
 
 # FR-008's timer (feature 449 T169): T99's method - each test alone, best of three, a fresh TMPDIR, the load of the machine taken out - which

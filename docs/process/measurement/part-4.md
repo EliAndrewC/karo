@@ -83,6 +83,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make sampler`, `make sampler-start`, `make sampler-stop` | the one memory and load sampler: its state, start it (a JSON line every ten seconds into `<git common dir>/karo-events/samples/`), stop it | `rust/gate/crates/measure_sampler/src/measure/sampler.rs` |
 | `make sampler-report` | the samples of a window as a table, a row for each count of pool trees held: memory, stalls, load, compilers, OOM kills; beneath it the processor's speed, temperature, power limit and throttled time | `rust/gate/crates/measure_sampler/src/measure/sampler.rs` (its `report`, `rust/gate/crates/measure_sampler/src/measure/sampler/report.rs`) |
 | `make callgrind` | a gate tool under valgrind's callgrind at a given commit: its total instructions | `scripts/gates/callgrind.sh` |
+| `make kept-counts` | what each landed speed-up of the tools saved, counted on develop's two kept builds: SAVED, NO GAIN or UNREAD | `scripts/hooks/lib/tool-counts.sh` |
 
 **The maps** (the map project's own reports are told in its repository)
 

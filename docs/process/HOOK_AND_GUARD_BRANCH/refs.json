@@ -98,12 +98,20 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "scripts/gates/placed/cargo",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "scripts/gates/project-suites.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
       "file": "scripts/gates/project-suites.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/gates/rustc-placed.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
       "file": "scripts/gates/static-run.sh",
@@ -154,8 +162,20 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
+      "file": "scripts/hooks/lib/tool-compile.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-counts.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.kept_builds_counted"
+    },
+    {
       "file": "scripts/hooks/lib/tool-refresh.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.kept_builds_counted"
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
@@ -238,6 +258,10 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.kept_builds_counted"
+    },
+    {
       "file": "scripts/make/trees.mk",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
@@ -257,8 +281,11 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
     "Makefile",
+    "docs/generated/make-targets.html",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/COMPILER_PLACES_SHARED/CLAUDE.md",
+    "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
@@ -270,6 +297,8 @@
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/CLAUDE.md",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history/01.md",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
@@ -327,17 +356,22 @@
     "scripts/gates/callgrind.sh",
     "scripts/gates/karo-gate.sh",
     "scripts/gates/last-run.sh",
+    "scripts/gates/placed/cargo",
     "scripts/gates/project-suites.sh",
+    "scripts/gates/rustc-placed.sh",
     "scripts/gates/static-run.sh",
     "scripts/hooks/karo-guard.sh",
     "scripts/hooks/karo-hook",
     "scripts/hooks/karo-kept.sh",
     "scripts/hooks/lib/tool-command.sh",
+    "scripts/hooks/lib/tool-compile.sh",
+    "scripts/hooks/lib/tool-counts.sh",
     "scripts/hooks/lib/tool-refresh.sh",
     "scripts/hooks/lib/tool-running.sh",
     "scripts/hooks/lib/tool-source.sh",
     "scripts/land-tooling.sh",
     "scripts/make/hooks.mk",
+    "scripts/make/measure.mk",
     "scripts/make/trees.mk",
     "scripts/state-sync.sh",
     "scripts/sync-with-main.sh",
@@ -354,10 +388,12 @@
     "tests/hooks/test-makefile-layout.sh",
     "tests/hooks/test-one-build.sh",
     "tests/hooks/test-parts.2.sh",
+    "tests/hooks/test-placed-cargo.sh",
     "tests/hooks/test-project-suites.sh",
     "tests/hooks/test-project-tools.sh",
     "tests/hooks/test-setup-dev-env.sh",
-    "tests/hooks/test-static-run.sh"
+    "tests/hooks/test-static-run.sh",
+    "tests/hooks/test-tool-counts.sh"
   ],
   "names": [
     {
@@ -371,6 +407,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
       "name": "scripts/hooks/karo-hook"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
+      "name": "S12"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -387,6 +427,14 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "scripts/gates/project-suites.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "scripts/hooks/lib/tool-compile.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "scripts/hooks/lib/tool-counts.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -470,6 +518,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S3602"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S3635"
     },
     {
@@ -478,11 +530,19 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S3677"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S3682"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S3694"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S3793"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -682,6 +742,14 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "scripts/hooks/lib/tool-compile.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "scripts/hooks/lib/tool-counts.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "scripts/hooks/lib/tool-running.sh"
     },
     {
@@ -695,6 +763,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "S3635"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S3793"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -719,6 +791,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-01/s3635-static-elsewhere/results.md",
       "name": "S3635"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/2027-01-02/s3793-tool-compiles/look.sh",
+      "name": "S3793"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
@@ -891,6 +967,10 @@
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
+      "file": "docs/process/COMPILER_PLACES_SHARED/CLAUDE.md",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "rule": "HOOK_AND_GUARD_BRANCH.crash_falls_back"
     },
@@ -913,6 +993,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "HOOK_AND_GUARD_BRANCH.left_tests_run_next"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
       "file": "docs/process/audits/guard-memory-bound.md",
@@ -1123,8 +1207,16 @@
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
+      "file": "scripts/gates/placed/cargo",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "scripts/gates/project-suites.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/gates/rustc-placed.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
       "file": "scripts/gates/static-run.sh",
@@ -1175,8 +1267,20 @@
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
+      "file": "scripts/hooks/lib/tool-compile.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-counts.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.kept_builds_counted"
+    },
+    {
       "file": "scripts/hooks/lib/tool-refresh.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.kept_builds_counted"
     },
     {
       "file": "scripts/hooks/lib/tool-refresh.sh",
@@ -1209,6 +1313,10 @@
     {
       "file": "scripts/make/hooks.mk",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "HOOK_AND_GUARD_BRANCH.kept_builds_counted"
     },
     {
       "file": "scripts/make/trees.mk",
@@ -1287,6 +1395,10 @@
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
+      "file": "tests/hooks/test-placed-cargo.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "tests/hooks/test-project-suites.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
@@ -1301,6 +1413,10 @@
     {
       "file": "tests/hooks/test-static-run.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "tests/hooks/test-tool-counts.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.kept_builds_counted"
     }
   ]
 }

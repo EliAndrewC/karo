@@ -797,7 +797,9 @@ elif stale; then
   # looks there. The drawing programs keep the tool profile: a map's engine id is its binary's, and their run is the work.
   # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap
   CHEAP= PROFILE=tool OUT=tool
-  if [ -n "${TOOLS_CLONE:-}" ] && { gate_like || [ "$SHARED" = karo-rust ] || [ -n "$SIDE" ]; } && tools_builder_tree "$TREE"; then
+  # and so is that of a copy in a builder's scratch, a repository of its own or none, known by its task's name (S3793)
+  if { gate_like || [ "$SHARED" = karo-rust ] || [ -n "$SIDE" ]; } \
+    && { [[ $TREE/ =~ /([0-9]+-t|standalone-s|main-r)[0-9]+[^0-9] ]] || { [ -n "${TOOLS_CLONE:-}" ] && tools_builder_tree "$TREE"; }; }; then
     # THE TEST BUILD THAT STANDS IS WHAT IT IS MADE FROM (S134): `--examples`, of which no program has one, makes cargo count the
     # dev-dependencies' features (`testkit`), the set the tree's tests compiled every crate with. Without it each was compiled again:
     # 26 crates in 331 s for the checks' program, against 4 in 15 s. Which of the two runs, a test or a program: `rust/gate/crates/core/src/program.rs`

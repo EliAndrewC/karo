@@ -364,11 +364,12 @@ parts.3	28	decision 1	program 1, shell 1	Whether the message check for one guard
 parts.3	16	decision 0.8, make 0.2, shell 0.2	-	Whether the suites target refuses variables and names it does not take, and asked for one suite runs that one alone, with its shards side by side.
 parts.3	9	decision 0.5, program 0.5, shell 0.5	-	Whether a red, signalled or unbuildable run ends red, names what failed and keeps the failing log.
 parts.3	3	decision 1	-	Which guards may go without a shell suite, and whether a roster name with no file runs its suite while a suite on no roster fails the run.
-placed-cargo	5	shell 1, program 1	-	Whether a cargo found by name takes one of the machine's limited compiler places only when it builds, keeps its words and exit, and logs the build.
-placed-cargo	3	shell 1, program 1	-	Whether stopping or killing a running build, which the suite itself starts, also ends its compiler.
-placed-cargo	3	make 1, program 0.33	repo 1	Whether the scratch-build target builds a copy outside the tree on a place into the named target, and refuses a folder of the tree or missing arguments.
-placed-cargo	2	decision 2	-	Whether a build is filed to the task it began for when its tree is handed on meanwhile.
-placed-cargo	11	decision 0.5, program 0.5	-	Whether a compile that bypassed the named cargo, a real cargo's included, takes a place when it should, one at a time per build, and frees it or never starts when stopped.
+placed-cargo	9	launcher 1, shell 1	-	Whether a compile, through the cargo first on the PATH or a real cargo's compiler wrapper, takes one of the machine's places and keeps its own words and exit status, while a question to cargo, a compile under a build that already has a place and one on the pool's own jobserver take none.
+placed-cargo	4	launcher 1.25, shell 1.25, wait 0.5	-	Whether a machine place is held while a compile runs and freed once it ends or is killed, leaving nothing behind, and whether one build's compiles run one at a time.
+placed-cargo	4	launcher 1, shell 2, wait 0.25	-	Whether stopping or killing a running cargo, or the process the caller started for it, also ends its compiler, and whether a compile still waiting its turn when its cargo is killed never starts.
+placed-cargo	4	launcher 0.5, shell 0.5, decision 0.5	-	Whether the line written for a build is there, marks an optimized build as such, and names the task the build began for when its pooled tree changes holder during the build, naming none when the holder stays.
+placed-cargo	3	make 0.33, shell 1.33, launcher 0.33	copy 1	Whether make scratch-build runs the given cargo words in a scratch copy, on a place and into the named target, and refuses a folder in this tree, missing words or a folder that does not exist.
+placed-cargo	22	decision 1	launcher 1	Whether a request that would compile a copy of the tools, by its folder and cargo words, through make scratch-build or by a real cargo's full path, is refused while other requests pass, with the make scratch-build refusal running nothing, saying what to do instead and being logged.
 plan-gate	8	copy 1, git 2, decision 1	repo 1, launcher 1	Whether a push from a scratch repository is passed or refused according to the feature's ticked tasks, plan and plan review, with a refusal recorded.
 plan-gate	5	decision 1	copy 1, git 2	Whether an escape offered where nothing is owed is passed with a note to drop it and left unrecorded.
 plan-gate	6	decision 1	copy 1, git 2	Whether an escape passes a refused push only with a reason, and is recorded with what was held.
@@ -457,6 +458,10 @@ sync-with-main	25	decision 1, git 5, copy 2	git 2	Where work is staged, the coor
 sync-with-main	27	decision 1, git 3, copy 1, shell 0.3, wait 0.3	-	A sync-in facing a slow or failing render, a busy lock or a remote that hangs has to go on without waiting for it, run one render at a time and report a render or fetch that failed.
 sync-with-main	22	decision 1	shell 1, git 4, copy 2	The edit hook's sync-in is checked for whether any of its questions to the project's gate could start a build and whether each of its steps is recorded, while a sync-in by hand may still build.
 sync-with-main	7	decision 1, git 1	-	Handing in a task has to use the gate of the coordinator's tree or be refused when that tree is unknown, and a scratch repository's request to an SSH remote has to fail at once with a message, without reaching the network.
+tool-counts	6	git 2, decision 1	repo 1, program 1	Whether each change in a scratch repository that landed a count is judged, from the builds before and after it, as saved, no gain or unread: by the whole run's instructions or a named function's, against the least it was to save, and unread where the function is in neither build, the two builds are the same or one cannot be counted.
+tool-counts	3	decision 1	shell 2	What else a request to count leaves behind: the named input file reaches the counted program on stdin, a count file naming no task by its id is reported and starts nothing, and the copies of the programs are gone once counted.
+tool-counts	1	decision 1	-	Whether the summary of all counts gives the right totals of saved, no gain, unread and not yet counted.
+tool-counts	2	decision 1, shell 1	-	Whether a count with no result, its result removed from the scratch counts, is shown as not yet counted, and whether the next request makes that one alone.
 ttt-page-hooks	4	decision 1	launcher 1	Whether a model's command or file read of a report's page is refused, naming the command that prints that report as text.
 ttt-page-hooks	3	decision 1	-	Whether a listing of the report folder and a read of the text form pass.
 ttt-page-hooks	2	decision 1	-	Whether the escape with a reason lets the page be read, and the guard's firings are recorded.

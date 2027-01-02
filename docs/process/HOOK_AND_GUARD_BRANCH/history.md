@@ -116,3 +116,16 @@
 - **Rejected**: the dead links left for a step back of the running build, as S3421 did: a step back is a move, and each move lays what is lacked.
 - **Measurements**: `measurements/2027-01-01/s3635-static-elsewhere/results.md`.
 - **Reopens**: a step of `make static` red in a listed project over a file, a suite or a link of ours.
+
+## A cargo that compiles a copy of the tools is refused, and a speed-up is counted on develop's two kept builds (2027-01-02, S3793, `guard_from_develop`, `kept_builds_counted`)
+
+- **Weighed**: a further attempt after S3694 and S3602, not enough because nothing enforced the rule: the GM's no stood in a suite's head, and S3602 counted such a build
+  toward 10 minutes. S3677 took 26 minutes and 5,135 processor seconds for 3 code lines. **The cause**: an optimized gain could be shown in no way but by building one.
+- **Taken**: `scripts/hooks/lib/tool-compile.sh`, asked by the placed cargo and by the compiler wrapper of a cargo called by its full path. Tests and
+  checks of a part pass, and a toy crate. A launcher in a scratch copy builds unoptimized.
+- **Taken**: `scripts/hooks/lib/tool-counts.sh`, started as the refresh swaps its builds: later, the one before may be pruned (13 tips in 72 minutes once).
+- **Rejected**: an optimized build kept for a choice between two variants before either lands: one lands, is counted, and is taken out if it gains nothing.
+- **Rejected**: the unoptimized build of a program let pass in a scratch copy: a builder's tree has that by its launcher.
+- **Rejected**: a `RUSTC_WRAPPER` of the caller's own looked for: nothing of ours stands between such a cargo and the compiler.
+- **Measurements**: `measurements/2027-01-02/s3793-tool-compiles/look.sh`.
+- **Reopens**: an optimized compile of the tools outside the refresh, or right work refused.

@@ -115,6 +115,8 @@ pub(super) const NAMED: &[Entry] = &[
     Entry::Name("suite-lines"),
     // a gate tool's total instructions at a commit
     Entry::Script("scripts/gates/callgrind.sh"),
+    // what a landed speed-up of a tool saved
+    Entry::Script("scripts/hooks/lib/tool-counts.sh"),
 ];
 
 // What the check found: each problem a line with its fix, and the counts' line.

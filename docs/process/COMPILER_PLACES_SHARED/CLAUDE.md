@@ -6,6 +6,7 @@ A place is one compiler running at once (a `token` in the code). A build starts 
   setting `compiler-places`, 8 by default (a GUESS). To change it: `make tiers SET=compiler-places=<n> REASON="<why>"`.
 - `every_cargo_joins`: every real cargo that compiles joins the pool, tool builds and measurements too, and one that a script or a
   scratch copy calls by its name in a session the project starts. By hand: `make scratch-build DIR= CARGO=`. Stopped, such a build ends its compilers.
+  One that compiles the tools is refused (`HOOK_AND_GUARD_BRANCH.guard_from_develop`).
   One called by its full path there, or by a crate's test, compiles a crate at a time, each on a place; one given a `RUSTC_WRAPPER` does not.
 - `slots_hold_nothing_back`: a build waits for its first place alone, with no ceiling, never for one of the older build
   slots: each build still holds a slot, and it holds nothing back.

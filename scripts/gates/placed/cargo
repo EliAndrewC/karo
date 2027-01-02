@@ -26,6 +26,9 @@ case $verb in
   '' | fmt | metadata | tree | pkgid | locate-project | version | help | fetch | update | generate-lockfile | clean | new | init | add | remove | search | vendor) exec "$real" "$@" ;;
 esac
 [ -z "${KARO_BUILD_SLOT_HELD:-}" ] || exec "$real" "$@"
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+. "$here/../../hooks/lib/tool-compile.sh"
+! HOME=$BUILD_SLOT_HOME tool_compile_refused "$PWD" "$@" || exit 2
 
 # an optimized build is named so in its line, which `make pace` counts
 name=placed-cargo

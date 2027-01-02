@@ -32,7 +32,7 @@ PATH="$PLACED:$PATH" bash "$TMP/script.sh"; rc=$?
 is "a script's cargo, by its name: on a machine's place, its words and its exit its own" \
   "7 place=yes in=copy target= words=+stable --config a=b test -p x" "$rc $(cat "$TMP/ran")"
 is "...and its build's line written" 1 "$(grep -c -- '--root .*:7:placed-cargo' "$TMP/phases")"
-(cd "$TMP/copy" && "$PLACED/cargo" check --profile tool; cd "$TMP/copy" && CARGO_PROFILE_DEV_OPT_LEVEL=2 "$PLACED/cargo" check; "$PLACED/cargo" check --profile dev)
+(cd "$TMP/copy" && "$PLACED/cargo" check --release; cd "$TMP/copy" && CARGO_PROFILE_DEV_OPT_LEVEL=2 "$PLACED/cargo" check; "$PLACED/cargo" check --profile dev)
 is "...an optimized build, by its words or its environment, is named so in its line" 2 "$(grep -c -- ':placed-cargo-optimized' "$TMP/phases")"
 "$PLACED/cargo" metadata; rc=$?
 is "a question of cargo's takes no place" "7 place=no" "$rc $(cut -d' ' -f1 "$TMP/ran")"
@@ -59,6 +59,43 @@ scratch DIR="$TMP/copy" CARGO="test -p x" TARGET="$TMP/t" > /dev/null
 is "make scratch-build: in the copy, on a place, into the target named" "place=yes in=copy target=$TMP/t words=test -p x" "$(cat "$TMP/ran")"
 is "...a folder of this tree is refused" 1 "$(scratch DIR="$ROOT/rust" CARGO=test | grep -c 'stands in this tree')"
 is "...and a call with no words, or with no such folder" "1 1" "$(scratch DIR="$TMP/copy" | grep -c 'are required') $(scratch DIR="$TMP/none" CARGO=test | grep -c 'are required')"
+
+# a copy of the tools is compiled by no cargo but the launchers': S3677's build of one, and each other way to it
+# Asserts HOOK_AND_GUARD_BRANCH.guard_from_develop.
+W="$TMP/whole/rust"; mkdir -p "$W/gate" "$W/toy" "$TMP/named"
+printf '[workspace]\nmembers = ["gate"]\n[profile.tool]\ninherits = "release"\n' > "$W/Cargo.toml"
+printf '[package]\nname = "karo_gate"\n' > "$W/gate/Cargo.toml"
+printf '[package]\nname = "toy"\nedition = "2021"\n[dependencies]\nkaro_text = { path = "x" }\n' > "$TMP/named/Cargo.toml"
+printf '[package]\nname = "toy"\n' > "$TMP/copy/Cargo.toml"
+asked() { # <folder> <words>: refused or passed
+  . "$ROOT/scripts/hooks/lib/tool-compile.sh"; local w; read -ra w <<< "$2"
+  if tool_compile_why "$1" "${w[@]}"; then echo refused; else echo passed; fi
+}
+while IFS='|' read -r want at words; do is "$want: cargo $words, in ${at##*/}" "$want" "$(asked "$at" "$words")"; done <<EOF
+refused|$W|build --profile tool -p karo_gate
+refused|$TMP/copy|check --profile=tool
+refused|$W|build -p karo_gate_rustc
+refused|$W|+stable -q b --package=karo_guard@0.1.0
+refused|$W|run -pkaro_gate_lane -- -p x
+refused|$W|build
+refused|$W/gate|build
+refused|$W/gate|build --workspace
+refused|$TMP/copy|build --manifest-path $W/Cargo.toml
+refused|$W|test --release -p karo_gate_plan
+refused|$W|test -qr -p karo_gate_plan
+refused|$TMP/named|build --release
+passed|$TMP/named|build
+passed|$W|test -p karo_gate_plan
+passed|$W|test --no-run -p karo_gate -p karo_guard
+passed|$W|check
+passed|$W|build -p toy
+passed|$W|test -p x -- --release
+passed|$TMP/copy|build --release
+passed|$TMP/none|build
+EOF
+rm -f "$TMP/ran"; got=$(scratch DIR="$W" CARGO="build --profile tool -p karo_gate"); log="$H/.cache/l7r-tools/refused-compiles.log"
+is "make scratch-build of one: refused, nothing run, what to do instead said, and kept in the log" "1 none 1 1" \
+  "$(grep -c 'cargo: refused - this compiles the tools. own profile' <<< "$got") $(cat "$TMP/ran" 2>/dev/null || echo none) $(grep -c 'make kept-counts' <<< "$got") $(grep -c 'build --profile tool -p karo_gate$' "$log")"
 
 # A line names the task its build began for (S3726): a tree of the pool's, its holder changed while cargo runs
 # Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
@@ -122,4 +159,9 @@ mkdir -p "$TMP/toy/src"; printf '[package]\nname = "toy"\nversion = "0.1.0"\nedi
 rm -f "$MACHINE/holds.jsonl"
 (cd "$TMP/toy" && CARGO_BUILD_RUSTC_WRAPPER="$WRAP" CARGO_TARGET_DIR="$TMP/toy/t" "$home/.cargo/bin/cargo" build -q --offline); rc=$?
 is "a real cargo by its full path: built, on one place" "0 1" "$rc $(grep -c '"ev":"Token"' "$MACHINE/holds.jsonl")"
+# ...and refuses a program of the tools, whatever the cargo was called by
+# Asserts HOOK_AND_GUARD_BRANCH.guard_from_develop.
+sed -i 's/"toy"/"karo_gate"/' "$TMP/toy/Cargo.toml"
+got=$(cd "$TMP/toy" && CARGO_BUILD_RUSTC_WRAPPER="$WRAP" CARGO_TARGET_DIR="$TMP/toy/t2" "$home/.cargo/bin/cargo" build -q --offline 2>&1); rc=$?
+is "a real cargo by its full path, asked for a program of the tools: refused" "101 1" "$rc $(grep -c 'cargo: refused - this compiles karo_gate, a package' <<< "$got")"
 exit "$FAILED"

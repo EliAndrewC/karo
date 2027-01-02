@@ -14,7 +14,8 @@
 #
 # IT COMPILES NOTHING (the GM, 2026-12-24: "are you sure that these commands actually need to compile an old version at all?"). The before
 # is REF=, develop's kept build whose tool sources are that commit's (`tool-source.sh kept-at`); with none kept it stops and names the
-# nearest that is. The after is BIN=, the `karo-gate` the change's own tree has built already (KARO_GATE_OWN_BUILD=1 there).
+# nearest that is. BIN= is the `karo-gate` the change's own tree has built already (KARO_GATE_OWN_BUILD=1 there): UNOPTIMIZED, so never
+# an after to a REF=. No optimized one is made: two REF=s compare once the change has landed, which `make kept-counts` does by itself.
 # The binary runs from this tree's top with `KARO_GATE_TREE` set to it, as `karo-gate.sh` runs it, so `--root .` is this tree.
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 set -uo pipefail

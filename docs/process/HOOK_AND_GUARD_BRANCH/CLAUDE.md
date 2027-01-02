@@ -2,8 +2,18 @@ The guards and gate tools every call runs, and the scripts that start them, are 
 
 - `guard_from_develop`: `develop`'s refresh compiles `karo-guard`, `karo-gate` and `karo-rust`, and after them, where their own sources
   moved, the search program and the browser program (`l7r-embed`, `l7r-browser`); every tree, hook, runner and target runs
-  that kept copy. A builder's tree builds its own only to try its change of the tool's own code. Promotion's check tree builds none: a
+  that kept copy. A builder's tree builds its own, unoptimized, only to try its change of the tool's own code. No copy
+  is compiled to time it: a cargo met outside the launchers, by its name, its full path or `make scratch-build`, is refused a program of the tools
+  or of a whole workspace that holds them, any compile by `--profile tool`, and an optimized one of a part. Instead: time or count the changed part in its
+  crate's tests, old beside new. `cargo test -p <part>` and a toy crate pass. What this gives up: a choice between two variants by optimized
+  figures before either lands; one lands, is counted after, and is taken out if it gains nothing. Promotion's check tree builds none: a
   command the kept copy does not know is not run there, is no red, and is counted on the check's `left` as left to validation.
+- `kept_builds_counted`: what a speed-up of a tool saved is counted by `develop`'s refresh, on the build before the change and the one that holds it,
+  kept until read. The change lands a file `kept-count` in a `measurements/` folder, a word and its value a line: `task S12`, `program karo-gate`
+  (or `karo-guard`, `karo-rust`), `command <its words, which write nothing>`, `function <name>` for that one's inclusive instructions, which sets
+  the change apart from others between the two builds, `least <percent to save>`, and `input <a file beside it>` for stdin. `make kept-counts` says
+  SAVED, NO GAIN or UNREAD. It counts instructions alone: a change that saves waits, disk, locks or work side by side lands no such file, and a command
+  over logs that grow names a closed span of time. At NO GAIN the change is taken out again.
 - `left_tests_run_next`: where the command left so is `rust test` itself, `develop` still moves, one owed line tells the session the batch
   and the command, and each later promotion tests from the commit before that move until `develop` moves over a run that did test.
 - `shell_from_develop`: the scripts a hook runs, and the files its guard reads, are the copy kept with that build once it has parsed

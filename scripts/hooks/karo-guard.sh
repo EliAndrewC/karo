@@ -543,6 +543,8 @@ elif stale || failed_builder; then
         [ -z "${KARO_GUARD_PRINT_FRESH:-}" ] || { printf '%s\n' "$GOOD"; exit 0; }
       fi
       [ -n "$kept" ] || cheap
+    # a copy in a builder's scratch, known by its task's name (S3793)
+    elif [[ $TREE/ =~ /([0-9]+-t|standalone-s|main-r)[0-9]+[^0-9] ]]; then cheap
     fi
     if [ -n "$kept" ]; then
       # the suites' runner's own verbs render no guard: said only where their code differs (S24, `suite_guard_said`)
