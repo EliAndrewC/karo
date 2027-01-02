@@ -340,8 +340,9 @@ fn a_red_placed(c: &Call) -> Ran {
 }
 
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged.
-// Catches a red lint worked out again though nothing it reads changed, wide and a crate at a time; and one kept over a moved text
-// or a fresh run.
+// Catches a red lint worked out again though nothing it reads changed, wide and a crate at a time, or after an edit taken back; and one
+// kept over a moved text or a fresh run.
+// SLOW: each of its lint runs starts fake programs and writes their files, and what it asks is the order of those runs
 #[test]
 fn a_red_lint_stands_until_its_text_moves() {
     for (name, width) in [("lint-red-kept-wide", "3"), ("lint-red-kept", "0")] {
@@ -365,10 +366,14 @@ fn a_red_lint_stands_until_its_text_moves() {
         assert!(again.stderr.contains("--> a/src/lib.rs:1:1"));
         assert!(again.stderr.contains("its last red stands"));
         // a comment alone moves the text the red was found in
-        std::fs::write(root.join("rust/a/src/lib.rs"), "// moved\n").unwrap();
+        let source = root.join("rust/a/src/lib.rs");
+        let was = std::fs::read(&source).unwrap();
+        std::fs::write(&source, "// moved\n").unwrap();
         assert_eq!(routed(&world, &lint).code, 1);
         assert!(ran() > first);
         let second = ran();
+        std::fs::write(&source, was).unwrap();
+        assert_eq!((routed(&world, &lint).code, ran()), (1, second));
         let fresh = world.map(|w| World {
             no_reuse: true,
             ..w

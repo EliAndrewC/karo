@@ -304,8 +304,9 @@ fn a_report_s_other_failures_say_report_and_are_not_run_again() {
 
 // A COVERAGE RUN WHOSE TESTS RAN PAST THEIR BOUND SAYS SO, as a test run does: its `SLOW` line, and no other line of the tests' stderr,
 // is in the check's output where the crate is green, where it has a line no test reaches, where its report failed, and for both runs of
-// one run again for a cut profile. It would catch the line dropped at any of these, which leaves the run named in `alive/` alone.
+// one run again, for a line unreached or a cut profile. It would catch the line dropped at any of these, which leaves the run named in `alive/` alone.
 // Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
+// SLOW: each of its coverage runs starts fake programs and writes their files, and what it asks is the order of those runs
 #[test]
 fn a_coverage_run_past_its_bound_says_so_green_or_red() {
     const SLOW: &str = "rust-checks: SLOW: a test program still ran past its bound\n";
@@ -317,7 +318,7 @@ fn a_coverage_run_past_its_bound_says_so_green_or_red() {
     let cover = || answer(&world, "cover", &["rust/a".to_owned()], false);
     let said = |text: &str| (text.matches(SLOW).count(), text.contains("own word"));
 
-    // one line no test reaches: red, the line beside the listing
+    // one line no test reaches: red, the line of each of its two runs beside the listing
     let at = a.with_file_name("src").join("lib.rs");
     write(
         "lcov",
@@ -329,12 +330,12 @@ fn a_coverage_run_past_its_bound_says_so_green_or_red() {
         "{}",
         done.stderr
     );
-    assert_eq!(said(&done.stderr), (1, false), "{}", done.stderr);
+    assert_eq!(said(&done.stderr), (2, false), "{}", done.stderr);
 
     // a report that failed with no `error` line of its own, whose words are then all it wrote
     write("lcov", "");
     write("report-error", "it broke\n");
-    write("report-fails", "2");
+    write("report-fails", "3");
     let done = cover();
     assert!(
         done.stderr.contains("REPORT failed on a"),
@@ -346,7 +347,7 @@ fn a_coverage_run_past_its_bound_says_so_green_or_red() {
 
     // run again for a cut profile, then green: each run's line
     write("report-error", CUT);
-    write("report-fails", "3");
+    write("report-fails", "4");
     let done = cover();
     assert_eq!(
         (done.code, said(&done.stdout)),
@@ -436,6 +437,7 @@ fn a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed(
 // test and no report, and is clean; a new binary, a moved input that is no Rust source, a run that was not clean and a fresh run
 // each run it.
 // Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
+// SLOW: each of its coverage runs starts fake programs and writes their files, and what it asks is the order of those runs
 #[test]
 fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
     let (root, a, _) = super::kept_crates();
@@ -475,7 +477,7 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
         0
     );
     assert_eq!(runs(), 4);
-    // a run with a line no test reaches keeps no green: asked again it runs once more, and then its red stands
+    // a run with a line no test reaches keeps no green: it is run twice at once, and its red stands
     write("version", "# three\n");
     let source = std::fs::canonicalize(root.join("rust/a/src/lib.rs")).unwrap();
     write(
@@ -670,8 +672,9 @@ fn the_joined_families_the_guard_among_them_build_in_one_call_and_another_apart(
 }
 
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged.
-// Catches a coverage red of unreached lines worked out again over the same test binary, one kept over a moved binary or a fresh run,
-// and a failed run's red kept as if it were lines.
+// Catches a coverage red of unreached lines worked out again over the same test binary, or after an edit tried and taken back; one that
+// a single run left; one kept over a moved binary or a fresh run; and a failed run's red kept as if it were lines.
+// SLOW: each of its coverage runs starts fake programs and writes their files, and what it asks is the order of those runs
 #[test]
 fn unreached_lines_stand_red_until_the_binary_moves() {
     let (root, a, _) = super::kept_crates();
@@ -692,8 +695,7 @@ fn unreached_lines_stand_red_until_the_binary_moves() {
     assert_eq!(cover().code, 1);
     std::fs::remove_file(world.target.join("failtest")).unwrap();
     assert_eq!(cover().code, 1);
-    // one run's lines may be a chance branch's: run again, and stand from then
-    assert_eq!(cover().code, 1);
+    // run twice at once, and what both left stands
     assert_eq!(ran(), 3);
     let again = cover();
     assert_eq!((again.code, ran()), (1, 3), "{}", again.stderr);
@@ -701,7 +703,12 @@ fn unreached_lines_stand_red_until_the_binary_moves() {
     assert!(again.stderr.contains("is still red"), "{}", again.stderr);
     write("version", "2");
     assert_eq!(cover().code, 1);
-    assert_eq!(ran(), 4);
+    assert_eq!(ran(), 5);
+    // the edit taken back: the first red stands yet, and so does the second
+    std::fs::remove_file(world.target.join("version")).unwrap();
+    assert_eq!((cover().code, ran()), (1, 5));
+    write("version", "2");
+    assert_eq!((cover().code, ran()), (1, 5));
     let fresh = world.map(|w| World {
         no_reuse: true,
         ..w
@@ -711,6 +718,50 @@ fn unreached_lines_stand_red_until_the_binary_moves() {
         answer(&fresh, "cover", &["rust/a".to_owned()], false).code,
         0
     );
+    // the green took its own content's red away, and the other content's stands
+    let kept = root.join(".git/rust-checks/cover-red-a");
+    let reds = std::fs::read_to_string(kept).unwrap_or_default();
+    assert_eq!(reds.lines().count(), 1, "{reds}");
+}
+
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged.
+// Catches a line that one of two runs reached read as unreached.
+#[test]
+fn a_line_that_either_of_two_runs_reached_is_reached() {
+    let report = |one: u8, two: u8| format!("SF:/a.rs\nDA:1,{one}\nDA:2,{two}\nend_of_record\n");
+    let both = |first: String, second: String| super::super::lcov_missed(&(first + &second));
+    let left = BTreeMap::from([("/a.rs".to_owned(), vec![1])]);
+    assert_eq!(both(report(0, 0), report(0, 1)), left);
+    assert_eq!(both(report(0, 1), report(1, 0)), BTreeMap::new());
+}
+
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged.
+// Catches a crate with a gap not run again in the same try, or the first run's lines told alone.
+#[test]
+fn a_crate_with_a_gap_is_run_twice_at_once_and_what_both_left_is_told() {
+    let (root, a, _) = super::kept_crates();
+    let world = world_of(&root, lcov_cargo);
+    let at = std::fs::canonicalize(a.with_file_name("src").join("lib.rs")).unwrap();
+    for (name, two) in [("lcov", 0), ("lcov-next", 1)] {
+        let text = format!("SF:{}\nDA:1,0\nDA:2,{two}\nend_of_record\n", at.display());
+        std::fs::write(world.target.join(name), text).unwrap();
+    }
+    let red = answer(&world, "cover", &["rust/a".to_owned()], false).stderr;
+    assert!(red.contains("lines no test reaches: 1\n"), "{red}");
+}
+
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged.
+// Catches a test that fails in the second run passed over.
+#[test]
+fn a_test_that_fails_in_the_second_run_is_a_red() {
+    let (root, a, _) = super::kept_crates();
+    let world = world_of(&root, lcov_cargo);
+    let at = std::fs::canonicalize(a.with_file_name("src").join("lib.rs")).unwrap();
+    let text = format!("SF:{}\nDA:1,0\nend_of_record\n", at.display());
+    std::fs::write(world.target.join("lcov"), text).unwrap();
+    std::fs::write(world.target.join("failtest-next"), "").unwrap();
+    let red = answer(&world, "cover", &["rust/a".to_owned()], false).stderr;
+    assert!(red.contains("the coverage run's TESTS failed"), "{red}");
 }
 
 fn write_lcov_clean(world: &World) {

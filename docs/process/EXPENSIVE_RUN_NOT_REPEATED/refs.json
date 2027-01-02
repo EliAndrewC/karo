@@ -38,6 +38,10 @@
       "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/cover.rs",
+      "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/red.rs",
       "citation": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged"
     },
@@ -177,6 +181,7 @@
     "rust/gate/crates/lane_batch/src/run/repeat.rs",
     "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
     "rust/gate/crates/lane_batch/src/run/repeat/tests/e2e.rs",
+    "rust/gate/crates/rustc/src/rustc/cover.rs",
     "rust/gate/crates/rustc/src/rustc/kept/red.rs",
     "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
     "rust/gate/crates/rustc/src/rustc/tests/lint_wide.rs",
@@ -220,6 +225,14 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "specs/open/features/534-validation-back-on/measurements/2026-12-31/t04-practice-run/results.md"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "specs/open/features/534-validation-back-on/measurements/2027-01-02/expected-times.md"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "specs/open/features/534-validation-back-on/measurements/2027-01-02/t32-red-and-quick/results.md"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
@@ -280,6 +293,10 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "534 T20"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "534 T32"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history/01.md",
@@ -440,6 +457,10 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
       "name": "534 T20"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "534 T32"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-18/489-t86-no-edit-reruns/results.md",
@@ -606,6 +627,10 @@
     {
       "file": "rust/gate/crates/lane_batch/src/run/repeat/tests/e2e.rs",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/cover.rs",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/kept/red.rs",

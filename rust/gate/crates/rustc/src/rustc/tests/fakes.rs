@@ -231,6 +231,11 @@ pub(super) fn lcov_cargo(c: &Call) -> Ran {
         std::fs::write(c.beside.join("report-saw"), names.concat()).unwrap();
         if let Some(out) = c.after("--output-path") {
             std::fs::write(out, c.text("lcov")).unwrap();
+            // what the run after this one finds, where a test gives it
+            for what in ["lcov", "failtest"] {
+                let next = c.beside.join(format!("{what}-next"));
+                let _ = std::fs::rename(next, c.beside.join(what));
+            }
         }
     }
     if !c.opens("test --no-run") {

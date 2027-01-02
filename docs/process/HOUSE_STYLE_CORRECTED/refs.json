@@ -23,6 +23,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/house_style_delta.rs",
+      "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/house_style_delta.rs",
       "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.quotations_held"
     },
     {
@@ -259,6 +263,10 @@
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
+      "name": "specs/open/features/534-validation-back-on/measurements/2027-01-02/t32-red-and-quick/results.md"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
       "name": "S1010"
     },
     {
@@ -340,6 +348,10 @@
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
       "name": "532 T43"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
+      "name": "534 T32"
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history/01.md",

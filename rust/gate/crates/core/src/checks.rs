@@ -8,7 +8,6 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 pub use karo_os::tempdir::TempDir;
 
-pub mod moves;
 mod one_shot;
 pub use one_shot::{clauses, mask_spans};
 

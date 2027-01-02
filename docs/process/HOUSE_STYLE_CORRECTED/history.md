@@ -185,3 +185,14 @@
 - **Taken**: a file of a project worked on is corrected by its folder's name as by its path; everything else there is left as before.
 - **Rejected**: the GM's folders listed instead: one they add would be corrected until somebody listed it.
 - **Reopens**: a note of the GM's corrected.
+
+## The delta check searches the changed files before it asks git (2027-01-02, 534 T32)
+
+- **Weighed**: a first attempt at this trouble: `make quick` took 105 s on an ordinary batch, 103 of them this check's. **The cause**: it searched
+  the whole base once for each line that holds a word (10 lines, 23 s), and read the batch's whole diff, 45 MB, before looking for a word.
+- **Taken**: the changed files are searched first, by their bytes; git is asked only for the added lines of files with a hit, and the base once for all lines
+  left. What is reported is unchanged: a removed line stands in the base, so the one search finds a moved line too.
+- **Rejected**: the check's answer kept by content: with one search there is little left to keep.
+- **Rejected**: the files searched by characters, as first written: they are 79 MB where the added lines were 45, and unoptimized it took longer than the old check.
+- **Measurements**: `specs/open/features/534-validation-back-on/measurements/2027-01-02/t32-red-and-quick/results.md`.
+- **Reopens**: the check past 5 s at rest on a batch's delta.

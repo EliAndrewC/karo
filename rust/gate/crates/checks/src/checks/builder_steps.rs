@@ -74,6 +74,11 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     }
 }
 
+// Whether `rel` is a page every builder reads, whose old path [`told`] asks for.
+pub(super) fn is_page(rel: &str) -> bool {
+    ran::is_read(rel)
+}
+
 // What the change since `since` itself asks of every builder past the list, in its pages, its steps and its brief: a note, for `check
 // md-size` to say.
 // PROCESS: BUILDER_STEP_WEIGHED.own_page_told

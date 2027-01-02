@@ -113,25 +113,63 @@ fn baseline(homes: &[Feature], text: &str, bad: &mut String) -> BTreeMap<String,
         .collect()
 }
 
-// Each .md the change adds or edits since `base`, with the path a move took it from: a feature's file by where
-// its feature stood ([`Stood`]), which a move too large for git to pair needs, any other as git pairs it.
-fn touched(root: &Path, base: &str) -> Vec<(String, Option<String>)> {
-    let since = karo_base::untracked::since(root, base);
+// Each new file of `added` with the path git pairs it with, of those the change took out: the search reads them all, 5 s over a batch's
+// 3,700 documents, so only a file whose answer turns on it is asked for (534 T32).
+fn paired(
+    root: &Path,
+    since: &[String],
+    added: &[&str],
+    gone: &[&str],
+) -> BTreeMap<String, String> {
+    let mut pairs = BTreeMap::new();
+    if added.is_empty() || gone.is_empty() {
+        return pairs;
+    }
+    let named = added.iter().chain(gone).map(|p| format!(":(literal){p}"));
+    let named: Vec<String> = named.collect();
     let mut args = vec!["diff", "--name-status", "-M", "-z"];
+    args.extend(since.iter().map(String::as_str));
+    args.push("--");
+    args.extend(named.iter().map(String::as_str));
+    let mut fields = git_z(root, &args).unwrap_or_default().into_iter();
+    while let Some(status) = fields.next() {
+        let first = fields.next().unwrap_or_default();
+        if status.starts_with('R') {
+            pairs.insert(fields.next().unwrap_or_default(), first);
+        }
+    }
+    pairs
+}
+
+// Whether the path a move took `rel` from can change what is said of it: one past the bar, one with a row, or a page builders read.
+fn asks_from(root: &Path, listed: &BTreeMap<String, usize>, rel: &str) -> bool {
+    size(root, rel) > CAP || listed.contains_key(rel) || super::builder_steps::is_page(rel)
+}
+
+// Each .md the change adds or edits since `base`, with the path a move took it from where that is asked ([`asks_from`]): a feature's file
+// by where its feature stood ([`Stood`]), which a move too large for git to pair needs, any other as git pairs it.
+fn touched(
+    root: &Path,
+    base: &str,
+    listed: &BTreeMap<String, usize>,
+) -> Vec<(String, Option<String>)> {
+    let since = karo_base::untracked::since(root, base);
+    let mut args = vec!["diff", "--name-status", "--no-renames", "-z"];
     args.extend(since.iter().map(String::as_str));
     args.extend(["--", "*.md"]);
     let diffed = git_z(root, &args).unwrap_or_default();
-    let mut out = Vec::new();
-    let mut fields = diffed.into_iter();
-    while let Some(status) = fields.next() {
-        let first = fields.next().unwrap_or_default();
-        if status.starts_with('R') || status.starts_with('C') {
-            let to = fields.next().unwrap_or_default();
-            out.push((to, status.starts_with('R').then_some(first)));
-        } else {
-            out.push((first, None));
-        }
-    }
+    let rows: Vec<(&str, &str)> = diffed
+        .chunks_exact(2)
+        .map(|row| (row[0].as_str(), row[1].as_str()))
+        .collect();
+    let asked = |r: &&(&str, &str)| r.0 == "A" && asks_from(root, listed, r.1);
+    let added: Vec<&str> = rows.iter().filter(asked).map(|r| r.1).collect();
+    let gone: Vec<&str> = rows.iter().filter(|r| r.0 == "D").map(|r| r.1).collect();
+    let mut pairs = paired(root, &since, &added, &gone);
+    let mut out: Vec<(String, Option<String>)> = rows
+        .iter()
+        .map(|(_, file)| ((*file).to_owned(), pairs.remove(*file)))
+        .collect();
     let new = karo_base::untracked::under(root, &["*.md"]);
     // a diff against a tree read whole names a new file itself
     let told: BTreeSet<String> = out.iter().map(|(n, _)| n.clone()).collect();
@@ -409,7 +447,7 @@ fn asked(args: &[String], root: &Path) -> Outcome {
         };
     }
     let since = if base.is_empty() { "HEAD" } else { &base };
-    let changed = touched(root, since);
+    let changed = touched(root, since, &listed);
     let left = |file: &str| filing && karo_records::ledger::folder::is_ledger(file);
     for (file, from) in changed.iter().filter(|(file, _)| !left(file)) {
         let bytes = size(root, file);

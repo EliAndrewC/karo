@@ -119,3 +119,16 @@
 - **Rejected**: a coverage red kept at its first run, for that reason. A test red kept: the machine can cause it.
 - **Measurements**: `measurements/2027-01-01/534-t20-red-stands/results.md`, and 534 T04's practice run, `specs/open/features/534-validation-back-on/measurements/2026-12-31/t04-practice-run/results.md`.
 - **Reopens**: a kept red found standing over code that a fresh run passes.
+
+## A coverage run that finds a gap runs its crate twice at once, and a crate keeps the reds of its last 8 contents (2027-01-02, 534 T32, `red_stands_unchanged`)
+
+- **Weighed**: a further attempt after 534 T20, not enough because a case was left: a second try ran each crate with a gap again (62 crates, 212 s of
+  tests, and 4 to 7 minutes of coverage), and an edit taken back had two red crates linted anew, 287 and 81 s. **The cause**: a coverage red was
+  held back until two tries agreed, and one red was kept a crate.
+- **Taken**: the two runs are made in the one check, so the second try runs nothing, as `specs/open/features/534-validation-back-on/measurements/2027-01-02/expected-times.md`
+  asks. A line that either run reached is reached, which also ends the red of a line missed by chance. The cost: a first try's crates with a gap run their tests twice.
+- **Rejected**: one run alone kept, as first written. The plan review found lines missed in one run of the practice run and reached in the next over unmoved code
+  (`alive.rs` 137 and 182, `rustc.rs` 899 and 900): such a red would stand, falsely, until the code moved.
+- **Rejected**: a failed test kept: the machine can cause it.
+- **Measurements**: `specs/open/features/534-validation-back-on/measurements/2027-01-02/t32-red-and-quick/results.md`.
+- **Reopens**: a kept coverage red found standing over code that a fresh run passes.

@@ -12,7 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 // The lines a kept file holds, the last eight (a GUESS knob: more than one, so an edit tried and taken back finds its earlier green).
 // PROCESS: GUESS
-const KEEP: usize = 8;
+pub(super) const KEEP: usize = 8;
 
 // Now, in seconds past the epoch.
 pub(super) fn now() -> u64 {

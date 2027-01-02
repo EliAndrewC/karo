@@ -35,8 +35,9 @@ Of a pool builder's slow check, held by `scripts/gates/last-run.sh`, which `last
 Of a crate's red in the Rust checks, held by `rust/gate/crates/rustc/src/rustc/kept/red.rs`:
 
 - `red_stands_unchanged`: a lint red that names a place stands, red, while no byte of what the lint reads has moved, and is not linted
-  again. Lines no test reaches stand once two runs over the same test binary and inputs left the same ones. A failed test, a failed
-  report and a failure that names no place run again. `KARO_RUST_FRESH=1` stands on no red.
+  again. Lines no test reaches stand too, over the same test binary and inputs: a coverage run that finds a gap runs its crate
+  twice at once, and a line that either run reached is reached. A failed test, a failed
+  report and a failure that names no place run again. A crate keeps its reds of its last 8 contents. `KARO_RUST_FRESH=1` stands on no red.
 
 Of the landing lane's batch, held by `rust/gate/crates/lane_batch/src/run/repeat.rs`:
 

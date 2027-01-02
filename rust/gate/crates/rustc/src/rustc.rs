@@ -167,7 +167,7 @@ fn own(words: &[&str]) -> Vec<String> {
 // PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
 // Each file's lines that no test ran, and the first line of each function that no test called: the one reader of the coverage floor. A
 // closure never called counts though its line runs, as it does in llvm-cov's own `--fail-under-lines` summary. A generic function
-// is listed only where no build of it ran (`names.rs`).
+// is listed only where no build of it ran (`names.rs`). Of two runs' reports in one text, a line that either ran is reached (`cover.rs`).
 fn lcov_missed(text: &str) -> BTreeMap<String, Vec<u32>> {
     lcov_read(text).0
 }
@@ -175,6 +175,7 @@ fn lcov_missed(text: &str) -> BTreeMap<String, Vec<u32>> {
 // [`lcov_missed`], and each file's lines that ran themselves while a closure or function opening on them was never called.
 fn lcov_read(text: &str) -> (cover::Missed, BTreeMap<String, BTreeSet<u32>>) {
     let mut lines: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
+    let mut ran: BTreeSet<(String, u32)> = BTreeSet::new();
     let mut calls: BTreeMap<(String, u32, String), u64> = BTreeMap::new();
     let mut path = String::new();
     let mut starts: BTreeMap<String, u32> = BTreeMap::new();
@@ -192,14 +193,20 @@ fn lcov_read(text: &str) -> (cover::Missed, BTreeMap<String, BTreeSet<u32>>) {
                 *slot = (*slot).max(n.parse().unwrap_or(0));
             }
         } else if let Some((at, n)) = line.strip_prefix("DA:").and_then(|r| r.split_once(',')) {
+            let at = at.parse().unwrap_or(0);
             if n.split(',').next() == Some("0") {
-                lines
-                    .entry(path.clone())
-                    .or_default()
-                    .insert(at.parse().unwrap_or(0));
+                lines.entry(path.clone()).or_default().insert(at);
+            } else {
+                ran.insert((path.clone(), at));
             }
         }
     }
+    for (p, at) in &ran {
+        if let Some(left) = lines.get_mut(p) {
+            left.remove(at);
+        }
+    }
+    lines.retain(|_, left| !left.is_empty());
     let mut never: BTreeMap<String, BTreeSet<u32>> = BTreeMap::new();
     for ((p, at, _), n) in &calls {
         if *n == 0 && lines.entry(p.clone()).or_default().insert(*at) {

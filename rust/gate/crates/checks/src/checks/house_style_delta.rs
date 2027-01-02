@@ -5,7 +5,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
-use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -14,8 +13,7 @@ use karo_hooks::guards::house_style_hooks::in_a_name;
 use karo_records::features::lookup::PATTERN;
 use karo_text::layout::WORKTREES;
 
-use super::moves::moved_only;
-use super::{git_text, Outcome};
+use super::{git_text, git_z, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-house-style-delta";
 const WORDS: &str =
@@ -92,121 +90,178 @@ fn exempt_spans(text: &str, path: &str) -> Vec<(usize, usize)> {
         .collect()
 }
 
-type Added = BTreeMap<String, Vec<(usize, String)>>;
+// A line of a changed file, by the file, the line's number and its text.
+type Lines = BTreeSet<(String, usize, String)>;
 
-// Each path's added lines with their numbers, and every removed line's text, for the delta and untracked files.
-fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
-    let (mut added, mut removed): (Added, BTreeSet<String>) = (BTreeMap::new(), BTreeSet::new());
+// The lines the change added to the tracked files `paths`: git is asked for the files with a word to report alone.
+fn added_lines(root: &Path, base: &str, paths: &[&str]) -> Lines {
+    let mut added = Lines::new();
+    if paths.is_empty() {
+        return added;
+    }
+    let top = ["diff", "-U0", "--no-renames", base, "--"];
+    // each path as it is written, never a pattern
+    let named: Vec<String> = paths.iter().map(|p| format!(":(literal){p}")).collect();
+    let args: Vec<&str> = top
+        .into_iter()
+        .chain(named.iter().map(String::as_str))
+        .collect();
     let (mut path, mut reader) = (String::new(), Reader::default());
-    for raw in git_text(root, &["diff", "-U0", base]).split('\n') {
+    for raw in git_text(root, &args).split('\n') {
         match reader.read(raw) {
             Row::New(Some(name)) => name.clone_into(&mut path),
-            Row::Added(line, text) => added
-                .entry(path.clone())
-                .or_default()
-                .push((line, text.to_owned())),
-            Row::Removed(_, text) => {
-                removed.insert(text.trim().to_owned());
+            Row::Added(line, text) => {
+                added.insert((path.clone(), line, text.to_owned()));
             }
             _ => {}
         }
     }
-    let names: Vec<String> = added.keys().cloned().collect();
-    for moved in moved_only(root, base, &names) {
-        added.remove(&moved);
-    }
-    let new = karo_base::untracked::under(root, &[]);
-    for name in karo_base::untracked::own(root, new) {
-        let p = root.join(&name);
-        if p.is_file() {
-            let body = String::from_utf8_lossy(&std::fs::read(&p).unwrap_or_default()).into_owned();
-            added.entry(name).or_default().extend(
-                body.split('\n')
-                    .enumerate()
-                    .map(|(i, t)| (i + 1, t.to_owned())),
-            );
-        }
-    }
-    (added, removed)
+    added
 }
 
-// Does this exact line already stand in the tree the change began from? A copy leaves the original in place, so the moved exemption
-// misses it. The whole line is compared, its indent aside: a text standing only inside a longer base line is not a line the base held.
+// PROCESS: GUESS
+// The longest stretch of a line that git is asked for, in characters: one argument holds no more than 128 KiB, and a record's line can.
+const ASKED: usize = 1_000;
+
+// Those of `lines` that stand, whole but for their indent, in the tree the change began from: a moved line, and a copy, whose original is
+// left in place. A text standing only inside a longer base line is not a line the base held. One search for them all: a search reads
+// every file of the base, and one a line took 23 s over ten lines (534 T32).
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
-fn already_in_base(root: &Path, line: &str, base: &str) -> bool {
-    let stripped = line.trim();
-    karo_os::spawn::output(
-        Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["grep", "-h", "-F", "--", stripped, base]),
-    )
-    .is_ok_and(|o| {
-        String::from_utf8_lossy(&o.stdout)
-            .lines()
-            .any(|held| held.trim() == stripped)
-    })
-}
-
-static BRITISH: LazyLock<Vec<&'static str>> = LazyLock::new(british);
-
-// Where any British spelling of the guard's table stands in `text`, as a whole word in any case. Looked up word by word: the table as one
-// pattern took about 200 of the engine's steps for each character of a line.
-fn british_in(text: &str) -> Vec<(usize, usize)> {
-    text.split(|c: char| !c.is_alphanumeric() && c != '_')
-        .filter(|w| BRITISH.iter().any(|b| w.eq_ignore_ascii_case(b)))
-        .map(|w| {
-            let at = w.as_ptr() as usize - text.as_ptr() as usize;
-            (at, at + w.len())
-        })
+fn held(root: &Path, base: &str, lines: &BTreeSet<&str>) -> BTreeSet<String> {
+    if lines.is_empty() {
+        return BTreeSet::new();
+    }
+    let mut args = vec!["grep", "-h", "-F"];
+    for line in lines {
+        let end = line
+            .char_indices()
+            .nth(ASKED)
+            .map_or(line.len(), |(i, _)| i);
+        args.extend(["-e", &line[..end]]);
+    }
+    args.push(base);
+    git_text(root, &args)
+        .lines()
+        .map(str::trim)
+        .filter(|l| lines.contains(l))
+        .map(str::to_owned)
         .collect()
 }
 
-// Every British spelling this change wrote, as `path:line: word`.
+// The table by the first letter of each word, small or capital, so that a word of the text is held to the few that open as it does.
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
-fn findings(root: &Path) -> Vec<String> {
-    let base_text = karo_gate_core::delta_base::of(root);
-    let base = if base_text.is_empty() {
-        "HEAD"
-    } else {
-        &base_text
-    };
-    let (added, removed) = delta_lines(root, base);
-    let mut out = Vec::new();
-    let mut known: BTreeMap<String, bool> = BTreeMap::new();
-    for (path, lines) in added.iter().filter(|(p, _)| !exempt_path(p)) {
-        let data = std::fs::read(root.join(path)).unwrap_or_default();
-        let body = String::from_utf8_lossy(&data)
-            .replace("\r\n", "\n")
-            .replace('\r', "\n");
-        // asked only when a word is found: on a Unicode file this pattern is the scan's whole cost
-        let spans = std::cell::OnceCell::new();
-        let mut offsets = Vec::new();
-        let mut at = 0;
-        for text in body.split('\n') {
-            offsets.push(at);
-            at += text.len() + 1;
+static BRITISH: LazyLock<Vec<Vec<&'static str>>> = LazyLock::new(|| {
+    let opens = |w: &&str, byte: u8| w.as_bytes()[0] == byte.to_ascii_lowercase();
+    let all = british();
+    (0..=u8::MAX)
+        .map(|byte| all.iter().copied().filter(|w| opens(w, byte)).collect())
+        .collect()
+});
+
+fn is_british(word: &str) -> bool {
+    let first = word.bytes().next().unwrap_or_default();
+    let alike = &BRITISH[usize::from(first)];
+    alike.iter().any(|b| word.eq_ignore_ascii_case(b))
+}
+
+// Where any British spelling of the guard's table stands in `text`, as a whole word in any case. Looked up word by word: the table as one
+// pattern took about 200 of the engine's steps for each character of a line. The text is cut at its plain marks by its bytes, and a piece is
+// read by characters only where it holds one past ASCII: every changed file is searched whole (534 T32).
+fn british_in(text: &str) -> Vec<(usize, usize)> {
+    let mark = |b: &u8| b.is_ascii() && !b.is_ascii_alphanumeric() && *b != b'_';
+    let (mut at, mut out) = (0, Vec::new());
+    for piece in text.as_bytes().split(mark) {
+        let (from, to) = (at, at + piece.len());
+        at = to + 1;
+        if piece.is_ascii() {
+            if is_british(&text[from..to]) {
+                out.push((from, to));
+            }
+            continue;
         }
-        for (n, text) in lines.iter().filter(|(_, t)| !removed.contains(t.trim())) {
-            for (from, to) in british_in(text) {
-                let start = offsets.get(n.wrapping_sub(1)).copied().unwrap_or(0) + from;
-                let exempt: &Vec<(usize, usize)> = spans.get_or_init(|| exempt_spans(&body, path));
-                if exempt.iter().any(|(a, b)| *a <= start && start < *b) {
-                    continue;
-                }
-                let copied = *known
-                    .entry(text.clone())
-                    .or_insert_with(|| already_in_base(root, text, base));
-                if !copied && !in_a_name(text, from, to) {
-                    out.push(format!(
-                        "{path}:{n}: '{}' - CLAUDE.md: American spellings, project-wide",
-                        &text[from..to]
-                    ));
-                }
+        for word in text[from..to].split(|c: char| !c.is_alphanumeric() && c != '_') {
+            if is_british(word) {
+                let start = word.as_ptr() as usize - text.as_ptr() as usize;
+                out.push((start, start + word.len()));
             }
         }
     }
     out
+}
+
+// The files the change touches, each with whether git tracks it: those of its commits and its edits, and the new ones.
+fn touched(root: &Path, base: &str) -> BTreeMap<String, bool> {
+    let changed = ["diff", "--name-only", "--no-renames", "-z", base];
+    let changed = git_z(root, &changed).unwrap_or_default();
+    let new = karo_base::untracked::own(root, karo_base::untracked::under(root, &[]));
+    let all = changed.into_iter().map(|p| (p, true));
+    all.chain(new.into_iter().map(|p| (p, false)))
+        .filter(|(p, _)| !exempt_path(p) && root.join(p).is_file())
+        .collect()
+}
+
+// A British spelling in a line of a changed file, outside the quotations and the names.
+struct Hit {
+    path: String,
+    line: usize,
+    text: String,
+    word: String,
+}
+
+// The hits of the whole file `path`, whoever wrote the line.
+fn hits(root: &Path, path: &str) -> Vec<Hit> {
+    let data = std::fs::read(root.join(path)).unwrap_or_default();
+    let body = String::from_utf8_lossy(&data);
+    if british_in(&body).is_empty() {
+        return Vec::new();
+    }
+    // asked only when a word is found: on a Unicode file this pattern is the scan's whole cost
+    let spans = std::cell::OnceCell::new();
+    let (mut out, mut at) = (Vec::new(), 0);
+    for (n, text) in body.split('\n').enumerate() {
+        for (from, to) in british_in(text) {
+            let exempt: &Vec<(usize, usize)> = spans.get_or_init(|| exempt_spans(&body, path));
+            let quoted = exempt.iter().any(|(a, b)| (*a..*b).contains(&(at + from)));
+            if !quoted && !in_a_name(text, from, to) {
+                out.push(Hit {
+                    path: path.to_owned(),
+                    line: n + 1,
+                    text: text.to_owned(),
+                    word: text[from..to].to_owned(),
+                });
+            }
+        }
+        at += text.len() + 1;
+    }
+    out
+}
+
+// Every British spelling this change wrote, as `path:line: word`.
+//
+// THE WORDS FIRST, GIT AFTER (534 T32): against `main` a batch's whole diff is some 45 MB, and git wrote it, and this read it, for the few
+// lines that hold a word. So the changed files themselves are searched, git is asked which lines of those with a hit were added, and the
+// base is searched once, for what is then left.
+// PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
+fn findings(root: &Path) -> Vec<String> {
+    let base = karo_gate_core::delta_base::of(root);
+    let base = if base.is_empty() { "HEAD" } else { &base };
+    let files = touched(root, base);
+    let mut found: Vec<Hit> = files.keys().flat_map(|p| hits(root, p)).collect();
+    let mut tracked: Vec<&str> = found.iter().map(|h| h.path.as_str()).collect();
+    tracked.retain(|p| files[*p]);
+    tracked.dedup();
+    let added = added_lines(root, base, &tracked);
+    found.retain(|h| !files[&h.path] || added.contains(&(h.path.clone(), h.line, h.text.clone())));
+    let lines: BTreeSet<&str> = found.iter().map(|h| h.text.trim()).collect();
+    let held = held(root, base, &lines);
+    let left = found.iter().filter(|h| !held.contains(h.text.trim()));
+    left.map(|h| {
+        format!(
+            "{}:{}: '{}' - CLAUDE.md: American spellings, project-wide",
+            h.path, h.line, h.word
+        )
+    })
+    .collect()
 }
 
 // The whole thing over a real git tree: a word this change wrote fires, a pre-existing line and a copied line do not.
@@ -214,7 +269,12 @@ fn findings(root: &Path) -> Vec<String> {
 fn selftest() -> Outcome {
     let root = super::scratch("house-style");
     let git = |args: &[&str]| {
-        let _ = karo_os::spawn::output(Command::new("git").arg("-C").arg(&root).args(args));
+        let _ = karo_os::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&root)
+                .args(args),
+        );
     };
     let write = |name: &str, text: &str| {
         let _ = std::fs::write(root.join(name), text);

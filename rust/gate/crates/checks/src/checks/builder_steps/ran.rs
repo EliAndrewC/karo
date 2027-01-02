@@ -75,19 +75,20 @@ fn found(pattern: &str, text: &str) -> Vec<String> {
 }
 
 // Where the text of a builder's steps is read: the tree as it stands or, with `old`, as it stood at a revision, given every file that
-// has moved since.
+// has moved since and what those asked at once held there.
 #[derive(Clone, Copy)]
 struct Tree<'a> {
     root: &'a Path,
-    old: Option<(&'a str, &'a [String])>,
+    old: Option<(&'a str, &'a [String], &'a BTreeMap<String, String>)>,
 }
 
 impl Tree<'_> {
     // A file the revision lacked says nothing.
     fn text(&self, rel: &str) -> Result<String, String> {
         match self.old {
-            Some((rev, moved)) if moved.iter().any(|m| m == rel) => {
-                Ok(karo_gate_core::record::repo::git_show(self.root, rev, rel).unwrap_or_default())
+            Some((rev, moved, held)) if moved.iter().any(|m| m == rel) => {
+                let show = || karo_gate_core::record::repo::git_show(self.root, rev, rel);
+                Ok(held.get(rel).cloned().or_else(show).unwrap_or_default())
             }
             _ => read(&self.root.join(rel)),
         }
@@ -103,7 +104,7 @@ impl Tree<'_> {
                 .to_string()
         };
         let mut out: BTreeSet<String> = held.map(named).collect();
-        let moved = self.old.map_or(&[][..], |(_, moved)| moved);
+        let moved = self.old.map_or(&[][..], |(_, moved, _)| moved);
         let ours = |m: &&String| {
             let within = m.strip_prefix(dir).and_then(|r| r.strip_prefix('/'));
             within
@@ -221,7 +222,7 @@ fn brief(tree: Tree) -> Result<Told, String> {
 // `rev` lacked, and each of those files that grew. Pages are not among them: [`page`] is asked of each.
 // PROCESS: BUILDER_STEP_WEIGHED.own_page_told
 pub(super) fn added(root: &Path, rev: &str) -> Result<Ran, String> {
-    use karo_gate_core::record::repo::{git_out, git_show};
+    use karo_gate_core::record::repo::{cat_blobs, git_out, git_show};
     let brief_top = format!("{BRIEF}.rs");
     let specs = [HAND_IN, BRIEF, &brief_top, "docs", RECIPES[0], RECIPES[1]];
     let since = karo_base::untracked::since(root, rev);
@@ -236,10 +237,15 @@ pub(super) fn added(root: &Path, rev: &str) -> Result<Ran, String> {
     if moved.is_empty() {
         return Ok(ran);
     }
+    // the sources, all read, by one git: one a file took 1.5 s over a batch's 50 (534 T32)
+    let ours = |m: &&String| m.starts_with(HAND_IN) || m.starts_with(BRIEF);
+    let sources: Vec<String> = moved.iter().filter(ours).cloned().collect();
+    let at: Vec<String> = sources.iter().map(|m| format!("{rev}:{m}")).collect();
+    let held: BTreeMap<String, String> = sources.into_iter().zip(cat_blobs(root, &at)).collect();
     let now = Tree { root, old: None };
     let was = Tree {
         root,
-        old: Some((rev, &moved)),
+        old: Some((rev, &moved, &held)),
     };
     if moved.iter().any(|m| m.starts_with(HAND_IN)) {
         ran.steps = &hand_ins(now)? - &hand_ins(was)?;

@@ -326,7 +326,7 @@ fn run_once(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String
 // the whole run, and not a report over the profiles left: `red.rs`). Both runs stand inside the one `cover-run` span and the one leak
 // pin of `run_job`, so the record holds one line for the crate, with the code it ended at: a red line beside a crate that passed would
 // be a red for the landing lane to place.
-fn run_one(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String) -> (Ran, Step) {
+fn run_whole(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String) -> (Ran, Step) {
     let (done, step) = run_once(world, job, lcov, tmp, said);
     let cut = red::cut_profiles(&done.stderr);
     if step != Step::Report || done.code == 0 || cut.is_empty() {
@@ -336,6 +336,26 @@ fn run_one(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String)
     let slow = alive::slow_lines(&done.stderr);
     let (mut done, step) = run_once(world, job, lcov, tmp, said);
     done.stderr.insert_str(0, &slow);
+    (done, step)
+}
+
+// A crate's run, and one more at once where it passed and left lines unreached: a line that only a chance branch runs is missed by one run
+// and reached by the next (534 T25's practice run: `alive.rs` 137 and 182, over unmoved code), and its red is kept. The two reports are
+// read as one (`lcov_read`), so what stands red, and is kept from this run on, is what both left. A test failing in the second is a red.
+// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_stands_unchanged
+fn run_one(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String) -> (Ran, Step) {
+    let (done, step) = run_whole(world, job, lcov, tmp, said);
+    let first = std::fs::read_to_string(lcov).unwrap_or_default();
+    if done.code != 0 || own_missed(world, &job.manifest, &first).is_empty() {
+        return (done, step);
+    }
+    let _ = writeln!(said, "rust-checks: cover of {} left lines unreached, so its tests are run once more and what both runs left is told (534 T32)", tag(&job.manifest));
+    let slow = alive::slow_lines(&done.stderr);
+    let (mut done, step) = run_whole(world, job, lcov, tmp, said);
+    done.stderr.insert_str(0, &slow);
+    if let Ok(second) = std::fs::read_to_string(lcov) {
+        let _ = std::fs::write(lcov, second + "\n" + &first);
+    }
     (done, step)
 }
 

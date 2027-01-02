@@ -244,3 +244,52 @@ fn a_line_after_one_that_opens_with_plus_signs_keeps_its_number_and_its_file() {
         ["base.md:4: 'behaviour' - CLAUDE.md: American spellings, project-wide"]
     );
 }
+
+// Would catch a search of the base for each line that holds a word, and the whole delta read where no line does: against `main` the two
+// were nearly all of `make quick`'s 105 s (534 T32).
+#[test]
+fn git_is_asked_once_for_all_lines_and_not_for_a_delta_with_no_word() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
+    use karo_os::testkit::git::asked;
+    let dir = base("asked-once");
+    let questions = || {
+        let before = asked();
+        (findings(&dir).len(), asked() - before)
+    };
+    put(&dir, "plain.md", "one line of plain text here\n");
+    let (none, plain) = questions();
+    put(&dir, "a.md", "a fresh centre here\n");
+    let (one, with_one) = questions();
+    put(&dir, "b.md", "a new behaviour here\nan old colour there\n");
+    let (three, with_three) = questions();
+    assert_eq!((none, one, three), (0, 1, 3));
+    assert_eq!((with_one, with_three), (plain + 1, plain + 1));
+}
+
+// Would catch a word missed beside a mark past ASCII, or one found inside a longer word whose other letters are past ASCII.
+#[test]
+fn a_word_ends_at_a_mark_past_ascii_and_not_at_such_a_letter() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
+    let found = |text: &'static str| -> Vec<&str> {
+        let at = british_in(text).into_iter();
+        at.map(|(from, to)| &text[from..to]).collect()
+    };
+    assert_eq!(found("é Centre, «colour» end"), ["Centre", "colour"]);
+    assert_eq!(found("écentre centreé my_centre centres2"), [""; 0]);
+}
+
+// Would catch a line longer than the stretch git is asked for reported though the base holds it, and one that differs past that
+// stretch passed.
+#[test]
+fn a_long_line_is_held_to_the_base_whole() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
+    let dir = repo("long-held");
+    let long = format!("the colour {}", "ab ".repeat(400));
+    put(&dir, "a.md", &format!("{long}end\n"));
+    commit(&dir);
+    based(&dir);
+    put(&dir, "b.md", &format!("{long}end\n"));
+    assert_eq!(findings(&dir), Vec::<String>::new());
+    put(&dir, "b.md", &format!("{long}other\n"));
+    assert_eq!(findings(&dir).len(), 1);
+}
