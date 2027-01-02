@@ -80,3 +80,13 @@
 - **Measurements**: `measurements/2027-01-02/s3782-words/results.md`.
 - **Reopens**: a way found to lower the figure with such tasks still on the line, such as a wait told outside `(waits: ...)`, or the GM raising it again while it
   stands within its bar.
+
+## A turn of a complaint's row first gives each untimed wrong number the time it goes by (2027-01-02, S3777, `complaint_proved`)
+
+- **Weighed**: a further attempt after S3665, not enough because of a plain bug: `called_wrong` falls back on the row's `since`, which the landing of the task
+  in `waits` moves past itself. **The cause**: a time that moves stood in for the time of an event.
+- **Taken**: `turn` gives each wrong number with no `called` the outgoing `since`, so `complaint_proved` holds: a task that mended the counter opens the number.
+- **Taken**: complaint #3, turned already, has the time of the commit that filed S2683 (d818f25446) written once.
+- **Rejected**: the fallback dropped, so that an untimed number is always taken again: a task that landed before the verdict would open it.
+- **Measurements**: `measurements/2027-01-02/s3777-untimed/results.md`.
+- **Reopens**: a task that landed after a number was called wrong, mending its counter, refused `MENDED=`.

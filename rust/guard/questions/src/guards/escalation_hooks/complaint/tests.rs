@@ -368,6 +368,39 @@ fn a_wrong_number_is_taken_again_once_a_task_mended_its_counter() {
     right(&d, "complaint-number", again);
 }
 
+// Would catch the landing that turns a waiting row moving the time of its verdict past itself, and a turn that writes over a time kept.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn the_task_whose_landing_turns_a_row_opens_its_untimed_wrong_number() {
+    let d = world();
+    clock("2020-01-01T00:00:00Z");
+    open(&d);
+    number(Some(20.0), 9);
+    right(&d, "complaint-number", TURNS);
+    let cheat = format!("CHEAT={CHEAT}");
+    right(&d, "complaint-tried", ["ID=1", &cheat, "PASSES=yes"]);
+    // one number from before the time was kept with each, and one that has its own
+    change(&d, 1, |row| {
+        let mut timed = row["wrong"][0].clone();
+        timed["hours"] = json!(3);
+        timed["called"] = json!("2019-01-01T00:00:00Z");
+        row["wrong"][0].as_object_mut().unwrap().remove("called");
+        row["wrong"].as_array_mut().unwrap().push(timed);
+    })
+    .unwrap();
+    right(&d, "complaint-waits", ["ID=1", "TASK=S7"]);
+    clock("2090-01-01T00:00:00Z");
+    tick_task(&d);
+    right(&d, "complaint-tick", []);
+    assert_eq!(row(&d)["since"], "2090-01-01T00:00:00Z");
+    assert_eq!(row(&d)["wrong"][0]["called"], "2020-01-01T00:00:00Z");
+    assert_eq!(row(&d)["wrong"][1]["called"], "2019-01-01T00:00:00Z");
+    let mut again = TURNS.to_vec();
+    again.push("MENDED=S7");
+    let again: [&str; 7] = again.try_into().unwrap();
+    right(&d, "complaint-number", again);
+}
+
 // Would catch a bar that also calls bad a day the GM did not mind, and a day with nothing in it taken for a good one.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]

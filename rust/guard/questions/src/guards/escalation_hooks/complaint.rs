@@ -64,8 +64,17 @@ fn push(row: &mut Value, key: &str, item: Value) {
     row[key] = Value::Array(all);
 }
 
-// Moves `row` to `state` for `why`.
+// Moves `row` to `state` for `why`. A wrong number that holds no `called` goes by `since`, so each is first given the one that goes: the
+// landing that turns a waiting row would else move that time past itself, and its task could never open the number.
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 fn turn(row: &mut Value, state: &str, why: &str) {
+    let since = field(row, "since").to_owned();
+    let untimed = row.get_mut("wrong").and_then(Value::as_array_mut);
+    for n in untimed.into_iter().flatten() {
+        if field(n, "called").is_empty() && !since.is_empty() {
+            n["called"] = json!(since);
+        }
+    }
     row["state"] = json!(state);
     row["why"] = json!(why);
     row["since"] = json!(stamp(now()));
