@@ -237,7 +237,7 @@ pub(super) fn owed_in(
                 .or_insert_with(current)
         };
         // the scope is asked before a block is judged: whether a removed one was a stub, which may read git, waits for the few it reaches
-        let wanted = |k: &str| scope.is_none_or(|s| in_scope(k, review, layout, s, &|_, _| false));
+        let wanted = |k: &str| scope.is_none_or(|s| in_scope(k, review, layout, s, None));
         keys = block_status_of(text, layout, &ruled, history, done, splits, &wanted);
         if let Some(scope) = scope {
             // was the removed block a block of the task's unfilled stub (`template::stub_block`, the test `make task-withdraw` removes a
@@ -247,7 +247,7 @@ pub(super) fn owed_in(
                 let was = was.and_then(|e| earlier_text(e, gone, history));
                 was.is_some_and(|text| super::super::template::stub_block(t, &text))
             };
-            let reached = |k: &String| in_scope(k, review, layout, scope, &stub_of);
+            let reached = |k: &String| in_scope(k, review, layout, scope, Some(&stub_of));
             keys.0.retain(reached);
             keys.1.retain(reached);
             // a task whose procedure replaces the plan review owes none of its own blocks, whatever verdict they carry: its close-out

@@ -166,6 +166,11 @@ fn own_file<'p>(paths: &'p [String], dir: &str, id: &str) -> Option<&'p str> {
     })
 }
 
+// What was done to `path`, a failure naming it.
+fn named(path: &str, done: std::io::Result<()>) -> Result<(), String> {
+    done.map_err(|e| format!("{path}: {e}"))
+}
+
 // Puts the task file `name` of `dir` back among the open ones, as the parent of the tick `k` held it. False, with nothing written,
 // where that commit or the tree lacks it.
 fn file_reopened(tree: &Path, k: &str, dir: &str, name: &str) -> Result<bool, String> {
@@ -176,13 +181,13 @@ fn file_reopened(tree: &Path, k: &str, dir: &str, name: &str) -> Result<bool, St
         return Ok(false);
     };
     // git keeps no empty folder, so the open one is gone where the ticked task was its last
-    if let Some(folder) = tree.join(&open).parent() {
-        std::fs::create_dir_all(folder).map_err(|e| format!("{open}: {e}"))?;
-    }
+    let file = tree.join(&open);
+    let folder = file.parent().unwrap_or(tree);
+    named(&open, std::fs::create_dir_all(folder))?;
     // with the rulings that the finished file holds now, one recorded since the tick among them; [`reopen`] takes out the tick's own
     let now = std::fs::read_to_string(tree.join(&closed)).unwrap_or_default();
     put(tree, &open, &rulings::carried(&text, &now))?;
-    std::fs::remove_file(tree.join(&closed)).map_err(|e| format!("{closed}: {e}"))?;
+    named(&closed, std::fs::remove_file(tree.join(&closed)))?;
     must(tree, &["add", "-A", "--", &open, &closed]).map(|_| true)
 }
 
@@ -306,5 +311,21 @@ mod rows {
             &mine
         ));
         assert!(!super::settled_for("not json", &mine));
+    }
+}
+
+#[cfg(test)]
+mod paths {
+    // Would catch the standalone home's finished files looked for under it, and a failure that names no file.
+    // Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
+    #[test]
+    fn the_standalone_home_keeps_its_finished_files_beside_it() {
+        let (open, closed) = super::folders("specs/open/standalone-tasks/");
+        assert_eq!(open, "specs/open/standalone-tasks/");
+        assert_eq!(closed, "specs/closed/standalone-tasks/");
+        let paths = ["specs/closed/standalone-tasks/S5.md".to_owned()];
+        assert_eq!(super::own_file(&paths, &open, "S5"), Some("S5.md"));
+        let why = Err(std::io::Error::other("no"));
+        assert_eq!(super::named("a.md", why), Err("a.md: no".to_owned()));
     }
 }

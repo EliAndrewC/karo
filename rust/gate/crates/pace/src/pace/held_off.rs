@@ -301,3 +301,6 @@ pub fn leave_out(common: &Path, done: &mut [Done], now: f64) {
         clock.put_aside(held);
     }
 }
+
+#[cfg(test)]
+mod tests;

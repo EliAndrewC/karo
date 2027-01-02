@@ -372,3 +372,26 @@ fn a_nit_with_no_verdict_to_take_it_into_records_nothing() {
     let trigger = "round:spec-fidelity|plan:243-x#T01-T09@3";
     assert_eq!(arbiter_nit(&dir, trigger, "one", "two"), Ok(Vec::new()));
 }
+
+// Would catch a process rule's verdict left behind by the fix, and an accept that could not be written told as recorded.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds.
+// SLOW: lays an accepted review and records it twice, each time reading the plan's history
+#[test]
+fn a_nit_takes_a_process_rule_s_verdict_too_and_says_what_it_could_not_write() {
+    let trigger = "round:spec-fidelity|plan:243-x#T01-T09@3";
+    let (dir, _) = accepted_on(trigger, "");
+    let fixed = AFTER.replace("by the door", "beside the door");
+    plan_files(&dir, &fixed);
+    let kept = karo_records::features::review_record::path(&dir);
+    let mut record = read(&dir);
+    record["process_rules"]["T01"] = json!({"verdict": "CLEAR", "answers_sha256": "other"});
+    std::fs::write(&kept, record.to_string()).unwrap();
+    let refused = arbiter_nit(&dir, trigger, "by", "beside").unwrap_err();
+    assert!(refused.contains("T01's process rule"), "{refused}");
+    record["process_rules"] = json!({});
+    std::fs::write(&kept, record.to_string()).unwrap();
+    crate::plan::tests::read_only(&kept, true);
+    let unwritten = arbiter_nit(&dir, trigger, "by", "beside");
+    crate::plan::tests::read_only(&kept, false);
+    assert!(unwritten.is_err(), "{unwritten:?}");
+}

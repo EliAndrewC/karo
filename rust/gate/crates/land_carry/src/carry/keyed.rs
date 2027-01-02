@@ -10,6 +10,7 @@
 // fields, which takes both ([`row_by_field`]).
 
 use std::collections::{BTreeMap, HashSet};
+use std::path::Path;
 use std::process::Command;
 
 use karo_gate_core::Reply;
@@ -146,17 +147,27 @@ pub fn merged(path: &str, sides: [&str; 3]) -> Option<Result<String, String>> {
     })
 }
 
+// Why a side's JSON does not read.
+fn unread(why: serde_json::Error) -> String {
+    why.to_string()
+}
+
+// `text` written to `file`, a failure naming it as `name`.
+pub(super) fn write_at(file: &Path, text: &str, name: &str) -> Result<(), String> {
+    std::fs::write(file, text).map_err(|e| format!("{name}: {e}"))
+}
+
 // The three sides' text as git merges it, or that both changed one place of it.
 fn by_text(sides: [&str; 3]) -> Result<String, String> {
     let dir = TempDir::new("karo-merge-text");
     let files = ["base", "ours", "theirs"].map(|name| dir.join(name));
     for (file, text) in files.iter().zip(sides) {
-        std::fs::write(file, text).map_err(|e| e.to_string())?;
+        std::fs::write(file, text).map_err(crate::io)?;
     }
     let [base, ours, theirs] = &files;
     let mut git = Command::new("git");
     git.args(["merge-file", "-p"]).args([ours, base, theirs]);
-    let ran = karo_os::spawn::output(&mut git).map_err(|e| e.to_string())?;
+    let ran = karo_os::spawn::output(&mut git).map_err(crate::io)?;
     if !ran.status.success() {
         return Err("both sides changed the task's text in one place".to_owned());
     }
@@ -344,7 +355,7 @@ fn modules(sides: [&str; 3]) -> Result<String, String> {
 // The rows by their step, laid out as the list's own writer does (`written` of the checks crate's `builder_steps/list.rs`).
 fn steps(sides: [&str; 3]) -> Result<String, String> {
     let [base, ours, theirs] = sides.map(|text| -> Result<Vec<(String, Value)>, String> {
-        let mut whole: Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        let mut whole: Value = serde_json::from_str(text).map_err(unread)?;
         let Value::Array(rows) = whole["steps"].take() else {
             return Err("a side holds no list of steps".to_owned());
         };
@@ -374,7 +385,7 @@ fn steps(sides: [&str; 3]) -> Result<String, String> {
     );
     let rows: Vec<&Value> = order.iter().filter_map(|k| merged.get(*k)).collect();
     let text = serde_json::to_string_pretty(&json!({ "steps": rows }));
-    Ok(text.map_err(|e| e.to_string())? + "\n")
+    Ok(text.map_err(unread)? + "\n")
 }
 
 // Each row both sides changed, in different fields of it, made one row on both, in ours' order. A reader's verdict on a row holds the
@@ -542,7 +553,7 @@ pub fn driver(args: &[String]) -> Reply {
     let done = || {
         let sides = [read(base)?, read(ours)?, read(theirs)?];
         let text = merged(path, [&sides[0], &sides[1], &sides[2]]).transpose()?;
-        std::fs::write(ours, text.unwrap_or_default()).map_err(|e| format!("{ours}: {e}"))
+        write_at(Path::new(ours), &text.unwrap_or_default(), ours)
     };
     match done() {
         Ok(()) => reply(String::new(), 0),

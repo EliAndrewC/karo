@@ -5674,6 +5674,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
     {

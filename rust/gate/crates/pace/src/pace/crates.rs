@@ -53,9 +53,11 @@ impl Crates {
         let mut table = String::new();
         for line in said.lines() {
             let line = line.strip_prefix(rev).unwrap_or(line);
-            let Some((path, text)) = line.trim_start_matches(':').split_once(':') else {
-                continue;
-            };
+            // every line of `git grep` holds the file's name before a colon
+            let (path, text) = line
+                .trim_start_matches(':')
+                .split_once(':')
+                .unwrap_or_default();
             if text.starts_with('[') {
                 text.trim().clone_into(&mut table);
                 continue;
@@ -230,3 +232,6 @@ pub fn report(tree: &Path, asked: &[&str]) -> Result<String, String> {
     }
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests;

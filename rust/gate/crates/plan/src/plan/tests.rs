@@ -74,6 +74,17 @@ pub(super) fn git(root: &Path, args: &[&str]) -> String {
     said.out.trim().to_owned()
 }
 
+// The file at `path` and its folder made read-only, or writable again.
+pub(super) fn read_only(path: &Path, on: bool) {
+    use std::os::unix::fs::PermissionsExt;
+    let set = |p: &Path, mode: u32| {
+        std::fs::set_permissions(p, std::fs::Permissions::from_mode(mode)).unwrap();
+    };
+    let (file, folder) = if on { (0o444, 0o555) } else { (0o644, 0o755) };
+    set(path, file);
+    set(path.parent().unwrap(), folder);
+}
+
 pub(super) fn repo() -> karo_os::tempdir::TempDir {
     let root = scratch("plan-repo");
     git(&root, &["init", "-q", "-b", "main"]);
@@ -216,6 +227,12 @@ fn the_task_and_block_verdict_verbs() {
         slimmed.stderr
     );
     assert_eq!(run(&root, &["slim", "999"]).code, 2);
+    // a record that cannot be written is said
+    let kept = karo_records::features::review_record::path(&root.join("specs/open/features/375-x"));
+    read_only(&kept, true);
+    let refused = run(&root, &["slim", "375"]);
+    read_only(&kept, false);
+    assert!(refused.stderr.starts_with("slim: "), "{}", refused.stderr);
     let without = feature_at(&root, Some("# x\n"), None, "376-y");
     assert_eq!(run(&root, &["slim", "376"]).stdout, "");
     assert!(without.is_dir());

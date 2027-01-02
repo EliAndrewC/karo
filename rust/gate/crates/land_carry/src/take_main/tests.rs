@@ -121,15 +121,11 @@ impl World {
     }
 }
 
-// A commit of `files` in `tree`, a file of no text removed. Its subject names the tree, because two sides' commits of one second,
+// A commit of `files` in `tree`, Its subject names the tree, because two sides' commits of one second,
 // author and subject would be read as one change and its copy.
 fn commit(tree: &Path, files: &[(&str, &str)]) {
     for (rel, text) in files {
-        if text.is_empty() {
-            std::fs::remove_file(tree.join(rel)).unwrap();
-        } else {
-            put(tree, rel, text);
-        }
+        put(tree, rel, text);
     }
     git(tree, &["add", "-A"]);
     let subject = format!("a commit in {}", tree.display());

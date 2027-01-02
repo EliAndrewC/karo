@@ -65,10 +65,16 @@ pub(super) fn resolve_parts(
     ))
 }
 
+// The paths a pick stops on, or the one reason it stops for.
+fn stops_of(ruled: Result<Vec<String>, String>) -> Vec<String> {
+    ruled.unwrap_or_else(|why| vec![why])
+}
+
 // Each of `unmerged` that no rule resolves, with why, and nothing written of what a rule does resolve but the archive's: for one who asks
 // what would stop ([`super::foresee`]). There a list regenerated and a file staged are read by no one, and they were most of its time.
 pub(super) fn stopped(root: &Path, unmerged: &[String], sha: &str) -> Result<Vec<String>, String> {
-    Ok(ruled(root, unmerged, sha, Rules::Every)?.map_or_else(|why| vec![why], |r| r.stops))
+    let ruled = ruled(root, unmerged, sha, Rules::Every)?;
+    Ok(stops_of(ruled.map(|r| r.stops)))
 }
 
 // What the rules say of a pick's unmerged paths, before any of it is written but the archive's.
@@ -257,4 +263,14 @@ pub fn new_layout(root: &Path, name: &str) -> bool {
         .join(name);
     NEW_LAYOUT.iter().all(|f| dir.join(f).exists())
         && !OLD_LAYOUT.iter().any(|f| dir.join(f).exists())
+}
+
+#[cfg(test)]
+mod tests {
+    // Would catch a pick's one reason to stop lost from those who ask what would stop.
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+    #[test]
+    fn the_one_reason_stands_for_the_paths() {
+        assert_eq!(super::stops_of(Err("why".to_owned())), ["why"]);
+    }
 }

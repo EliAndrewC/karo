@@ -738,3 +738,35 @@ fn a_subject_s_f_number_names_the_feature() {
     assert_eq!(of("F534.T1: another feature's"), [0; 0]);
     assert_eq!(of("F535.T1 filed by a builder"), [0; 0]);
 }
+
+// Would catch a failure told without what failed, and a page that cannot be written passed over.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_failure_says_what_it_was() {
+    let why = || std::io::Error::other("no room");
+    assert_eq!(super::unstarted(why()), "git: no room");
+    assert_eq!(
+        super::unfiled(why()),
+        "a filing could not be written: no room"
+    );
+    let dir = TempDir::new("pace-page");
+    let said = super::write_page(dir.path(), String::new()).unwrap_err();
+    assert!(said.contains("pace-page"), "{said}");
+}
+
+// Would catch the answers of a look that has scrolled off printed under no look.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_report_leaves_out_the_answers_of_the_looks_it_leaves_out() {
+    let w = World::new("pace-report-old");
+    let file = karo_text::names::lane_dir(&w.place.common).join(super::ROWS);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    let old = json!({"answers": {"turns": "NOTE an old word"}});
+    let rows: String = [json!({"utc": T0}), old]
+        .into_iter()
+        .chain(std::iter::repeat_n(json!({"utc": T0}), super::SHOWN + 1))
+        .map(|r| format!("{r}\n"))
+        .collect();
+    std::fs::write(file, rows).unwrap();
+    assert!(!super::report(&w.place).unwrap().contains("an old word"));
+}

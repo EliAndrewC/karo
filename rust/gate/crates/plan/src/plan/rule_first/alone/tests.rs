@@ -722,3 +722,15 @@ fn a_task_s_answers_have_a_digest_that_a_verdict_must_hold() {
     assert!(super::holds(&record, &dir, "T01", &section));
     assert!(!super::holds(&record, &dir, "T01", "other"));
 }
+
+// Would catch a dispatch whose bundle cannot be written passed over, with the work going on unjudged.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
+// SLOW: runs the whole of make decide, which writes a review bundle
+#[test]
+fn a_rule_s_bundle_that_cannot_be_written_stops_the_decide() {
+    let (root, dir) = small();
+    plan_files(&dir, format!("# Plan\n\n{SMALL}{}", answers()));
+    std::fs::remove_file(dir.join("request.md")).unwrap();
+    let said = run(&root, &["decide", "999", "T01"]);
+    assert_eq!(said.code, 1, "{}{}", said.stdout, said.stderr);
+}

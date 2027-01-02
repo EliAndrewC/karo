@@ -125,6 +125,7 @@
     "rust/gate/crates/land_carry/src/eject_revert/tests/swapped.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/task_branch.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick_line.rs",
+    "rust/gate/crates/land_carry/src/eject_revert/untick.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/integrate.rs",
     "rust/gate/crates/lane_batch/src/run/eject.rs",
     "rust/gate/crates/lane_batch/src/run/eject/tests.rs",
@@ -475,6 +476,10 @@
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/untick_line.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/untick.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/integrate.rs",

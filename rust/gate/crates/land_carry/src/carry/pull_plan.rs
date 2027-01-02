@@ -42,7 +42,7 @@ pub fn driver(args: &[String], root: &Path, env: &mut dyn Iterator<Item = String
         .filter_map(|name| name.strip_prefix(HEAD).map(str::to_owned))
         .collect();
     let done = merged(root, [base, ours, theirs], path, &heads)
-        .and_then(|text| std::fs::write(root.join(ours), text).map_err(|e| format!("{ours}: {e}")));
+        .and_then(|text| super::keyed::write_at(&root.join(ours), &text, ours));
     match done {
         Ok(()) => reply(String::new(), 0),
         Err(why) => reply(

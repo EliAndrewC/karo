@@ -63,3 +63,6 @@ pub(super) fn written(
     git(root, &["add", "--", BLOCKS])?;
     Ok(Some(format!("{BLOCKS} ({CITED})")))
 }
+
+#[cfg(test)]
+mod tests;

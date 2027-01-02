@@ -40,3 +40,16 @@ fn the_two_figures_are_of_the_runs_that_counted() {
     assert_eq!(report(&w.place.common, time(T0)), lines.join("\n"));
     assert_eq!(w.cli(&["starts"]).1, 0);
 }
+
+// Would catch the error of the two figures' sum left out once each crate has two runs in promotion.
+// Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
+#[test]
+fn the_sum_s_error_is_told_once_each_crate_has_two_runs() {
+    let w = World::new("pace-starts-two");
+    for krate in ["lane", "pace", "land_hand_in"] {
+        let v = json!({"crates": [format!("rust/gate/crates/{krate}")], "make": "check-tier", "git_starts": 1});
+        w.line(("S1", "b2"), "test", 10, &v);
+        w.line(("S1", "b2"), "test", 10, &v);
+    }
+    assert!(report(&w.place.common, time(T0)).contains("MENDED SECONDS 120.0 ±"));
+}

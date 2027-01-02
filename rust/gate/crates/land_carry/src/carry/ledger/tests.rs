@@ -209,3 +209,29 @@ fn a_part_both_sides_started_keeps_its_opening_and_each_row_once() {
     assert_eq!(merged, Ok(format!("{head}| a |\n| b |\n| c |\n")));
     assert!(super::merged("", &format!("{head}| a |\n"), "# Other\n| b |\n").is_err());
 }
+
+// Would catch a month file left past its bar, or a part of it told with no reason.
+// Asserts MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge.
+#[test]
+fn a_month_file_past_the_bar_is_rolled_over_and_staged() {
+    use karo_records::ledger::folder;
+    let dir = karo_os::tempdir::TempDir::new("ledger-rolled");
+    let root = dir.path();
+    let git = |words: &[&str]| {
+        let said = karo_os::testkit::git::run(&root.to_string_lossy(), words);
+        assert!(said.ok(), "{}", said.err);
+    };
+    git(&["init", "-q", "-b", "main"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "base"]);
+    let path = format!("{}/2026-11.md", folder::DIR);
+    std::fs::create_dir_all(root.join(folder::DIR)).unwrap();
+    let rows: String = (0..400)
+        .map(|n| row(&format!("unit {n}"), "applied", "5 s"))
+        .collect();
+    std::fs::write(root.join(&path), format!("{}{rows}", folder::MEASURED_HEAD)).unwrap();
+    let told = super::rolled(root, &[&path], Some("HEAD")).unwrap();
+    assert!(!told.is_empty());
+    let (at, why) = super::part_and_why(&told[0]);
+    let held = at.starts_with(folder::DIR) && why.starts_with("the rows of 2026-11.md");
+    assert!(held, "{at}: {why}");
+}

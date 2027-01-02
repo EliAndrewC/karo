@@ -529,7 +529,7 @@ fn in_scope(
     review: &Value,
     layout: &Layout,
     held: &Scope,
-    stub_of: &dyn Fn(&str, &str) -> bool,
+    stub_of: Option<&dyn Fn(&str, &str) -> bool>,
 ) -> bool {
     let scope = &held.tasks;
     let Layout {
@@ -554,7 +554,7 @@ fn in_scope(
         // a withdrawn task's removed block that was its unfilled stub: nothing decided, nothing owed. The box's form alone exempts
         // nothing: a filled block removed beside a hand-written `Withdrawn` box is a decision
         let owes = |t: &&str| {
-            let stub = held.withdrawn.contains(*t) && stub_of(gone, t);
+            let stub = held.withdrawn.contains(*t) && stub_of.is_some_and(|f| f(gone, t));
             scope.contains(*t) && !cleared(t) && !stub && !settled(t)
         };
         // a removed block outside every task's section: a tick's scope never holds it, what the tick cites being read from the live
@@ -680,7 +680,7 @@ pub(super) fn review_stands(spec_dir: &Path, members: &[String], section: &str) 
     let wanted = |k: &str| match k.strip_prefix(REMOVED) {
         Some(gone) => {
             !leading_tasks(&heading_text(gone)).is_empty()
-                && in_scope(k, review, &layout, &scope, &|_, _| false)
+                && in_scope(k, review, &layout, &scope, None)
         }
         None => k != "preamble" && own.contains(k),
     };

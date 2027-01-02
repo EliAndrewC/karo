@@ -93,13 +93,29 @@ fn utc(t: f64) -> String {
     karo_os::iso::utc(t.max(0.0) as u64)
 }
 
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+// Why `git` did not start.
+fn unstarted(e: std::io::Error) -> String {
+    format!("git: {e}")
+}
+
+// Why a filing was not kept.
+fn unfiled(e: std::io::Error) -> String {
+    format!("a filing could not be written: {e}")
+}
+
+// `page` written to `file`.
+fn write_page(file: &Path, page: String) -> Result<(), String> {
+    std::fs::write(file, page).map_err(|e| format!("{}: {e}", file.display()))
+}
+
 // `git` in `dir`, its output.
 //
 // # Errors
 // Git's own words.
 pub fn git(dir: &Path, words: &[&str]) -> Result<String, String> {
     let out = karo_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(words));
-    let out = out.map_err(|e| format!("git: {e}"))?;
+    let out = out.map_err(unstarted)?;
     if out.status.success() {
         return Ok(String::from_utf8_lossy(&out.stdout).into_owned());
     }
@@ -385,7 +401,7 @@ fn lacking(common: &Path, row: &Value, before: &[Value]) -> Result<(), String> {
             ..Filing::default()
         };
         let kept = filing.keep(common);
-        kept.map_err(|e| format!("a filing could not be written: {e}"))?;
+        kept.map_err(unfiled)?;
     }
     Ok(())
 }
@@ -421,7 +437,7 @@ fn run(place: &Place, now: f64) -> Result<String, String> {
     if row["past"].as_object().is_some_and(|p| !p.is_empty()) {
         let text = page::text(&place.common, (&row, &spent), &limits, &before);
         let file = page_of(&place.common, &at);
-        std::fs::write(&file, text).map_err(|e| format!("{}: {e}", file.display()))?;
+        write_page(&file, text)?;
     }
     lacking(&place.common, &row, &before)?;
     row["cpu"] = json!(used());

@@ -85,3 +85,21 @@ fn what_both_sides_changed_stops() {
         Err("two entries under one heading".to_owned())
     );
 }
+
+// Would catch a part that neither side holds read as one to merge.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn a_part_that_a_side_did_not_add_is_none() {
+    let dir = karo_os::tempdir::TempDir::new("history-part");
+    let root: &std::path::Path = dir.path();
+    let git = |words: &[&str]| {
+        let said = karo_os::testkit::git::run(&root.to_string_lossy(), words);
+        assert!(said.ok(), "{}", said.err);
+    };
+    git(&["init", "-q", "-b", "main"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "base"]);
+    assert_eq!(
+        super::part(root, "docs/process/A/history/02.md", "HEAD"),
+        Ok(None)
+    );
+}

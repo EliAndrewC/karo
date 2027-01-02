@@ -120,3 +120,12 @@ fn a_task_built_inside_another_has_a_line_of_its_own() {
     assert!(line_now(&home, "S2", Some("S1")).starts_with("3 git starts"));
     assert!(holds_sum(&own) && !holds_sum(SMALL));
 }
+
+// Would catch a section moved to the feature's closed plan read as no section.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another.
+#[test]
+fn a_section_that_moved_to_the_closed_plan_is_still_read() {
+    let (_dir, home) = home("should-done");
+    std::fs::write(home.join("plan-done.md"), "## T05 x\n\nthe closed words\n").unwrap();
+    assert!(section_of(&home, "T05", None).contains("the closed words"));
+}

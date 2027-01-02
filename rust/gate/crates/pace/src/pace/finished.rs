@@ -427,3 +427,6 @@ pub fn parsed(said: &str) -> Vec<Commit> {
     };
     said.split('\u{1}').skip(1).map(one).collect()
 }
+
+#[cfg(test)]
+mod tests;

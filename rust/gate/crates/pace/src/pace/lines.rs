@@ -402,3 +402,6 @@ fn all(common: &Path, (since, until): (f64, f64), cover: bool) -> Vec<Line> {
     out.sort_by(|a, b| a.from.total_cmp(&b.from));
     out
 }
+
+#[cfg(test)]
+mod tests;

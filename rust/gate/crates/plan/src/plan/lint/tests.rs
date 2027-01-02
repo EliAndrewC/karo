@@ -944,3 +944,16 @@ fn a_place_in_a_plan_of_one_file_is_its_own_line() {
     let none = Path::new("/nowhere/specs/open/features/999-x");
     assert_eq!(super::place(none, "a\nb\n", 2), "plan.md:2");
 }
+
+// Would catch a finding below a section that a task's own file has taken over told at the line it has once that section is cut.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once.
+#[test]
+fn a_place_below_a_section_left_behind_is_the_file_s_own_line() {
+    let dir = crate::plan::tests::feature(None, None);
+    let plan = "# plan\n\n### T01 left behind\n\nold words.\n\n### T09 after\n\nfinding here.\n";
+    task_files(&dir, "- [ ] T01 plan review\n");
+    std::fs::write(dir.join("plan.md"), plan).unwrap();
+    let read = crate::plan::once::plan(&dir);
+    let at = read.find("finding here").unwrap();
+    assert_eq!(super::place(&dir, &read, at), "plan.md:9");
+}

@@ -53,12 +53,8 @@ pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> 
     let tree = scratch(root, dir.path(), onto)?;
     let config = [NO_KEYED, NO_UNION, PLAN_AS_TEXT, "core.quotePath=false"];
     let merge = merge_tree(&tree, &config, Some(&format!("{sha}^")), [onto, sha])?;
-    if merge.rc == 0 {
+    if !stopping(merge.rc, &merge.said)? {
         return Ok(Vec::new());
-    }
-    if merge.rc != 1 {
-        let said = lines(&merge.said).join(" | ");
-        return Err(format!("git merge-tree said: {said}"));
     }
     let (merged, stages) = (&*merge.tree, &*merge.stages);
     let mut paths: Vec<String> = stages
@@ -69,6 +65,18 @@ pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> 
     stopped_index(&tree, merged, stages, &paths)?;
     paths.retain(|p| p != PAGE);
     stopped(&tree, &paths, sha)
+}
+
+// Did the merge that ended with `rc` stop on a conflict?
+//
+// # Errors
+// Git ended with neither, and said `said`.
+fn stopping(rc: i32, said: &str) -> Result<bool, String> {
+    match rc {
+        0 => Ok(false),
+        1 => Ok(true),
+        _ => Err(format!("git merge-tree said: {}", lines(said).join(" | "))),
+    }
 }
 
 // A work tree of `root`'s repository under `dir`, its HEAD at `onto`, holding `root`'s attributes alone.
@@ -198,3 +206,6 @@ pub fn beside(path: &str) -> Vec<String> {
         .map(|d| d.trim_end_matches('/').to_owned())
         .collect()
 }
+
+#[cfg(test)]
+mod tests;

@@ -275,3 +275,6 @@ pub fn said(row: &Value) -> Option<String> {
         p["tasks_an_hour"].as_f64().unwrap_or_default()
     ))
 }
+
+#[cfg(test)]
+mod tests;

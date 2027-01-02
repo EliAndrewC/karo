@@ -247,9 +247,12 @@
     "rust/gate/crates/land_carry/src/carry.rs",
     "rust/gate/crates/land_carry/src/carry/added.rs",
     "rust/gate/crates/land_carry/src/carry/apply.rs",
+    "rust/gate/crates/land_carry/src/carry/apply/tests.rs",
+    "rust/gate/crates/land_carry/src/carry/claims_rows/tests.rs",
     "rust/gate/crates/land_carry/src/carry/decided.rs",
     "rust/gate/crates/land_carry/src/carry/declared.rs",
     "rust/gate/crates/land_carry/src/carry/declared/tests.rs",
+    "rust/gate/crates/land_carry/src/carry/foresee/tests.rs",
     "rust/gate/crates/land_carry/src/carry/generated.rs",
     "rust/gate/crates/land_carry/src/carry/history/tests.rs",
     "rust/gate/crates/land_carry/src/carry/id_lists.rs",
@@ -266,6 +269,7 @@
     "rust/gate/crates/land_carry/src/carry/relaid/followed.rs",
     "rust/gate/crates/land_carry/src/carry/relaid/followed/tests.rs",
     "rust/gate/crates/land_carry/src/carry/relaid/followed/tests/e2e.rs",
+    "rust/gate/crates/land_carry/src/carry/relaid/store.rs",
     "rust/gate/crates/land_carry/src/carry/resolve.rs",
     "rust/gate/crates/land_carry/src/carry/sections.rs",
     "rust/gate/crates/land_carry/src/carry/sections/archived.rs",
@@ -3365,6 +3369,14 @@
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/carry/apply/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/claims_rows/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/carry/decided.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
@@ -3374,6 +3386,10 @@
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/declared/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/foresee/tests.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {
@@ -3414,6 +3430,10 @@
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/keyed/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/keyed/tests.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
     },
     {
@@ -3451,6 +3471,10 @@
     {
       "file": "rust/gate/crates/land_carry/src/carry/relaid/followed/tests/e2e.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.task_file_by_id"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/relaid/store.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/resolve.rs",

@@ -192,3 +192,32 @@ fn the_gate_that_ends_the_trials_looks_at_the_last_one() {
     let held_4 = code == 0 && said.contains("now Overhaul, rollout");
     assert!(held_4, "{said}");
 }
+
+// Would catch a page with no `When` column read as one that says when, and a gate that cannot write its questions passing in silence.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase.
+#[test]
+fn a_page_with_no_when_column_and_a_kept_file_that_cannot_be_written() {
+    let dir = karo_os::tempdir::TempDir::new("shape-no-when");
+    let now = Now {
+        shape: &SHAPES[0],
+        at: 0,
+    };
+    let page = dir.path().join(SHAPES[0].page);
+    std::fs::create_dir_all(page.parent().unwrap()).unwrap();
+    std::fs::write(
+        &page,
+        "| Phase | Question |\n|---|---|\n| design | is it so? |\n",
+    )
+    .unwrap();
+    let asked = added(dir.path(), now).unwrap().unwrap();
+    let held = asked.contains("is it so?") && !asked.contains("(when: ");
+    assert!(held, "{asked}");
+
+    std::fs::copy(root().join(SHAPES[0].page), &page).unwrap();
+    let d = dir.path().join("specs/open/features/600-x");
+    std::fs::create_dir_all(d.join("shape.md")).unwrap();
+    std::fs::write(d.join("spec.md"), "**Shape**: Overhaul\n").unwrap();
+    assert!(super::gate(dir.path(), &d, true)
+        .unwrap_err()
+        .contains("shape.md"));
+}

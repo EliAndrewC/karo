@@ -46,6 +46,15 @@ pub enum Applied {
     },
 }
 
+// The exit that an end is logged with.
+fn exit_of(applied: &Applied) -> i32 {
+    match applied {
+        Applied::Conflict(_) => 2,
+        Applied::NotVerified { .. } => 1,
+        _ => 0,
+    }
+}
+
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified
 // The no-commit form's verified end, asked on its own too when a hand-in goes on after a hand resolution: the count of the commit's
 // non-spec files, or what fails - something in progress, a path unmerged, a non-spec file of `sha` the working tree does not hold.
@@ -239,11 +248,7 @@ impl Lay {
         applied: Applied,
         unmerged: &[String],
     ) -> Result<Applied, String> {
-        let code = match applied {
-            Applied::Conflict(_) => 2,
-            Applied::NotVerified { .. } => 1,
-            _ => 0,
-        };
+        let code = exit_of(&applied);
         super::overlap::carried(
             root,
             (Form::NoCommit, self.owner.as_ref()),
@@ -389,3 +394,6 @@ pub(in super::super) fn resolve_kept(
     }
     Ok((done, index_paths(root)?.0))
 }
+
+#[cfg(test)]
+mod tests;

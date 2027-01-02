@@ -198,3 +198,6 @@ impl Waits {
         out
     }
 }
+
+#[cfg(test)]
+mod tests;

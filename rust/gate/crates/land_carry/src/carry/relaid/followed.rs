@@ -51,7 +51,11 @@ pub(super) fn onto(root: &Path, sha: &str, rev: &str) -> Result<String, String> 
             *held = held.take().or(side.map(|e| (path.clone(), e)));
         }
     }
-    tasks.retain(|_, change| change.iter().all(Option::is_some));
+    // a task is followed only where the work has it both before and after
+    let tasks: BTreeMap<_, _> = tasks
+        .into_iter()
+        .filter_map(|(key, [was, now])| Some((key, (was?, now?))))
+        .collect();
     if tasks.is_empty() {
         return Ok(sha.to_owned());
     }
@@ -63,11 +67,9 @@ pub(super) fn onto(root: &Path, sha: &str, rev: &str) -> Result<String, String> 
         }
     }
     let mut puts: Puts = Puts::default();
-    for (key, [was, now]) in tasks {
+    for (key, (was, now)) in tasks {
         let places = at.remove(&key).unwrap_or_default();
-        if let (Some(was), Some(now)) = (was, now) {
-            laid(&store, rev, &places, (was, now), &mut puts)?;
-        }
+        laid(&store, rev, &places, (was, now), &mut puts)?;
     }
     if puts.iter().all(Vec::is_empty) {
         return Ok(sha.to_owned());

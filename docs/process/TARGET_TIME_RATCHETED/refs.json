@@ -429,16 +429,24 @@
     "rust/gate/crates/measure_where/src/measure/shared/program.rs",
     "rust/gate/crates/pace/src/pace.rs",
     "rust/gate/crates/pace/src/pace/answers.rs",
+    "rust/gate/crates/pace/src/pace/answers/tests.rs",
     "rust/gate/crates/pace/src/pace/before.rs",
     "rust/gate/crates/pace/src/pace/crates.rs",
+    "rust/gate/crates/pace/src/pace/crates/tests.rs",
     "rust/gate/crates/pace/src/pace/figures.rs",
     "rust/gate/crates/pace/src/pace/finished.rs",
+    "rust/gate/crates/pace/src/pace/finished/tests.rs",
     "rust/gate/crates/pace/src/pace/held_off.rs",
+    "rust/gate/crates/pace/src/pace/held_off/tests.rs",
     "rust/gate/crates/pace/src/pace/limits.rs",
+    "rust/gate/crates/pace/src/pace/lines/tests.rs",
     "rust/gate/crates/pace/src/pace/mends.rs",
+    "rust/gate/crates/pace/src/pace/mends/tests.rs",
     "rust/gate/crates/pace/src/pace/minutes.rs",
     "rust/gate/crates/pace/src/pace/page.rs",
+    "rust/gate/crates/pace/src/pace/page/tests.rs",
     "rust/gate/crates/pace/src/pace/promotion.rs",
+    "rust/gate/crates/pace/src/pace/promotion/tests.rs",
     "rust/gate/crates/pace/src/pace/refusals.rs",
     "rust/gate/crates/pace/src/pace/settings.rs",
     "rust/gate/crates/pace/src/pace/slower.rs",
@@ -462,6 +470,7 @@
     "rust/gate/crates/pace/src/pace/trials.rs",
     "rust/gate/crates/pace/src/pace/turns.rs",
     "rust/gate/crates/pace/src/pace/waits.rs",
+    "rust/gate/crates/pace/src/pace/waits/tests.rs",
     "rust/gate/crates/process_checks/Cargo.toml",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/tests.rs",
@@ -2099,11 +2108,19 @@
       "rule": "TARGET_TIME_RATCHETED.past_figure_worked"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/answers/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/before.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
       "file": "rust/gate/crates/pace/src/pace/crates.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/crates/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
@@ -2115,7 +2132,15 @@
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/finished/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/held_off.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/held_off/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
@@ -2123,7 +2148,15 @@
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/lines/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/mends.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/mends/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
@@ -2135,7 +2168,15 @@
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/page/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/promotion.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/promotion/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
@@ -2236,6 +2277,10 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/waits.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/waits/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {

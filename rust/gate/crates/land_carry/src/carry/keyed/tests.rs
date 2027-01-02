@@ -336,3 +336,13 @@ fn the_settings_names_are_merged_by_name() {
     let set = done(super::AGENT_MODELS, [&sides[0], &sides[1], &sides[2]]);
     assert_eq!(set, Ok(names(&[&low, &low_b])));
 }
+
+// Would catch a list that is no JSON merged as if it read, and a file that cannot be written passed over.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn a_side_that_does_not_read_and_a_file_that_cannot_be_written_are_said() {
+    assert!(super::steps(["{", "{}", "{}"]).is_err());
+    let dir = karo_os::tempdir::TempDir::new("keyed-write");
+    let said = super::write_at(dir.path(), "x", "the list").unwrap_err();
+    assert!(said.starts_with("the list: "), "{said}");
+}

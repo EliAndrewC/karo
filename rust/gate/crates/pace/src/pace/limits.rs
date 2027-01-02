@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use super::settings::Settings;
 
-const FILE: &str = ".settings/pace.json";
+pub(super) const FILE: &str = ".settings/pace.json";
 // The judge that is the look's own reader, `.claude/agents/pace-look.md`.
 pub const READER: &str = "pace-look";
 

@@ -604,8 +604,9 @@ fn a_later_hand_in_that_cannot_come_back_is_held_with_a_held_change() {
     let l = w.on_staging("451 T2: its fix", &[("rust/c.rs", "fn c() { 2 }\n")]);
     let mut e = w.ejection(&c);
     e.hold = Some("ask:lane-T2".to_owned());
-    let Ok(Ejected::Held { with, .. }) = eject(&w.tree, NOW, &e) else {
-        panic!("not held");
+    let got = eject(&w.tree, NOW, &e).unwrap();
+    let Ejected::Held { with, .. } = got else {
+        panic!()
     };
     assert_eq!(resting(&with), std::slice::from_ref(&l));
     assert!(w.repairs().is_empty());
@@ -627,7 +628,7 @@ fn later_hand_ins_are_reverted_with_it_newest_first_passing_one_that_touches_no_
     let revert = w.staging();
     assert_eq!(w.at(&revert, "docs/x.md").as_deref(), Some("a\n"));
     let Ejected::Reverted { repair, with, .. } = got else {
-        panic!("{got:?}");
+        panic!()
     };
     assert_eq!(resting(&with), [l1.clone(), l2.clone()]);
     assert_eq!(w.log()[0]["with"], serde_json::json!([l1, l2]));
@@ -867,4 +868,24 @@ fn a_fix_on_top_whose_entry_cannot_be_filed_gives_the_error_back() {
         super::on_top(&w.common(), NOW, &w.ejection(&c), ("cause", "revert", one)).unwrap_err();
     assert!(why.contains(write::REPAIRS), "{why}");
     assert!(w.log().is_empty());
+}
+
+// Would catch a change carried back counted among those that stay, and a deletion that went red counted nowhere.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
+#[test]
+fn a_change_carried_back_does_not_rest_and_a_red_deletion_is_counted() {
+    let carried = Back::Carried {
+        old: "a".to_owned(),
+        new: "b".to_owned(),
+    };
+    assert!(resting(&[carried]).is_empty());
+    let w = World::new("eject-deleted", &[("rust/c.rs", "fn c() {}\n")]);
+    let said = "451 T2: c\n\nDeletion safe: a function - nothing calls it";
+    let c = w.on_staging(said, &[("rust/c.rs", "\n")]);
+    let common = w.root.join(".git");
+    super::deletion_red(&w.tree, &common, NOW, &w.ejection(&c)).unwrap();
+    assert!(w
+        .log()
+        .iter()
+        .any(|l| l.to_string().contains(super::DELETION_RED)));
 }

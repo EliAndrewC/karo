@@ -155,6 +155,8 @@ fn each_question_is_due_when_its_list_asks_it() {
         .collect();
     assert_eq!(why(&early, false), "");
     assert!(why(&early, true).contains("not answered for after the work"));
+    let vague = whole.replacen("unchanged, `x.log`", "Yes.", 1);
+    assert!(why(&vague, true).contains("names nothing that can be looked up"));
     let bare = whole.replacen(SAW, "Yes.", 1);
     assert!(why(&bare, false).contains("Measurement: 1 names nothing that can be looked up. An"));
 }

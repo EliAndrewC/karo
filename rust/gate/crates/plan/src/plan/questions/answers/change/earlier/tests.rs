@@ -134,3 +134,17 @@ fn the_places_to_write_are_given_as_commands_that_open_no_page() {
     let read: serde_json::Value = serde_json::from_str(&text).unwrap();
     assert_eq!(read["triggers"][0]["kind"], "looks");
 }
+
+// Would catch a feature's task written into its trigger with a space, which no reading of the triggers takes.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.block_asked.
+#[test]
+fn the_trigger_s_form_names_a_feature_s_task_by_one_word() {
+    let named = super::Named {
+        way: super::Way::Serves,
+        ident: "A".to_owned(),
+        rule: "one".to_owned(),
+        sentence: String::new(),
+    };
+    assert!(super::form("529 T05", &named).contains("F529.T05"));
+    assert!(super::form("S12", &named).contains("S12"));
+}

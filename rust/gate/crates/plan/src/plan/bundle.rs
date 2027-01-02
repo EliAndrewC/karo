@@ -721,10 +721,7 @@ impl Bundle<'_> {
         };
         let order = if judged.is_empty() {
             String::new()
-        } else if rule_alone.is_none() {
-            let ids: Vec<&str> = judged.iter().map(|(t, _)| t.as_str()).collect();
-            format!("THE PROCESS RULE OF {} AND ITS EARLIER ATTEMPTS ARE NOT YOURS: `{RULE_CHECK}` judges them, and their answers, called `{LAST}`, are in no file here. Rule on neither, and block for neither.\n\n", ids.join(", "))
-        } else {
+        } else if let Some(alone) = rule_alone {
             let said: String = under.iter().map(|(_, b)| self.first(b).1).collect();
             let marks = rule_first::marked(&bodies.join("\n"));
             let tree = tree_of(spec_dir);
@@ -733,11 +730,14 @@ impl Bundle<'_> {
                 tasks: judged,
                 answers: super::questions::shown(top, &said),
                 marks,
-                earlier: rule_alone.map_or_else(|| was.concat(), |a| a.before.clone()),
-                later: rule_alone.is_some_and(|a| a.later),
+                earlier: alone.before.clone(),
+                later: alone.later,
                 own: rule_first::cut::Own::of_tasks(&number_of(spec_dir), judged),
             };
             rule_first::bundle::write(out, &subject)
+        } else {
+            let ids: Vec<&str> = judged.iter().map(|(t, _)| t.as_str()).collect();
+            format!("THE PROCESS RULE OF {} AND ITS EARLIER ATTEMPTS ARE NOT YOURS: `{RULE_CHECK}` judges them, and their answers, called `{LAST}`, are in no file here. Rule on neither, and block for neither.\n\n", ids.join(", "))
         };
         // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
         let answers = match super::small::held(top, "") {

@@ -310,3 +310,6 @@ pub fn judged(
     }
     out + &costs::part(row)
 }
+
+#[cfg(test)]
+mod tests;

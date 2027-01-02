@@ -44,7 +44,7 @@ impl<'a> Store<'a> {
         } else {
             spawn::fed_bytes(&mut cmd, input.to_vec())
         };
-        let out = out.map_err(|e| format!("git {}: {e}", args[0]))?;
+        let out = started(args[0], out)?;
         if out.status.success() {
             return Ok(out.stdout);
         }
@@ -171,4 +171,20 @@ pub(super) fn again(raw: &[u8], tree: &str, parent: &str, message: Option<&str>)
         None => out.extend(said),
     }
     out
+}
+
+// What `git <cmd>` answered, a git that did not start named by its subcommand.
+fn started<T>(cmd: &str, out: std::io::Result<T>) -> Result<T, String> {
+    out.map_err(|e| format!("git {cmd}: {e}"))
+}
+
+#[cfg(test)]
+mod tests {
+    // Would catch a git that did not start told without what it was asked.
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+    #[test]
+    fn a_git_that_did_not_start_is_named() {
+        let said = super::started::<()>("add", Err(std::io::Error::other("no")));
+        assert_eq!(said, Err("git add: no".to_owned()));
+    }
 }

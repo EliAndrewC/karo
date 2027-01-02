@@ -151,6 +151,7 @@
     "rust/gate/crates/checks/src/checks/md_size/tests.rs",
     "rust/gate/crates/core/src/split_doc.rs",
     "rust/gate/crates/land_carry/src/carry/ledger.rs",
+    "rust/gate/crates/land_carry/src/carry/ledger/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/md_size.rs",
     "rust/gate/crates/land_filing/src/file_staged/settled.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/guides.rs",
@@ -485,6 +486,10 @@
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/ledger.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/ledger/tests.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge"
     },
     {

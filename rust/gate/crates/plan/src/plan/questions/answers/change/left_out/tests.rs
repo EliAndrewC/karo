@@ -178,3 +178,31 @@ fn a_feature_s_task_is_written_by_its_number() {
     assert_eq!(super::as_written(dir, "T05"), "529 T05");
     assert_eq!(super::as_written(dir, "S12"), "S12");
 }
+
+// Would catch a rule that two files cite counted as two rules, and a builder's tree asked without the files it changed.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused.
+#[test]
+fn a_builder_s_tree_counts_a_rule_cited_twice_once() {
+    let tree = crate::plan::tests::repo();
+    let held = karo_text::builder_pool::Tree {
+        tree: tree.to_path_buf(),
+        feature: "999".to_owned(),
+        tasks: vec!["T07".to_owned()],
+        since: String::new(),
+    };
+    karo_text::builder_pool::write(&tree.join(".git"), &[held]).unwrap();
+    put(&tree, "docs/process/A/CLAUDE.md", "- `one`: a.\n");
+    let line = format!("// {}: A.one\n", "PROCESS");
+    put(&tree, "src/a.rs", &line);
+    put(&tree, "src/b.rs", &line);
+    let dir = filed(&tree, "none: no rule changes here");
+    let why = change_refusal(&tree, &dir, "T07", None).unwrap();
+    assert!(why.contains("its files cite A.one. "), "{why}");
+    put(
+        &tree,
+        "docs/process/A/history.md",
+        "## Tried (S5)\n\n`one`\n",
+    );
+    let dir = filed(&tree, "serves A.one");
+    let _ = change_note(&tree, &dir, "T07");
+}

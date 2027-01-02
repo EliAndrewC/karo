@@ -182,6 +182,12 @@ pub(super) fn follows(root: &Path, path: &str) -> Option<(String, String)> {
     Some((to, merged(base, ours, theirs).ok()?))
 }
 
+// A part that [`rolled`] told, as its path and why.
+fn part_and_why(part: &String) -> (String, String) {
+    let (at, why) = part.split_once(" (").unwrap_or((part, ""));
+    (at.to_owned(), why.trim_end_matches(')').to_owned())
+}
+
 // Each of `unmerged` that [`follows`] the ledger's move, its rows written into the file at the new path and the old path taken away: each
 // path settled, with how, and each part the new file rolled over into.
 pub(super) fn followed(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>, String> {
@@ -194,10 +200,7 @@ pub(super) fn followed(root: &Path, unmerged: &[String]) -> Result<Vec<(String, 
         git(root, &["add", "--", &to])?;
         git(root, &["rm", "-q", "-f", "--", path])?;
         done.push((path.clone(), format!("its rows laid into {to}, {BY_ROW}")));
-        for part in rolled(root, &[&to], None)? {
-            let (at, why) = part.split_once(" (").unwrap_or((&part, ""));
-            done.push((at.to_owned(), why.trim_end_matches(')').to_owned()));
-        }
+        done.extend(rolled(root, &[&to], None)?.iter().map(part_and_why));
     }
     Ok(done)
 }

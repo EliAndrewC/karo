@@ -60,6 +60,7 @@ fn manifests(asked: &str) -> Vec<&str> {
 // Would catch a drawn section let by with Sonnet's verdict alone, a second verdict that replaces the first or counts as a round, a block by
 // Opus that the first read's CLEAR hides, one that a typo ends or that the next round is not told of, and a second read asked for twice.
 // Asserts CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial.
+// SLOW: runs the whole of make decide, which writes a review bundle
 #[test]
 fn a_drawn_section_is_read_twice_and_either_block_holds_it() {
     let (root, dir) = feature();
@@ -81,6 +82,12 @@ fn a_drawn_section_is_read_twice_and_either_block_holds_it() {
     let left = decide(&root);
     assert_eq!(left.matches("AGENT: ").count(), 1, "{left}");
     assert!(left.contains("AGENT: plan-review MODEL: opus\n"));
+    // a bundle that cannot be written stops the run
+    let request = std::fs::read_to_string(dir.join("request.md")).unwrap();
+    std::fs::remove_file(dir.join("request.md")).unwrap();
+    let unwritten = run(&root, &["decide", "375", "T10,T11"]);
+    std::fs::write(dir.join("request.md"), request).unwrap();
+    assert_eq!(unwritten.code, 1, "{}", unwritten.stderr);
 
     let block = record(
         &root,

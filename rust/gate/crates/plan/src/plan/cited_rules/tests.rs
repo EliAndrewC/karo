@@ -286,3 +286,17 @@ fn only_an_item_that_was_touched_is_cut_into_its_tokens() {
     let found = names(&[file("a.rs", was, &twice), file("c.rs", was, was)]);
     assert_eq!(found, ["ONE_RULE.other"]);
 }
+
+// Would catch a task built inside the section whose own rule is asked about as another's.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.cited_rules_asked.
+#[test]
+fn the_rule_of_a_task_built_inside_is_its_own() {
+    let (root, dir) = held();
+    let boxes =
+        "# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 [rule: serves ONE_RULE.first] the wells\n";
+    task_files(&dir, boxes);
+    assert!(unanswered(&root, &dir, "T05").is_some());
+    plan_files(&dir, format!("{PLAN}\nBuilt here: T06 - the wells\n"));
+    let asked = unanswered(&root, &dir, "T05");
+    assert!(!asked.unwrap_or_default().contains("ONE_RULE.first:"));
+}

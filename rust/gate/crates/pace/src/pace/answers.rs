@@ -197,7 +197,6 @@ pub fn take(common: &Path, utc: &str, at: &Path) -> Result<String, String> {
     let said = std::fs::read_to_string(at).unwrap_or_default();
     let mut answers = Map::new();
     let mut out = String::new();
-    let unwritten = |e: std::io::Error| format!("its filing could not be written: {e}");
     let mut ids: Vec<String> = Vec::new();
     for figure in look["past"]
         .as_object()
@@ -208,9 +207,9 @@ pub fn take(common: &Path, utc: &str, at: &Path) -> Result<String, String> {
         let given = if let Some(given) = answer(&said, figure) {
             if standing::FIGURES.contains(&&**figure) {
                 let own = cause((&all, look), figure, &given);
-                own.keep(common).map_err(unwritten)?;
+                own.keep(common).map_err(super::unfiled)?;
             } else if let Some(task) = raised((&all, &ids), (look, figure), &given) {
-                task.keep(common).map_err(unwritten)?;
+                task.keep(common).map_err(super::unfiled)?;
                 ids.push(task.into);
             }
             given
@@ -218,7 +217,7 @@ pub fn take(common: &Path, utc: &str, at: &Path) -> Result<String, String> {
             format!("{NONE}, asked again at the next look that has it past its limit")
         } else {
             let left = filing(look, figure, &page_of(common, utc)).keep(common);
-            left.map_err(unwritten)?;
+            left.map_err(super::unfiled)?;
             format!("{NONE}, left to be filed")
         };
         let _ = writeln!(out, "{figure}: {given}");
@@ -230,3 +229,6 @@ pub fn take(common: &Path, utc: &str, at: &Path) -> Result<String, String> {
     )?;
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests;

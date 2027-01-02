@@ -110,13 +110,11 @@ pub(super) fn form(tasks: &[(String, String)]) -> String {
 // Does a card of the commit `base` hold every rule of `said`? The reviewer searches the cards as they stood before the change, so it may
 // find a rule that the change renames or takes out.
 fn stood(tree: &Path, base: &str, said: &Said) -> bool {
-    let Said::Rules(named) = said else {
-        return false;
-    };
-    named.iter().all(|n| {
+    let on_card = |n: &rule::Named| {
         let text = cut::at(tree, base, &rule::card_path(&n.ident)).unwrap_or_default();
         rule::card(&text).iter().any(|(name, _)| *name == n.rule)
-    })
+    };
+    matches!(said, Said::Rules(named) if named.iter().all(on_card))
 }
 
 // What is wrong with the `row` a verdict holds of one task, None where it is whole. No attempt found is an answer; no list of them is none.

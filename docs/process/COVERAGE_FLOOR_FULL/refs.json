@@ -102,6 +102,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/folded.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -347,6 +351,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/covers.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests/tasks.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/yaml_errors.rs",
+    "rust/gate/crates/pace/src/pace.rs",
     "rust/gate/crates/plan/src/plan/folded.rs",
     "rust/gate/crates/plan/src/plan/folded/tests.rs",
     "rust/gate/crates/process_claims/src/process/each.rs",
@@ -491,6 +496,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T51"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T52"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
@@ -1393,6 +1402,10 @@
       "name": "538 T51"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T52"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
       "name": "rust/guard"
     },
@@ -1876,6 +1889,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/yaml_errors.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace.rs",
       "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {

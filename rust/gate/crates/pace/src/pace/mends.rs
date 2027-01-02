@@ -107,7 +107,7 @@ fn closed(common: &Path) -> Result<Vec<(String, String)>, String> {
     let places = ["specs/closed", ":(glob)specs/open/**/closed/**"];
     let mut git = Command::new("git");
     git.arg("-C").arg(common).args(words).args(places);
-    let out = karo_os::spawn::output(&mut git).map_err(|e| format!("git: {e}"))?;
+    let out = karo_os::spawn::output(&mut git).map_err(super::unstarted)?;
     let why = String::from_utf8_lossy(&out.stderr).trim().to_owned();
     // with no such line it ends on 1 and says nothing
     if !out.status.success() && !why.is_empty() {
@@ -224,3 +224,6 @@ pub fn said(row: &Value, task: &str) -> String {
         value("after")
     )
 }
+
+#[cfg(test)]
+mod tests;

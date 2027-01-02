@@ -145,3 +145,11 @@ fn a_task_s_own_file_is_told_by_its_place() {
     assert!(!is_task("specs/open/features/451-x/plan.md"));
     assert!(!is_task("docs/tasks/a.md"));
 }
+
+// Catches the other lines of a passage lost where every note of it was taken in.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn the_lines_left_once_every_note_is_taken_stand_alone() {
+    let had = format!("{}x\n", note("one"));
+    assert_eq!(done(&had, &had, "x\n").as_deref(), Some("x\n"));
+}

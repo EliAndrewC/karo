@@ -141,7 +141,7 @@ pub fn held(
                 ..Filing::default()
             };
             let kept = note.keep(common);
-            kept.map_err(|e| format!("a filing could not be written: {e}"))?;
+            kept.map_err(super::unfiled)?;
         }
     }
     Ok(())

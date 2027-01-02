@@ -910,3 +910,11 @@ fn a_rolled_over_part_both_trees_changed_is_merged_by_section() {
     let ok = both && merged.starts_with("<!-- Part 1 -->\n\n### T9 (nine)");
     assert!(ok, "{merged}");
 }
+
+// Would catch an audit's passage that both sides changed merged by a rule of another kind.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn an_audit_s_passage_that_both_changed_stops() {
+    let text = "<<<<<<< a\nours\n||||||| b\nbase\n=======\ntheirs\n>>>>>>> c\n";
+    assert!(super::added::merged(text, super::words::Prose::Audit).is_err());
+}

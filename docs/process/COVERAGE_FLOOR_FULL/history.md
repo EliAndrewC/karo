@@ -137,3 +137,13 @@
 - **Taken**: each line is run by a test of its crate; a branch no test could reach became plain code, as `after_under_way` of `clear_way.rs` is.
 - **Rejected**: leaving the unreachable `continue` lines and closures: the floor has no escape but to test or delete them.
 - **Reopens**: the next validation lists more than 5 of the lines `F538.T47.md` names.
+
+## A failure closure gives way to a named function or a decision made on values as the lines of pace, land_carry and plan are tested (2027-01-01, 538 T48, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T06, not enough because left by plan (a step of a job cut into steps): T06 handed in what its tests
+  reached and left `pace`, `land_carry` and 21 lines of `plan`. **The cause**: failure closures and branches that no test brought about.
+- **Weighed**: every case: 109 listed by the coverage runs of 2027-01-01, 98 mended, 11 filed as F538.T52.
+- **Taken**: each is run by a test of its crate, or gone: closures no test could call became named functions (`unstarted`, `unfiled`, `write_at`,
+  `named`), and a decision on git's exit became one on values (`stopping`).
+- **Rejected**: laying in git the moved-features scenarios that the last 11 lines need: they are filed as F538.T52, so that this piece ends.
+- **Reopens**: the next validation lists more than 10 lines of these three crates that neither F538.T52 nor a later task holds.
