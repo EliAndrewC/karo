@@ -13,6 +13,13 @@
     "why": "In the 28 hours to 2027-01-01 promotion ran them for 850 minutes one after the other, and the longer of each pair took 621 (537 T09). Off where the looks at it find no shorter promotions, or suites that fail for lack of room.",
     "place": "general"
   },
+  "line-bar-at": {
+    "takes": ["hand-in", "promotion", "validation"],
+    "default": "validation",
+    "sets": "where a source file past the 1,000-line bar is refused: there and at every later place. hand-in: a builder's hand-in, make file-staged, make quick and make doc-checks too; promotion: what a snapshot of staging changes; validation: make static and the push to main alone, and a split of a long file is then no bug in make task-origins",
+    "why": "The GM, 2027-01-01: 'I thought that our 1,000-line limit was supposed to be checked at validation, not at builders or promotions'. Splits while builders work tended to cause merge conflicts.",
+    "place": "sheet"
+  },
   "check-tier-wait-s": {
     "takes": "seconds",
     "default": "0",

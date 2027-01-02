@@ -32,6 +32,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S3615", "rule": "place_is_a_setting", "past_cases": "caught 6 of 6, stopped 0 of 1", "figures": {"works": {"target": "look-script SCRIPT=docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3615-place/place.sh ARGS={start}", "figure": "BUGS FILED FOR A LONG FILE ([0-9.]+)", "above": 0, "before": 6, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3615-place/place.sh ARGS={start}", "figure": "FILES PAST THE BAR ([0-9.]+)", "above": 40, "before": 7, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3615-place/place.sh ARGS={start}", "figure": "COMMITS THAT CHANGED ONE ([0-9.]+)", "below": 1, "before": 26, "clock": false}}},
     {"kind": "looks", "task": "S3271", "rule": "over_bar_refused", "figures": {"works": {"target": "look-script SCRIPT=docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3271-rounds-split/rounds-split.sh ARGS={start}", "figure": "FILES PAST THE BAR ([0-9.]+)", "above": 0, "before": 1, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3271-rounds-split/rounds-split.sh ARGS={start}", "figure": "TESTS ([0-9.]+)", "below": 169, "before": 169, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3271-rounds-split/rounds-split.sh ARGS={start}", "figure": "COMMITS ON THE PARTS ([0-9.]+)", "below": 1, "before": 0, "clock": false}}},
     {
       "kind": "event",
@@ -49,11 +50,11 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/checks/src/checks/file_scale.rs cites it: check file-scale refuses a source file past the bar and a directory past its ceiling, in make quick, make static and at the push"
+      "what": "rust/gate/crates/checks/src/checks/file_scale.rs cites it: check file-scale refuses a source file past the bar and a directory past its ceiling, in make static and at the push, and in make quick from where the setting line-bar-at says"
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/land_filing/src/file_staged/scale.rs cites filing_asked: make file-staged asks check file-scale --delta of what it would put on staging"
+      "what": "rust/gate/crates/land_filing/src/file_staged/scale.rs cites filing_asked and place_is_a_setting: make file-staged, a hand-in and a promotion ask check file-scale --delta, each where the setting line-bar-at says so"
     }
   ],
   "self_assessment": [

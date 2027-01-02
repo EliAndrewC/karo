@@ -59,6 +59,7 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use karo_gate_core::Reply;
+use karo_gate_land_filing::file_staged::scale;
 use karo_gate_task_brief::builder_done::{self, Found, Part, Words};
 use karo_gate_task_tree::builder_tree::built_times;
 use karo_lane::lane_log::ref_name;
@@ -315,6 +316,12 @@ fn reasons_of(asked: &Asked) -> Vec<String> {
     ));
     // which rule of its process decision a changed refusal or setting adds or changes
     reasons.extend(process_exits::refusals(asked));
+    // a source file that the work, as merged, would leave past the line bar, where the setting asks it here
+    // PROCESS: FILE_LINE_CAP.place_is_a_setting
+    let long = scale::over(asked.tree, asked.base, scale::HAND_IN);
+    if !long.is_empty() {
+        reasons.push(long.join("\n  "));
+    }
     reasons.extend(record_refusal(asked));
     reasons
 }

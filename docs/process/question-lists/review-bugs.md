@@ -16,6 +16,10 @@ change brought in, and B2 to B4 do not count it as one. These are the groupings 
 one would help, say so. So far as we know, a commit is rightly named where a task plainly brought the fault in and did not catch it, and not for
 emergent behavior or a thing nobody had thought of as a bug before.
 
+<!-- PROCESS: FILE_LINE_CAP.place_is_a_setting -->
+A source file past the 1,000-line bar is no bug while `make tiers` shows `line-bar-at` at `validation`: file none for it, whatever list you answer. The report
+leaves out those already filed and says how many.
+
 Then answer these four, each with its two figures.
 
 - **B1. Does the pile of open bugs grow?** The line `open bugs:` has done the sum, and the table under it says which kinds grew.

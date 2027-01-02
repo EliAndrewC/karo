@@ -55,6 +55,7 @@ LABELS=(); CMDS=()
 step() { LABELS+=("$1"); shift; CMDS+=("$(printf '%q ' "$@")"); }
 # is the step one the tree's project has? No only where its list says so: a list that cannot be read leaves the step in, which then refuses
 listed() { ( cd "$ROOT" && "$G" check listed "$1" "$2" ) >/dev/null 2>&1; [ $? != 1 ]; }
+# asked whatever `line-bar-at` says: the gate is its last place
 # PROCESS: FILE_LINE_CAP.over_bar_refused
 step "check file-scale --selftest"    "$G" check file-scale --selftest
 step "check file-scale"               "$G" check file-scale .

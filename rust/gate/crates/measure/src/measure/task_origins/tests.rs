@@ -21,6 +21,7 @@ fn task(id: &str, (filed, ended): (i64, Option<i64>), said: &str, follows: &[&st
         asked: !said.is_empty(),
         said: origin::parse(said).ok(),
         follows: follows.iter().map(|f| (*f).to_owned()).collect(),
+        split: false,
     }
 }
 

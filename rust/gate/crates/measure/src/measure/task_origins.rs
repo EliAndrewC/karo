@@ -147,6 +147,9 @@ fn report(record: &Record, at: (i64, i64)) -> String {
         "left out: {} tasks whose filing is not known, the lists turned into files or a task moved; a repair of a batch is no task\n",
         record.tasks.iter().filter(|t| t.filed.is_none()).count()
     );
+    if record.splits > 0 {
+        let _ = writeln!(out, "no bug in any figure: {} tasks filed as bugs that only split a file past the line bar, which is asked at validation (line-bar-at)\n", record.splits);
+    }
     row(
         &mut out,
         "",

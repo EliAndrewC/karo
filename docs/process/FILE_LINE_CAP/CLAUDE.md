@@ -1,9 +1,13 @@
 No source file stands past 1,000 raw lines and no directory past 5,000 files of its own: either is split
 
-- `over_bar_refused`: a source file of more than 1,000 raw lines fails `karo-gate check file-scale`, in `make quick`, in the gate's
-  `make static` and at every push to main. 1,000 passes, 1,001 fails. The refusal names each file and prints how to split it.
+- `over_bar_refused`: a source file of more than 1,000 raw lines fails `karo-gate check file-scale`, in the gate's `make static` and at
+  every push to main, and earlier where `place_is_a_setting` says so. 1,000 passes, 1,001 fails. The refusal names each file and prints how to split it.
   It caps a file; a function's length is `FUNCTION_SPLIT_BY_STEPS.hundred_line_cap`.
-- `filing_asked`: `make file-staged` refuses a filing that would leave a source file it changes past the bar, `staging` unmoved. It reads
+- `place_is_a_setting`: the setting `line-bar-at` names where the bar is first asked, `hand-in`, `promotion` or `validation`, and every later
+  place asks it too. It stands at `validation`: no builder, filing or promotion is refused for a file's length, and a split of a long file
+  is no bug, filed or counted. At `promotion` a snapshot of `staging` is asked; at `hand-in` also a hand-in, `make file-staged`, `make
+  quick` and `make doc-checks`. Set it by `make tiers SET=line-bar-at=<place> REASON=`; its sheet is `.settings/sheets/line-bar-at.md`.
+- `filing_asked`: where the setting is `hand-in`, `make file-staged` refuses a filing that would leave a source file it changes past the bar, `staging` unmoved. It reads
   the changed files alone, as merged onto `staging`, and compiles nothing.
 - `every_language_read`: a source file is code in any language the tree holds, tests too, known by its extension or
   its `#!` line, and a Makefile. A document and data are not read, nor are `specs/`, the frozen hand-made

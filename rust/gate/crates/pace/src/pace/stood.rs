@@ -35,12 +35,13 @@ const HOLD: &str = "a hold of the runner's own";
 const RULE: &str = "a rule's red, no test failed";
 const UNREAD: &str = "its output is gone";
 // What the runner itself asks of a snapshot before any check (`lane_tier`'s `questions.rs`).
-const HOLDS: [&str; 5] = [
+const HOLDS: [&str; 6] = [
     "taken-ids",
     "reverts-develop",
     "closing-owed",
     "untested-code",
     "lacks-develop",
+    "line-bar",
 ];
 // What opens the header of a task filed for a builder's step, and for a crate's tests on the real git.
 const STEPS: &str = "builders-step";

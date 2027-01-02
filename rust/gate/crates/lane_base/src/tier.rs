@@ -18,6 +18,8 @@ pub const CLOSES: &str = "closing-owed";
 pub const UNTESTED: &str = "untested-code";
 // The red of a snapshot that lacks code `develop` holds, where the two do not merge.
 pub const LACKS: &str = "lacks-develop";
+// The red of a snapshot that leaves a source file it changes past the line bar, where the setting `line-bar-at` asks it of a promotion.
+pub const LONG: &str = "line-bar";
 
 // A line of the tier's: `tier` first, then `fields`.
 pub fn line(common: &Path, event: &str, fields: &Value) -> Result<(), String> {

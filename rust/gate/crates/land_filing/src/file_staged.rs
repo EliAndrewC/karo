@@ -911,7 +911,7 @@ pub use plan_rows::file_rows;
 pub mod register;
 mod replay;
 mod rolled;
-mod scale;
+pub mod scale;
 mod settled;
 mod stale;
 mod steps;

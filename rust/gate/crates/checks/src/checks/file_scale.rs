@@ -9,6 +9,7 @@ use std::fmt::Write as _;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
+use karo_lane_facts::knobs;
 use karo_text::layout::WORKTREES;
 
 use super::{delta_files, Outcome};
@@ -18,6 +19,12 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-file-scale";
 const MAX_LINES: usize = 1000;
 // ESCAPE OWES NO RECORD: FILE_SIZE_OK - the reason stands in the long file itself, which git keeps
 const MARKER: &str = "FILE_SIZE_OK:";
+// The setting of where the line bar is asked, and its words in the order that work meets them. A caller names its own place with `--at`; the
+// bar is asked there and at every later one, so that what two changes do together is still met. One that names none is validation's.
+// PROCESS: FILE_LINE_CAP.place_is_a_setting
+const SETTING: &str = "line-bar-at";
+const PLACES: [&str; 3] = ["hand-in", "promotion", VALIDATION];
+const VALIDATION: &str = "validation";
 // PROCESS: FILE_LINE_CAP.reason_in_file
 const MIN_REASON: usize = 40;
 // PROCESS: FILE_LINE_CAP.reason_in_file
@@ -148,6 +155,19 @@ fn run_over(root: &Path, named: Vec<String>) -> Scan {
     scan
 }
 
+// Where the line bar is asked in the repository that holds `root`: validation where nothing is set or the record does not read.
+// PROCESS: FILE_LINE_CAP.place_is_a_setting
+fn asked_at(root: &Path) -> String {
+    let set = knobs::common_of(root).and_then(|c| knobs::value(&knobs::clone_of(&c), SETTING).ok());
+    set.unwrap_or_else(|| VALIDATION.to_owned())
+}
+
+// Whether the bar is asked at `at`, where the setting says `set`. A word that is no place is asked, so that a slip in a caller is met.
+fn owed(at: &str, set: &str) -> bool {
+    let place = |w: &str| PLACES.iter().position(|p| *p == w);
+    place(at).is_none_or(|at| place(set).is_none_or(|set| at >= set))
+}
+
 // Files directly in each directory.
 fn dir_counts(root: &Path) -> BTreeMap<String, usize> {
     let mut counts = BTreeMap::new();
@@ -265,8 +285,8 @@ fn over_said(over: &[(String, usize)], shown: &dyn Fn(&str) -> String) -> String
 }
 
 // `--delta ROOT`: the same bar, asked of the files the tree's delta names alone, so another task's file never refuses this tree and no
-// other file is read. A filing onto `staging` asks it (`land_filing`'s `file_staged/scale.rs`). No make target does: the bar is lint,
-// which a builder's checks leave to promotion, where the whole tree is asked. The directory ceiling is asked there alone.
+// other file is read. `land_filing`'s `file_staged/scale.rs` asks it, for a filing onto `staging`, a hand-in and a promotion, each where
+// the setting says so. The directory ceiling is asked of the whole tree alone.
 fn delta(root: &Path, shown: &dyn Fn(&str) -> String) -> Outcome {
     let named = delta_files(root);
     let count = named.len();
@@ -280,9 +300,15 @@ fn delta(root: &Path, shown: &dyn Fn(&str) -> String) -> Outcome {
     Outcome::refuse(over_said(&over, shown))
 }
 
+// The bar over the whole tree where `bar`, and the directory ceiling always.
 // PROCESS: FILE_LINE_CAP.over_bar_refused
-fn check(root: &Path, label: &str, shown: &dyn Fn(&str) -> String, ceiling: usize) -> Outcome {
-    let scan = run(root);
+fn check(
+    root: &Path,
+    label: &str,
+    shown: &dyn Fn(&str) -> String,
+    (bar, ceiling): (bool, usize),
+) -> Outcome {
+    let scan = if bar { run(root) } else { Scan::default() };
     if scan.scanned == 0 && listed(root, &["*"]).is_empty() {
         return Outcome::refuse(format!(
             "check-file-scale: scanned ZERO files under '{label}' - wrong root? failing loudly\n"
@@ -363,9 +389,14 @@ fn shown_path(label: &str, rel: &str) -> String {
     }
 }
 
-// `karo-gate check file-scale [ROOT] | --list [ROOT] | --delta [ROOT] | --selftest`.
+// `karo-gate check file-scale [ROOT] | --list [ROOT] | --delta [ROOT] | --selftest`, the first and third with `--at <place>` last, where a build older than the word
+// reads past it.
 pub(super) fn cli(args: &[String]) -> Outcome {
-    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    let mut words: Vec<&str> = args.iter().map(String::as_str).collect();
+    let at = match words.iter().position(|w| *w == "--at") {
+        Some(i) => words.split_off(i).get(1).copied().unwrap_or_default(),
+        None => VALIDATION,
+    };
     let (list, rest): (bool, &[&str]) = if words.first() == Some(&"--list") {
         (true, &words[1..])
     } else {
@@ -378,12 +409,16 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     let label = rest.get(usize::from(by_delta)).copied().unwrap_or(".");
     let root = Path::new(label);
     let shown = |rel: &str| shown_path(label, rel);
-    if by_delta {
+    let set = asked_at(root);
+    let bar = owed(at, &set);
+    if by_delta && !bar {
+        Outcome::out(format!("check-file-scale: the line bar is asked at {set}, not at {at} (make tiers, {SETTING})\n"))
+    } else if by_delta {
         delta(root, &shown)
     } else if list {
         listing(root, label, &shown)
     } else {
-        check(root, label, &shown, MAX_DIR_FILES)
+        check(root, label, &shown, (bar, MAX_DIR_FILES))
     }
 }
 

@@ -10,6 +10,7 @@ use std::path::Path;
 use karo_gate_core::checks::git_text;
 use karo_gate_core::origin::{self, Origin};
 use karo_gate_core::regresses::{self, Target};
+use karo_lane_facts::knobs;
 use karo_records::features::task_file::HEADER_LINES;
 use karo_records::features::task_view::{BUILT_INSIDE, MOVED_FROM, ORIGIN, WITHDRAWN};
 use karo_text::py_text::{is_feature_task, is_standalone};
@@ -76,6 +77,8 @@ pub struct Task {
     pub said: Option<Origin>,
     // the tasks that its file names as what it follows
     pub follows: Vec<String>,
+    // does it only split a file past the line bar
+    pub split: bool,
 }
 
 impl Task {
@@ -97,6 +100,8 @@ pub struct Record {
     // the mends that `make bug-origins` answered with a grouping in place of a commit
     pub instead: HashMap<String, Origin>,
     crates: HashMap<String, BTreeSet<String>>,
+    // the splits of a file past the line bar, left out of every figure of bugs while the bar is asked at validation
+    pub splits: usize,
 }
 
 impl Record {
@@ -110,12 +115,19 @@ impl Record {
         let log: Vec<&str> = log.split(' ').chain([&*rev, "--", "specs/"]).collect();
         let times = times(&git_text(root, &log));
         let fields = format!(
-            "^(title|kind|bugfix|regresses|{ORIGIN}|{WITHDRAWN}|{BUILT_INSIDE}|{MOVED_FROM}):"
+            "^(title|kind|rule|bugfix|regresses|{ORIGIN}|{WITHDRAWN}|{BUILT_INSIDE}|{MOVED_FROM}):"
         );
         let fields = git_text(root, &["grep", "-n", "-E", &fields, &rev, "--", "specs/"]);
         let subject = |sha: &str| git_text(root, &["log", "-1", "--format=%s", sha, "--"]);
-        let tasks = tasks(&fields, &times, &subject);
-        let kept = kept(&common.join(bug_origins::DIR));
+        let mut tasks = tasks(&fields, &times, &subject);
+        let mut kept = kept(&common.join(bug_origins::DIR));
+        let at = knobs::value(&knobs::clone_of(&common), "line-bar-at");
+        let later = at.map_or(true, |at| at == "validation");
+        let splits = if later {
+            set_apart(&mut tasks, &mut kept)
+        } else {
+            0
+        };
         let named = "log --no-merges --since=30.days --name-only --format=@@%s";
         let named: Vec<&str> = named.split(' ').chain([&*rev, "--", "rust/"]).collect();
         let crates = crates(&git_text(root, &named));
@@ -123,6 +135,7 @@ impl Record {
         let read_to = read_to.map_or_else(|| "no day yet".to_owned(), |p| p.utc);
         let mut record = Self::of((rev, read_to), tasks, (kept, crates));
         record.instead = instead(&common.join(bug_origins::DIR));
+        record.splits = splits;
         Ok(record)
     }
 
@@ -168,6 +181,7 @@ impl Record {
             blamed,
             instead: HashMap::new(),
             crates,
+            splits: 0,
         }
     }
 
@@ -341,9 +355,35 @@ fn tasks(
             end,
             said,
             follows,
+            split: splits(
+                of("title").unwrap_or_default(),
+                of("rule").unwrap_or_default(),
+            ),
         }
     };
     all.into_iter().map(task).collect()
+}
+
+// Whether a task of this title and `rule` field only splits a file past the line bar.
+fn splits(title: &str, rule: &str) -> bool {
+    let has = |words: &str| title.contains(words);
+    rule.contains("FILE_LINE_CAP.split_into_directory")
+        || (has("1,000-line bar") && (has("split") || has("past the")))
+        || (has("check file-scale") && has(" red"))
+}
+
+// The splits of `tasks` made no bugs and no follow-ups of any task, with what blame kept of them; how many were filed as bugs. A file past
+// a bar that is asked only at validation is no fault before it.
+// PROCESS: FILE_LINE_CAP.place_is_a_setting
+fn set_apart(tasks: &mut [Task], kept: &mut HashMap<String, Vec<String>>) -> usize {
+    let mut bugs = 0;
+    for task in tasks.iter_mut().filter(|t| t.split) {
+        bugs += usize::from(task.bug);
+        task.bug = false;
+        task.follows.clear();
+        kept.remove(&task.id);
+    }
+    bugs
 }
 
 // What `make bug-origins` kept under `home`: for each mend, the tasks that brought its bug, none where it cannot tell.
@@ -466,6 +506,42 @@ pub mod tests {
         assert_eq!(of("S100").end, End::Apart);
         assert_eq!(of("S100").follows, ["F529.T14"]);
         assert!(!one.open_at(20) && one.open_at(19));
+    }
+
+    // Would catch a split of a long file counted as a bug or a follow-up, and a fault of the check itself left out with the splits.
+    // Asserts FILE_LINE_CAP.place_is_a_setting.
+    #[test]
+    fn a_split_of_a_long_file_is_no_bug_while_the_bar_is_asked_at_validation() {
+        let of = |id: &str, title: &str, rule: &str| {
+            let at = format!("develop:specs/open/standalone-tasks/{id}.md");
+            format!("{at}:3:title: {title}\n{at}:4:bugfix: yes\n{at}:5:origin: unfinished S1\n{at}:6:rule: {rule}\n")
+        };
+        let fields = of(
+            "S2",
+            "split a.rs, 1,008 lines, past the 1,000-line bar",
+            "none",
+        ) + &of("S3", "check file-scale is red on b.rs", "none")
+            + &of(
+                "S4",
+                "c.rs is long",
+                "serves FILE_LINE_CAP.split_into_directory",
+            )
+            + &of(
+                "S5",
+                "check file-scale reads no .pl file",
+                "serves FILE_LINE_CAP.over_bar_refused",
+            );
+        let mut all = read_of(&fields, "");
+        let mut kept = HashMap::from(["S2", "S5"].map(|id| (id.to_owned(), vec!["S1".to_owned()])));
+        assert_eq!(set_apart(&mut all, &mut kept), 3);
+        let bugs: Vec<&str> = all
+            .iter()
+            .filter(|t| t.bug)
+            .map(|t| t.id.as_str())
+            .collect();
+        assert_eq!(bugs, ["S5"]);
+        assert_eq!(all.iter().filter(|t| t.follows.is_empty()).count(), 3);
+        assert_eq!(kept.into_keys().collect::<Vec<_>>(), ["S5"]);
     }
 
     // Catches a follow-up's task read under another name than its file's, so that it is counted for nobody.

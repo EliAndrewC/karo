@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->"
     },
     {
+      "file": "docs/process/question-lists/review-bugs.md",
+      "citation": "<!-- PROCESS: FILE_LINE_CAP.place_is_a_setting -->"
+    },
+    {
       "file": "docs/process/rust-code.md",
       "citation": "<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->"
     },
@@ -51,6 +55,14 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
       "citation": "// PROCESS: FILE_LINE_CAP.reason_in_file"
     },
     {
@@ -80,6 +92,22 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/scale.rs",
       "citation": "// PROCESS: FILE_LINE_CAP.filing_asked"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/questions.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_origins/read.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.place_is_a_setting"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
@@ -115,7 +143,7 @@
     },
     {
       "file": "scripts/make/gate.mk",
-      "citation": "# PROCESS: FILE_LINE_CAP.over_bar_refused"
+      "citation": "# PROCESS: FILE_LINE_CAP.place_is_a_setting"
     },
     {
       "file": "scripts/make/upkeep.mk",
@@ -145,12 +173,18 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-4.md",
+    "docs/process/question-lists/review-bugs.md",
     "docs/process/rust-code.md",
     "rust/gate/crates/checks/src/checks/file_scale.rs",
     "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/land_filing/src/file_staged/scale.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/scale.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/questions.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/loose.rs",
+    "rust/gate/crates/measure/src/measure/task_origins/read.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
     "rust/gate/crates/pace/src/pace/tests/causes_tests.rs",
     "rust/gate/crates/plan/src/plan/decide.rs",
@@ -163,6 +197,14 @@
     "scripts/make/upkeep.mk"
   ],
   "names": [
+    {
+      "file": "docs/process/FILE_LINE_CAP/CLAUDE.md",
+      "name": ".settings/sheets/line-bar-at.md"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": ".settings/sheets/line-bar-at.md"
+    },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
       "name": "scripts/make"
@@ -206,6 +248,10 @@
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
       "name": "S3271"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "S3615"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
@@ -280,6 +326,10 @@
       "name": "S3271"
     },
     {
+      "file": "docs/process/FILE_LINE_CAP/ident.json",
+      "name": "S3615"
+    },
+    {
       "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3271-rounds-split/results.md",
       "name": "S3271"
     },
@@ -290,6 +340,22 @@
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3271-rounds-split/rounds-split.sh",
       "name": "S3271"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3615-place/place.sh",
+      "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3615-place/place.sh",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3615-place/place.sh",
+      "name": "S3615"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/measurements/2027-01-01/s3615-place/results.md",
+      "name": "S3615"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
@@ -414,6 +480,10 @@
       "rule": "FILE_LINE_CAP.over_bar_refused"
     },
     {
+      "file": "docs/process/question-lists/review-bugs.md",
+      "rule": "FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
       "file": "docs/process/rust-code.md",
       "rule": "FILE_LINE_CAP.over_bar_refused"
     },
@@ -432,6 +502,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
       "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
+      "rule": "FILE_LINE_CAP.place_is_a_setting"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
@@ -460,6 +534,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
       "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
+      "rule": "FILE_LINE_CAP.place_is_a_setting"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
@@ -482,8 +560,44 @@
       "rule": "FILE_LINE_CAP.filing_asked"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/scale.rs",
+      "rule": "FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/scale.rs",
       "rule": "FILE_LINE_CAP.filing_asked"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/scale.rs",
+      "rule": "FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",
+      "rule": "FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
+      "rule": "FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/questions.rs",
+      "rule": "FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/loose.rs",
+      "rule": "FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_origins/read.rs",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_origins/read.rs",
+      "rule": "FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_origins/read.rs",
+      "rule": "FILE_LINE_CAP.split_into_directory"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
@@ -519,7 +633,7 @@
     },
     {
       "file": "scripts/make/gate.mk",
-      "rule": "FILE_LINE_CAP.over_bar_refused"
+      "rule": "FILE_LINE_CAP.place_is_a_setting"
     },
     {
       "file": "scripts/make/upkeep.mk",

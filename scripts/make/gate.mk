@@ -181,7 +181,8 @@ doc-checks:     ## [tests] make quick without its engine build: the text, size, 
 # no such name (S3131). A list that cannot be read answers 2, so the step runs and refuses by itself.
 WHERE_LISTED = "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check listed $(1) $(2) 2>/dev/null; [ $$? != 1 ] || exit 0;
 
-# PROCESS: FILE_LINE_CAP.over_bar_refused
+# The line bar is asked here where the setting line-bar-at is hand-in; the word stands last, where an older build reads past it.
+# PROCESS: FILE_LINE_CAP.place_is_a_setting
 # PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 _doc-checks:
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check house-style-delta --selftest >/dev/null
@@ -194,7 +195,7 @@ _doc-checks:
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check gm-attributions .
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check measurement-doc .
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check spec-lint --delta .
-	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check file-scale .
+	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" check file-scale . --at hand-in
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure ttt --check --root . || [ $$? != 1 ] # 2: a tool older than the flag
 	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" make-docs . --check
 	@$(call WHERE_LISTED,commands,record) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" record check glossary

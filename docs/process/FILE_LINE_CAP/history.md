@@ -166,3 +166,15 @@
   reading of a live dispatch uses them and two decisions' `ident.json` name them where they stand.
 - **Measurements**: `measurements/2027-01-01/s3271-rounds-split/results.md`.
 - **Reopens**: `rounds.rs` or a part of it is past 1,000 lines again.
+
+## Where the bar is asked becomes a setting (2027-01-01, S3615, `place_is_a_setting`)
+
+- **Weighed**: a further attempt after 516 T21, S1265, S3271 and the splits of 2026-12-30, not enough because a case was left: the bar was asked in `make quick` and
+  `make file-staged`, at no hand-in and no promotion, so builders passed it unasked and each long file was then filed as a bug, some 20 since
+  2026-12-29T14:30Z. Against it, the same check put into the hand-in, as the daily review of 2027-01-01 asked.
+- **Taken**: the setting `line-bar-at`, at `validation` on the GM's word of 2027-01-01, read by the check itself from the place its
+  caller names; the hand-in and the promotion ask it too, where the setting says so; `make task-origins` counts no split as a bug meanwhile.
+- **Rejected**: taking the check out of the early places, which would need code to put back; a bar asked at the one place named
+  and not at later ones, which would let two changes pass it together.
+- **Reopens**: the figures of `.settings/sheets/line-bar-at.md`: no more conflicts met at `validation` than before, or more files owed a split than
+  one task can do before validation.

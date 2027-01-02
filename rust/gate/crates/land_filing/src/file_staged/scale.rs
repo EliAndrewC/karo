@@ -1,4 +1,5 @@
-// The 1,000-line bar at a filing onto `staging`: [`over_bar`].
+// The 1,000-line bar before validation, asked where the setting `line-bar-at` says so: of a filing onto `staging` ([`over_bar`]), and of a
+// hand-in and a promotion ([`over`]).
 
 use std::path::Path;
 
@@ -15,9 +16,21 @@ pub(super) fn over_bar(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, 
     if specs_alone(tree, tip, to)? {
         return Ok(Vec::new());
     }
-    let args = ["file-scale", "--delta", &tree.to_string_lossy()].map(str::to_owned);
-    let said = delta_base::with(tip, || karo_gate_checks::checks::cli(&args, tree));
-    Ok(said.stderr.trim().lines().map(str::to_owned).collect())
+    Ok(over(tree, tip, HAND_IN))
+}
+
+// The places before validation that ask it, as the setting names them. A filing is asked as a hand-in is: both go onto `staging`.
+pub const HAND_IN: &str = "hand-in";
+pub const PROMOTION: &str = "promotion";
+
+// What the bar refuses at the place `at` of the files that `tree` changes over `base`; empty where the setting asks it later.
+// PROCESS: FILE_LINE_CAP.place_is_a_setting
+#[must_use]
+pub fn over(tree: &Path, base: &str, at: &str) -> Vec<String> {
+    let root = tree.to_string_lossy();
+    let args = ["file-scale", "--delta", &root, "--at", at].map(str::to_owned);
+    let said = delta_base::with(base, || karo_gate_checks::checks::cli(&args, tree));
+    said.stderr.trim().lines().map(str::to_owned).collect()
 }
 
 // Whether every path `tip..to` changes is under `specs/`: the usual filing.

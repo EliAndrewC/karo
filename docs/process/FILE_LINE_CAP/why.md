@@ -4,8 +4,12 @@ is a check with the remedy in its message, and the remedy is a shape that lets a
 
 - `over_bar_refused`: the 1,000 is the GM's figure, a ruling and not a measurement. Raw lines are counted, blank lines and comments
   among them, because the cost is what a reader loads and not how much logic there is. It is asked at the push as well as in the
-  gate so that work which skips the gate cannot land a long file. A builder's own checks do not ask it: it counts as lint, which is
-  left to promotion, so a builder first meets it in `make quick` or after the hand-in. Nothing opens it but `reason_in_file`.
+  gate so that work which skips the gate cannot land a long file. Nothing opens it but `reason_in_file`.
+- `place_is_a_setting`: the GM, 2027-01-01, had believed the bar was asked at validation, since asking it of builders or promotions "tended to
+  cause more merge conflicts", and wanted the phase to be a setting. A split moves the lines that other open tasks are changing; done once,
+  shortly before validation, it meets few of them. Until then a long file is work owed and no fault, so a bug filed for each
+  would make the count of bugs say what it does not mean. Every later place asks too, since two changes can pass the bar only together.
+  A setting that does not read is `validation`. The ceiling on a directory's files is not part of it and is asked everywhere.
 - `filing_asked`: the promotion was the first to ask the bar of a file mended by hand and filed. Builders are spared the check as lint;
   a filing is not in their loop and builds nothing, so asking it there costs a read of the changed files. On 2026-12-23 a hand fix that
   took `tool.rs` to 1,032 lines turned the promotion `check-3729` red after 14.8 minutes. A file already past the bar that the filing

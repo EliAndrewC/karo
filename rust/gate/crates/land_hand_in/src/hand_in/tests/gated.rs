@@ -402,3 +402,30 @@ fn a_first_pass_refusal_carries_the_ticks() {
     has(&said.stderr, "a first-pass reason");
     assert!(!said.stderr.contains("tick: refused"), "{}", said.stderr);
 }
+
+// Would catch a hand-in that leaves a source file past the line bar let through where the setting asks it there, or refused where it is
+// left to validation.
+// Asserts FILE_LINE_CAP.place_is_a_setting.
+#[test]
+fn a_hand_in_with_a_long_file_is_refused_where_the_bar_is_asked_of_one() {
+    let (_dir, root, tree) = pool("hand-in-long-file");
+    put(&tree, "rust/a.rs", &"// a line\n".repeat(1_001));
+    let asked = Asked {
+        tree: &tree,
+        base: "HEAD",
+        feature: "9001",
+        tasks: &[],
+        note: "the work",
+        message: "the work",
+        kind: "fix",
+    };
+    let refused = || {
+        let why = super::super::reasons_of(&asked).join("\n");
+        why.contains("rust/a.rs is 1001 lines")
+    };
+    assert!(!refused());
+    let home = karo_lane_facts::knobs::clone_of(&root.join(".git"));
+    let list = r#"{"line-bar-at": {"takes": ["hand-in", "promotion", "validation"], "default": "hand-in"}}"#;
+    put(&home, ".settings/knobs.json", list);
+    assert!(refused());
+}

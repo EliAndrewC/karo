@@ -176,7 +176,7 @@ fn a_crowded_directory_fails_the_check() {
         put(&dir, &format!("full/{i}.rs"), "x = 1\n");
     }
     // the ceiling given is 3, so that the case need not write 5,001 files; the command's own is the one `--list` prints
-    let refused = super::check(&dir, "x", &str::to_owned, 3);
+    let refused = super::check(&dir, "x", &str::to_owned, (false, 3));
     assert_eq!(refused.code, 1);
     let said = "1 director(ies) past the 3-file ceiling";
     assert!(refused.stderr.contains(said) && refused.stderr.contains("(+1)  full/"));
@@ -409,4 +409,28 @@ fn the_folders_are_listed_the_most_crowded_first() {
     let said = ask(&["--list", &dir.display().to_string()]).stdout;
     let at = |name: &str| said.find(name).unwrap();
     assert!(at("many/") < at("few/"), "{said}");
+}
+
+// Would catch a bar asked before the place that the setting names, or not asked from that place on, and the directory ceiling let go with it.
+// Asserts FILE_LINE_CAP.place_is_a_setting.
+#[test]
+fn the_bar_is_asked_from_the_place_the_setting_names() {
+    use super::{asked_at, owed};
+    let asked = |set| ["hand-in", "promotion", "validation"].map(|at| owed(at, set));
+    assert_eq!(asked("hand-in"), [true, true, true]);
+    assert_eq!(asked("promotion"), [false, true, true]);
+    assert_eq!(asked("validation"), [false, false, true]);
+    assert!(owed("handin", "validation"));
+    let dir = karo_gate_core::ci::fixtures::no_repo("file-scale-at");
+    put(&dir, "big.rs", &lines(MAX_LINES + 1));
+    let root = dir.display().to_string();
+    // nothing set: validation
+    assert_eq!(ask(&[&root, "--at", "hand-in"]).code, 0);
+    assert_eq!((ask(&[&root]).code, ask(&[&root, "--at"]).code), (1, 1));
+    let told = ask(&["--delta", &root, "--at", "hand-in"]);
+    assert!(told.code == 0 && told.stdout.contains("asked at validation, not at hand-in"));
+    std::fs::create_dir(dir.join(".git")).unwrap();
+    let list = r#"{"line-bar-at": {"takes": ["promotion", "validation"], "default": "promotion"}}"#;
+    put(&dir, ".settings/knobs.json", list);
+    assert_eq!(asked_at(&dir), "promotion");
 }

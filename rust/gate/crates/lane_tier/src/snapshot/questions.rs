@@ -1,7 +1,7 @@
 // What the runner itself asks of a snapshot (step 3a), before any check: whether it uses a task id twice, whether it reverts a hand-in
 // that `develop` holds (`reverts.rs`), whether it closes a feature with work owed (`closes.rs`), whether it changes code that nothing would
-// test, by the project's `build.toml` ([`untested`]), and whether it lacks code that `develop` holds, which `staging` could not take in
-// (`develop_held.rs`).
+// test, by the project's `build.toml` ([`untested`]), whether it lacks code that `develop` holds, which `staging` could not take in
+// (`develop_held.rs`), and, where the setting `line-bar-at` asks it here, whether it leaves a source file past the line bar.
 //
 // Each is read from git in seconds. Each is asked against `develop`, which so cannot have the fault itself, and each is put right by a
 // builder, never by an ejection. So one that finds something ends the run, and the snapshot is given to the one builder of a red
@@ -11,11 +11,12 @@ use std::path::Path;
 
 use karo_gate_land_base::branches::short;
 use karo_gate_land_filing::fast_track::lacks_code;
+use karo_gate_land_filing::file_staged::scale;
 use karo_project::build::{self, Build};
 
 use super::{append_to, closes, reverts, REVERTS};
 use crate::git::git;
-use crate::tier::{CLOSES, LACKS, TAKEN, UNTESTED};
+use crate::tier::{CLOSES, LACKS, LONG, TAKEN, UNTESTED};
 
 // What the questions found.
 pub(crate) struct Found {
@@ -24,6 +25,7 @@ pub(crate) struct Found {
     closing: Vec<String>,
     untested: Vec<String>,
     lacks: Vec<String>,
+    long: Vec<String>,
 }
 
 // Why the files that `s` changes over `d` may not pass as tested: one of a kind the project's `build.toml` does not know, or code in no package
@@ -81,12 +83,18 @@ pub(crate) fn ask(
         lacks.push(format!("the snapshot lacks code that develop {} holds, and staging could not take it in: the two do not merge clean - merge develop into the tree by hand", short(d)));
         append_to(attempt, &format!("== {LACKS} ==\n{}\n", lacks[0]))?;
     }
+    // PROCESS: FILE_LINE_CAP.place_is_a_setting
+    let long = scale::over(tree, d, scale::PROMOTION);
+    if !long.is_empty() {
+        append_to(attempt, &format!("== {LONG} ==\n{}\n", long.join("\n")))?;
+    }
     Ok(Found {
         taken,
         reverts,
         closing,
         untested,
         lacks,
+        long,
     })
 }
 
@@ -99,6 +107,7 @@ impl Found {
             (CLOSES, self.closing.is_empty()),
             (UNTESTED, self.untested.is_empty()),
             (LACKS, self.lacks.is_empty()),
+            (LONG, self.long.is_empty()),
         ]
         .into_iter()
         .filter(|(_, clear)| !clear)
@@ -114,6 +123,7 @@ impl Found {
             &self.closing,
             &self.untested,
             &self.lacks,
+            &self.long,
         ]
         .into_iter()
         .flatten()
