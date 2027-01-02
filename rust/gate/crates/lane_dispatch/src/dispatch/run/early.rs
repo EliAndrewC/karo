@@ -9,6 +9,10 @@
 // in the forms below. One that names nothing is briefed again at once, as any stop is. Its work stays in the tree it holds, where it is
 // briefed again once the hold ends (the queue crate's `handout::idle::stopped`).
 //
+// SO IS ONE THAT ASKS THE SESSION FOR A GUARD SUITE'S ESTIMATE (S3801), which a builder may not make ([`super::asks::estimate`]): the move
+// keeps the suites, the tree and when the report asked, and the hold ends once the lines stand in that tree (`policy::early::estimate`).
+// Its end still wakes the session, whose act it waits for.
+//
 // NEITHER IS A BUILDER CUT SHORT ([`cut_short`], S2744): one that stopped at its context cap did not stop too early, whatever STATE
 // says and whatever time it writes, and nor did one that left a handoff and unfinished work with no time or landing named. Each is
 // briefed again at once. A landing or a word of the GM's named holds it all the same.
@@ -22,10 +26,11 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
+use karo_queue::builder_queue::policy::early::estimate::{ESTIMATE, SINCE, TREE};
 use karo_queue::builder_queue::policy::early::{reads, AND, BUILT, EARLY, READS};
 use karo_records::features::gm_word;
 
-use super::{handed_off, restart};
+use super::{asks, handed_off, restart};
 use crate::dispatch::builder::FIELD;
 use crate::{log, moves};
 
@@ -45,15 +50,21 @@ const NOT_MET: &str = "not met";
 // PROCESS: NONE
 const WHY_CHARS: usize = 240;
 
-// Logs the hold that report `text` makes of task `name`, under `common`; whether there was one. It bears the time it is written, never its
+// Logs the hold that report `text` makes of the task of dispatch line `d`, under `common`; whether there was one. It bears the time it is written, never its
 // pass's start: a pass that began before its builder's own brief would date the hold before that brief, which then ends it (S2031, S1929).
 #[must_use]
-pub fn held(common: &Path, name: &str, text: Option<&str>) -> bool {
+pub fn held(common: &Path, d: &Value, text: Option<&str>) -> bool {
+    let name = d["task"].as_str().unwrap_or_default();
     let Some(mut mv) = of(name, text) else {
         return false;
     };
     if let Some(r) = reads(&karo_lane_facts::knobs::clone_of(common), name) {
         mv[READS] = json!(r);
+    }
+    if mv[ESTIMATE].is_string() {
+        mv[TREE] = d[FIELD].clone();
+        let report = d["report"].as_str().unwrap_or_default();
+        mv[SINCE] = json!(super::super::reap::written(report));
     }
     let written = karo_gate_core::record::repo::utc_now();
     log::append(common, &written, moves::MOVE, &mv).is_ok()
@@ -90,7 +101,7 @@ fn capped(lower: &str) -> bool {
 
 // Whether the STATE of report `text`, of the builder of dispatch line `d`, says `stopped before building` of a builder that was cut
 // short: no landing and no word of the GM's is named, and either the context cap stopped it, or it names no time, left a handoff
-// and left work in its tree. Its end owes another builder, whatever its FOR THE SESSION field says.
+// and left work in its tree, with no estimate asked for. Its end owes another builder, whatever its FOR THE SESSION field says.
 // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
 #[must_use]
 pub(super) fn cut_short(at: restart::At<'_>, d: &Value, text: Option<&str>) -> bool {
@@ -111,6 +122,7 @@ pub(super) fn cut_short(at: restart::At<'_>, d: &Value, text: Option<&str>) -> b
     }
     capped(&lower)
         || (until(&lower[from..]).is_none()
+            && text.and_then(asks::estimate).is_none()
             && handed_off::left(at, d).is_some()
             && worked(Path::new(d[FIELD].as_str().unwrap_or_default())))
 }
@@ -126,10 +138,11 @@ fn worked(tree: &Path) -> bool {
 }
 
 // The [`EARLY`] move report `text` makes of task `name`, none where its STATE does not say it stopped before building or built and
-// waits ([`waiting`]), or says it was already built or handed in.
+// waits ([`waiting`]) or asks for an estimate, or says it was already built or handed in.
 #[must_use]
 pub fn of(name: &str, text: Option<&str>) -> Option<Value> {
-    let state = state_of(text?)?;
+    let text = text?;
+    let state = state_of(text)?;
     // ASCII alone, so that a place found in it is the same place in `state`
     let lower = state.to_ascii_lowercase();
     // one that handed in may tell of such a stop as its own work (S163)
@@ -142,7 +155,9 @@ pub fn of(name: &str, text: Option<&str>) -> Option<Value> {
     let until = until(&lower[from..]);
     let after = after(name, &state[from..]);
     let waits = !after.is_empty() || gm_word::said(state);
-    if (built && until.is_none() && after.is_empty()) || (capped(&lower) && !waits) {
+    let estimate = asks::estimate(text);
+    let open = until.is_none() && after.is_empty() && estimate.is_none();
+    if (built && open) || (capped(&lower) && !waits) {
         return None;
     }
     let why: String = state[from..]
@@ -163,6 +178,9 @@ pub fn of(name: &str, text: Option<&str>) -> Option<Value> {
     }
     if !after.is_empty() {
         mv["after"] = json!(after.join(AND));
+    }
+    if let Some(suites) = estimate {
+        mv[ESTIMATE] = json!(suites);
     }
     Some(mv)
 }

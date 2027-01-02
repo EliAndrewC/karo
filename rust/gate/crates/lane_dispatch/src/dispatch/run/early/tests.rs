@@ -69,9 +69,10 @@ fn a_built_or_already_built_task_is_not_held() {
 #[test]
 fn the_hold_is_logged_on_the_lane_s_log() {
     let (_t, common) = crate::dispatch::stand::repo("t73-held");
-    assert!(!held(&common, "1 T1", None));
+    let d = json!({"task": "1 T1"});
+    assert!(!held(&common, &d, None));
     let text = state("1 T1; stopped before building: too early, until 1 T2 lands");
-    assert!(held(&common, "1 T1", Some(&text)));
+    assert!(held(&common, &d, Some(&text)));
     let lines = log::read(&common);
     let last = lines.last().unwrap();
     assert_eq!(
@@ -219,4 +220,77 @@ fn a_builder_cut_short_is_told_from_one_that_stopped_too_early() {
     std::fs::write(tree.join("early.rs"), "work").unwrap();
     assert!(cut(plain));
     assert!(!cut(&format!("{plain}, not before 2027-01-02T00:00Z")));
+}
+
+// A report that asks the session for a suite's estimate holds its task, the suites, the tree and when it asked kept. Would catch S3793's
+// reports of 2027-01-02, each followed by another builder a minute on.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_report_that_asks_for_an_estimate_holds_its_task_till_it_is_made() {
+    let report = |state: &str, asks: &str| format!("STATE: {state}\nFOR THE SESSION:\n- {asks}\n");
+    let asks = "in /p/b8 run `make expected-suites SUITE=\"tool-counts placed-cargo\"` (placed-cargo gained cases), then hand in";
+    let state = "S3793; `NOT met: tool-counts has no lines`; /p/b8; nothing staged or committed";
+    let of = |state: &str, asks: &str| {
+        let mv = of("standalone S3793", Some(&report(state, asks)));
+        mv.map(|m| m[ESTIMATE].as_str().unwrap_or("none").to_owned())
+    };
+    let suites = Some("tool-counts placed-cargo".to_owned());
+    assert_eq!(of(state, asks), suites);
+    let one = Some("tool-counts".to_owned());
+    let bare = "make expected-suites SUITE=tool-counts";
+    for ask in [
+        bare.to_owned(),
+        format!("{bare}."),
+        format!("`{bare}`, {bare}"),
+    ] {
+        assert_eq!(of(state, &ask), one, "{ask}");
+        assert_eq!(of(&format!("NOT met: {ask}"), "nothing owed"), one, "{ask}");
+    }
+    let begun = "stopped before building was finished";
+    assert_eq!(of(begun, bare), one);
+    // no ask of it, one only told, one of no suite, one of a builder done or refused, or at its cap
+    for (state, ask) in [
+        (state, "which bar is meant"),
+        (
+            state,
+            "NOTE: make expected-suites SUITE=tool-counts was run",
+        ),
+        (state, "run make expected-suites SUITE=<suite>"),
+        ("STOP POINT met; handed in: x", bare),
+        ("NOT met; refused: tick", bare),
+        ("NOT met: at the context cap", bare),
+    ] {
+        assert_eq!(of(state, ask), None, "{state}: {ask}");
+    }
+    let (_t, common) = crate::dispatch::stand::repo("s3801-held");
+    let file = common.join("report.md");
+    std::fs::write(&file, "x").unwrap();
+    let d = json!({"task": "standalone S3793", FIELD: "/p/b8", "report": file});
+    assert!(held(&common, &d, Some(&report(state, asks))));
+    let lines = log::read(&common);
+    let last = lines.last().unwrap();
+    assert_eq!(last[TREE], "/p/b8");
+    assert!(last[SINCE].as_f64().unwrap() > 0.0);
+}
+
+// Would catch one with a handoff and work in its tree taken as cut short, and briefed again before the estimate.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_builder_that_asks_for_an_estimate_is_not_cut_short() {
+    let (_t, common) = crate::dispatch::stand::repo("s3801-cut");
+    let tree = common.parent().unwrap();
+    let env = |_: &str| None;
+    let now = "2027-01-01T00:00:00Z";
+    let (common, env) = (common.as_path(), &env);
+    let at = restart::At { common, env, now };
+    let d = json!({"task": "532 T23", FIELD: tree, "utc": "2020-01-01T00:00:00Z"});
+    std::fs::create_dir_all(common.join("karo-handoffs")).unwrap();
+    std::fs::write(common.join("karo-handoffs/532-T23-notes.md"), "notes").unwrap();
+    std::fs::write(tree.join("suite.sh"), "work").unwrap();
+    let cut = |asks: &str| {
+        let text =
+            format!("STATE: stopped before building was finished\nFOR THE SESSION: {asks}\n");
+        cut_short(at, &d, Some(&text))
+    };
+    assert!(cut("nothing owed") && !cut("make expected-suites SUITE=tool-counts"));
 }

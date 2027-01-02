@@ -311,9 +311,11 @@ impl<'a> End<'a> {
         if cut && owed.is_none() {
             owed = Some(CUT_SHORT.to_owned());
         }
-        let early = !turned && !cut && early::held(common, name, text.as_deref());
-        // one held off that asks nothing is left to its hold: its end wakes no one
-        owed = owed.filter(|_| !(early && text.as_deref().is_some_and(asks::nothing_asked)));
+        let early = !turned && !cut && early::held(common, d, text.as_deref());
+        // one held off that asks nothing is left to its hold: its end wakes no one; an estimate is asked wherever the report says it
+        let estimate = text.as_deref().filter(|_| early).and_then(asks::estimate);
+        let quiet = early && estimate.is_none();
+        owed = owed.filter(|_| !(quiet && text.as_deref().is_some_and(asks::nothing_asked)));
         // the tree is asked, not the report: one with nothing changed goes back though its end still asks the session something (S3194)
         // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
         let freed = if early {
@@ -321,6 +323,9 @@ impl<'a> End<'a> {
         } else {
             String::new()
         };
+        if let Some(suites) = estimate.filter(|_| freed.is_empty()) {
+            owed = owed.map(|o| format!("{o}; held off till make expected-suites SUITE=\"{suites}\" is run in its tree, then the runner briefs it again there"));
+        }
         Some(Self {
             d,
             name,

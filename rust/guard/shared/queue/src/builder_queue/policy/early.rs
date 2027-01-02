@@ -7,6 +7,8 @@
 // The hold ends before that once the task itself reads differently than it did at the move ([`READS`]: its line, and its own file's
 // text, the notes folded into it aside), since whoever changed it may have mended the reason, once a later builder of it is briefed, by hand or by the runner
 // ([`briefed_since`]), whose own end says what holds it then, and once `make pool-hold CLEAR=1` lifts it ([`clear`]).
+// One whose report asks the session for the estimate of a guard suite, which no builder may start, waits for its lines in its own tree
+// ([`estimate`]), whatever its text then reads.
 // So is one whose builder built it and waits on others ([`BUILT`]), whose report names what it waits for; its tree still holds it, so once
 // its hold ends it is a stopped builder's task ([`waited`], `crate::handout::idle::stopped`).
 // A WAIT FOR A WORD OF THE GM'S ([`gm_word`]), as the report's reason or the task's title tells it, ends with none of those the move
@@ -27,6 +29,8 @@ use super::passed::Passed;
 use super::run::{mark, said_of, titled, Mark};
 use crate::builder_queue::branches::DEVELOP;
 use crate::builder_queue::lasting::{self, Lasting, Stamped};
+
+pub mod estimate;
 
 // The `move` the lane's runner logs for a run-list builder that stopped before building (the module's doc).
 pub const EARLY: &str = "run-early";
@@ -64,7 +68,7 @@ pub struct Early {
     pub name: String,
     // The reason and what lifts it.
     pub why: String,
-    // Whether it names what it waits for, a time or a landing, and is not held for the bound alone.
+    // Whether it names what it waits for, a time, a landing or an estimate, and is not held for the bound alone.
     pub named: bool,
     // Whether it waits for a word of the GM's, which no program's priority lifts.
     #[serde(default)]
@@ -147,12 +151,13 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<Lapsing> {
     let _memo = crate::builder_queue::memo::Scope::begin();
     let landings = Landings::new(clone);
     let landed = |t: &str| landings.holds(t);
-    let home = karo_lane_facts::knobs::clone_of(&super::super::common_of(clone));
+    let common = super::super::common_of(clone);
+    let home = karo_lane_facts::knobs::clone_of(&common);
+    let made = |m: &Value| estimate::made(&common, m);
     // the pool's briefs, read once and only where the log holds a move
     let briefs = OnceCell::new();
     let moved = moves(lines);
     let briefed = |m: &Value, name: &str| {
-        let common = super::super::common_of(clone);
         let read = || {
             let log = common.join(karo_text::names::POOL_LOG);
             let rows = karo_lane::lane_log::kept::rows_kept(&log, &common, &["\"brief\""]);
@@ -168,7 +173,9 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<Lapsing> {
         .filter(|m| !briefed(m, m["task"].as_str().unwrap_or_default()))
         .filter_map(|m| match gm_held(m, &|name| titled(&home, name)) {
             Some(early) => Some((early, None)),
-            None => held(m, now, &landed).filter(|(e, _)| !changed(m, clone, &e.name)),
+            // a changed text makes no suite's lines
+            None => held(m, now, &landed, &made)
+                .filter(|(e, _)| !made(m) || !changed(m, clone, &e.name)),
         })
         .collect()
 }
@@ -322,8 +329,14 @@ pub fn clear(common: &Path, clone: &Path, takes: &dyn Fn(&str) -> bool, utc: &st
         .collect()
 }
 
-// The hold move `m` makes at `now`, `landed` saying whether a task or a lane repair it names has landed; with the time it lapses by the clock (none where only a task or a repair bounds it); none once lifted.
-fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Option<f64>)> {
+// The hold move `m` makes at `now`, `landed` saying whether a task or a lane repair it names has landed and `made` whether it waits for
+// no estimate; with the time it lapses by the clock (none where only a task or a repair bounds it); none once lifted.
+fn held(
+    m: &Value,
+    now: f64,
+    landed: &dyn Fn(&str) -> bool,
+    made: &dyn Fn(&Value) -> bool,
+) -> Option<(Early, Option<f64>)> {
     let text = |k: &str| m[k].as_str().filter(|s| !s.is_empty());
     let name = text("task")?;
     let until = text("until");
@@ -335,6 +348,11 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
         lapses = karo_os::iso::parse(u);
         stands |= lapses.is_some_and(|t| now < t);
         lifts.push(format!("not before {u}"));
+    }
+    // before the landings, whose words a reader of them takes to the end
+    if let Some(said) = estimate::said(m) {
+        stands |= !made(m);
+        lifts.push(said);
     }
     if let Some(a) = after {
         stands |= !a.split(AND).all(landed);

@@ -12,6 +12,7 @@
 # into an ask of a function, lowers it by one (or the suite is asked again).
 # A new suite has its lines BEFORE its hand-in. A builder starts no agent (`builder-confine` refuses it, 535 T40), so its report
 # says `NOT met`, and asks the session to run `make expected-suites SUITE=<suite>` in the builder's tree; the suite is handed in once the lines are there (535 T29).
+# The lane's runner reads the ask by those words and sends no other builder till then (S3801).
 #
 # expected-suites.tsv, tabs between: suite, cases, what each case needs, what the group needs once, what the cases test. A need is `git 3, decision 1`
 # by the names of expected-rates.tsv, or `-`. The sum: cases times each need, divided by the parts the suite runs side by side, and the once.

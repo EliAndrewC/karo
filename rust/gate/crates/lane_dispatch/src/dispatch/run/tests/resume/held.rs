@@ -300,3 +300,43 @@ fn a_held_off_task_s_tree_that_cannot_be_freed_is_said_still_held() {
         "{said}"
     );
 }
+
+// A builder that asks the session for its new suite's estimate is followed by none till the lines stand in its tree, its end waking the
+// session once, though it asks in its STATE alone. Would catch S3793 (2027-01-02), whose second and third builders each stopped at the same
+// missing lines.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+// SLOW: one whole sweep of the runner, whose end, hold and next pick are what is shown together
+#[test]
+fn a_task_that_asks_for_a_suite_s_estimate_is_briefed_again_once_its_lines_are_there() {
+    let ask = "make expected-suites SUITE=tool-counts";
+    let h = held("s3801-waits", &format!("477 T16; NOT met: no lines: {ask}"));
+    let state = std::fs::read_to_string(&h.report).unwrap();
+    let state = state.lines().next().unwrap();
+    std::fs::write(
+        &h.report,
+        format!("{state}\nFOR THE SESSION: nothing owed\n"),
+    )
+    .unwrap();
+    let at = "2026-12-14T08:01:00Z";
+    let brief = json!({"utc": at, "event": "brief", "tree": h.tree, "detail": "477 T16"});
+    std::fs::write(h.common.join("builder-pool.log"), format!("{brief}\n")).unwrap();
+    let launched = karo_lane_facts::launched::path(&h.common);
+    std::fs::create_dir_all(launched.parent().unwrap()).unwrap();
+    let start = json!({"utc": at, "tree": h.tree, "agent_log": "/a/1.log"});
+    std::fs::write(launched, format!("{start}\n")).unwrap();
+    // what the runner's next pick would brief again first
+    let due = || {
+        let due = super::super::super::stopped::due(&h.common).into_iter();
+        due.map(|s| s.name()).collect::<Vec<_>>()
+    };
+    let _ = swept(&h);
+    let w = woke(&h.common);
+    let till = "held off till make expected-suites SUITE=\"tool-counts\" is run in its tree";
+    assert!(w.len() == 1 && w[0].contains(till), "{w:?}");
+    assert_eq!(moves_named(&h.common, DISPATCHED).len(), 1);
+    assert!(due().is_empty());
+    let file = h.tree.join("tests/hooks/expected-suites.tsv");
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(file, "tool-counts\t12\tgit 1\t-\twhat\n").unwrap();
+    assert_eq!(due(), ["477 T16"]);
+}

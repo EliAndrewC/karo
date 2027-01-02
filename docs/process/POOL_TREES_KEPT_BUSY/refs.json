@@ -78,6 +78,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/asks.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/built.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.oversized_set_aside`"
     },
@@ -475,6 +479,10 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/early.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/early/estimate.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
     },
     {
@@ -1008,6 +1016,8 @@
     "rust/guard/shared/queue/src/builder_queue/policy/clear_way.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/designated.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/early.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/early/estimate.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/early/estimate/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/early/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/goal.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/held.rs",
@@ -6388,6 +6398,14 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/early.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/early/estimate.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/early/estimate/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
     },
     {

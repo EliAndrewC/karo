@@ -10,6 +10,11 @@ fn at(utc: &str) -> f64 {
     karo_os::iso::parse(utc).unwrap()
 }
 
+// [`super::held`] of a move that waits for no estimate.
+fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<Lapsing> {
+    super::held(m, now, landed, &|_| true)
+}
+
 // No task landed.
 fn none_landed(_: &str) -> bool {
     false

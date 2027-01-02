@@ -133,6 +133,16 @@ fn a_task_changed_since_its_builder_stopped_is_offered_again() {
     assert_eq!(reads(&clone, "462 T9999"), None);
     hold("462 T9999", "0");
     assert_eq!(held(), 2);
+    // a changed text makes no suite's lines: that hold stands till its tree is its task's no more
+    let pool = common.join(karo_text::builder_pool::FILE);
+    let trees = serde_json::json!({"trees": [{"tree": clone, "feature": "462", "tasks": ["T533"], "since": "2026-12-25T14:00:00Z"}]});
+    let was = std::fs::read(&pool).ok();
+    std::fs::write(&pool, trees.to_string()).unwrap();
+    let mv = serde_json::json!({"move": crate::builder_queue::policy::early::EARLY, "task": "462 T533", "why": "no lines", "reads": "0", "estimate": "tool-counts", "estimate_in": clone});
+    karo_lane::lane_log::write::append(&common, "2026-12-25T15:00:00Z", "move", &mv).unwrap();
+    assert_eq!(held(), 2);
+    std::fs::write(&pool, was.unwrap_or_default()).unwrap();
+    assert_eq!(held(), 1);
 }
 
 // `make pool-hold CLEAR=1` lifts the named holds, or every one, and names those it lifted; a move after the lift holds its task again.

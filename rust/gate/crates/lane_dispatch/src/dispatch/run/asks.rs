@@ -98,6 +98,41 @@ pub fn gives_back(text: &str) -> bool {
     session_of(text).is_some_and(|items| items.iter().any(|i| rust(i)))
 }
 
+// The suites whose estimate report `text`, of a builder that did not hand in, asks the session to make, a space between: each `make
+// expected-suites SUITE=<suites>` of its STATE or of an item that asks. None where it names none, or `<suite>` in a suite's place.
+// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
+#[must_use]
+pub(super) fn estimate(text: &str) -> Option<String> {
+    let mut lines = text.lines().map(str::trim);
+    let state = lines.find_map(|l| l.strip_prefix("STATE:"))?;
+    if says_handed_in(state, "handed in:") {
+        return None;
+    }
+    let items = session_of(text).unwrap_or_default();
+    let asking = items.iter().map(String::as_str);
+    let said = asking.filter(|i| note(i).is_none()).chain([state]);
+    let mut out: Vec<&str> = Vec::new();
+    for value in said.flat_map(|s| s.split("make expected-suites SUITE=").skip(1)) {
+        let quote = value.chars().next().filter(|c| matches!(c, '"' | '\''));
+        let value = quote.map_or_else(
+            || value.split(|c: char| !suite(c)).next(),
+            |q| value[1..].split(q).next(),
+        );
+        for name in value.unwrap_or_default().split_whitespace() {
+            let name = name.trim_end_matches('.');
+            if !name.is_empty() && name.chars().all(suite) && !out.contains(&name) {
+                out.push(name);
+            }
+        }
+    }
+    (!out.is_empty()).then(|| out.join(" "))
+}
+
+// Whether `c` stands in a suite's name.
+fn suite(c: char) -> bool {
+    c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')
+}
+
 // The notes of a report `text`, joined by ` | `, for the line of an end that owes nothing; none where it asks something or holds no note.
 #[must_use]
 pub fn notes(text: Option<&str>) -> Option<String> {
