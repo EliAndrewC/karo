@@ -20,7 +20,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::finished::branch;
-use super::promotion::{commits, end, landings, log, Change, Log};
+use super::promotion::{commits, end, landings, log, Change, Log, BACK};
 use super::{git, utc};
 
 // How far before the stretch the moves are read: the reading begins at what `develop` held then, so a change that waited longer is still in it.
@@ -32,17 +32,11 @@ const LONGEST: usize = 10;
 // How long `develop` takes nothing before it is told: as in `stood.rs`.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 const STRETCH_S: f64 = 3_600.0;
-// How the lane's subjects open for a merge of `develop` into `staging`.
-const BACK: [&str; 3] = [
-    "take develop: ",
-    "file-staged: develop's ",
-    "staging linked to develop ",
-];
-// How those open that are no work waiting: these merges, and the lane's reverts.
+// How the lane's subjects open for its reverts, which are no work waiting.
 // PROCESS: NONE - the lane's own words
-const NO_WORK: [&str; 4] = [BACK[0], BACK[1], BACK[2], "eject: revert "];
+const REVERT: &str = "eject: revert ";
 
-// How the subjects of two of those open, whose merged side was where `develop` had been put.
+// How the subjects of two of the merges of `develop` into `staging` open, whose merged side was where `develop` had been put.
 // PROCESS: NONE - the lane's own words
 const BY_HAND: [&str; 2] = [BACK[0], BACK[2]];
 // How the lane's subject opens for the records and filings that it lays onto `develop` as a commit of their own, and what follows the commit
@@ -53,7 +47,7 @@ const LAID: (&str, &str) = ("file-staged: staging's ", " laid onto develop ");
 const SAME_WORK: f64 = 0.5;
 
 // When a landing reached `develop`, and whether as paperwork laid there past promotion; none for one that has not.
-type Reached = Option<(f64, bool)>;
+pub(super) type Reached = Option<(f64, bool)>;
 
 #[derive(Clone, Copy, PartialEq)]
 enum End {
@@ -158,9 +152,16 @@ fn arrivals(
     let place: HashMap<&str, usize> = hashes.map(|(n, c)| (c.commit.0.as_str(), n)).collect();
     let told = log.moves.iter().map(|m| (m, false));
     let told = told.chain(log.laid.iter().map(|m| (m, true)));
-    let told = told.filter(|((t, _), _)| *t > start);
     let mut reached: Vec<((f64, bool), Result<Option<usize>, String>)> = told
-        .map(|((t, v), past)| ((*t, past), carried(common, &place, v)))
+        .map(|((t, v), past)| {
+            // of the moves up to `start`, only one whose end is on the line counts: a later one had moved an older snapshot again
+            let n = if *t > start {
+                carried(common, &place, v)
+            } else {
+                Ok(place.get(end(v)).copied())
+            };
+            ((*t, past), n)
+        })
         .collect();
     let by_hand = |c: &&Change| BY_HAND.iter().any(|b| c.commit.1.starts_with(b));
     reached.extend(line.iter().filter(by_hand).map(|c| {
@@ -185,6 +186,36 @@ fn arrivals(
         }
     }
     (at, lost)
+}
+
+// The landings of `staging` up to `now` that `develop` did not hold at `since`, the oldest first, each with when it got there, and how many moves
+// git cannot read any more. Where the last move before `since` is gone, they begin at the first later one that git can read; none where none is.
+pub(super) fn held(
+    common: &Path,
+    log: &Log,
+    (since, now): (f64, f64),
+) -> Option<(Vec<(Change, Reached)>, usize)> {
+    let before = log.moves.iter().rfind(|(t, _)| *t < since);
+    let later = log.moves.iter().filter(|(t, _)| *t >= since);
+    let later = later.filter_map(|(_, v)| Some((v["from"].as_str()?, since - 1.0)));
+    let ends = |m: Option<&'_ (f64, Value)>| m.map(|(t, v)| (end(v).to_owned(), *t));
+    let starts = ends(before)
+        .into_iter()
+        .chain(later.map(|(from, t)| (from.to_owned(), t)))
+        .chain(ends(log.moves.last()));
+    let tip = branch(common);
+    let of = |(from, start): (String, f64)| {
+        let range = format!("{from}..{tip}");
+        let mut line = landings(common, &range).ok()?;
+        line.retain(|c| c.at < now);
+        line.reverse();
+        let (mut at, lost) = arrivals(common, &line, log, (&from, start));
+        laid(common, &range, &line, &mut at).ok()?;
+        // one laid after `now` had not got there then
+        let at = at.into_iter().map(|a| a.filter(|(t, _)| *t < now));
+        Some((line.into_iter().zip(at).collect(), lost))
+    };
+    starts.into_iter().find_map(of)
 }
 
 // The lines that the commit `hash` adds and takes away, with the files they are in, those under `specs/` left out as its tick is made anew: the
@@ -231,7 +262,7 @@ fn waits(
     }
     let mut all: Vec<Wait> = Vec::new();
     for (c, arrived) in line.into_iter().zip(arrived) {
-        if !c.real(&reverts) || NO_WORK.iter().any(|b| c.commit.1.starts_with(b)) {
+        if !c.real(&reverts) || c.commit.1.starts_with(REVERT) {
             continue;
         }
         let taken = out.get(&c.commit.0).copied();

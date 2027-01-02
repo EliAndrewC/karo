@@ -6,12 +6,12 @@ use super::*;
 const SINCE: &str = "2026-12-28T10:00:00Z";
 const UNTIL: &str = "2026-12-28T14:00:00Z";
 
-fn at(time: &str) -> String {
+pub(super) fn at(time: &str) -> String {
     format!("2026-12-28T{time}:00Z")
 }
 
 // A world whose `develop` stood at the tip of `staging` at 08:00.
-fn world(tag: &str) -> (World, String) {
+pub(super) fn world(tag: &str) -> (World, String) {
     let w = World::new(tag);
     git(&w.place.tree, &["checkout", "-q", "-b", "staging"]).unwrap();
     let base = w.lands("rust/guard/src/base.rs", "S0: base", &at("07:59"));
@@ -39,7 +39,7 @@ fn holds(text: &str, all: &[&str]) {
 }
 
 // A change `n` minutes of code, landed at `time`.
-fn change(w: &World, n: u32, time: &str) -> String {
+pub(super) fn change(w: &World, n: u32, time: &str) -> String {
     w.lands(
         &format!("rust/guard/src/{n}.rs"),
         &format!("S{n}: work"),
@@ -66,7 +66,7 @@ fn git_at(w: &World, words: &[&str], time: &str) {
 }
 
 // The branch `side` merged into the one checked out, under the subject `what`.
-fn merged(w: &World, side: &str, what: &str, time: &str) {
+pub(super) fn merged(w: &World, side: &str, what: &str, time: &str) {
     git_at(w, &["merge", "-q", "--no-ff", "-m", what, side], time);
 }
 

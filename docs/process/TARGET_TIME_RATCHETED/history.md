@@ -160,3 +160,14 @@
 - **Rejected**: `pace` reading `switches.toml`: it holds the state in force, not since when each task was held.
 - **Measurements**: `measurements/2027-01-01/s3767-switch-holds/results.md`.
 - **Reopens**: a look whose reader finds under `between-builders-min` minutes in which a switch's hold stood.
+
+## Work laid onto `develop` past promotion is told beside the wait, and waits no longer from then (2027-01-02, S3778, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S2464, not enough because a case was left: it read laid work for `make promotion-wait` and left the look's
+  mean and its stretches. **The cause**: three readings of when a landing reached `develop`, two of which knew `moved` lines alone.
+- **Taken**: `promotion.rs` and `stood.rs` ask `waited::held`. Paperwork laid is told as `laid`, in no wait and no stretch; a merge that brings
+  `develop`'s work back is no change; only a `revert` line takes a change out.
+  The mends of a fixed promotion leave the count too, so `compile-min-a-change` reads 1.2 where it read 1.0 (2026-12-31), its limit unchanged.
+- **Rejected**: laid work counted with the seconds it took: many such would better the mean while promotion is stuck.
+- **Measurements**: `measurements/2027-01-02/s3778-laid/results.md`.
+- **Reopens**: a look whose longest waits name a landing that `develop` held before, or a change on neither side of the count.

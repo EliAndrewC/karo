@@ -149,3 +149,64 @@ fn promotion_s_figures_are_weighed_by_their_changes_and_named_a_change() {
     let row = json!({"mends": {"S1": {"figure": TO_DEVELOP, "before": 20.0, "after": 19.0}}});
     assert!(super::super::mends::said(&row, "S1").contains("20.0 a change up to its landing"));
 }
+
+// Catches records laid onto `develop` past promotion counted as waiting till the next move, or as its work, by a commit beside the line or by a
+// `laid` line; their landing ending a stop of `develop`; the merge that brings them back counted as a change; and a change that the lane blamed
+// and could not revert left out of both figures, though it waits on `staging`.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn paperwork_laid_past_promotion_neither_waits_nor_ends_a_stop() {
+    use super::waited_tests::{at, change, merged, world};
+    let (w, base) = world("pace-laid");
+    // the world's own first move names no commit that it began at
+    w.moves(&at("08:10"), &base, &base);
+    let blamed = change(&w, 1, "10:00");
+    let why = json!({"change": blamed, "why": "revert", "on_top": true});
+    w.lane(&at("10:10"), "eject", &why);
+    let file = "docs/process/looks.jsonl";
+    let record = w.lands(file, "process-looks: taken", &at("10:05"));
+    git(&w.place.tree, &["checkout", "-q", "-b", "side", &base]).unwrap();
+    let laid = format!(
+        "file-staged: staging's {} laid onto develop {}, records alone",
+        &record[..10],
+        &base[..10]
+    );
+    w.lands(file, &laid, &at("10:06"));
+    let other = w.lands("docs/process/side.jsonl", "develop's own", &at("10:07"));
+    git(&w.place.tree, &["checkout", "-q", "staging"]).unwrap();
+    // the same text on both sides, so that the merge has no conflict
+    git(&w.place.tree, &["checkout", "-q", "side", "--", file]).unwrap();
+    w.lands(
+        "docs/process/none.jsonl",
+        "process-looks: two",
+        &at("10:08"),
+    );
+    merged(
+        &w,
+        "side",
+        "file-staged: develop's side taken into staging",
+        "10:21",
+    );
+    let tip = w.tip();
+    w.moves(&at("11:40"), &other, &tip);
+    let late = w.lands("docs/process/b.jsonl", "process-looks: b", &at("12:00"));
+    let line = json!({"from": tip, "to": late, "snapshot": late});
+    w.lane(&at("12:10"), "laid", &line);
+    let look = w.look(&at("13:00"));
+    let p = &look["promotion"];
+    // S1 waited 100 minutes, and the record of 10:08, which was not laid, 92
+    assert_eq!((&p["changes"], &p["laid"]), (&json!(2), &json!(2)), "{p}");
+    assert_eq!((&p[TO_DEVELOP], &p["waiting"]), (&json!(96.0), &json!(0)));
+    let stop = &p["stood"]["stretches"];
+    assert_eq!(stop.as_array().unwrap().len(), 1, "{stop}");
+    assert_eq!(
+        (&stop[0]["min"], &stop[0]["waiting"]),
+        (&json!(100.0), &json!(2))
+    );
+    assert!(w
+        .page(&at("13:00"))
+        .contains("an hour; beside them 2 of paperwork, laid there past promotion"));
+    // read as it was before the line of 12:10
+    let then = w.look(&at("12:05"));
+    assert_eq!(then["promotion"]["waiting"], 1);
+}

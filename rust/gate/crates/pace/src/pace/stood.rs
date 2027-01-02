@@ -3,22 +3,23 @@
 //
 // - A stretch is the time over [`STRETCH_S`] in which a change waited on `staging` and `develop` took none: from the later of the last move that
 //   carried a change and the landing of the oldest change waiting, to the next such move, or to the look. `make develop-fix` puts a change onto
-//   `develop` and so ends one. A change is `promotion.rs`'s: a filing under `specs/` is none, and neither is one taken out again.
+//   `develop` and so ends one. A change is `promotion.rs`'s: a filing under `specs/` is none, and neither is one taken out again. Records laid
+//   onto `develop` past promotion wait no longer from then, and end no stretch: promotion may be stuck all the while ([`super::waited`]).
 // - A snapshot's kind of red is read from its whole run's output, and the first that fits is its own ([`kind`]). A run of a search in a red
 //   snapshot is none.
 // - A rule's finding that holds nobody is filed as a task (`lane_tier`'s `ruled.rs`, `git_tests.rs`), known by the words its header opens with. Told
 //   beside them are the reds that no later snapshot could end, said with their command, and the builders' steps' tasks open for a day.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at, RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
 use serde_json::{json, Value};
 
 use super::finished::{branch, parsed, Commit};
-use super::promotion::{end, landings, log, Log};
-use super::{git, utc};
+use super::promotion::{end, log, Log};
+use super::{git, utc, waited};
 
 // PROCESS: NONE (the seconds of a day)
 const DAY_S: f64 = 86_400.0;
@@ -56,56 +57,23 @@ fn min(stretch: &Value) -> f64 {
     stretch["min"].as_f64().unwrap_or_default()
 }
 
-// When each commit of `line`, the oldest first, reached `develop` by the moves of `log`; none for one that has not. With them the moves whose commit is not
-// on the line, as a part of a snapshot with a change taken out of it is not.
-fn arrivals(line: &[(f64, String, bool)], log: &Log) -> (Vec<Option<f64>>, Vec<f64>) {
-    let place: HashMap<&str, usize> = line
-        .iter()
-        .enumerate()
-        .map(|(n, c)| (c.1.as_str(), n))
-        .collect();
-    let (mut at, mut unplaced) = (Vec::new(), Vec::new());
-    let oldest = line.first().map_or(f64::MAX, |c| c.0);
-    for (t, v) in &log.moves {
-        match place.get(end(v)) {
-            Some(n) if *n >= at.len() => at.resize(n + 1, Some(*t)),
-            None if *t >= oldest => unplaced.push(*t),
-            Some(_) | None => {}
-        }
-    }
-    at.resize(line.len(), None);
-    (at, unplaced)
-}
-
 // The stretches that end from `since` to `now`, the oldest first; none where git shows no move of these days.
 fn stretches(common: &Path, log: &Log, (since, now): (f64, f64)) -> Option<Vec<Value>> {
     let from = since - BACK_S;
-    let recent = log.moves.iter().filter(|(t, _)| *t >= from);
-    let starts = recent.filter_map(|(_, v)| v["from"].as_str());
-    // with no move in those days, all that landed since the last one waits
-    let starts = starts.chain(log.moves.last().map(|(_, v)| end(v)));
-    let tip = branch(common);
-    let newest_first = starts
-        .into_iter()
-        .find_map(|s| landings(common, &format!("{s}..{tip}")).ok())?;
-    let line: Vec<(f64, String, bool)> = newest_first
-        .into_iter()
-        .rev()
-        .map(|c| {
-            let real = c.real(&log.out);
-            (c.at, c.commit.0, real)
-        })
+    let (line, _) = waited::held(common, log, (from, now))?;
+    // a part of a snapshot with a change taken out of it is not on the line, and its move took code all the same
+    let on_line: BTreeSet<&str> = line.iter().map(|(c, _)| c.commit.0.as_str()).collect();
+    let beside = log.moves.iter().filter(|(_, v)| !on_line.contains(end(v)));
+    let unplaced = beside.map(|(t, _)| t);
+    let changes = line.iter().filter(|(c, _)| c.real(&log.out));
+    let real: Vec<(f64, f64)> = changes
+        .clone()
+        .map(|(c, reached)| (c.at, reached.map_or(f64::MAX, |(t, _)| t)))
         .collect();
-    let (arrived, unplaced) = arrivals(&line, log);
-    let real: Vec<(f64, f64)> = line
-        .iter()
-        .zip(arrived)
-        .filter(|(c, _)| c.2 && c.0 < now)
-        .map(|(c, at)| (c.0, at.unwrap_or(f64::MAX)))
-        .collect();
-    let mut took: Vec<f64> = real.iter().map(|c| c.1).filter(|t| *t < now).collect();
+    let promoted = changes.filter_map(|(_, reached)| reached.filter(|(_, past)| !past));
+    let mut took: Vec<f64> = promoted.map(|(t, _)| t).collect();
     let fixes = log.fixes.iter().map(|(t, _)| t);
-    took.extend(unplaced.iter().chain(fixes).filter(|t| **t >= from));
+    took.extend(unplaced.chain(fixes).filter(|t| **t >= from));
     // a stretch that began before the moves read has the last move before them
     let earlier = log.moves.iter().rfind(|(t, _)| *t < from);
     took.extend([earlier.map_or(from, |(t, _)| *t), now]);

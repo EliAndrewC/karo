@@ -125,7 +125,7 @@
   {
     "name": "wait-to-develop-min",
     "judge": "review-promotion",
-    "says": "Minutes from a change's landing on staging to its reaching develop, the mean of all that arrived in these hours; filings under specs/ alone, and changes taken out again, are not counted",
+    "says": "Minutes from a change's landing on staging to its reaching develop, the mean of all that promotion carried there in these hours; filings under specs/ alone, records laid onto develop past promotion, and changes taken out again, are not counted",
     "needs": "about 5",
     "limit": 15,
     "reason": "a change meets a run half done and then has its own, and a run takes 3.3 minutes at the median (measured 2026-12-26, 480 runs, S1957); three times that lets a red run and the search after it pass (a GUESS)"

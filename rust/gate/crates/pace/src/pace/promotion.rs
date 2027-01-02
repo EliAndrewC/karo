@@ -4,17 +4,22 @@
 //
 // - [`COMPILE`], the minutes of promotion's builds in the look's hours, red runs and searches with them, over the changes with Rust in them that
 //   reached `develop` in those hours;
-// - [`WAIT`], the minutes from a change's landing on `staging` to its reaching `develop`, the mean of all that arrived: what a growing batch harms.
+// - [`WAIT`], the minutes from a change's landing on `staging` to its reaching `develop`, the mean of all that promotion carried there: what a
+//   growing batch harms. Records and filings are laid onto `develop` past promotion, so they wait for none and are in neither figure, as in
+//   [`super::waited`], which reads when each landing got there: they are told beside, and count among the finished tasks.
 //
 // Beside them stand the finished tasks that landed on `develop` an hour, for a stage is not judged without the whole way; and how long `develop`
 // stood still, with what the snapshots were red in ([`super::stood`]).
 //
-// The moves are the lane log's `moved` lines. A change is a commit of `staging`'s own line, a merge as one, that touched more than `specs/`. One
-// taken out again, and the revert that did it, are none; its repair is a change of its own, whose wait begins at its own landing. A search in a
+// The moves are the lane log's `moved` lines. A change is a commit of `staging`'s own line, a merge as one, that touched more than `specs/`; a merge
+// that brings back what `develop` holds ([`BACK`]) is none. One taken out again, and the revert that did it, are none; its repair is a change of its
+// own, whose wait begins at its own landing. Only a `revert` line is a taking out: an `eject` line says which change is blamed, and one that could
+// not be reverted stays on `staging`. A search in a
 // red snapshot moves `develop` to a part of it: that move carried the part, and the line names its last commit beside the whole snapshot.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::BTreeSet;
+use std::fmt::Write as _;
 use std::path::Path;
 
 use karo_text::names::lane_dir;
@@ -24,13 +29,21 @@ use super::figures::Spent;
 use super::finished::{self, Closings, Commit, Owners};
 use super::git;
 use super::lines::Line;
-use super::stood;
+use super::{stood, waited};
 
 pub const COMPILE: &str = "compile-min-a-change";
 pub const WAIT: &str = "wait-to-develop-min";
 // The changes that waited longest, kept in the row for the page.
 // PROCESS: NONE - how much a page prints
 const LONGEST: usize = 10;
+
+// How the lane's subjects open for a merge of `develop` into `staging`.
+// PROCESS: NONE - the lane's own words
+pub(super) const BACK: [&str; 3] = [
+    "take develop: ",
+    "file-staged: develop's ",
+    "staging linked to develop ",
+];
 
 // The field of the look's row that counts the changes `figure` is a mean of; none for a figure that is not promotion's.
 #[must_use]
@@ -49,9 +62,12 @@ pub(super) struct Change {
 }
 
 impl Change {
-    // Whether it is a change: it touched more than `specs/`, and is none of `out`.
+    // Whether it is a change: it touched more than `specs/`, brings no work of `develop`'s back, and is none of `out`.
     pub(super) fn real(&self, out: &BTreeSet<String>) -> bool {
-        self.commit.2.iter().any(|f| !f.starts_with("specs/")) && !out.contains(&self.commit.0)
+        let (hash, subject, files) = &self.commit;
+        files.iter().any(|f| !f.starts_with("specs/"))
+            && !BACK.iter().any(|b| subject.starts_with(b))
+            && !out.contains(hash)
     }
 
     fn rust(&self) -> bool {
@@ -94,9 +110,14 @@ pub(super) struct Log {
 impl Log {
     fn take(&mut self, v: Value, now: f64) {
         let at = v["utc"].as_str().and_then(karo_os::iso::parse);
-        let names: &[&str] = match v["event"].as_str() {
-            Some("eject") => &["change", "revert"],
-            Some("revert") => &["reverted", "to"],
+        match v["event"].as_str() {
+            Some("eject") => {}
+            Some("revert") => {
+                let with = v["with"].as_array().into_iter().flatten();
+                let named = [&v["reverted"], &v["to"]].into_iter().chain(with);
+                let named = named.filter_map(Value::as_str).map(str::to_owned);
+                self.out.extend(named);
+            }
             event => {
                 let Some(at) = at.filter(|t| *t < now) else {
                     return;
@@ -115,9 +136,7 @@ impl Log {
                 }
                 return;
             }
-        };
-        let named = names.iter().filter_map(|k| v[k].as_str());
-        self.out.extend(named.map(str::to_owned));
+        }
         if let Some(at) = at.filter(|t| *t < now) {
             self.taken.push((at, v));
         }
@@ -174,12 +193,6 @@ pub(super) fn commits(common: &Path, asked: &[&str]) -> Result<Vec<Change>, Stri
     Ok(all.into_iter().filter_map(one).collect())
 }
 
-// The changes of `range`, those in `out` left out.
-fn changes(common: &Path, range: &str, out: &BTreeSet<String>) -> Result<Vec<Change>, String> {
-    let all = landings(common, range)?;
-    Ok(all.into_iter().filter(|c| c.real(out)).collect())
-}
-
 fn count(n: usize) -> f64 {
     f64::from(u32::try_from(n).unwrap_or(u32::MAX))
 }
@@ -210,28 +223,22 @@ pub fn read(
             Some("promotion's moves (karo-lane/lane.jsonl)"),
         );
     };
-    // a move that git cannot read any more loses its own changes and no others
-    let (mut carried, mut lost, mut moved) = (Vec::new(), false, 0);
-    for (at, v) in log.moves.iter().filter(|(at, _)| *at >= since) {
-        moved += 1;
-        let from = v["from"].as_str().unwrap_or_default();
-        match changes(common, &format!("{from}..{}", end(v)), &log.out) {
-            Ok(all) => carried.extend(all.into_iter().map(|c| (c.minutes(*at), c))),
-            Err(_) => lost = true,
+    let moved = log.moves.iter().filter(|(at, _)| *at >= since).count();
+    let held = waited::held(common, &log, (since, now));
+    // a move that git cannot read any more shows what it carried as waiting till the next, and is said
+    let lost = held.as_ref().map_or(moved > 0, |(_, lost)| *lost > 0);
+    let (mut carried, mut papers, mut left) = (Vec::new(), Vec::new(), Vec::new());
+    for (c, reached) in held.map(|(all, _)| all).unwrap_or_default() {
+        match reached {
+            _ if !c.real(&log.out) => {}
+            None => left.push(c.minutes(now)),
+            Some((at, _)) if at < since => {}
+            Some((_, true)) => papers.push(c),
+            Some((at, false)) => carried.push((c.minutes(at), c)),
         }
     }
     carried.sort_by(|a, b| b.0.total_cmp(&a.0));
     let code = carried.iter().filter(|(_, c)| c.rust()).count();
-    let last = log.moves.last().map(|(_, v)| end(v));
-    let after = last.map(|s| format!("{s}..{}", finished::branch(common)));
-    let left = after
-        .and_then(|r| changes(common, &r, &log.out).ok())
-        .unwrap_or_default();
-    let left: Vec<f64> = left
-        .iter()
-        .filter(|c| c.at < now)
-        .map(|c| c.minutes(now))
-        .collect();
     let longest: Vec<String> = carried
         .iter()
         .take(LONGEST)
@@ -243,7 +250,7 @@ pub fn read(
             )
         })
         .collect();
-    let mut row = json!({"moves": moved, "changes": carried.len(), "code": code, "builds": builds, "compile_min": compiled,
+    let mut row = json!({"moves": moved, "changes": carried.len(), "code": code, "laid": papers.len(), "builds": builds, "compile_min": compiled,
         "waiting": left.len(), "waiting_longest": left.iter().copied().fold(0.0, f64::max), "longest": longest});
     if code > 0 {
         row[COMPILE] = json!(compiled / count(code));
@@ -252,7 +259,8 @@ pub fn read(
         let all: f64 = carried.iter().map(|(m, _)| m).sum();
         row[WAIT] = json!(all / count(carried.len()));
     }
-    let commits: Vec<Commit> = carried.into_iter().map(|(_, c)| c.commit).collect();
+    let commits = carried.into_iter().map(|(_, c)| c).chain(papers);
+    let commits: Vec<Commit> = commits.map(|c| c.commit).collect();
     row["tasks_an_hour"] = json!(
         count(landed(common, (&commits, closings), (since, now))) * 3600.0 / (now - since).max(1.0)
     );
@@ -285,12 +293,19 @@ fn landed(
 pub fn said(row: &Value) -> Option<String> {
     let p = &row["promotion"];
     let changes = p["changes"].as_u64()?;
-    Some(format!(
+    let mut said = format!(
         "{changes} changes reached develop in {} moves, {} with Rust in them, {:.1} finished tasks an hour",
         p["moves"],
         p["code"],
         p["tasks_an_hour"].as_f64().unwrap_or_default()
-    ))
+    );
+    if let Some(laid) = p["laid"].as_u64().filter(|n| *n > 0) {
+        let _ = write!(
+            said,
+            "; beside them {laid} of paperwork, laid there past promotion"
+        );
+    }
+    Some(said)
 }
 
 #[cfg(test)]
