@@ -733,10 +733,6 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
-      "name": "rust/gate/crates/measure_time/src/measure/task_time/sized.rs"
-    },
-    {
-      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/2026-12-31/s3370-notes-ended/dropped-marks.jsonl",
       "name": "specs/closed/features/462-efficiency-backlog/request.md"
     },
     {

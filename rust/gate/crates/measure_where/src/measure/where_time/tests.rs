@@ -643,11 +643,12 @@ fn the_columns_book_make_runs_compile_and_until() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     let out = &r.stdout;
     for want in [
-        "| task | total | model | tests | compile | waiting on a build slot | the checks' own steps | hook suites | map generation | gate | land | review | docs | feature step | tools | background run |",
+        "| task | total | lines non-test / test | files non-test / test | crates changed | model | tests | compile | waiting on a build slot | the checks' own steps | hook suites | map generation | gate | land | review | docs | feature step | tools | background run |",
         // the wait from the 08:06:40 `Stop` (it names no `inflight`) booked to the session's own runs in flight: the landing to its
         // `BgEnd` at 08:12, outranking the `rust-test` beside it, the rest to the last line (08:19) held by the agent `a1`, whose own
         // lines with no start line logged are a span of it, an agent of no known kind
-        "| T05 | 20 | 1 | 2 | 4 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 |",
+        "| T05 | 20 | - | - | - | 1 | 2 | 4 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 |",
+        "no size found, a dash: 1 of 1 (100%); with one: 0.",
         "a background shell 5 min, an agent 7 min, a monitor alone 0 min, none 0 min (feature 451 T09)",
         "| task | runs | minutes | tests | compile | waiting on a build slot | the checks' own steps | hook suites | map generation | gate | land | review | docs | feature step | other | in the background |",
         "| T05 | 3 | 14.5 | 4.8 | 4.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 5.7 | 0.0 | 0.0 | 0.0 | 0.0 | 8.5 |",
@@ -866,4 +867,58 @@ fn a_root_that_is_not_there_is_refused() {
     );
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     assert!(said.stderr.starts_with("FileNotFoundError"));
+}
+
+// Catches a task's row with no size beside its time, by start and by tick (the feature's report prints the first's text,
+// `the_report_shows_where_times_columns_for_the_feature`); a standalone task's looked for in the
+// feature its session worked on; and the time of no task counted as a task with no size; and a
+// task repaired in the window told without the lines it was handed in with before it.
+// Asserts GATE_TIME_ATTRIBUTED.size_beside_time.
+// SLOW: the command is run both ways over one feature's tree, whose commits and logs it reads from files.
+#[test]
+fn each_task_s_row_has_the_size_of_its_change() {
+    let d = tree("measure-where-sizes");
+    let root = d.display().to_string();
+    let hand_in = |task: &str, add: u64| {
+        let files = [("rust/a/src/x.rs".to_owned(), add, 1)];
+        let size = Size {
+            commits: 1,
+            ..karo_gate_core::measure::sized::of_files(&files, &d)
+        };
+        json!({"utc": at("09:00:00"), "event": "done", "detail": task, "commit": "ab", "size": size})
+    };
+    let log = d.join(".git/builder-pool.log");
+    std::fs::write(&log, format!("{}\n", hand_in("standalone S7", 41))).unwrap();
+    let order = ["-", "T01", "S7", "T02", "T01+T02"].map(str::to_owned);
+    let first = ts(&at("08:00:00")).unwrap();
+    let got = sizes(&d, "901-s", &order, first);
+    let lines = |k: &str| got.get(k).map(|s| Size::cells(Some(s))[0].clone());
+    assert_eq!(lines("S7").as_deref(), Some("42 / 0"));
+    assert_eq!(lines("T01"), lines("T01+T02"));
+    assert!(lines("T01").is_some());
+    assert_eq!((got.len(), lines("T02")), (3, None));
+    assert!(sizes(&d, "901-s", &order[..1], first).is_empty());
+    // a window that opens 20 days after the commit has it still
+    let later = sizes(&d, "901-s", &order, first + 20.0 * 86_400.0);
+    assert_eq!(later.get("T01"), got.get("T01"));
+
+    let projects = d.join("home");
+    let row = |text: &str| {
+        let own = text.lines().find(|l| l.starts_with("| T01 |"));
+        own.unwrap_or_else(|| panic!("{text}")).to_owned()
+    };
+    let size = Size::cells(got.get("T01")).join(" | ");
+    let by_start = cli(&args(&["901", "--root", &root]), &projects).stdout;
+    let by_tick = cli(&args(&["901", "--root", &root, "--by-tick"]), &projects).stdout;
+    // the row `-`, which has a dash too, is no task's
+    for want in [
+        "\n| - | 1 | - | - | - |",
+        "a dash: 0 of 1 (0%); with one: 1.",
+    ] {
+        assert!(by_start.contains(want), "{by_start}");
+    }
+    for text in [by_start, by_tick] {
+        assert!(row(&text).contains(&format!(" | {size} | ")), "{text}");
+        assert!(text.contains("no size found, a dash: "), "{text}");
+    }
 }

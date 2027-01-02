@@ -62,10 +62,6 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
-      "file": "rust/gate/crates/measure_time/src/measure/task_time/sized.rs",
-      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
-    },
-    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts/held.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
@@ -82,8 +78,20 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
     {
+      "file": "rust/gate/crates/measure_where/src/measure/shared/sized.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.between_turns_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
@@ -218,12 +226,12 @@
     "rust/gate/crates/measure_time/src/measure/task_time/kept_size_tests.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/listed_tests.rs",
-    "rust/gate/crates/measure_time/src/measure/task_time/sized.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts/held.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts/held/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/held.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
+    "rust/gate/crates/measure_where/src/measure/shared/sized.rs",
     "rust/gate/crates/measure_where/src/measure/where_time.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/columns.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/columns/flight.rs",
@@ -331,6 +339,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S3775"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S3785"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -603,6 +615,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S3775"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S3785"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -1375,10 +1391,6 @@
       "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
-      "file": "rust/gate/crates/measure_time/src/measure/task_time/sized.rs",
-      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
-    },
-    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts/held.rs",
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
@@ -1411,8 +1423,16 @@
       "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
+      "file": "rust/gate/crates/measure_where/src/measure/shared/sized.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
       "rule": "GATE_TIME_ATTRIBUTED.between_turns_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
@@ -1477,6 +1497,10 @@
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",

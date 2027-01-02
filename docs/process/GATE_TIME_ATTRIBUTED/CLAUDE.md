@@ -21,7 +21,8 @@ A feature's time is booked by task and piece, compile time by what it compiled, 
 - `clock_read`: a task's time, written or told, is computed from recorded times (`make task-time`, `make where-time`, or one stamp
   less another), never typed from an estimate.
 - `size_beside_time`: a report of a task's time sets the size of its change beside it: its lines and files, test and not, and its crates
-  (`make task-time`, `make ttt`, `make builders-table`, `make task-time-turns-and-tokens`, `make spent TASK=`).
+  (`make task-time`, `make ttt`, `make builders-table`, `make task-time-turns-and-tokens`, `make spent TASK=`, `make where-time`,
+  `make feature-report`).
   `make builder-done` keeps it on the hand-in's `done` line, the last one holding the task's earlier hand-ins too. The figures are raw, with no ratio and no target.
 - `research_waiter_named`: a page session's brief and a `research-pass` prompt say, on a line of their own, which task's next step waits on
   the result: `Blocks: <feature> T<n>`, `Blocks: standalone S<n>` or `Blocks: none`. `make page-session` refuses a brief listed at launch

@@ -125,3 +125,16 @@
 - **Rejected**: the size written on the usage log's lines: it would be kept twice, and the lines already written would lack it.
 - **Rejected**: a size for a batch's fix-up: no record says which of its lines are whose task's.
 - **Reopens**: a task's size that differs between two reports, or the report slowed by it once the hand-ins keep their sizes.
+
+## A task's size stands beside its time in `make where-time` and `make feature-report` too, and its reader below every report of time (2027-01-02, S3785, `size_beside_time`)
+
+- **Weighed**: a further attempt after S3775, not enough because left by plan: it named these two as left, their crate standing below the
+  reader's. **The cause**: each report reads its own sources, and the critical path's, the event log, has no size.
+- **Taken**: the reader (`sized.rs`) moved into `karo_gate_measure_where`, which holds what the reports of time share, so that any of them may ask it.
+  S3350 has 909 / 479 lines here as in the others; 8 of 261 rows of tasks had no size on 2027-01-02.
+- **Taken**: git asked from 30 days before the window: a task mended in it that was handed in before would else be told by the mend's lines
+  alone, as the plan review found. The older commits cost little: 369 to diff in place of 331, about 5 s either way, and 0.7 s more of subjects.
+- **Rejected**: the reader handed in, as to the usage report: the hand-in that closes a feature writes its `report.md` from a crate that is
+  not built on the reader's old one either, so the report that is kept would have had no size.
+- **Rejected**: a sum of the sizes in the row `all`: rows that share a commit each have all its lines.
+- **Reopens**: a task's size that differs between two reports, or these two slowed by it once the hand-ins keep their sizes.

@@ -36,8 +36,10 @@ pub use karo_gate_core::measure::sized::{
 };
 
 use super::super::events::{git, ts};
-use super::super::shared::bases;
-use super::book::Key;
+use super::bases;
+
+// A task: its feature, or its number, and its id.
+pub type Key = (String, String);
 
 // One commit: its subject, its hash and its files.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]

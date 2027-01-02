@@ -27,7 +27,7 @@ use serde_json::Value;
 
 use super::events::{fixed, get, hhmm, is, load_cut, names, or_s, s, t_of, ts, Event, Raised};
 use super::reply;
-pub use super::shared::{asked, held, iso_of, program, since_of, ticked};
+pub use super::shared::{asked, held, iso_of, program, since_of, sized, ticked};
 use super::shared::{bases, repos};
 use super::where_time::columns;
 use crate::Reply;
@@ -46,7 +46,6 @@ pub mod models;
 mod prepared;
 pub mod progress;
 pub mod reuse;
-pub mod sized;
 mod slots;
 pub mod tiers;
 mod top;

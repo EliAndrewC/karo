@@ -10,6 +10,8 @@
 // each agent's minutes and tokens to the task its lines name, beside the rework. `--by-tick` books each tick-to-tick window
 // instead.
 //
+// THE SIZE OF A TASK'S CHANGE, its lines, files and crates, stands beside its time in the critical path ([`sizes`]).
+//
 // `make feature-report` shows these columns for its feature through [`columns_text`], the same text but the row per agent, so that
 // the two cannot disagree.
 
@@ -18,8 +20,10 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
+use karo_gate_core::measure::sized::{Size, HEADS};
 use karo_gate_core::record::args::{given_root, parse_with, Spec};
 use karo_gate_core::record::py_lines;
+use karo_text::names::key_for;
 use karo_text::py_text::strip;
 use karo_text::pyjson::dumps;
 use serde_json::Value;
@@ -30,7 +34,7 @@ use super::events::{
 };
 use super::feature_report::tables::tool_cat;
 use super::reply;
-use super::shared::held;
+use super::shared::{held, iso_of, sized};
 use super::task_phases::{foreground_spans, in_span};
 use crate::Reply;
 
@@ -272,6 +276,8 @@ pub struct Tables {
     pub rules: Tally<String>,
     // The seconds of the waits between turns on work by what held them: `shell`, `agent`, `monitor`, or `none`.
     pub waits: Tally<String>,
+    // The size of each row's change, where one is found ([`sizes`]).
+    pub sizes: HashMap<String, Size>,
 }
 
 fn add(rows: &mut Vec<(String, Tally<String>)>, task: &str, key: &str, by: f64) {
@@ -284,6 +290,41 @@ fn add(rows: &mut Vec<(String, Tally<String>)>, task: &str, key: &str, by: f64) 
 
 fn row<'a>(rows: &'a [(String, Tally<String>)], task: &str) -> Option<&'a Tally<String>> {
     rows.iter().find(|(k, _)| k == task).map(|(_, t)| t)
+}
+
+// The seconds before the window's first line from which the tasks' commits are looked for: a repair inside the window of a task handed in before it
+// must not be told as the whole of its change. The subjects of 30 days take git 0.9 s and those of 2 days 0.2 s (measured 2027-01-02, one `git
+// log` each), and only the commits of the report's tasks are diffed.
+// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
+const BACK_S: f64 = 30.0 * 86_400.0;
+
+// The time of the first of `events`, none where there is none.
+fn first_at(events: &[Event]) -> Result<Option<f64>, Raised> {
+    let mut first: Option<f64> = None;
+    for e in events {
+        let t = t_of(e)?;
+        first = Some(first.map_or(t, |f| f.min(t)));
+    }
+    Ok(first)
+}
+
+// The size of the change of each of the rows `order` of the feature `name` that has one, as `make task-time` reads it, git asked for the
+// commits since [`BACK_S`] before `first`, the time of the window's first line. A tick window's row (`T96+T98`) has that of its tasks' commits together; an `S<n>` worked on in
+// a feature's session is the standalone tasks' own, its time booked here; `-`, the time of no task, has none.
+// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
+fn sizes(root: &Path, name: &str, order: &[String], first: f64) -> HashMap<String, Size> {
+    let key = |t: &str| (key_for(name, t).to_owned(), t.to_owned());
+    let tasks: Vec<&String> = order.iter().filter(|k| *k != "-").collect();
+    if tasks.is_empty() {
+        return HashMap::new();
+    }
+    let rows: Vec<Vec<sized::Key>> = tasks
+        .iter()
+        .map(|k| k.split('+').map(key).collect())
+        .collect();
+    let of = sized::of_rows(root, &iso_of(first - BACK_S), &rows);
+    let each = tasks.into_iter().zip(of);
+    each.filter_map(|(k, s)| Some((k.clone(), s?))).collect()
 }
 
 // The events in time order.
@@ -323,6 +364,7 @@ pub fn tables(
         rerounds: columns::spent::booked(&booking.rerounds, starts, inputs.is_some()),
         rules: Tally::default(),
         waits: Tally::default(),
+        sizes: HashMap::new(),
     };
     let sorted = by_time(events)?;
     let mut order: Vec<String> = Vec::new();
@@ -499,8 +541,12 @@ fn render_each(t: &Tables, order: &[String], each: bool) -> String {
         })
         .collect();
     let mut lines = vec![
-        format!("| task | total | {} |", COLUMNS.join(" | ")),
-        format!("|---|---|{}", "---|".repeat(COLUMNS.len())),
+        format!(
+            "| task | total | {} | {} |",
+            HEADS.join(" | "),
+            COLUMNS.join(" | ")
+        ),
+        format!("|---|---|{}", "---|".repeat(HEADS.len() + COLUMNS.len())),
     ];
     let mut tot: Tally<String> = Tally::default();
     let empty = Tally::default();
@@ -518,15 +564,24 @@ fn render_each(t: &Tables, order: &[String], each: bool) -> String {
             tot.add(key, *v);
         }
         lines.push(format!(
-            "| {k} | {} | {} |",
+            "| {k} | {} | {} | {} |",
             fixed(total(c) / 60.0, 0),
+            Size::cells(t.sizes.get(*k)).join(" | "),
             cells(c)
         ));
     }
     lines.push(format!(
-        "| all | {} | {} |",
+        "| all | {} | {} | {} |",
         fixed(total(&tot) / 60.0, 0),
+        Size::cells(None).join(" | "),
         cells(&tot)
+    ));
+    let tasks = order.iter().filter(|k| **k != "-").count();
+    let with = order.iter().filter(|k| t.sizes.contains_key(**k)).count();
+    lines.push(format!(
+        "\nRows of tasks whose change has no size found, a dash: {} of {tasks} ({}%); with one: {with}. Rows that share a commit each have all its lines, so they are not added up.",
+        tasks - with,
+        100 * (tasks - with) / tasks.max(1)
     ));
     lines.push(String::new());
     lines.push(columns::spent::render(
@@ -794,19 +849,15 @@ fn run(
         // a task that is a file of its own is ticked by its file's move, read as its line's
         let log_p = karo_records::features::task_diff::as_lines(&git(&root, &args)?);
         let t0 = if since.is_empty() {
-            let mut first: Option<f64> = None;
-            for e in &events {
-                let t = t_of(e)?;
-                first = Some(first.map_or(t, |f| f.min(t)));
-            }
-            first.unwrap_or(0.0)
+            first_at(&events)?.unwrap_or(0.0)
         } else {
             ts(since)?
         };
         let wins = tick_windows(&parse_ticks(&log_p)?, t0);
         let marks: Vec<(f64, String)> = wins.iter().map(|(s, _, k)| (*s, k.clone())).collect();
-        let t = tables(&events, &marks, None, feature_no, &booking)?;
+        let mut t = tables(&events, &marks, None, feature_no, &booking)?;
         let labels: Vec<String> = wins.iter().map(|(_, _, k)| k.clone()).collect();
+        t.sizes = sizes(&root, &name, &labels, t0);
         let mut text = render(&t, &labels);
         text += "\n\n| window | from (UTC) | to (UTC) | wall minutes |\n|---|---|---|---|\n";
         for (s, e, k) in &wins {
@@ -847,7 +898,7 @@ pub fn columns_text(
     let (events, sids, runs, booking) = booked(root, name, (since, until), &starts, projects)?;
     let feature_no = name.split('-').next().unwrap_or_default();
     let inputs = transcript_inputs(&sids, projects)?;
-    let t = tables(&events, &starts, Some(&inputs), feature_no, &booking)?;
+    let mut t = tables(&events, &starts, Some(&inputs), feature_no, &booking)?;
     // the tasks with no start come first, in the order first booked, and the rest follow by their first start
     let first = |k: &str| starts.iter().find(|(_, t)| t == k).map_or(0.0, |(s, _)| *s);
     let mut order: Vec<String> = t.time.iter().map(|(k, _)| k.clone()).collect();
@@ -863,6 +914,9 @@ pub fn columns_text(
         }
     }
     order.sort_by(|a, b| cmp_f(first(a), first(b)));
+    if let Some(at) = first_at(&events)? {
+        t.sizes = sizes(root, name, &order, at);
+    }
     let rules = t
         .rules
         .most_common()

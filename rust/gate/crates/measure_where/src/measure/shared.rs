@@ -9,6 +9,7 @@ pub mod held;
 pub mod processor;
 pub mod program;
 pub mod samples;
+pub mod sized;
 pub mod ticked;
 
 use std::path::{Path, PathBuf};
