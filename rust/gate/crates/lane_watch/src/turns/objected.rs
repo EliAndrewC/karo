@@ -4,7 +4,7 @@
 // A firing is one of these, in the GM's own turns too:
 // - `held`: a Stop that a hook held, whatever for, since each draws its label under the message;
 // - `woken`: a later wake, whatever it says, but one that opens as known to be about no message ([`shown::ABOUT_NO_MESSAGE`]) and speaks of none.
-//   So a check moved to a wake counts under any words (S3079);
+//   So a check moved to a wake counts under any words (S3079), and one given to the watchdog by the watchdog's log, a rule's name or a quotation ([`lane`]);
 // - `quiet`: a hook's words to the session alone, on any event, that open so and that it answered with another message.
 //
 // What a program cannot tell is printed whole and counted apart: a message written after one that had ended its turn, with nothing come between
@@ -35,6 +35,11 @@ use super::drawn::{arrival, HOLD, HOOK, NEWS, WATCHDOG};
 use super::screen::{read, Reads};
 use super::{commands, text};
 use crate::watchdog::reply;
+
+mod lane;
+
+// How each of the watchdog's own wakes opens, all of them in its log.
+const WATCHDOG_SAYS: &str = "watchdog:";
 
 // How many characters of a text are printed, and how far into a line its words on a message stand: they open within 110 in every text of
 // 2026-12-25 to 29, and the usage cap's notice, which is about no message, names one further on.
@@ -82,6 +87,8 @@ struct Objected {
     passed: Vec<String>,
     ends: u64,
     hooks: BTreeMap<String, u64>,
+    // the watchdog's own record of its wakes
+    log: lane::Log,
     // the checks that fired before the window
     before: BTreeSet<String>,
 }
@@ -93,6 +100,48 @@ impl Objected {
         let quoted = quoted.filter(|q| !q.is_empty());
         let found = quoted.and_then(|q| self.texts.iter().rposition(|t| t.contains(q)));
         found.or(self.texts.len().checked_sub(1))
+    }
+
+    // How what came `by` a hook as `r`, saying `said`, fired at a message; of a wake that does not count, the opening it is listed under; none of
+    // anything else.
+    // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+    fn firing(
+        &self,
+        by: &str,
+        r: &Value,
+        said: &str,
+    ) -> Option<Result<&'static str, &'static str>> {
+        match by {
+            HOLD => Some(Ok("held")),
+            HOOK | WATCHDOG | NEWS => {
+                let listed = shown::about_no_message(said).filter(|o| {
+                    let at = karo_os::iso::parse(&format!("{}Z", time(r))).unwrap_or_default();
+                    let asked = if o.starts_with(WATCHDOG_SAYS) {
+                        self.log.asked(at, said)
+                    } else {
+                        Some(Vec::new())
+                    };
+                    asked.is_some_and(|asks| !self.of_a_message(said, &asks))
+                });
+                Some(listed.map_or(Ok("woken"), Err))
+            }
+            _ => None,
+        }
+    }
+
+    // Whether `said`, by helpers that had `asks`, quotes a message, or either names a rule of the message checks, or any check in capitals that the
+    // transcript has shown to fire, so that a new one is known. What is asked by hand is the session's own words, which may repeat its message.
+    fn of_a_message(&self, said: &str, asks: &[&str]) -> bool {
+        let by_hand = |a: &&&str| a.contains(crate::watchdog::desk::BY_HAND);
+        let quotes = |a: &&str| lane::quotes(a, &self.texts);
+        if quotes(&said) || asks.iter().filter(|a| !by_hand(a)).any(quotes) {
+            return true;
+        }
+        let fired = self.firings.iter().flat_map(|f| &f.rules);
+        let fired = fired.chain(&self.before).map(String::as_str);
+        let fired = fired.filter(|n| n.contains(' ') && !n.contains(char::is_lowercase));
+        let mut all = fired.chain(shown::STOP_RULES).chain(shown::WAKE_RULES);
+        all.any(|n| lane::names(said, n) || asks.iter().any(|a| lane::names(a, n)))
     }
 
     fn fire(&mut self, r: &Value, how: &'static str, said: &str) {
@@ -117,7 +166,7 @@ impl Objected {
                 self.gm += 1;
                 self.open = self.firings.len();
             }
-            _ => match firing(by, &said) {
+            _ => match self.firing(by, r, &said) {
                 Some(Ok(how)) => self.fire(r, how, &said),
                 Some(Err(listed)) => {
                     *self.others.entry(listed.to_owned()).or_default() += 1;
@@ -206,6 +255,13 @@ impl Reads for Objected {
     // PROCESS: GUESS
     const BACK_S: f64 = 7.0 * 86_400.0;
 
+    fn of(common: &Path) -> Self {
+        Self {
+            log: lane::Log::of(common),
+            ..Self::default()
+        }
+    }
+
     fn line(&mut self, line: &str, inside: bool) {
         let passed = if inside {
             line.contains("\"type\":\"tool_result\"")
@@ -222,7 +278,7 @@ impl Reads for Objected {
             self.add(&r);
         } else if let Some((by, _)) = arrival(&r) {
             let said = words(&r);
-            if let Some(Ok(_)) = firing(by, &said) {
+            if let Some(Ok(_)) = self.firing(by, &r, &said) {
                 self.before.insert(check(&said));
             }
         }
@@ -282,16 +338,6 @@ fn words(r: &Value) -> String {
         })
         .unwrap_or(said);
     said.to_owned()
-}
-
-// How what came `by` a hook, saying `said`, fired at a message; of a wake that does not count, the opening it is listed under; none of anything else.
-// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
-fn firing(by: &str, said: &str) -> Option<Result<&'static str, &'static str>> {
-    match by {
-        HOLD => Some(Ok("held")),
-        HOOK | WATCHDOG | NEWS => Some(shown::about_no_message(said).map_or(Ok("woken"), Err)),
-        _ => None,
-    }
 }
 
 // Whether the first line of `said` opens on a message the session has sent.

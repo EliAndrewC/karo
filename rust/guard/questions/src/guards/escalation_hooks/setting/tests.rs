@@ -81,6 +81,7 @@ fn a_view_with_the_page_unread_is_held_and_told_with_the_page_s_steps() {
         .next()
         .unwrap()
         .contains(karo_lane_facts::shown::OF_A_MESSAGE[0]));
+    assert!(words.starts_with(karo_lane_facts::shown::WAKE_RULES[4]));
     assert!(words.contains(SAID), "{words}");
     let steps = "cat .settings/sheets/compiler-places.md; make settled SET=compiler-places\n";
     assert!(words.contains(steps), "{words}");

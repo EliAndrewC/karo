@@ -18,6 +18,25 @@ pub const HELD_WORDS: &str = "nothing you write in it is shown to them";
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 pub const OF_A_MESSAGE: [&str; 2] = ["your last message", "your final message"];
 
+// The names that a Stop's refusal opens with where it judges the message's own words, and those that the later wakes on a message open with (the tests of
+// `lapse.rs` and `setting.rs` hold them to it). The Stop goes by the first, and `make messages-held` knows by both a check given to the watchdog (S3700).
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+pub const STOP_RULES: [&str; 5] = [
+    "FINDINGS UNFILTERED",
+    "QUESTIONS WAIT ON THE GM",
+    "READY FOR THE GM",
+    "PROMISED FOR LATER, NOT OWED",
+    "WORK SAID TO BE UNDER WAY",
+];
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+pub const WAKE_RULES: [&str; 5] = [
+    "QUESTION WITHOUT ITS REASON",
+    "PROMISE WITH NOTHING TO HOLD IT",
+    "NO FIX NAMED",
+    "IT CAN HAPPEN AGAIN",
+    "SETTING'S PAGE UNREAD",
+];
+
 // How a wake opens that is known to be about no message, and why it is: `make messages-held` counts every other one as fired at a message, so that a
 // check moved to a wake, or worded anew, still counts (S3079). One is added here with its reason, never to bring that figure down.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved

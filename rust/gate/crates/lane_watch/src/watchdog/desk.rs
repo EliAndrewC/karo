@@ -165,7 +165,7 @@ pub fn news(said: &str) -> Vec<(&'static str, String)> {
 }
 
 // How the watchdog opens a line of a report for the session alone; [`state::NEWS`] opens one for the GM.
-const OWN: &str = "watchdog: its helper leaves to this session:";
+pub const OWN: &str = "watchdog: its helper leaves to this session:";
 
 // The asks `asks` as the session is told them where no helper answered, `why` none did and what was written down as `done` of them.
 fn unanswered(asks: &str, done: &str, why: &str) -> String {
@@ -325,7 +325,7 @@ const JUDGING: &[&str] = &[
 const APART: usize = 3;
 
 // How a word laid by hand opens.
-const BY_HAND: &str = "asked by hand:";
+pub const BY_HAND: &str = "asked by hand:";
 
 // Lays `lines` at `now`, those that judge the desk apart from the rest, and each owed item in a file of its own, which is dropped by
 // itself ([`settle::owed`]).

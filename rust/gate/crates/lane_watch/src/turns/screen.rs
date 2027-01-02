@@ -140,6 +140,10 @@ impl Reads for Seen {
 // What reads a transcript line by line: each `inside` the window, and each of the [`Reads::BACK_S`] seconds before it.
 pub(super) trait Reads: Default {
     const BACK_S: f64;
+    // One that has read nothing, of the clone at `_common`.
+    fn of(_common: &Path) -> Self {
+        Self::default()
+    }
     fn line(&mut self, line: &str, inside: bool);
 }
 
@@ -199,7 +203,7 @@ pub(super) fn read<R: Reads>(
             .into_iter()
             .partition(|t| t.file_name() == first.file_name());
         left = others;
-        let mut one = R::default();
+        let mut one = R::of(common);
         for at in copies {
             window(&at, times, &mut seen, &mut one)
                 .map_err(|e| refused(format!("{} could not be read: {e}", at.display())))?;

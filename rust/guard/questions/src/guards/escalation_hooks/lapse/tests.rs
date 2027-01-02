@@ -484,6 +484,9 @@ fn the_first_prompt_shows_what_fails_and_what_passes_for_each_kind() {
     for kind in &KINDS {
         // `make messages-held` tells its wake by these words
         assert!(kind.told[0].contains(karo_lane_facts::shown::OF_A_MESSAGE[0]));
+        assert!(karo_lane_facts::shown::WAKE_RULES
+            .iter()
+            .any(|n| kind.told[0].starts_with(n)));
         let opens = format!("\n{}. The rule: ", kind.list.to_uppercase());
         let part = READ.split(&opens).nth(1).unwrap();
         let part = part.split("\n\n").next().unwrap();

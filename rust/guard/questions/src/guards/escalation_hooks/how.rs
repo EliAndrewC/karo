@@ -5,6 +5,7 @@
 
 use karo_base::state::field;
 use karo_hooks::protocol::{Answer, Event};
+use karo_lane_facts::shown;
 
 pub(super) const HOW: &str = "How a message to the GM is written:
 - Decide what you can, and tell it as decided: no tail that hands it back
@@ -40,18 +41,9 @@ pub(super) fn refused_once(judged: bool, answers: Vec<Answer>) -> Vec<Answer> {
     rest
 }
 
-// What a refusal that judges the message opens with; the others are of the tree or of the clock, whatever the message says.
-const OF_THE_MESSAGE: [&str; 5] = [
-    "FINDINGS UNFILTERED:",
-    "QUESTIONS WAIT ON THE GM",
-    "READY FOR THE GM:",
-    "PROMISED FOR LATER, NOT OWED:",
-    "WORK SAID TO BE UNDER WAY,",
-];
-
-// Whether any of `answers` refuses the message for its own words.
+// Whether any of `answers` refuses the message for its own words; the others are of the tree or of the clock, whatever the message says.
 pub(super) fn judges(answers: &[Answer]) -> bool {
-    let of = |t: &String| OF_THE_MESSAGE.iter().any(|o| t.starts_with(o));
+    let of = |t: &String| shown::STOP_RULES.iter().any(|o| t.starts_with(o));
     answers
         .iter()
         .any(|a| matches!(a, Answer::Refuse(t) if of(t)))

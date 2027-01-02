@@ -1,3 +1,16 @@
+## A wake of the watchdog is known by its log, and by what its helper was given (2027-01-02, S3700, `complaint_proved`)
+
+- **Weighed**: a further attempt after S2926 and S3079, not enough because a case was left: a wake that opens `watchdog:` passed unless it held one of two phrases, so
+  checks given to the watchdog took `make messages-held` from 1.67 to 0.00. **The cause**: a wake was believed by how it opens, which whoever moves a check writes.
+- **Taken**: `complaint_proved` served: such a wake passes only where `watchdog.jsonl` holds it and all it found, or its helper was given, is of a kind listed as the lane's.
+- **Taken**: under any listed opening a wake counts that names a rule or quotes a message, in its own words or in what its helper was asked. A rule's name after a
+  task's number is of that task's title.
+- **Taken**: the names of the Stop's rules stand once, in `shown.rs`, beside those of the later wakes; any other check is known once it has fired.
+- **Rejected**: the kind in the log alone: it calls every word of a helper's `desk`.
+- **Rejected**: 8 words in a row as a quotation: three honest wakes of a week had them. 10 had none.
+- **Measurements**: `measurements/2027-01-02/s3700-given-to-the-watchdog/results.md`.
+- **Reopens**: a way found to lower the figure with hooks firing as often, or an honest kind of the watchdog's that counts since nobody listed it.
+
 ## The week's points hold what builders on an API key spent (2027-01-02, S3763, `complaint_proved`)
 
 - **Weighed**: a further attempt after S3171, not enough because a case was left: a key's tokens raise no percentage, so while the month's free credits

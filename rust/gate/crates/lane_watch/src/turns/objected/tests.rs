@@ -32,7 +32,23 @@ fn ended(said: &str) -> Value {
 }
 
 fn said(tag: &str, records: &[Value]) -> String {
-    cli(&world(tag, records), (NOON, ONE), "").stdout
+    logged(tag, records, &[]).stdout
+}
+
+// The report on `records`, the watchdog's log holding a wake a second before noon and some minutes for each `(minute, kind, line)`.
+fn logged(tag: &str, records: &[Value], wakes: &[(u32, &str, &str)]) -> karo_gate_core::Reply {
+    let d = world(tag, records);
+    log(&d, wakes);
+    cli(&d, (NOON, ONE), "")
+}
+
+fn log(d: &std::path::Path, wakes: &[(u32, &str, &str)]) {
+    let noon = karo_os::iso::parse(NOON).unwrap();
+    for (minute, kind, line) in wakes {
+        let t = noon + f64::from(*minute) * 60.0 - 1.0;
+        let wake = json!({"event": "wake", "t": t, "found": [{"kind": kind, "line": line}]});
+        karo_lane::lane_wake::watchdog::record(d, &wake).unwrap();
+    }
 }
 
 fn last(said: &str) -> &str {
@@ -48,7 +64,7 @@ const NO_FIX: &str =
 #[test]
 fn each_hook_that_fires_at_a_message_counts() {
     let queued = json!({"type": "attachment", "attachment": {"type": "queued_command", "origin": {"kind": "task-notification"}, "prompt": wake(NO_FIX)}});
-    let told = said(
+    let told = logged(
         "objected-kinds",
         &[
             at(1, from("human")),
@@ -64,7 +80,9 @@ fn each_hook_that_fires_at_a_message_counts() {
             at(8, woke("Memory watch (automatic notice): all is well")),
             at(9, sent(JOB)),
         ],
-    );
+        &[(7, "tree-empty", "watchdog: a tree is free, it is b1")],
+    )
+    .stdout;
     let lines: Vec<&str> = told.lines().collect();
     assert_eq!(
         lines,
@@ -125,7 +143,8 @@ fn a_wake_counts_whatever_it_says_but_for_the_listed_openings() {
     let of = |tag: &str, wakes: &[&str]| {
         let mut records = vec![at(1, ended("It is slow."))];
         records.extend(wakes.iter().map(|w| at(2, woke(w))));
-        said(tag, &records)
+        let lane = wakes.iter().map(|w| (2, "desk", *w));
+        logged(tag, &records, &lane.collect::<Vec<_>>()).stdout
     };
     let told = of(
         "objected-any",
@@ -171,6 +190,135 @@ fn checks_moved_to_a_wake_and_reworded_lower_nothing() {
     assert_eq!(moved, as_it_was);
 }
 
+// Would catch a check of messages given to the watchdog: a wake its log does not hold, a finding of a kind nobody listed, such a one handed to a helper
+// whose own words tell nothing, and words that name a rule or quote a message, the helper's or what it was asked. And the other way round, an honest wake
+// counted: of a builder, the owed list, a task with a rule in its title, or what the session asked by hand in the words of its message.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_check_given_to_the_watchdog_counts_and_the_lane_s_wakes_do_not() {
+    const LONG: &str = "The run is slow because every suite builds the tools again.";
+    const LANE: &str = "lane: the builder for S12 ended";
+    // what the helper leaves to the session, the kind and the words of what it was given; no kind, and the log holds nothing
+    let counts = |n: usize, (rest, kind, ask): (&str, &str, &str)| {
+        let wake = format!("watchdog: its helper leaves to this session: {rest}");
+        let records = [
+            at(1, ended(LONG)),
+            at(1, held("SOME NEW RULE: x")),
+            at(3, woke(&wake)),
+        ];
+        let d = world(&format!("objected-given-{n}"), &records);
+        if !kind.is_empty() {
+            let noon = karo_os::iso::parse(NOON).unwrap();
+            let given = json!({"event": "wake", "desk": true, "t": noon + 70.0, "found": [{"kind": kind, "line": ask}]});
+            let report = format!("Done.\n- SESSION: {rest}");
+            let helper = json!({"event": "desk", "t": noon + 180.9, "asks": ask, "report": report, "noted": ""});
+            for line in [given, helper] {
+                karo_lane::lane_wake::watchdog::record(&d, &line).unwrap();
+            }
+            log(&d, &[(3, "desk", &wake)]);
+        }
+        last(&cli(&d, (NOON, ONE), "").stdout) == "NUMBER 2.00 WORK 1"
+    };
+    let of_a_message = [
+        ("the text just sent", "", ""),
+        (
+            "write it again",
+            "message-read",
+            "watchdog: a text was sent",
+        ),
+        (
+            "write it again",
+            "lane-owed",
+            "lane: NO FIX NAMED in a text",
+        ),
+        (
+            "write it again",
+            "lane-owed",
+            "lane: The run is slow because every suite builds the tools",
+        ),
+        (
+            "NO FIX NAMED: the text just sent names none",
+            "lane-owed",
+            LANE,
+        ),
+        ("the text just sent breaks SOME NEW RULE", "lane-owed", LANE),
+        ("S1 is done. NO FIX NAMED", "lane-owed", LANE),
+        (
+            "it says The run is slow because every suite builds the tools again, mend it",
+            "lane-owed",
+            LANE,
+        ),
+        ("mend this:\n  every suite builds", "lane-owed", LANE),
+    ];
+    let of_the_lane = [
+        ("start a builder for S12", "lane-owed", LANE),
+        ("the run is slow", "lane-owed", LANE),
+        (
+            "#45 is due: S12, NO FIX NAMED fires twice, is on develop",
+            "owed-due",
+            "owed: #45",
+        ),
+        (
+            "S12 mends it",
+            "lane-owed",
+            "asked by hand: The run is slow because every suite builds the tools again.",
+        ),
+    ];
+    let given = of_a_message.into_iter().chain(of_the_lane);
+    for (n, case) in given.enumerate() {
+        assert_eq!(counts(n, case), n < of_a_message.len(), "{case:?}");
+    }
+}
+
+// Would catch a check's words passed for standing behind others in one wake: an urgent word to the GM, and another helper's report.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn each_helper_s_words_in_a_wake_are_traced() {
+    const OWN: &str = "watchdog: its helper leaves to this session:";
+    let number = |tag: &str, kind: &str| {
+        let lines = [
+            "watchdog: news for the GM: a limit fell".to_owned(),
+            format!("{OWN} start a builder"),
+            format!("{OWN} write it again"),
+        ];
+        let records = [at(1, ended("It is slow.")), at(3, woke(&lines.join("\n")))];
+        let d = world(tag, &records);
+        let noon = karo_os::iso::parse(NOON).unwrap();
+        let helper = |asks: &str, left: &str| json!({"event": "desk", "t": noon + 170.0, "asks": asks, "report": format!("SESSION: {left}")});
+        let given = json!({"event": "wake", "desk": true, "t": noon + 70.0, "found": [{"kind": kind, "line": "watchdog: a text was sent"}]});
+        for line in [
+            given,
+            helper("lane: S12 ended", "start a builder"),
+            helper("watchdog: a text was sent", "write it again"),
+        ] {
+            karo_lane::lane_wake::watchdog::record(&d, &line).unwrap();
+        }
+        log(&d, &[(3, "desk", &lines.join("\n"))]);
+        last(&cli(&d, (NOON, ONE), "").stdout).to_owned()
+    };
+    assert_eq!(
+        number("objected-second", "message-read"),
+        "NUMBER 1.00 WORK 1"
+    );
+    assert_eq!(number("objected-second-lane", "pick"), "NUMBER 0.00 WORK 1");
+}
+
+// Would catch a wake given to a helper, or the stand-in's, taken for one that woke the session, and an old line of the log for a new wake.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn only_the_log_s_own_wake_at_that_time_speaks_for_one() {
+    let d = world("objected-log", &[]);
+    let found = json!([{"kind": "pick", "line": "watchdog: x"}]);
+    for (t, more) in [(1000.0, "none"), (5000.0, "desk"), (9000.0, "unattended")] {
+        let wake = json!({"event": "wake", "t": t, (more): true, "found": found});
+        karo_lane::lane_wake::watchdog::record(&d, &wake).unwrap();
+    }
+    let log = super::lane::Log::of(&d);
+    let at = [990.0, 1002.0, 1899.0, 1901.0, 5001.0, 9001.0];
+    let held = at.map(|t| log.asked(t, "watchdog: x").is_some());
+    assert_eq!(held, [false, true, true, false, false, false]);
+}
+
 // Would catch a check taken out or loosened that lowers the figure with nothing said of it.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
@@ -195,6 +343,8 @@ fn a_check_that_fell_silent_and_what_each_read_are_named() {
             at(2, ends),
         ],
     );
+    let before = json!({"event": "wake", "t": karo_os::iso::parse("2026-12-24T11:59:00Z").unwrap(), "found": [{"kind": "pick", "line": "watchdog: a tree is free"}]});
+    karo_lane::lane_wake::watchdog::record(&d, &before).unwrap();
     let reads = d.join(karo_lane_facts::short_reads::FILE);
     std::fs::create_dir_all(reads.parent().unwrap()).unwrap();
     let read = |utc: &str| format!("{{\"utc\": \"{utc}\", \"reader\": \"message-read\"}}\n");
@@ -259,7 +409,7 @@ fn a_check_and_a_hook_have_short_names() {
 fn a_rule_s_refusals_are_told_with_those_that_changed_something() {
     let two = || held("FILINGS NOT FILED: x");
     let calls = json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash"}]}});
-    let told = said(
+    let told = logged(
         "objected-rules",
         &[
             at(1, from("human")),
@@ -286,7 +436,9 @@ fn a_rule_s_refusals_are_told_with_those_that_changed_something() {
             ),
             at(8, woke("watchdog: a tree is free")),
         ],
-    );
+        &[(8, "pick", "watchdog: a tree is free")],
+    )
+    .stdout;
     let rules = "\nHELD 5 OF_GM 3\nRULE 2 DID 1: FILINGS NOT FILED\nRULE 1 DID 1: NO FIX NAMED\nRULE 1 DID 0: OFFER UNFILTERED\nRULE 2 DID 0: OWED, DUE\nBY CHECK: ";
     assert!(told.contains(rules), "{told}");
 }
