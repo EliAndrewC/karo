@@ -253,7 +253,7 @@ fn find(root: &Path, (lo, hi): (f64, f64)) -> Result<Found, String> {
             out.unknown.push(id);
         }
     }
-    // a tick is not read where a task's own words say `Withdrawn`, or where it was filed and closed at once: its file's folder tells it too
+    // a tick is not read where a task was filed and closed at once: its file's folder tells it too
     let came = |(id, path): &(&String, &String)| {
         closed(path) && before.get(*id).is_none_or(|p| !closed(p))
     };

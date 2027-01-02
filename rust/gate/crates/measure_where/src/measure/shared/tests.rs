@@ -60,7 +60,7 @@ fn the_samples_files_are_listed_oldest_first() {
 }
 
 // A box that leaves the open list with its done line anywhere in the window is a tick; one still open (its line restated), a withdrawal
-// and an archive move are none. `develop` and HEAD are both read, each task at its earliest tick.
+// and an archive move are none, and the word Withdrawn in a task's own text makes no withdrawal. `develop` and HEAD are both read, each task at its earliest tick.
 #[test]
 fn a_tick_is_a_box_that_left_the_open_list_with_its_done_line() {
     let d = crate::checks::scratch("shared-ticks");
@@ -77,7 +77,7 @@ fn a_tick_is_a_box_that_left_the_open_list_with_its_done_line() {
     commit(
         "2026-11-25T10:05:00Z",
         "- [ ] T2 two, restated\n",
-        "- [x] T1 one\n- [x] T3 three Withdrawn 2026-11-25: a duplicate\n",
+        "- [x] T1 one, Withdrawn where T2 is enough\n- [x] T3 three Withdrawn 2026-11-25: a duplicate\n",
     );
     let at = |t: &str| ts(t).unwrap();
     let window = (at("2026-11-25T10:01:00Z"), at("2026-11-25T11:00:00Z"));
@@ -239,11 +239,13 @@ fn a_run_is_booked_by_the_targets_it_ran() {
     assert_eq!(unread.0, cats::UNREAD);
 }
 
-// A task that is a file of its own ticks as its file moves to `closed/`, and a standalone task as its file moves to the closed folder.
+// A task that is a file of its own ticks as its file moves to `closed/`, and a standalone task as its file moves to the closed folder; one whose
+// header says it was withdrawn ticks in neither, and one whose description says the word (F535.T14's) does.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_task_s_own_file_ticks_as_it_moves_to_closed() {
     let d = crate::checks::scratch("shared-ticks-file");
-    let text = "---\nid: F451.T4\ntitle: four\ntype: Lane\n---\n\nWhy.\n";
+    let text = "---\nid: F451.T4\ntitle: four\ndescription: Withdrawn where T3 is enough.\ntype: Lane\n---\n\nWhy.\n";
     let commit = |at: &str| {
         git_at(&d, at, &["add", "-A"]);
         git_at(&d, at, &["commit", "-q", "-m", "x"]);
@@ -253,6 +255,9 @@ fn a_task_s_own_file_ticks_as_it_moves_to_closed() {
     let alone = ["open", "closed"].map(|f| format!("specs/{f}/standalone-tasks/S2.md"));
     let two = "---\nid: S2\ntitle: two\ntype: Lane\n---\n\nWhy.\n";
     put(&d, &alone[0], two);
+    let three = |more: &str| format!("---\nid: S3\ntitle: three\ntype: Lane\n{more}---\n\nWhy.\n");
+    let gone = alone.each_ref().map(|p| p.replace("S2", "S3"));
+    put(&d, &gone[0], &three(""));
     commit("2026-11-25T10:00:00Z");
     std::fs::remove_file(d.join("specs/open/features/451-x/tasks/F451.T4.md")).unwrap();
     put(
@@ -262,6 +267,8 @@ fn a_task_s_own_file_ticks_as_it_moves_to_closed() {
     );
     std::fs::remove_file(d.join(&alone[0])).unwrap();
     put(&d, &alone[1], two);
+    std::fs::remove_file(d.join(&gone[0])).unwrap();
+    put(&d, &gone[1], &three("withdrawn: 2026-11-25: a duplicate\n"));
     commit("2026-11-25T10:05:00Z");
     let at = |t: &str| ts(t).unwrap();
     let window = (at("2026-11-25T10:00:00Z"), at("2026-11-25T11:00:00Z"));

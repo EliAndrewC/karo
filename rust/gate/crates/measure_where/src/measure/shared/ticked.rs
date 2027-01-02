@@ -7,7 +7,7 @@
 // in a commit that adds no open box of that id back (an amendment rewrites its line), while a ticked box of that id (`- [x]
 // T<n> `) was added under the same feature's directory by ANY commit of the window - the tick's move to `tasks-done.md` or an archive
 // part, or a tick in place. Any commit, not the same one: the done line can be committed later than the open box is removed, and pairing
-// within a commit would miss those ticks. A withdrawal (`Withdrawn`) is no landing, and an archive move (a done line moved, no open box
+// within a commit would miss those ticks. A withdrawal (`withdrawn_box`, never the word alone, which a task's own text may say) is no landing, and an archive move (a done line moved, no open box
 // left) is no tick. Its time is the committer time of the commit where the open box left, which can be earlier than its arrival on the
 // branch: git keeps no record of when a fast-forward brought it there.
 //
@@ -21,6 +21,8 @@
 
 use std::collections::BTreeSet;
 use std::path::Path;
+
+use karo_records::features::withdrawn_box;
 
 use super::super::events::{box_log, Raised};
 use super::{iso_of, Key};
@@ -57,9 +59,7 @@ fn boxes_of(lines: &str) -> (Vec<Key>, BTreeSet<Key>) {
             } else if let Some(body) = line.strip_prefix('+') {
                 if let Some(id) = id_of(body, "- [ ] ") {
                     open.insert(key(id));
-                } else if let Some(id) =
-                    id_of(body, "- [x] ").filter(|_| !body.contains("Withdrawn"))
-                {
+                } else if let Some(id) = id_of(body, "- [x] ").filter(|_| !withdrawn_box(body)) {
                     ticked.insert(key(id));
                 }
             }

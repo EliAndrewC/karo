@@ -12,6 +12,7 @@ use std::process::Command;
 
 use karo_gate_core::scatter;
 use karo_lane_facts::figure::{FIELD, LIMITS};
+use karo_records::features::task_view::{VERIFY, WITHDRAWN};
 use serde_json::{json, Value};
 
 use super::answers::is_id;
@@ -34,6 +35,8 @@ const FALLEN: f64 = 0.9;
 // The lines a task's header has at most.
 // PROCESS: TASK_IS_ITS_OWN_FILE.header_fields_read
 const HEADER: usize = 40;
+// How the `verify` of a task withdrawn before the header had a field for it opens.
+const OLD_WITHDRAWN: &str = "DONE. Withdrawn ";
 
 // `figure` in the look `row`: its sum over the tasks finished and how many those were, for the minutes of one size of change those that have it; the session's
 // turns an hour or the crates grown slow, and one; or one of
@@ -97,7 +100,7 @@ fn closed(common: &Path) -> Result<Vec<(String, String)>, String> {
         "grep",
         "-n",
         "-E",
-        "^(figure|verify): ",
+        "^(figure|verify|withdrawn): ",
         karo_project::text("{branches.develop}"),
         "--",
     ];
@@ -128,7 +131,7 @@ fn closed(common: &Path) -> Result<Vec<(String, String)>, String> {
         }
         if field == FIELD && !value.starts_with("none") {
             found.push((id.to_owned(), value.to_owned()));
-        } else if value.contains("Withdrawn ") {
+        } else if field == WITHDRAWN || (field == VERIFY && value.starts_with(OLD_WITHDRAWN)) {
             withdrawn.push(id.to_owned());
         }
     }

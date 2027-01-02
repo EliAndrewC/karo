@@ -104,3 +104,13 @@
 - **Rejected**: `staging` for the tick too: a hand-in's tick is judged on the tree it is applied in.
 - **Rejected**: a second reading in the queue: the two would come to disagree, and the pick would offer work whose tick is refused.
 - **Reopens**: work held back for a tooling fix that a builder holds on `staging`, or handed out and refused at its tick for one.
+
+## A tick is told from a withdrawal by the form `make task-withdraw` writes, never by the word in the line (2027-01-01, S3747, `done_on_develop`)
+
+- **Weighed**: a first attempt at this trouble: S3119 found 3 of the 405 tasks closed on 2027-01-01 with no tick read, F535.T14 and S2272 among them, each finished and each saying `Withdrawn` in its own title or
+  description. **The cause**: three readers of ticks looked for the word anywhere in the line, though `withdrawn_box` held the one rule of the form.
+- **Taken**: `withdrawn_box` in all three (`ticked.rs` of `measure_where`, `landed.rs` of `process_checks`, `fixes.rs` of `measure`). The fourth reader, `mends.rs` of `pace`, reads the header: the `withdrawn` field, which it
+  did not ask for, so that it judged withdrawn speed tasks
+  as finished ones, or the older `verify: DONE. Withdrawn`. The tasks done on `develop` on 2027-01-01, by `make task-time-turns-and-tokens`: 409 before, 412 after, the three among them.
+- **Rejected**: the undated `Withdrawn: <why>` of lines written by hand in November 2026 read as a withdrawal too: only a report of those weeks would count them, and a title may say just that.
+- **Reopens**: a finished task in no report of tasks done for what its own text says, or a withdrawn one counted as done.

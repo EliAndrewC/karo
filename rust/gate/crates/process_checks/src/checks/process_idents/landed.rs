@@ -1,6 +1,6 @@
 // How many tasks have landed on `develop`, read from the boxes of the task files. A task has landed where:
 // - its open box (`- [ ] T<n> `) left its feature's `tasks.md`, or a part of it, in a commit that added no open box of that id back; and
-// - a ticked box of that id (`- [x] T<n> `, not marked `Withdrawn`) was added under the same feature by any commit read, whether the
+// - a ticked box of that id (`- [x] T<n> `, no withdrawal by `withdrawn_box`) was added under the same feature by any commit read, whether the
 //   box was ticked in place or moved to an archive part.
 // A task that is a file of its own ticks by its file's move to `tasks/closed/`, and a standalone task by its file's to
 // `specs/closed/standalone-tasks/`, which is read as its line's (`task_diff::as_lines`).
@@ -19,6 +19,7 @@
 use std::collections::BTreeSet;
 
 use karo_records::features::task_diff::{as_lines, list_of, STANDALONE_FILES};
+use karo_records::features::withdrawn_box;
 
 // A task's key: its feature's directory name and its id.
 type Key = (String, String);
@@ -103,7 +104,7 @@ impl Commit {
         } else if let Some(body) = line.strip_prefix('+') {
             if let Some(id) = id_of(body, "- [ ] ") {
                 self.opened.insert(key(id));
-            } else if let Some(id) = id_of(body, "- [x] ").filter(|_| !body.contains("Withdrawn")) {
+            } else if let Some(id) = id_of(body, "- [x] ").filter(|_| !withdrawn_box(body)) {
                 self.ticked.insert(key(id));
             }
         }

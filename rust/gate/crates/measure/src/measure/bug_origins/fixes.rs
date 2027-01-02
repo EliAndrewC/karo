@@ -12,6 +12,7 @@ use std::path::Path;
 use karo_gate_core::checks::git_text;
 use karo_lane::class_tags::bugfix;
 use karo_records::features::task_diff::{as_lines, list_of, STANDALONE_FILES};
+use karo_records::features::withdrawn_box;
 use karo_text::py_text::{is_feature_task, is_standalone, is_task};
 use serde_json::Value;
 
@@ -174,6 +175,10 @@ fn ticked(log: &str) -> Vec<(String, BTreeMap<String, String>)> {
                 continue;
             };
             if added {
+                // a withdrawal is no tick, and the word alone, which a task's title may say, is no withdrawal
+                if withdrawn_box(&line[1..]) {
+                    continue;
+                }
                 boxes.added.insert(named(&feature, id), title.to_owned());
             } else {
                 boxes.gone.insert(named(&feature, id));
@@ -181,9 +186,7 @@ fn ticked(log: &str) -> Vec<(String, BTreeMap<String, String>)> {
         }
     }
     let ticks = out.into_iter().map(|(sha, mut boxes)| {
-        boxes
-            .added
-            .retain(|name, title| !boxes.gone.contains(name) && !title.contains("Withdrawn"));
+        boxes.added.retain(|name, _| !boxes.gone.contains(name));
         (sha, boxes.added)
     });
     ticks.collect()
@@ -387,12 +390,14 @@ mod tests {
     use super::*;
     use karo_gate_core::ci::fixtures::{git, put, repo};
 
-    // Would catch: a ticked line before any commit counted, or a line taken out and put back read as a tick.
+    // Would catch: a ticked line before any commit counted, a line taken out and put back or a withdrawal read as a tick, or a tick
+    // left out for the word Withdrawn in its title.
     // Asserts NEW_TASKS_COUNTED_BY_KIND.origins_backfilled.
     #[test]
     fn a_box_of_no_commit_is_passed_over_and_one_taken_out_is_no_tick() {
         let log = format!(
-            "+- [x] S1 early\n{MARK}abc\n-- [x] S2 moved\n+- [x] S2 moved\n+- [x] S3 new\n"
+            "+- [x] S1 early\n{MARK}abc\n-- [x] S2 moved\n+- [x] S2 moved\n+- [x] S3 new, its box Withdrawn\n\
+            +- [x] S4 four Withdrawn 2026-12-20: a duplicate\n"
         );
         let got = ticked(&log);
         assert_eq!(got.len(), 1);

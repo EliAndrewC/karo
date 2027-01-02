@@ -2,18 +2,22 @@
 
 use super::*;
 
-// A world whose tasks S20 to S25 are closed or withdrawn, and the looks of three hours a day after another, each with a task of `turns` turns.
+// A world whose tasks S20 to S27 are closed or withdrawn, and the looks of three hours a day after another, each with a task of `turns` turns.
 fn closed_tasks(w: &World) {
     let closed = "specs/closed/standalone-tasks";
     let own = |id: &str, more: &str| format!("---\nid: {id}\n{more}\n---\n\ntext\n");
     for (id, more) in [
-        ("S20", "figure: turns"),
+        (
+            "S20",
+            "figure: turns\nverify: DONE. its second half Withdrawn by T2",
+        ),
         ("S21", "figure: turns-an-hour"),
         ("S22", "figure: 'none: no figure counts it'"),
         (
             "S23",
             "figure: turns\nverify: DONE. Withdrawn 2026-12-20: not needed",
         ),
+        ("S27", "figure: turns\nwithdrawn: 2026-12-31: a duplicate"),
         ("S24", "figure: wait-s"),
         ("S26", "figure: gone-s"),
     ] {
@@ -36,7 +40,8 @@ fn closed_tasks(w: &World) {
 }
 
 // Catches a speed task that lowered nothing passed over where its figure is within its limit, one that did lower it named, one judged before its looks
-// are up or a second time, and one withdrawn, open or with no figure judged at all.
+// are up or a second time, and one withdrawn in either form of its header, open or with no figure judged at all.
+// One finished whose note says the word is judged.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
 fn a_closed_speed_task_is_judged_once_a_day_after() {

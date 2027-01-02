@@ -303,6 +303,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/ticks.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/promoted.rs",
+    "rust/gate/crates/measure_where/src/measure/shared/tests.rs",
     "rust/gate/crates/measure_where/src/measure/shared/ticked.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/tick_only.rs",
     "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
@@ -402,7 +403,15 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S2272"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "S2276"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S3119"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
@@ -419,6 +428,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "S3555"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S3747"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
@@ -491,6 +504,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "529 T03"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "535 T14"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
@@ -991,6 +1008,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "S3555"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "S3747"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -1549,6 +1570,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/promoted.rs",
       "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/shared/tests.rs",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/shared/ticked.rs",

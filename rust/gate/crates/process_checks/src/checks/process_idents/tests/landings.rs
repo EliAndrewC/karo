@@ -30,7 +30,7 @@ const TASKS: &str = "specs/open/features/480-x/tasks.md";
 const DONE: &str = "specs/open/features/480-x/archive/tasks-done/001-T01-T09.md";
 
 // Catches a landing missed or miscounted by the road its box took: a tick in place and a tick moved to an archive part each land,
-// once however often; a done line moved alone, a withdrawal, an amendment, a tick its revert took back and a move to another
+// once however often, and whatever its own text says of a withdrawal; a done line moved alone, a withdrawal, an amendment, a tick its revert took back and a move to another
 // feature land nothing; a tick before `since` is left out.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box.
 #[test]
@@ -47,14 +47,20 @@ fn a_task_lands_where_its_box_is_ticked_whatever_the_road() {
         block("2026-12-10", &[(TASKS, &["-- [ ] T01 a", "+- [x] T01 a"])]),
         block(
             "2026-12-10",
-            &[(TASKS, &["-- [ ] T02 b"]), (DONE, &["+- [x] T02 b"])],
+            &[
+                (TASKS, &["-- [ ] T02 b"]),
+                (DONE, &["+- [x] T02 b, Withdrawn where T01 is enough"]),
+            ],
         ),
         block("2026-12-10", &[(DONE, &["+- [x] T03 c"])]),
         block(
             "2026-12-10",
             &[(
                 TASKS,
-                &["-- [ ] T04 d", "+- [x] T04 d Withdrawn: built by T01"],
+                &[
+                    "-- [ ] T04 d",
+                    "+- [x] T04 d Withdrawn 2026-12-10: built by T01",
+                ],
             )],
         ),
         block(
@@ -71,7 +77,10 @@ fn a_task_lands_where_its_box_is_ticked_whatever_the_road() {
             &[
                 (
                     "specs/open/features/485-y/tasks.md",
-                    &["-- [ ] T08 h", "+- [x] T08 h Withdrawn: moved to 480 T09"],
+                    &[
+                        "-- [ ] T08 h",
+                        "+- [x] T08 h Withdrawn 2026-12-12: moved to 480 T09",
+                    ],
                 ),
                 (TASKS, &["+- [ ] T09 h"]),
             ],
