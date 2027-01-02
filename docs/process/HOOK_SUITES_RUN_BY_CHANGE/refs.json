@@ -335,6 +335,7 @@
     "tests/hooks/hookrun.sh",
     "tests/hooks/hooks-pick.sh",
     "tests/hooks/karo-gate-fakes.sh",
+    "tests/hooks/parts.sh",
     "tests/hooks/seen.sh",
     "tests/hooks/slow-suites.txt",
     "tests/hooks/sync-with-main-cases.land.sh",
@@ -1362,6 +1363,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "S3720"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "S3746"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -4364,6 +4369,26 @@
       "name": "S3720"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3746-no-weight/look.py",
+      "name": "tests/hooks/parts.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3746-no-weight/look.py",
+      "name": "S3746"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3746-no-weight/results.md",
+      "name": "tests/hooks/parts.sh"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3746-no-weight/results.md",
+      "name": "S3678"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3746-no-weight/results.md",
+      "name": "S3746"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/2027-01-01/s3748-decisions-in-rust/look.sh",
       "name": "rust/gate/crates/rustc/src/rustc/start/asks.rs"
     },
@@ -5056,6 +5081,10 @@
     {
       "file": "tests/hooks/karo-gate-fakes.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
+    },
+    {
+      "file": "tests/hooks/parts.sh",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
     },
     {
       "file": "tests/hooks/seen.sh",

@@ -28,6 +28,9 @@ run_parts() {
   # timed sync-with-main check failed under the load). tests/hooks/hookrun.sh sets it; a suite run alone takes its own count.
   [ -n "${PARTS_MAX:-}" ] && [ "$parts" -gt "$PARTS_MAX" ] && parts=$PARTS_MAX
   [ -n "${PARTS_CASES:-}" ] && read -r -a CASES <<< "$PARTS_CASES"
+  # S3746: a run of no case is red, and so is a dealing that lost one
+  # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel
+  [ "${#CASES[@]}" -gt 0 ] || { echo "FAIL  run_parts: CASES names no case, so none ran"; FAIL=$((${FAIL:-0} + 1)); return 1; }
   if [ "$parts" -le 1 ]; then
     for c in "${CASES[@]}"; do timed_case "$c" "$cases"; done
     return 0
@@ -41,11 +44,16 @@ run_parts() {
   local W="" prev=""; [ -n "$(trap -p EXIT)" ] && eval "set -- $(trap -p EXIT)" && prev=$3
   trap "[ -n \"\${W:-}\" ] && rm -rf \"\$W\"; $prev" EXIT
   local -a LOAD PART PIDS=()
+  # a suite that weighs no case declares no WEIGHT: without an associative one, `set -u` reads the case's name as arithmetic
+  # and ends the dealing with no case dealt
+  [[ "$(declare -p WEIGHT 2>/dev/null)" == "declare -A"* ]] || local -A WEIGHT=()
   trap 'for p in "${PIDS[@]}"; do pkill -P "$p"; kill "$p"; done 2>/dev/null; exit 130' INT
   trap 'for p in "${PIDS[@]}"; do pkill -P "$p"; kill "$p"; done 2>/dev/null; exit 143' TERM
   W=$(mktemp -u) && mkdir -m 700 "$W" || { echo "run_parts: could not make its work directory $W" >&2; return 1; }
   for ((k = 0; k < parts; k++)); do LOAD[k]=0; PART[k]=""; done
+  local dealt=0
   while read -r w c; do
+    dealt=$((dealt + 1))
     best=0; for ((k = 1; k < parts; k++)); do [ "${LOAD[k]}" -lt "${LOAD[best]}" ] && best=$k; done
     LOAD[best]=$((LOAD[best] + w)); PART[best]="${PART[best]} $c"
   done < <(for c in "${CASES[@]}"; do echo "${WEIGHT[$c]:-10} $c"; done | sort -rn)
@@ -67,6 +75,7 @@ run_parts() {
       for c in ${PART[k]}; do grep -qx "@@reported $c" "$W/$k.log" || { echo "FAIL  $c never reported - its part ended before it finished"; FAIL=$((FAIL + 1)); }; done
     fi
   done
+  [ "$dealt" -eq "${#CASES[@]}" ] || { echo "FAIL  run_parts: dealt $dealt of ${#CASES[@]} cases, so the others never ran"; FAIL=$((${FAIL:-0} + 1)); }
   rm -rf "$W"
   if [ -n "$prev" ]; then trap -- "$prev" EXIT; else trap - EXIT; fi
   trap - INT TERM

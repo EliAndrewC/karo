@@ -75,6 +75,11 @@ check "a suite's slowest cases, three, the slowest first" '[ "$(head -n 2 "$H/w/
 check "a Rust run's first case is timed from the run's start" '! awk "\$1 >= 1.4 && /a::b/ { hit = 1 } END { exit !hit }" "$H/w/said.cases"'
 check "a suite dealt into parts times its own cases" '[ "$(cut -f2 "$H/w/dealt.cases" | paste -sd,)" = "case_a,case_b" ] && awk "NR == 1 { exit !(\$1 >= 0.5) }" "$H/w/dealt.cases"'
 check "a case hands its runner's file to none of its own" '[ "$(cat "$H/seen")" = unset ]'
+# S3746: a `set -u` suite with no WEIGHT runs its cases; one that names no case, or whose dealing loses one, is red
+bare() { bash -c 'set -u; PASS=0 FAIL=0; . "$1"; case_a() { PASS=$((PASS+1)); }; case_b() { PASS=$((PASS+1)); }; eval "$2"; echo "end $PASS $FAIL"' _ "$P" "$1" 2>&1; }
+check "a set -u suite with no WEIGHT runs every case" '[ "$(bare "CASES=(case_a case_b); run_parts 2")" = "end 2 0" ]'
+check "a suite that names no case is red, in parts or one shell" '[ "$(bare "CASES=(); run_parts 2" | tail -n1)" = "end 0 1" ] && [ "$(bare "CASES=(); run_parts 1" | tail -n1)" = "end 0 1" ]'
+check "a dealing that loses a case is red" '[ "$(bare "sort() { head -n1; }; CASES=(case_a case_b); run_parts 2" | tail -n1)" = "end 1 1" ]'
 # a suite whose passes are silent has no case to time
 unsaid=$(for f in "$(dirname "$P")"/test-*.sh; do grep -qE "(echo|printf) .{0,3}(ok |ok  *%s)|^run_parts " "$f" || echo "${f##*/}"; done)
 check "every suite says each case that passed (silent: $unsaid)" '[ -z "$unsaid" ]'

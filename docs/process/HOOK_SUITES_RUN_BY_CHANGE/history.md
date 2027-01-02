@@ -132,3 +132,14 @@
 - **Rejected**: a line in `tests/hooks/slow-suites.txt` at the new time: it would be held to no bar of its own work.
 - **Measurements**: `measurements/2027-01-01/s3748-decisions-in-rust/results.md`.
 - **Reopens**: `make builder-checks` refusing the suite with no case added to it, since it stands at 1.4 to 1.5 s of 2.55; or a check the recipe asks by a name with no row in Rust.
+
+## A suite with no WEIGHT has its cases dealt, and a run that dealt fewer cases than it names is red (2027-01-01, S3746, `suites_in_parallel`)
+
+- **Weighed**: a first attempt at this trouble. **The cause**: `run_parts` in `tests/hooks/parts.sh` read `WEIGHT[$c]` of a suite that
+  declares none: under `set -u` the case's name is read as arithmetic, the dealing's process substitution ends, and nothing counted the
+  cases dealt.
+- **Taken**: `run_parts` declares an empty associative `WEIGHT` where the suite has none, and counts red an empty `CASES` and a dealing
+  short of them: the second holds for any other way the dealing ends early.
+- **Rejected**: a `WEIGHT` declared in each suite, as S3678 did in its own: the next suite meets it again.
+- **Measurements**: `measurements/2027-01-01/s3746-no-weight/results.md`.
+- **Reopens**: a suite that runs no case and exits green.
