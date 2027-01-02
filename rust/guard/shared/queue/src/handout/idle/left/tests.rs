@@ -58,6 +58,13 @@ fn a_tree_is_left_by_the_run_list_once_its_builder_s_end_is_logged_and_no_other_
         other[field] = of;
         assert!(!left(&[&sent, &end], &[&other]), "{field}");
     }
+    // a session working in the tree, which the runner started no builder in
+    let at = proc.join("7");
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(at.join("cmdline"), "claude\0").unwrap();
+    std::os::unix::fs::symlink("/p/b2/rust", at.join("cwd")).unwrap();
+    assert!(!left(&[&sent, &end], &[&plain]));
+    std::fs::remove_dir_all(&at).unwrap();
     process(&proc, 41, "run-477-T656");
     let record = karo_lane_facts::launched::path(&common);
     std::fs::create_dir_all(record.parent().unwrap()).unwrap();

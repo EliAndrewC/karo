@@ -43,6 +43,7 @@ fn no_workspace() -> std::process::Output {
 // so, and the rest, which refuse only what stands, are green. Asked on this thread, whose `git` is answered from memory as every
 // fixture's is, and whose `cargo` is answered here: it finds no workspace.
 // Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+// SLOW: it asks every scan of the table
 #[test]
 fn over_an_empty_repository_only_the_scans_with_nothing_to_find_are_green() {
     let dir = repo("tree-scans-empty");
@@ -54,7 +55,7 @@ fn over_an_empty_repository_only_the_scans_with_nothing_to_find_are_green() {
         if cmd.get_program().to_string_lossy().ends_with("cargo") {
             return Some(no_workspace());
         }
-        fixture.as_ref().and_then(|answers| answers(cmd, input))
+        fixture.as_ref()?(cmd, input)
     };
     karo_os::spawn::answering(Some(std::rc::Rc::new(given)));
     let green: Vec<&str> = SCANS
@@ -149,4 +150,22 @@ fn the_command_line_takes_a_root_alone() {
     let here = std::path::Path::new(".");
     assert_eq!(cli(&words(&["--root"]), here).code, 2);
     assert_eq!(cli(&words(&["--all", "x"]), here).code, 2);
+}
+
+// Catches a root that is not there, or one the command line names, scanned as another.
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+// SLOW: it scans an empty repository
+#[test]
+fn the_command_line_s_root_is_the_one_scanned() {
+    let dir = repo("tree-scans-named");
+    let args = ["--root".to_owned(), dir.display().to_string()];
+    let before = karo_os::spawn::answering(None);
+    let named = cli(&args, std::path::Path::new("/reached/nowhere"));
+    karo_os::spawn::answering(before);
+    assert!(!named.stdout.is_empty() || !named.stderr.is_empty());
+    let none: [Scan; 0] = [];
+    assert_eq!(
+        both(&none, std::path::Path::new("/reached/nowhere")).code,
+        0
+    );
 }

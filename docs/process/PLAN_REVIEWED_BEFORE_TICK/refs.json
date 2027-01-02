@@ -5433,6 +5433,10 @@
     },
     {
       "file": "rust/gate/crates/task_tick/src/wording/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/wording/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {

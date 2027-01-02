@@ -485,4 +485,12 @@ mod tests {
         let text = "Run `make decide`, `timeout 170 make\nplan-delta F=1`, and make none of it.";
         assert_eq!(commands(text), set(&["decide", "plan-delta"]));
     }
+
+    // Catches a recipe that `make` could not be asked for read as one with no step.
+    // Asserts BUILDER_STEP_WEIGHED.row_judged.
+    #[test]
+    fn a_tree_make_cannot_be_started_in_says_so() {
+        let said = super::expanded(std::path::Path::new("/reached/nowhere")).unwrap_err();
+        assert!(said.starts_with("make -n builder-checks:"), "{said}");
+    }
 }

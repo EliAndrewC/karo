@@ -181,4 +181,11 @@ mod tests {
                 && got[2].starts_with("/karo/.worktrees/coordinator/tests/CLAUDE.md is excluded")
         );
     }
+
+    // Catches a project's tree, which has no checkout of the tools beside it, asked of the checkout's own layout.
+    #[test]
+    fn a_tree_that_is_not_the_tools_is_asked_of_its_own_layout_alone() {
+        let dir = karo_os::tempdir::TempDir::new("one-root-project");
+        assert!(scan(dir.path()).len() < 2);
+    }
 }

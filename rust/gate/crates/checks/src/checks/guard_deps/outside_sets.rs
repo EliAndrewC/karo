@@ -345,11 +345,16 @@ fn metadata(root: &Path) -> Result<Value, String> {
         .args(["metadata", "--offline", "--locked", "--format-version", "1"])
         .args(["--filter-platform", &host, "--manifest-path"])
         .arg(root.join("rust/Cargo.toml"));
-    let out = karo_os::spawn::output(&mut cargo).map_err(|e| e.to_string())?;
+    let out = karo_os::spawn::output(&mut cargo).map_err(told)?;
     if !out.status.success() {
         return Err(String::from_utf8_lossy(&out.stderr).trim_end().to_owned());
     }
-    serde_json::from_slice(&out.stdout).map_err(|e| e.to_string())
+    serde_json::from_slice(&out.stdout).map_err(told)
+}
+
+// An error's own words.
+fn told(e: impl std::fmt::Display) -> String {
+    e.to_string()
 }
 
 // The rule over the workspace the metadata tells, at `top`; and of the `tools`' own tree alone, whose crates they count, that the graph read is

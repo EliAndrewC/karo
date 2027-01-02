@@ -211,3 +211,14 @@ fn ids(text: &str) -> BTreeSet<String> {
         .map(str::to_owned)
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    // Catches a ticked box's id left out, so that a task done there is offered again.
+    // Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
+    #[test]
+    fn a_ticked_box_and_an_open_one_are_both_read() {
+        let got = super::ids("- [ ] T1 a\n  - [x] T2 b\ntext T3\n");
+        assert_eq!(got.into_iter().collect::<Vec<_>>(), ["T1", "T2"]);
+    }
+}

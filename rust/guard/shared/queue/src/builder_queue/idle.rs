@@ -321,9 +321,11 @@ fn outside_in(
     if left.is_empty() {
         return 0;
     }
-    let idle = held_idle_in(read.common(), proc(), trees);
+    let (idle, _): (Vec<_>, Vec<_>) = held_idle_in(read.common(), proc(), trees)
+        .into_iter()
+        .unzip();
     let counted = |t: &&karo_text::builder_pool::Tree| {
-        left.contains(&t.tree) && !theirs.contains(t) && !idle.iter().any(|(i, _)| i == t)
+        left.contains(&t.tree) && !theirs.contains(t) && !idle.contains(t)
     };
     trees.iter().filter(counted).count()
 }
@@ -457,3 +459,6 @@ fn idle_at(
         owed: Vec::new(),
     }
 }
+
+#[cfg(test)]
+mod tests;

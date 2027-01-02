@@ -132,6 +132,7 @@ fn an_overlap_is_a_path_under_another_by_whole_components() {
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
+// SLOW: the free trees are read from the folders on disk, asked four times over one world
 #[test]
 fn a_free_tree_with_an_open_task_under_the_count_is_idle() {
     let (_dir, clone) = world("idle", OPEN, POOL);
@@ -160,7 +161,7 @@ fn a_free_tree_with_an_open_task_under_the_count_is_idle() {
     // the free tree gone from disk: a new one while the trees named are fewer than the count, none at it
     std::fs::remove_dir(clone.join(".worktrees/b1")).unwrap();
     let Verdict::Idle(made) = idle(&clone, 3) else {
-        panic!("{:?}", idle(&clone, 3))
+        panic!()
     };
     assert_eq!(made.tree, std::path::PathBuf::new());
     assert_eq!(idle(&clone, 2), Verdict::Quiet);

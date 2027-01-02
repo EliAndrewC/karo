@@ -52,7 +52,8 @@ fn table(root: &Path, p: &Parsed, now: f64) -> Result<String, String> {
     let all = held(root, &[(from, to), week])?;
     let moved: Vec<f64> = settings_moved(root, week, "%ct")
         .lines()
-        .filter_map(|l| l.parse().ok())
+        .map(str::parse::<f64>)
+        .filter_map(Result::ok)
         .collect();
     let mut out = format!(
         "# Tasks landed (make tasks-landed)\n\n{} to {}, {:.1} hours\n\n\

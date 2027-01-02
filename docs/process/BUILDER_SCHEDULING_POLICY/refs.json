@@ -506,6 +506,7 @@
     "rust/guard/shared/queue/src/builder_queue/called_out/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/benefit.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/closed.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/departure.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/half.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
@@ -523,6 +524,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/number.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/reached.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
@@ -6103,6 +6105,10 @@
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/closed.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/departure.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
@@ -6212,6 +6218,14 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/reached.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/reached.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {

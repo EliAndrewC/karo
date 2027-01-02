@@ -720,15 +720,17 @@ fn a_pick_is_given_the_standing_ranking_while_the_next_is_made() {
     let shared = Shared::default();
     let _sweep = Sweep::over(&shared);
     let asked = || Asked::read(&clone, &logs);
-    make(&shared, (Instant::now(), asked()), || r.clone());
     let pick = |rank: &dyn Fn() -> Ranking| names(&ranked(&clone, &logs, rank).work);
+    let again = || r.clone();
+    // with none standing yet a pick ranks for itself, and keeps what it made
+    assert_eq!(pick(&again), names(&r.work));
     let begun = (Instant::now(), asked());
     make(&shared, begun.clone(), || {
         // the next one is under way, and a pick is made
-        assert_eq!(pick(&|| panic!("ranked again")), names(&r.work));
+        assert_eq!(pick(&none), names(&r.work));
         none()
     });
-    assert!(pick(&|| r.clone()).is_empty());
+    assert!(pick(&again).is_empty());
     make(&shared, (Instant::now(), asked()), || r.clone());
     make(&shared, begun, none);
     assert_eq!(pick(&none), names(&r.work));

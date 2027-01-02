@@ -107,3 +107,12 @@ fn the_scan_reads_the_sources_under_rust_and_no_test() {
     let begins = said[0].starts_with("rust/a/src/x.rs:1: \"opus\" is a model or an effort");
     assert!(begins);
 }
+
+// Catches a model's word read out of a comment or a character, or one missed past them in a raw string.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
+#[test]
+fn comments_characters_and_raw_strings_are_stepped_over() {
+    let quiet = "// \"opus\"\n/* \"opus\" */ ('\\n', 'x', r#\"opus and more\"#) ;";
+    assert_eq!(super::written_in(quiet, 0), None);
+    assert_eq!(super::written_in("[", 0), None);
+}

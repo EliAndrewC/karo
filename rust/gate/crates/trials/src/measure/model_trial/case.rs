@@ -701,3 +701,25 @@ impl Trial {
         Ok((shown, code))
     }
 }
+
+#[cfg(test)]
+mod reached_tests {
+    use super::*;
+
+    // Catches a file that holds no text spoiled, and one in a folder below passed over.
+    // Asserts CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial.
+    #[test]
+    fn each_text_below_is_settled_and_the_rest_left_as_it_is() {
+        let root = crate::checks::scratch("trial-settle");
+        let below = root.join("a");
+        std::fs::create_dir(&below).unwrap();
+        let (text, same, raw) = (below.join("text"), below.join("same"), root.join("raw"));
+        std::fs::write(&text, "old").unwrap();
+        std::fs::write(&same, "kept").unwrap();
+        std::fs::write(&raw, [0xff, 0xfe]).unwrap();
+        settle_files(&root, &|t| t.replace("old", "new")).unwrap();
+        assert_eq!(std::fs::read_to_string(&text).unwrap(), "new");
+        assert_eq!(std::fs::read_to_string(&same).unwrap(), "kept");
+        assert_eq!(std::fs::read(&raw).unwrap(), [0xff, 0xfe]);
+    }
+}

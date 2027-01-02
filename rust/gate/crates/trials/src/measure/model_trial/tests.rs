@@ -37,7 +37,8 @@ fn lines(path: &Path, records: &[Value]) {
 // coordinator's tree at `m/.worktrees/coordinator` (git's own `git worktree add`, so its `.git` is a FILE), the registry naming it; and
 // the stand-in `claude`. The trial reads from the coordinator's tree.
 fn world(tag: &str) -> (karo_os::tempdir::TempDir, Trial) {
-    let top = crate::checks::scratch(tag);
+    // `karo-<tag>-..`, the tag in one word: folders side by side whose first two words agree are priced as one trial
+    let top = karo_os::tempdir::TempDir::new(&tag.replace('-', ""));
     let main = top.join("m");
     std::fs::create_dir_all(main.join(".claude/agents")).unwrap();
     std::fs::create_dir_all(main.join("pool/hamlets/x")).unwrap();
@@ -1105,4 +1106,11 @@ fn the_places_are_shared_by_every_trial() {
         assert!(!begun);
     });
     assert!(out.join("run-1.json").exists());
+}
+
+// Catches a transcript that is not there taken for a headless run.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial.
+#[test]
+fn a_transcript_that_is_gone_is_no_headless_run() {
+    assert!(!super::headless_run_of(Path::new("/none/a.jsonl"), "a"));
 }

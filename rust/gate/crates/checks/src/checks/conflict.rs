@@ -40,8 +40,7 @@ fn scan(root: &Path, files: &[String]) -> Vec<String> {
             .collect();
         running
             .into_iter()
-            // a thread that panicked fails the check, since the files it held would go unread
-            .flat_map(|t| t.join().unwrap_or_else(|e| std::panic::resume_unwind(e)))
+            .flat_map(|t| super::joined(t.join()))
             .collect()
     });
     found.sort();

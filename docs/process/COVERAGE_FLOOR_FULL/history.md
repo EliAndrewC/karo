@@ -171,3 +171,13 @@
   which are made by functions a test calls (`not_read`, `outrunning`).
 - **Rejected**: testing here the lines that came into `lane_watch` and `measure_usage` after the list was read: F538.T46 holds them, so that this piece ends.
 - **Reopens**: the next validation lists more than 10 lines of these four crates that neither F538.T46 nor a later task holds.
+
+## A failure closure that no test could reach shares a named function with one a test does as the lines of four more crates are tested (2027-01-02, 538 T05, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T04, not enough because left by plan (a step of a job cut into steps): piece 5 of 13, 231 lines of `karo_queue`,
+  `karo_gate_checks`, `trials` and `task_tick`. **The cause**: these lines stand in closures of a failed read, write or thread and in branches of a file
+  that is gone or malformed, and no test gave one.
+- **Taken**: each line of the list is run by a test of its crate. Where a test cannot bring the failure about, its closure became a function that a test
+  calls or that a reached failure shares (`joined` in `checks.rs` and in `late.rs`, `told` in `outside_sets.rs`, `or_raised` in `tick.rs`, `unfiled` in `opened.rs`).
+- **Rejected**: testing here the lines that came into `karo_queue`, `karo_gate_checks` and `task_tick` after the list was read: F538.T47 holds them, so that this piece ends.
+- **Reopens**: the next validation lists more than 10 lines of these four crates that neither F538.T47 nor a later task holds.

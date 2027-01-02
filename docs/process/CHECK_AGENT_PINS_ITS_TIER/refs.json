@@ -198,6 +198,7 @@
     "rust/gate/crates/rustc/src/rustc/laid_over.rs",
     "rust/gate/crates/rustc/src/rustc/tests/laid_over.rs",
     "rust/gate/crates/task_tick/src/wording/rule.rs",
+    "rust/gate/crates/trials/src/measure/model_trial/case.rs",
     "rust/gate/crates/trials/src/measure/model_trial/fair.rs",
     "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
     "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
@@ -2414,6 +2415,10 @@
     },
     {
       "file": "rust/gate/crates/task_tick/src/wording/rule.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/case.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {

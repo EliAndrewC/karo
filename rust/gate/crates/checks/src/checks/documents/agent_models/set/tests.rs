@@ -264,3 +264,17 @@ fn an_agent_linked_from_the_tools_is_shown_and_set_in_their_own_project() {
         .stderr
         .contains("own: no row in"));
 }
+
+// Catches a file that cannot be written passed over, its setting said to be written.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.set_by_command.
+#[test]
+fn a_file_that_cannot_be_written_is_named() {
+    use std::os::unix::fs::PermissionsExt;
+    // the git of this thread is answered from values from here on
+    let _held = karo_gate_core::ci::fixtures::no_repo("agent-set-held");
+    let dir = world("agent-set-readonly");
+    let shut = std::fs::Permissions::from_mode(0o444);
+    std::fs::set_permissions(dir.join(FILE_A), shut).unwrap();
+    let done = run(&dir, &["set", "a", "sonnet", "", "it reads", "", "S9"]);
+    assert!(format!("{done:?}").contains(FILE_A), "{done:?}");
+}

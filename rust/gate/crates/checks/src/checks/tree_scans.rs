@@ -58,7 +58,7 @@ fn both(scans: &[Scan], root: &Path) -> Outcome {
     let (own, said) = std::thread::scope(|threads| {
         let own = threads.spawn(|| run(scans, root));
         let said = named(&top, (CHECKS, "tree-scans"), &[]);
-        let own = own.join().unwrap_or_else(|e| std::panic::resume_unwind(e));
+        let own = super::joined(own.join());
         (own, said)
     });
     let theirs = match said {

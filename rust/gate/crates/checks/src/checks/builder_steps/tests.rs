@@ -855,3 +855,29 @@ fn phase(day: &str, make: &str, step: &str, mins: u32) -> String {
 mod day;
 mod reader_out;
 mod worth;
+
+// Catches a row added since develop judged with no word of its reader, a tree with no list at its base judged as if it had
+// one, and a verdict that cannot be written said to be.
+// Asserts BUILDER_STEP_WEIGHED.row_judged.
+// SLOW: it reads a repository
+#[test]
+fn a_row_added_since_develop_is_judged_and_a_shut_list_refuses_a_verdict() {
+    use std::os::unix::fs::PermissionsExt;
+    let w = World::new("builder-steps-reached");
+    let mut rows = w.rows();
+    rows.push(answered("builder-checks: new", 1.0));
+    w.list(&rows);
+    let said = checked(w.root()).unwrap();
+    assert!(said.contains("nor was one asked"), "{said}");
+    let shut = std::fs::Permissions::from_mode(0o444);
+    std::fs::set_permissions(w.root().join(LIST), shut).unwrap();
+    let said = list::judge(w.root(), "brief", "ADOPT", "x", "y").unwrap_err();
+    assert!(said.contains(LIST), "{said}");
+    let bare = TempDir::new("builder-steps-no-base");
+    let ran = ran::Ran {
+        steps: BTreeSet::new(),
+        told: std::collections::BTreeMap::new(),
+    };
+    let found = list::problems(bare.path(), &[], &ran, &Vec::new);
+    assert!(found.ended.is_empty());
+}

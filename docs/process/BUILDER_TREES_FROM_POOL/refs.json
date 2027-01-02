@@ -255,6 +255,7 @@
     "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/cover.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/cover/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/reached.rs",
     "rust/guard/shared/text/src/builder_pool.rs",
     "rust/guard/shared/text/src/given_times.rs",
     "scripts/gates/last-run.sh",
@@ -2142,6 +2143,10 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/cover/tests.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.coverage_kept_in_one"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/reached.rs",
       "rule": "BUILDER_TREES_FROM_POOL.coverage_kept_in_one"
     },
     {

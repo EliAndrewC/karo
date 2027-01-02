@@ -41,3 +41,29 @@ fn a_constants_file_is_read_from_git_greps_lines() {
     let tree = super::const_files("rust/gate/d.rs:pub const MAX_WAIT_SECS: u64 = 9;\n", None);
     assert_eq!(tree["MAX_WAIT_SECS"], "rust/gate/d.rs");
 }
+
+// Catches an agent file linked to another project's read as this one's own at a revision.
+// Asserts MECHANISM_ARRIVES_WITH_AUDIT.agent_file.
+#[test]
+fn a_link_to_a_full_path_leads_out_at_a_revision_too() {
+    use std::os::unix::process::ExitStatusExt;
+    let before = karo_os::spawn::answering(None);
+    let given = |cmd: &std::process::Command, _: &str| {
+        let tree = cmd.get_args().any(|a| a == "ls-tree");
+        let said: &[u8] = if tree {
+            b"120000 blob 0\ta.md"
+        } else {
+            b"/elsewhere/a.md"
+        };
+        Some(std::process::Output {
+            status: std::process::ExitStatus::from_raw(0),
+            stdout: said.to_vec(),
+            stderr: Vec::new(),
+        })
+    };
+    karo_os::spawn::answering(Some(std::rc::Rc::new(given)));
+    let root = std::path::Path::new("/reached/nowhere");
+    let out = super::leads_out(root, &super::Head::Rev("HEAD"), "a.md");
+    karo_os::spawn::answering(before);
+    assert!(out);
+}

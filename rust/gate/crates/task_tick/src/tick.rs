@@ -308,10 +308,18 @@ fn closing(ask: &Ask, out: &mut String, err: &mut String) -> Raise<bool> {
         let _ = writeln!(err, "{}", closing_said(&close.reasons));
         return Ok(false);
     }
-    if let Some(said) = close.hold(ask.dir)? {
-        let _ = writeln!(out, "tick: {said}");
-    }
+    out.extend(close.hold(ask.dir)?.map(held_said));
     Ok(true)
+}
+
+// The line that says which task holds what a feature closes without.
+fn held_said(said: String) -> String {
+    format!("tick: {said}\n")
+}
+
+// What a reading of the tick gave, or the tick's reply to why it could not be made, after what it had said.
+fn or_raised<T>(read: Result<T, String>, out: &str, err: &str) -> Result<T, Reply> {
+    read.map_err(|why| raised("tick", out.to_owned(), err, &why))
 }
 
 // What the closing check says of the feature of `ask`.
@@ -439,16 +447,10 @@ fn judged(ask: &Ask, boxes: bool, landing: bool) -> Result<Judged, Reply> {
         return Err(reply(out, format!("{why}\n"), 2));
     }
     // the whole open tasks: tasks.md's lines and the tasks that are files
-    let text = match crate::open_tasks::whole(dir) {
-        Ok(t) => t,
-        Err(why) => return Err(raised("tick", out, &err, &why)),
-    };
+    let text = or_raised(crate::open_tasks::whole(dir), &out, &err)?;
     // a note folded into the task while its builder was at work, or filed after its last hand-in, may not be built: it is kept open as a
     // box of its own and not archived with the task
-    let late = match late::split(root, dir, &text, task) {
-        Ok(late) => late,
-        Err(why) => return Err(raised("tick", out, &err, &why)),
-    };
+    let late = or_raised(late::split(root, dir, &text, task), &out, &err)?;
     let text = &late.text;
     let own = match boxes.then(|| project::boxes(root, text, task)).transpose() {
         Ok(own) => own,

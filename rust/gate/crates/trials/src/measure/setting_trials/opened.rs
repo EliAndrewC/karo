@@ -133,11 +133,12 @@ fn placed(text: &str, setting: &str) -> Option<String> {
 fn no_longer_still(tree: &Path, setting: &str) -> Result<bool, String> {
     let file = if setting == STEP_BACK { INDEX } else { LIST };
     let path = tree.join(file);
-    let text = std::fs::read_to_string(&path).map_err(|e| format!("{file}: {e}"))?;
+    let told = |e: std::io::Error| format!("{file}: {e}");
+    let text = std::fs::read_to_string(&path).map_err(told)?;
     let Some(new) = placed(&text, setting) else {
         return Ok(false);
     };
-    std::fs::write(&path, new).map_err(|e| format!("{file}: {e}"))?;
+    std::fs::write(&path, new).map_err(told)?;
     Ok(true)
 }
 
@@ -164,6 +165,12 @@ fn owes_a_sheet(setting: &str) -> Filing {
         asks: format!("It was set a second time through the general sheet. Write .settings/sheets/{setting}.md, what a value of it is judged by, and turn its place to sheet. It is done when make tiers shows its place as a sheet; .settings/sheets/CLAUDE.md says what a sheet holds."),
         ..Filing::default()
     }
+}
+
+// That the task for a sheet was not filed, and why.
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+fn unfiled(why: impl std::fmt::Display) -> String {
+    format!("the task for its sheet was not filed: {why}")
 }
 
 // The command that ends in `target`, let go at once: its words go to a file, since a pipe held open would hold the caller.
@@ -242,7 +249,7 @@ fn open(place: &Place, moved: &Moved, first: &[String]) -> Result<String, String
             record::sets(&rows).filter(|s| s["setting"] == setting && s["sheet"] == GENERAL);
         if before.count() == 1 {
             let kept = owes_a_sheet(setting).keep(&place.common);
-            kept.map_err(|e| format!("the task for its sheet was not filed: {e}"))?;
+            kept.map_err(unfiled)?;
             out.push_str(
                 "It is its second set so: a task for a sheet of its own is filed by itself.\n",
             );
@@ -308,4 +315,22 @@ pub fn began(place: &Place, first: &str, by: (&str, &str)) -> (String, String) {
         }
     }
     (out, failed)
+}
+
+#[cfg(test)]
+mod reached_tests {
+    use super::*;
+
+    // Catches a setting nothing names any more that loses its trial, and a list that is not there passed over.
+    // Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+    #[test]
+    fn a_setting_no_list_names_is_still_told_and_a_list_that_is_gone_is_said() {
+        let tree = crate::checks::scratch("trial-unnamed");
+        let now = json!({"state": "5"});
+        let found = set_since(&tree, "nope", [Some(&now), None], ("w", "u")).unwrap();
+        assert_eq!((found.setting.as_str(), found.from.as_str()), ("nope", "?"));
+        let said = no_longer_still(&tree, "still").unwrap_err();
+        assert!(said.starts_with(&format!("{LIST}: ")), "{said}");
+        assert!(unfiled("no room").ends_with("was not filed: no room"));
+    }
 }

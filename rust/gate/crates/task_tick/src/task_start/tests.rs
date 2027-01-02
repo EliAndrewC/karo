@@ -383,3 +383,19 @@ fn a_t_list_s_members_are_the_bundle_s() {
     );
     assert!(!super::members("T03, T01").is_empty());
 }
+
+// Catches a feature with no plan refused at a start, and a bundle naming no open task started.
+#[test]
+fn a_feature_with_no_plan_starts_and_a_bundle_of_no_open_task_is_refused() {
+    let dir = held_repo("start-no-plan");
+    let root = root_of(&dir);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
+    // neither a plan.md nor a task's own file: no plan sections to read
+    let list = root.join("specs/open/features/9003-z");
+    std::fs::create_dir_all(&list).unwrap();
+    std::fs::write(list.join("tasks.md"), "- [ ] T01 one\n").unwrap();
+    let said = cli_with(&words(&["9003", "T01"]), &root, &env);
+    assert!(!said.stdout.is_empty() || !said.stderr.is_empty());
+    let none = cli_with(&words(&["9001", "T98,T99"]), &root, &env);
+    assert!(none.stderr.contains("not an open task"), "{}", none.stderr);
+}

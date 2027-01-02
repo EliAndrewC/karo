@@ -182,6 +182,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.older_standard_refused"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/opened.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
+    },
+    {
       "file": "rust/guard/Cargo.toml",
       "citation": "# PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
@@ -351,6 +355,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",
     "rust/gate/crates/tree/src/stamp.rs",
     "rust/gate/crates/tree/src/stamp/tests.rs",
+    "rust/gate/crates/trials/src/measure/setting_trials/opened.rs",
     "rust/guard/Cargo.toml",
     "rust/guard/session/src/guards/builder_brief_hooks/coverage.rs",
     "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation.rs",
@@ -394,6 +399,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T04"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T05"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -458,6 +467,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "538 T46"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "538 T47"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
@@ -1201,6 +1214,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T05"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T08"
     },
     {
@@ -1254,6 +1271,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "538 T46"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "538 T47"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
@@ -1916,6 +1937,10 @@
     {
       "file": "rust/gate/crates/tree/src/stamp/tests.rs",
       "rule": "COVERAGE_FLOOR_FULL.older_standard_refused"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/opened.rs",
+      "rule": "COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
     {
       "file": "rust/guard/Cargo.toml",

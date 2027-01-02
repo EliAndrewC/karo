@@ -46,6 +46,11 @@ fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
         .collect()
 }
 
+// The reasons a task's file cannot be read or written, as one.
+fn joined(why: Vec<String>) -> String {
+    why.join("; ")
+}
+
 // The task's last hand-in: the commit of the pool log's last `done` line naming `task` of the feature at `dir` (its `detail` is `<feature>
 // <tasks>`, the tasks joined by `,`), and its tasks.md as that commit holds it. None where no line names it or git cannot show the file.
 fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
@@ -153,7 +158,7 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
         .flat_map(|note| [folded::FOLDED, note, "\n"])
         .collect();
     let whole = crate::read_strict(&path)?;
-    let (fields, _) = task_file::split(&whole).map_err(|why| why.join("; "))?;
+    let (fields, _) = task_file::split(&whole).map_err(joined)?;
     let field = |key: &str| {
         let found = fields.iter().find(|(k, _)| *k == key);
         found.map_or("", |(_, value)| *value)
@@ -166,7 +171,7 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
         "" => tag.map_or_else(String::new, |t| t.written()),
         named => named.to_owned(),
     };
-    let kept = task_view::with_notes(&whole, &left).map_err(|why| why.join("; "))?;
+    let kept = task_view::with_notes(&whole, &left).map_err(joined)?;
     let mut files = vec![(path.clone(), kept)];
     for (id, note) in &boxes {
         let (short, more) = task_words::parted(note.finding);

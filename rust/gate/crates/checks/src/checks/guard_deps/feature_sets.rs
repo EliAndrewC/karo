@@ -603,4 +603,29 @@ mod tests {
         assert_eq!(cli(&words(&["--delta"])).code, 2);
         assert_eq!(cli(&words(&["--all", "."])).code, 2);
     }
+
+    // Catches a crate reached by two roads walked twice, or counted as not linked.
+    // Asserts RUST_BUILD_SETTINGS.one_feature_set.
+    #[test]
+    fn a_crate_two_roads_reach_is_walked_once() {
+        let krate = |name: &str, deps: &[&str]| {
+            let on = |d: &&str| (d.to_string(), vec!["f".to_owned()], false);
+            let deps = deps.iter().map(on);
+            let krate = super::Crate {
+                name: name.to_owned(),
+                features: Default::default(),
+                deps: deps.collect(),
+            };
+            (name.to_owned(), krate)
+        };
+        let all = [
+            krate("a", &["b", "c"]),
+            krate("b", &["d"]),
+            krate("c", &["d"]),
+            krate("d", &[]),
+        ];
+        let all = all.into_iter().collect();
+        assert_eq!(super::resolved(&all, "a").len(), 4);
+        assert!(!super::links(&all, "a", "nowhere"));
+    }
 }

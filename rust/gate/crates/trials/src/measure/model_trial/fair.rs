@@ -263,3 +263,22 @@ pub fn hand_gate(tools: &Path, out: &Path) -> bool {
     let _ = take("karo-gate.build.json");
     take("karo-gate")
 }
+
+#[cfg(test)]
+mod reached_tests {
+    use super::*;
+
+    // Catches a bundle cut off in the head of a section read as a section.
+    // Asserts CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial.
+    #[test]
+    fn a_section_cut_off_in_its_head_is_none() {
+        let inputs = crate::checks::scratch("trial-cut-off");
+        let bundle = inputs.join("bundle");
+        std::fs::create_dir(&bundle).unwrap();
+        let whole = format!("{HEADS}S1\" -->\nits text\n");
+        std::fs::write(bundle.join("blocks.md"), format!("{whole}{HEADS}S2")).unwrap();
+        let found = judged_sections(&inputs, &inputs);
+        let ids: Vec<&str> = found.iter().map(|j| j.id.as_str()).collect();
+        assert_eq!(ids, ["S1"]);
+    }
+}

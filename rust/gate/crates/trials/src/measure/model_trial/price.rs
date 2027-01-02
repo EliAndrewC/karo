@@ -88,7 +88,7 @@ fn finished(out: &Path) -> Vec<f64> {
 fn expected(meta: &Value) -> f64 {
     let recorded = Path::new(meta["recorded"].as_str().unwrap_or(""));
     let used = fold_usage(&records_of(recorded));
-    let model = meta["model"].as_str().or_else(|| used["model"].as_str());
+    let model = meta["model"].as_str().or(used["model"].as_str());
     let [_, write, _, read, output] = price(model.unwrap_or("")).dollars;
     let of = |key: &str, dollars: f64| int(&used[key]) as f64 * dollars / 1e6;
     DEARER * (of("fresh", write) + of("cached", read) + of("output", output))

@@ -440,4 +440,18 @@ mod tests {
             [".claude/settings.json", "docs/instructions/x.md"].map(|p| format!("{p}: {said}"))
         );
     }
+
+    // Catches a whole roster said to be short.
+    // Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+    #[test]
+    fn a_roster_of_every_agent_is_not_said_to_be_short() {
+        let dir = karo_os::tempdir::TempDir::new("agent-roster");
+        let agents = dir.path().join(".claude/agents");
+        std::fs::create_dir_all(&agents).unwrap();
+        for n in 0..11 {
+            std::fs::write(agents.join(format!("a{n}.md")), "---\nname: a\n---\n").unwrap();
+        }
+        let (pinned, _) = super::pinned(&agents);
+        assert!(super::found(&pinned).is_empty());
+    }
 }

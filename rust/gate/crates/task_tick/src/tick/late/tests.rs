@@ -182,3 +182,27 @@ fn a_long_late_note_stands_whole_in_the_text_of_its_task() {
     assert_eq!(faults, [""; 0]);
     assert!(rest.contains(&note), "{own}");
 }
+
+// Catches a hand-in's tasks.md read as absent where its commit holds one, and the reasons of a file run together.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
+// SLOW: it commits a feature
+#[test]
+fn a_hand_in_s_own_list_is_read_from_its_commit() {
+    use karo_gate_core::ci::fixtures::git;
+    let dir = karo_os::tempdir::TempDir::new("task-late-list");
+    let root = dir.join("repo");
+    let d = root.join("specs/open/features/9001-x");
+    std::fs::create_dir_all(&root).unwrap();
+    crate::tests::held_at(&root);
+    put(&d, "tasks.md", "# Tasks\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "x"]);
+    let sha = git(&root, &["rev-parse", "HEAD"]);
+    let line =
+        format!("{{\"event\": \"done\", \"detail\": \"9001 T02\", \"commit\": \"{sha}\"}}\n");
+    std::fs::write(root.join(".git").join(karo_text::names::POOL_LOG), line).unwrap();
+    let (at, text) = super::handed(&root, &d, "T02").unwrap();
+    assert!(at == sha && text.contains("# Tasks"), "{text}");
+    let why = ["a".to_owned(), "b".to_owned()];
+    assert_eq!(super::joined(why.into()), "a; b");
+}

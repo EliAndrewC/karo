@@ -337,6 +337,7 @@ fn a_research_session_is_priced_by_what_its_tree_spent_while_it_ran() {
 }
 
 // Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
+// SLOW: each of its four comparisons draws the blocks again many times
 #[test]
 fn a_higher_price_or_more_reds_are_told_as_a_trade_sure_or_not() {
     let side = |values: &[f64]| {
@@ -365,6 +366,9 @@ fn a_higher_price_or_more_reds_are_told_as_a_trade_sure_or_not() {
     let may = unsure.contains("AND MAY HAVE, 50.0 more failed promotions");
     assert!(may, "{unsure}");
     assert_eq!(said(Figure::Price, "20%", &[1200.0; 8], &[900.0; 8]), "");
+    let longer = said(Figure::Minutes, "20%", &[30.0; 8], &[60.0; 8]);
+    let squeeze = longer.contains("A SQUEEZE of compiled work, 30.0 more minutes");
+    assert!(squeeze, "{longer}");
 }
 
 #[test]
@@ -753,4 +757,16 @@ fn a_question_it_cannot_read_is_refused_with_what_it_wants() {
     let mut held = read(&root).unwrap();
     super::pool::mark(&root, &mut held);
     assert_eq!(held[0].kind, Kind::Documentation);
+}
+
+// Catches a side told without the middle minutes of its compiled tasks.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
+#[test]
+fn a_side_is_told_with_the_middle_minutes_of_its_compiled_tasks() {
+    let of = |all: &[HandIn]| super::alike("before", &[(0.0, 3600.0)], all);
+    let said = of(&[hand_in(10.0, true), hand_in(20.0, false)]);
+    assert!(
+        said.contains("1.0 hours; 1 of 2 tasks were compiled ones, the middle one 30.0 minutes")
+    );
+    assert!(of(&[]).contains("the middle one - minutes"));
 }

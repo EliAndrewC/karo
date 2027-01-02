@@ -523,3 +523,18 @@ pub fn look(place: &Place, now: f64) -> (String, String) {
     }
     (out, failed)
 }
+
+#[cfg(test)]
+mod reached_tests {
+    use super::*;
+
+    // Catches a judged trial told without the kinds put first.
+    // Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+    #[test]
+    fn the_kinds_put_first_are_told() {
+        let set = json!({"setting": "builders", "from": "4", "to": "8"});
+        let first = ["compiled".to_owned(), "research".to_owned()];
+        let said = told(&set, &first, "KEPT", &Figures::new());
+        assert!(said.contains("(compiled and research put first;"), "{said}");
+    }
+}

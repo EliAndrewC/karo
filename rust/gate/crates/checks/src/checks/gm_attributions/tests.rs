@@ -6,7 +6,7 @@ use super::{cli, comments, may_name, NAMES};
 use crate::checks::tests::{put, repo};
 
 fn run(root: &Path, mode: &[&str]) -> crate::checks::Outcome {
-    let mut args: Vec<String> = mode.iter().map(|s| (*s).to_owned()).collect();
+    let mut args: Vec<String> = mode.iter().copied().map(str::to_owned).collect();
     args.push(root.display().to_string());
     cli(&args)
 }

@@ -456,6 +456,7 @@ fn a_spoiled_trial_keeps_its_figures_is_not_judged_and_tells_nobody() {
 
 // Catches a look at the hours before that holds an older move of what affects it.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+// SLOW: a look runs its sheet's commands in a shell of its own
 #[test]
 fn the_hours_before_start_after_an_older_move_of_what_affects_it() {
     // a clone with no repository: the two sets are rows of the log
@@ -480,7 +481,8 @@ fn the_hours_before_start_after_an_older_move_of_what_affects_it() {
     let said = w.ask(DUE, &["look"]);
     let kept = w.kept();
     let line = kept.iter().find(|l| l["setting"] == "builders");
-    let line = line.unwrap_or_else(|| panic!("{} {}", said.stdout, said.stderr));
+    assert!(line.is_some(), "{} {}", said.stdout, said.stderr);
+    let line = line.unwrap();
     assert_eq!(line["before"], "2026-12-20T09:30:00Z..2026-12-20T12:00:00Z");
 }
 
@@ -880,8 +882,9 @@ fn every_sheet_kept_can_be_read_by_the_tool() {
         .map(|f| f.unwrap().path())
     {
         if file.extension().is_some_and(|e| e == "md") && !file.ends_with("CLAUDE.md") {
-            let sheet = Sheet::read(&std::fs::read_to_string(&file).unwrap())
-                .unwrap_or_else(|e| panic!("{}: {e}", file.display()));
+            let sheet = Sheet::read(&std::fs::read_to_string(&file).unwrap());
+            assert!(sheet.is_ok(), "{}: {:?}", file.display(), sheet.err());
+            let sheet = sheet.unwrap();
             let total = sheet.judged.iter().any(|(f, _)| *f == Figure::All);
             let asked = if total { 7 } else { 3 };
             assert_eq!(sheet.judged.len(), asked, "{}", file.display());
@@ -914,4 +917,59 @@ fn a_step_that_is_none_and_a_flag_that_is_none_are_refused() {
     };
     let new = super::record::append(&log(&place.common), &json!({}));
     assert!(new.is_err());
+}
+
+// Catches a shell, a sheet or a page's folder that is not there taken for one that answered.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+// SLOW: its world is a tree of files on disk, with a commit
+#[test]
+fn what_is_not_there_is_said_and_no_step_at_all_lists_the_trials() {
+    // the git of this thread is answered from values from here on
+    let _held = karo_gate_core::ci::fixtures::no_repo("trial-not-there-held");
+    let w = World::new("trial-not-there");
+    let place = Place {
+        shell: "/none".into(),
+        ..Place::of(&w.place.tree)
+    };
+    assert!(!place.output("x").1);
+    assert_eq!(cli(&[], &w.place, epoch(SET)).code, 0);
+    let (_, sheet) = Sheet::of(&w.place.tree, "builders").unwrap();
+    let gone = Sheet::of(&w.place.common, "builders").err();
+    assert!(gone.unwrap().starts_with(".settings/sheets/"));
+    let place = Place {
+        common: w.place.tree.join(LIST),
+        ..Place::of(&w.place.tree)
+    };
+    let set =
+        json!({"trial": format!("builders@{SET}"), "setting": "builders", "from": "4", "to": "8"});
+    let side = super::look::Side::Before((0.0, 1.0));
+    let said = super::look::kept(&place, &sheet, &set, &side).unwrap_err();
+    assert!(said.contains("-before.md: "), "{said}");
+}
+
+// Catches a running trial passed over for a sheet that no longer reads, and the page of the hours before written again by the look.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+// SLOW: two sets and a look, each running its sheet's commands in a shell
+#[test]
+fn a_sheet_that_does_not_read_is_told_and_a_page_already_kept_is_left() {
+    // the git of this thread is answered from values from here on
+    let _held = karo_gate_core::ci::fixtures::no_repo("trial-kept-page-held");
+    let w = World::new("trial-kept-page");
+    put(&w.place.common, "builder-pool.log", "");
+    w.set("builders", "8", SET, "");
+    let kept = w.ask(SET, &["figures", "--set", "builders", "--at", SET]);
+    assert_eq!(kept.code, 0, "{}", kept.stderr);
+    let page = w
+        .place
+        .common
+        .join("karo-lane/trials/builders-2026-12-20T120000Z-before.md");
+    std::fs::write(&page, "as it was\n").unwrap();
+    let sheet = w.read(".settings/sheets/builders.md");
+    w.put(".settings/sheets/builders.md", "# nothing\n");
+    let said = w.set("places", "6", "2026-12-20T13:00:00Z", "").stdout;
+    assert!(said.contains("Unanswered: not known, "), "{said}");
+    w.put(".settings/sheets/builders.md", &sheet);
+    w.ask(DUE, &["look"]);
+    assert!(w.rows().iter().any(|r| r["event"] == "look"));
+    assert_eq!(std::fs::read_to_string(&page).unwrap(), "as it was\n");
 }

@@ -157,3 +157,19 @@ fn an_answer_is_kept_by_its_stamp_in_the_runner_alone() {
     assert_eq!((read("x"), read("y")), ("x".to_owned(), "y".to_owned()));
     RUNNER.set(false);
 }
+
+// Catches an answer made again while what it was read from stands.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_held_answer_is_given_again_while_its_print_stands() {
+    let kept: Lasting<u32> = Lasting::new();
+    let at = std::path::Path::new("/reached/lasting");
+    let print = || Some("p".to_owned());
+    let first = kept.get((at, true), print, giving(1));
+    let second = kept.get((at, true), print, giving(2));
+    assert_eq!((first, second), (1, 1));
+}
+
+fn giving(v: u32) -> impl FnOnce() -> u32 {
+    move || v
+}

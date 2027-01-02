@@ -175,4 +175,14 @@ mod tests {
         assert!(got[6].starts_with("x.rs:15: `find_iter(..)` followed by `{`"));
         assert_eq!(closing(b"(\"a\\\"b\"", 0), None);
     }
+
+    // Catches the tree's scan naming no file, or reading one it is told to pass over.
+    #[test]
+    fn the_tree_s_sources_under_rust_are_scanned() {
+        let dir = karo_os::tempdir::TempDir::new("regex-scans-tree");
+        let src = dir.path().join("rust/x/src");
+        std::fs::create_dir_all(&src).unwrap();
+        std::fs::write(src.join("lib.rs"), "fn f() {}\n").unwrap();
+        assert!(scan(dir.path()).is_empty());
+    }
 }

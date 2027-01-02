@@ -757,3 +757,10 @@ fn a_part_past_the_bar_moves_with_its_feature_where_it_does_not_grow() {
         assert_eq!(said.contains("over the 20,000-byte bar"), refused, "{said}");
     }
 }
+
+// Catches the layout of the rolling rows misread, so that the cases below write their features where no row looks.
+// Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
+#[test]
+fn the_rows_own_pattern_says_where_a_feature_stands() {
+    assert_eq!(features_of("\"specs/*/plan/x\""), ("specs", "specs/*"));
+}

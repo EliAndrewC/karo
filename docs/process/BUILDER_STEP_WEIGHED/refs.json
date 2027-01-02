@@ -2872,6 +2872,10 @@
       "rule": "BUILDER_STEP_WEIGHED.verdict_files_itself"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/readers/tests.rs",
+      "rule": "BUILDER_STEP_WEIGHED.worth_weighed"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/should.rs",
       "rule": "BUILDER_STEP_WEIGHED.should_stated"
     },

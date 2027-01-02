@@ -113,6 +113,11 @@ pub fn agent_tiers(root: &Path) -> Vec<String> {
     documents::agent_models::scan(root)
 }
 
+// What a thread of a check gave: a thread that panicked fails the check, since what it held would go unread.
+fn joined<T>(thread: std::thread::Result<T>) -> T {
+    thread.unwrap_or_else(|e| std::panic::resume_unwind(e))
+}
+
 // `text` with each match of `pattern` overwritten by as many spaces as it has characters.
 fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {
     pattern
@@ -125,8 +130,19 @@ fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {
 // A builder's check timed: its `Phase` line, `check:<name>`, so that what every builder pays for it can be read by the day
 // (`builder_steps.rs`), with the processor seconds it and the git it asked used (`cpu`), since its time by the clock is mostly how busy
 // the machine was. A check asked by anything else writes none.
-fn timed(root: &Path, name: &str, (began, cpu): (std::time::SystemTime, Option<f64>), code: i32) {
+fn timed(root: &Path, name: &str, times: (std::time::SystemTime, Option<f64>), code: i32) {
     let goal = karo_base::make::outermost_goal(Path::new("/proc"), std::process::id());
+    timed_under(goal, root, name, times, code);
+}
+
+// [`timed`] under the outermost make goal `goal`.
+fn timed_under(
+    goal: Option<String>,
+    root: &Path,
+    name: &str,
+    (began, cpu): (std::time::SystemTime, Option<f64>),
+    code: i32,
+) {
     if let Some(make) = goal.filter(|g| karo_lane_facts::call_time::MAKES.contains(&g.as_str())) {
         line(
             &karo_text::env::Rooted::process(root),

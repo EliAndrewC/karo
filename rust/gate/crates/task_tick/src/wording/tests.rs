@@ -452,3 +452,15 @@ fn a_build_half_s_code_is_read_at_the_closing_half_s_hand_in() {
     let held = said.contains("but scripts/b.rs changed in what runs");
     assert!(held, "{said}");
 }
+
+// Catches a small change passed though its section's review ruled BLOCKED.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed.
+#[test]
+fn a_small_change_whose_review_ruled_blocked_is_refused() {
+    let dir = karo_os::tempdir::TempDir::new("wording-blocked");
+    let record = r#"{"tasks": {"T01": {"verdict": "BLOCKED"}}}"#;
+    std::fs::write(dir.join("plan-review.json"), record).unwrap();
+    let section = "### T01 (x)\n\n**Small change.** One.\n";
+    let held = super::asked(dir.path(), dir.path(), "T01", Some(section), "then go").unwrap();
+    assert!(held.contains("ruled BLOCKED"), "{held}");
+}

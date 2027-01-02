@@ -185,3 +185,23 @@ fn the_scan_asks_the_list_of_names() {
     assert_eq!(said.len(), NOT_ESCAPES.len());
     assert!(said.iter().all(|p| p.starts_with("NOT_ESCAPES lists")));
 }
+
+// Catches a project's own tools left unread for their escapes.
+// Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
+#[test]
+fn the_tools_a_project_lists_are_read_too() {
+    let dir = karo_os::tempdir::TempDir::new("escape-sources");
+    // a project's names are read from the top of its checkout
+    karo_gate_core::ci::fixtures::held(dir.path(), &[]);
+    let put = |rel: &str, text: &str| {
+        let at = dir.path().join(rel);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    };
+    put(karo_project::FILE, "[lists]\ntools = [\"mytools\"]\n");
+    put("mytools/a.rs", "fn a() {}\n");
+    put("Makefile", "");
+    let read = super::sources(dir.path());
+    let held_2 = read.keys().any(|k| k.ends_with("a.rs"));
+    assert!(held_2, "{:?}", read.keys());
+}

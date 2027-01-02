@@ -574,3 +574,24 @@ fn a_sheet_gives_all_four_lines_of_the_next_value_or_none() {
     let read = Sheet::read(&std::fs::read_to_string(page).unwrap()).unwrap();
     assert!(read.next.is_some() && read.leaves_out);
 }
+
+// Catches a next value reckoned from a setting that holds no number, and one of a setting set before that is not told.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+// SLOW: a set writes its files, its commit and its trial, and the figures are read back from them
+#[test]
+fn the_next_value_is_asked_of_a_setting_that_was_set_and_refused_of_no_number() {
+    // the git of this thread is answered from values from here on
+    let _held = karo_gate_core::ci::fixtures::no_repo("next-asked-held");
+    let w = World::new("next-asked");
+    w.put(".settings/sheets/builders.md", &asking());
+    w.set("builders", "8", SET, "");
+    let spans = (period("2026-12-20T08:00:00Z", SET), period(SET, DUE));
+    let ask = || super::super::look::asked(&w.place, "builders", spans);
+    write(&w, "builder-pool.log", "");
+    assert!(ask().unwrap().contains("NEXT VALUE"));
+    w.put(super::RECORD, "");
+    let row =
+        json!({"takes": ["few", "many"], "default": "many", "sets": "how many", "place": "sheet"});
+    w.put(LIST, &json!({"builders": row}).to_string());
+    assert_eq!(ask().unwrap_err(), "builders is no number");
+}

@@ -284,10 +284,28 @@ fn asked_of_a_project(linked: bool) -> Vec<(&'static str, bool)> {
 fn a_file_linked_out_of_the_project_is_judged_by_no_check_of_it() {
     let of = |linked: bool, refused: bool| {
         let said = asked_of_a_project(linked).into_iter();
-        said.filter(|(_, r)| *r != refused)
-            .map(|(name, _)| name)
+        said.filter_map(|(name, r)| (r != refused).then_some(name))
             .collect::<Vec<_>>()
     };
     let none = Vec::<&str>::new();
     assert_eq!((of(false, true), of(true, false)), (none.clone(), none));
+}
+
+// Catches a filing's agents read by another scan than `make static`'s, and a check timed under a builder's make that writes no
+// line of it.
+#[test]
+fn the_agents_are_scanned_and_a_builder_s_check_is_timed() {
+    let dir = super::scratch("reached-timed");
+    assert!(!super::agent_tiers(&dir).is_empty());
+    let goal = karo_lane_facts::call_time::MAKES[0].to_owned();
+    let began = std::time::SystemTime::now();
+    super::timed_under(Some(goal), &dir, "reached", (began, None), 0);
+    super::timed_under(None, &dir, "reached", (began, None), 0);
+}
+
+// Catches a panicked thread read as one that found nothing.
+#[test]
+#[should_panic(expected = "a thread's own words")]
+fn a_thread_that_panicked_fails_the_check() {
+    super::joined::<()>(Err(Box::new("a thread's own words")));
 }

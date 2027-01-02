@@ -114,3 +114,28 @@ fn a_row_with_no_minutes_gives_no_saving() {
         "2.5 min/day, the row of some"
     );
 }
+
+// Catches a list that cannot be read at a revision taken as rows to judge or to save by.
+// Asserts BUILDER_STEP_WEIGHED.worth_weighed, BUILDER_SCHEDULING_POLICY.perf_by_benefit.
+// SLOW: it commits a list
+#[test]
+fn a_revision_with_no_list_owes_no_reader_and_saves_nothing() {
+    let dir = karo_os::tempdir::TempDir::new("readers-no-list");
+    let git = |args: &[&str]| {
+        let set = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        karo_gate_core::ci::fixtures::git(dir.path(), &[&set, args].concat());
+    };
+    karo_gate_core::ci::fixtures::held(dir.path(), &[]);
+    git(&["commit", "-qm", "empty", "--allow-empty"]);
+    assert!(super::unread(dir.path(), "HEAD").is_empty());
+    assert_eq!(super::saving(dir.path(), "HEAD", "a", true), "");
+    let list = dir.path().join(crate::checks::builder_steps::LIST);
+    std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+    std::fs::write(list, r#"{"steps": [{"step": "a", "minutes_day": 3}]}"#).unwrap();
+    git(&["add", "-A"]);
+    git(&["commit", "-qm", "listed"]);
+    assert!(!super::saving(dir.path(), "HEAD", "a", true).is_empty());
+    git(&["update-ref", "refs/heads/develop", "HEAD~1"]);
+    // listed here and not where develop left: there is nothing to hold it against
+    assert!(super::unread(dir.path(), "HEAD").is_empty());
+}

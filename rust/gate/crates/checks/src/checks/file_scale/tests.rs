@@ -176,7 +176,7 @@ fn a_crowded_directory_fails_the_check() {
         put(&dir, &format!("full/{i}.rs"), "x = 1\n");
     }
     // the ceiling given is 3, so that the case need not write 5,001 files; the command's own is the one `--list` prints
-    let refused = super::check(&dir, "x", &|p| p.to_owned(), 3);
+    let refused = super::check(&dir, "x", &str::to_owned, 3);
     assert_eq!(refused.code, 1);
     let said = "1 director(ies) past the 3-file ceiling";
     assert!(refused.stderr.contains(said) && refused.stderr.contains("(+1)  full/"));
@@ -395,4 +395,18 @@ fn the_self_test_passes_and_a_path_is_shown_under_the_root_the_caller_named() {
     assert!(ask(&["--selftest"]).stdout.contains("selftest ok"));
     assert_eq!(super::shown_path(".", "a/b.rs"), "a/b.rs");
     assert_eq!(super::shown_path("x", "a/b.rs"), "x/a/b.rs");
+}
+
+// Catches the most crowded folder listed after a thinner one.
+// Asserts FILE_LINE_CAP.crowded_directory_refused.
+#[test]
+fn the_folders_are_listed_the_most_crowded_first() {
+    let dir = karo_gate_core::ci::fixtures::no_repo("listed-folders");
+    put(&dir, "few/a.rs", "x = 1\n");
+    for i in 0..3 {
+        put(&dir, &format!("many/{i}.rs"), "x = 1\n");
+    }
+    let said = ask(&["--list", &dir.display().to_string()]).stdout;
+    let at = |name: &str| said.find(name).unwrap();
+    assert!(at("many/") < at("few/"), "{said}");
 }

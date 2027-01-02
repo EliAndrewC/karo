@@ -749,3 +749,18 @@ pub fn order(ranked: &mut [Ranked], run: &Run) {
     }
     ranked.sort_by(|a, b| a.key.cmp(&b.key));
 }
+
+#[cfg(test)]
+mod own_texts_tests {
+    // Catches a task that is a file of its own read with no words.
+    // Asserts POOL_TREES_KEPT_BUSY.designated_only.
+    // SLOW: it writes and reads a task file
+    #[test]
+    fn a_task_s_own_file_is_read_by_its_id() {
+        let dir = karo_os::tempdir::TempDir::new("run-own-texts");
+        let of = dir.path().join("specs/open/features/470-dep");
+        karo_os::testkit::tasks::put(&of, "- [ ] T1 words of it\n");
+        let texts = super::own_texts(&of);
+        assert_eq!(texts.len(), 1, "{texts:?}");
+    }
+}

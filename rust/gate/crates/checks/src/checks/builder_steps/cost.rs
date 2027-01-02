@@ -634,3 +634,41 @@ pub(super) fn tell(root: &Path, rows: &[Value], now: &str) -> Result<String, Str
         .map_err(|e| format!("{}: {e}", kept.display()))?;
     Ok(line.map_or_else(String::new, |l| l + "\n"))
 }
+
+#[cfg(test)]
+mod reached_tests {
+    use serde_json::json;
+
+    // Catches a log that cannot be opened stopping the reading of the rest.
+    // Asserts BUILDER_STEP_WEIGHED.day_told.
+    #[test]
+    fn a_log_that_cannot_be_opened_is_passed_over() {
+        let dir = karo_os::tempdir::TempDir::new("cost-unopened");
+        std::os::unix::fs::symlink("/reached/nowhere", dir.path().join("a.jsonl")).unwrap();
+        let all = |_: &str| true;
+        assert!(super::lines(dir.path(), "2000-01-01", &all, &all).is_empty());
+    }
+
+    // Catches the furthest over told after one that is less so, and a record that cannot be written passed over.
+    // Asserts BUILDER_STEP_WEIGHED.day_told.
+    // SLOW: it reads a day's logs of a repository
+    #[test]
+    fn the_dearest_is_told_first_and_an_unwritten_record_is_said() {
+        let row = |step: &str| json!({"step": step, "logged": [step], "minutes_day": 1});
+        let rows = [row("a"), row("b")];
+        let took = |min| super::Took {
+            min,
+            gb_min: 0.0,
+            times: 1,
+        };
+        let took = [("a".to_owned(), took(20.0)), ("b".to_owned(), took(30.0))].into();
+        let told: Vec<&str> = super::dear(&rows, &took).iter().map(|d| d.0).collect();
+        assert_eq!(told, ["b", "a"]);
+        let dir = karo_os::tempdir::TempDir::new("cost-unwritten");
+        karo_gate_core::ci::fixtures::held(dir.path(), &[]);
+        let common = super::common(dir.path()).unwrap();
+        std::fs::create_dir_all(common.join(super::LANE_DIR).join(super::TOLD)).unwrap();
+        let said = super::tell(dir.path(), &[], "2026-12-31T00:00:00Z").unwrap_err();
+        assert!(said.contains(super::TOLD), "{said}");
+    }
+}

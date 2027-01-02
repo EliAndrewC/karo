@@ -123,7 +123,10 @@ fn pages_told(root: &Path, since: &str, changed: &[(String, Option<String>)]) ->
 fn checked(root: &Path) -> Result<String, String> {
     let rows = list::read(root)?;
     let ran = ran::steps(root)?;
-    let moves = || cost::common(root).map_or_else(|_| Vec::new(), |c| readers::moves(&c));
+    let moves = || {
+        let common = cost::common(root).ok();
+        common.as_deref().map(readers::moves).unwrap_or_default()
+    };
     let found = list::problems(root, &rows, &ran, &moves);
     let noted = found.noted.iter();
     let noted = noted.map(|n| format!("check-builder-steps: note - {n}\n"));

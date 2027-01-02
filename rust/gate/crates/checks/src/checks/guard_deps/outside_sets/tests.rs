@@ -438,3 +438,30 @@ fn the_metadata_is_read_and_a_failed_run_s_words_are_told() {
     assert_eq!(said(101, "", "no lock\n"), Err("no lock".to_owned()));
     assert!(said(0, "not json", "").is_err());
 }
+
+// Catches a workspace that cargo does not read taken as one with nothing wrong.
+// Asserts RUST_BUILD_SETTINGS.one_feature_set.
+#[test]
+fn a_root_that_is_not_there_is_said_to_be_unread() {
+    let said = super::scan(std::path::Path::new("/reached/nowhere"));
+    let held = said[0].starts_with("cargo metadata does not read");
+    assert!(held, "{said:?}");
+}
+// Catches a workspace cargo does read left unjudged.
+// Asserts RUST_BUILD_SETTINGS.one_feature_set.
+#[test]
+fn a_workspace_cargo_reads_is_judged() {
+    use std::os::unix::process::ExitStatusExt;
+    let before = karo_os::spawn::answering(None);
+    let given = |_: &std::process::Command, _: &str| {
+        Some(std::process::Output {
+            status: std::process::ExitStatus::from_raw(0),
+            stdout: br#"{"packages": [], "resolve": {"nodes": []}}"#.to_vec(),
+            stderr: Vec::new(),
+        })
+    };
+    karo_os::spawn::answering(Some(std::rc::Rc::new(given)));
+    let said = super::scan(std::path::Path::new("/reached/nowhere"));
+    karo_os::spawn::answering(before);
+    assert!(said.is_empty(), "{said:?}");
+}

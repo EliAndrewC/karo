@@ -441,3 +441,12 @@ fn a_features_open_boxes_are_read_once_a_ranking() {
     }
     assert_eq!(open(), 1);
 }
+
+// Catches a key that no feature has read as some feature's boxes.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_key_no_feature_has_names_none() {
+    let dir = karo_os::tempdir::TempDir::new("readings-none");
+    let none = (String::new(), Vec::new());
+    assert_eq!(super::feature_of(dir.path(), "999"), none);
+}

@@ -539,6 +539,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register/detect/tests.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.agent_file"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/detect/tests.rs",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
     },
     {

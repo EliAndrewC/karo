@@ -116,3 +116,13 @@ fn a_pass_lapses_at_its_bound_and_is_stale_past_an_hour() {
     assert!(standing(&all[..1], "468 T5", "s").is_none());
     assert!(standing(&all[1..], "468 T5", "s").is_some());
 }
+
+// Catches a pass said ended where the record could not be locked.
+#[test]
+fn no_pass_ends_where_the_lists_cannot_be_locked() {
+    let dir = TempDir::new("sched-pass-unlocked");
+    let common = dir.join("c");
+    // the lock's own file cannot be opened: a directory stands where it goes
+    std::fs::create_dir_all(common.join(karo_lane::pool_hold::lock::FILE)).unwrap();
+    assert!(clear_all(&common).is_empty());
+}

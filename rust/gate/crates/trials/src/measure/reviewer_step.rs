@@ -237,7 +237,8 @@ fn judged(l: &Lines, r: &Runs, sealed: &str) -> String {
 
 fn told(file: &Path, root: &Path, now: f64) -> Result<String, String> {
     let shown = file.display();
-    let text = std::fs::read_to_string(file).map_err(|e| format!("{shown}: {e}"))?;
+    let of_file = |e: std::io::Error| format!("{shown}: {e}");
+    let text = std::fs::read_to_string(file).map_err(of_file)?;
     let mut whole: Value = serde_json::from_str(&text).map_err(|e| format!("{shown}: {e}"))?;
     let sealed = whole["sealed"]["at"].as_str().unwrap_or("").to_owned();
     let moved = whole["sealed"]["lines"] != whole["lines"];
@@ -256,7 +257,7 @@ fn told(file: &Path, root: &Path, now: f64) -> Result<String, String> {
         }
         let at = utc(std::time::Duration::from_secs_f64(now).as_secs());
         whole["sealed"] = serde_json::json!({"at": at, "lines": whole["lines"]});
-        std::fs::write(file, format!("{whole:#}\n")).map_err(|e| format!("{shown}: {e}"))?;
+        std::fs::write(file, format!("{whole:#}\n")).map_err(of_file)?;
         return Ok(format!("SEALED {at}: {} known faults can show a gain of {:.0}%. Start the runs, then write their marks under \"runs\" and ask again.\n", lines.known.len(), lines.gain * 100.0));
     }
     if moved {

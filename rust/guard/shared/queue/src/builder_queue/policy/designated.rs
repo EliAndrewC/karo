@@ -558,9 +558,7 @@ impl Walk<'_> {
     // What the task `name` waits on, a task or a whole feature by its key, each with why it is in. A done one waits on nothing: what it
     // waited on is given where that is done too, for what came of it.
     fn on(&mut self, name: &str) -> Vec<(String, String)> {
-        let Some((key, id)) = name.split_once(' ') else {
-            return Vec::new();
-        };
+        let (key, id) = name.split_once(' ').unwrap_or((name, ""));
         let why = format!("{name} waits on it");
         let Some(line) = self.open(name) else {
             let line = run::said_of(self.clone, name).filter(|_| !self.d.parents.is_empty());
