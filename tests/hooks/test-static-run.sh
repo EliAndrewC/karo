@@ -4,7 +4,7 @@
 # reaches `rust lint --own`.
 # Run: tests/hooks/test-static-run.sh   (exit 0 = all green)
 #
-# Each case runs `make static` in a fixture git tree holding this tree's Makefile and static-run.sh, a stub gate launcher
+# Each case runs static-run.sh, which a start of make took six times over (case 4 alone asks what make hands it: 534 T28), in a fixture git tree holding this tree's Makefile and static-run.sh, a stub gate launcher
 # (scripts/gates/karo-gate.sh) that records its calls and fails the steps the case names, and a stub of karo-guard.sh.
 set -uo pipefail
 unset LINT_OWN  # `make land`'s gate exports it to every suite; a case that wants it sets it itself
@@ -27,7 +27,7 @@ fixture() {
   # the stub gate: STUB_RED holds the words of each red step's call, one a line; STUB_WAIT_<k> makes a step wait for another's start
   cat > "$d/scripts/gates/karo-gate.sh" <<'EOF'
 #!/usr/bin/env bash
-d=$(dirname "$0"); [ "$1" = log ] && { echo "$*" >> "$d/usage"; exit 0; }
+d=${0%/*}; [ "$1" = log ] && { echo "$*" >> "$d/usage"; exit 0; }
 [ "$1" = measure ] && { echo "$*" >> "$d/phases"; exit 0; }
 # the main-tree guard's layout ask (463 T069; since 476 T96 make static's `| guard` asks `layout main-checkout` alone in every tree), not a step:
 # unlogged, exit 2 as a binary built before T076 answers (red before r111: 18 calls where the 17 steps ran)
@@ -56,14 +56,14 @@ while IFS= read -r w; do
 done <<< "${STUB_RED:-}"
 echo "ran $*"
 EOF
-  printf '#!/usr/bin/env bash\necho "guard $*" >> "$(dirname "$0")/../gates/calls"\n' > "$d/scripts/hooks/karo-guard.sh"
+  printf '#!/usr/bin/env bash\necho "guard $*" >> "${0%%/*}/../gates/calls"\n' > "$d/scripts/hooks/karo-guard.sh"
   chmod +x "$d/scripts/gates/"*.sh "$d/scripts/hooks/karo-guard.sh"
 }
 
 echo "== 1. lint and coverage both red: both reported, every step after them run =="
 # Asserts COVERAGE_FLOOR_FULL.whole_gate_full.
 fixture "$T/a"
-out=$(cd "$T/a" && STUB_RED=$'rust lint\nrust cover' make --no-print-directory static 2>&1); rc=$?
+out=$(cd "$T/a" && STUB_RED=$'rust lint\nrust cover' bash scripts/gates/static-run.sh 2>&1); rc=$?
 [ "$rc" != 0 ] && ok "the run is red (exit $rc)" || no "the run is red" "(exit $rc)"
 seen out -q 'lint FAILED on rust/stub' && ok "lint's red is shown" || no "lint's red is shown" "$out"
 seen out -q 'cover FAILED on rust/stub' && ok "coverage's red is shown" || no "coverage's red is shown" "$out"
@@ -79,7 +79,7 @@ grep -qx 'log usage --tool static-run --kind check --outcome refused' "$T/a/scri
 
 echo "== 2. all green: exit 0, each step's output under its header =="
 fixture "$T/b"
-out=$(cd "$T/b" && make --no-print-directory static 2>&1); rc=$?
+out=$(cd "$T/b" && bash scripts/gates/static-run.sh 2>&1); rc=$?
 [ "$rc" = 0 ] && ok "the run is green" || no "the run is green" "(exit $rc) $out"
 seen out -q 'static: all 21 steps green' && ok "the green line" || no "the green line" "$(tail -2 <<< "$out")"
 seen out -q '== static: rust dead ==.* green [0-9.]* s' && ok "a step's header" || no "a step's header"
@@ -92,7 +92,7 @@ grep -qx 'log usage --tool static-run --kind check --outcome passed' "$T/b/scrip
 
 echo "== 3. the steps run side by side: lint and coverage each wait to see the other start =="
 fixture "$T/c"
-out=$(cd "$T/c" && STUB_PAIR=1 make --no-print-directory static 2>&1); rc=$?
+out=$(cd "$T/c" && STUB_PAIR=1 bash scripts/gates/static-run.sh 2>&1); rc=$?
 [ "$rc" = 0 ] && ok "lint and cover ran at once" || no "lint and cover ran at once" "$(grep -E 'alone|FAILED' <<< "$out")"
 
 echo "== 4. LINT_OWN reaches rust lint --own, in one wide slot (468 T225); a red outside the Rust steps is named =="
@@ -103,7 +103,7 @@ seen out -q 'static FAILED: 1 of 21 steps red - check conflict --tracked' && ok 
 
 echo "== 5. each step writes its own Phase line the moment it ends: a red's kept log and first findings, while coverage still runs =="
 fixture "$T/e"
-out=$(cd "$T/e" && STUB_SEE_LINT=1 STUB_RED='rust lint' make --no-print-directory static 2>&1); rc=$?
+out=$(cd "$T/e" && STUB_SEE_LINT=1 STUB_RED='rust lint' bash scripts/gates/static-run.sh 2>&1); rc=$?
 seen out -q 'cover saw no lint line' && no "lint's line written while coverage ran" "$(grep -E 'saw no' <<< "$out")" \
   || ok "lint's line written while coverage ran"
 seen out -q 'static FAILED: 1 of 21 steps red - rust lint' && ok "only lint red" || no "only lint red" "$(tail -2 <<< "$out")"
@@ -142,20 +142,20 @@ kill -KILL "$pid" 2>/dev/null; wait "$pid"; rc=$?
 
 echo "== 8. a step the project does not list is left out; one whose list cannot be read stays in =="
 fixture "$T/h"
-out=$(cd "$T/h" && STUB_UNLISTED="checks/question-size commands/claims" make --no-print-directory static 2>&1); rc=$?
+out=$(cd "$T/h" && STUB_UNLISTED="checks/question-size commands/claims" bash scripts/gates/static-run.sh 2>&1); rc=$?
 [ "$rc" = 0 ] && seen out -q 'static: all 19 steps green' && ok "the two unlisted are left out" || no "the two unlisted are left out" "$(tail -2 <<< "$out")"
 grep -qE '^(check question-size|claims )' "$T/h/scripts/gates/calls" && no "neither is asked" || ok "neither is asked"
 fixture "$T/i"
-out=$(cd "$T/i" && STUB_LIST_CODE=2 STUB_RED='check question-size' make --no-print-directory static 2>&1); rc=$?
+out=$(cd "$T/i" && STUB_LIST_CODE=2 STUB_RED='check question-size' bash scripts/gates/static-run.sh 2>&1); rc=$?
 seen out -q 'static FAILED: 1 of 21 steps red - check question-size --all' && ok "an unreadable list hides no step" || no "an unreadable list hides no step" "$(tail -2 <<< "$out")"
 
 echo "== 9. quick's document checks: a step the project does not list ends green unasked, one it lists or cannot tell is asked =="
 # only the project's own steps are asked about here, each line run as make lists it
-lines() { make -n --no-print-directory _doc-checks | grep 'check listed'; }
 fixture "$T/j"
+LINES=$(cd "$T/j" && make -n --no-print-directory _doc-checks | grep 'check listed')
 C="$T/j/scripts/gates/calls"
 own='check question-size|record check glossary|check partial-citations'
-each() { ( cd "$T/j" && : > "$C" && lines | while IFS= read -r l; do sh -c "$l" >/dev/null 2>&1 || echo "red: $l"; done ); }
+each() { ( cd "$T/j" && : > "$C" && while IFS= read -r l; do sh -c "$l" >/dev/null 2>&1 || echo "red: $l"; done <<< "$LINES" ); }
 red=$(STUB_UNLISTED="checks/question-size commands/record checks/partial-citations" each)
 [ -z "$red" ] && [ ! -s "$C" ] && ok "none asked, all green" || no "none asked, all green" "$red $(cat "$C")"
 red=$(each)
@@ -167,9 +167,9 @@ echo "== 10. quick's engine line runs only where the project has the building-pr
 fixture "$T/k"
 programs() { ( cd "$T/k" && : > scripts/gates/calls && sh -c "$(make -n --no-print-directory _quick | grep 'switches map-skip')" >/dev/null 2>&1; cat scripts/gates/calls ); }
 sed -i '/^building-programs[ ]*:/,/^$/d' "$T/k/Makefile" "$T/k"/scripts/make/*.mk
-[ -z "$(programs)" ] && ok "no target, not asked" || no "no target, not asked" "$(programs)"
+out=$(programs); [ -z "$out" ] && ok "no target, not asked" || no "no target, not asked" "$out"
 printf '\nbuilding-programs:\n\t@true\n' >> "$T/k/Makefile"
-grep -q '^switches map-skip' <<< "$(programs)" && ok "asked where the target is" || no "asked where the target is" "$(programs)"
+out=$(programs); grep -q '^switches map-skip' <<< "$out" && ok "asked where the target is" || no "asked where the target is" "$out"
 
 echo "== 11. a project with no launcher of its own is checked by those beside the script; one that has them, by its own =="
 # Asserts HOOK_AND_GUARD_BRANCH.running_build_named.

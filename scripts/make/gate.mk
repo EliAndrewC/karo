@@ -21,14 +21,18 @@ rust-tooling:   ## [tests] every check, hook, gate and make target that reads Py
 # PROCESS: TARGET_TIME_RATCHETED.full_runs_only
 # PROCESS: GATE_ASKS_FREE_DISK.asked_first
 # ESCAPE RECORDED HERE: ARBITER_OK as landing
-done:         ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
+# THE TOOLS ARE TAKEN ONCE, BY THE FIRST LINE THAT NEEDS ONE (534 T28, scripts/gates/gate-tools.sh): each later line, a shell of its own, reads their names
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+GATE_TOOLS = . "$$(git rev-parse --absolute-git-dir)/gate-tools.env";
+done:        ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
 	$(DISK_FLOOR)
-	$(if $(ARBITER_OK),$(LOGESCAPE) ARBITER_OK "$$ARBITER_OK",@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" arbiter gate-held || exit 1)
-	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" lock acquire "$$(git rev-parse --absolute-git-dir)" "$$PPID"
+	@g=$$(git rev-parse --absolute-git-dir); "$(TOOLS_AT)/scripts/gates/gate-tools.sh" "$$(git rev-parse --show-toplevel)" "$$g/gate-tools.env" || { touch "$$g/gate-preflight-red"; printf '\n\033[1mGATE FAILED: preflight\033[0m (no tools to run the checks by, above; nothing has run)\n'; exit 1; }
+	$(if $(ARBITER_OK),$(LOGESCAPE) ARBITER_OK "$$ARBITER_OK",@$(GATE_TOOLS) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" arbiter gate-held || exit 1)
+	@$(GATE_TOOLS) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lock acquire "$$(git rev-parse --absolute-git-dir)" "$$PPID"
 	$(if $(PREFLIGHT_OK),$(LOGESCAPE) PREFLIGHT_OK "$$PREFLIGHT_OK",@:)
-	@$(if $(PREFLIGHT_OK),:,if [ -z "$(FULL)" ] && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" state verified-done >/dev/null 2>&1; then :; else tp=$$(date +%s); "$(TOOLS_AT)/scripts/gates/karo-gate.sh" preflight --root "$$(git rev-parse --show-toplevel)" || { touch "$$(git rev-parse --absolute-git-dir)/gate-preflight-red"; printf '\n\033[1mGATE FAILED: preflight\033[0m (fix it and re-run; nothing expensive has run)\n'; exit 1; }; $(RUNSTATS) phase-pre "$$(git rev-parse --absolute-git-dir)" preflight $$(( $$(date +%s) - tp )) "$(CURDIR)" 2>/dev/null || true; fi)
-	@"$(TOOLS_AT)/scripts/gates/karo-gate.sh" preflight --root "$$(git rev-parse --show-toplevel)" --tree-snap "$$(git rev-parse --absolute-git-dir)/gate-tree.json"
-	@if [ -z "$(FULL)" ] && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" state verified-done; then \
+	@$(if $(PREFLIGHT_OK),:,$(GATE_TOOLS) if [ -z "$(FULL)" ] && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" state verified-done >/dev/null 2>&1; then :; else tp=$$(date +%s); "$(TOOLS_AT)/scripts/gates/karo-gate.sh" preflight --root "$$(git rev-parse --show-toplevel)" || { touch "$$(git rev-parse --absolute-git-dir)/gate-preflight-red"; printf '\n\033[1mGATE FAILED: preflight\033[0m (fix it and re-run; nothing expensive has run)\n'; exit 1; }; $(RUNSTATS) phase-pre "$$(git rev-parse --absolute-git-dir)" preflight $$(( $$(date +%s) - tp )) "$(CURDIR)" 2>/dev/null || true; fi)
+	@$(GATE_TOOLS) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" preflight --root "$$(git rev-parse --show-toplevel)" --tree-snap "$$(git rev-parse --absolute-git-dir)/gate-tree.json"
+	@$(GATE_TOOLS) if [ -z "$(FULL)" ] && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" state verified-done; then \
 	  root=$$(git rev-parse --show-toplevel 2>/dev/null) && [ -n "$$root" ] && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" stamp --write karo $$("$(TOOLS_AT)/scripts/gates/karo-gate.sh" state kept-for) || true; \
 	  "$(TOOLS_AT)/scripts/gates/karo-gate.sh" check run-plausible --reuse $(DONE_NAME) || exit 1; \
 	  if ! "$(TOOLS_AT)/scripts/gates/karo-gate.sh" stamp --fresh hooks >/dev/null 2>&1; then echo "make done: ...but the hooks stamp is stale (a hook path changed; the set and its why in the tree crate's stamp.rs, 468 T208) - running make hooks-test first"; $(MAKE) --no-print-directory hooks-test FROM_DONE= ||{ $(LOGRUN) $(DONE_NAME) reference 0 failed:hooks-test; $(COMMIT_RUN_RECORD) failed; exit 1; }; fi; \

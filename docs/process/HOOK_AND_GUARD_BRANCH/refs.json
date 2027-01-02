@@ -78,6 +78,10 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
+      "file": "scripts/gates/gate-tools.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
@@ -254,6 +258,10 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "scripts/make/hooks.mk",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
@@ -354,6 +362,7 @@
     "scripts/gates/any-tree.mk",
     "scripts/gates/any-tree.sh",
     "scripts/gates/callgrind.sh",
+    "scripts/gates/gate-tools.sh",
     "scripts/gates/karo-gate.sh",
     "scripts/gates/last-run.sh",
     "scripts/gates/placed/cargo",
@@ -370,6 +379,7 @@
     "scripts/hooks/lib/tool-running.sh",
     "scripts/hooks/lib/tool-source.sh",
     "scripts/land-tooling.sh",
+    "scripts/make/gate.mk",
     "scripts/make/hooks.mk",
     "scripts/make/measure.mk",
     "scripts/make/trees.mk",
@@ -382,6 +392,7 @@
     "tests/hooks/test-karo-gate.17.sh",
     "tests/hooks/test-karo-gate.19.sh",
     "tests/hooks/test-karo-gate.20.sh",
+    "tests/hooks/test-karo-gate.26.sh",
     "tests/hooks/test-karo-gate.4.sh",
     "tests/hooks/test-karo-guard.sh",
     "tests/hooks/test-karo-hook.sh",
@@ -1191,6 +1202,10 @@
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
+      "file": "scripts/gates/gate-tools.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "scripts/gates/karo-gate.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
@@ -1311,6 +1326,10 @@
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
+      "file": "scripts/make/gate.mk",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "scripts/make/hooks.mk",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
@@ -1357,6 +1376,10 @@
     {
       "file": "tests/hooks/test-karo-gate.20.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
+    },
+    {
+      "file": "tests/hooks/test-karo-gate.26.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
       "file": "tests/hooks/test-karo-gate.4.sh",

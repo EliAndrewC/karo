@@ -73,7 +73,8 @@ fi
 # `--by-hand`: in a tree a builder holds the step asks nothing (S3755), its hand-in formats; in every other tree it checks as ever
 step "rust format --check"            "$G" rust format --check --by-hand
 # PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full
-step "rust cover"                     "$G" rust cover
+# its tests start launchers of their own, which the gate's named tools are not for (534 T28; S2502)
+step "rust cover"                     env -u KARO_GATE_FRESH_ALL -u KARO_GUARD_FRESH "$G" rust cover
 step "rust dead"                      "$G" rust dead
 step "check spec-lint --selftest"     "$G" check spec-lint --selftest
 # PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
@@ -132,11 +133,12 @@ stop() { trap '' TERM INT; kill_steps; ended; rm -rf "$W"; exit 143; }
 trap stop TERM INT
 trap 'rm -rf "$W"' EXIT
 
-T0=$(date +%s%N)
+# the shell's own clock, in microseconds: a date was started twice a step
+T0=${EPOCHREALTIME/[.,]/}
 for i in "${!LABELS[@]}"; do
-  ( cd "$ROOT" && s=$(date +%s%N); eval "${CMDS[$i]}" > "$W/$i.log" 2>&1 </dev/null; rc=$?; e=$(date +%s%N); cpu_said 0
-    printf '%s %s\n' "$rc" "$(( (e - s) / 100000000 ))" > "$W/$i.rc"
-    said "$i" "$rc" "${s:0:-9}.${s: -9}" "${e:0:-9}.${e: -9}"; exit "$rc" ) &
+  ( cd "$ROOT" && s=${EPOCHREALTIME/,/.}; eval "${CMDS[$i]}" > "$W/$i.log" 2>&1 </dev/null; rc=$?; e=${EPOCHREALTIME/,/.}; cpu_said 0
+    printf '%s %s\n' "$rc" "$(( (${e/./} - ${s/./}) / 100000 ))" > "$W/$i.rc"
+    said "$i" "$rc" "$s" "$e"; exit "$rc" ) &
   AT[$!]=$i
 done
 
@@ -156,7 +158,7 @@ while [ "${#AT[@]}" -gt 0 ]; do
   cat "$W/$i.log"
 done
 
-wall=$(( ($(date +%s%N) - T0) / 100000000 ))
+wall=$(( (${EPOCHREALTIME/[.,]/} - T0) / 100000 ))
 if [ "${#red[@]}" -gt 0 ]; then
   names=""; for i in $(printf '%s\n' "${red[@]}" | sort -n); do names="$names, ${LABELS[$i]}"; done
   printf '\n\033[1mstatic FAILED: %s of %s steps red - %s\033[0m (every step ran, %s.%s s: fix them together, then re-run once)\n' \

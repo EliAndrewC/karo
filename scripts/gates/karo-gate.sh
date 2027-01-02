@@ -424,6 +424,10 @@ if [ "$TOOLS_WHICH" = kept ]; then
   # in its place, knew `sync-plan`, and the older one handed on ran the sync suite red (r833)
   if [ -z "$match" ] && [ "$ask" != tools ] && [ "$TOOLS_BIN" != "$BIN" ]; then
     case ${KARO_GATE_FRESH:-} in "$TOOLS"/good*/"$SHARED") [ ! -x "$KARO_GATE_FRESH" ] || TOOLS_BIN=$KARO_GATE_FRESH ;; esac
+    # GUARD_EDIT_OK: 534 T28 - a run's karo-rust is the one kept beside its karo-gate, the newest being other code than the run's; no refusal changed
+    [ "$SHARED" != karo-rust ] || [ -z "${KARO_GATE_FRESH_ALL:-}" ] || case ${KARO_GATE_FRESH:-} in
+      "$TOOLS"/good.*/karo-gate) [ ! -x "${KARO_GATE_FRESH%/*}/karo-rust" ] || TOOLS_BIN=${KARO_GATE_FRESH%/*}/karo-rust ;;
+    esac
   fi
   # a command that copy does not know, in promotion's check tree, where nothing compiles: left to validation, no red
   [ -n "$HOOK$match${KARO_GATE_PRINT_FRESH:-}" ] || ! tools_left "$TREE" "$SHARED" "$@" || exit 0
