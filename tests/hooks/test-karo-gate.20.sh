@@ -44,9 +44,12 @@ export HOME="$H" CALLS="$TMP/calls" HOLDS="$TMP/holds" GO="$TMP/go" BREAKS="$TMP
   KARO_GATE_CARGO="$TMP/cargo" KARO_GUARD_CARGO="$TMP/cargo" KARO_TOOL_PHASE_GATE=/bin/true KARO_TOOLS_WAIT_SECS=300 KARO_BUILD_SLOT_DIR="$TMP/slots"
 gate() { local t=$1; shift; KARO_GATE_TARGET="$TMP/t-${t##*/}" "$t/scripts/gates/karo-gate.sh" "$@" 2> "$TMP/err" < /dev/null; }
 built() { sort "$CALLS" 2>/dev/null | paste -sd, -; : > "$CALLS"; }
-# settle: waits till no side build runs. Its bound ends a build that hangs, and is no measure of speed: at 20 s a loaded promotion looked while
+# settle: waits till no side build runs and none is queued. The lock alone does not say so: between one build's end and the taking of the lock by
+# a call's own build queued behind it (`tools_side_wait`) it reads free, and that build then laid the commit from before the case's move
+# (check-5332, r842). Each process of a build has the suite's tools in its environment, which the suite itself has not (test-project-tools.sh).
+# Its bound ends a build that hangs, and is no measure of speed: at 20 s a loaded promotion looked while
 # the second program still compiled (check-5120, r805), and at 30 s a call that was to answer was cut off
-settle() { for _ in $(seq 4000); do flock -n "$TOOLS/side/lock" true 2>/dev/null && return 0; sleep 0.05; done; echo "      a side build still ran after 200 s"; return 1; }
+settle() { for _ in $(seq 4000); do flock -n "$TOOLS/side/lock" true 2>/dev/null && ! env -u KARO_TOOLS_DIR grep -qsF "KARO_TOOLS_DIR=$TOOLS" /proc/[0-9]*/environ && return 0; sleep 0.05; done; echo "      a side build still ran after 200 s"; return 1; }
 tip() { git -C "$M" rev-parse develop; }
 move() { echo "${2:-fn b() {\}}" >> "$M/$1"; git -C "$M" commit -qam "$1"; }
 refresh() { flock "$TOOLS/lock" bash "$M/scripts/hooks/lib/tool-source.sh" refresh "$M" "$(tip)" > "$TMP/refresh" 2>&1; }
