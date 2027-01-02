@@ -37,7 +37,8 @@ tools_crate_of() {
   TOOLS_ALSO=
   if [ "$1" = karo-rust ]; then TOOLS_CRATE=rust/gate/crates/rustc; return 0; fi
   case $2 in
-    plan) TOOLS_ALSO=rust/gate/crates/checks ;;
+    check) TOOLS_ALSO=rust/gate/crates/process_checks ;;  # handed to the checks' command line, which does not build on it (S3791)
+    plan) TOOLS_ALSO="rust/gate/crates/checks rust/gate/crates/process_checks" ;;
     reviews) TOOLS_ALSO="rust/gate/crates/checkpoint rust/gate/crates/review_ledger rust/gate/crates/wait_reply" ;;
     lane|lane-step) TOOLS_ALSO=rust/gate/crates/task ;;
     measure) TOOLS_ALSO="rust/gate/crates/pace rust/gate/crates/process_review rust/gate/crates/split rust/gate/crates/step_times" ;;
@@ -142,7 +143,7 @@ tools_command_paths() {
   if [ "$2" = karo-gate ]; then
     crates+=(rust/gate/crates/cohort)
     case $TOOLS_CRATE in */task|*/land) crates+=(rust/gate/crates/lane) ;; esac
-    case $3 in push-*) crates+=(rust/gate/crates/checks) ;; esac
+    case $3 in push-*) crates+=(rust/gate/crates/checks rust/gate/crates/process_checks) ;; esac
   fi
   tools_closure "$tree" "${crates[@]}"
   for d in "${TOOLS_PATHS[@]}"; do [ -e "$d/Cargo.toml" ] || return 1; done
@@ -178,7 +179,6 @@ tools_own() {
       elif kept_by_bin "$1" "${TOOLS_OWN_TREE:-}"; then TOOLS_OWN_IN=("${KEPT_PATHS[0]}")
       else tools_crate_of "$1" "${2:-}"; TOOLS_OWN_IN=("$TOOLS_CRATE" "${TOOLS_CRATE}_*" $TOOLS_ALSO)
       [ "$1" = karo-rust ] || TOOLS_OWN_IN+=(rust/gate/src rust/gate/programs)
-      [ "${2:-}" != check ] || TOOLS_OWN_IN+=(rust/gate/crates/process_checks)
       fi ;;
   esac
   [[ $1 != karo-*-* ]] || ! tools_side_paths "$1" || TOOLS_OWN_IN=("${SIDE_PATHS[@]}")
@@ -201,7 +201,6 @@ tools_area_own() {
   tools_crate_of karo-gate "${1:-}"
   TOOLS_OWN_IN=("rust/gate/programs/$area" "rust/gate/crates/$area" "rust/gate/crates/${area}_*" $TOOLS_ALSO)
   [ "$TOOLS_CRATE" = rust/gate/src ] || TOOLS_OWN_IN+=("$TOOLS_CRATE" "${TOOLS_CRATE}_*")
-  [ "${1:-}" != check ] || TOOLS_OWN_IN+=(rust/gate/crates/process_checks)
   for p in "${TOOLS_PATHS[@]}"; do
     case $p/ in "$tree"/rust/gate/crates/*) [[ " ${shared[*]} " == *" $p "* ]] || TOOLS_OWN_IN+=("${p#"$tree"/}") ;; esac
   done
