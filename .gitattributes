@@ -40,7 +40,6 @@ docs/process/TESTS_DECIDE_ON_VALUES/slow-tests.tsv merge=keyed
 rust/guard/shared/lane_facts/src/knobs/built_in.json merge=keyed
 .settings/switches.toml merge=keyed
 .settings/agent-models.json merge=keyed
-.settings/step-back.toml merge=keyed
 specs/task-map.tsv merge=keyed
 specs/**/measurements.json merge=keyed
 # `git grep -W` prints the function around each match, methods too, which git finds in Rust by this driver alone (S3141)

@@ -1,6 +1,6 @@
 A settings record missing from a tree of this project is reported as missing, never read as a setting nobody made
 
-A settings record here is a file of `.settings/` holding what someone set, empty where all stands at its default: `switches.toml`, `step-back.toml`, `builder-policy.toml`; and in `project/`, the project's
+A settings record here is a file of `.settings/` holding what someone set, empty where all stands at its default: `switches.toml`, `builder-policy.toml`; and in `project/`, the project's
 own names (`names.toml`) and its lists of the programs it hands over.
 
 - `never_read_as_unset`: a reader that finds no record in a tree of this project (one holding `rust/Cargo.toml`) refuses, or leads its
@@ -15,6 +15,6 @@ own names (`names.toml`) and its lists of the programs it hands over.
   each time as `failed-open`, and the call goes on. A list that the tree itself holds and that does not parse, or has a line of no event guards are asked at, refuses the tree's calls.
   Instead: mend the list with Edit; the call that names its file passes. Escape: `LISTED_OK="<reason>"` in a Bash command.
 - `rule_kept_meanwhile`: a reader that must still answer takes the state that keeps its rule in force, and the port switch the state last
-  committed. So the step-back stays on, research reads `open`, and `make switches` shows the claims switch at `clean`.
+  committed. So research reads `open`, and `make switches` shows the claims switch at `clean`.
 
 No escape opens any other of these rules. A guard that refuses on a missing record keeps its own escape, as `RESEARCH_WAITS_ON_SWITCH` (the map project's) says of its.

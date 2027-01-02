@@ -68,7 +68,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   No tool refuses a count written as a constant, or a built-in row nothing there names: both are left to review.
 - `placed_when_added`: every setting has a place, which says how a new value of it is judged: a sheet under
   `.settings/sheets/`, its own (`sheet`) or one it shares (`sheet: <page>`), the general sheet there, or `never moved: <why>`. It is the `place` of its row of `knobs.json`, for the claims,
-  port and research switches too, and a line in `.settings/CLAUDE.md` for `step-back.toml` and `builder-policy.toml`. `make tiers` prints
+  port and research switches too, and a line in `.settings/CLAUDE.md` for `builder-policy.toml`. `make tiers` prints
   it. A test of the list (`make builder-checks`) refuses a setting with no place, a `sheet` with no page, a page whose setting does not say
   `sheet` and one that no setting names. To choose: one that has been moved to see how it goes is `general` until its sheet is written.
 

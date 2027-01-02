@@ -400,9 +400,6 @@
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/REVIEWER_CALIBRATION/why.md",
     "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
-    "docs/process/SESSION_STEPS_BACK_HOURLY/CLAUDE.md",
-    "docs/process/SESSION_STEPS_BACK_HOURLY/history.md",
-    "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/SHELL_COMMAND_CHECKED_FIRST/refs.json",
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/CLAUDE.md",
@@ -1809,10 +1806,6 @@
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
-    },
-    {
-      "file": "docs/process/SESSION_STEPS_BACK_HOURLY/CLAUDE.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
     {

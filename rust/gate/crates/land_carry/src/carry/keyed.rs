@@ -19,7 +19,7 @@ use karo_gate_process_claims::rows::map_of;
 use karo_os::tempdir::TempDir;
 use karo_records::features::moved::MAP;
 use karo_records::features::rulings;
-use karo_text::settings_file::{STEP_BACK, SWITCHES};
+use karo_text::settings_file::SWITCHES;
 
 use serde_json::{json, Value};
 
@@ -104,7 +104,7 @@ fn kind(path: &str) -> Option<Kind> {
         SLOW_TESTS => Some(Kind::SlowTests),
         "rust/Cargo.lock" => Some(Kind::Packages),
         MAP => Some(Kind::Entries),
-        SWITCHES | STEP_BACK => Some(Kind::Settings),
+        SWITCHES => Some(Kind::Settings),
         _ if path.starts_with("specs/") => match path.rsplit('/').next() {
             // a feature's figures, which its later tasks add to
             Some("measurements.json") => Some(Kind::Object),
@@ -154,7 +154,7 @@ pub fn merged(path: &str, sides: [&str; 3]) -> Option<Result<String, String>> {
         Kind::Packages => packages(sides),
         Kind::Steps => steps(sides),
         Kind::Modules => modules(sides),
-        Kind::Settings => settings::merged(path, sides),
+        Kind::Settings => settings::merged(sides),
     })
 }
 

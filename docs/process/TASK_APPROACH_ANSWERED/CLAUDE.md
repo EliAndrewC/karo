@@ -28,10 +28,10 @@ A task's approach is answered in its plan before its tick, and again after a tri
 
 **Owed**:
 
-- `trigger_owes`: a round arbiter's ruling on an `hour:` or `red-gate@` trigger, or a cohort seed that fails and passed at its baseline
+- `trigger_owes`: a round arbiter's ruling on a `red-gate@` trigger, or a cohort seed that fails and passed at its baseline
   on main, owes part B, of map work alone: no task here owes one, and nothing here rolls a cohort. A Decisions block reviewed again after a
   CLEAR, changed by more than a typo, owes the Approach answered again, charged in a tree holding either checklist.
-- `every_task_in_flight`: an `hour:` ruling or a seed charges the active task and each open one, tooling work aside, started since the feature's last tick.
+- `every_task_in_flight`: a seed charges the active task and each open one, tooling work aside, started since the feature's last tick.
 - `one_section_a_gate`: a red gate's ruling owes one part B for all it charges: the open tasks of the landing it names, or, naming none,
   those in flight.
 

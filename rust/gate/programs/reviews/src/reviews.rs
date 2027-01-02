@@ -1,12 +1,11 @@
 // The command line `karo-gate reviews <verb>`: each verb's arm. It is here and not in the `reviews` crate because it calls the
-// `wait_reply`, `checkpoint` and `review_ledger` crates, which are built on that one; and a verb added here rebuilds no crate of the lane.
+// `wait_reply` and `review_ledger` crates, which are built on that one; and a verb added here rebuilds no crate of the lane.
 //
 // A verb that is none of these is the project's own, by its name in `.settings/project/reviews.toml`: which reviews its work owes, and what
 // each is given and answered. Its program is started with the words given and its answer handed on whole ([`the_projects`]).
 
 use std::path::{Path, PathBuf};
 
-use karo_gate_checkpoint::checkpoint;
 use karo_gate_core::Reply;
 use karo_gate_review_ledger::reviews::{
     calibration, census, coverage, ledger, ledger_passes, note_marks,
@@ -21,7 +20,6 @@ use karo_project::listed::{read, REVIEWS};
 pub fn cli(args: &[String]) -> Reply {
     let rest = args.get(1..).unwrap_or_default();
     match args.first().map(String::as_str) {
-        Some("checkpoint") => checkpoint::cli(rest),
         Some("census") => census::cli(rest, &gate_tree()),
         Some("calibration") => calibration::cli(rest, &gate_tree()),
         Some("ledger-lint") => ledger::lint_cli(rest, &gate_tree()),
@@ -39,7 +37,7 @@ pub fn cli(args: &[String]) -> Reply {
 }
 
 // The usage's verbs that are any project's; those of the project's own list follow them.
-const OWN: &str = "checkpoint|census|calibration|ledger-lint|ledger-rows|review-cost|ledger-owed|ledger-passes|wait-reply|coverage-bundle|coverage-checked|note-mark|note-marks";
+const OWN: &str = "census|calibration|ledger-lint|ledger-rows|review-cost|ledger-owed|ledger-passes|wait-reply|coverage-bundle|coverage-checked|note-mark|note-marks";
 
 // `verb` answered by the program that the project of the tree at `root` lists under that name, started where this one was. One that gave no
 // answer, or a list that cannot be read, is an error said, and never a review not owed.

@@ -1,6 +1,6 @@
 {
   "diagram": {
-    "GLYPH_CHECK_HOURLY": ["landing_due"],
+    "GLYPH_CHECK_HOURLY": ["hour_from_reopening", "landing_due"],
     "HEADLESS_SESSION_RESUMED": [],
     "PAGES_TREE_FILED_AT_QUEUE_END": ["own_door", "synced_for_next_queue"],
     "PORT_DEFERRED_REVIEWS_RECORDED": ["failed_draw_recorded", "hamlet_waits", "moved_hamlets_recorded", "owed_until_reviewed", "rename_carries_rows", "units_recorded"],

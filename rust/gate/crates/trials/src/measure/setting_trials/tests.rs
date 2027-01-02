@@ -68,12 +68,6 @@ impl World {
         put(&tree, RECORD, "");
         put(
             &tree,
-            ".settings/step-back.toml",
-            "state = \"off\"\nutc = \"2026-10-21T10:27:04Z\"\n",
-        );
-        put(&tree, ".settings/CLAUDE.md", "- `step-back.toml` - the hour, `off` to suspend it.\n  Its place - never moved: a switch.\n- more\n");
-        put(
-            &tree,
             ".settings/sheets/builders.md",
             &sheet(
                 "- `places`: they compile\n  side by side.\n\nLooked at and left off: `plain`.\n",
@@ -278,18 +272,6 @@ fn a_setting_with_no_sheet_is_told_so_and_owes_one_at_its_second_set() {
     filed[0].done(&w.place.common);
     w.set("still", "7", "2026-12-20T14:00:00Z", "");
     assert!(waiting(&w.place.common).is_empty());
-    // the step-back's record is a file of its own, and its place a line of the index
-    w.put(
-        ".settings/step-back.toml",
-        &format!("state = \"on\"\nutc = \"{SET}\"\n"),
-    );
-    assert!(w
-        .ask(SET, &["began"])
-        .stdout
-        .contains("TRIAL: step-back off to on"));
-    assert!(w
-        .read(".settings/CLAUDE.md")
-        .contains("  Its place - general.\n- more\n"));
 }
 
 // Catches a running trial that a set does not show, an answer that does not count, one taken after the look or for a change never made.

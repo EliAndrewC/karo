@@ -1,10 +1,10 @@
-// The settings files, merged by setting. A setting is a person's decision, so two that differ stop as any record does. Two that make one
+// The switches' file, merged by setting. A setting is a person's decision, so two that differ stop as any record does. Two that make one
 // decision and differ in the words of why, in who or in the time are no conflict: the later is taken. `make tiers` can write one value
 // twice, once on a tree that lacks the first commit, and the second commit then stopped every filing of that tree (S1976).
 
 use std::collections::BTreeMap;
 
-use karo_text::settings_file::{alone, entries, with, SWITCHES};
+use karo_text::settings_file::{entries, with};
 use serde_json::{Map, Value};
 
 use super::by_key;
@@ -24,13 +24,9 @@ fn utc(entry: &Entry) -> &str {
     entry.get("utc").and_then(Value::as_str).unwrap_or_default()
 }
 
-// The entries of `text` by name: the switches' file holds a table a setting, any other is one entry, under the name "the setting".
-fn read(path: &str, text: &str) -> Result<BTreeMap<String, Entry>, String> {
+// The entries of `text` by name, a table a setting.
+fn read(text: &str) -> Result<BTreeMap<String, Entry>, String> {
     let all = entries(text)?;
-    if path != SWITCHES {
-        let one = (!all.is_empty()).then(|| ("the setting".to_owned(), all));
-        return Ok(one.into_iter().collect());
-    }
     let table = |(name, value): (String, Value)| match value {
         Value::Object(entry) => Ok((name, entry)),
         _ => Err(format!("{name} is no table")),
@@ -42,14 +38,10 @@ fn comments(text: &str) -> Vec<&str> {
     text.lines().filter(|l| l.starts_with('#')).collect()
 }
 
-// The three sides of the settings file `path` merged, laid out as ours, or as theirs where theirs alone changed the comments.
+// The three sides of the file merged, laid out as ours, or as theirs where theirs alone changed the comments.
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key
-pub(super) fn merged(path: &str, texts: [&str; 3]) -> Result<String, String> {
-    let [base, mut ours, mut theirs] = [
-        read(path, texts[0])?,
-        read(path, texts[1])?,
-        read(path, texts[2])?,
-    ];
+pub(super) fn merged(texts: [&str; 3]) -> Result<String, String> {
+    let [base, mut ours, mut theirs] = [read(texts[0])?, read(texts[1])?, read(texts[2])?];
     for (name, mine) in &mut ours {
         let Some(yours) = theirs.get_mut(name) else {
             continue;
@@ -74,10 +66,7 @@ pub(super) fn merged(path: &str, texts: [&str; 3]) -> Result<String, String> {
     } else {
         return Err("both sides changed the comments".to_owned());
     };
-    if path != SWITCHES {
-        return Ok(alone(frame, all.values().next()));
-    }
-    let held = read(path, frame)?;
+    let held = read(frame)?;
     let mut out = frame.to_owned();
     for name in sides.iter().flat_map(BTreeMap::keys) {
         if held.get(name) != all.get(name) {

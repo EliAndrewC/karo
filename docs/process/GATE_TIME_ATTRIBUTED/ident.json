@@ -69,10 +69,6 @@
       "why": "where a report's row of kinds is printed when a program reads the report, which no rule of the card states"
     },
     {
-      "tests": "rust/gate/crates/core/src/measure/time_kind.rs::each_second_goes_to_the_span_that_ends_last",
-      "why": "the arithmetic of overlapping spans"
-    },
-    {
       "tests": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
       "why": "how a window, a row of no event, a start undone and a dead run's end are read from the log, which no rule of the card states"
     },

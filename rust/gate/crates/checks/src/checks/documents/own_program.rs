@@ -47,11 +47,6 @@ const READS: &[(&str, &str, &str)] = &[
         "its bytes compared with a build's",
     ),
     (
-        "rust/gate/crates/checkpoint/src/checkpoint.rs",
-        "let me = ",
-        "compared with the build that is asked",
-    ),
-    (
         "rust/gate/crates/cohort/src/push.rs",
         "binary: ",
         "the file's inode and time, which a kept pass is kept by",

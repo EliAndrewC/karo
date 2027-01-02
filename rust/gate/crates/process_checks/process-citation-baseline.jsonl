@@ -34,7 +34,6 @@
 {"file":"rust/gate/crates/lane/src/runner.rs","name":"KILL_WAIT_S","kind":"rust","init":"10.0"}
 {"file":"rust/gate/crates/lane/src/runner/clone_of.rs","name":"WAIT_S","kind":"rust","init":"30.0"}
 {"file":"rust/gate/crates/lane/src/runner/run/fixup.rs","name":"NAMED","kind":"rust","init":"5"}
-{"file":"rust/gate/crates/lane/src/runner/run/fixup/head.rs","name":"CAP","kind":"rust","init":"8"}
 {"file":"rust/gate/crates/lane/src/runner/run/gate_lock.rs","name":"GIT_DIR_WAIT_S","kind":"rust","init":"30.0"}
 {"file":"rust/gate/crates/lane/src/runner/run/snapshot.rs","name":"HOLD_WAIT_S","kind":"rust","init":"3600.0"}
 {"file":"rust/gate/crates/lane/src/runner/run/snapshot.rs","name":"HOLD_RECHECK_S","kind":"rust","init":"300.0"}
@@ -95,7 +94,6 @@
 {"file":"rust/gate/crates/measure/src/measure/sampler/others.rs","name":"OWN_WITHIN","kind":"rust","init":"0.02"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/report.rs","name":"GAP_S","kind":"rust","init":"120.0"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/report.rs","name":"GIB","kind":"rust","init":"1_073_741_824.0"}
-{"file":"rust/gate/crates/measure/src/measure/stepback_bundle/words.rs","name":"WORDS_CAP","kind":"rust","init":"40_000"}
 {"file":"rust/gate/crates/measure/src/measure/task_time/book/lane.rs","name":"SLACK","kind":"rust","init":"6.0"}
 {"file":"rust/gate/crates/measure/src/measure/task_time/lints.rs","name":"CAP_S","kind":"rust","init":"3600.0"}
 {"file":"rust/gate/crates/measure/src/measure/task_time/progress.rs","name":"BACK_H","kind":"rust","init":"2.0"}

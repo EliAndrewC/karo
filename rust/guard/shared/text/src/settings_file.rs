@@ -5,8 +5,6 @@ use serde_json::{Map, Value};
 
 // The switches and the tiers' knobs.
 pub const SWITCHES: &str = ".settings/switches.toml";
-// The hourly step-back's switch.
-pub const STEP_BACK: &str = ".settings/step-back.toml";
 // The builders' scheduling policy.
 pub const POLICY: &str = ".settings/builder-policy.toml";
 
@@ -75,16 +73,6 @@ fn ended(text: &str) -> String {
         "\n"
     };
     format!("{text}{end}")
-}
-
-// `text`, a file that is one entry alone, with that entry made `entry`, or emptied where it is None; the comments it opens with stay.
-#[must_use]
-pub fn alone(text: &str, entry: Option<&Map<String, Value>>) -> String {
-    let entry = entry.cloned().unwrap_or_default();
-    let head = text
-        .split_inclusive('\n')
-        .take_while(|l| l.starts_with('#') || l.trim().is_empty());
-    format!("{}{}", ended(&head.collect::<String>()), lines(&entry))
 }
 
 #[cfg(test)]

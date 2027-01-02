@@ -25,7 +25,8 @@ static MAP: karo_project::Kept<&str> =
     karo_project::Kept::new(|| karo_project::text("{files.approach-questions}"));
 const TOOLING: &str = "docs/process/tooling-checklist.md";
 const OWED: &str = "approach-owed.json";
-const RULED_PREFIXES: [&str; 2] = ["hour:", "red-gate@"];
+// The trigger of a ruling that owes part B: a red gate's.
+const RED_GATE: &str = "red-gate@";
 // Why an owed block goes beside its task's other sections: one appended at the plan's end can stop a carry on a commit's parent, which no
 // later edit can fix.
 const PLACE: &str =
@@ -653,18 +654,15 @@ pub(super) fn owe_in_flight(
     .filter(|said| !said.is_empty())
 }
 
-// The round arbiter ruled: an `hour:` or `red-gate@` ruling owes part B. A red gate's owes one section for the batch: the run log keeps a
+// The round arbiter ruled: a `red-gate@` ruling owes part B, one section for the batch: the run log keeps a
 // red's failing steps alone (`result: failed: static`, no test or file), so its failures cannot be tied to a task's files, and a section a
 // task would give the same answers over and over. A task a `Built here:` line names is left out, judged by its host: a heading naming it
 // would fill its stub.
 // PROCESS: TASK_APPROACH_ANSWERED.trigger_owes
 // PROCESS: TASK_APPROACH_ANSWERED.one_section_a_gate
 pub(super) fn ruled(root: &Path, trigger: &str, now: Option<&str>) -> Option<String> {
-    if !RULED_PREFIXES.iter().any(|p| trigger.starts_with(p)) {
+    if !trigger.starts_with(RED_GATE) {
         return None;
-    }
-    if !trigger.starts_with("red-gate@") {
-        return owe_in_flight(root, trigger, "B", now);
     }
     let (dir, name, tasks) = flight(root)?;
     let own: Vec<String> = tasks
@@ -685,7 +683,7 @@ pub(super) fn ruled_for(
     tasks: &[String],
     now: Option<&str>,
 ) -> Option<String> {
-    if !trigger.starts_with("red-gate@") || tasks.is_empty() {
+    if !trigger.starts_with(RED_GATE) || tasks.is_empty() {
         return ruled(root, trigger, now);
     }
     checklist(root, None)?;
@@ -705,13 +703,10 @@ pub(super) fn ruled_for(
 }
 
 // Whether the ruling of `trigger` still stands for `task` of feature `name`: a ruling of `dir` on the trigger names
-// the task in its `tasks`, or the trigger is an hour ruling of that feature. A red gate's ruling naming no tasks cannot be told to stand
+// the task in its `tasks`. A red gate's ruling naming no tasks cannot be told to stand
 // for any one task - whichever task was active was charged - so only the withdrawal's recorded reason vouches for it.
 // PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn
-fn stands(dir: &Path, name: &str, task: &str, trigger: &str) -> bool {
-    if trigger.starts_with(&format!("hour:{name}@")) {
-        return true;
-    }
+fn stands(dir: &Path, task: &str, trigger: &str) -> bool {
     let log = karo_records::features::rulings::text(dir);
     log.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -734,10 +729,10 @@ pub(super) fn withdraw(
     trigger: &str,
 ) -> Result<String, String> {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    if !RULED_PREFIXES.iter().any(|p| trigger.starts_with(p)) {
+    if !trigger.starts_with(RED_GATE) {
         return Err(format!("{trigger} is owed by no round arbiter's ruling - answer it with {task}'s section (feature 385 D9)"));
     }
-    if stands(dir, &name, task, trigger) {
+    if stands(dir, task, trigger) {
         return Err(format!("the ruling of {trigger} still stands for {task} in {} - answer its part B (feature 385 D9)", karo_records::features::lookup::place_of(dir).1));
     }
     let mut rows = owed_entries(root);

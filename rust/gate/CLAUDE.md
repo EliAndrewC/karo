@@ -40,7 +40,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 |---|---|
 | [`plan`](crates/plan/CLAUDE.md) | a plan's sections, what review it owes, a verdict, the plan lint |
 | [`reviews`](crates/reviews/CLAUDE.md) | the GM-review queue, why a feature may not close; what the two crates below read |
-| [`checkpoint`](crates/checkpoint/CLAUDE.md) | the hourly checkpoint, and the clock of a feature's own time |
+| [`checkpoint`](crates/checkpoint/CLAUDE.md) | the clock of a feature's own time |
 | [`review_ledger`](crates/review_ledger/CLAUDE.md) | the review ledger, a pass's row, the census and the reviewers' calibration |
 | [`review_worlds`](crates/review_worlds/CLAUDE.md) | the scratch worlds the tests of those three stand in |
 | [`wait_reply`](crates/wait_reply/CLAUDE.md) | `make wait-reply` |

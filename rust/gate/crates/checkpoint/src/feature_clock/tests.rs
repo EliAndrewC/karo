@@ -1,17 +1,20 @@
 // The feature's clock on scratch repositories: the active feature, its first event and its reopening.
 
 use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_reviews::reviews::now;
 
-use super::super::now;
 use super::super::tests::{bare, commit, feature, put, real_repo};
 use super::*;
 
 // Each test reads an environment of its own, never the session's exports: the readers below shadow the crate's.
 fn active_feature(root: &Path) -> String {
-    super::active_feature(
-        &Rooted::with(root, &[]),
-        &super::super::readings::tests::state_of,
-    )
+    super::active_feature(&Rooted::with(root, &[]), &state_of)
+}
+
+// A feature is open while a box of its tasks is.
+fn state_of(dir: &Path) -> String {
+    let open = karo_records::features::task_view::open_tasks(dir).contains("- [ ]");
+    (if open { "open" } else { "closed" }).to_owned()
 }
 
 fn feature_start(root: &Path, feature: &str) -> Option<f64> {
@@ -22,7 +25,7 @@ fn clock(root: &Path) -> Value {
     serde_json::from_str(&std::fs::read_to_string(root.join(".git").join(CLOCK)).unwrap()).unwrap()
 }
 
-// Asserts SESSION_STEPS_BACK_HOURLY.hour_of_work.
+// Asserts GLYPH_CHECK_HOURLY.landing_due.
 #[test]
 fn the_active_feature_is_the_open_one_the_pointer_names() {
     let r = bare("active");
@@ -41,7 +44,7 @@ fn the_active_feature_is_the_open_one_the_pointer_names() {
     assert_eq!(active_feature(&n), "");
 }
 
-// Asserts SESSION_STEPS_BACK_HOURLY.hour_of_work.
+// Asserts GLYPH_CHECK_HOURLY.hour_from_reopening.
 #[test]
 fn the_start_is_the_first_event_or_the_last_reopening() {
     let r = bare("start");
@@ -69,7 +72,7 @@ fn the_start_is_the_first_event_or_the_last_reopening() {
 
 // A line that marks no event is never the feature's start: a `Phase` line, or a background run's `BgEnd`, written first in the log is
 // passed over for the first event, and a log of those alone has no start.
-// Asserts SESSION_STEPS_BACK_HOURLY.hour_of_work.
+// Asserts GLYPH_CHECK_HOURLY.hour_from_reopening.
 #[test]
 fn a_phase_or_a_bgend_line_is_never_the_feature_s_start() {
     let r = bare("start-aside");
@@ -90,7 +93,7 @@ fn a_phase_or_a_bgend_line_is_never_the_feature_s_start() {
 
 // The log can be tens of megabytes and every Agent call asks for the start, so it is read only as far as its first event. Bytes past
 // that which are not UTF-8, and which a reader of the whole file could not take, do not move the answer.
-// Asserts SESSION_STEPS_BACK_HOURLY.hour_of_work.
+// Asserts GLYPH_CHECK_HOURLY.hour_from_reopening.
 #[test]
 fn the_start_reads_the_log_only_to_its_first_event() {
     let r = bare("start-first-line");
@@ -112,7 +115,7 @@ fn the_start_reads_the_log_only_to_its_first_event() {
 
 // The reopening read from the feature's changes, newest first, their states given: the commit after which the feature is open again
 // where the change before it left it closed.
-// Asserts SESSION_STEPS_BACK_HOURLY.hour_of_work.
+// Asserts GLYPH_CHECK_HOURLY.hour_from_reopening.
 #[test]
 fn a_reopening_is_the_commit_after_which_the_feature_is_open_again() {
     let log = "d 400\nc 300\nb 200\na 100\n";
@@ -144,7 +147,7 @@ mod e2e {
 
     // on real `git`: the walk's own reading, `git log` of the feature's directory and its state at each commit; and the answer kept in
     // the clock under the newest commit, read again from there
-    // Asserts SESSION_STEPS_BACK_HOURLY.hour_of_work.
+    // Asserts GLYPH_CHECK_HOURLY.hour_from_reopening.
     #[test]
     fn a_reopening_is_read_from_the_history_once_and_kept_by_its_newest_commit() {
         let r = real_repo("reopen");

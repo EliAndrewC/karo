@@ -8,7 +8,6 @@ Paths are under `src/`.
 | `measure/guard_log.rs`, `guard_log/` | `make guard-log`: the index a listing reads, and the packed days |
 | `measure/event_log.rs`, `event_log/` | `event-log`: a hook's or the shell's event line written; `refile.rs` is `make events-refile`, lines moved to the feature they belong to |
 | `measure/reads.rs`, `reads/rank.rs` | `make reads`: the bytes builders read of named files; with `RANK=1`, every `.md` file ranked over every agent |
-| `measure/stepback_bundle.rs` | `make step-back`, the hourly checkpoint's bundle |
 | `measure/tool_yield.rs`, `fix_yield.rs`, `review_yield.rs` | whether a tool, a fix or a review check changes anything |
 | `measure/turn_time.rs`, `wave_report.rs`, `hook_output.rs` | time a turn by context size; a wave's cost; the bytes hooks add to a transcript |
 | `measure/bash_calls.rs` | `make bash-calls`: the distinct Bash commands of a span that match a pattern, from an index of the transcripts |

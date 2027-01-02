@@ -17,9 +17,6 @@ Part 5 of [measurement.md](../measurement.md), which lists every part; the end o
   prints its counts.
 - `make coordinator-handover`: in section 6's first table ([part-2.md](part-2.md)).
 
-`make step-back` writes the round arbiter's step-back bundle, the hour's time, dispatches, refusals and fix yields
-(`rust/gate/crates/measure_session/src/measure/stepback_bundle.rs`).
-
 **Measurements no target runs**, each asked as `karo-gate measure <name>`, all of what a review check costs:
 
 - `model-trial`: a review check run again on another model against a recorded run, its reply and its cost beside the old one's

@@ -39,7 +39,7 @@ tools_crate_of() {
   case $2 in
     check) TOOLS_ALSO=rust/gate/crates/process_checks ;;  # handed to the checks' command line, which does not build on it (S3791)
     plan) TOOLS_ALSO="rust/gate/crates/checks rust/gate/crates/process_checks" ;;
-    reviews) TOOLS_ALSO="rust/gate/crates/checkpoint rust/gate/crates/review_ledger rust/gate/crates/wait_reply" ;;
+    reviews) TOOLS_ALSO="rust/gate/crates/review_ledger rust/gate/crates/wait_reply" ;;
     lane|lane-step) TOOLS_ALSO=rust/gate/crates/task ;;
     measure) TOOLS_ALSO="rust/gate/crates/pace rust/gate/crates/process_review rust/gate/crates/split rust/gate/crates/step_times" ;;
     arbiter|push-checks) TOOLS_ALSO=rust/gate/crates/places ;;

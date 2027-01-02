@@ -1607,22 +1607,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/measure_session/src/measure/stepback_bundle.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/measure_session/src/measure/stepback_bundle/tests.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/measure_session/src/measure/stepback_bundle/words.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/measure_session/src/measure/stepback_bundle/words/tests.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
       "name": "rust/gate/crates/measure_session/src/measure/tool_yield.rs"
     },
     {

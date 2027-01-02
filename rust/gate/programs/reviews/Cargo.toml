@@ -13,7 +13,6 @@ reads = [".settings/project/"]
 [dependencies]
 karo_gate_reviews = { path = "../../crates/reviews" }
 karo_gate_review_ledger = { path = "../../crates/review_ledger" }
-karo_gate_checkpoint = { path = "../../crates/checkpoint" }
 karo_gate_wait_reply = { path = "../../crates/wait_reply" }
 karo_gate_core = { path = "../../crates/core" }
 karo_gate_program = { path = "../common" }

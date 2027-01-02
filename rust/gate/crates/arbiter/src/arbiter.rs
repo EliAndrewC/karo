@@ -23,8 +23,6 @@ use crate::Reply;
 
 // Rulings a round trigger takes, the two closing ones among them.
 const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
-// The hourly step-back's two rulings.
-const HOUR_RULINGS: [&str; 2] = ["continue", "change-route"];
 // The reviews an ask may be about; its ruling then stands as that review's verdict.
 const REVIEWS: [&str; 2] = ["spec", "plan"];
 const ROUND_ARBITER: &str = "round-arbiter";
@@ -41,7 +39,6 @@ static HANDS_THE_GM: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)the GM'?s (to decide|call|question|decision)|for the GM to|held for the GM|the GM (must|should) decide|GM'?s choice",
     )
 });
-static HOUR_TRIGGER: LazyLock<Regex> = LazyLock::new(|| re(r"^hour:([^@]+)@"));
 static ASK_SUBJECT: LazyLock<Regex> = LazyLock::new(|| re(r"^[\w.-]+$"));
 static ASK_HINT: LazyLock<Regex> = LazyLock::new(|| re(r"^\d+-(spec|plan)-"));
 static ASK_WORDS: LazyLock<Regex> =
@@ -282,7 +279,10 @@ fn row_unit(trig: &Value, trigger: &str) -> String {
 // A tooling fix's `fix_minutes`, checked, or why it fails.
 fn fix_measure(ruling: &Value) -> Result<Value, Stop> {
     let how = || {
-        Stop::Refused("a `tooling_fix` names `fix_minutes`, the cost it measured this hour (feature 385 T119)".to_owned())
+        Stop::Refused(
+            "a `tooling_fix` names `fix_minutes`, the cost it measured (feature 385 T119)"
+                .to_owned(),
+        )
     };
     let minutes = match ruling.get("fix_minutes") {
         Some(Value::Number(n)) => n.as_f64().ok_or_else(how)?,
@@ -309,21 +309,13 @@ fn hands_the_gm(body: &str) -> bool {
     HANDS_THE_GM.is_match(body).unwrap_or(false)
 }
 
-fn validate_ruling(
-    ruling: &Value,
-    hour: bool,
-    batch: bool,
-) -> Result<(String, String, Option<Value>), Stop> {
-    let allowed: &[&str] = if hour { &HOUR_RULINGS } else { &RULINGS };
+fn validate_ruling(ruling: &Value, batch: bool) -> Result<(String, String, Option<Value>), Stop> {
     let word = text(ruling, "ruling");
-    if !allowed.contains(&word) || py_str(ruling.get("why")).trim().is_empty() {
+    if !RULINGS.contains(&word) || py_str(ruling.get("why")).trim().is_empty() {
         return Err(Stop::Refused(format!(
             "a ruling is one of {} with a `why`",
-            tuple(allowed)
+            tuple(&RULINGS)
         )));
-    }
-    if hour && word == "change-route" && py_str(ruling.get("what")).trim().is_empty() {
-        return Err(Stop::Refused("a `change-route` ruling names in `what` the loop or the unresearched number and the route to take".to_owned()));
     }
     let fix = py_str(ruling.get("tooling_fix")).trim().to_owned();
     let fix_on = if batch {
@@ -499,8 +491,7 @@ fn ruling_at(
     if let Some(why) = bundle::unowed_red_gate(root, trigger) {
         return Err(Stop::Refused(why));
     }
-    let hour = trigger.starts_with("hour:");
-    let (fix, fix_on, measure) = validate_ruling(ruling, hour, batch)?;
+    let (fix, fix_on, measure) = validate_ruling(ruling, batch)?;
     let when = now.map_or_else(utc_now, str::to_owned);
     let trig = core::owed(root)
         .get(trigger)
@@ -536,9 +527,6 @@ fn ruling_at(
     written(&d, &value)?;
     if !for_gm.is_empty() {
         gm_question(&d, &for_gm, trigger, &when)?;
-    }
-    if hour {
-        karo_gate_checkpoint::checkpoint::close_checkpoint(root, trigger);
     }
     home::pop_ruled(root, &d, trigger).map_err(Stop::Refused)?;
     Ok((value, d))

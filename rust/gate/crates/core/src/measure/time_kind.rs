@@ -113,16 +113,6 @@ pub const REPORTS: &[Report] = &[
         &[(Waited, "every figure (the model's own turns)")],
     ),
     (
-        "step-back",
-        &[
-            (
-                Waited,
-                "time.md's wall, model and tool time, and each command's waited minutes",
-            ),
-            (Beside, "each command's summed minutes"),
-        ],
-    ),
-    (
         "pool-count",
         &[
             (Waited, "a deferred take's wait (its task's)"),
@@ -333,23 +323,6 @@ pub fn headed(words: &[String], parsed: bool, mut reply: Reply) -> Reply {
     reply
 }
 
-// What each of `spans` held the clock for: each second goes once, to the span over it that ends last, which is the one a caller of
-// several at once waited on. Their sum is the time any of them ran.
-#[must_use]
-pub fn waited(spans: &[(f64, f64)]) -> Vec<f64> {
-    let mut order: Vec<usize> = (0..spans.len()).collect();
-    order.sort_by(|&a, &b| spans[b].1.total_cmp(&spans[a].1).then(a.cmp(&b)));
-    // from the last end back: a span holds its part before the earliest start of those that end after it
-    let mut out = vec![0.0; spans.len()];
-    let mut from = f64::INFINITY;
-    for i in order {
-        let (a, b) = spans[i];
-        out[i] = (b.min(from) - a).max(0.0);
-        from = from.min(a);
-    }
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -391,21 +364,5 @@ mod tests {
         assert_eq!(left(&["census"], ("x", 2)), "x");
         assert_eq!(left(&["census"], ("", 0)), "");
         assert_eq!(left(&[], ("x", 0)), "x");
-    }
-
-    #[test]
-    fn each_second_goes_to_the_span_that_ends_last() {
-        // two side by side, one inside another, one alone after a gap
-        let spans = [
-            (0.0, 10.0),
-            (0.0, 30.0),
-            (20.0, 40.0),
-            (25.0, 35.0),
-            (50.0, 60.0),
-        ];
-        assert_eq!(waited(&spans), [0.0, 20.0, 20.0, 0.0, 10.0]);
-        // the same end: the first of them holds it, the other what came before
-        assert_eq!(waited(&[(5.0, 10.0), (0.0, 10.0)]), [5.0, 5.0]);
-        assert!(waited(&[]).is_empty());
     }
 }

@@ -120,7 +120,7 @@ below that one of its calls falls in; a turn of no call is `words alone`.
 ## 6. The reports
 
 One line each on the question it answers, from its help line (`make help`) and its module's doc. The text
-says so where writing is the target's work (`make coordinator-handover`, `make sampler-start`, `make step-back`); a few others
+says so where writing is the target's work (`make coordinator-handover`, `make sampler-start`); a few others
 write only on an option: `make task-time SINCE=last` marks where its report ended, `make feature-report WRITE=1` writes the report
 to a file, `make agent-census OUT=` writes JSON and `turn-time --record` records its figure. Paths of the measure crate's modules
 are given whole; the reference table gives their tests.

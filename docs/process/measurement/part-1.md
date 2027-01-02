@@ -81,6 +81,9 @@ or that was not measured - the rows go by the blocking minutes, and the kinds ar
 with its kind, is `rust/gate/crates/core/src/measure/time_kind.rs`; each prints its own row above its figures, and a new subcommand
 of `karo-gate measure` that is in neither of its two lists fails that crate's test.
 
+A report that adds up a task's or a feature's commits leaves out those a revert took out again
+(`rust/gate/crates/core/src/measure/taken_out.rs`), so that a landing handed in twice counts once.
+
 **The two definitions rejected** (the same section): a session's own idle waits summed (it booked a headless page session's turns as
 blocking, 949 minutes, half the working time, and could exceed the clock); and the project's wall clock with nothing working anywhere
 (it hides research a decision truly waits on whenever unrelated work runs elsewhere).

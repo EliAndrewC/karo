@@ -407,13 +407,11 @@ fn misplaced(tree: &Path) -> Vec<String> {
         }
     }
     let index = std::fs::read_to_string(tree.join(".settings/CLAUDE.md")).unwrap_or_default();
-    for record in ["step-back.toml", "builder-policy.toml"] {
-        let entry = index
-            .split("\n- ")
-            .find(|e| e.starts_with(&format!("`{record}`")));
-        if !entry.is_some_and(|e| e.contains("Its place - never moved: ")) {
-            out.push(format!("{record}: .settings/CLAUDE.md gives it no place"));
-        }
+    let entry = index
+        .split("\n- ")
+        .find(|e| e.starts_with("`builder-policy.toml`"));
+    if !entry.is_some_and(|e| e.contains("Its place - never moved: ")) {
+        out.push("builder-policy.toml: .settings/CLAUDE.md gives it no place".to_owned());
     }
     out
 }
@@ -447,10 +445,9 @@ fn a_setting_with_no_place_or_a_wrong_one_is_named_and_a_placed_one_passes() {
     let settings = t.path().join(".settings");
     assert_eq!(
         judge(&[]),
-        ["step-back.toml", "builder-policy.toml"]
-            .map(|r| format!("{r}: .settings/CLAUDE.md gives it no place"))
+        ["builder-policy.toml: .settings/CLAUDE.md gives it no place"]
     );
-    let index = "# x\n\n- `builder-policy.toml` - a\n  Its place - never moved: b\n- `step-back.toml` - c\n  Its place - never moved: d\n";
+    let index = "# x\n\n- `builder-policy.toml` - a\n  Its place - never moved: b\n";
     std::fs::write(settings.join("CLAUDE.md"), index).unwrap();
     let never = json!("never moved: nobody asked");
     assert!(judge(&[("a", json!("general")), ("b", never.clone())]).is_empty());

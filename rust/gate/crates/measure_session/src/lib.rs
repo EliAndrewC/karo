@@ -1,4 +1,4 @@
-// What the sessions, their hooks and the reviews cost: the event log's lines, the files the builders read, the step-back bundle, each
+// What the sessions, their hooks and the reviews cost: the event log's lines, the files the builders read, each
 // yield and turn report, the handover, and the waves' and the fresh agents' tallies. `karo_gate_measure` re-exports each module and keeps
 // the command line.
 

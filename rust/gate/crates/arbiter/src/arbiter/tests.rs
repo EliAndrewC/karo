@@ -156,17 +156,6 @@ fn a_ruling_is_checked_before_anything_is_written() {
         by(json!({"ruling": "process-fault", "why": "w", "tooling_fix": "f", "fix_minutes": [1]})),
         "fix_minutes",
     );
-    refused(
-        record_ruling(
-            &own(&root),
-            "hour:999@1",
-            &json!({"ruling": "change-route", "why": "w"}),
-            "round-arbiter",
-            None,
-            false,
-        ),
-        "change-route",
-    );
     assert!(rows(&root).is_empty());
     let ok = by(
         json!({"ruling": "process-fault", "why": "w", "tooling_fix": "f", "fix_minutes": "2.5"}),
@@ -186,16 +175,6 @@ fn a_ruling_is_checked_before_anything_is_written() {
         ),
         "no active feature",
     );
-    let hour = record_ruling(
-        &own(&root),
-        "hour:999@2",
-        &json!({"ruling": "change-route", "why": "w", "what": "the route"}),
-        "round-arbiter",
-        None,
-        false,
-    )
-    .unwrap();
-    assert_eq!(hour["ruling"], json!("change-route"));
 }
 
 #[test]
@@ -550,27 +529,6 @@ fn the_rulings_tools_are_asked_by_path() {
     )
     .unwrap();
     assert!(row.get("content_key").is_none());
-    std::fs::write(
-        root.join(".git/feature-clock.json"),
-        r#"{"999-x": {"checkpoint_open_at": 5, "checkpoint_trigger": "hour:999-x@1"}}"#,
-    )
-    .unwrap();
-    let hour = record_ruling(
-        &own(&root),
-        "hour:999-x@1",
-        &json!({"ruling": "continue", "why": "w"}),
-        "round-arbiter",
-        None,
-        false,
-    )
-    .unwrap();
-    assert_eq!(hour["kind"], json!("hour"));
-    let clock: Value = serde_json::from_str(
-        &std::fs::read_to_string(root.join(".git/feature-clock.json")).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(clock["999-x"]["checkpoint_at"], json!(5));
-    assert_eq!(clock["999-x"]["checkpoints"], json!(1));
     let row = record_ruling(
         &own(&root),
         "round:spec-fidelity|999-x#1@6",

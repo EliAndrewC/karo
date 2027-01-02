@@ -8,7 +8,7 @@ use karo_os::tempdir::TempDir;
 fn a_record_missing_from_a_tree_of_this_project_is_said_with_its_path_and_the_build() {
     let t = TempDir::new("settings-missing");
     let root = t.path();
-    let rel = ".settings/step-back.toml";
+    let rel = ".settings/switches.toml";
     // a scratch world: no manifest, so a missing record reads as unset
     assert_eq!(missing(root, rel), None);
     std::fs::create_dir_all(root.join("rust")).unwrap();

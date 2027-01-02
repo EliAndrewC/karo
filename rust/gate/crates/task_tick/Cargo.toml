@@ -14,7 +14,6 @@ fancy-regex = { workspace = true }
 karo_gate_core = { path = "../core" }
 karo_gate_plan = { path = "../plan" }
 karo_gate_reviews = { path = "../reviews" }
-karo_gate_checkpoint = { path = "../checkpoint" }
 karo_gate_task_base = { path = "../task_base" }
 karo_text = { path = "../../../guard/shared/text" }
 karo_os = { path = "../../../guard/shared/os" }

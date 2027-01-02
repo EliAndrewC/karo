@@ -93,7 +93,7 @@ fn a_trigger_owes_a_block_stamped_after_it() {
         &root,
         "999-x",
         "T01",
-        "hour:999-x@2",
+        "red-gate@2",
         "B",
         Some("2026-10-17T21:40:00Z"),
     );
@@ -108,7 +108,7 @@ fn a_trigger_owes_a_block_stamped_after_it() {
         &root,
         "999-x",
         "T01",
-        "hour:999-x@2",
+        "red-gate@2",
         "B",
         Some("2026-10-17T22:00:00Z"),
     );
@@ -182,7 +182,7 @@ fn a_host_s_blocks_answer_for_a_task_built_inside_it_only_where_they_name_it() {
     assert_eq!(asked(true), "");
     // a part B owed: by a block of the host's that names it
     let at = Some("2026-10-17T21:40:00Z");
-    owe(&root, "999-x", "T03", "hour:999-x@2", "B", at);
+    owe(&root, "999-x", "T03", "red-gate@2", "B", at);
     let said = asked(false);
     assert!(said.contains("no block stamped after it - add `### T01 part B (<UTC>)` stamped at or after it, naming T03 in its items, directly after T01's other sections"), "{said}");
     let part_b = "# Plan\n\n### T01 part B (2026-10-17T21:45Z)\n\n1. the lane law\n2. R, checked\n";
@@ -208,13 +208,14 @@ fn a_section_is_asked_for_where_its_readers_read_it() {
 
 // Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
-fn an_hour_or_red_gate_ruling_owes_the_active_task_part_b() {
+fn a_red_gate_ruling_owes_the_active_task_part_b() {
     let (root, dir) = feature();
     assert_eq!(
         ruled(&root, "ask:something", Some("2026-10-17T21:40:00Z")),
         None
     );
-    assert!(ruled(&root, "hour:999-x@3", Some("2026-10-17T21:40:00Z")).is_some());
+    assert_eq!(ruled(&root, "hour:999-x@3", None), None);
+    assert!(ruled(&root, "red-gate@1", Some("2026-10-17T21:40:00Z")).is_some());
     assert!(ruled(&root, "red-gate@2", Some("2026-10-17T21:41:00Z")).is_some());
     let tasks: Vec<String> = owed_entries(&root)
         .iter()
@@ -222,9 +223,9 @@ fn an_hour_or_red_gate_ruling_owes_the_active_task_part_b() {
         .collect();
     assert_eq!(tasks, ["T01", "T01"]);
     plan_files(&dir, PLAN.replace("T01", "T09"));
-    assert!(ruled(&root, "hour:999-x@4", None).is_some());
+    assert!(ruled(&root, "red-gate@4", None).is_some());
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
-    assert_eq!(ruled(&root, "hour:999-x@5", None), None);
+    assert_eq!(ruled(&root, "red-gate@5", None), None);
 }
 
 // Asserts TASK_APPROACH_ANSWERED.trigger_answered.
@@ -235,7 +236,7 @@ fn the_heading_owe_asks_for_passes_at_a_trigger_with_seconds() {
         &root,
         "999-x",
         "T01",
-        "hour:999-x@12",
+        "red-gate@12",
         "B",
         Some("2026-10-18T10:25:14Z"),
     );
@@ -383,7 +384,7 @@ fn a_trigger_charges_every_task_in_flight_not_only_the_last_started() {
     )
     .unwrap();
     assert_eq!(in_flight(&root, &dir, "T02"), ["T02", "T01"]);
-    let msg = ruled(&root, "hour:999-x@3", Some("2026-10-17T21:40:00Z")).unwrap();
+    let msg = super::owe_in_flight(&root, "cohort@1", "B", Some("2026-10-17T21:40:00Z")).unwrap();
     assert!(msg.contains("T02 owes") && msg.contains("T01 owes"));
     assert_eq!(owed_entries(&root).len(), 2);
     // a start undone (`make task-unstart`) is no start: T01 is in flight no longer
@@ -458,7 +459,7 @@ fn a_row_for_another_task_is_not_this_task_s() {
         &root,
         "999-x",
         "T09",
-        "hour:1",
+        "red-gate@1",
         "B",
         Some("2026-10-17T21:40:00Z"),
     );
@@ -466,7 +467,7 @@ fn a_row_for_another_task_is_not_this_task_s() {
         &root,
         "888-y",
         "T01",
-        "hour:2",
+        "red-gate@2",
         "B",
         Some("2026-10-17T21:40:00Z"),
     );
@@ -516,7 +517,7 @@ fn in_the_new_layout_a_block_owed_in_a_builder_s_tree_is_owed_in_the_coordinator
         &builder,
         "999-x",
         "T01",
-        "hour:999-x@3",
+        "red-gate@3",
         "B",
         Some("2026-10-17T21:40:00Z"),
     );
@@ -597,10 +598,6 @@ fn a_red_gate_ruling_owes_one_section_for_the_batch() {
     std::fs::write(dir.join("plan-done.md"), format!("# Done\n\n{bundle}")).unwrap();
     assert_eq!(why(&dir, &root, "T02"), "");
     assert_eq!(owe_all(&root, "999-x", &[], "red-gate@x", "B", None), "");
-    // an hour's ruling still charges each task its own section
-    assert!(ruled(&root, "hour:999-x@3", Some("2026-10-17T21:41:00Z"))
-        .unwrap()
-        .contains("T02 owes"));
 }
 
 // A red gate's ruling filed in the landing's feature owes part B there, by the landing's tasks still open and not built inside another's,
@@ -645,16 +642,13 @@ fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
         ruled_for(&root, "red-gate@2", &landing, &["T63".to_owned()], None),
         Some(String::new())
     );
-    // no tasks named, or not a red gate: the active feature's flight
+    // no tasks named: the active feature's flight
     std::fs::write(
         root.join(".git/active-task"),
         json!({"feature": "999-x", "task": "T01"}).to_string(),
     )
     .unwrap();
     assert!(ruled_for(&root, "red-gate@3", &landing, &[], None)
-        .unwrap()
-        .contains("T01 owes"));
-    assert!(ruled_for(&root, "hour:999-x@3", &landing, &named, None)
         .unwrap()
         .contains("T01 owes"));
     // no checklist: nothing owed
@@ -681,7 +675,7 @@ fn withdraw_cli(root: &Path, words: &[&str], why: &str) -> crate::Reply {
 }
 
 // An owing a misfiled ruling charged is withdrawn by feature, task and trigger, its reason recorded; one whose ruling still stands for the
-// task - its `tasks` name it, or an hour ruling of that feature - or that no ruling charged is refused.
+// task (its `tasks` name it) or that no ruling charged is refused.
 // Asserts TASK_APPROACH_ANSWERED.misfiled_withdrawn.
 #[test]
 fn a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused() {
@@ -699,7 +693,6 @@ fn a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused() {
         ("T01", "red-gate@misfiled"),
         ("T02", "red-gate@misfiled"),
         ("T02", "red-gate@named"),
-        ("T01", "hour:999-x@3"),
         ("T01", "cohort@1: seed(s) 7 newly failing"),
     ] {
         owe(
@@ -712,11 +705,10 @@ fn a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused() {
         );
     }
     let rows = |root: &Path| owed_entries(root).len();
-    assert_eq!(rows(&root), 5);
+    assert_eq!(rows(&root), 4);
     let reason = "filed under the wrong feature";
     for (task, trigger, said) in [
         ("T02", "red-gate@named", "still stands for T02"),
-        ("T01", "hour:999-x@3", "still stands for T01"),
         (
             "T01",
             "cohort@1: seed(s) 7 newly failing",
@@ -736,7 +728,7 @@ fn a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused() {
         withdraw_cli(&root, &["000", "T01", "red-gate@misfiled"], reason).code,
         1
     );
-    assert_eq!(rows(&root), 5);
+    assert_eq!(rows(&root), 4);
     assert!(why(&dir, &root, "T01").contains("red-gate@misfiled"));
     let got = withdraw_cli(&root, &["999", "T01", "red-gate@misfiled"], reason);
     assert_eq!(got.code, 0, "{}", got.stderr);
@@ -758,7 +750,6 @@ fn a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused() {
         [
             "T02 red-gate@misfiled",
             "T02 red-gate@named",
-            "T01 hour:999-x@3",
             "T01 cohort@1: seed(s) 7 newly failing"
         ]
     );
@@ -836,7 +827,7 @@ fn a_tooling_task_is_asked_four_items_and_no_part_b() {
     assert_eq!(owed_entries(&root).len(), 1);
     let active = json!({"feature": "999-x", "task": "T01"}).to_string();
     std::fs::write(root.join(".git/active-task"), active).unwrap();
-    assert_eq!(super::owe_in_flight(&root, "hour:999-x@1", "B", None), None);
+    assert_eq!(super::owe_in_flight(&root, "cohort@1", "B", None), None);
     // a part B charged before the cut holds a tooling task no longer, an Approach to answer again does, by its four
     let row = |part: &str| {
         json!([{"feature": "999-x", "task": "T01", "trigger": "old", "part": part, "utc": "2026-10-17T21:40:00Z"}]).to_string()

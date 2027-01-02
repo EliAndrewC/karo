@@ -64,7 +64,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/lane_facts/src/knobs.rs refuses on it; rust/gate/crates/core/src/cohort.rs and rust/gate/crates/checkpoint/src/checkpoint.rs say it with their answer"
+      "what": "rust/guard/shared/lane_facts/src/knobs.rs refuses on it; rust/gate/crates/core/src/cohort.rs says it with its answer"
     },
     {
       "kind": "tool",
@@ -101,10 +101,6 @@
     {
       "tests": "rust/gate/programs/rest/src/tests.rs",
       "why": "the program's other verbs, which start no program of a project's list"
-    },
-    {
-      "tests": "rust/gate/crates/checkpoint/src/checkpoint/tests.rs",
-      "why": "the hour, the hold and the step-back itself, not what a missing switch file means"
     },
     {
       "tests": "rust/gate/crates/task/src/tests.rs::the_binary_s_three_verbs_are_dispatched",

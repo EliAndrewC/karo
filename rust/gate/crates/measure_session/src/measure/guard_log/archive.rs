@@ -59,8 +59,8 @@ fn json(name: &str, bytes: &[u8]) -> Option<Value> {
 }
 
 // Every archived entry of `dir`'s guard log whose archive's day `day` keeps, by file name with its bytes, the names in `live` passed over
-// (an entry still in the directory is read from there). It is for the log's other readers (`make audit`, `tool-yield`, `fix-yield`,
-// `step-back`), which read each entry whole and so cannot use the index. The archives come oldest first, each read in memory, one at a
+// (an entry still in the directory is read from there). It is for the log's other readers (`make audit`, `tool-yield`, `fix-yield`),
+// which read each entry whole and so cannot use the index. The archives come oldest first, each read in memory, one at a
 // time.
 pub fn each_archived<S: std::hash::BuildHasher>(
     dir: &Path,

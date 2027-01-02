@@ -63,7 +63,7 @@ can make the session ask in time where each constraint comes from, and whether i
   a landing, its tasks owe it, and none of the feature the tree happens to point at. Where all have landed nothing is owed.
 - **`misfiled_withdrawn`: a task held for a gate it never tripped has nothing to answer.** The reason is two words and eight characters
   or more (a GUESS), and is recorded; a shorter one is refused. Refused too where the ruling
-  stands for the task (its row names it, or it is an `hour:` ruling of that feature), where a cohort or a review charged it, and where
+  stands for the task (its row names it), where a cohort or a review charged it, and where
   no such owing is found. Instead, answer it.
 - **`set_down_waits_ruling`: work was set down as too hard when more room, within the research, would have settled it.** The arbiter asks
   that first. Any ruling in the feature's log since the last such owing frees the set-down. An owed Approach does not hold it, nor a

@@ -4,7 +4,7 @@ Look here when a check or target behaves by a switch, knob or policy and you nee
 their own make target, named in each entry.
 
 <!-- PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset -->
-Three hold what was set, each TOML and only what differs from the default, with who set it, when and why: `switches.toml`, `step-back.toml`,
+Two hold what was set, each TOML and only what differs from the default, with who set it, when and why: `switches.toml` and
 `builder-policy.toml`. One with nothing set stays, holding its comment: move or delete it and a tool finds no file, which it says,
 never taking the setting as unset.
 
@@ -46,7 +46,7 @@ never taking the setting as unset.
   added there and never written in their code. A list a project does not give is, for the readers by `list_or_own`, the one of `built-in.toml`, compiled into the tools, which a test holds to `names.toml`: it gives an empty one for none. `projects.toml` lists the projects the container holds, each by its path and its folder, and names
   the other one worked, read by `src/projects.rs` there: `make project-add` writes a row, `other` is changed by hand. `push.toml` holds the rows of the project's own work in the push's checks (`src/push_rows.rs`; a project with none is asked the tools' own). Every other file lists programs the tools start and build on none of, one kind to a file, each
   `<name> = "<program and its words>"`, read by `src/listed.rs` there and started by `rust/guard/shared/os/src/listed.rs`: `commands.toml` holds the
-  commands (`reviews-owed`: the reviews it owes, for the hourly checkpoint; the verbs of `karo-gate` that are the project's), `measures.toml` the reports `karo-gate measure` starts for a name that is none of its own. A Rust one is started as `karo-gate.sh project <its folder>`. This project's own programs stand in `rust/maps/`. `decisions-elsewhere.json` lists the process
+  commands (the verbs of `karo-gate` that are the project's), `measures.toml` the reports `karo-gate measure` starts for a name that is none of its own. A Rust one is started as `karo-gate.sh project <its folder>`. This project's own programs stand in `rust/maps/`. `decisions-elsewhere.json` lists the process
   decisions cited here whose cards another project holds, each with the rules cited, read by `karo-gate check process-idents`. Edited by hand.
   Its place - never moved: the names of what stands in this repository, and no figure judges them.
 - `builder-policy.toml` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git), set by the GM's words alone, and the
@@ -75,8 +75,6 @@ never taking the setting as unset.
 - `validation-report.html.jinja`, `validation-report.txt.jinja` - the same of `make validation-report` (its fields: `validations.rs` beside that file).
 - `report-parts.html.jinja`, `report-parts.txt.jinja` - what the pages, and the short texts, of those two reports have in common: the steps' plain names, the
   look, how a step is told. A change here shows on both, so both commands' `CHECK=1` is asked.
-- `step-back.toml` - the hourly step-back checkpoint, `off` to suspend it (`make step-back-off`, `make step-back-on`).
-  Its place - never moved: an on/off switch, set on the GM's word and unmoved since 2026-10-21.
 Lists that stood here are beside the tools that read them, under `rust/gate/crates/` but for the last: in `checks/`, `builder-steps.json`
 (`make builder-steps`), `ledger-readers.jsonl`, `md-rolling.jsonl`, `md-size-baseline.jsonl` and `tool-registry.json`; in `process_checks/`,
 `process-citation-baseline.jsonl`; `claims/claims-deferred.json`,

@@ -1,7 +1,5 @@
 // Three sides of a settings file: one value given twice, two values, and what each side did alone.
 
-use karo_text::settings_file::{STEP_BACK, SWITCHES};
-
 use super::merged;
 
 const HEAD: &str = "# the switches\n";
@@ -15,7 +13,7 @@ fn table(name: &str, entry: &str) -> String {
 }
 
 fn done(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
-    merged(SWITCHES, [base, ours, theirs])
+    merged([base, ours, theirs])
 }
 
 // The stop of 2026-12-26: `small-change-lines=100` set twice, a minute apart. Catches a merge that stops on it, and one that takes a
@@ -72,26 +70,11 @@ fn the_comments_are_those_of_the_side_that_changed_them() {
     );
 }
 
-// The step-back's file is one entry with no table.
-// Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
-#[test]
-fn a_file_of_one_setting_goes_by_the_same_rule() {
-    let of = |state: &str, utc: &str| HEAD.to_owned() + &one(state, "w", utc);
-    let step = |sides| merged(STEP_BACK, sides);
-    let (first, second) = (of("off", "1"), of("off", "2"));
-    assert_eq!(step([HEAD, &first, &second]), Ok(second.clone()));
-    assert_eq!(step([&first, HEAD, &first]), Ok(HEAD.to_owned()));
-    assert_eq!(
-        step([HEAD, &first, &of("on", "2")]),
-        Err("both sides changed a record differently: the setting".to_owned())
-    );
-}
-
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn a_file_that_does_not_read_as_settings_stops() {
     assert_eq!(done("", "a = 1\n", ""), Err("a is no table".to_owned()));
     for sides in [["[", "", ""], ["", "[", ""], ["", "", "["]] {
-        assert!(merged(SWITCHES, sides).is_err());
+        assert!(merged(sides).is_err());
     }
 }

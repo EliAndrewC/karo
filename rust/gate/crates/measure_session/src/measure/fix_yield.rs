@@ -10,8 +10,6 @@
 // - no outcome record: a tool never seen in use or whose record cannot show an outcome, or no tool found;
 // - record too new: a tool first seen under 7 days ago;
 // - doing nothing.
-//
-// The step-back bundle's `fix-yield.md` is this report, read in process (`stepback_bundle.rs`).
 
 use std::collections::BTreeSet;
 use std::path::{Component, Path, PathBuf};

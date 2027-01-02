@@ -9,7 +9,6 @@ fn run(a: &[&str]) -> karo_gate_core::Reply {
 
 // Each verb with a line it refuses, the exit it refuses with, and words only that tool says.
 const REFUSED: &[(&[&str], i32, &str)] = &[
-    (&["checkpoint", "--nope"], 2, "checkpoint"),
     (&["census", "--nope"], 2, "reviews census"),
     (&["calibration", "--nope"], 2, "reviews calibration"),
     (&["ledger-lint", "/no/such"], 1, "reviews ledger-lint"),

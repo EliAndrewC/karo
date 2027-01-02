@@ -12,9 +12,7 @@ omitClaudeMd: true
 Only when a guard refuses with "a tripwire is owed its ruling first" and names `make arbiter-bundle TRIGGER=<id>`. A trigger is
 one of: a check's round past its cap on one page, pop-up or map (`round:`), an edit that put back text an earlier edit replaced
 (`reversal:`), a second red `make done` in a row (`red-gate`), check dispatches out of proportion to the change (`cascade`).
-Dispatch it on that MANIFEST and nothing else. And on the feature's hour (`hour:`): when `make tick` refuses because the
-feature's hourly checkpoint is due, `make step-back` opens it and builds a step-back bundle; dispatch this agent on that
-MANIFEST (feature 383).
+Dispatch it on that MANIFEST and nothing else.
 
 # The round arbiter (feature 375, FR-011)
 
@@ -34,7 +32,7 @@ decide whether another round is worth its cost, whether what stands is good enou
 the fault.
 
 Everything else you need is in the bundle's `MANIFEST.md` and the files beside it; read nothing more in the repository than the facts
-below (and, on an hour trigger, its own section). Send the reads you know you need in one message.
+below. Send the reads you know you need in one message.
 
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->
 **Check the facts your ruling turns on, as they stand today, before you rule** (S2251). A ruling binds, so a wrong fact in it binds
@@ -118,7 +116,7 @@ UNRESEARCHED, a GUESS, a CONVENTION or a convenience (the claims and the session
   routes. More room is not free license: a size or spacing the research does fix stays where the research puts it.
 - If the bundle shows the session defending such a number as though it were a requirement (refusing maps, filing rows, adding
   rounds to hold it), say so in `why`.
-- A pattern a tool could catch earlier is your `tooling_fix` - when it clears question 3's bar.
+- A pattern a tool could catch earlier is your `tooling_fix` - when it clears the bar for one (below).
 
 ## No exactness standard: everything works, not bitwise identical (the GM, 2026-11-18)
 
@@ -160,7 +158,7 @@ BATCH=1 FILE=<that file> AS=round-arbiter`. A batch `tooling_fix` is one fix for
 
 <!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held -->
 
-Any tooling change you recommend - under any ruling, whether or not it caused the loop you judged, and only past question 3's
+Any tooling change you recommend - under any ruling, whether or not it caused the loop you judged, and only past the
 bar (a cost MEASURED of 10 minutes or more of session time, timed from the bundle, or a defect that reached main) - goes in `tooling_fix`: one sentence naming the tool, the change and the cost it measured (a guard that let a known hazard through, a command that misled, a bundle that hid
 what it needed). Beside it, `fix_minutes`, the cost you measured: the minutes the session waited, never minutes that ran beside its work (the GM, 2026-12-23, RN-243), which a sentence of
 `tooling_fix` may name apart; the record refuses a fix without it, and `make fix-yield`
@@ -168,11 +166,9 @@ later reads what the fix's tools did since it was made (feature 385 T119, featur
 with its test, before its next tick; one that would overhaul a process is declined (`make arbiter-fix-declined`), which writes it as a question for the GM
 owed escalation-check. Nobody files it.
 
-## An hour trigger: step back over the hour (feature 383)
-
-On an `hour:<feature>@<n>` trigger, **before anything else read `docs/process/reviews/round-arbiter-hour.md` WHOLE**, in the checkout
-you run in. It holds the four questions you ask of the hour, its two rulings
-(`continue` or `change-route`) and its reply's form. Rule on no hour without it; if you cannot read it, say so in place of a ruling.
+Below the bar name none, and none is a good outcome: 49 of the first 60 hours the arbiter once ruled on named a fix, many of them repairs to an
+earlier fix's guard, which says the machinery grows faster than it helps. When a guard misfired, ask FIRST whether it should exist at all
+or be simplified: a fix that removes or narrows is preferred to one that adds a rule around it.
 
 ## Reply and record
 

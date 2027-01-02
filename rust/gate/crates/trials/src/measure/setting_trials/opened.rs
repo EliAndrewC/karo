@@ -12,7 +12,7 @@ use karo_lane_facts::knobs;
 use karo_lane_facts::knobs::list::{Place as Judged, LIST};
 use karo_lane_facts::watch_filing::Filing;
 use karo_text::layout::Layout;
-use karo_text::settings_file::{committed, entries, STEP_BACK as STEP_BACK_FILE, SWITCHES};
+use karo_text::settings_file::{committed, entries, SWITCHES};
 use serde_json::{json, Map, Value};
 
 use super::record::{self, append, at, look_at, said, text};
@@ -20,10 +20,6 @@ use super::sheet::{Sheet, GENERAL};
 use super::Place;
 use crate::measure::how_sure::stamp;
 
-// The hourly step-back, whose record is a file of its own and whose place is a line of the settings' index.
-const STEP_BACK: &str = "step-back";
-const STEP_BACK_DEFAULT: &str = "on";
-const INDEX: &str = ".settings/CLAUDE.md";
 const KINDS: [&str; 3] = ["compiled", "documentation", "research"];
 
 // A setting that the record holds at another value than HEAD's.
@@ -33,25 +29,19 @@ struct Moved {
     entry: Value,
 }
 
-// The entries of `file` as it stands and as HEAD has it, a switch in both as the project reads it ([`knobs::followed`]).
-fn both(tree: &Path, file: &str) -> [Map<String, Value>; 2] {
-    let followed = |t: String| match file {
-        SWITCHES => knobs::followed::record(tree, t),
-        _ => t,
-    };
-    let now = std::fs::read_to_string(tree.join(file)).ok();
+// The switches' entries as they stand and as HEAD has them, both as the project reads them ([`knobs::followed`]).
+fn both(tree: &Path) -> [Map<String, Value>; 2] {
+    let followed = |t: String| knobs::followed::record(tree, t);
+    let now = std::fs::read_to_string(tree.join(SWITCHES)).ok();
     [
         now.and_then(|t| entries(&followed(t)).ok())
             .unwrap_or_default(),
-        committed(file, |p| git_show(tree, "HEAD", p).map(followed)).unwrap_or_default(),
+        committed(SWITCHES, |p| git_show(tree, "HEAD", p).map(followed)).unwrap_or_default(),
     ]
 }
 
 // The value a setting has with no entry; none where nothing names the setting any more.
 fn default_of(tree: &Path, setting: &str) -> Option<String> {
-    if setting == STEP_BACK {
-        return Some(STEP_BACK_DEFAULT.to_owned());
-    }
     knobs::knob(tree, setting).ok().map(|k| k.default)
 }
 
@@ -83,16 +73,12 @@ fn set_since(
 
 // What was set in `tree` since its last commit, `by` the reason and time of the set.
 fn moved(tree: &Path, by: (&str, &str)) -> Vec<Moved> {
-    let [now, head] = both(tree, SWITCHES);
+    let [now, head] = both(tree);
     let gone = head.keys().filter(|k| !now.contains_key(*k));
-    let mut found: Vec<Moved> = now
-        .keys()
+    now.keys()
         .chain(gone)
         .filter_map(|s| set_since(tree, s, [now.get(s), head.get(s)], by))
-        .collect();
-    let [now, head] = both(tree, STEP_BACK_FILE).map(Value::Object);
-    found.extend(set_since(tree, STEP_BACK, [Some(&now), Some(&head)], by));
-    found
+        .collect()
 }
 
 // `FIRST=`'s kinds, and the words among them that name none.
@@ -106,34 +92,19 @@ pub fn kinds(first: &str) -> (Vec<String>, Vec<String>) {
 
 // `text` with `setting`'s place, a `never moved`, made `general`; none where its place is another.
 fn placed(text: &str, setting: &str) -> Option<String> {
-    let (row, open, close, general) = if setting == STEP_BACK {
-        (
-            "- `step-back.toml`".to_owned(),
-            "Its place - ",
-            "\n",
-            "general.",
-        )
-    } else {
-        (
-            format!("\n  \"{setting}\": {{"),
-            "\"place\": \"",
-            "\"",
-            GENERAL,
-        )
-    };
-    let row = text.find(&row)?;
+    let open = "\"place\": \"";
+    let row = text.find(&format!("\n  \"{setting}\": {{"))?;
     let from = row + text[row..].find(open)? + open.len();
-    let to = from + text[from..].find(close)?;
+    let to = from + text[from..].find('"')?;
     text[from..to]
         .starts_with("never moved:")
-        .then(|| format!("{}{general}{}", &text[..from], &text[to..]))
+        .then(|| format!("{}{GENERAL}{}", &text[..from], &text[to..]))
 }
 
 // The place of a setting that was held never moved, now that it was: `general`. Whether it changed.
 fn no_longer_still(tree: &Path, setting: &str) -> Result<bool, String> {
-    let file = if setting == STEP_BACK { INDEX } else { LIST };
-    let path = tree.join(file);
-    let told = |e: std::io::Error| format!("{file}: {e}");
+    let path = tree.join(LIST);
+    let told = |e: std::io::Error| format!("{LIST}: {e}");
     let text = std::fs::read_to_string(&path).map_err(told)?;
     let Some(new) = placed(&text, setting) else {
         return Ok(false);

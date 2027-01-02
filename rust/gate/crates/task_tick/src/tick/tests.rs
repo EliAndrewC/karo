@@ -514,10 +514,10 @@ fn a_part_a_trigger_owes_holds_the_tick() {
         all.unwrap().remove(0).refusal
     };
     assert_eq!(asked(Section::Owed), "");
-    let row = serde_json::json!([{"feature": "9001-x", "task": "T05", "trigger": "hour:9001-x@2", "part": "B", "utc": "2026-10-17T21:40:00Z"}]);
+    let row = serde_json::json!([{"feature": "9001-x", "task": "T05", "trigger": "red-gate@2", "part": "B", "utc": "2026-10-17T21:40:00Z"}]);
     put(&root, ".git/approach-owed.json", &row.to_string());
     let said = asked(Section::Owed);
-    let want = "hour:9001-x@2 at 2026-10-17T21:40:00Z owes T05 the checklist's part B";
+    let want = "red-gate@2 at 2026-10-17T21:40:00Z owes T05 the checklist's part B";
     assert!(said.contains(want), "{said}");
     // a build half's hand-in ticks nothing and is not asked; the tick asks whatever the hand-in was
     assert_eq!(asked(Section::Closing), "");

@@ -17,7 +17,6 @@ covers: rule: a main-session wait slower than POLL_CHECK_S is refused; a file wa
 covers: rule: a turn may not end while the session's own make run is still going (docs/process/guards/CLAUDE.md)
 covers: rule: the coordinator wakes on a backgrounded make lane-wait until an owed line appears (rust/gate/CLAUDE.md)
 covers: rule: a third check round on one unit, a second red gate in a row or the sixth plan round waits for the round arbiter's ruling (CLAUDE.md, docs/process/reviews.md, docs/process/feature-work.md)
-covers: rule: make tick waits at the hourly checkpoint for make step-back and the arbiter's ruling (docs/process/reviews.md)
 covers: rule: glyph checks are due only an hour into a feature; an early dispatch is refused (docs/process/reviews.md)
 covers: rule: a landing waits for its claims round, run beside the gate; a check in flight is waited on, a refusal no wait cures stops at once (CLAUDE.md, rust/gate/CLAUDE.md, docs/process/guards/CLAUDE.md)
 covers: rule: a killed runner's gate holding the lane's tree is waited out before the tree is brought (rust/gate/CLAUDE.md)

@@ -1,4 +1,4 @@
-# The iteration switches and the validation tiers' settings; the hourly step-back turned off and on.
+# The iteration switches and the validation tiers' settings.
 
 # PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at
 # THE TRIAL A SET OPENS (529 T11), run by every recipe that sets a setting, after the value is written and before its commit: it finds what was
@@ -72,13 +72,3 @@ _switch:
 	@$(SWITCH) set $(AXIS) $(STATE) --why "$$REASON"
 	@$(TRIAL_BEGAN)
 	@MSG="chore: $$MSG - $$REASON" "$(TOOLS_AT)/scripts/gates/karo-gate.sh" lane setting-filed
-
-# the switch's file, in $f; in $i the settings' index,
-# whose line of the step-back says how a value of it is judged and changes at its first set (529 T11)
-STEP_BACK_FILE = f=.settings/step-back.toml; i=.settings/CLAUDE.md; [ -f "$$i" ] || i=$$f
-# PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
-step-back-off:  ## [project] suspend the hourly step-back, not remove it: the hour comes due for nothing until step-back-on; the tripwire rulings stay (feature 405 T43)   REASON="..."
-	@cd "$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" reviews checkpoint switch off --why "$$REASON" && { $(TRIAL_BEGAN); } && $(STEP_BACK_FILE) && git add "$$f" "$$i" && git commit -q -m "chore: the hourly step-back suspended - $$REASON" -- "$$f" "$$i" && echo "committed $$f"
-# PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
-step-back-on:   ## [project] resume the hourly step-back (feature 405 T43)   REASON="..."
-	@cd "$$(git rev-parse --show-toplevel)" && "$(TOOLS_AT)/scripts/gates/karo-gate.sh" reviews checkpoint switch on --why "$$REASON" && { $(TRIAL_BEGAN); } && $(STEP_BACK_FILE) && git add "$$f" "$$i" && git commit -q -m "chore: the hourly step-back resumed - $$REASON" -- "$$f" "$$i" && echo "committed $$f"

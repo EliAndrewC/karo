@@ -91,18 +91,9 @@ next hour. A change with no live feature (none named, or the named one closed) o
 names the glyph units waiting and when they come due; the pair guard refuses an early glyph dispatch (`GLYPH_DUE_OK="<why>"`).
 The other checks are owed on their occasion, as the table says.
 
-<!-- PROCESS: SESSION_STEPS_BACK_HOURLY.tick_held -->
-<!-- PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends -->
 <!-- PROCESS: REVIEW_ON_GREEN_GATE.gate_as_typed -->
-**The hourly checkpoint** (feature 383, the GM 2026-10-12, `F383/request.md`, "Feature 383 - the GM's request"). The glyph
-clock is the feature's checkpoint. When its hour is up, `make tick` refuses until `make step-back` has opened the checkpoint
-and the round arbiter has ruled on its step-back bundle (a loop, packing against an unresearched number, a slow step or a
-misfiring guard, something for the GM - `.claude/agents/round-arbiter.md`, "An hour trigger"), and every review unit owed at
-that moment has been dispatched (`make verify` writes one prompt per unit). No escape. A review is never asked at a gate's
-start or held at a turn's end: since feature 383 it comes due at the checkpoint or at the landing (`review-gate.sh`), the
-one place the delta against main is the thing about to land. **Suspended, not removed** (feature 405 T43, the GM 2026-10-21:
-*"let's suspend but not remove the hourly step-back"*): while `.settings/step-back.toml` reads `off` the hour comes due for nothing
-and its units come due at the landing; `make step-back-on REASON=` resumes it. The tripwire rulings are unaffected.
+A review is never asked at a gate's start or held at a turn's end: since feature 383 it comes due at the glyph hour or at the landing
+(`review-gate.sh`), the one place the delta against main is the thing about to land.
 
 <!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses -->
 **The ledger measures it.** Every pass is a row of the ledger's measured table - the check, each finding's class, whether the

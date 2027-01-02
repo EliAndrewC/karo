@@ -111,7 +111,6 @@ static ENTRIES: karo_project::Kept<Vec<(&str, Rule)>> = karo_project::Kept::new(
         ("verify-gate.log", Rule::MoveIn),
         // state, written by the clone, with a namesake - moved in, the checkout's renamed `<name>.pre-463`
         ("arbiter-owed.json", Rule::MoveIn),
-        ("checkpoint-admitted", Rule::MoveIn),
         ("checks-open.json", Rule::MoveIn),
         ("escalation-state.json", Rule::MoveIn),
         ("gate-green-hooks", Rule::MoveIn),

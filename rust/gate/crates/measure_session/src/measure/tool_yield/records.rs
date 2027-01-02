@@ -51,7 +51,7 @@ pub fn utc(text: &str) -> f64 {
 
 // Each JSON object of a JSONL file handed to `fold` as its line is read, none kept here. Bytes that are not UTF-8 are replaced, the text
 // is split at every line break `splitlines` knows, and a line that is not a JSON object is skipped; there is none where `path` is no
-// file. The step-back's readers read through it too.
+// file.
 //
 // # Errors
 //

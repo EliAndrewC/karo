@@ -56,7 +56,7 @@ gives the last commit a quarter's weight, so a single long commit that several s
 
 **Where the samples are.** `<git common dir>/l7r-events/samples/mem-samples.jsonl`, a folder of its own under the event logs'
 directory and not a file beside them: every reader of `l7r-events/` takes a `.jsonl` there for a feature's event log (the
-hook's launch lookup scans the most recently written first, `make task-time` and the step-back bundle read each, and
+hook's launch lookup scans the most recently written first, `make task-time` reads each, and
 `make open-features` calls a clone active by the newest file's time), and none descends into a folder.
 
 **What a row means.** A row of the report is the samples at which that many pool trees were HELD by the registry. A held tree's

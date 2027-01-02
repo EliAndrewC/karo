@@ -220,8 +220,6 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("lane promotion-fix", "promotion-fix"),
     ("lane promotion-mend", "promotion-mend"),
     ("record found close", "found-close"),
-    ("reviews checkpoint switch off", "step-back-off"),
-    ("reviews checkpoint switch on", "step-back-on"),
     ("reviews coverage-checked", "coverage-checked"),
     ("reviews note-mark", "note-mark"),
     ("reviews discharge", "review-discharge"),
@@ -260,7 +258,6 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("reviews prereq accept", "review-accept"),
     ("reviews prereq fixed", "review-fixed"),
     ("reviews prereq verdict", "review-verdict"),
-    ("reviews checkpoint open", "step-back"),
     ("reviews agent-sync", "agent-sync"),
 ];
 

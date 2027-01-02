@@ -88,7 +88,6 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "arbiter-fix-done",
             "arbiter-fix-declined",
             "gm-escalated",
-            "step-back",
         ],
     ),
     // DOCS: what builds a page that someone reads.

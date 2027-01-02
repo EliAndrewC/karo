@@ -3,8 +3,7 @@
 //
 // A TURN is an assistant reply that follows a tool result: its time is from the tool result to the reply. Each turn's context is the
 // input tokens it read (cached, cache-written and fresh) and its output tokens are what it wrote. A least-squares fit of time on context
-// and output says how much of the model time the context's size explains. The step-back bundle's model time is the sum of these turns
-// (`stepback_bundle.rs`).
+// and output says how much of the model time the context's size explains.
 
 use std::path::Path;
 

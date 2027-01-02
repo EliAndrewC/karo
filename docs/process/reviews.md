@@ -14,7 +14,6 @@ This file is split by its own headings into 2 parts, each within the 20,000-byte
 Beside them, each a section of an agent's own file, read by that agent alone (500 T45):
 
 - [spec-fidelity-mode-2.md](reviews/spec-fidelity-mode-2.md): `spec-fidelity`'s review of a whole specification
-- [round-arbiter-hour.md](reviews/round-arbiter-hour.md): `round-arbiter`'s step back over an hour of work
 
 And one the session alone reads: [record-checks-dispatch.md](reviews/record-checks-dispatch.md), when `quote-check` and `record-format` are
 dispatched and why on their model (500 T66).

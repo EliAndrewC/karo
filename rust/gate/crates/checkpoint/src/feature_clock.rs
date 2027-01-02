@@ -1,6 +1,6 @@
 // The clock of a feature's own time: which feature is worked on, when its work began or it was last reopened, and its entry in
-// `<git dir>/feature-clock.json`, `{<feature>: {"reopened", ...}}`, where the checkpoint keeps its state too. What a check due by the hour
-// asks: the hourly checkpoint here, and the project's own checks.
+// `<git dir>/feature-clock.json`, `{<feature>: {"reopened", ...}}`, where the project's checks keep their state too. What a
+// check of the project's that is due by the hour asks.
 
 use karo_text::env::Rooted;
 use std::path::Path;
@@ -9,22 +9,19 @@ use serde_json::{json, Map, Value};
 
 use super::{git, gitdir, iso_seconds, read_object, write_json};
 
-// An hour of the feature's time.
-// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work
-pub const HOUR_S: f64 = 3600.0;
 // The clock, in the git dir.
-pub const CLOCK: &str = "feature-clock.json";
-// The pair guard's `dispatched[<slug>].at`.
+const CLOCK: &str = "feature-clock.json";
+// The file of the pair guard's `dispatched[<slug>].at`, in the git dir.
 pub const PAIRING: &str = "pairing-state.json";
 // How many commits back the reopening is looked for: far more than the 57 of the busiest hour a feature directory has had.
-// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work
+// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening
 const REOPEN_WALK: usize = 200;
 // The states `make open-features` reads as closed.
 const CLOSED: [&str; 2] = ["closed", "done - GM review pending"];
 
 // The feature whose hour is kept, or "": the one `.tooling/feature.json` names, where it exists and `make open-features`
 // does not read it closed.
-// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work
+// PROCESS: GLYPH_CHECK_HOURLY.landing_due
 #[must_use]
 pub fn active_feature(root: &Rooted, state: &dyn Fn(&Path) -> String) -> String {
     let Some(d) = karo_check_rounds::checks::arbiter::feature_dir_in(root, "", root.reader())
@@ -42,21 +39,18 @@ pub fn active_feature(root: &Rooted, state: &dyn Fn(&Path) -> String) -> String 
 
 // The kinds of line in the event log that mark no event of the session: a background run's `BgEnd`, and a `Phase`, which a tool or a
 // hook writes beside the events. They are the `measure` crate's `events::ASIDE`, which this crate cannot import, since `measure` is
-// built on it. Whatever reads a line's time passes them over first: a `Phase` line written first would be taken for the feature's start
-// (`first_event`), and one inside an idle stretch would split it (`checkpoint.rs`'s `idle`).
-pub const ASIDE: [&str; 2] = ["BgEnd", "Phase"];
+// built on it. A `Phase` line written first would be taken for the feature's start (`first_event`).
+const ASIDE: [&str; 2] = ["BgEnd", "Phase"];
 
 // Is the log's line a session's event, not one of the kinds `ASIDE` names?
-#[must_use]
-pub fn is_event(line: &Value) -> bool {
+fn is_event(line: &Value) -> bool {
     !ASIDE.contains(&line.get("ev").and_then(Value::as_str).unwrap_or(""))
 }
 
 // When the feature began in this clone: the first event of `<git dir>/karo-events/<feature>.jsonl`, or None. Lines of the kinds in
 // `ASIDE` are passed over; the first other line decides it, and one that cannot be parsed (a blank one, or one not UTF-8) means None.
 // The log can be tens of megabytes and every Agent call asks this, so it is read only as far as that line.
-#[must_use]
-pub fn first_event(root: &Path, feature: &str) -> Option<f64> {
+fn first_event(root: &Path, feature: &str) -> Option<f64> {
     use std::io::BufRead;
     let path = gitdir(root)?
         .join("karo-events")
@@ -75,7 +69,7 @@ pub fn first_event(root: &Path, feature: &str) -> Option<f64> {
 
 // When the feature was last reopened: the newest commit to its directory after which its state is open where the change before it left
 // it closed. The answer is kept in the clock under the directory's newest commit, since the walk that finds it is slow.
-// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work
+// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening
 pub fn last_reopening(root: &Path, feature: &str, since: f64) -> Option<f64> {
     let dir = karo_gate_core::spec_dir::rel(root, feature);
     let newest = git(root, &["log", "-1", "--format=%H", "--", &dir]).unwrap_or_default();
@@ -146,7 +140,7 @@ pub fn entry<'a>(clock: &'a mut Map<String, Value>, feature: &str) -> &'a mut Ma
 }
 
 // When the feature's hour began: the later of its first event and its most recent reopening, or None with no event log.
-// PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work
+// PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening
 #[must_use]
 pub fn feature_start(
     root: &Path,

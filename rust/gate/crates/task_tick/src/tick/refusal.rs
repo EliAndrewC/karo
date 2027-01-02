@@ -1,5 +1,5 @@
 // Every reason `make tick` refuses a task, asked before anything is written: the plan's review and its Approach block, an open research
-// box, a spec that waits on an open feature, a hand-in the lane ejected, an open arbiter tooling fix, the hourly checkpoint, a wording-only
+// box, a spec that waits on an open feature, a hand-in the lane ejected, an open arbiter tooling fix, a wording-only
 // task's commits, and a "landed" note over work that is not on main.
 
 use std::fmt::Write as _;
@@ -480,7 +480,7 @@ struct Judged<'a> {
 }
 
 // Each ask of a tick, its words where it refuses and empty where it does not.
-fn asked_of(ask: &Ask, boxes: bool, judged: &Judged<'_>) -> Raise<[String; 10]> {
+fn asked_of(ask: &Ask, boxes: bool, judged: &Judged<'_>) -> Raise<[String; 9]> {
     let Ask {
         root, dir, task, ..
     } = *ask;
@@ -504,13 +504,12 @@ fn asked_of(ask: &Ask, boxes: bool, judged: &Judged<'_>) -> Raise<[String; 10]> 
         ejected_refusal(root, dir, task, ask.repair.as_deref()),
         // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
         // an open tooling fix holds the tick, but not one landing with this landing's tasks, nor one being worked that this task has no
-        // part in; then the hourly checkpoint
+        // part in
         {
             use karo_gate_reviews::reviews::closing::landing;
             let all = [landing::of(dir, &ask.landing), ask.batch.clone()].concat();
             landing::fix_hold_landing(dir, root, &all, &[task.to_owned()])
         },
-        karo_gate_checkpoint::checkpoint::hold(root, None),
         // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
         // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
         // PROCESS: TASK_APPROACH_ANSWERED.trigger_answered

@@ -578,9 +578,9 @@ fn the_verbs_report_what_is_owed_after_and_read_the_active_feature() {
     assert!(run(&root, &["door", "active-task", &top])
         .stdout
         .contains("375-x"));
-    assert!(run(&root, &["approach", "ruled", "hour:1"])
+    assert!(run(&root, &["approach", "ruled", "red-gate@1"])
         .stdout
-        .contains("approach owed: hour:1"));
+        .contains("approach owed: red-gate@1"));
     assert_eq!(super::cli(&["no-such-verb".to_owned()], &root).code, 2);
 }
 

@@ -9,9 +9,7 @@ use karo_os::work_base;
 use karo_text::env::Rooted;
 use serde_json::{json, Map, Value};
 
-use super::{
-    accept_answers, gm_question, py_repr, py_str, text, utc_now, written, Stop, HOUR_TRIGGER,
-};
+use super::{accept_answers, gm_question, py_repr, py_str, text, utc_now, written, Stop};
 
 // These are in `reviews::closing` because the closing check reads them too and `reviews` cannot build on this crate.
 use karo_gate_reviews::reviews::closing::{landing, open_fixes};
@@ -60,20 +58,14 @@ pub fn pend_at_hand_in(
     }
 }
 
-// The feature directory whose log holds `trigger` open: the active feature, the one an hour trigger names, every feature of the
+// The feature directory whose log holds `trigger` open: the active feature, every feature of the
 // tree and the standalone tasks' home, then the clone's that the tree lacks ([`landing::held_homes`]). Those last are features that `make file-staged` held back,
 // which stand in the clone alone, so that a pool tree handing in such a fix would otherwise find none.
 pub(super) fn fix_home(root: &Rooted, trigger: &str) -> Option<PathBuf> {
     let active = core::feature_dir_in(root, "", root.reader());
-    let named = HOUR_TRIGGER
-        .captures(trigger)
-        .ok()
-        .flatten()
-        .map(|c| spec_dir::dir(root, &c[1]));
     let all = karo_records::features::rulings::homes(root);
-    [active, named]
+    active
         .into_iter()
-        .flatten()
         .chain(all)
         .chain(landing::held_homes(root))
         .find(|d| d.is_dir() && open_fixes(d).iter().any(|(t, _)| t == trigger))

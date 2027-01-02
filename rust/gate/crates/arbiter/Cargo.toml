@@ -11,7 +11,6 @@ karo_gate_core = { path = "../core" }
 karo_gate_plan = { path = "../plan" }
 karo_gate_reviews = { path = "../reviews" }
 karo_gate_round_marks = { path = "../round_marks" }
-karo_gate_checkpoint = { path = "../checkpoint" }
 karo_text = { path = "../../../guard/shared/text" }
 karo_os = { path = "../../../guard/shared/os" }
 karo_project = { path = "../../../guard/shared/project" }

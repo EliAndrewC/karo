@@ -24,8 +24,8 @@ pub use karo_gate_measure_lane::measure::{
 };
 pub use karo_gate_measure_session::measure::{
     bash_calls, builder_context, builder_turns, event_log, fix_yield, guard_log, handover,
-    hook_output, pre_review, reads, review_yield, standard_change, stepback_bundle, tool_yield,
-    turn_time, wave_report, words_said,
+    hook_output, pre_review, reads, review_yield, standard_change, tool_yield, turn_time,
+    wave_report, words_said,
 };
 // The reports of task and gate time are four crates, cut by who else reads them: the sessions' reports read `measure_where` alone, and the
 // hand-in that and `measure_usage`.
@@ -110,14 +110,6 @@ fn timed(name: &str, args: &[String], root: &Path) -> crate::Reply {
         }
         Some("where-time") => where_time::cli(rest, &home().join(".claude/projects")),
         Some("event-log") => event_log::cli(rest, &mut std::io::stdin()),
-        Some("step-back") => stepback_bundle::cli(
-            rest,
-            &stepback_bundle::Env {
-                home: home(),
-                now: tool_yield::now(),
-                base: karo_text::env::Rooted::process("."),
-            },
-        ),
         Some("fix-yield") => fix_yield::cli(rest, &home()),
         Some("tool-yield") => tool_yield::cli(rest, root, &home()),
         Some("turn-time") => turn_time::cli(rest),
@@ -214,7 +206,7 @@ fn later(name: &str, args: &[String], root: &Path) -> crate::Reply {
     }
 }
 
-const USAGE: &str = "usage: karo-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | high-effort | format-repeats | yaml-errors | usage-report | ttt | compare | how-sure | reviewer-step | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | task-origins | docs-audit | reads | bash-calls | words-said | builder-context | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tool-builds | builders-table | build-lengths | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | lane-events | audit | spec\n";
+const USAGE: &str = "usage: karo-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | high-effort | format-repeats | yaml-errors | usage-report | ttt | compare | how-sure | reviewer-step | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | task-origins | docs-audit | reads | bash-calls | words-said | builder-context | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tool-builds | builders-table | build-lengths | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | lane-events | audit | spec\n";
 
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 // The report `name` of the project's own list, started with the words `rest`; `usage` where the project lists none of that name either, and
@@ -297,7 +289,6 @@ mod tests {
         assert_eq!(ask(&["where-time"]), 2);
         assert_eq!(ask(&["task-progress", "--nope"]), 2);
         assert_eq!(ask(&["event-log"]), 2);
-        assert_eq!(ask(&["step-back"]), 2);
         assert_eq!(ask(&["fix-yield"]), 2);
         // a directory with no lane log is said, not answered with the usage
         assert_eq!(ask(&["pre-review", "--common", &there]), 1);

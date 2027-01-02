@@ -74,12 +74,3 @@ fn a_setting_set_and_put_back_leaves_the_file_as_it_was() {
         assert_eq!(with(&set, "c", None).unwrap(), was);
     }
 }
-
-// Catches a file of one entry that keeps an old line, or loses the words it opens with.
-#[test]
-fn a_file_of_one_entry_is_written_under_its_comments() {
-    let new = entry("off", "y");
-    let text = alone("# w\nstate = \"on\"\nutc = \"z\"\n", Some(&new));
-    assert_eq!(text, "# w\nstate = \"off\"\nwhy = \"y\"\n");
-    assert_eq!(alone(&text, None), "# w\n");
-}

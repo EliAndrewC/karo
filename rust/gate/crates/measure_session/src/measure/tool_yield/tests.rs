@@ -1,4 +1,4 @@
-// The tools of a scratch repository and their numbers; `repo` is the fixture `fix_yield`'s and the step-back's tests build on.
+// The tools of a scratch repository and their numbers; `repo` is the fixture `fix_yield`'s tests build on.
 
 use std::path::Path;
 
