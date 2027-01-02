@@ -15,7 +15,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   of the decision its `rule` names, whatever the tree's own task says. Read at each ranking; a package changed elsewhere holds nothing.
 - `paths_written_at_filing`: a filing with no `FILES=` has the paths its title and description name written as its `touches`, and its filer is told.
 - `unread_wait_refused`: a task line's `(waits: ...)` clause in no form the tools read is refused by `make task-add`, which prints the
-  forms and writes nothing, and by spec-lint. A wait that leads back to its own task, straight or through others, is refused by `make task-add`,
+  forms and writes nothing, and by spec-lint; so is one naming only tasks mid-title with no quote mark before it. A wait that leads back to its own task, straight or through others, is refused by `make task-add`,
   `make builder-done`, its `WAITS=` too, and `make file-staged`. One that stands all the same (halves written apart, a hold on a feature, a stopped
   builder's report) the runner tells once. `make builder-done` and `make file-staged` refuse a task file written in a form the tools at work
   do not read, since its waits and holds would be lost: the code that reads a new form lands first, then the files.

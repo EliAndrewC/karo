@@ -122,3 +122,15 @@
 - **Rejected**: `waits::unread` telling a clause before a quote: it knows one mark, and a hold with no clause (S3591's) would still be lost.
 - **Measurements**: `measurements/2027-01-01/s3738-task-forms/results.md`.
 - **Reopens**: a task briefed before the time its file names, or a refusal of an edit that changed no form.
+
+## A wait that names only tasks is refused where no tool reads it (2027-01-02, S3788, `unread_wait_refused`)
+
+- **Weighed**: a further attempt after 494 T60, not enough because a case was left: it refused a clause in no form only after the tags
+  or at the title's end, so S1512, S1514 and S1515 each named the task before it mid-title and were read as waiting on nothing. **The
+  cause**: a clause mid-title was taken for a quotation whatever it held.
+- **Taken**: `waits::unread` also refuses a mid-title clause whose words are only task or feature ids and `lands`, unless a quote mark
+  stands before it. The three tasks got `waits-on`.
+- **Rejected**: reading the clause where it is written: a title that only tells of a wait would hold its task unseen.
+- **Rejected**: refusing every mid-title clause: titles quote the form and tell of dates (S1299's).
+- **Measurements**: `measurements/2027-01-02/s3788-misplaced-waits/results.md`.
+- **Reopens**: a task started before one its title names in other words, or a quoted form refused.

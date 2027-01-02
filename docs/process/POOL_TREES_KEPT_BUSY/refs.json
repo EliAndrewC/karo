@@ -1125,6 +1125,22 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1299"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1512"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1514"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1515"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S1916"
     },
     {
@@ -1230,6 +1246,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S3738"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S3788"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -3117,6 +3137,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S3788"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "489 T78"
     },
     {
@@ -3902,6 +3926,34 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-01/s3738-task-forms/results.md",
       "name": "S3738"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-02/s3788-misplaced-waits/look.py",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-02/s3788-misplaced-waits/look.py",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-02/s3788-misplaced-waits/results.md",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-02/s3788-misplaced-waits/results.md",
+      "name": "S1512"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-02/s3788-misplaced-waits/results.md",
+      "name": "S1514"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-02/s3788-misplaced-waits/results.md",
+      "name": "S1515"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2027-01-02/s3788-misplaced-waits/results.md",
+      "name": "S3788"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/CLAUDE.md",

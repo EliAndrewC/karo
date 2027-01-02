@@ -2,8 +2,9 @@
 // A TASK LINE'S WAIT CLAUSE, `(waits: <when>)` right after its id's bracketed tags or ending the line: the one reading of it
 // ([`landing`]), which the set-down hook, the scheduling policy and the builders' queue ask, and the refusal of one they cannot
 // read ([`unread`]), which `make task-add` and spec-lint's check 10 ask. The line's end counts too, since a clause is often written
-// last, and read as prose it would let the task start while the one it waits on still runs. In the middle of the line it is prose,
-// so a line that only quotes the clause waits on nothing.
+// last, and read as prose it would let the task start while the one it waits on still runs. In the middle of the line it is prose: one
+// that names only tasks is refused there (`NAMES`), since its writer waits, and one in other words or behind a quote mark only shows
+// the form.
 //
 // `<when>` is a landing, `T88 lands` or `T38, T39 land` (no task it names still open), or a day after one, `a full day after
 // T02-T21 land` (24 hours past the latest landing of the tasks it names, a CONVENTION: the plain reading of "the first full day of
@@ -36,6 +37,14 @@ static OPENS: LazyLock<Regex> = LazyLock::new(|| {
         r"^(?:\[[^\]\n]*\] +)*(\(waits:[^)\n]*\)?)|(\(waits:[^)\n]*\))\s*(?:$|(?= \[description\] ))",
     )
 });
+// A clause that names tasks or features and nothing else, by any feature's ids, whatever stands around it: `(waits: S1511)`,
+// `(waits: 505 T3 and F505.T4 land)`.
+static NAMES: LazyLock<Regex> = LazyLock::new(|| {
+    let id = r"(?:S\d+|F\d+(?:\.T\d+[a-z]?)?|(?:\d+ )?T\d+[a-z]?(?:-T\d+)?)";
+    re(&format!(
+        r"\(waits: (?:a full day after )?{id}(?:(?:, and |, | and ){id})*(?: lands?)?\)"
+    ))
+});
 // A `<when>` that is a landing: one task (`T88`), a range of them (`T02-T21`, every task numbered in it) or a list of either, by
 // commas, `and` or both (`T38, T39`, `T01-T04 and T07`), a day after it or not.
 static LANDS: LazyLock<Regex> = LazyLock::new(|| {
@@ -52,15 +61,39 @@ static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^T(\d{1,9})([a-z]?)$"));
 static TIME: LazyLock<Regex> = LazyLock::new(|| re(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z$"));
 
 // The forms a refusal names.
-pub const FORMS: &str = "(waits: T1 lands), (waits: T1, T3-T5 land) or (waits: a full day after T1 lands), the tasks of the line's own feature, or (waits: 2026-12-25T00:00Z), a UTC time (a [perf] task's goes on make pool-hold TASKS= UNTIL= REASON=, its reason recorded); another feature's task goes in the task's own file, waits-on: F<feature>.T<n>, and any other condition in the line's words";
+pub const FORMS: &str = "(waits: T1 lands), (waits: T1, T3-T5 land) or (waits: a full day after T1 lands), the tasks of the line's own feature, or (waits: 2026-12-25T00:00Z), a UTC time (a [perf] task's goes on make pool-hold TASKS= UNTIL= REASON=, its reason recorded); another feature's task goes in the task's own file, waits-on: F<feature>.T<n>, and any other condition in the line's words; the clause stands right after the tags or ends the title";
 
-// The clause of `title` (a task line after its id) that opens as a wait and reads as none ([`landing`]), as written; none where it
-// has no clause or a read one.
+// The clause of `title` (a task line after its id) that opens as a wait and reads as none ([`landing`]), or that names only tasks
+// where none is read ([`misplaced`]), as written; none where it has no such clause.
 #[must_use]
 pub fn unread(title: &str) -> Option<&str> {
+    opened(title).or_else(|| misplaced(title))
+}
+
+// The clause after the tags or ending the line that no tool reads.
+fn opened(title: &str) -> Option<&str> {
     let c = OPENS.captures(title).ok().flatten()?;
     let clause = c.get(1).or_else(|| c.get(2))?.as_str();
     (landing(title).is_none() && until(title).is_none()).then_some(clause)
+}
+
+// A clause of the title (its description apart) that names only tasks (`NAMES`), is not the one read ([`when`]) and stands behind no
+// quote mark.
+fn misplaced(title: &str) -> Option<&str> {
+    if !title.contains("(waits: ") {
+        return None;
+    }
+    let title = title.split(" [description] ").next()?;
+    let read = WAITS.captures(title).ok().flatten();
+    let read = read.and_then(|c| Some(c.get(1).or_else(|| c.get(2))?.start()));
+    NAMES
+        .find_iter(title)
+        .map_while(Result::ok)
+        .find(|m| {
+            read != Some(m.start() + "(waits: ".len())
+                && !title[..m.start()].ends_with(['`', '"', '\''])
+        })
+        .map(|m| m.as_str())
 }
 
 // `text`, a UTC time (`2026-12-25T00:00Z`, its seconds or none), as epoch seconds; none for any other words, a date alone among them.
@@ -187,6 +220,40 @@ mod tests {
             ),
         ] {
             assert_eq!(unread(title), Some(clause), "{title}");
+        }
+    }
+
+    // Catches a wait written mid-title being passed as prose (S1512's, S1514's and S1515's were), and a quoted form being refused.
+    // Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
+    #[test]
+    fn a_clause_naming_only_tasks_is_refused_where_none_is_read() {
+        for (title, clause) in [
+            ("476 T72 (waits: S1511); one of four", "(waits: S1511)"),
+            (
+                "x (waits: 505 T3 and F505.T4 land) y",
+                "(waits: 505 T3 and F505.T4 land)",
+            ),
+            (
+                "its (waits: T32 lands) though T32 ran",
+                "(waits: T32 lands)",
+            ),
+            (
+                "(waits: T1 lands) x (waits: a full day after T2-T4, T9 land) y",
+                "(waits: a full day after T2-T4, T9 land)",
+            ),
+            ("x (waits: S5) y [description] z", "(waits: S5)"),
+        ] {
+            assert_eq!(unread(title), Some(clause), "{title}");
+        }
+        for read in [
+            "quotes `(waits: S1511)` in its words",
+            "says \"(waits: T1 lands)\" of a line",
+            "waits (waits: ten marked tasks finished) then",
+            "carries (waits: 2026-12-25T20:30Z) and stood first",
+            "x [description] S1512 says (waits: S1511), and more",
+            "(waits: T1 lands) x",
+        ] {
+            assert_eq!(unread(read), None, "{read}");
         }
     }
 

@@ -445,10 +445,6 @@
   "names": [
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "specs/open/features/538-coverage-overhaul/measurements/2027-01-01/closing-run/results.md"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "S1270"
     },
     {
@@ -1565,10 +1561,6 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t26-page/results.md",
-      "name": "specs/open/features/538-coverage-overhaul/measurements/2026-12-31/still-owed/owed.txt"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t26-page/results.md",
       "name": "538 T02"
     },
     {
@@ -1582,10 +1574,6 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t27-runs/results.md",
       "name": "538 T27"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t28-list/results.md",
-      "name": "specs/open/features/538-coverage-overhaul/measurements/2026-12-31/still-owed/owed.txt"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-t28-list/results.md",
@@ -1666,10 +1654,6 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
       "name": "specs/open"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
-      "name": "specs/open/features/538-coverage-overhaul/tasks/closed"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
