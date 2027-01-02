@@ -1,7 +1,8 @@
 // THE OTHER WAITS THAT NOTHING WAS WAITING FOR A BUILDER IN (S3573), left out of [`super::minutes::BETWEEN`] beside the holds of
 // [`super::held_off`], each cut to the task's own gaps, from a hand-in, a given tree or a light give-back to its next brief: the runner switched
 // off; the pool paused for the account's cap; a hand-in awaiting promotion, until the repair it brought is filed; a finished task briefed again;
-// and, after a hold or a light give-back, the queue for as long as no builder place stood empty.
+// and, after a hold or a light give-back, the queue for as long as no builder place stood empty. Also (S3764) a hold set by `make pool-hold` or
+// `make run-stop`, from its `hold-set` line to the `hold-lifted` one, or to the task's next brief.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::BTreeMap;
@@ -22,6 +23,8 @@ pub type Span = (f64, f64);
 pub struct Waits {
     // each line of the pool's log about the look's tasks, with their files
     pool: Vec<(f64, Value, Vec<String>)>,
+    // when a hold was set (true) or lifted, on which task files
+    held: Vec<(f64, bool, Vec<String>)>,
     // in which no builder could be started on any task
     stopped: Vec<Span>,
     // in which every builder place was taken
@@ -72,7 +75,18 @@ impl Waits {
         let full = stretches(&places, |v| Some(v["empty"].as_u64()? == 0));
         let filed = logged(&lane, "\"eject\"").into_iter();
         let filed = filed.filter_map(|(at, v)| Some((v["repair"].as_str()?.to_owned(), at)));
+        let held = logged(&common.join(POOL_LOG), "\"hold-").into_iter();
+        let held = held.filter_map(|(at, v)| {
+            let set = match v["event"].as_str()? {
+                "hold-set" => true,
+                "hold-lifted" => false,
+                _ => return None,
+            };
+            let names = v["names"].as_array()?.iter().filter_map(Value::as_str);
+            Some((at, set, names.flat_map(|n| files(n, "")).collect()))
+        });
         Waits {
+            held: held.collect(),
             pool,
             stopped,
             full,
@@ -133,6 +147,16 @@ impl Waits {
             }
             let turn = self.full.iter().map(|(a, b)| (a.max(from), b.min(*brief)));
             asked.extend(turn.filter(|(a, b)| a < b));
+        }
+        let of_it = || {
+            self.held
+                .iter()
+                .filter(|(.., of)| of.iter().any(|f| f == task))
+        };
+        for (from, ..) in of_it().filter(|(_, set, _)| *set) {
+            let lift = of_it().find(|(at, set, _)| !*set && at >= from);
+            let to = lift.map_or(f64::MAX, |(at, ..)| *at);
+            asked.push((*from, next(*from).map_or(to, |(brief, _)| to.min(*brief))));
         }
         let mut out = Vec::new();
         for (from, to) in asked {

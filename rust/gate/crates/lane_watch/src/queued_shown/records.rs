@@ -94,7 +94,7 @@ pub struct Records {
     pub designated: BTreeSet<String>,
     moves: BTreeMap<String, Vec<Move>>,
     briefs: BTreeMap<String, Vec<f64>>,
-    // when each task's holds were lifted: when they began is in no log
+    // when each task's holds were lifted; when they began (`hold-set`) is not read here
     lifted: BTreeMap<String, Vec<f64>>,
     holds: Vec<Held>,
     read: RefCell<BTreeMap<String, Waits>>,

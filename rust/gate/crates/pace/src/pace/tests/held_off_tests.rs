@@ -306,3 +306,38 @@ fn a_written_wait_is_not_ended_by_the_early_hold_after_it() {
     brief(&w, "03:00", "standalone S1", &Value::Null);
     assert_eq!(split(&w.look(T0)), [(180.0, 120.0)]);
 }
+
+// Catches a hold of `make pool-hold` or `make run-stop` told as lost, one counted while its builder was still at work, the queue after its lift
+// left out too, and one never lifted going on past the task's brief.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_hold_the_pools_log_tells_as_set_is_not_lost_between_two_builders() {
+    let all = ["S1", "S2", "S3"].map(|id| ("standalone", id, 300.0));
+    let w = world("pace-held-set", &all);
+    let pool = |clock: &str, v: Value| {
+        let mut v = v;
+        v["utc"] = json!(at(clock));
+        keep_at(&w.place.common.join("builder-pool.log"), &v);
+    };
+    let release =
+        |clock: &str, task: &str| pool(clock, json!({"event": "release", "detail": task}));
+    let held = |clock: &str, event: &str, task: &str| {
+        pool(clock, json!({"event": event, "names": [task]}))
+    };
+    // set while its builder was at work, lifted an hour before its brief
+    held("00:30", "hold-set", "standalone S1");
+    release("01:00", "standalone S1");
+    held("03:00", "hold-lifted", "standalone S1");
+    brief(&w, "04:00", "standalone S1", &Value::Null);
+    // S2 has a lift alone; S3's hold has none
+    release("01:00", "standalone S2");
+    held("03:00", "hold-lifted", "standalone S2");
+    brief(&w, "04:00", "standalone S2", &Value::Null);
+    release("01:00", "standalone S3");
+    held("02:00", "hold-set", "standalone S3");
+    brief(&w, "03:00", "standalone S3", &Value::Null);
+    release("03:30", "standalone S3");
+    brief(&w, "05:00", "standalone S3", &Value::Null);
+    let held = [120.0, 0.0, 60.0];
+    assert_eq!(split(&w.look(T0)), held.map(|h| (300.0 - h, h)));
+}

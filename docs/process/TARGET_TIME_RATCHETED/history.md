@@ -127,3 +127,14 @@
 - **Rejected**: ending the build alone: a tree held anew by another road would still take the line.
 - **Measurements**: `measurements/2027-01-01/s3726-left-builds/results.md`.
 - **Reopens**: a build line that names a task the build did not begin for, or a build found running after its tree's release.
+
+## A hold set by `make pool-hold` or `make run-stop` is logged, and the minutes between two builders leave it out (2027-01-01, S3764, `finished_tasks_looked_at`)
+
+- **Weighed**: a further attempt after S3573, not enough because a case was left: `held_off.rs` knew holds by `run-early` moves and `waits:`
+  commits alone. **The cause**: the pool's log told a hold's lift and never its setting, so `waits.rs` had no start to read.
+- **Taken**: `set_as`, through which each named hold is set, writes a `hold-set` line with the names, reason and what ends it; `waits.rs` leaves
+  out each stretch from it to the `hold-lifted` line or the task's next brief, cut to the task's own gaps. A queue after the lift stays counted.
+- **Rejected**: the times read from `pool-hold.json`: it keeps a hold's `utc` only while it stands.
+- **Rejected**: the past holds dated from the session's calls: no log of the pool tells them.
+- **Measurements**: `measurements/2027-01-01/s3764-hold-set/results.md`.
+- **Reopens**: a look whose reader finds under `between-builders-min` minutes in which a named hold stood, or a real wait under `held-off-min`.

@@ -454,6 +454,7 @@ pub fn set_as(
             was: before.map_or_else(Vec::new, |h| h.was.clone()),
         }
     }));
+    log::set(common, names, reason, (until, on))?;
     write(common, &held)
 }
 

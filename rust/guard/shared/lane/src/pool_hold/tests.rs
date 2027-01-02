@@ -98,13 +98,14 @@ fn a_lift_of_no_names_lifts_none_and_each_lift_is_logged() {
     let log = common.join(karo_text::names::POOL_LOG);
     assert!(clear(common, &[], BY).unwrap().is_empty());
     assert_eq!(recorded(common).len(), 3);
-    assert!(!log.exists());
+    assert!(!std::fs::read_to_string(&log).unwrap().contains(log::EVENT));
     clear(common, &parse("468 T2").unwrap(), "make designate GM=").unwrap();
     clear_all(common, "make pool-hold CLEAR=1").unwrap();
     let said: Vec<Value> = std::fs::read_to_string(&log)
         .unwrap()
         .lines()
-        .map(|l| serde_json::from_str(l).unwrap())
+        .map(|l| serde_json::from_str::<Value>(l).unwrap())
+        .filter(|v| v["event"] == log::EVENT)
         .collect();
     let of = |i: usize| (said[i]["names"].clone(), said[i]["by"].clone());
     assert_eq!(said.len(), 2);
@@ -114,10 +115,11 @@ fn a_lift_of_no_names_lifts_none_and_each_lift_is_logged() {
         of(1),
         (json!(["468 T1", "468 T3"]), json!("make pool-hold CLEAR=1"))
     );
-    // a lift that cannot be logged is not made
+    // a lift that cannot be logged is not made, nor a setting
+    set(common, &parse("468 T1").unwrap(), "the GM's go", "t").unwrap();
     std::fs::remove_file(&log).unwrap();
     std::fs::create_dir(&log).unwrap();
-    set(common, &parse("468 T1").unwrap(), "the GM's go", "t").unwrap();
+    assert!(set(common, &parse("468 T2").unwrap(), "the GM's go", "t").is_err());
     assert!(clear_all(common, BY).is_err());
     assert_eq!(recorded(common).len(), 1);
 }
@@ -598,4 +600,28 @@ fn a_hold_file_that_cannot_be_removed_is_said() {
     let said = super::write_full(&dir, None, None, &[], None);
     mode(0o755);
     assert!(said.unwrap_err().contains(FILE));
+}
+
+// Catches a hold set with no line in the pool's log, or one that drops its reason or what ends it.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_hold_set_is_a_line_of_the_pools_log() {
+    let dir = TempDir::new("pool-hold-set-line");
+    let names = ["468 T1".to_owned()];
+    set_as(
+        dir.path(),
+        &names,
+        ("why it waits", "t"),
+        (None, &["session".to_owned()]),
+    )
+    .unwrap();
+    let text = std::fs::read_to_string(dir.path().join(karo_text::names::POOL_LOG)).unwrap();
+    let v: serde_json::Value = serde_json::from_str(text.lines().next().unwrap()).unwrap();
+    assert_eq!(v["event"], log::SET);
+    assert_eq!(v["names"], serde_json::json!(names));
+    assert_eq!(
+        (&v["reason"], &v["on"][0]),
+        (&"why it waits".into(), &"session".into())
+    );
+    assert!(karo_os::iso::parse(v["utc"].as_str().unwrap()).is_some());
 }
