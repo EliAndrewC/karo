@@ -102,3 +102,11 @@
   `interrupted`, so that tests on values reach them; a closure that no case could call in a test became a function of `std` (`str::is_empty`).
 - **Rejected**: a test that times the whole piece of work of `calm`: 70 ms of shell for one line.
 - **Reopens**: the next closing run lists more than 5 lines of these crates that code landed before 538 T53 brought in.
+
+## The 8 lines of three crates that waited on a held tree are tested (2027-01-02, 538 T54, `own_lines_own_tests`)
+
+- **Weighed**: a further attempt after 538 T53, not enough because left by plan (a step of a job cut into steps): it split off the 8 lines of `core`,
+  `measure` and `measure_time` while S1270 edited those crates. **The cause**: only the landing gate asks coverage.
+- **Taken**: each line is run by a test of its own crate, mostly inside the test of its neighbor; no production line changes.
+- **Rejected**: new tests with a repository of their own for `task_origins`: `the_report_is_read_from_the_repository` already builds one.
+- **Reopens**: the next validation lists one of the lines `F538.T54.md` names.

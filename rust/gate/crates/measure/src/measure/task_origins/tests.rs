@@ -214,6 +214,7 @@ fn the_pile_of_open_bugs_is_told_by_the_kind_that_grew_it() {
 
 // Would catch: a field of a task's file, or a time of its commits, that the report reads otherwise than git gives it.
 // Asserts NEW_TASKS_COUNTED_BY_KIND.kinds_apart.
+// Asserts FILE_LINE_CAP.place_is_a_setting.
 #[test]
 fn the_report_is_read_from_the_repository() {
     use karo_gate_core::ci::fixtures::{git, put, repo};
@@ -274,6 +275,24 @@ fn the_report_is_read_from_the_repository() {
     let bad = cli(&["--age".to_owned(), "1".to_owned()], root, now);
     assert_eq!(bad.code, 2);
     assert!(bad.stderr.contains("AGE=1: give whole days, 3 to 14"));
+    // a split of a long file is set apart, and told, only while the line bar is asked at validation
+    let split = file("bugfix: yes\nrule: serves FILE_LINE_CAP.split_into_directory\n");
+    put(root, "specs/open/standalone-tasks/S4.md", &split);
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "S4: a split"]);
+    let mend = r#"{"task": "S3", "instead": "seam the queue and the lane"}"#;
+    std::fs::write(day.join("S3.json"), mend).unwrap();
+    for (at, splits) in [("promotion", 0), ("validation", 1)] {
+        let list = format!(
+            r#"{{"line-bar-at": {{"takes": ["promotion", "validation"], "default": "{at}"}}}}"#
+        );
+        put(root, ".settings/knobs.json", &list);
+        let read = Record::read(root).unwrap();
+        assert_eq!(read.splits, splits, "{at}");
+        assert_eq!(read.instead.len(), 1);
+        let told = cli(&[], root, now).stdout;
+        assert_eq!(told.contains("only split a file"), splits == 1, "{told}");
+    }
     let nowhere = karo_os::tempdir::TempDir::new("task-origins-none");
     assert_eq!(cli(&[], &nowhere, now).code, 2);
 }
@@ -289,6 +308,7 @@ fn a_standard_a_seam_and_what_fits_none_are_counted_apart_and_the_last_is_listed
         task("S3", (70, None), "other a fault of the weather", &[]),
         task("S4", (60, None), "unknown", &[]),
         task("S5", (50, None), "old", &[]),
+        task("S6", (40, None), "other a later fault", &[]),
     ];
     let mut held = record(all, &[]);
     let read = |w: &str| origin::parse(w).unwrap();
@@ -301,16 +321,20 @@ fn a_standard_a_seam_and_what_fits_none_are_counted_apart_and_the_last_is_listed
         From::Other,
         From::Seam,
         From::Old,
+        From::Other,
     ];
     assert_eq!(from, want);
     let text = report(&held, (NOW, 7));
     for want in [
         "a standard raised 0 0 0 1",
         "parts that do not fit together 0 0 1 1",
-        "of no grouping here, in their words: 1",
+        "of no grouping here, in their words: 2",
         "S3: a fault of the weather",
         "follow-ups that name their task: 0",
     ] {
         has(&text, want);
     }
+    // the latest filed first
+    let listed = |words: &str| text.find(words).unwrap();
+    assert!(listed("S6: a later fault") < listed("S3: a fault of the weather"));
 }

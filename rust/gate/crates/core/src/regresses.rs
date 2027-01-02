@@ -160,6 +160,8 @@ mod tests {
             let why = parse(bad).unwrap_err();
             assert!(why.contains("names no commit and no task"), "{bad}");
         }
+        // the refusal quotes what was given, not what was read out of it
+        assert!(parse("F1.x").unwrap_err().starts_with("`F1.x` names no"));
     }
 
     // Asserts NEW_TASKS_COUNTED_BY_KIND.regression_tagged.

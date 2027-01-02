@@ -3,7 +3,7 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{
-    cli, compare, error_name, float, py_str, refused, rerun, restore, shlex, DELETED_CODE,
+    cli, compare, error_name, float, one, py_str, refused, rerun, restore, shlex, DELETED_CODE,
 };
 
 fn feature(root: &Path, name: &str, entries: &Value) -> std::path::PathBuf {
@@ -198,5 +198,9 @@ fn a_file_that_cannot_be_put_back_fails_the_run() {
     assert!(held, "{failures:?}");
     failures.clear();
     restore(&dir.join("m.json"), "{}", &mut failures);
+    // a command whose file cannot be put back first is not run
+    let (fails, told, why) = one("touch ran", &dir, &dir, "{}", &json!({}));
+    assert!(fails.len() == 1 && told.is_empty() && why.is_empty());
+    assert!(!dir.join("ran").exists());
     assert!(failures.is_empty());
 }

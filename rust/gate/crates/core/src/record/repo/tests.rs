@@ -144,6 +144,8 @@ fn many_files_are_read_as_a_few_are() {
 }
 
 // Catches a taken name being handed out again, and a directory that cannot be made passing.
+// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
+// Asserts COVERAGE_FLOOR_FULL.own_lines_own_tests.
 #[test]
 fn a_taken_name_gives_the_next_free_one() {
     let d = std::env::temp_dir().join(format!("karo-new-dir-{}", std::process::id()));
@@ -155,5 +157,8 @@ fn a_taken_name_gives_the_next_free_one() {
     std::fs::write(d.join("file"), "x").unwrap();
     assert!(new_dir(&d.join("file/under")).is_err());
     assert!(new_dir(Path::new("/proc/karo-new-dir")).is_err());
+    // a path with no parent: nothing is made above it
+    let none = new_dir(Path::new("")).unwrap_err();
+    assert_eq!(none.kind(), std::io::ErrorKind::NotFound);
     std::fs::remove_dir_all(&d).unwrap();
 }

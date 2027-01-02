@@ -185,6 +185,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/questions.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/loose.rs",
     "rust/gate/crates/measure/src/measure/task_origins/read.rs",
+    "rust/gate/crates/measure/src/measure/task_origins/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/ttt/tests.rs",
     "rust/gate/crates/pace/src/pace/tests/causes_tests.rs",
     "rust/gate/crates/plan/src/plan/decide.rs",
@@ -637,6 +638,14 @@
     },
     {
       "file": "rust/gate/crates/measure/src/measure/task_origins/read.rs",
+      "rule": "FILE_LINE_CAP.split_into_directory"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_origins/tests.rs",
+      "rule": "FILE_LINE_CAP.place_is_a_setting"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/task_origins/tests.rs",
       "rule": "FILE_LINE_CAP.split_into_directory"
     },
     {

@@ -1,6 +1,6 @@
 # 538-coverage-overhaul: Overhaul
 
-**Phase**: rollout
+**Phase**: over
 **Trial**: T10
 **The GM's go**: 2027-01-01, "do one trial at a time in sequence, where between trials, you fix up anything that seems to be wrong, and then after there's nothing left, you can proceed at that point with rolling out the whole remainder of the coverage tasks"
 **Ready to roll out**: 2027-01-02, after trial 6: no big general fault is left that would also slow a validation's fix-up: the mends of trial 5 held, one builder did the piece, and the time over the estimate is mostly rebuilding the crates built on three low ones it edited, which any edit there costs; evidence: docs/process/COVERAGE_FLOOR_FULL/measurements/2027-01-01/538-trial-6/results.md
