@@ -7,12 +7,12 @@
 
 ## No speed-up compiles a copy of the tools to time it (2027-01-02, S3694, `guard_from_develop`)
 
-- **Asked**: whether `make optimized-build` (S3682, taken out by r831) may compile the tools from a builder's tree, for timing only.
-- **Rejected**, by the GM on 2027-01-02: "my practical objection to that is that allowing tool compiles anywhere but the one place or two places where they
-  are needed has backfired so horribly in the past that it has genuinely set us back by weeks. So, I guess my question is whether it is absolutely necessary".
-- **It is not**: the changed part is timed or counted in its crate's own tests, and after landing `develop`'s two kept builds give old and new. S3694's own
-  record: 2.2 minutes did not hold in use (148.6 s a task, and one of 53 minutes).
-- **Not to be asked again.**
+- **Weighed**: whether `make optimized-build` (S3682, taken out by r831) may compile the tools from a builder's tree, for timing only.
+- **Taken**: no: the changed part is timed or counted in its crate's own tests, and after landing `develop`'s two kept builds give old and new. S3694's
+  own record: 2.2 minutes did not hold in use (148.6 s a task, and one of 53 minutes).
+- **Rejected**: the compile, by the GM on 2027-01-02: "allowing tool compiles anywhere but the one place or two places where they are needed has
+  backfired so horribly in the past that it has genuinely set us back by weeks. So, I guess my question is whether it is absolutely necessary".
+- **Reopens**: not to be asked again.
 
 ## A project's own guard suites run beside the tools' (2026-12-30, S2839)
 
