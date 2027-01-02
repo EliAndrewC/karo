@@ -91,3 +91,13 @@ validation is currently turned off, so we can't really generate that report now 
 ## The GM, 2027-01-01, about 9:55 AM ET (verbatim), following "I would hope that by the time I get back, we would have closed out 535, 536, 537, and 538."
 
 > And I'm less sure about closing out 534, because validation really needs to be more efficient than it used to be in order to have us turn it on without it slowing down everything else while also failing to validate or achieve most of its purposes. But we could probably set things up so that we at least have done a trial validation to see how that goes, and then maybe you take a pass at looking at it and fixing any low-hanging fruit, and then we talk about it when I get home.
+
+## The GM, 2027-01-02, about 1:10 AM ET (verbatim, dictated)
+
+Following the session's "should we switch validation on after those four, or do the other speed-ups first?":
+
+> Well, I'm going to sleep soon, so I think that you should, overnight, work on those four speed ups, and then probably just do other speed ups as well between now and when I wake up in the morning, because that will allow me to look at the current state of the validation process before I say whether or not it should be turned back on. And I mean, if you actually are able to get it down to what your first principles estimates say it should be, then under that circumstance, I would be okay with it being turned back on. But based on past experience, my expectation is that when I wake up in the morning, then you'll still be working and will have made very good progress, but that it won't be quite there yet, and therefore it will be a judgment call about what more is required before turning it back on.
+
+The session's reading: this lifts the plan's STOP for the speed-ups. Only the coordinating session turns validation on, and only where a whole practice run has met the
+times of `measurements/2027-01-02/expected-times.md` (13 min, 4 min, 30 s) as they stand, not scaled for a slow machine. No builder or helper runs lane-release or
+lane-hold, or moves main.
