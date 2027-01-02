@@ -1261,6 +1261,10 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
+      "name": "specs/open/features/538-coverage-overhaul/shape.md"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
       "name": "S7"
     },
     {
