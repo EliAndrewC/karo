@@ -9,7 +9,8 @@
 # WHERE THE TOOLS ARE DEVELOP'S KEPT ONES, as in validation's tree, nothing is compiled: the kept build whose code is the tree's own is named,
 # which need not be the newest. Left to each call the newest answered, so a gate that develop had moved past ran its hook suites on other code
 # and wrote no stamp for them. With none kept yet, develop's refresh is waited for once, here. With none after it (the tree's tools differ from
-# develop's, as by a fix-up's edit) the running build answers as before, and that is said at the start, not after an hour.
+# develop's, as by a fix-up's or the lint fixer's edit) the same refresh builds them from the batch's commit, once for each such edit, in validation's tree
+# alone (`tools_batch_wait`, 534 T36). Where that fails, or for any other tree, the running build answers, and that is said at the start, not after an hour.
 # A TREE WITH NO KEPT TOOLS (a private clone, a practice run) makes its three here, by its own launchers.
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 set -uo pipefail
@@ -34,10 +35,10 @@ if [ "$TOOLS_WHICH" = kept ]; then
   if ! own; then
     # the one wait: develop's refresh, where its tip has no build yet
     KARO_GATE_TOOLS=1 KARO_GATE_PRINT_FRESH=1 "$HERE/karo-gate.sh" > /dev/null < /dev/null || exit 1
-    if ! own; then
+    if ! own && ! { tools_batch_wait "$TREE" && own; }; then
       tools_use "$TOOLS_CLONE" karo-gate
       tools_first "${TOOLS_BIN%/*}/commit"
-      echo "gate-tools: no kept build is of this tree's own code, so develop's, ${TOOLS_LINE:0:10}, runs the checks, and the hook suites leave no stamp for the push" >&2
+      echo "gate-tools: no kept build is of this tree's own code (a batch's that failed: $TOOLS/build.log), so develop's, ${TOOLS_LINE:0:10}, runs the checks, and the hook suites leave no stamp for the push" >&2
       # by its own folder, which no later refresh moves
       [ ! -x "$TOOLS/good.$TOOLS_LINE/karo-gate" ] || TOOLS_BIN=$TOOLS/good.$TOOLS_LINE/karo-gate
     fi

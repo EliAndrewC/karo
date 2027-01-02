@@ -695,10 +695,12 @@ settle; check "develop's last build failed: this tree compiles none for it" "$(c
 rm "$TD/failed"
 # ...a crash with an older kept guard beside it and none of this tree's own: that one answers
 mkdir -p "$TD/good.0ld"; printf '#!/usr/bin/env bash\nprintf "older %%s|%%s" "$*" "$(cat)"\n' > "$TD/good.0ld/karo-guard"; chmod +x "$TD/good.0ld/karo-guard"
+# (a validation batch's own build, newer, answers no hook, 534 T36)
+cp -r "$TD/good.0ld" "$TD/good.batch"; : > "$TD/good.batch/batch"; printf '#!/usr/bin/env bash\necho batch\n' > "$TD/good.batch/karo-guard"; touch -d '1 hour' "$TD/good.batch"
 mv "$W/target/karo-guard.good" "$W/target/aside"; cp "$TD/good/karo-guard" "$TD/whole"; printf '#!/usr/bin/env bash\ncat > /dev/null; exit 101\n' > "$TD/good/karo-guard"
 check "develop's guard crashes, an older one kept: that one answers" "$(KARO_TOOLS_DIR="$TD" hook ok j5b 2>/dev/null)" "older PreToolUse|$IN"
 settle; check "...and no guard is compiled for it" "$(calls)" "$before"
-cat "$TD/whole" > "$TD/good/karo-guard"; rm -r "$TD/good.0ld" "$TD/whole"; mv "$W/target/aside" "$W/target/karo-guard.good"
+cat "$TD/whole" > "$TD/good/karo-guard"; rm -r "$TD/good.0ld" "$TD/good.batch" "$TD/whole"; mv "$W/target/aside" "$W/target/karo-guard.good"
 check "develop's next build passed: develop's guard again" "$(KARO_TOOLS_DIR="$TD" hook ok j6 2>/dev/null)" "develop PreToolUse|$IN"
 # ...ITS STDIN A SOCKET, AS THE HARNESS GIVES IT (477 T76): `$(< /dev/stdin)` opens /dev/stdin, which a socket refuses (ENXIO, "No
 # such device or address"), so from main's 396b745741 (2026-12-07 04:10Z) every hook handed develop's guard an empty input and it

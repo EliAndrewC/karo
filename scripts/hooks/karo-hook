@@ -108,10 +108,10 @@ answer() { # <kept scripts> <event>...: the call given to that copy, the exit it
 $in
 E
 }
-earlier() { # e: the scripts of the newest kept build whose guard is not the program that crashed (builds share one, hard-linked)
+earlier() { # e: the scripts of the newest kept build whose guard is not the program that crashed (a batch's own left out, 534 T36; builds share one, hard-linked)
   while IFS= read -r e; do
     e=${e%/}
-    if serves "$e" && [ -x "$e/karo-guard" ] && ! cmp -s "$e/karo-guard" "$g/karo-guard"; then e=$e/scripts; return 0; fi
+    if serves "$e" && [ ! -e "$e/batch" ] && [ -x "$e/karo-guard" ] && ! cmp -s "$e/karo-guard" "$g/karo-guard"; then e=$e/scripts; return 0; fi
   done << E
 $(ls -1dt "$t"/good.*/ 2>/dev/null)
 E

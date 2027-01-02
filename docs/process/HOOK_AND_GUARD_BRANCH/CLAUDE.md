@@ -8,7 +8,8 @@ The guards and gate tools every call runs, and the scripts that start them, are 
   crate's tests, old beside new. `cargo test -p <part>` and a toy crate pass. A script whose cargo would meet no such check, whoever runs it, by its full path with a
   compiler wrapper set, or under a `KARO_BUILD_SLOT_HELD` set by hand, is refused any program it builds and any optimized compile: it calls plain `cargo`. What this gives up: a choice between two variants by optimized
   figures before either lands; one lands, is counted after, and is taken out if it gains nothing. Promotion's check tree builds none: a
-  command the kept copy does not know is not run there, is no red, and is counted on the check's `left` as left to validation.
+  command the kept copy does not know is not run there, is no red, and is counted on the check's `left` as left to validation. Where
+  a validation batch's own commits edit the tools, the refresh builds them from the batch's commit too, for that batch's gate alone: no hook or other call is moved to it.
 - `kept_builds_counted`: what a speed-up of a tool saved is counted by `develop`'s refresh, on the build before the change and the one that holds it,
   kept until read. The change lands a file `kept-count` in a `measurements/` folder, a word and its value a line: `task S12`, `program karo-gate`
   (or `karo-guard`, `karo-rust`), `command <its words, which write nothing>`, `function <name>` for that one's inclusive instructions, which sets

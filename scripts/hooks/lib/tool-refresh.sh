@@ -263,7 +263,7 @@ tools_slot() {
   if [ -z "$BUILD_SLOT_REAL${KARO_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
   # a move that touched no source of the three has nothing to compile: no slot (489 T47), told against this directory's own last build
   HOME=$TOOLS_REAL build_slot_tell "$tgt/tool/.refresh-began" "$src" "" "$tgt"/tool/{karo-guard,karo-gate,karo-rust}
-  KARO_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${KARO_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of develop's ${sha:0:10}" "" "$clone" l7r-tools tool-build "" critical
+  KARO_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${KARO_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of ${TOOLS_WHOSE:-develop}'s ${sha:0:10}" "" "$clone" l7r-tools tool-build "" critical
 }
 
 # tools_cargo_build <word>...: cargo's build of the crates <word>... in its caller's `src` and `tgt`, by its `cargo` and with its `yields`, in the
@@ -363,7 +363,7 @@ tools_build() {
   local clone=$1 sha=$2 dir=$TOOLS src="$TOOLS/src" tgt="$TOOLS/target" cargo b at from new="$TOOLS/new.develop"
   TOOLS_WHY= TOOLS_GAVE=
   tools_cargo; cargo=$TOOLS_CARGO
-  echo "l7r-tools: building develop's ${sha:0:10} from $clone ($(date -u +%FT%TZ)) with cargo $cargo"
+  echo "l7r-tools: building ${TOOLS_WHOSE:-develop}'s ${sha:0:10} from $clone ($(date -u +%FT%TZ)) with cargo $cargo"
   mkdir -p "$src"
   tools_target "$tgt" || { TOOLS_WHY="could not be given a folder to build in"; return 1; }
   if ! GIT_INDEX_FILE="$dir/src.index" git -C "$clone" --work-tree="$src" read-tree --reset -u "$sha"; then
@@ -408,6 +408,7 @@ tools_build() {
   { printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/karo-gate.build.json" \
     && printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/karo-rust.build.json" \
     && printf '%s\n' "$sha" > "$new/commit" && printf '%s\n' "$clone" > "$new/clone"; } || { TOOLS_WHY="could not be kept"; return 1; }
+  [ -z "${TOOLS_WHOSE:-}" ] || : > "$new/batch" || { TOOLS_WHY="could not be kept"; return 1; }
   tools_kept "$sha" || rm -rf "$TOOLS/good.$sha"
   mv -T "$new" "$TOOLS/good.$sha" 2>/dev/null || { rm -rf "$new"; tools_kept "$sha"; } || { TOOLS_WHY="could not be kept"; return 1; }
 }
@@ -439,6 +440,7 @@ tools_refresh() {
   [ "$good" = "$sha" ] && { printf '%s\n' "$clone" > "$TOOLS/good/clone"; return 0; }
   tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$sha" ] && return 0
   if tools_kept "$sha"; then
+    rm -f "$TOOLS/good.$sha/batch"  # develop holds it now (534 T36)
     touch "$TOOLS/good.$sha"; printf '%s\n' "$clone" > "$TOOLS/good.$sha/clone"
     # one kept before the hooks' scripts were (or by a refresh of then) is given them
     [ -e "$TOOLS/good.$sha/main-checkout" ] || tools_shell "$clone" "$sha" "$TOOLS/good.$sha"
@@ -470,6 +472,38 @@ tools_refresh() {
   # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
   local follow=$TOOLS/good/scripts/hooks/lib/tool-running.sh
   [ ! -x "$follow" ] || KARO_TOOLS_DIR=$TOOLS "$follow" follow "$clone" < /dev/null || echo "l7r-tools: ${sha:0:10} is not in use: make running-build says which build runs"
+}
+
+# THE BUILD OF A BATCH'S OWN TOOLS (534 T36). A fix-up or the lint fixer may edit the tools' code, and `develop` holds neither until the batch has
+# ended, so no kept build was of the code validation judged: the hook suites wrote no stamp and the push was refused after a green gate. This is the
+# one place that compiles the tools, so it makes that build too, from the batch's commit, in the same `src/`, `target/` and lock. It is kept as
+# `good.<sha>` with the file `batch` in it: `good` and the running build stay, and no hook falls back to it (karo-hook, karo-guard.sh).
+
+# tools_batch <clone> <sha>: that build made and kept, under the lock. It gives way to nothing: it is made once for each edit of the tools, promotion
+# waits for no build, and one cut at each move of develop might never end. A failed one is said in the log alone: `failed` speaks of develop
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+tools_batch() {
+  local TOOLS_SHELL_WHY= KARO_TOOLS_LANE=1 TOOLS_TO_END=1 TOOLS_WHOSE="the batch"
+  ! tools_kept "$2" || return 0
+  tools_build "$1" "$2" || { echo "l7r-tools: the batch's ${2:0:10} $TOOLS_WHY"; return 1; }
+  echo "l7r-tools: the batch's ${2:0:10} is kept for its own gate"
+}
+
+# tools_batch_wait <tree>: true once the build of <tree>'s HEAD stands, made here where it does not. False, and nothing compiled, for any tree but
+# validation's and for one with edits no commit holds. Cut short, the build goes on, and the next ask finds it (`setsid`, `tools_detached`)
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+tools_batch_wait() {
+  local tree=$1 sha us=${EPOCHREALTIME/[.,]/}
+  tools_clone_of "$tree"
+  [ -n "$TOOLS_COMMON" ] && [ "$tree" = "${TOOLS_COMMON%/.git}/.worktrees/land" ] || return 1
+  sha=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && tools_unedited "$tree" "$sha" "${TOOLS_SOURCES[@]}" || return 1
+  tools_lib "$TOOLS_CLONE"
+  echo "gate-tools: waiting for the build of this batch's own tools, ${sha:0:10}, made by develop's refresh (534 T36)" >&2
+  # PROCESS: GUESS - half an hour for the lock, the bound of every wait for a shared build
+  KARO_TOOLS_DIR="$TOOLS" tools_detached setsid -w flock -w "${KARO_TOOLS_WAIT_SECS:-1800}" "$TOOLS/lock" bash "$TOOLS_LIB" batch "$TOOLS_CLONE" "$sha" \
+    < /dev/null >> "$TOOLS/build.log" 2>&1
+  tools_wait_said "$tree" "$us"
+  tools_kept "$sha"
 }
 
 # tools_prune <clone> <sha>...: the kept builds past KARO_TOOLS_KEEP removed, never <sha>'s (the one just made, the good one)

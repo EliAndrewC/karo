@@ -161,6 +161,8 @@ older() { # <build> <days ago> <its guard's exit>: a kept build whose guard is a
 }
 crash() { : > "$TMP/crash-log"; GUARD_RC=101 hook PreToolUse; OUT=${OUT#"develop PreToolUse|$IN|$M"}; } # (less what the live stand-in said before it crashed)
 older old1 3 0; older old2 2 0
+# a validation batch's own build, the newest of all, answers no hook (534 T36)
+older batch 1 0; : > "$TOOLS/good.batch/batch"
 programs "$TOOLS/good.same"; cp -r "$G/scripts" "$TOOLS/good.same/"; echo "$M" > "$TOOLS/good.same/main-checkout"
 crash; is "the newest build with another guard answers, given the whole input" "old2 PreToolUse|$IN 0" "$OUT $RC"
 has "...the crash said" "develop's guard exit 101 on PreToolUse; another copy is asked" "$ERR"

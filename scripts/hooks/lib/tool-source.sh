@@ -10,6 +10,7 @@
 # minutes (docs/process/worktrees.md, "The three branches and the switch").
 #
 # WHO STILL COMPILES (`tools_which`, below; the GM, 2026-12-24: "We don't want everyone to compile their own version"): develop's refresh,
+# (of a validation batch's commit too, where its fix-up edits the tools: `tools_batch`, 534 T36)
 # and beside it a builder's tree for a command or flag that its task adds or develop does not hold yet (`tools_kept_later`), a call that asks by
 # `KARO_GATE_OWN_BUILD=1` or `KARO_GUARD_OWN_BUILD=1`, a suite's fixture (the target and cargo seams), and a checkout whose tools are off.
 # Every other call, a print-fresh among them, runs develop's kept copy; tests/hooks/test-one-build.sh lists the places. PROMOTION'S CHECK
@@ -121,7 +122,7 @@ if [ -z "${TABLES_ONCE:-}" ] || [ "${BASH_SOURCE[0]}" = "$0" ]; then
 else
   tools_half tool-refresh tools_wait tools_alike tools_lane_waits tools_gives_way tools_watch tools_yielding tools_drive tools_target tools_target_lost tools_kept \
     tools_passes tools_files tools_shell tools_shell_linked tools_shell_none tools_shell_passes tools_slot tools_cargo_build tools_phase \
-    tools_compile tools_lay tools_listed tools_build tools_adopt tools_refresh tools_prune tools_replaced tools_project_of tools_side_of \
+    tools_compile tools_lay tools_listed tools_build tools_adopt tools_refresh tools_batch tools_batch_wait tools_prune tools_replaced tools_project_of tools_side_of \
     tools_side_base tools_side_on_base tools_side_names tools_side_all_kept tools_side_owed tools_side_any tools_side_lib tools_side_start tools_crate_at tools_crates_ask \
     tools_side_wait tools_side_slot tools_side_compile tools_side_lay tools_side_passes tools_side_build
   tools_half tool-command tools_paperwork tools_crate_of tools_closure tools_outside tools_command_paths tools_command_same tools_own tools_area_own tools_code_edited \
@@ -868,6 +869,13 @@ if [ "${1:-}" = develop ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_develop "$2"
   tools_develop_owed || exit 0
   set -- refresh "$2" "$TOOLS_WANT"
+fi
+
+# `batch <clone> <sha>`, under the lock: the tools of a validation batch's own commit (`tools_batch`, 534 T36)
+if [ "${1:-}" = batch ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  tools_at "$HOME"
+  tools_batch "$2" "$3"
+  exit
 fi
 
 # `side <clone>`, under `side/lock`: the search and browser programs of develop's tip, where owed - once develop's refresh, which every hook

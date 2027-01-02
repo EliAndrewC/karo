@@ -53,12 +53,42 @@ is "... and a Rust check, by the karo-rust kept beside it" "karo-rust ${ONE:0:7}
 is "... and a call of the guard" "karo-guard ${ONE:0:7}" "$(by scripts/hooks/karo-guard.sh deps --check)"
 is "... and the suites' ask for the fresh one" "$TOOLS/good.$ONE/karo-gate" "$(by env KARO_GATE_PRINT_FRESH=1 scripts/gates/karo-gate.sh)"
 
-# a fix-up's edit of the gate's code, in no build: develop's runs on, and it is said before a check has run
-echo fixed > "$L/rust/gate/src/lib.rs"; git -C "$L" commit -qam fix
-took; is "a tree whose own code no build holds still has its tools" 0 $?
+is "nothing was compiled" "" "$(cat "$TMP/calls" 2>/dev/null)"
+
+# a fix-up's edit of the gate's code, in no build: develop's refresh builds the batch's commit, once, and the build judges that gate alone (534 T36)
+echo fixed > "$L/rust/gate/src/lib.rs"; git -C "$L" commit -qam fix; FIX=$(git -C "$L" rev-parse HEAD)
+B="$M/.worktrees/review"; git -C "$M" worktree add -q --detach "$B" "$FIX"
+land=$L L=$B; took; rc=$? L=$land
+is "another tree at the same code compiles nothing: develop's answers it" "0 $TOOLS/good.$TWO/karo-gate none" "$rc $(. "$TMP/env"; echo "$KARO_GATE_FRESH") $([ -e "$TMP/calls" ] && echo some || echo none)"
+took; is "a batch whose tools do not build still has tools" 0 $?
 is "... develop's" "$TOOLS/good.$TWO/karo-gate" "$(. "$TMP/env"; echo "$KARO_GATE_FRESH")"
 is "... and says what that leaves undone" 1 "$(grep -c 'leave no stamp for the push' "$TMP/err")"
-is "nothing was compiled" "" "$(cat "$TMP/calls" 2>/dev/null)"
+is "... and develop's own build is not said to have failed" none "$([ -e "$TOOLS/failed" ] && echo failed || echo none)"
+cat > "$TMP/cargo" <<EOS
+#!/usr/bin/env bash
+echo "\$PWD" >> "$TMP/calls"; mkdir -p "\$CARGO_TARGET_DIR/tool"
+for b in karo-gate karo-rust karo-guard; do printf '#!/usr/bin/env bash\necho "%s batch"\n' "\$b" > "\$CARGO_TARGET_DIR/tool/\$b"; chmod +x "\$CARGO_TARGET_DIR/tool/\$b"; done
+EOS
+rm -f "$TMP/calls"
+# mark: whether a suites' run by the tools taken is marked as run on other code, for which `make hooks-test` writes no stamp
+mark() {
+  rm -f "$TMP/other"
+  ( . "$TMP/env"; export KARO_SUITE_OTHER="$TMP/other"; cd "$L" && { KARO_GATE_PRINT_FRESH=1 scripts/gates/karo-gate.sh; KARO_GUARD_PRINT_FRESH=1 scripts/hooks/karo-guard.sh; } ) > /dev/null 2>&1
+  [ -e "$TMP/other" ] && echo other || echo own
+}
+is "on develop's build the suites' run is marked as on other code" other "$(mark)"
+took; is "the batch's tools are taken" 0 $?
+is "... the build of its own commit" "export KARO_GATE_FRESH=$TOOLS/good.$FIX/karo-gate KARO_GATE_FRESH_ALL=1 KARO_GUARD_FRESH=$TOOLS/good.$FIX/karo-guard" "$(cat "$TMP/env")"
+is "... compiled in the refresh's own folder" "$TOOLS/src" "$(cat "$TMP/calls")"
+is "... which answers a check" "karo-gate batch" "$(by scripts/gates/karo-gate.sh stamp)"
+is "... and the suites' run is marked no more, so its stamp is written" own "$(mark)"
+is "every other call stays on develop's" "good.$TWO karo-gate ${TWO:0:7}" "$(readlink "$TOOLS/good") $(cd "$B" && scripts/gates/karo-gate.sh stamp 2>/dev/null)"
+is "the build is marked, so no hook falls back to it" yes "$([ -e "$TOOLS/good.$FIX/batch" ] && echo yes)"
+took; echo note > "$L/note"; git -C "$L" add note; git -C "$L" commit -qm note; took
+is "a further run, and a commit that leaves the tools alone, build nothing more" "1 $TOOLS/good.$FIX/karo-gate" "$(wc -l < "$TMP/calls") $(. "$TMP/env"; echo "$KARO_GATE_FRESH")"
+echo loose > "$L/rust/gate/src/lib.rs"; took
+is "an edit no commit holds is not built" "1 $TOOLS/good.$TWO/karo-gate" "$(wc -l < "$TMP/calls") $(. "$TMP/env"; echo "$KARO_GATE_FRESH")"
+git -C "$L" checkout -q -- rust; rm -f "$TMP/calls"
 
 # a clone that keeps no tools: all three are made by the first line, and a later check makes none
 git clone -q "$M" "$TMP/clone"

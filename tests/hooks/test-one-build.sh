@@ -22,7 +22,7 @@ is() { # label wanted got
 }
 
 # THE LIST: <file>|<why it may hold such a line>
-LIST="scripts/hooks/lib/tool-refresh.sh|the one place: develop's refresh compiles the three, and after them the search and browser programs
+LIST="scripts/hooks/lib/tool-refresh.sh|the one place: develop's refresh compiles the three, a validation batch's own where its fix-up edits them (534 T36), and after them the search and browser programs
 scripts/hooks/lib/tool-source.sh|starts that refresh, and holds the question which copy a call runs
 scripts/hooks/lib/tool-store.sh|hands a build already made to the next that wants it; compiles nothing
 scripts/hooks/lib/build-slot.sh|reads the words a held slot was signed with; compiles nothing

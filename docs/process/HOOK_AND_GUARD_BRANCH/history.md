@@ -140,3 +140,17 @@
 - **Rejected**: every compile in such a form refused: it stopped `by-turns.sh`, which tests one crate under a place it holds.
 - **Measurements**: `measurements/2027-01-02/s3797-past-both-checks/results.md`.
 - **Reopens**: a tool built by a script past both checks, or right work refused more than twice.
+
+## A validation batch whose own commits edit the tools is judged by a build `develop`'s refresh makes of its commit (2027-01-02, 534 T36, `guard_from_develop`)
+
+- **Weighed**: a first attempt at this trouble, left aside and said so by 534 T28. **The cause**: kept builds were made of `develop`'s tips alone, and a
+  fix-up's or the lint fixer's edit of the tools is on no such tip until the batch has ended. So no build was of the code judged, `make hooks-test`
+  wrote no stamp (`stamp_for`), and the push was refused after a green gate. Read in the code, and shown in a fixture (`test-karo-gate.26.sh`); no validation has run since 2026-12-24.
+- **Taken**: the one place that compiles the tools makes that build too, from the batch's commit, under the same lock and in the same folders, asked
+  by `gate-tools.sh` in validation's tree alone, once for each edit of the tools. It is kept marked `batch`: it judges its own gate, and no hook or other call is moved to it.
+- **Taken**: it gives way to no newer `develop`, so `develop`'s own refresh can wait behind it for one build. Promotion waits for neither.
+- **Rejected**: a stamp written though other tools ran the suites, as an exception: the push would then rest on suites that never saw the change,
+  which S2882 found red later at promotion.
+- **Rejected**: the fix-up landed on `develop` first and the batch formed again: a whole further gate for each such fix-up.
+- **Rejected**: validation's tree compiling its own: a second place, which the GM ruled out on 2026-12-24 and 2027-01-02.
+- **Reopens**: a batch whose push is refused for its hooks stamp after such a build, or a hook answered by a build marked `batch`.

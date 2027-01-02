@@ -129,7 +129,7 @@ spare() {
   local b kept=
   ! tools_nearest "$TREE" karo-guard || kept=$TOOLS/good.$TOOLS_SHA/karo-guard
   while IFS= read -r b; do
-    [ -n "$b" ] && [ -x "$b" ] || continue
+    [ -n "$b" ] && [ -x "$b" ] && [ ! -e "${b%/*}/batch" ] || continue  # a batch's own is its gate's alone (534 T36)
     [ -z "$CRASHED" ] || ! cmp -s "$b" "$CRASHED" || continue
     GOOD=$b; return 0
   done < <(printf '%s\n' "$kept" "$GOOD"; ls -1dt "$TOOLS"/good.*/karo-guard 2>/dev/null)
