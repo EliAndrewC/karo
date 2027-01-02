@@ -10,7 +10,7 @@ use super::*;
 fn a_task_is_told_from_start_to_end_with_every_second_in_its_place() {
     let got = known().full(&some_sizes);
     let want = "\
-2 min 30 s: F494.T1 (2 crates changed; 30 lines of code, 40 of tests, 5 other)
+2 min 30 s: F494.T1 (2 crates changed; 30 lines of code in 3 files, 40 of tests in 4 files, 5 other)
 
 The task, as it was filed:
 
@@ -128,7 +128,7 @@ fn the_table_has_a_column_for_each_of_few_tasks_and_names_what_it_lacks() {
         "| tokens, millions | 3.00 | 6.00 |\n| points of the week's usage limit, of 100 | 1.00 | 2.00 |\n| compiles | 2 | - |\n",
         "| crates compiled, a crate twice counted twice | 4 | - |\n| crates taken ready-made from the shared cache | 1 | - |\n",
         "| handing in | 8.0 s | - |\n| reading and writing code | 45.0 s | - |\n",
-        "| lines of code changed | 30 | - |\n| lines of tests changed | 40 | - |\n| lines changed that are not code, documents mostly | 5 | - |\n",
+        "| lines of code changed | 30 | - |\n| files of code changed | 3 | - |\n| lines of tests changed | 40 | - |\n| files of tests changed | 4 | - |\n| lines changed that are not code, documents mostly | 5 | - |\n",
         "| NEEDED AGAIN: crates compiled again, a library that they use having changed | 3 | - |\n| NEEDED AGAIN: time compiling crates for that reason, each crate's own added up | 9.0 s |",
         "| NEEDLESS: crates compiled again in the same tree, they and every library under them unchanged | 1 | - |\n| NEEDLESS: time compiling them again, each crate's own added up | 35.0 s |",
         "not found in the shared cache (at least) | 2 | - |\n| NEEDLESS: time compiling what another builder had compiled, each crate's own added up | 0.5 s |",

@@ -44,6 +44,7 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use karo_gate_core::measure::sized::{files_of, of_files, Size};
 use karo_gate_core::Reply;
 use karo_hooks::guards::conflict_marker_hooks::has_conflict;
 use serde_json::json;
@@ -731,8 +732,63 @@ impl Found {
             if let Some(at) = (self.doors.base_at)(p, tree) {
                 line[karo_lane::lane_log::built::bases::BASE_AT] = json!(at);
             }
+            // a fix-up's lines are of no one task, so it names no size
+            if let Some(size) = self.size(sha).filter(|_| self.repair().is_none()) {
+                line["size"] = json!(size);
+            }
         }
         line
+    }
+
+    // The lines, files and crates that the hand-in `sha` changed, with those of the tasks' earlier hand-ins that it stands on, so that the last
+    // line of a task holds all of it and a report over weeks reads no diff; none where git does not answer.
+    // PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
+    fn size(&self, sha: &str) -> Option<Size> {
+        let git = |args: &[&str]| (self.doors.git)(&self.tree, args);
+        let mut commits = vec![sha.to_owned()];
+        for had in self.handed_before() {
+            if !commits.contains(&had) && git(&["merge-base", "--is-ancestor", &had, sha]).0 {
+                commits.push(had);
+            }
+        }
+        let mut ask = vec!["show", "--numstat", "--format="];
+        ask.extend(commits.iter().map(String::as_str));
+        let (read, rows, _) = git(&ask);
+        let files = files_of(rows.lines());
+        (read && !files.is_empty()).then(|| Size {
+            commits: commits.len(),
+            ..of_files(&files, &self.tree)
+        })
+    }
+
+    // The commits that hand-ins before this one made for all of its tasks, a batch's fix-ups left out.
+    fn handed_before(&self) -> Vec<String> {
+        let named = |l: &serde_json::Value| -> Vec<String> {
+            let detail = l["detail"].as_str().unwrap_or_default();
+            let mut words = detail.split([' ', ',']);
+            let feature = words.next().unwrap_or_default();
+            let also = l["also"].as_array().into_iter().flatten();
+            let also = also.filter_map(|t| t.as_str());
+            let each = words.chain(also);
+            each.map(|t| karo_lane::lane_log::ref_name(feature, t))
+                .collect()
+        };
+        let a = self.ask();
+        let ours: Vec<String> = a
+            .tasks
+            .iter()
+            .chain(&self.also)
+            .map(|t| a.ref_of(t))
+            .collect();
+        karo_lane::lane_log::kept::pool_lines(&self.p.common, &["\"done\""])
+            .iter()
+            .filter(|l| l["event"] == "done" && l.get("repair_of").is_none())
+            .filter(|l| {
+                let named = named(l);
+                ours.iter().all(|t| named.contains(t))
+            })
+            .filter_map(|l| l["commit"].as_str().map(str::to_owned))
+            .collect()
     }
 
     // What the hand-in of `sha`, kept at `kept`, prints: the release's words (`freed`) and the two commands the session runs next.

@@ -12,14 +12,16 @@ use super::super::where_time::columns::ran::{self, Counts};
 use super::super::where_time::columns::spent::Tok;
 use super::super::where_time::columns::{OWN_STEPS, SLOT_WAIT};
 use super::book::{self, Cell, Key, Ledger, Pick};
-use super::sized::{Lines, Size};
+use super::sized::{Lines, Size, Waiting};
 use super::turns::{Turns, Unbooked};
-use super::{is_gm, m, pct, CARRY};
+use super::{is_gm, iso_of, m, pct, CARRY};
 
 #[derive(Debug, Default)]
 pub struct Extra {
     // Each landed task's size.
     pub sizes: HashMap<Key, Size>,
+    // The tasks handed in inside the window and not landed by its end.
+    pub waiting: Vec<Waiting>,
     // Each task's turns and tokens.
     pub turns: HashMap<Key, Turns>,
     // The main session's model calls inside the window that were booked to no task, with their tokens and why.
@@ -214,16 +216,8 @@ fn cells(whole: &Ledger, k: &Key, x: &Extra) -> Vec<String> {
     let (counted, makes) = counts_of(whole, &group);
     let tok = t.tok();
     let every = all(&tok);
-    let shared = if s.shared.is_empty() {
-        String::new()
-    } else {
-        format!(" (shared with {})", s.shared.join(" "))
-    };
-    vec![
-        format!("{}{shared}", s.commits),
-        lines(s.test),
-        lines(s.code),
-        lines(s.prose),
+    let mut out = size_cells(&s);
+    out.extend([
         runs_each(counted.unit),
         runs_each(counted.cover),
         compiles(&counted),
@@ -242,18 +236,76 @@ fn cells(whole: &Ledger, k: &Key, x: &Extra) -> Vec<String> {
             pct(all(&t.agents_tok), every),
             pct(all(&t.session_tok), every)
         ),
+    ]);
+    out
+}
+
+// The cells of a size: its commits, its lines of each class, its files and its crates.
+fn size_cells(s: &Size) -> Vec<String> {
+    let shared = if s.shared.is_empty() {
+        String::new()
+    } else {
+        format!(" (shared with {})", s.shared.join(" "))
+    };
+    vec![
+        format!("{}{shared}", s.commits),
+        lines(s.test),
+        lines(s.code),
+        lines(s.prose),
+        s.test_files.to_string(),
+        s.code_files.to_string(),
+        s.crates.to_string(),
     ]
+}
+
+// The heads of [`size_cells`]' columns.
+const SIZE_HEADS: &str =
+    "commits | test lines | non-test lines | prose lines | test files | non-test files | crates";
+
+// Writes the table of the tasks handed in and not landed: each one's minutes so far, read back as the landed tasks' are, and its size.
+pub fn waiting_table(out: &mut String, whole: &Ledger, waiting: &[Waiting]) {
+    out.push_str(
+        "## The tasks handed in inside the window and not landed by its end, and their size\n\n",
+    );
+    if waiting.is_empty() {
+        out.push_str("None.\n\n");
+        return;
+    }
+    let _ = writeln!(
+        out,
+        "| task | handed in | minutes | blocking | {SIZE_HEADS} |\n|---|---|---|---|---|---|---|---|---|---|---|"
+    );
+    for w in waiting {
+        let cells = w.size.as_ref().map_or_else(
+            || vec!["unknown".to_owned(); SIZE_HEADS.split(" | ").count()],
+            size_cells,
+        );
+        let its = |k: &Key| k.1 == w.task.1 && k.0.split('-').next() == Some(w.task.0.as_str());
+        let took = super::total(&super::sums(whole, Pick::Where(&its)).0);
+        let _ = writeln!(
+            out,
+            "| {} {} | {} | {} | {} | {} |",
+            w.task.0,
+            w.task.1,
+            iso_of(w.at),
+            m(took.min),
+            m(took.block),
+            cells.join(" | ")
+        );
+    }
+    out.push_str("\n(raw figures, as the landed tasks'; `unknown`: git no longer has a commit of the task)\n\n");
 }
 
 // Writes the summary table, and below it where each figure comes from and what it leaves out.
 pub fn table(out: &mut String, whole: &Ledger, landed: &[(f64, Key)], x: &Extra) {
-    out.push_str(
+    let _ = write!(
+        out,
         "## The landed tasks' size, counts, turns and tokens (451 T512: raw figures, a share only of tokens, for \
          the process review to read beside the minutes, never a target)\n\n\
-         | task | commits | test lines | non-test lines | prose lines | unit-test runs | coverage runs | compiles | link heals | make runs | \
+         | task | {SIZE_HEADS} | unit-test runs | coverage runs | compiles | link heals | make runs | \
          builder turns | review-agent turns | session turns | output | fresh input | cache read | cache write | tokens: builders / \
          review agents / session |\n\
-         |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
+         |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n",
     );
     for (_, k) in landed {
         let _ = writeln!(
@@ -265,6 +317,14 @@ pub fn table(out: &mut String, whole: &Ledger, landed: &[(f64, Key)], x: &Extra)
             cells(whole, k, x).join(" | ")
         );
     }
+    let of: Vec<&Size> = landed.iter().filter_map(|(_, k)| x.sizes.get(k)).collect();
+    let kept = of.iter().filter(|s| s.kept).count();
+    let _ = writeln!(
+        out,
+        "\nTheir sizes: {kept} as the hand-in kept them, {} read from git, {} not found.",
+        of.len() - kept,
+        landed.len() - of.len()
+    );
     let _ = writeln!(
         out,
         "\n(a share only of time and of tokens: each token kind's % is of the task's tokens, and the last column each actor's share \
@@ -285,10 +345,12 @@ pub fn table(out: &mut String, whole: &Ledger, landed: &[(f64, Key)], x: &Extra)
 }
 
 // Where each figure is read from and what it cannot see, printed below the summary table.
-pub const SOURCES: &str = "Sources: LINES from git, each commit whose subject names the task (`451 T510:`, a bundle's `451 T470 \
+pub const SOURCES: &str = "Sources: LINES, FILES and CRATES as the task's hand-in kept them on its `done` line in the \
+     pool's log; where it kept none, or a commit that is no hand-in names the task too, from git, each commit whose subject names the task (`451 T510:`, a bundle's `451 T470 \
      T363:` whole under each task it names, marked shared, never split; a coverage repair `451: T490's coverage repair`), a landing's \
      tick commit left out; test = `tests/`, `tests.rs`, `*_tests.rs`, prose = `specs/` and `.md`, an inline `#[cfg(test)]` block \
-     counted non-test (its files counted in the task's section); a commit whose subject names no task is in no row. UNIT-TEST RUNS, COVERAGE RUNS \
+     counted non-test (its files counted in the task's section); a file counted once however many of the task's commits change it, prose \
+     files in no count, a crate the folder over a file's `src` or `tests` under `rust/`; a commit whose subject names no task is in no row. UNIT-TEST RUNS, COVERAGE RUNS \
      and COMPILES are the `Phase` lines its runs held, tied as its minutes are \
      (451 T522, each listed under the task's tables): a unit-test run a `test` line, a coverage run a `cover-run` line, a compile \
      every compiler invocation - a `build` or `cover-build` line (written only where the binary's key moved, so a kept result is \
@@ -514,7 +576,7 @@ pub fn line(whole: &Ledger, key: &Key, cats: &[(String, Cell)], x: &Extra) -> St
         "Beside its minutes (451 T512){}: `tests` {} min, `compile` {} min; its counted lines (451 T522, listed under its tables): {} \
          unit-test runs{}, {} coverage runs{}, {} compiles ({} that compiled){} - {} builds, {} coverage builds, {} lint passes; \
          {} link heals ({} s, inside their builds' spans); {} make \
-         runs (each target's in the runs column below, with its minutes per run); {} commits: test {}, non-test {}, prose {}, \
+         runs (each target's in the runs column below, with its minutes per run); {} commits: test {}, non-test {}, prose {}; {} test files, {} non-test files, {} crates, \
          {inline} of its non-test `.rs` files holding an inline test block; turns: builders {}, review agents {}, session {}; tokens: \
          output {}, fresh input {}, cache read {}, cache write {}; by actor (builders / review agents / session) {}.\n",
         bundle_mark(key, x),
@@ -532,18 +594,21 @@ pub fn line(whole: &Ledger, key: &Key, cats: &[(String, Cell)], x: &Extra) -> St
         step("lint"),
         n.heal.0,
         super::super::events::fixed(n.heal.1, 1),
-        c[8],
+        c[11],
         c[0],
         c[1],
         c[2],
         c[3],
-        c[9],
-        c[10],
-        c[11],
+        c[4],
+        c[5],
+        c[6],
         c[12],
         c[13],
         c[14],
         c[15],
-        c[16]
+        c[16],
+        c[17],
+        c[18],
+        c[19]
     )
 }

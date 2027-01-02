@@ -11,6 +11,9 @@ pub mod popup_rounds {
 // The project's tools listed from the code, for `karo-gate check tool-signals` and `measure tool-yield` alike.
 pub mod tool_inventory;
 
+// The size of a task's change: its lines, files and crates.
+pub mod sized;
+
 // What each figure of a report that states time is: waited on, beside the work, or not measured.
 pub mod time_kind;
 

@@ -67,6 +67,7 @@ fn row<'a>(said: &'a Reply, task: &str) -> &'a str {
 // Catches a request counted once a compiler run or once a call that followed it, a compile's wait left out of its minutes, a crate built
 // for a new base called expected, and a figure that could not be read printed as 0.
 // Asserts GATE_TIME_ATTRIBUTED.compile_by_crate.
+// Asserts GATE_TIME_ATTRIBUTED.size_beside_time.
 #[test]
 fn a_row_holds_a_tasks_time_size_and_compiles() {
     let root = repo("builders-table");
@@ -132,9 +133,9 @@ fn a_row_holds_a_tasks_time_size_and_compiles() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     // `low`: a line changed for two; compiles 01:00-05:01 joined, two of a minute, the red one and the tool's two; crates 3+1+2+2, of
     // them low and mid, low's test, low and mid again
-    let want = "| standalone S1 | b1 | done | 50 | 12 | 3400 | 3 / 1 | 3 / 5 | 9.0 (3.0) | 1.0 | 8 / 5 | 2.0 | 1.5 |";
+    let want = "| standalone S1 | b1 | done | 50 | 12 | 3400 | 3 / 1 | 1 / 1 | 1 | 3 / 5 | 9.0 (3.0) | 1.0 | 8 / 5 | 2.0 | 1.5 |";
     assert_eq!(row(&said, "standalone S1"), want);
-    let running = "| standalone S2 | b1 | running | 30 | - | - | - | 0 / 0 | 0.0 (0.0) | 0.0 | 0 / - | 0.0 | - |";
+    let running = "| standalone S2 | b1 | running | 30 | - | - | - | - | - | 0 / 0 | 0.0 (0.0) | 0.0 | 0 / - | 0.0 | - |";
     assert_eq!(row(&said, "standalone S2"), running);
     // fails with: a hold over before the window
     assert_eq!(row(&said, "standalone S0"), "");
@@ -173,7 +174,7 @@ fn a_day_before_the_lines_named_their_run_is_read_by_its_gaps() {
     std::fs::write(events.join("516-x.jsonl"), lines.concat()).unwrap();
     let said = ask(&root, &[]);
     assert!(
-        row(&said, "516 T19").contains("| - | - | - | 2 / 3 | 2.8 (1.0) | 0.0 | - / - |"),
+        row(&said, "516 T19").contains("| - | - | - | - | - | 2 / 3 | 2.8 (1.0) | 0.0 | - / - |"),
         "{}",
         said.stdout
     );

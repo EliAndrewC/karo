@@ -607,6 +607,7 @@ pub fn render(
     top::window_table(&mut out, l, &d, cross);
     top::task_lines(&mut out, whole, landed, batches);
     beside::table(&mut out, whole, landed, more);
+    beside::waiting_table(&mut out, whole, &more.waiting);
     models::table(&mut out, landed, more);
     beside::groups(&mut out, (whole, l), landed);
     top::second_tier(&mut out, l, batches, window, &d);
@@ -773,20 +774,26 @@ pub fn run(
     let mut g = gather(root, (since, until, back_h), projects, Asked::Calls)?;
     let flown = flown(&g)?;
     karo_os::steps::at("task-time:ticks");
-    let landed = ticked::with(
-        landed(&g.got.aside, g.window, only)?,
-        &ticked::ticks(root, (g.window.0 - back_h * 3600.0, g.window.1), only)?,
-        g.window.0,
-    );
+    let ticks = ticked::ticks(root, (g.window.0 - back_h * 3600.0, g.window.1), only)?;
+    let landed = ticked::with(landed(&g.got.aside, g.window, only)?, &ticks, g.window.0);
     karo_os::steps::at("task-time:sizes");
+    let done = sized::hand_ins(&g.pools);
+    // one ticked before the window has landed too
+    let ended: Vec<Key> = landed
+        .iter()
+        .chain(&ticks)
+        .map(|(_, k)| k.clone())
+        .collect();
+    let waiting = sized::waiting(root, g.window, only, &ended, &done);
     // read of the transcripts' calls and tokens, which the booking lets go
     let mut x = extra(
         root,
         (&g.got, &flown.agents, &flown.pages),
         &g.subs,
         (&landed, &g.batches, g.window.0),
-        (&g.holds, &g.pools),
+        (&g.holds, &g.pools, &done),
     );
+    x.waiting = waiting;
     karo_os::steps::at("task-time:booking");
     let (l, whole) = booked(&mut g, &flown)?;
     drop(flown);
@@ -815,14 +822,14 @@ pub fn run(
     Ok((text, window.1))
 }
 
-// What the report prints beside each landed task's minutes: its size, read from git, and its turns and tokens, from the transcripts that
+// What the report prints beside each landed task's minutes: its size, as its hand-in kept it or read from git, and its turns and tokens, from the transcripts that
 // are read already.
 fn extra(
     root: &Path,
     (got, agents, pages): (&Prepared, &[columns::Agent], &[Page]),
     subs: &columns::Subagents,
     (landed, batches, lo): (&[(f64, Key)], &[Batch], f64),
-    (holds, pools): (&[held::Hold], &[String]),
+    (holds, pools, done): (&[held::Hold], &[String], &[sized::HandIn]),
 ) -> beside::Extra {
     let keys: Vec<Key> = landed.iter().map(|(_, k)| k.clone()).collect();
     let ends: HashMap<Key, f64> = landed
@@ -843,10 +850,11 @@ fn extra(
         }),
     };
     let (turns, unbooked, models) = turns::of(&got.stream, agents, &read, (&ends, lo));
-    let sizes = sized::sizes(root, &iso_of(got.window.0), &keys, pools);
+    let sizes = sized::sizes(root, &iso_of(got.window.0), &keys, done);
     beside::Extra {
         bundles: beside::bundles(holds, landed, (&sizes, &turns)),
         sizes,
+        waiting: Vec::new(),
         turns,
         unbooked,
         models,
@@ -940,6 +948,8 @@ mod cross_tests;
 mod e2e;
 #[cfg(test)]
 mod headless_tests;
+#[cfg(test)]
+mod kept_size_tests;
 #[cfg(test)]
 mod models_tests;
 #[cfg(test)]

@@ -87,8 +87,8 @@ pub(super) const GAP: f64 = 1.0;
 // PROCESS: TASK_USAGE_LOGGED.ttt_told_one_way
 const FEW: usize = 4;
 
-// Each task's crates touched and lines of code, of tests and of all else, none where its commits are not found (`karo_gate_pace`'s `sizes`).
-pub type Sizes<'a> = &'a (dyn Fn(&Path, &str, &[(String, Vec<String>)]) -> Result<Vec<Option<[usize; 4]>>, String>
+// Each task's crates touched, its lines of code, of tests and of all else, and its files of code and of tests, none where its commits are not found (`karo_gate_pace`'s `sizes`).
+pub type Sizes<'a> = &'a (dyn Fn(&Path, &str, &[(String, Vec<String>)]) -> Result<Vec<Option<[usize; 6]>>, String>
          + Sync);
 
 // What each build since the first time and until the second compiled again, by the shared logs and by those kept in the folder named, if any
@@ -127,7 +127,7 @@ struct Whole<'a> {
     // Its coverage runs, where more than it owes (`covers`).
     covers: Option<usize>,
     points: Option<f64>,
-    size: Option<[usize; 4]>,
+    size: Option<[usize; 6]>,
     builders: Vec<Builder>,
     built: Built,
     // Its transcripts.
@@ -238,7 +238,7 @@ fn cells(all: &[Whole], clock: fn(f64) -> String) -> Value {
     let (again_s, missed_s) = (took(|b| b.again.1), took(|b| b.missed.1));
     let under_s = took(|b| b.under.1);
     let (tools, tools_s) = (built(|b| b.tools), took(|b| b.tools_s));
-    let columns: [Column; 26] = [
+    let columns: [Column; 28] = [
         ("time", clock, &|w| Some(w.secs())),
         ("turns", plain, &|w| Some(whole_number(w.turns()))),
         ("tokens", hundredth, &|w| {
@@ -267,6 +267,8 @@ fn cells(all: &[Whole], clock: fn(f64) -> String) -> Value {
         ("code", plain, &|w| size(w, 1)),
         ("test_lines", plain, &|w| size(w, 2)),
         ("other_lines", plain, &|w| size(w, 3)),
+        ("code_files", plain, &|w| size(w, 4)),
+        ("test_files", plain, &|w| size(w, 5)),
         ("under", plain, &under),
         ("under_s", clock, &under_s),
         ("again", plain, &again),
@@ -717,7 +719,7 @@ fn wholes_of<'a>(
     lines: &[super::Row],
     (hi, known): (f64, &[&'a Task]),
     (index, logs, again): (&Index, &((Steps, Logged), Briefs), &Again),
-    of_size: Vec<Option<[usize; 4]>>,
+    of_size: Vec<Option<[usize; 6]>>,
     helps: &names::Helps,
 ) -> Vec<Whole<'a>> {
     let point = of_a_point(common, home, lines, hi);

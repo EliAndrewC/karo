@@ -35,6 +35,10 @@ pub struct Says {
     pub status: String,
     pub diff: String,
     pub added: String,
+    // The files of the commit handed in, as `git show --numstat` lists them.
+    pub numstat: String,
+    // The commit that the one handed in stands on.
+    pub stands_on: String,
     // Why git refuses the commit, cannot read its HEAD, cannot undo it, and cannot name the tree's git directory.
     pub commit: Option<String>,
     pub head: Option<String>,
@@ -296,6 +300,9 @@ fn answer(s: &Says, acts: &RefCell<Vec<String>>, args: &[&str]) -> (bool, String
         "status" => return yes(&s.status),
         "diff" => return yes(&s.diff),
         "diff-tree" => return yes(&s.added),
+        // a row for each commit asked for, so that a commit left out shows
+        "show" => return yes(&s.numstat.repeat(args.len() - 3)),
+        "merge-base" => return (args[2] == s.stands_on, String::new(), String::new()),
         "rev-parse" => return or(&s.head, &format!("{SHA}\n")),
         "add" | "commit" | "reset" | "update-ref" => {}
         other => panic!("a git word this world has no answer for: {other}"),

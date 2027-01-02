@@ -98,3 +98,15 @@
 - **Rejected**: the lines already written mended: they hold no time, and they age out of the reports' windows.
 - **Measurements**: `measurements/2027-01-01/s3663-uplifted-libraries/results.md`.
 - **Reopens**: over 5% of a day's libraries with no unit by that folder's `units.py`, as where a new cargo lists the one file alone.
+
+## A task's size is kept with its hand-in and stands beside its time (2027-01-01, S1270)
+
+- **Weighed**: a further attempt after S1274, not enough because it left the trouble: `make builders-table` counts the crates a change calls to compile, and no report
+  counts the files and crates it changed; and after 477 T203, not enough because it mended when a task counts as landed, and its size was
+  still read on `main` alone, which lacks a task ticked on `develop`.
+- **Taken**: `size_beside_time`: the size written on the `done` line of `make builder-done`, read by `make task-time`, which also lists the tasks
+  handed in and not landed with their minutes; the files beside the lines in `make ttt`.
+- **Rejected**: the kept line taken for the whole size where a commit that is no hand-in names the task too: 39 of 1,303 tasks since
+  2026-12-27 have one, by the plan review's count. Those are read from git.
+- **Rejected**: a file of its own for the sizes: the hand-in has one line already.
+- **Reopens**: a task's size found wrong, or a ratio of time to size asked for.

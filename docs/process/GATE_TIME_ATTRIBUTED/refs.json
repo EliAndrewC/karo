@@ -18,6 +18,10 @@
       "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->"
     },
     {
+      "file": "rust/gate/crates/core/src/measure/sized.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/core/src/measure/time_kind.rs",
       "citation": "// PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`"
     },
@@ -38,6 +42,10 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
+      "file": "rust/gate/crates/measure/src/measure/builders_table.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/measure_session/src/measure/event_log/phase.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
     },
@@ -48,6 +56,10 @@
     {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/sized.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts/held.rs",
@@ -118,6 +130,10 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.units_named"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_done.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/programs/common/src/lib.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
     },
@@ -177,6 +193,8 @@
     "docs/process/question-lists/speed-ups.md",
     "docs/process/question-lists/task-handling.md",
     "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+    "rust/gate/crates/core/src/measure/sized.rs",
+    "rust/gate/crates/core/src/measure/sized/tests.rs",
     "rust/gate/crates/core/src/measure/time_kind.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/stretches.rs",
     "rust/gate/crates/land_run/src/phase.rs",
@@ -189,8 +207,10 @@
     "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
     "rust/gate/crates/measure_time/src/measure/spent/tests.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/handed_tests.rs",
+    "rust/gate/crates/measure_time/src/measure/task_time/kept_size_tests.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/listed_tests.rs",
+    "rust/gate/crates/measure_time/src/measure/task_time/sized.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts/held.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts/held/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/held.rs",
@@ -216,6 +236,8 @@
     "rust/gate/crates/rustc_base/src/why/tests.rs",
     "rust/gate/crates/split/src/count/tests.rs",
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+    "rust/gate/crates/task_brief/src/builder_done.rs",
+    "rust/gate/crates/task_brief/src/builder_done/tests/found.rs",
     "rust/gate/programs/common/src/lib.rs",
     "rust/gate/programs/common/src/tests.rs",
     "rust/gate/programs/common/src/walked.rs",
@@ -236,6 +258,14 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "specs/open/features/538-coverage-overhaul/measurements/2026-12-31/t23-unnamed-minutes/results.md"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S1270"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S1274"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -288,6 +318,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S3663"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "477 T203"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -536,6 +570,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "specs/open/features/538-coverage-overhaul/measurements/2026-12-31/t23-unnamed-minutes/unnamed.py"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S1270"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -1220,6 +1258,14 @@
       "rule": "GATE_TIME_ATTRIBUTED.suspend_told"
     },
     {
+      "file": "rust/gate/crates/core/src/measure/sized.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
+      "file": "rust/gate/crates/core/src/measure/sized/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/core/src/measure/time_kind.rs",
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
@@ -1248,8 +1294,16 @@
       "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
+      "file": "rust/gate/crates/measure/src/measure/builders_table.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/measure/src/measure/builders_table/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/builders_table/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/crates/measure_session/src/measure/event_log/phase.rs",
@@ -1276,12 +1330,20 @@
       "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/kept_size_tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
       "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/listed_tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/sized.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts/held.rs",
@@ -1442,6 +1504,14 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
       "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_done.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_done/tests/found.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.size_beside_time"
     },
     {
       "file": "rust/gate/programs/common/src/lib.rs",

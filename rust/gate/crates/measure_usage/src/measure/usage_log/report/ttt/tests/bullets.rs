@@ -67,7 +67,7 @@ fn a_task_is_told_in_bullets_in_the_order_things_happened() {
     let got = known().ask(&["--lists"], &some_sizes);
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
     let want = "\
-## 2m 30s: F494.T1 (2 crates changed; 30 lines of code, 40 of tests, 5 other)
+## 2m 30s: F494.T1 (2 crates changed; 30 lines of code in 3 files, 40 of tests in 4 files, 5 other)
 
 The task, as it was filed:
 

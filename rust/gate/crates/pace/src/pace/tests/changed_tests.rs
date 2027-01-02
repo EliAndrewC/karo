@@ -50,7 +50,7 @@ fn a_task_s_commits_are_told_with_their_lines_and_none_is_no_zero() {
     assert_eq!(of, want);
 }
 
-// Catches a crate counted once a file, one a file moved out of lost, a test's lines counted as code, and a task with no commit told as one
+// Catches a crate counted once a file, a file counted once a commit, one a file moved out of lost, a test's lines counted as code, and a task with no commit told as one
 // that changed nothing.
 // Asserts TASK_USAGE_LOGGED.ttt_told_one_way.
 #[test]
@@ -68,10 +68,13 @@ fn a_task_s_size_is_its_crates_and_its_lines_of_each_kind() {
     w.file("rust/gate/top/tests/t.rs", "let t = 1;\n");
     w.file("docs/a.md", "one\ntwo\n");
     w.commit("S1: the code");
+    // the same file again: one file still
+    w.file("rust/gate/low/src/b.rs", "let z = 3;\nlet v = 4;\n");
+    w.commit("S1: the rest of it");
     let since = "2026-01-01T00:00:00Z";
     let asked = [key("standalone", &["S1"]), key("standalone", &["S2"])];
     let of = sizes(&w.place.common, since, &asked).unwrap();
-    assert_eq!(of, [Some([2, 3, 1, 2]), None]);
+    assert_eq!(of, [Some([2, 4, 1, 2, 2, 1]), None]);
     assert_eq!(sizes(&w.place.common, since, &asked[1..]).unwrap(), [None]);
 }
 

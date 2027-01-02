@@ -209,7 +209,7 @@ fn a_model_reads_the_steps_first_and_one_step_whole() {
         .unwrap();
     let first = cli_of(&w, &["--text", name, "--full"]).stdout;
     let own = section(&first, "2m30s F494.T1");
-    let want = "2m30s F494.T1 (2 crates changed; 30 lines of code, 40 of tests, 5 other)
+    let want = "2m30s F494.T1 (2 crates changed; 30 lines of code in 3 files, 40 of tests in 4 files, 5 other)
 The task, as it was filed:
 > a tool, made faster: and more words
 What it took:

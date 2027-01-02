@@ -404,8 +404,8 @@ pub(super) fn began(each: impl Iterator<Item = (Option<usize>, Made)>) -> String
 
 // The head of the task `w`, the `rank` one, as fields: no rank where every task is told.
 pub(super) fn headed(rank: &str, w: &Whole, took: &str) -> Value {
-    let size = w.size.map(|[crates, code, tests, other]| {
-        json!({"crates": crates, "code": code, "tests": tests, "other": other})
+    let size = w.size.map(|[crates, code, tests, other, code_files, test_files]| {
+        json!({"crates": crates, "code": code, "tests": tests, "other": other, "code_files": code_files, "test_files": test_files})
     });
     json!({"rank": rank, "name": whole::named(&w.name), "took": took, "size": size, "titles": w.titles, "measures": w.measures})
 }

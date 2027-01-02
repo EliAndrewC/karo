@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::super::events::{ts, Event};
 use super::book::Batch;
-use super::sized::{of_commits, Commit};
+use super::sized::{hand_ins, handed_in, of_commits, Commit};
 use super::{landed, top};
 
 fn ev(v: &Value) -> Event {
@@ -121,7 +121,7 @@ fn a_done_commit_with_no_feature_in_its_subject_is_read_under_its_hand_in() {
     .map(Value::to_string)
     .collect::<Vec<_>>()
     .join("\n");
-    let done = super::sized::handed_in(&[pool, "464 461:T189 no json".to_owned()]);
+    let done = handed_in(&hand_ins(&[pool, "464 461:T189 no json".to_owned()]));
     assert_eq!(done.len(), 2, "{done:?}");
     let text = format!(
         "\u{1e}T36: the cross_tests figure test's bindings renamed\n{t36}\n\n9\t5\trust/x/cross_tests.rs\n\
@@ -141,8 +141,8 @@ fn a_done_commit_with_no_feature_in_its_subject_is_read_under_its_hand_in() {
     }
     assert!(!sizes.contains_key(&key("461-landing-lane", "T189")));
     // a feature-prefixed task of a plain hand-in's row is read under its own feature
-    let cross = super::sized::handed_in(&[
+    let cross = handed_in(&hand_ins(&[
         json!({"event": "done", "detail": "464 461:T189,x", "commit": "ab"}).to_string(),
-    ]);
+    ]));
     assert_eq!(cross["ab"], vec![("461".to_owned(), "T189".to_owned())]);
 }

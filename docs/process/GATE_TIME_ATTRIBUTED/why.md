@@ -26,6 +26,9 @@ no work. Each rule here takes out one such false reading.
   task's tables in `make task-time`, which reports the tasks landed in its window: the GM asked for the time of the tasks that had landed
   (`F451/request.md`, 2026-11-25, "the task time breakdown"). No source gives a reason for leaving an open
   task's compiles out.
+- `size_beside_time`: two hours on ten lines and on a thousand are different findings, so the GM asked for lines, files and crates beside the
+  time (`F519/request.md`, 2026-12-23, RN-249). A ratio would soon be worked toward for its own sake. The hand-in keeps the size because a
+  report over weeks would else read every commit's diff.
 - `noop_told`: every compiler call counts as a compile, so without this a check that found its crate fresh would read as work. The
   count comes first because the span errs both ways: a small crate can build in under a second, and a no-op can wait longer than one.
   A line has no count where cargo exited non-zero or named no artifact. `NOOP_BELOW_S` stands between a crate's

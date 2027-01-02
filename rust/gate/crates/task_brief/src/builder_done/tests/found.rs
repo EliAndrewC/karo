@@ -134,6 +134,42 @@ fn a_hand_in_s_done_line_names_the_commit_its_base_stood_at_and_no_list() {
     assert!(kept(None).get("base_at").is_none());
 }
 
+// Catches a hand-in whose change's size is not kept, one kept for a commit that is no hand-in or for a batch's fix-up, and one guessed
+// where git does not answer; and a later hand-in's size that lacks the earlier one it stands on, or holds one it does not stand on.
+// Asserts GATE_TIME_ATTRIBUTED.size_beside_time.
+#[test]
+fn a_hand_in_s_done_line_keeps_the_size_of_its_change() {
+    let w = world("done-size", "T01");
+    let kept = |handed: Option<&str>| {
+        assert_eq!(w.found("T01", "s").ok().unwrap().kept(SHA, handed).code, 0);
+        let line = w.last("done");
+        w.log("take", "9001 T01", &json!({}));
+        line
+    };
+    assert!(kept(Some("staged")).get("size").is_none());
+    w.says.borrow_mut().numstat =
+        "3\t1\trust/a/src/x.rs\n2\t0\trust/a/src/x/tests.rs\n1\t0\tdocs/a.md\n".to_owned();
+    let want = json!({"test": {"add": 2, "del": 0}, "code": {"add": 3, "del": 1}, "prose": {"add": 1, "del": 0},
+        "test_files": 1, "code_files": 1, "crates": 1, "inline": 0, "commits": 1});
+    assert_eq!(kept(Some("staged"))["size"], want);
+    assert!(kept(None).get("size").is_none());
+    // two hand-ins before, one of them of this task beside another: the one that this one stands on counts, each file once
+    w.log("done", "9001 T07", &json!({"commit": OLD, "also": ["T01"]}));
+    w.log("done", "9001 T01", &json!({"commit": "another"}));
+    w.log("take", "9001 T01", &json!({}));
+    assert_eq!(kept(Some("staged"))["size"], want);
+    w.says.borrow_mut().stands_on = OLD.to_owned();
+    let both = &kept(Some("staged"))["size"];
+    let of = |k: &str| both[k].clone();
+    assert_eq!((of("commits"), of("code_files")), (json!(2), json!(1)));
+    assert_eq!(both["code"], json!({"add": 6, "del": 2}));
+    w.repair(&["T01"], OLD);
+    w.log("brief", "9001 T01", &json!({"kind": "fix", "repair": "r1"}));
+    let line = kept(Some("staged"));
+    assert!(line["repair_of"].is_string(), "{line}");
+    assert!(line.get("size").is_none(), "{line}");
+}
+
 // The same command finishes a fix-up's merge owed in its tree, its `done` line written already; with none owed the tree is refused as
 // handed in.
 #[test]

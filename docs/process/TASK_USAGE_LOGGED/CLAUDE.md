@@ -43,7 +43,7 @@ The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an en
   and the link to the page, which is the report; `LISTS=1` prints its lists too, for whoever asks. Its turns and tokens are the usage log's, a
   step's turns the transcripts'; a task has one time, its builders' clocks. Work of a hand-in over two days older than the stretch is in
   neither report, and a task whose work the log lacks is named. The table is of four ranks and four tasks are told; of fewer than 4 tasks each has a
-  column and a list headed by its number, with no rank. A task's heading has its time, its number and its lines of code, of tests and not code,
+  column and a list headed by its number, with no rank. A task's heading has its time, its number and its lines of code, of tests and not code, with the files of the first two,
   and under it its whole title; then two lists: what it took, a figure a bullet, the machine's among them, and a bullet a step in the order things
   happened, with the model's turns, compiles and test runs that began in it, its parts under it, and another builder taking over a line of its own.
   Last, the turns and the steps that could have gone with another. A compile is called needless only where the crate, and every library under it, was

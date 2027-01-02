@@ -15,7 +15,7 @@
      processor                 over the whole stretch: speed, temperature, cap, each with its unit; low, the hours at a cap of low_w W or less, of the hours with
                                a sample; each, rows of like hours where it moved (from, to and the three); none where no sample is kept, and
                                not there at all from an older build, when nothing is said of it
-     told                      the tasks told: rank, name, took, size (crates, code, tests, other), titles, measures, totals, lost (clocks, more), builders
+     told                      the tasks told: rank, name, took, size (crates, code, tests, other, and code_files and test_files, not there from an older build), titles, measures, totals, lost (clocks, more), builders
      told[].totals             turns, own and others of them, tokens, points, built (compiles, failed, crates, unfinished, fetched, tests,
                               and of our own tool: tools, how often it was rebuilt, tools_s, tool_crates), machine
      told[].builders           n, took, after (how long after the one before), full (that one's context), steps, and what could have gone together:
@@ -178,7 +178,9 @@ Where the builders' time went, in minutes of one builder's place:
   ("handing_in", "handing in"),
   ("reading", "reading and writing code"),
   ("code", "lines of code changed"),
+  ("code_files", "files of code changed"),
   ("test_lines", "lines of tests changed"),
+  ("test_files", "files of tests changed"),
   ("other_lines", "lines changed that are not code, documents mostly"),
   ("under", "NEEDED AGAIN: crates compiled again, a library that they use having changed"),
   ("under_s", "NEEDED AGAIN: time compiling crates for that reason, each crate's own added up"),
@@ -200,7 +202,7 @@ Where the builders' time went, in minutes of one builder's place:
 {# A TASK'S HEAD: what it is, and what opens the list of what it took #}
 {% macro head(t) %}
 
-## {{ t.took }}: {{ t.name }}{% if t.rank %}, {{ t.rank }}{% endif %} ({% if t.size %}{{ t.size.crates }} crates changed; {{ t.size.code }} lines of code, {{ t.size.tests }} of tests, {{ t.size.other }} other{% else %}its commits not found{% endif %})
+## {{ t.took }}: {{ t.name }}{% if t.rank %}, {{ t.rank }}{% endif %} ({% if t.size %}{{ t.size.crates }} crates changed; {{ t.size.code }} lines of code{% if t.size.code_files is defined %} in {{ count(t.size.code_files, "file") }}{% endif %}, {{ t.size.tests }} of tests{% if t.size.test_files is defined %} in {{ count(t.size.test_files, "file") }}{% endif %}, {{ t.size.other }} other{% else %}its commits not found{% endif %})
 {% if t.titles %}
 
 The task, as it was filed:

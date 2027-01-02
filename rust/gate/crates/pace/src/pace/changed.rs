@@ -9,6 +9,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+use karo_gate_core::measure::sized::crate_of;
+
 use super::finished::{branch, closings, commits, Done, Owners};
 use super::minutes::{file_rows, lines_of, new_place, Lines};
 
@@ -17,15 +19,9 @@ pub type Key = (String, Vec<String>);
 // The commits of a task, each with the lines it changed; none where no commit of its work is found.
 pub type Own = Option<Vec<(String, usize)>>;
 
-// The size of a task's change, for `make ttt`: the crates it touched, and the lines of code, of tests and of everything else.
-pub type Size = Option<[usize; 4]>;
-
-// The crate of the file at `path`, the folder over its `src` or `tests`; none for a file of no crate.
-fn crate_of(path: &str) -> Option<&str> {
-    let inside = path.strip_prefix("rust/")?;
-    let at = ["/src/", "/tests/"].iter().filter_map(|d| inside.find(d));
-    at.min().map(|n| &inside[..n])
-}
+// The size of a task's change, for `make ttt`: the crates it touched, the lines of code, of tests and of everything else, and the files of code and of tests,
+// each once however many commits change it.
+pub type Size = Option<[usize; 6]>;
 
 // The size of each of `tasks`, over all its commits made since `since`.
 //
@@ -36,6 +32,7 @@ pub fn sizes(common: &Path, since: &str, tasks: &[Key]) -> Result<Vec<Size>, Str
     let (own, rows) = found(common, since, tasks)?;
     let size = |commits: &Vec<String>| {
         let (mut crates, mut all, mut of) = (BTreeSet::new(), 0, Lines::default());
+        let (mut code, mut tests) = (BTreeSet::new(), BTreeSet::new());
         for rows in commits.iter().filter_map(|hash| rows.get(hash)) {
             of = of.plus(lines_of(rows));
             for row in rows {
@@ -44,6 +41,13 @@ pub fn sizes(common: &Path, since: &str, tasks: &[Key]) -> Result<Vec<Size>, Str
                 all += count(0).unwrap_or(0) + count(1).unwrap_or(0);
                 let path = new_place(cells.last().copied().unwrap_or_default());
                 crates.extend(crate_of(&path).map(str::to_owned));
+                // a file of neither code nor tests has no lines of them, and one renamed alone changed none
+                let its = lines_of(std::slice::from_ref(row));
+                if its.code > 0 {
+                    code.insert(path);
+                } else if its.tests() > 0 {
+                    tests.insert(path);
+                }
             }
         }
         [
@@ -51,6 +55,8 @@ pub fn sizes(common: &Path, since: &str, tasks: &[Key]) -> Result<Vec<Size>, Str
             of.code,
             of.tests(),
             all.saturating_sub(of.code + of.tests()),
+            code.len(),
+            tests.len(),
         ]
     };
     Ok(own.iter().map(|o| o.as_ref().map(size)).collect())

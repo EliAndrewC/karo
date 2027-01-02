@@ -288,7 +288,7 @@ fn no_sizes(
     _: &Path,
     _: &str,
     tasks: &[(String, Vec<String>)],
-) -> Result<Vec<Option<[usize; 4]>>, String> {
+) -> Result<Vec<Option<[usize; 6]>>, String> {
     Ok(vec![None; tasks.len()])
 }
 
@@ -343,10 +343,10 @@ fn some_sizes(
     _: &Path,
     _: &str,
     tasks: &[(String, Vec<String>)],
-) -> Result<Vec<Option<[usize; 4]>>, String> {
+) -> Result<Vec<Option<[usize; 6]>>, String> {
     Ok(tasks
         .iter()
-        .map(|t| (t.1 == ["T1"]).then_some([2, 30, 40, 5]))
+        .map(|t| (t.1 == ["T1"]).then_some([2, 30, 40, 5, 3, 4]))
         .collect())
 }
 

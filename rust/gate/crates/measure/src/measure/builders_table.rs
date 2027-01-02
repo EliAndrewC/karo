@@ -7,11 +7,13 @@
 // minutes are those of its holds, a stretch in which its builder had ended among them.
 //
 // - Turns and output tokens are the usage log's: `-` until a finished task has a line there.
-// - Lines are its done commits', added and deleted together, prose left out (`task_time::sized`'s classes): `-` with no done commit.
+// - Lines are its done commits', added and deleted together, prose left out (`task_time::sized`'s classes), and its files and crates beside them: `-` with
+//   no done commit.
 // - What it compiled, and its hand-in, are the `Phase` lines its tree wrote while it held it (`compiled.rs`).
 //
 // A figure that cannot be read is `-`, never 0. All are raw, with no ratio and no target, as `sized.rs` rules.
 // PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate
+// PROCESS: GATE_TIME_ATTRIBUTED.size_beside_time
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -23,7 +25,7 @@ use serde_json::Value;
 
 use super::events::{git, ts};
 use super::reply;
-use super::task_time::sized::{class_of, parse as commits, Class};
+use super::task_time::sized::{of_files, parse as commits, File, Lines, Size};
 use super::usage_log::totals;
 use crate::Reply;
 
@@ -102,13 +104,12 @@ struct Row {
     state: String,
     minutes: f64,
     turns: Option<(i64, i64)>,
-    // Non-test and test.
-    lines: Option<(u64, u64)>,
+    size: Option<Size>,
     did: Did,
 }
 
-// The non-test and test lines of the commits `shas`, and the files they changed; none where git holds none of them.
-fn sizes(root: &Path, shas: &[&str]) -> Option<((u64, u64), Vec<String>)> {
+// The size of the commits `shas`, and the files they changed; none where git holds none of them.
+fn sizes(root: &Path, shas: &[&str]) -> Option<(Size, Vec<String>)> {
     if shas.is_empty() {
         return None;
     }
@@ -116,12 +117,8 @@ fn sizes(root: &Path, shas: &[&str]) -> Option<((u64, u64), Vec<String>)> {
     args.push("--format=%x1e%s%n%H");
     args.extend(shas);
     let found = commits(&git(root, &args).ok()?);
-    let files: Vec<_> = found.into_iter().flat_map(|c| c.files).collect();
-    let of = |class: Class| {
-        let own = files.iter().filter(|(p, _, _)| class_of(p) == class);
-        own.map(|(_, a, d)| a + d).sum()
-    };
-    let size = (of(Class::Code), of(Class::Test));
+    let files: Vec<File> = found.into_iter().flat_map(|c| c.files).collect();
+    let size = of_files(&files, root);
     (!files.is_empty()).then(|| (size, files.into_iter().map(|f| f.0).collect()))
 }
 
@@ -183,7 +180,7 @@ fn report(root: &Path, (lo, hi): (f64, f64), now: f64) -> Result<String, String>
                     .sum::<f64>()
                     / 60.0,
                 turns: used.get(*task).copied(),
-                lines: size.map(|s| s.0),
+                size: size.map(|s| s.0),
                 did: compiled::did(&did, &crates, changed.as_ref()),
             }
         })
@@ -192,20 +189,23 @@ fn report(root: &Path, (lo, hi): (f64, f64), now: f64) -> Result<String, String>
 }
 
 fn render(rows: &[Row]) -> String {
-    let mut out = "| task | tree | state | minutes | turns | output tokens | lines non-test / test | compile requests / compiler runs | compile min, waits counted (longest) | min waiting for a compiler place | crates rebuilt / expected | min building our own tools | hand-in min |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n".to_owned();
+    let mut out = "| task | tree | state | minutes | turns | output tokens | lines non-test / test | files non-test / test | crates changed | compile requests / compiler runs | compile min, waits counted (longest) | min waiting for a compiler place | crates rebuilt / expected | min building our own tools | hand-in min |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n".to_owned();
     let or = |x: Option<String>| x.unwrap_or_else(|| UNREAD.to_owned());
+    let both = |l: Lines| l.add + l.del;
     for r in rows {
-        let d = &r.did;
+        let (d, size) = (&r.did, r.size.as_ref());
         let _ = writeln!(
             out,
-            "| {} | {} | {} | {:.0} | {} | {} | {} | {} / {} | {:.1} ({:.1}) | {:.1} | {} / {} | {:.1} | {} |",
+            "| {} | {} | {} | {:.0} | {} | {} | {} | {} | {} | {} / {} | {:.1} ({:.1}) | {:.1} | {} / {} | {:.1} | {} |",
             r.task,
             r.trees.join(", "),
             r.state,
             r.minutes,
             or(r.turns.map(|t| t.0.to_string())),
             or(r.turns.map(|t| t.1.to_string())),
-            or(r.lines.map(|(code, test)| format!("{code} / {test}"))),
+            or(size.map(|s| format!("{} / {}", both(s.code), both(s.test)))),
+            or(size.map(|s| format!("{} / {}", s.code_files, s.test_files))),
+            or(size.map(|s| s.crates.to_string())),
             d.requests,
             d.runs,
             d.compile,
