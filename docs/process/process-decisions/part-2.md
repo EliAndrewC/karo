@@ -12,7 +12,7 @@ Part 2 of [process-decisions.md](../process-decisions.md), which lists every par
 count, `F451/request.md`, "2026-11-26: a builder runs no coverage (451 T308)"
 
 **The arrangement.** FIRST TIER, in a builder's pool tree: `make builder-checks CRATE="..."` - the tests its change reaches,
-and format; a changed guard's own hook suite till S2462 left it to promotion; no coverage build, no hook-suite fan-out. The builder ENDS at its report and is
+and format; a changed guard's own hook suite (S2462 left it to promotion for a day; the GM ruled on 2027-01-01 that it stays); no coverage build, no hook-suite fan-out. The builder ENDS at its report and is
 not kept (*"being able to close out builders as they complete has some advantages from a simplicity and design perspective. So
 I want to be wary of needing to keep them around for any reason"*). STAGING *(history, the session clone's)*: `make carry`
 brought each finished commit into the session clone, and `scripts/sync-with-main.sh backup` pushed the clone's head to

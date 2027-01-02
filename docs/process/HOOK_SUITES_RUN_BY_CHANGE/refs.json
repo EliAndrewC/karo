@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/builder-brief.md",
+      "citation": "<!-- PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused -->"
+    },
+    {
       "file": "rust/gate/crates/cohort/src/sync_plan.rs",
       "citation": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split"
     },
@@ -237,6 +241,7 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-108.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/instructions/builder-brief.md",
     "docs/instructions/gm-standing.md",
     "docs/process/BUILDER_STEP_WEIGHED/ident.json",
     "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
@@ -404,6 +409,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S2462"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3116"
     },
     {
@@ -413,6 +422,14 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3317"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3368"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3407"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -433,6 +450,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3654"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3661"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -461,6 +482,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "name": "S3748"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
+      "name": "S3749"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
@@ -972,6 +997,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/06.md",
+      "name": "docs/process/GUARD_MESSAGE_TERSE/history.md"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/06.md",
       "name": "tests/hooks/expected-suites.sh"
     },
     {
@@ -1000,6 +1029,10 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/06.md",
+      "name": "S2462"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/06.md",
       "name": "S3368"
     },
     {
@@ -1017,6 +1050,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/06.md",
       "name": "S3530"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/06.md",
+      "name": "S3661"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history/06.md",
@@ -1289,6 +1326,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
       "name": "S3618"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
+      "name": "S3661"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/ident.json",
@@ -4568,6 +4609,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/instructions/builder-brief.md",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused"
+    },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused"

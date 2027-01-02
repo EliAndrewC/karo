@@ -85,8 +85,9 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   `builder/common.md`); the full gate runs once over the batch in the lane's tree (`/karo/.worktrees/land`, `make land T="<tasks>"`). There the
   check of a repair is the batch gate itself: the order notice at `make decide` says the lane runs the staged batch there (`make lane-start`),
   and says nothing while a landing runs (451 T308).
-- A changed guard's suite is run at promotion (`make hooks-changed`), never in its builder (S2462); its new wordings are
-  reviewed at validation, by the batch's fix-up (S2277). A red suite's repair runs that suite: its CHECKS line says so.
+<!-- PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused -->
+- A changed guard's own suite is run by its builder, in `make builder-checks`, whatever it costs (`HOOK_SUITES_RUN_BY_CHANGE.long_suite_refused`);
+  the other suites that a shared file reaches run at promotion (`make hooks-changed`). No check waits on a review of its new wordings (534 T03). A red suite's repair runs that suite: its CHECKS line says so.
 - A builder ENDS at its report and is not kept for follow-up (the GM 2026-11-26; `builder/common.md`): a later fix goes to a
   fresh agent briefed from its plan section, its commit and its report. THE ONE EXCEPTION is the
   knob `builder-reuse` of `make tiers` (462 T588; the GM 2026-11-28, late evening: "that's the kind of thing that a process

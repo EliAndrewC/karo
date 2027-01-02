@@ -112,3 +112,11 @@
 - **Rejected**: mending `tests/hooks/parts.sh` here for a suite with no `WEIGHT`: shared by every dealt suite, filed as S3746.
 - **Measurements**: `measurements/2027-01-01/s3678-makefile-layout/results.md`.
 - **Reopens**: `make builder-checks` refusing the suite past its listed time.
+
+## The record of the GM's ruling names S2462 and why S3368 took the run out, and two pages say the rule (2027-01-01, S3661, `long_suite_refused`)
+
+- **Weighed**: a further attempt after 592a9b74a92e, 535 T07, S3368, S3407 and 535 T08, not enough because a case was left: the ruling's entry left out S2462 and said that each attempt fell to its cost, and two pages still told S2462's choice.
+  **The cause**: S2462's entry stands in `GUARD_MESSAGE_TERSE` and names neither this rule nor a task that an entry here has in its heading, so `make rule-history` does not print it. every case: 3 found by `git grep -n S2462 -- docs`, 3 mended, 0 filed.
+- **Taken**: the entry of the ruling (`history/06.md`) corrected where it stands; `builder-brief.md` and `process-decisions/part-2.md` say that the builder runs its changed guard's own suite. The tool's gap is S3749.
+- **Rejected**: a correcting entry alone, the wrong one left: whoever reads the first would still take S3368 for a matter of cost.
+- **Reopens**: a page found that still leaves a changed guard's own suite to promotion.
