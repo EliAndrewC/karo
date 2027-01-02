@@ -3709,6 +3709,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
+      "name": "rust/gate/crates/lane_dispatch"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "rust/gate/crates/lane_snapshot"
     },
     {
@@ -3750,6 +3754,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "rust/gate/crates/task_add"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
+      "name": "rust/gate/crates/task_brief"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
@@ -3966,6 +3974,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "S3590"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
+      "name": "S3619"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
