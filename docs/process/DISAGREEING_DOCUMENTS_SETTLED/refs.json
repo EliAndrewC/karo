@@ -146,6 +146,10 @@
       "name": "S3548"
     },
     {
+      "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/looks.jsonl",
+      "name": "S3682"
+    },
+    {
       "file": "docs/process/DISAGREEING_DOCUMENTS_SETTLED/measurements/results/2026-12-25T07-32-00Z/commands.txt",
       "name": "docs/records"
     },
