@@ -392,6 +392,42 @@
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
       "name": "S3680"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
+      "name": "S3702"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
+      "name": "S3728"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
+      "name": "S3729"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
+      "name": "S3731"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
+      "name": "S3736"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
+      "name": "S3739"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
+      "name": "S3740"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
+      "name": "S3742"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/measurements/looks.jsonl",
+      "name": "S3743"
     }
   ],
   "rules": [
