@@ -1,7 +1,11 @@
 {
   "label": "RULED",
   "summary": "Where many sessions share one machine, renders, tests, record commands and searches give up time to use less memory",
+  "values": [
+    {"name": "MOST_MIB", "value": 2048, "date": "2027-01-02", "measurement": null, "at": "rust/gate/crates/measure_sampler/src/measure/sampler/calls.rs:MOST_MIB"}
+  ],
   "triggers": [
+    {"kind": "looks", "task": "S1121", "rule": "call_bounded", "past_cases": "caught 2 of 2, stopped 0 of 179", "figures": {"works": {"target": "look-script SCRIPT=docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-02/s1121-call-memory/count.sh ARGS={start}", "figure": "GREPS PAST 256 MIB A DAY ([0-9.]+)", "above": 5, "before": 10.7, "clock": false}, "unbroken": {"by_hand": "the session: the lines ` a Bash call past ` of <git common dir>/karo-events/samples/sampler.log since the landing, each held against its call's transcript; one that ended work that was right as it stood is a miss; none on 2027-01-02", "no_command": "whether the call was right as it stood is a judgment", "clock": false, "ongoing": true}, "used": {"target": "look-script SCRIPT=docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-02/s1121-call-memory/count.sh ARGS={start}", "figure": "[\\s\\S]*SAMPLES THAT SUMMED CALLS ([0-9]+)", "below": 1, "before": 0, "clock": false}}},
     {"kind": "looks", "task": "S3504", "rule": "own_script_bounded", "past_cases": "caught 3 of 3, stopped 77 of 239", "figures": {"works": {"target": "look-script SCRIPT=docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3504-own-scripts/count.py ARGS='{start} past'", "figure": "SCRIPTS PAST THE BOUND A DAY ([0-9.]+)", "above": 1, "before": 8.6, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3504-own-scripts/count.py ARGS='{start} stuck'", "figure": "TREES TOLD MORE THAN 3 TIMES A DAY ([0-9.]+)", "above": 0, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-01/s3504-own-scripts/count.py ARGS='{start} told'", "figure": "TOLD OF THE BOUND ([0-9.]+)", "below": 1, "before": 0, "clock": false}}},
     {
       "kind": "event",

@@ -11,13 +11,15 @@
 // - it is an `rm` whose target could be a whole folder, for which Claude Code asks the same (`rm_target.rs`);
 // - it is a `sed -i` whose script opens on a variable that may be empty, which would edit every line (`sed_address.rs`);
 // - it searches the whole container, as `find /` does, or stops such a search by a name it does not run under (`disk_walk.rs`);
-// - it searches the whole history, as `git log -S<word>` over no path does (`history_search.rs`).
+// - it searches the whole history, as `git log -S<word>` over no path does (`history_search.rs`);
+// - it is a `grep` that repeats a part of its pattern hundreds of times, which fills the memory (`long_repeat.rs`).
 //
 // `SHELL_CHECK_OK` with a reason is the escape.
 
 mod conflict;
 mod disk_walk;
 mod history_search;
+mod long_repeat;
 mod message;
 mod prompt;
 mod rm_target;
@@ -475,6 +477,7 @@ pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> 
         .or_else(|| prompt::harness_prompt(cmd).map(|bad| ("heredoc-prompt", bad)))
         .or_else(|| rm_target::asked_target(cmd).map(|bad| ("rm-prompt", bad)))
         .or_else(|| sed_address::empty_address(cmd).map(|bad| ("sed-address", bad)))
+        .or_else(|| long_repeat::long_repeat(cmd).map(|bad| ("long-repeat", bad)))
         .or_else(|| whole(cmd, base))
 }
 
@@ -597,6 +600,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
             | "sed-address"
             | "whole-disk"
             | "whole-history"
+            | "long-repeat"
     ) {
         return vec![Answer::Refuse(message)];
     }

@@ -30,20 +30,20 @@ const SEARCH_S: f64 = 60.0;
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.ended_call
 const LEFT_S: f64 = 600.0;
 // The file each shell of a Bash call reads first, in its command line.
-const CALL: &str = "/.claude/shell-snapshots/";
+pub(super) const CALL: &str = "/.claude/shell-snapshots/";
 // The most letters of a command the log names.
 // PROCESS: NONE (the width of a log line, no process decision)
 const SHOWN: usize = 160;
 
-struct Process {
-    parent: u32,
-    session: u32,
-    start: u64,
+pub(super) struct Process {
+    pub parent: u32,
+    pub session: u32,
+    pub start: u64,
     age: f64,
-    words: Vec<String>,
+    pub words: Vec<String>,
 }
 
-type Processes = BTreeMap<u32, Process>;
+pub(super) type Processes = BTreeMap<u32, Process>;
 
 // Those sent TERM, each by its pid and start, kept while they live.
 #[derive(Default)]
@@ -158,7 +158,7 @@ fn family(all: &Processes, pid: u32) -> Vec<u32> {
 }
 
 // The command of `p` for the log: of a call's shell what it was asked to run, past what Claude Code puts before it.
-fn shown(p: &Process) -> String {
+pub(super) fn shown(p: &Process) -> String {
     let text = p.words.join(" ");
     let asked = text
         .split_once("&& eval '")
@@ -166,7 +166,7 @@ fn shown(p: &Process) -> String {
     asked.replace('\n', " ").chars().take(SHOWN).collect()
 }
 
-fn processes(proc: &Path) -> Processes {
+pub(super) fn processes(proc: &Path) -> Processes {
     let up = uptime(proc);
     std::fs::read_dir(proc)
         .into_iter()

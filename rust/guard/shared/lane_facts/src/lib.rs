@@ -10,6 +10,7 @@ pub mod busy_day;
 pub mod busy_loops;
 pub mod call_time;
 pub mod context;
+pub mod ended_calls;
 pub mod figure;
 pub mod hand_over;
 pub mod knobs;

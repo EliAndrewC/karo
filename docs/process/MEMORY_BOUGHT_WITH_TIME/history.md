@@ -165,3 +165,15 @@
 - **Rejected**: whether the task is ticked: a hand-in tells it from the logs alone, and covers all but 276 of the 3,262 old lines of such tasks. Letting old hand-ins go: a reader asks for any of them by its task or commit.
 - **Measurements**: `measurements/2027-01-01/s3583-what-holds-it/results.md`.
 - **Reopens**: S847 reads promotion's step, or a reader asks a line that is gone.
+
+## The processes of one Bash call are bounded together, and its greps with a long count refused (2027-01-02, S1121, `call_bounded`)
+
+- **Weighed**: a further attempt after S3504, not enough because a case was left: it bounds each python and node alone, and leaves out compilers and grep. Eight greps of 411 MB
+  and a script's own ten compiler places filled the memory two minutes apart. **The cause**: no limit but the containers' shared one applies to what a call starts.
+- **Taken**: the memory sampler sums each call's process tree every ten seconds and ends a call past 2,048 MiB, that call alone, and its agent is told. Beside it
+  `SHELL_COMMAND_CHECKED_FIRST`'s `long_repeat`, because a grep fills 250 MB in one to four seconds, where the sum is looked at every ten.
+- **Rejected**: S3504's bound on every child: each grep and each compiler was under it. A cgroup for each call: the containers have theirs read-only.
+- **Rejected**: the shared places' compilers counted: 501 T24 (`BUILDER_MEMORY_WARNED`) found most trees past 3 GiB to be the checks' own compiles, and would not
+  kill them. Nor does this.
+- **Measurements**: `measurements/2027-01-02/s1121-call-memory/results.md`.
+- **Reopens**: a call ended that was right as it stood, or memguard ending a process while one call held more than the bound.

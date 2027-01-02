@@ -10,8 +10,10 @@
 // (`karo_lane_facts::repair_note`), which it would otherwise learn of only when its hand-in is refused. And
 // the word that busy loops of its own were ended ([`loops`]).
 //
-// Any session and any agent is told the way out where a script of its own met its bound ([`own_script`]).
+// Any session and any agent is told the way out where a script of its own met its bound ([`own_script`]),
+// and that a call of its session was ended for what its processes held together ([`ended_call`]).
 
+mod ended_call;
 mod loops;
 mod own_script;
 mod repair;
@@ -39,7 +41,10 @@ pub const GUARD: Guard = Guard {
 
 // PROCESS: BUILDER_MEMORY_WARNED.warned_at_next_call
 pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let mut said = vec![(own_script::bounded(&event.input), "own-script-bound")];
+    let mut said = vec![
+        (own_script::bounded(&event.input), "own-script-bound"),
+        (ended_call::told(&event.input), "call-past-bound"),
+    ];
     if let Some((common, holder)) = held(&event.input) {
         said.extend([
             (warning(&common, &holder), "tree-past-cap"),

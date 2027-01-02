@@ -36,7 +36,7 @@ pub fn of(proc: &Path, slots: &Path, limit: Option<u64>, rustc: &[u32]) -> Vec<V
     if rustc.len() <= mem_limit::tokens(limit, set) {
         return Vec::new();
     }
-    let pool = format!("fifo:{}/", slots.display());
+    let pool = pool(slots);
     let mut runs: BTreeMap<(u32, String, String), usize> = BTreeMap::new();
     for &pid in rustc {
         let env = environ(proc, pid);
@@ -45,9 +45,7 @@ pub fn of(proc: &Path, slots: &Path, limit: Option<u64>, rustc: &[u32]) -> Vec<V
             continue;
         }
         let cargo = cargo(proc, pid);
-        let server = named(&env, &CARGO_TELLS)
-            .or_else(|| named(&environ(proc, cargo?), &CARGO_READS))
-            .unwrap_or_else(|| NONE.to_owned());
+        let server = server(proc, &env, cargo);
         if server.starts_with(&pool) {
             continue;
         }
@@ -68,6 +66,23 @@ pub fn of(proc: &Path, slots: &Path, limit: Option<u64>, rustc: &[u32]) -> Vec<V
         .collect()
 }
 
+// How the jobserver of a compiler in the pool under `slots` opens.
+fn pool(slots: &Path) -> String {
+    format!("fifo:{}/", slots.display())
+}
+
+// The jobserver of the rustc whose environment is `env` and whose cargo is `cargo`.
+fn server(proc: &Path, env: &[String], cargo: Option<u32>) -> String {
+    named(env, &CARGO_TELLS)
+        .or_else(|| named(&environ(proc, cargo?), &CARGO_READS))
+        .unwrap_or_else(|| NONE.to_owned())
+}
+
+// Whether the rustc `pid` runs in the pool under `slots`, which bounds how many do.
+pub(super) fn pooled(proc: &Path, slots: &Path, pid: u32) -> bool {
+    server(proc, &environ(proc, pid), cargo(proc, pid)).starts_with(&pool(slots))
+}
+
 fn at(proc: &Path, pid: u32) -> PathBuf {
     proc.join(pid.to_string())
 }
@@ -82,7 +97,7 @@ fn words(proc: &Path, pid: u32, file: &str) -> Vec<String> {
         .collect()
 }
 
-fn environ(proc: &Path, pid: u32) -> Vec<String> {
+pub(super) fn environ(proc: &Path, pid: u32) -> Vec<String> {
     words(proc, pid, "environ")
 }
 

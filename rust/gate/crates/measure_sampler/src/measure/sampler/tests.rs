@@ -770,6 +770,7 @@ fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
 }
 
 mod busy;
+mod calls;
 mod contention;
 mod kinds;
 mod leftover;

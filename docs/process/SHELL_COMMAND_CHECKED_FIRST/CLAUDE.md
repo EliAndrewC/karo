@@ -30,6 +30,9 @@ A Bash command that cannot work, or that parses into something its writer did no
   (10 minutes old), with what it started. Instead: `setsid` and a log of its own for what is to outlive its call.
 - `whole_history`: a `git log` with `-S` or `-G` over no path or over the whole tree, in a tree whose `Makefile` has `word-origin`.
   Instead: the `make word-origin WORD="<the word>"` the refusal prints, or the search with a path.
+- `long_repeat`: a `grep`, `grep -E` or `egrep`, by `xargs` or `find -exec` too, whose pattern repeats a part more than `MOST` (200) times, as `.{0,2600}` does.
+  Instead: the same command with `-P`, which the refusal prints, a basic pattern's brackets rewritten for it. `grep -P`, `grep -F` and `rg` pass. A
+  grep the guard cannot see into (in a script, or its pattern in a variable) is under the bound of `MEMORY_BOUGHT_WITH_TIME`'s `call_bounded`.
 
 **Rewritten**, not refused:
 

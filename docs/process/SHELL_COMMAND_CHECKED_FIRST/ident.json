@@ -9,7 +9,8 @@
     {"name": "SEARCH_S", "value": 60, "date": "2027-01-01", "measurement": null, "at": "rust/gate/crates/measure_sampler/src/measure/sampler/leftover.rs:SEARCH_S"},
     {"name": "LEFT_S", "value": 600, "date": "2027-01-01", "measurement": null, "at": "rust/gate/crates/measure_sampler/src/measure/sampler/leftover.rs:LEFT_S"},
     {"name": "LIMIT_S", "value": 60, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/core/src/word_origin.rs:LIMIT_S"},
-    {"name": "WAIT_S", "value": 50, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/core/src/word_origin.rs:WAIT_S"}
+    {"name": "WAIT_S", "value": 50, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/core/src/word_origin.rs:WAIT_S"},
+    {"name": "MOST", "value": 200, "date": "2027-01-02", "measurement": null, "at": "rust/guard/command_rules/src/guards/shell_check_hooks/long_repeat.rs:MOST"}
   ],
   "triggers": [
     {"kind": "looks", "task": "S2831", "rule": "whole_disk", "past_cases": "caught 124 of 127, stopped 0 of 127", "figures": {"works": {"target": "look-script SCRIPT=docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2027-01-01/s2831-known-folders/count.sh ARGS={start}", "figure": "REFUSED A DAY ([0-9.]+)", "above": 5, "before": 35.5, "clock": false}, "unbroken": {"target": "look-script SCRIPT=docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2027-01-01/s2831-known-folders/count.sh ARGS={start}", "figure": "[\\s\\S]*BY THE ESCAPE A DAY ([0-9.]+)", "above": 5, "before": 0, "clock": false}, "used": {"target": "look-script SCRIPT=docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2027-01-01/s2831-known-folders/count.sh ARGS={start}", "figure": "[\\s\\S]*KNOWN FOLDERS ([0-9]+)", "below": 1, "before": 0, "clock": false}}},

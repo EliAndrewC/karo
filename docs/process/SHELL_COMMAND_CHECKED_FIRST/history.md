@@ -140,3 +140,14 @@
 - **Rejected**: an index of the disk's names: a third of the searches ask for files minutes old.
 - **Measurements**: `measurements/2027-01-01/s2831-known-folders/results.md`.
 - **Reopens**: a session that took an empty answer for the whole disk's, refusals still over five a day, or one of these searches that takes over 20 s.
+
+## A grep with a long count is refused, its `-P` form printed (2027-01-02, S1121, `long_repeat`)
+
+- **Weighed**: a first attempt at the trouble here; S3504 (`MEMORY_BOUGHT_WITH_TIME`) left it aside by name. On 2026-12-22 one grep with `.{0,2600}` held 2.7 GB and stopped every
+  container; on 2027-01-02 eight held 3.2 GB. **The cause**: without `-P` grep makes the pattern into a table of states, which grows with the count.
+- **Taken**: a count past 200 refused for `grep`, `-E`, `egrep` and a basic pattern's `\{0,2600\}`, which are one engine, and the same command printed with `-P`, as the GM's desk asked.
+- **Rejected**: a bound on the call's memory alone (`call_bounded`): it looks every ten seconds, and eight such greps pass it in two.
+- **Rejected**: the search in Python's re, the task's first wording: `-P` is the command as typed but for a letter. A `grep` ahead on the `PATH`: a session's is a shell function.
+- **Rejected**: the command run with `-P` in place of the refusal: the desk asked for a refusal. It would save the turn of some 100 refusals a day.
+- **Measurements**: of 4,084 past calls with a grep and a count of three digits or more, 1,415 refused (`docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-02/s1121-call-memory/results.md`).
+- **Reopens**: a printed command that finds other lines than the one refused, or the escape used for more than one refusal in ten.

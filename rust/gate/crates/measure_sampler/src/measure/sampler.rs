@@ -47,6 +47,7 @@ use crate::Reply;
 
 pub mod adjust;
 pub mod busy;
+pub mod calls;
 pub mod cores;
 pub mod disks;
 pub mod kinds;
@@ -567,6 +568,7 @@ struct Watching {
     over: over::Over,
     busy: busy::Busy,
     leftover: leftover::Leftover,
+    calls: calls::Calls,
     adjuster: adjust::Adjuster,
 }
 
@@ -600,6 +602,10 @@ fn take_sample(env: &Env, dir: &Path, at: u64, held: &mut Watching) -> Option<&'
     }
     // searches of the whole disk, and what ended calls left running
     for line in held.leftover.after(env, &mut row, at) {
+        append(&dir.join(LOG), &line);
+    }
+    // a Bash call whose processes together hold more than one call may
+    for line in held.calls.after(env, &mut row, at) {
         append(&dir.join(LOG), &line);
     }
     // the file changed right before a line is written, so that a reader of the newest file always finds one in it
@@ -674,6 +680,7 @@ pub fn work(
         over: over::Over::default(),
         busy: busy::Busy::default(),
         leftover: leftover::Leftover::default(),
+        calls: calls::Calls::default(),
         adjuster: adjust::Adjuster::seeded(&env.samples(), at0, env.every_s),
     };
     let why = loop {

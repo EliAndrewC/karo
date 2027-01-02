@@ -78,5 +78,10 @@ searching and says that another search is still running; the caller asks again i
 lacks the target, and another repository, passes, since the refusal would name a command that is not there. The escape is for a
 search that wants every commit that touched the word, or a pattern, which `word-origin` does not read.
 
+**`long_repeat`.** Without `-P` grep makes the whole pattern into a table of states, which grows with the count: eight such greps of one builder held
+411 MB each on 2027-01-02, and memguard ended another builder's script. Under `-P` the same search held 2 MB. It fills 250 MB within one to four seconds, and
+the memory sampler, which ends a call past its bound, looks every ten: so the refusal stands before it. Most counts of a few hundred
+hold little; 200 (a GUESS) is where the refusal costs a turn and no search is lost, since `-P` finds the same.
+
 **`escape`.** One token passes every rule; why there is not one for each is unexplained. What counts as a reason is
 `docs/process/GUARD_ESCAPE_STATES_REASON/`'s.

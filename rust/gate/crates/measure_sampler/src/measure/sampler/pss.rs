@@ -81,7 +81,7 @@ pub fn working(proc: &Path, trees: &[PathBuf]) -> Vec<Working> {
 }
 
 // A process's `Pss:` line of its `smaps_rollup` in bytes (the file gives kB); none where it gives none (`SwapPss:` is another line).
-fn pss(dir: &Path) -> Option<u64> {
+pub(super) fn pss(dir: &Path) -> Option<u64> {
     let text = std::fs::read_to_string(dir.join("smaps_rollup")).ok()?;
     let kb = text.lines().find_map(|l| l.strip_prefix("Pss:"))?;
     let kb: u64 = kb.trim().trim_end_matches("kB").trim().parse().ok()?;

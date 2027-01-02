@@ -67,7 +67,7 @@ fn a_warning_with_no_process_read_names_none_and_a_failed_call_is_told_too() {
 }
 
 // The texts of the notices among `answers`.
-fn noticed(answers: Vec<Answer>) -> Vec<String> {
+pub(super) fn noticed(answers: Vec<Answer>) -> Vec<String> {
     answers
         .into_iter()
         .filter_map(|a| match a {

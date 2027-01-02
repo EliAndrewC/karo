@@ -18,6 +18,9 @@ Where many sessions share one machine, renders, tests, record commands and searc
   alone and the agent is told how to read by lines. It holds for builders, helpers, reviewers, replays and a session started by hand.
   Compilers and our own tools are not under it, also where such a script starts them. What was said in the sessions' transcripts is searched
   by `make words-said`, by lines. A saved counting script that `make look-script` runs may hold 4 GiB (a GUESS).
+- `call_bounded`: what one Bash call started may hold 2,048 MiB together (`MOST_MIB`, a GUESS). Past it the memory sampler, looking every ten seconds,
+  ends that call alone, by TERM and then KILL, and the agent is told what it held and how to do the same in less. Not counted: compilers in the shared
+  places, an agent the call started, a saved script under `KARO_OWN_SCRIPT_MIB`, and a check that goes on without its call.
 - `undoing_put_to_gm`: a trade is not undone to win the time back until the GM has seen what memory it would cost, from the table in this
   decision's `why.md`.
 

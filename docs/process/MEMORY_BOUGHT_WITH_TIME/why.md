@@ -37,6 +37,13 @@ that takes the last of the memory stops them all.
   - The bound is of data, not of address space: node reserves address space by the GiB, and a file that is mapped takes it and no memory.
   - It is a soft limit, which what the script starts inherits, so our launchers lift it before anything else. A compiler under it would fail.
   - A program called by its full path has no bound. That is no way round anybody is told of, and nothing watches for it.
+- **`call_bounded`: programs each of them small fill the memory together.** On 2027-01-02 eight greps of one builder held 411 MB each, and two minutes
+  later another's script, its `HOME` and places set aside, ran eight compilers beside the machine's own. A bound on each process would have stopped neither.
+  - The shared places' compilers are left out because the pool bounds them, and the checks' own builds pass 3 GiB at times.
+  - The 179 calls watched over 23 minutes held 474 MB at the most, so 2,048 is far from ordinary work (`measurements/2027-01-02/s1121-call-memory/results.md`).
+  - It looks every ten seconds, so what fills the memory faster is ended late. A grep with a long count does, and is refused before it runs
+    (`SHELL_COMMAND_CHECKED_FIRST`'s `long_repeat`).
+  - A kernel bound for each call, which would act at once, needs a cgroup, and the containers have theirs read-only.
 - **`undoing_put_to_gm`: a cap on how many run at once looks like an oversight** to a session asked for speed. It binds the trades in
   the table, not every change that uses memory; no source gives a reason for stopping there. The counts of `record_takes_turns` and
   `search_model_one`, and the memory given back, are not in the table.

@@ -114,6 +114,14 @@
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/long_repeat.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.long_repeat"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/long_repeat.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.long_repeat"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs",
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
     },
@@ -159,6 +167,9 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SHELL_COMMAND_CHECKED_FIRST.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
+    "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c6.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/results.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
@@ -180,6 +191,8 @@
     "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/history_search.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/history_search/tests.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/long_repeat.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/long_repeat/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/message/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/prompt.rs",
@@ -202,6 +215,10 @@
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-02/s1121-call-memory/results.md"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
       "name": "docs/process/process-format.md"
     },
     {
@@ -211,6 +228,10 @@
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
       "name": "S1047"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "S1121"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
@@ -239,6 +260,10 @@
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
       "name": "S3481"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "S3504"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
@@ -363,6 +388,10 @@
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
       "name": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "rust/guard/command_rules/src/guards/shell_check_hooks/long_repeat.rs"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
@@ -585,6 +614,14 @@
     {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks/history_search/tests.rs",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/long_repeat.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.long_repeat"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/long_repeat/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.long_repeat"
     },
     {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs",

@@ -10,6 +10,14 @@
       "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/calls.rs",
+      "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.call_bounded"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/calls.rs",
+      "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.call_bounded"
+    },
+    {
       "file": "rust/gate/crates/measure_session/src/measure/words_said.rs",
       "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.own_script_bounded"
     },
@@ -20,6 +28,10 @@
     {
       "file": "rust/gate/crates/places/src/lib.rs",
       "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks/ended_call.rs",
+      "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.call_bounded"
     },
     {
       "file": "rust/guard/builders/src/guards/builder_memory_hooks/own_script.rs",
@@ -86,6 +98,9 @@
     "docs/process/MAP_DECISIONS_MARKED_APART/history/05.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/SHELL_COMMAND_CHECKED_FIRST/CLAUDE.md",
+    "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+    "docs/process/SHELL_COMMAND_CHECKED_FIRST/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/history/01.md",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/why.md",
@@ -95,10 +110,13 @@
     "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/calls.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/tests/calls.rs",
     "rust/gate/crates/measure_session/src/measure/words_said.rs",
     "rust/gate/crates/measure_session/src/measure/words_said/tests.rs",
     "rust/gate/crates/places/src/lib.rs",
     "rust/gate/crates/places/src/tests.rs",
+    "rust/guard/builders/src/guards/builder_memory_hooks/ended_call.rs",
     "rust/guard/builders/src/guards/builder_memory_hooks/own_script.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
@@ -144,6 +162,10 @@
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
       "name": "S1119"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+      "name": "S1121"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
@@ -199,6 +221,10 @@
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+      "name": "501 T24"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
       "name": "501 T97"
     },
     {
@@ -235,6 +261,10 @@
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
+      "name": "rust/gate/crates/measure_sampler/src/measure/sampler/calls.rs"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
       "name": "rust/gate/crates/measure_session/src/measure/words_said/tests.rs"
     },
     {
@@ -252,6 +282,10 @@
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
       "name": "rust/guard/shared/os/src/arena/tests.rs"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
+      "name": "S1121"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
@@ -382,6 +416,10 @@
       "name": "S3583"
     },
     {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/2027-01-02/s1121-call-memory/results.md",
+      "name": "S1121"
+    },
+    {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/looks.jsonl",
       "name": "S1305"
     },
@@ -424,6 +462,14 @@
       "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/calls.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.call_bounded"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/tests/calls.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.call_bounded"
+    },
+    {
       "file": "rust/gate/crates/measure_session/src/measure/words_said.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.own_script_bounded"
     },
@@ -438,6 +484,10 @@
     {
       "file": "rust/gate/crates/places/src/tests.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_memory_hooks/ended_call.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.call_bounded"
     },
     {
       "file": "rust/guard/builders/src/guards/builder_memory_hooks/own_script.rs",
