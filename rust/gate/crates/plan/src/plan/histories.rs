@@ -61,6 +61,13 @@ pub fn ids(text: &str) -> Vec<HistoryRow> {
     out
 }
 
+// The last `<feature> T<n>` id of `text`: the feature and the task, of a list its last.
+pub fn last_id(text: &str) -> Option<(&str, &str)> {
+    let c = IDS.captures_iter(text).map_while(Result::ok).last()?;
+    let (feature, list) = found(&c);
+    Some((feature, list.rsplit(", ").next()?))
+}
+
 // The `.md` files directly under `sub`, as paths from `root`, sorted; none where it is no directory.
 #[must_use]
 pub fn md_files(root: &Path, sub: &str) -> Vec<String> {

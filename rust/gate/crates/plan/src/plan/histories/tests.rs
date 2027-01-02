@@ -3,7 +3,7 @@
 use karo_gate_core::ci::fixtures::put;
 use karo_os::tempdir::TempDir;
 
-use super::{ident_of, laid_over, of};
+use super::{ident_of, laid_over, last_id, of};
 
 // Would catch the histories read again at each ask of one call, a page that is neither card nor history read as one, a decision of the
 // bundle mixed with the tree's, and one that is an empty directory there still standing.
@@ -40,4 +40,17 @@ fn a_tree_is_read_once_and_a_bundle_s_decisions_stand_in_its_place() {
     assert_eq!(over, two.into());
     assert_eq!(ident_of("docs/process/page.md"), "");
     assert_eq!(ident_of("elsewhere/A/history.md"), "");
+}
+
+// Would catch `last_id` taken out as unused, which the crate of the decisions' checks calls and no other code of this crate does
+// (check-5265, 2027-01-01), giving a list's first task for its last, or not reading a whole id.
+// Asserts FEATURE_NAMED_BY_NUMBER.whole_id_read.
+#[test]
+fn the_last_task_a_text_names_is_found() {
+    assert_eq!(
+        last_id("S12, then F483.T06, T07 (its"),
+        Some(("483", "T07"))
+    );
+    assert_eq!(last_id("483 T06, then S12"), Some(("standalone", "S12")));
+    assert_eq!(last_id("no task"), None);
 }
